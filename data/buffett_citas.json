@@ -286,5 +286,85 @@
     "kind": "traducción",
     "source": "Documental Becoming Warren Buffett · HBO",
     "url": "https://www.hbomax.com/movie/ba67620c-448a-4922-93e6-f397bf98fdb8"
+  },
+  {
+    "id": "1977-carta-leccion",
+    "text": "Medir la gestión por el rendimiento sobre el capital, no por el crecimiento aislado de las ganancias por acción.",
+    "year": 1977,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1977.html"
+  },
+  {
+    "id": "1978-carta-leccion",
+    "text": "La consolidación contable puede ocultar realidades económicas distintas; separar negocios y participaciones permite entender qué pertenece realmente al accionista.",
+    "year": 1978,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1978.html"
+  },
+  {
+    "id": "1979-carta-leccion",
+    "text": "Centralizar la asignación de capital y delegar la operación puede reducir burocracia y acelerar decisiones, aunque exige aceptar menos controles cotidianos.",
+    "year": 1979,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1979.html"
+  },
+  {
+    "id": "1980-carta-leccion",
+    "text": "La inflación y los impuestos nominales pueden consumir el rendimiento real: crecer en términos nominales no equivale a preservar poder adquisitivo.",
+    "year": 1980,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1980.html"
+  },
+  {
+    "id": "1981-carta-leccion",
+    "text": "Una adquisición debe juzgarse por el valor recibido frente al precio pagado, no por el tamaño ni por la ambición de expandirse.",
+    "year": 1981,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1981.html"
+  },
+  {
+    "id": "1982-carta-leccion",
+    "text": "Incluso una empresa excelente puede ser una mala inversión si el precio de compra absorbe una década de progreso económico.",
+    "year": 1982,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1982.html"
+  },
+  {
+    "id": "1983-carta-leccion",
+    "text": "Tratar al accionista como socio exige medir el éxito por el crecimiento del valor intrínseco por acción, no por el tamaño corporativo.",
+    "year": 1983,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1983.html"
+  },
+  {
+    "id": "1984-carta-leccion",
+    "text": "Recomprar acciones crea valor cuando cotizan claramente por debajo del valor intrínseco; pagar de más destruye capital de los socios.",
+    "year": 1984,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1984.html"
+  },
+  {
+    "id": "1985-carta-leccion",
+    "text": "Los resultados extraordinarios no son extrapolables: más capital y menos oportunidades atractivas reducen la capacidad de sostener retornos excepcionales.",
+    "year": 1985,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1985.html"
+  },
+  {
+    "id": "1987-carta-leccion",
+    "text": "El valor contable puede alejarse del valor económico: la capacidad real de generar ganancias y la calidad de la gestión importan más.",
+    "year": 1987,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1987.html"
   }
 ]
