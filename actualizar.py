@@ -5124,7 +5124,7 @@ def metodologia_criterios():
 def metodologia_salvedades():
     return ("<ul>"
         "<li>SPY y QQQ se contrastan con las posiciones oficiales; las tenencias públicas de BRK, con CNBC y formularios 13F.</li>"
-        "<li>Sin datos inventados ni interpolados: ante una fuente inválida se conserva el último conjunto validado. Se contemplan feriados y cierres anticipados de NYSE; los cierres extraordinarios requieren revisión.</li>"
+        "<li>Sin datos inventados ni interpolados: ante una fuente inválida se conserva el último conjunto validado. Se contemplan feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios requieren revisión.</li>"
         "</ul>")
 
 
