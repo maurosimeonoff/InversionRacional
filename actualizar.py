@@ -5029,7 +5029,7 @@ def leer_citas_buffett():
             raise RuntimeError("Cada lección editorial de una carta debe enlazar la carta oficial correspondiente.")
         if not isinstance(cita["year"], int) or len(str(cita["text"]).split()) > 25:
             raise RuntimeError("El año debe ser numérico y cada entrada debe respetar el límite de 25 palabras.")
-        normalizado = re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(cita["text"])).strip()).casefold()
+        normalizado = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(cita["text"])).strip()).casefold()
         textos.append(normalizado)
     if len(textos) != len(set(textos)):
         raise RuntimeError("El banco editorial contiene textos duplicados.")
