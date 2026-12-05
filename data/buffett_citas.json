@@ -622,5 +622,53 @@
     "url": "https://www.berkshirehathaway.com/letters/2024ltr.pdf",
     "kind": "lección editorial",
     "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1986-carta-leccion",
+    "year": 1986,
+    "text": "El beneficio del propietario se estima restando del resultado contable el mantenimiento y el capital de trabajo necesario; no toda ganancia es distribuible.",
+    "url": "https://www.berkshirehathaway.com/letters/1986.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1988-carta-leccion",
+    "year": 1988,
+    "text": "Una inversión concentrada exige entender la economía del negocio y la integridad de quienes lo dirigen; la convicción no reemplaza el análisis.",
+    "url": "https://www.berkshirehathaway.com/letters/1988.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1989-carta-leccion",
+    "year": 1989,
+    "text": "Un precio inferior al valor contable no compensa indefinidamente un negocio sin rentabilidad: el capital atrapado tiene un costo de oportunidad.",
+    "url": "https://www.berkshirehathaway.com/letters/1989.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1992-carta-leccion",
+    "year": 1992,
+    "text": "La exposición aseguradora debe medirse ante catástrofes extremas y acumulación de riesgos; las pérdidas no siempre son independientes ni siguen promedios históricos.",
+    "url": "https://www.berkshirehathaway.com/letters/1992.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1994-carta-leccion",
+    "year": 1994,
+    "text": "El valor de una empresa depende del efectivo que puede distribuir durante su vida, no de una cifra contable aislada ni del precio de mercado.",
+    "url": "https://www.berkshirehathaway.com/letters/1994.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1996-carta-leccion",
+    "year": 1996,
+    "text": "Definí tu círculo de competencia antes de invertir: reconocer lo que no podés valorar evita confundir familiaridad con comprensión económica.",
+    "url": "https://www.berkshirehathaway.com/letters/1996.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
   }
 ]
