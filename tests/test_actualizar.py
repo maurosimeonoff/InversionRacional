@@ -2408,12 +2408,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         traducciones = [c for c in citas if c["kind"] == "traducción"]
         lecciones = [c for c in citas if c["kind"] == "lección editorial"]
         self.assertEqual(len(traducciones), 36)
-        self.assertEqual(len(lecciones), 42)
+        self.assertEqual(len(lecciones), 48)
         self.assertEqual(
             {c["year"] for c in lecciones},
-            {1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1987,
-             1990, 1991, 1993, 1995, 1997, 1998, 1999, 2000, 2001, 2002,
-             *range(2003, 2025)},
+            set(range(1977, 2025)),
         )
         self.assertTrue(all(c["source"] == "Carta a los accionistas" for c in lecciones))
         self.assertTrue(all(
@@ -2432,7 +2430,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         ruta = os.path.join(os.path.dirname(app.__file__), "data", "buffett_pendientes.json")
         with open(ruta, encoding="utf-8") as archivo:
             control = json.load(archivo)
-        lote, lote2, lote3 = control["batches"]
+        lote, lote2, lote3, lote4 = control["batches"]
         self.assertEqual(lote["status"], "integrado")
         self.assertEqual(lote["years"], [1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1987])
         self.assertEqual(lote2["id"], "lote-02")
@@ -2443,6 +2441,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(lote3["status"], "integrado")
         self.assertEqual(lote3["years"], list(range(2003, 2025)))
         self.assertEqual(lote3["entries"], 22)
+        self.assertEqual(lote4["id"], "lote-04")
+        self.assertEqual(lote4["status"], "integrado")
+        self.assertEqual(lote4["years"], [1986, 1988, 1989, 1992, 1994, 1996])
+        self.assertEqual(lote4["entries"], 6)
         self.assertEqual(len(control["official_years"]), 48)
         self.assertEqual(len(control["completed_years"]), 48)
         self.assertEqual(len(control["pending_years"]), 0)
@@ -2456,7 +2458,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(cartas_con_entrada, set(control["official_years"]))
         self.assertEqual(
             {c["year"] for c in app.leer_citas_buffett() if c["kind"] == "lección editorial"},
-            set(control["official_years"]) - {1986, 1988, 1989, 1992, 1994, 1996},
+            set(control["official_years"]),
         )
         self.assertEqual(
             sorted(control["completed_years"] + control["pending_years"]),
