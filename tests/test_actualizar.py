@@ -2420,7 +2420,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(any("nov1025.pdf" in c["url"] for c in citas))
         self.assertTrue(any("nov1626.pdf" in c["url"] for c in citas))
         self.assertTrue(any("sep1826.pdf" in c["url"] for c in citas))
-        normalizados = [re.sub(r"\\s+", " ", c["text"].strip()).casefold() for c in citas]
+        normalizados = [re.sub(r"\s+", " ", c["text"].strip()).casefold() for c in citas]
         self.assertEqual(len(normalizados), len(set(normalizados)))
 
     def test_control_de_avance_buffett_registra_el_lote_y_las_cartas_pendientes(self):
