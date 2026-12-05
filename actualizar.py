@@ -4997,12 +4997,12 @@ def normalizar_directorio_html(fragmento):
 
 
 def leer_citas_buffett():
-    # Solo admite traducciones de fragmentos textuales y enlaces a la fuente primaria.
+    # Diferencia citas traducidas de lecciones editoriales no literales; ambas requieren fuente primaria.
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "buffett_citas.json")
     with open(ruta, "r", encoding="utf-8") as archivo:
         citas = json.load(archivo)
-    if not isinstance(citas, list) or len(citas) < 30:
-        raise RuntimeError("El banco de citas directas de Buffett debe contener al menos 30 entradas.")
+    if not isinstance(citas, list) or len(citas) < 40:
+        raise RuntimeError("El banco editorial de Buffett debe contener al menos 40 entradas.")
     ids = [c.get("id") for c in citas if isinstance(c, dict)]
     if len(ids) != len(citas) or len(ids) != len(set(ids)):
         raise RuntimeError("El banco de citas contiene registros inválidos o identificadores repetidos.")
@@ -5012,15 +5012,27 @@ def leer_citas_buffett():
         "buffett.cnbc.com", "www.nytimes.com",
         "www.hbomax.com", "hbomax.com",
     }
+    tipos_permitidos = {"traducción", "lección editorial"}
+    textos = []
     for cita in citas:
         if any(not cita.get(k) for k in obligatorios):
-            raise RuntimeError("Cada cita debe tener texto, año, tipo, fuente y enlace.")
+            raise RuntimeError("Cada entrada debe tener texto, año, tipo, fuente y enlace.")
         url = str(cita["url"])
         dominio = url.split("/")[2].lower() if url.startswith("https://") and len(url.split("/")) > 2 else ""
-        if cita["kind"] != "traducción" or dominio not in dominios_primarios:
-            raise RuntimeError("Solo se admiten traducciones de citas directas con enlaces a fuentes primarias oficiales.")
+        if cita["kind"] not in tipos_permitidos or dominio not in dominios_primarios:
+            raise RuntimeError("Solo se admiten citas traducidas o lecciones editoriales con fuentes primarias autorizadas.")
+        if cita["kind"] == "lección editorial" and (
+            dominio not in {"berkshirehathaway.com", "www.berkshirehathaway.com"}
+            or cita["source"] != "Carta a los accionistas"
+            or not 1977 <= cita["year"] <= 2024
+        ):
+            raise RuntimeError("Cada lección editorial de una carta debe enlazar la carta oficial correspondiente.")
         if not isinstance(cita["year"], int) or len(str(cita["text"]).split()) > 25:
-            raise RuntimeError("El año debe ser numérico y cada fragmento debe respetar el límite de 25 palabras.")
+            raise RuntimeError("El año debe ser numérico y cada entrada debe respetar el límite de 25 palabras.")
+        normalizado = re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(cita["text"])).strip()).casefold()
+        textos.append(normalizado)
+    if len(textos) != len(set(textos)):
+        raise RuntimeError("El banco editorial contiene textos duplicados.")
     return citas
 
 
