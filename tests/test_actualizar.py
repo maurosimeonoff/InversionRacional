@@ -2402,19 +2402,23 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_citas_buffett_distingue_traducciones_y_lecciones_editoriales_sin_duplicados(self):
         citas = app.leer_citas_buffett()
-        self.assertGreaterEqual(len(citas), 45)
+        self.assertGreaterEqual(len(citas), 55)
         self.assertEqual(len({c["id"] for c in citas}), len(citas))
         self.assertEqual({c["kind"] for c in citas}, {"traducción", "lección editorial"})
         traducciones = [c for c in citas if c["kind"] == "traducción"]
         lecciones = [c for c in citas if c["kind"] == "lección editorial"]
         self.assertEqual(len(traducciones), 36)
-        self.assertEqual(len(lecciones), 10)
+        self.assertEqual(len(lecciones), 20)
         self.assertEqual(
             {c["year"] for c in lecciones},
-            {1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1987},
+            {1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1987,
+             1990, 1991, 1993, 1995, 1997, 1998, 1999, 2000, 2001, 2002},
         )
         self.assertTrue(all(c["source"] == "Carta a los accionistas" for c in lecciones))
-        self.assertTrue(all(c["url"] == f"https://www.berkshirehathaway.com/letters/{c['year']}.html" for c in lecciones))
+        self.assertTrue(all(
+            c["url"].startswith("https://www.berkshirehathaway.com/") and str(c["year"]) in c["url"]
+            for c in lecciones
+        ))
         hosts = {c["url"].split("/")[2] for c in citas}
         self.assertTrue({"buffett.cnbc.com", "www.nytimes.com", "www.hbomax.com"}.issubset(hosts))
         self.assertTrue(any("nov1025.pdf" in c["url"] for c in citas))
@@ -2427,13 +2431,22 @@ class CacheYRiesgoTests(unittest.TestCase):
         ruta = os.path.join(os.path.dirname(app.__file__), "data", "buffett_pendientes.json")
         with open(ruta, encoding="utf-8") as archivo:
             control = json.load(archivo)
-        lote = control["batches"][0]
+        lote, lote2 = control["batches"]
         self.assertEqual(lote["status"], "integrado")
         self.assertEqual(lote["years"], [1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1987])
+        self.assertEqual(lote2["id"], "lote-02")
+        self.assertEqual(lote2["status"], "integrado")
+        self.assertEqual(lote2["years"], [1990, 1991, 1993, 1995, 1997, 1998, 1999, 2000, 2001, 2002])
+        self.assertEqual(lote2["entries"], 10)
         self.assertEqual(len(control["official_years"]), 48)
-        self.assertEqual(len(control["completed_years"]), 16)
-        self.assertEqual(len(control["pending_years"]), 32)
-        self.assertEqual(control["next_batch_years"], control["pending_years"][:10])
+        self.assertEqual(len(control["completed_years"]), 26)
+        self.assertEqual(len(control["pending_years"]), 22)
+        self.assertEqual(control["pending_years"], list(range(2003, 2025)))
+        self.assertEqual(control["next_batch_years"], list(range(2003, 2013)))
+        self.assertEqual(
+            {c["year"] for c in app.leer_citas_buffett() if c["kind"] == "lección editorial"},
+            set(control["completed_years"]),
+        )
         self.assertEqual(
             sorted(control["completed_years"] + control["pending_years"]),
             control["official_years"],

@@ -366,5 +366,85 @@
     "kind": "lección editorial",
     "source": "Carta a los accionistas",
     "url": "https://www.berkshirehathaway.com/letters/1987.html"
+  },
+  {
+    "id": "1990-carta-leccion",
+    "year": 1990,
+    "text": "Calculá la economía del float neta de impuestos: la doble imposición sobre inversiones indirectas puede agregar costos que los resultados de suscripción no muestran.",
+    "url": "https://www.berkshirehathaway.com/letters/1990.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1991-carta-leccion",
+    "year": 1991,
+    "text": "Separá ganancias operativas de expansión de múltiplos: una revaluación del mercado puede inflar el patrimonio sin repetirse cuando el crecimiento vuelva a depender del negocio.",
+    "url": "https://www.berkshirehathaway.com/letters/1991.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1993-carta-leccion",
+    "year": 1993,
+    "text": "Las ganancias económicas incluyen la porción de utilidades retenidas por participadas, aunque no se distribuyan; descontá los impuestos hipotéticos antes de medirlas.",
+    "url": "https://www.berkshirehathaway.com/letters/1993.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1995-carta-leccion",
+    "year": 1995,
+    "text": "En adquisiciones, desconfiá de las proyecciones del vendedor: conoce mejor el negocio y suele elegir el momento de venta cuando luce especialmente bien.",
+    "url": "https://www.berkshirehathaway.com/letters/1995.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1997-carta-leccion",
+    "year": 1997,
+    "text": "Medí el desempeño contra un índice pertinente: una rentabilidad absoluta elevada puede ser apenas el resultado del mercado alcista, no una ventaja de gestión.",
+    "url": "https://www.berkshirehathaway.com/letters/1997.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1998-carta-leccion",
+    "year": 1998,
+    "text": "El float vale por su costo, no por su volumen: si la suscripción genera ganancias, puede convertirse en una fuente de financiación económicamente favorable.",
+    "url": "https://www.berkshirehathaway.com/letters/1998pdf.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1999-carta-leccion",
+    "year": 1999,
+    "text": "En seguros, las reservas son estimaciones críticas: subestimarlas infla ganancias presentes, oculta el costo real del riesgo y puede inducir primas insuficientes.",
+    "url": "https://www.berkshirehathaway.com/letters/1999htm.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2000-carta-leccion",
+    "year": 2000,
+    "text": "El EBITDA no descuenta el capital necesario para sostener el negocio; analizá inversiones y flujo de caja, no métricas que excluyen esos desembolsos.",
+    "url": "https://www.berkshirehathaway.com/2000ar/2000letter.html",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2001-carta-leccion",
+    "year": 2001,
+    "text": "La dirección debe compartir el resultado económico del accionista: rechazá incentivos que permitan ganar a los ejecutivos mientras los propietarios soportan las pérdidas.",
+    "url": "https://www.berkshirehathaway.com/letters/2001pdf.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2002-carta-leccion",
+    "year": 2002,
+    "text": "Los derivados pueden ocultar apalancamiento, ganancias contables sin caja y riesgo de contraparte; su interconexión y las garantías amplifican las crisis.",
+    "url": "https://www.berkshirehathaway.com/letters/2002pdf.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
   }
 ]

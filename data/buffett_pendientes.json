@@ -67,21 +67,21 @@
     1987,
     1988,
     1989,
-    1992,
-    1994,
-    1996
-  ],
-  "pending_years": [
     1990,
     1991,
+    1992,
     1993,
+    1994,
     1995,
+    1996,
     1997,
     1998,
     1999,
     2000,
     2001,
-    2002,
+    2002
+  ],
+  "pending_years": [
     2003,
     2004,
     2005,
@@ -125,18 +125,38 @@
       "type": "lección editorial no literal",
       "method": "Una síntesis breve por carta, basada en su contenido y enlazada a la página oficial del año. No se usan comillas ni se atribuye la redacción a Buffett.",
       "note": "Se conservaron las seis entradas preexistentes de cartas anuales: 1986, 1988, 1989, 1992, 1994 y 1996."
+    },
+    {
+      "id": "lote-02",
+      "status": "integrado",
+      "years": [
+        1990,
+        1991,
+        1993,
+        1995,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002
+      ],
+      "entries": 10,
+      "type": "lección editorial no literal",
+      "method": "Una síntesis breve por carta, basada en un argumento identificable del documento original. No se usan comillas ni se atribuye a Buffett la redacción editorial.",
+      "note": "Se preservaron las entradas y traducciones existentes. Los enlaces apuntan al documento oficial de cada año; cuando Berkshire ofrece PDF como versión principal o única, se conserva ese enlace."
     }
   ],
   "next_batch_years": [
-    1990,
-    1991,
-    1993,
-    1995,
-    1997,
-    1998,
-    1999,
-    2000,
-    2001,
-    2002
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012
   ]
 }
