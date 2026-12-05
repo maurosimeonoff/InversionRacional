@@ -2435,9 +2435,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(len(control["pending_years"]), 32)
         self.assertEqual(control["next_batch_years"], control["pending_years"][:10])
         self.assertEqual(
-            set(control["completed_years"]).intersection(control["pending_years"]),
-            set(),
+            sorted(control["completed_years"] + control["pending_years"]),
+            control["official_years"],
         )
+        self.assertEqual(len(set(control["completed_years"] + control["pending_years"])), 48)
 
     def test_metodologia_cabe_en_una_pantalla_y_credita_solo_autor_y_fuente(self):
         source = open(app.__file__, encoding="utf-8").read()
