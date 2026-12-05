@@ -38,7 +38,8 @@ El óptimo maximiza **CAGR / volatilidad negativa**: CAGR dividido por la volati
 | `docs/index.html` | Página publicada (se genera sola) |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida (WebP sin pérdida visual, transparente) |
 | `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
-| `data/buffett_citas.json` | Banco editorial de citas traducidas y lecciones no literales, vinculadas a las fuentes originales (1977–2026) |\n| `data/buffett_pendientes.json` | Cobertura de las 48 cartas anuales, lotes integrados y años pendientes |
+| `data/buffett_citas.json` | Banco editorial de citas traducidas y lecciones no literales, vinculadas a las fuentes originales (1977–2026) |
+| `data/buffett_pendientes.json` | Cobertura de las 48 cartas anuales, lotes integrados y años pendientes |
 
 ## Puesta en marcha (una sola vez)
 Settings → Pages → *Deploy from a branch* → `main`, carpeta `/docs`. Settings → Actions → General → *Read and write permissions*. Luego Actions → *Actualizar cartera global* → **Run workflow**.
