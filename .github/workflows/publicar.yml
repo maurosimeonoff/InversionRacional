@@ -8,6 +8,8 @@ on:
       - actualizar.py
       - tests/**
       - README.md
+      - data/buffett_citas.json
+      - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
       - data/sp500_dias_chequeados.csv
       - docs/index.html
@@ -21,6 +23,8 @@ on:
       - actualizar.py
       - tests/**
       - README.md
+      - data/buffett_citas.json
+      - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
       - data/sp500_dias_chequeados.csv
       - .github/workflows/publicar.yml
