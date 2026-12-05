@@ -19,7 +19,7 @@ La bienvenida selecciona la entrada aleatoria antes de hacerse visible: no muest
 
 La navegación sigue una regla común: las vistas permanecen estables al desplazar el contenido; el scroll no cambia de sección ni activa efectos. Las secciones se abren mediante clic explícito en la navegación y reciben una transición breve y sutil. La preferencia del sistema por movimiento reducido se respeta.
 
-El universo de referencia comprende las 48 cartas oficiales a accionistas de 1977–2024. Al 05/12/2026, las 48 tienen al menos una entrada vinculada a su documento original: seis traducciones preexistentes y 42 lecciones editoriales no literales, incorporadas en tres lotes. No quedan cartas pendientes. El corpus también incluye mensajes y entrevistas posteriores enlazados a sus fuentes originales; las lecciones editoriales nunca se muestran entre comillas ni como citas literales.
+El universo de referencia comprende las 48 cartas oficiales a accionistas de 1977–2024. Al 05/12/2026, las 48 cartas tienen al menos una lección editorial no literal, vinculada a su documento original. Se incorporaron 48 lecciones en cuatro lotes y se conservaron las traducciones previas; no quedan cartas pendientes. El corpus también incluye mensajes y entrevistas posteriores enlazados a sus fuentes originales; las lecciones editoriales nunca se muestran entre comillas ni como citas literales.
 
 La solapa Comparativa permite elegir entrenamiento entre 0% y 90% en pasos de 10%. Con 0% se desactiva la optimización y se muestra la historia completa disponible; los demás porcentajes mantienen la calibración y prueba fuera de muestra.
 
