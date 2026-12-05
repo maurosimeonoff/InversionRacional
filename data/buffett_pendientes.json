@@ -176,6 +176,22 @@
       "type": "lección editorial no literal",
       "method": "Una síntesis propia por carta, contrastada con el documento original y enlazada al PDF oficial de Berkshire. No se usan comillas ni se atribuye a Buffett la redacción editorial.",
       "note": "Completa la serie anual 1977–2024. Se preservan todas las traducciones y lecciones previas; las 22 entradas nuevas no reemplazan registros existentes."
+    },
+    {
+      "id": "lote-04",
+      "status": "integrado",
+      "years": [
+        1986,
+        1988,
+        1989,
+        1992,
+        1994,
+        1996
+      ],
+      "entries": 6,
+      "type": "lección editorial complementaria no literal",
+      "method": "Se agregan lecciones editoriales a los seis años que ya tenían una traducción, para cumplir literalmente el requisito de una lección por cada carta anual.",
+      "note": "Las traducciones previas se mantienen; estas lecciones abordan argumentos distintos de las frases ya incorporadas."
     }
   ],
   "next_batch_years": []
