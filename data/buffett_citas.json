@@ -446,5 +446,181 @@
     "url": "https://www.berkshirehathaway.com/letters/2002pdf.pdf",
     "kind": "lección editorial",
     "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2003-carta-leccion",
+    "year": 2003,
+    "text": "La deuda solo es prudente cuando los flujos pueden soportarla bajo escenarios adversos; la independencia del directorio exige incentivos alineados con propietarios.",
+    "url": "https://www.berkshirehathaway.com/letters/2003ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2004-carta-leccion",
+    "year": 2004,
+    "text": "La rentabilidad aseguradora nace del precio correcto del riesgo: crecer en primas sin disciplina de suscripción puede convertir el float en financiación costosa.",
+    "url": "https://www.berkshirehathaway.com/letters/2004ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2005-carta-leccion",
+    "year": 2005,
+    "text": "La sucesión debe prepararse antes de necesitarla: identificar reemplazos y preservar la cultura reduce la dependencia de una sola persona.",
+    "url": "https://www.berkshirehathaway.com/letters/2005ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2006-carta-leccion",
+    "year": 2006,
+    "text": "La intermediación financiera y la rotación no crean rendimiento agregado: comisiones y costos de transacción reducen lo que finalmente conserva el inversor.",
+    "url": "https://www.berkshirehathaway.com/letters/2006ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2007-carta-leccion",
+    "year": 2007,
+    "text": "Un foso competitivo importa cuando protege retornos sobre capital durante años; la prueba es cuánto debe reinvertirse para sostenerlos.",
+    "url": "https://www.berkshirehathaway.com/letters/2007ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2008-carta-leccion",
+    "year": 2008,
+    "text": "El riesgo de derivados no se agota en su valuación: garantías, liquidez y contraparte pueden volver inviable una posición aparentemente cubierta.",
+    "url": "https://www.berkshirehathaway.com/letters/2008ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2009-carta-leccion",
+    "year": 2009,
+    "text": "Un directorio eficaz no debe limitarse a ratificar decisiones: necesita independencia, información suficiente y disposición a cuestionar a la gerencia.",
+    "url": "https://www.berkshirehathaway.com/letters/2009ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2010-carta-leccion",
+    "year": 2010,
+    "text": "Una adquisición de infraestructura debe evaluarse por su capacidad de generar caja durante décadas y por el capital que exigirá mantenerla competitiva.",
+    "url": "https://www.berkshirehathaway.com/letters/2010ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2011-carta-leccion",
+    "year": 2011,
+    "text": "Para preservar poder adquisitivo a largo plazo, priorizá activos productivos capaces de generar bienes o servicios, antes que dinero inmóvil o apuestas de reventa.",
+    "url": "https://www.berkshirehathaway.com/letters/2011ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2012-carta-leccion",
+    "year": 2012,
+    "text": "La valuación debe partir del efectivo que el negocio puede distribuir a lo largo de su vida, descontado a una tasa razonable.",
+    "url": "https://www.berkshirehathaway.com/letters/2012ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2013-carta-leccion",
+    "year": 2013,
+    "text": "Antes de comprar un activo, estimá sus ingresos, costos y reinversiones durante la tenencia; el precio depende de esa economía, no de una cotización.",
+    "url": "https://www.berkshirehathaway.com/letters/2013ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2014-carta-leccion",
+    "year": 2014,
+    "text": "La evolución de Berkshire muestra el costo de preferir negocios baratos pero débiles: una economía superior puede justificar pagar un precio razonable.",
+    "url": "https://www.berkshirehathaway.com/letters/2014ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2015-carta-leccion",
+    "year": 2015,
+    "text": "La rendición de cuentas exige reconocer errores y riesgos asumidos; el tamaño de una pérdida no sustituye el análisis de cómo se tomó la decisión.",
+    "url": "https://www.berkshirehathaway.com/letters/2015ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2016-carta-leccion",
+    "year": 2016,
+    "text": "Comparar gestión activa con indexación requiere medir el resultado neto de comisiones durante períodos largos, no elegir fondos por su desempeño reciente.",
+    "url": "https://www.berkshirehathaway.com/letters/2016ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2017-carta-leccion",
+    "year": 2017,
+    "text": "Un bono de alta calidad también puede implicar riesgo cuando su rendimiento no compensa inflación y pérdida de poder adquisitivo durante años.",
+    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2018-carta-leccion",
+    "year": 2018,
+    "text": "Cuando la contabilidad incorpora ganancias y pérdidas no realizadas, separá el resultado operativo del ruido de valuación para evaluar el negocio subyacente.",
+    "url": "https://www.berkshirehathaway.com/letters/2018ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2019-carta-leccion",
+    "year": 2019,
+    "text": "Las ganancias retenidas crean valor solo si la empresa puede reinvertirlas a tasas atractivas; distribuirlas puede ser mejor cuando faltan oportunidades.",
+    "url": "https://www.berkshirehathaway.com/letters/2019ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2020-carta-leccion",
+    "year": 2020,
+    "text": "Una pérdida por deterioro reconoce tarde una mala asignación de capital; admitirla con claridad evita confundir el costo histórico con el valor recuperable.",
+    "url": "https://www.berkshirehathaway.com/letters/2020ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2021-carta-leccion",
+    "year": 2021,
+    "text": "Analizá Berkshire como un conjunto de motores económicos distintos: seguros, ferrocarriles, energía y participaciones requieren métricas y horizontes propios.",
+    "url": "https://www.berkshirehathaway.com/letters/2021ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2022-carta-leccion",
+    "year": 2022,
+    "text": "Una franquicia durable puede aumentar su capacidad de generar efectivo durante décadas; el inversor debe valorar la evolución del negocio, no solo el dividendo inicial.",
+    "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2023-carta-leccion",
+    "year": 2023,
+    "text": "Las asociaciones intelectuales de largo plazo mejoran el juicio cuando combinan honestidad, independencia de criterio y disposición a revisar convicciones.",
+    "url": "https://www.berkshirehathaway.com/letters/2023ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
+  },
+  {
+    "id": "2024-carta-leccion",
+    "year": 2024,
+    "text": "Al invertir en el exterior, financiar activos en la misma moneda de sus flujos puede reducir descalces cambiarios sin eliminar el riesgo económico.",
+    "url": "https://www.berkshirehathaway.com/letters/2024ltr.pdf",
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas"
   }
 ]
