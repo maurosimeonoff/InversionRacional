@@ -2820,7 +2820,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .pages{container-type:size;container-name:workspace}
 #w #p2{
   display:grid;
-  grid-template-rows:auto auto minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
   gap:clamp(6px,.7vmin,11px)!important;
   width:100%;height:100%!important;max-height:100dvh;min-height:0!important;
   overflow:hidden!important;padding:0!important;
@@ -2839,7 +2839,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .cmp-toolbar{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:auto auto!important;gap:clamp(4px,.45vmin,7px)!important;
+  grid-template-rows:auto auto auto!important;gap:clamp(4px,.45vmin,7px)!important;
   flex:0 0 auto!important;min-width:0;padding:clamp(6px,.62vmin,9px) clamp(8px,.8vw,13px)!important;
   border:1px solid #30283E!important;border-radius:clamp(7px,.7vw,11px)!important;
   background:#100D17!important;box-shadow:none!important;
@@ -3109,8 +3109,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <h2 id="tableTitle">Detalle</h2><div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
-<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>
 <div class="ctl cmp-toolbar" id="cc">
+  <div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
