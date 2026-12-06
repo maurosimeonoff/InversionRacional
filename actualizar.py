@@ -2419,6 +2419,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-count::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#15111E}
 #w .fin-splash-count span{position:relative;z-index:1;letter-spacing:0;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w .fin-splash-status{color:#A2A2A0;font:12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-legal{max-width:920px;margin:-4px auto 0;padding:0 5px;color:#847B90;font:10px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
+@media(max-width:760px){#w .fin-splash-legal{font-size:9px;line-height:1.35;max-width:100%}}
+@media(max-height:640px) and (min-width:761px){#w .fin-splash-legal{font-size:8.8px;line-height:1.3}}
 #w .fin-splash-enter{border:1px solid #A100FF;border-radius:999px;background:#A100FF;color:#FFFFFF;padding:11px 18px;cursor:pointer;font:600 12px/1 Inter,ui-sans-serif,system-ui,sans-serif;transition:background .15s ease,border-color .15s ease}
 #w .fin-splash-enter:hover{background:#8700D6;border-color:#8700D6}
 @keyframes fin-splash-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -2713,6 +2716,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Ingresando automáticamente al terminar la lectura</span>
    <button class="fin-splash-enter" id="finSplashEnter" type="button">Ingresar ahora</button>
   </div>
+  <p class="fin-splash-legal">Proyecto independiente y sin fines comerciales. Contenido informativo y educativo: no constituye asesoramiento financiero, recomendación personalizada ni oferta de compra o venta de activos. Los datos pueden contener errores o demoras y no se garantiza su integridad o actualidad. Cada usuario es responsable de sus decisiones.</p>
  </div>
 </div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
