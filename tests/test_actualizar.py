@@ -2587,7 +2587,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("<li><b>Cartera:</b>", source)
         self.assertIn("Igual reparte el capital en 34/33/33.", source)
         inicio_ayuda = source.index("const AYUDA_PANTALLAS={")
-        fin_ayuda = source.index("\\n};\\nconst ayudaEsc", inicio_ayuda)
+        fin_ayuda = source.index("\n};\nconst ayudaEsc", inicio_ayuda)
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
         for campo in ("para", "lectura", "premisas"):
             listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
