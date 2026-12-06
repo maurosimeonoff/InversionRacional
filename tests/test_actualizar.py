@@ -17,6 +17,37 @@ import pandas as pd
 import actualizar as app
 
 
+class CarteraInterfazTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(app.__file__, encoding="utf-8") as archivo:
+            cls.source = archivo.read()
+
+    def test_presets_de_cartera_siguen_el_orden_de_comparativa(self):
+        inicio = self.source.index('<section id="p1"')
+        fin = self.source.index('<section id="p2"', inicio)
+        cartera = self.source[inicio:fin]
+        ids = ["applyOpt", "restore", "equalWeights", "spy100", "qqq100", "brk100"]
+        posiciones = [cartera.index(f'id="{identificador}"') for identificador in ids]
+        self.assertEqual(posiciones, sorted(posiciones))
+        for etiqueta in ("Óptimo", "Cartera", "Igual", ">SPY</button>", ">QQQ</button>", ">BRK</button>"):
+            self.assertIn(etiqueta, cartera)
+
+    def test_detalle_se_puebla_antes_de_renderizar_los_graficos(self):
+        inicio = self.source.index("function renderDetalle(c)")
+        fin = self.source.index("function sync()", inicio)
+        render = self.source[inicio:fin]
+        self.assertLess(render.index("renderDetalle(c);"), render.index("Plotly.react('g1'"))
+        self.assertIn("tabla.innerHTML=", render)
+        self.assertIn("Sin posiciones para la asignación actual.", render)
+
+    def test_otros_se_oculta_del_anillo_si_redondea_a_cero(self):
+        inicio = self.source.index("function renderDetalle(c)")
+        fin = self.source.index("function sync()", inicio)
+        render = self.source[inicio:fin]
+        self.assertIn("Math.round(100*g.T/c.tot)>0", render)
+
+
 class SectoresGICSTests(unittest.TestCase):
     def test_normaliza_los_11_sectores_gics_y_unifica_sus_aliases(self):
         casos = [
