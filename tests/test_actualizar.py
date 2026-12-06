@@ -1456,7 +1456,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
         self.assertIn("%{y:,.2f}", source)
-        self.assertIn("tickformat:',.1f'", source)
+        self.assertIn("tickformat:',.0f'", source)
         self.assertIn("valor / 1e9:,.1f", source)
 
     def test_documento_tiene_idioma_y_metadatos_sociales(self):
@@ -1761,17 +1761,15 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_comparativa_cabe_sin_scroll_vertical_interno(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn(".cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}", source)
-        self.assertNotIn(".cmp>div:first-child{overflow-y:auto", source)
-        self.assertIn("#ct th:not(:first-child),#ct td:not(:first-child){text-align:center;white-space:nowrap}", source)
-        self.assertIn("#w td{text-align:right", source)
-        inicio = source.index("function drawMarkowitz(a,b){")
-        fin = source.index("function initC", inicio)
-        draw = source[inicio:fin]
-        self.assertIn("panel.getBoundingClientRect().bottom", draw)
-        self.assertIn("Math.floor(bottom-top-10)", draw)
-        self.assertNotIn("Math.min(420", draw)
-        self.assertIn("flex:1 1 auto", source[source.index("#opt{"):source.index("#cch{")])
+        self.assertIn("#w #p2 .stats-overlay{", source)
+        self.assertIn("max-height:min(62%,560px)", source)
+        self.assertIn("overflow:auto!important", source)
+        self.assertIn("#w #p2 .chart-panel{", source)
+        self.assertIn("#w #p2 .chart-panel #cch{width:100%;height:100%", source)
+        self.assertIn("#w #p2 .stats-overlay #ct th,#w #p2 .stats-overlay #ct td{", source)
+        self.assertNotIn("panel.getBoundingClientRect().bottom", source[source.index("function drawMarkowitz(a,b){"):source.index("function sincronizarAplicarOptimo(){")])
+        self.assertNotIn("result.basePoints.map", source)
+        self.assertNotIn("result.frontier.map", source)
 
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1792,7 +1790,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Beta vs.", source)
         self.assertNotIn("metric-target", source)
         self.assertNotIn("max-height:38px;overflow:hidden", source)
-        self.assertIn('<div id="cf" class="cmp-panel-meta"></div>', source)
+        self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
+        self.assertNotIn('HISTÓRICO:', source)
         self.assertNotIn("cmp-meta-extra", source)
         self.assertNotIn('<div class="nt" id="cf">', source)
         self.assertIn("#w .cmp-meta{display:flex", source)
@@ -2477,7 +2476,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn(".5*365.25", source)
         self.assertNotIn("metric-target", source)
         self.assertNotIn("Correlación vs.", source)
-        self.assertIn("Cartera',carteraPesos", source)
+        self.assertNotIn("Cartera',carteraPesos", source)
+        self.assertNotIn("result.basePoints.map", source)
+        self.assertNotIn("result.frontier.map", source)
+        self.assertIn("Corte editable", source)
         self.assertNotIn("punto('Equilibrado'", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertIn("SPY · State Street", source)
