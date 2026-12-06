@@ -1704,7 +1704,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), [10,10,20,30,50,70,90,90])
         self.assertIn("editable:true", source)
-        self.assertIn("edits:{shapePosition:true}", source)
+        self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
 
     def test_optimo_separa_entrenamiento_y_validacion_con_ventanas_adaptativas(self):
         source = open(app.__file__, encoding="utf-8").read()
