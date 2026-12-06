@@ -55,6 +55,7 @@ jobs:
         run: |
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
+      # La compactación de ayuda y el rediseño de Comparativa se validan antes de regenerar el HTML.
       - name: Pruebas
         run: python -m unittest discover -s tests -v
       - name: Regenerar interfaz con el último conjunto de datos validado
