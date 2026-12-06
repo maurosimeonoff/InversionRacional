@@ -1175,7 +1175,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .pages{container-type:size;container-name:workspace}
 #w #p2{
   display:grid;
-  grid-template-rows:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
   gap:clamp(6px,.7vmin,11px)!important;
   width:100%;height:100%!important;max-height:100dvh;min-height:0!important;
   overflow:hidden!important;padding:0!important;
@@ -1246,7 +1246,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;
   grid-template-rows:minmax(0,1fr)!important;
   gap:clamp(8px,.9vw,16px)!important;
-  flex:1 1 0!important;width:100%;height:0!important;min-width:0;min-height:0!important;
+  flex:none!important;width:100%;height:100%!important;min-width:0;min-height:0!important;
   max-height:none!important;overflow:hidden!important;margin:0!important;
   container-type:size;container-name:cmpstage;
 }
