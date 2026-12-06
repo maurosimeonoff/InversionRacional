@@ -2819,7 +2819,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 /* Comparativa: barra de control, gráfico héroe y panel lateral en una sola pantalla. */
 #w .pages{container-type:size;container-name:workspace}
 #w #p2{
-  display:grid!important;
+  display:grid;
   grid-template-rows:auto auto minmax(0,1fr)!important;
   gap:clamp(6px,.7vmin,11px)!important;
   width:100%;height:100%!important;max-height:100dvh;min-height:0!important;
@@ -3036,14 +3036,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .chart-panel{padding:6px!important}
 }
 @container workspace (max-width:900px){
-  #w #p2{display:flex!important;flex-direction:column!important;height:auto!important;min-height:calc(100vh - 120px)!important;overflow:visible!important}
+  #w #p2{display:flex;flex-direction:column!important;height:auto!important;min-height:calc(100vh - 120px)!important;overflow:visible!important}
   #w #p2>.cmp{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important}
   #w #p2 .chart-panel{order:0;height:auto!important;min-height:clamp(350px,62vh,560px)!important}
   #w #p2 .stats-overlay{order:1;height:auto!important;overflow:visible!important}
   #w #p2 .opt-weights-overlay{overflow:visible}
 }
 @container workspace (max-height:560px){
-  #w #p2{display:flex!important;flex-direction:column!important;height:auto!important;min-height:calc(100vh - 95px)!important;overflow:visible!important}
+  #w #p2{display:flex;flex-direction:column!important;height:auto!important;min-height:calc(100vh - 95px)!important;overflow:visible!important}
   #w #p2>.cmp{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important}
   #w #p2 .chart-panel{order:0;height:auto!important;min-height:clamp(350px,62vh,560px)!important}
   #w #p2 .stats-overlay{order:1;height:auto!important;overflow:visible!important}
@@ -3121,7 +3121,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <label class="it cmp-log"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button></div>
   </div>
- </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><div id="cmpDelta" aria-live="polite"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="cmp-chart-head"><strong>Evolución relativa</strong><span>Índice base 100 · retorno total neto</span></div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><div id="cmpDelta" aria-live="polite"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="cmp-chart-head"><strong>Evolución relativa</strong><span>Índice base 100 · retorno total neto</span></div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -3900,19 +3900,21 @@ function repartirPorcentajeDecimal(pesos){
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const metricas=[
-    ['CAGR','ann',1,'%'],['Vol. neg.','dsd',1,'%'],
-    ['CAGR / vol.','rr',2,''],['Máx. caída','mdd',1,'%']
+    ['Rend. anual','ann',1,'%','Rendimiento anual'],
+    ['Vol. neg.','dsd',1,'%','Volatilidad negativa anual'],
+    ['Eficiencia','rr',2,'','Eficiencia (retorno/riesgo)'],
+    ['Máx. caída','mdd',1,'%','Máxima caída del rango']
   ];
   const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));
   const columnas=base.concat(extras);
   const visibles=columnas.filter(k=>!!C.chk[k]||k===C.dA||k===C.dB);
-  let html='<thead><tr><th>Serie</th>'+metricas.map(([label])=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>';
+  let html='<thead><tr><th>Serie</th>'+metricas.map(([label,key,d,u,ayuda])=>'<th title="'+ayuda+'"'+(key==='rr'?' class="metric-highlight"':'')+'>'+label+'</th>').join('')+'</tr></thead><tbody>';
   visibles.forEach(k=>{
     const valores=st&&st.res&&st.res[k]?st.res[k]:null;
-    const nombre=nmK(k),color=chartColor(k);
+    const nombre=nmK(k),color=typeof chartColor==='function'?chartColor(k):colK(k);
     html+='<tr><td class="series-name" title="'+nombre+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
-      metricas.map(([label,key,d,u])=>'<td>'+fm(valores?valores[key]:NaN,d,u)+'</td>').join('')+'</tr>';
+      metricas.map(([label,key,d,u])=>'<td'+(key==='rr'?' class="metric-highlight"':'')+'>'+fm(valores?valores[key]:NaN,d,u)+'</td>').join('')+'</tr>';
   });
   tabla.innerHTML=html+'</tbody>';
   const deltaNode=$('cmpDelta');if(!deltaNode)return;
@@ -3942,9 +3944,9 @@ function actualizarPanelOptimo(result){
   const lista=asignados.map(x=>{
     const diferencia=x.p-igual,ancho=Math.max(0,Math.min(100,x.p));
     const etiqueta=OPT_LABELS[x.k]||nmK(x.k);
-    return '<div class="opt-w-item" title="'+etiqueta+': '+fm(x.p,1,'%')+' · Δ vs Igual '+fm(diferencia,1,' pp',true)+'">'+
+    return '<div class="opt-w-item" title="'+etiqueta+': '+fm(x.p,1,'%')+' · Δ vs Igual '+fm(diferencia,1,'%',true)+'">'+
       '<span class="opt-w-label">'+etiqueta+'</span><b class="opt-w-value">'+fm(x.p,1,'%')+'</b>'+
-      '<span class="opt-w-delta">'+fm(diferencia,1,' pp',true)+'</span>'+
+      '<span class="opt-w-delta">'+fm(diferencia,1,'%',true)+'</span>'+
       '<span class="opt-w-track"><i style="width:'+ancho.toFixed(2)+'%"></i></span></div>';
   }).join('');
   const universo=result.universe||{};
@@ -4265,7 +4267,7 @@ function drawC(){
   const version=++chartRenderVersion;busy=true;
   chartRenderQueue=chartRenderQueue.catch(()=>{}).then(()=>{
     if(version!==chartRenderVersion)return;
-    return Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false,editable:true,edits:{shapePosition:true,axisTitleText:false,titleText:false}});
+    return Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false,editable:true,edits:{shapePosition:true,axisTitleText:false}});
   }).then(()=>{
     if(version!==chartRenderVersion)return;
     try{Plotly.Plots.resize('cch')}catch(e){}
