@@ -1896,7 +1896,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2>', source)
         self.assertNotIn("' pp'", source)
-        self.assertIn("fm(da-db,0,'%',true)", source)
+        self.assertIn("fm(diferencia,1,'%',true)", source)
         self.assertIn("const cantidad=result.keys.length,igual=100/cantidad;", source)
         self.assertIn("result.best.weights[i]*100", source)
         self.assertIn("opt-w-track", source)
