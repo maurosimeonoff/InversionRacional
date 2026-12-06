@@ -17,7 +17,9 @@ La presentación utiliza una identidad editorial independiente inspirada en el l
 
 La bienvenida selecciona la entrada aleatoria antes de hacerse visible: no muestra un texto de respaldo ni permite acceder a la navegación lateral mientras está abierta. El banco distingue las traducciones textuales de las lecciones editoriales no literales y enlaza cada entrada con su fuente primaria.
 
-La navegación sigue una regla común: las vistas permanecen estables al desplazar el contenido; el scroll no cambia de sección ni activa efectos. Las secciones se abren mediante clic explícito en la navegación y reciben una transición breve y sutil. La preferencia del sistema por movimiento reducido se respeta.
+La navegación sigue una regla común: las cinco vistas permanecen estables; el scroll no cambia de sección ni activa efectos. La metodología no tiene pestaña propia: cada vista incorpora un botón «?» en la esquina superior derecha con una ayuda contextual específica, de una sola pantalla y sin desplazamiento interno. La ayuda resume objetivo, interpretación, premisas, fuentes y fechas de la sección activa. Las secciones se abren mediante clic explícito en la navegación y reciben una transición breve y sutil. La preferencia del sistema por movimiento reducido se respeta.
+
+En **Cartera**, el botón **Igual** asigna 34% a SPY, 33% a QQQ y 33% a BRK, la aproximación entera disponible a tercios. En **Comparativa**, la serie **Igual (1/N)** conserva su cálculo independiente sobre el universo de la comparativa.
 
 El universo de referencia comprende las 48 cartas oficiales a accionistas de 1977–2024. Al 05/12/2026, las 48 cartas tienen al menos una lección editorial no literal, vinculada a su documento original. Se incorporaron 48 lecciones en cuatro lotes y se conservaron las traducciones previas; no quedan cartas pendientes. El corpus también incluye mensajes y entrevistas posteriores enlazados a sus fuentes originales; las lecciones editoriales nunca se muestran entre comillas ni como citas literales.
 
