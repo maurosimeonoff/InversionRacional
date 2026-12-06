@@ -1694,7 +1694,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_arrastre_del_corte_ajusta_entrenamiento_en_pasos_de_diez(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function porcentajeEntrenamientoDesdeCorte(")
-        fin = source.index("\\nfunction calcularOptimo", inicio)
+        fin = source.index("function calcularOptimo", inicio)
         funcion = source[inicio:fin]
         script = (
             "const C={trainPct:70},idx=(x)=>[Number(x),Number(x)];"
