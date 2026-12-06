@@ -4250,16 +4250,22 @@ function drawC(){
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
+  const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
+  const columnasLeyenda=Math.max(1,Math.floor(anchoGrafico/110));
+  const filasLeyenda=Math.max(1,Math.ceil(tr.length/columnasLeyenda));
+  const margenSuperior=Math.max(42,Math.min(104,filasLeyenda*17+24));
+  const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));
+  const margenIzquierdo=Math.max(52,Math.min(68,fuenteGrafico*5.2));
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
-    margin:{l:56,r:12,t:42,b:30},hovermode:'x unified',showlegend:true,
-    legend:{orientation:'h',x:0,y:1.12,xanchor:'left',yanchor:'bottom',font:{family:'Inter, sans-serif',size:10,color:'#D9D2E1'},bgcolor:'rgba(0,0,0,0)',itemclick:'toggle',itemdoubleclick:'toggleothers'},
+    margin:{l:margenIzquierdo,r:12,t:margenSuperior,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:true,
+    legend:{orientation:'h',x:0,y:1.01,xanchor:'left',yanchor:'bottom',font:{family:'Inter, sans-serif',size:fuenteGrafico,color:'#D9D2E1'},bgcolor:'rgba(0,0,0,0)',itemclick:'toggle',itemdoubleclick:'toggleothers'},
     uirevision:'comparativa-base100-v3',
-    xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(($('cch').clientWidth||800)/90))),title:{text:''}}),
+    xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
-      domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',nticks:Math.max(3,Math.min(8,Math.floor(($('cch').clientHeight||420)/48))),
-      tickformat:',.0f',title:{text:'Índice base 100',font:{size:11,color:'#C9C1D2'}},
-      tickfont:{color:'#C9C1D2',size:10},gridcolor:'#30283E',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
+      domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',nticks:Math.max(3,Math.min(8,Math.floor(altoGrafico/48))),
+      tickformat:',.0f',title:{text:'Índice base 100',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+      tickfont:{color:'#C9C1D2',size:fuenteGrafico},gridcolor:'#30283E',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
     shapes:[
       ...(mostrarCorte?[{type:'line',editable:true,xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#BE82FF',width:1.7,dash:'dot'}},
