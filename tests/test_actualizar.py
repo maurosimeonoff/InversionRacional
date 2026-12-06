@@ -1762,11 +1762,15 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_comparativa_cabe_sin_scroll_vertical_interno(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#w #p2 .stats-overlay{", source)
-        self.assertIn("grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;", source)
+        self.assertIn("grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;", source)
+        self.assertIn("grid-template-rows:auto auto minmax(0,1fr)!important;", source)
+        self.assertIn("container-type:size;container-name:cmpstage", source)
         self.assertIn("position:relative!important;inset:auto!important;z-index:1!important;", source)
-        self.assertIn("height:auto!important;max-height:225px!important;min-height:0!important;", source)
+        self.assertNotIn("max-height:225px!important", source)
         self.assertIn("#w #p2 .chart-panel{", source)
-        self.assertIn("#w #p2 .chart-panel #cch{width:100%;height:100%;min-height:0;flex:1 1 auto}", source)
+        self.assertIn("#w #p2 .chart-panel #cch{", source)
+        self.assertIn("ResizeObserver", source)
+        self.assertIn("@container workspace (max-width:900px)", source)
         self.assertIn("#w #p2 .stats-overlay #ct th,#w #p2 .stats-overlay #ct td{", source)
         self.assertNotIn("panel.getBoundingClientRect().bottom", source[source.index("function drawMarkowitz(a,b){"):source.index("function sincronizarAplicarOptimo(){")])
         self.assertNotIn("result.basePoints.map", source)
@@ -1779,8 +1783,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="deltaHint"', source)
         self.assertNotIn(".delta-help", source)
         self.assertNotIn(".delta-note", source)
-        self.assertIn('<th class="delta-col">Δ</th>', source)
-        self.assertIn("Distancia hasta máximo", source)
+        self.assertNotIn('<th class="delta-col">Δ</th>', source)
+        self.assertIn('id="cmpDelta"', source)
+        self.assertIn("Máxima caída del rango", source)
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
         self.assertNotIn("Correlación vs.", source)
@@ -1806,7 +1811,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('class="cmp-toolbar-row cmp-toolbar-series"', source)
         self.assertIn('class="cmp-toolbar-row cmp-toolbar-settings"', source)
         self.assertIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
-        self.assertIn('grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important', source)
+        self.assertIn('grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;', source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
         self.assertIn('<div class="stats-overlay">', source)
         self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
@@ -1822,8 +1827,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#w #p2 .stats-overlay{", source)
         self.assertIn("width:auto!important;max-width:none!important;min-width:0!important;", source)
         self.assertIn("#w #p2 .chart-panel{", source)
-        self.assertIn("margin:{l:62,r:14,t:18,b:32}", source)
+        self.assertIn("margin:{l:56,r:12,t:42,b:30}", source)
         self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
+        self.assertIn("itemdoubleclick:'toggleothers'", source)
+        self.assertIn("Dif. vs SPY:", source)
+        self.assertIn("fillcolor:'rgba(161,0,255,.09)'", source)
+        self.assertIn("title:{text:'',subtitle:{text:''}}", source)
         inicio = source.index("function drawC(){")
         fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
@@ -1888,7 +1897,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2>', source)
         self.assertNotIn("' pp'", source)
         self.assertIn("fm(da-db,0,'%',true)", source)
-        self.assertIn("repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0))", source)
+        self.assertIn("const cantidad=result.keys.length,igual=100/cantidad;", source)
+        self.assertIn("result.best.weights[i]*100", source)
+        self.assertIn("opt-w-track", source)
+        self.assertIn("Δ vs Igual", source)
         self.assertNotIn("fm(pesos[tipo][activos.indexOf(activo)]||0,1,'%')", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("searchMethod:'multi-start'", source)
@@ -2004,8 +2016,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         formatted = subprocess.run(["node", "-e", "const fmtN=(v,d)=>String(v);"+fm + ";console.log(JSON.stringify([fm(NaN,0,'%'),fm(null,0,'%'),fm(0,0,'%')]));"], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(formatted.stdout), ["-","-","0%"])
         self.assertNotIn("'n/d'", source)
-        self.assertIn("pesos[tipo]===null?'-':", source)
-        self.assertIn("da===null||db===null?'-':", source)
+        self.assertIn("metricas.map(([label,key,d,u,ayuda])", source)
+        self.assertIn("if(C.dA&&C.dB&&st)", source)
+        self.assertIn("cmpDelta", source)
         weekly_script = (
             "let prices={SPY:[100,101,99,100,102,101],QQQ:[100,99,101,102,100,103],'BRK-A':[100,100.5,100.2,100.8,101,102]};"
             "let TS=Array.from({length:6},(_,i)=>Date.UTC(2026,0,1+i));"
@@ -2120,7 +2133,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
             "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'OPT'};let ca=0,cb=N-1;"
-            "const w={S:50,Q:30,B:20},table={innerHTML:''},$=()=>table;"
+            "const w={S:50,Q:30,B:20},nodes={ct:{innerHTML:''},cmpDelta:{innerHTML:''}},table=nodes.ct,$=id=>nodes[id];"
             "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
             "const colorDelta=()=>'#eee';"
             + seleccion + "\n" + funciones + "\n" + reparto + "\n" + render
@@ -2133,8 +2146,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
             + "if(!table.innerHTML.includes('Eficiencia (retorno/riesgo)')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
-            + "if(da&&db&&!table.innerHTML.includes('delta-col'))throw new Error('falta columna diferencial');"
-            + "if((!da||!db)&&table.innerHTML.includes('delta-col'))throw new Error('diferencial no se apagó');probadas++;"
+            + "if(da&&db&&!nodes.cmpDelta.innerHTML.includes('Δ '))throw new Error('falta resumen diferencial');"
+            + "if((!da||!db)&&nodes.cmpDelta.innerHTML.includes('Δ '))throw new Error('diferencial no se apagó');probadas++;"
             + "}}}"
             + "console.log(JSON.stringify({probadas,ultimo:table.innerHTML.length}));"
         )
@@ -2256,11 +2269,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("const yEtiqueta", draw)
         self.assertNotIn("Datos de entrenamiento", draw)
         self.assertNotIn("Datos de prueba", draw)
-        self.assertIn("margin:{l:62,r:14,t:18,b:32}", draw)
+        self.assertIn("margin:{l:56,r:12,t:42,b:30}", draw)
         self.assertIn("if(!Number.isFinite(lo)||!Number.isFinite(hi))", draw)
         self.assertNotIn("Datos de entrenamiento", draw)
         self.assertNotIn("Datos de prueba", draw)
-        self.assertIn("showlegend:false", draw)
+        self.assertIn("showlegend:true", draw)
+        self.assertIn("itemdoubleclick:'toggleothers'", source)
         self.assertNotIn("hiddenChartSeries", source)
         self.assertNotIn("plotly_legendclick", draw)
         self.assertNotIn("(actual/b0-1)*100", draw)
@@ -2287,7 +2301,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio = source.index("function drawC(){")
         fin = source.index("\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
-        self.assertIn("showlegend:false", draw)
+        self.assertIn("showlegend:true", draw)
+        self.assertIn("itemdoubleclick:'toggleothers'", source)
         self.assertNotIn("plotly_legendclick", draw)
         self.assertNotIn("hiddenChartSeries", source)
         self.assertIn("const disponibles=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['CG','OPT','EQ','SPY','QQQ','BRK-A']", source)
@@ -2296,7 +2311,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("dA:'CG',dB:'OPT'", source)
         self.assertIn("const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
-        self.assertIn("const diferencial=!!(C.dA&&C.dB)", source)
+        self.assertIn("if(C.dA&&C.dB&&st)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2757,7 +2772,8 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertNotIn("búsqueda por haz en saltos de 5%", source)
         self.assertIn("optWeightsOverlay", source)
         self.assertIn("TODOS_ETF+'\">Todos</option>", source)
-        self.assertIn("if(C.x!=='__TODOS__')for(const activo of activos){", source)
+        self.assertIn("const cantidad=result.keys.length,igual=100/cantidad;", source)
+        self.assertIn("const aviso=universo.broad||C.x===TODOS_ETF", source)
         self.assertIn(
             "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
             source,
@@ -2808,7 +2824,8 @@ class UniversoComparativaTests(unittest.TestCase):
         self.assertNotIn("searchBeamWidth", source)
         self.assertIn("optWeightsOverlay", source)
         self.assertIn("TODOS_ETF+'\">Todos</option>", source)
-        self.assertIn("if(C.x!=='__TODOS__')for(const activo of activos){", source)
+        self.assertIn("const cantidad=result.keys.length,igual=100/cantidad;", source)
+        self.assertIn("const aviso=universo.broad||C.x===TODOS_ETF", source)
         self.assertIn(
             "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
             source,
