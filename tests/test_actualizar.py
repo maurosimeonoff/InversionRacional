@@ -2479,7 +2479,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Cartera',carteraPesos", source)
         self.assertNotIn("result.basePoints.map", source)
         self.assertNotIn("result.frontier.map", source)
-        self.assertIn("Corte editable", source)
+        self.assertIn("Arrastrá la línea vertical", source)
         self.assertNotIn("punto('Equilibrado'", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertIn("SPY · State Street", source)
