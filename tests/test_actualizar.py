@@ -1862,12 +1862,12 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const inicio=Date.UTC(1999,2,10),fin=Date.UTC(2018,7,3);"
             "const TS=Array.from({length:2094},(_,i)=>inicio+(fin-inicio)*i/2093);"
             "const PX={f:TS.map(x=>new Date(x).toISOString().slice(0,10))};"
-            "const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0].slice(-2);};"
+            "const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};"
             + funcion
             + ";console.log(formatoTramoComparativa(0,2093));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(resultado.stdout.strip(), "10/03/99 a 03/08/18 · 19.4 años")
+        self.assertEqual(resultado.stdout.strip(), "10/03/1999 a 03/08/2018 · 19.4 años")
 
     def test_distancia_hasta_maximo_mide_la_suba_necesaria_para_recuperar_el_pico(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2183,11 +2183,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["llamadasCartera"], 2)
         self.assertEqual(valores["llamadasOptimo"], 3)
 
-    def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_aa(self):
+    def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_aaaa(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn('id="dateFromText"', source)
         self.assertIn('id="dateToText"', source)
-        self.assertIn('placeholder="dd/mm/aa"', source)
+        self.assertIn('placeholder="dd/mm/aaaa"', source)
         self.assertIn('class="calendar-button"', source)
         self.assertIn("gap:14px", source[source.index(".date-controls{"):source.index(".date-controls label")])
         inicio = source.index("function fechaDMYtoISO(valor){")
@@ -2197,7 +2197,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
         self.assertEqual(valores["fechas"], ["2026-12-01","2024-02-29",None,"2026-02-01","1999-12-01"])
-        self.assertEqual(valores["display"], "01/12/26")
+        self.assertEqual(valores["display"], "01/12/2026")
 
     def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
         source = open(app.__file__, encoding="utf-8").read()
