@@ -1802,7 +1802,12 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_comparativa_muestra_metadatos_junto_a_cada_titulo_y_expande_graficos(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn('<div class="section-head"><h1>Comparativa</h1></div>', source)
+        self.assertIn('<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>', source)
+        self.assertIn('<div class="ctl cmp-toolbar" id="cc">', source)
+        self.assertIn('class="cmp-toolbar-series"', source)
+        self.assertIn('class="cmp-toolbar-settings"', source)
+        self.assertIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
+        self.assertIn('grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important', source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
         self.assertIn('<div class="stats-overlay">', source)
         self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
