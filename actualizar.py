@@ -2988,7 +2988,7 @@ const AYUDA_PANTALLAS={
     bajada:'Evaluá la relación entre precio, ganancias esperadas y múltiplos de valuación del S&P 500.',
     para:'<p>Reúne la evolución del precio y de la ganancia por acción esperada, su relación estadística y la distribución del múltiplo precio/ganancias. Permite cambiar el período y alternar la escala logarítmica.</p>',
     lectura:'<p>El gráfico principal compara índices relativos con base 100. La escala logarítmica ayuda a leer variaciones proporcionales, pero no cambia los datos. La relación anual usa tramos no superpuestos. El percentil ubica el múltiplo actual dentro de su historia; no es un precio objetivo.</p>',
-    premisas:'<p>La GPA esperada a 12 meses se deriva de nivel del índice / múltiplo precio/ganancias de FactSet; es consenso, no resultado realizado. La proyección pondera el crecimiento del año restante y mantiene para CY+2 la tasa de CY+1, porque FactSet no publica CY+2 en esta serie.</p><p>La relación estadística es descriptiva: R² y correlación no prueban causalidad ni permiten inferir por sí solos la dirección futura del precio.</p>'
+    premisas:'<p>La ganancia por acción forward (GPA) esperada a 12 meses se deriva de nivel del índice / múltiplo precio/ganancias de FactSet; es consenso, no resultado realizado. La proyección pondera el crecimiento del año restante y mantiene para CY+2 la tasa de CY+1, porque FactSet no publica CY+2 en esta serie.</p><p>La relación estadística es descriptiva: R² y correlación no prueban causalidad ni permiten inferir por sí solos la dirección futura del precio.</p>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
