@@ -1807,7 +1807,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('class="cmp-toolbar-row cmp-toolbar-series"', source)
         self.assertIn('class="cmp-toolbar-row cmp-toolbar-settings"', source)
         self.assertIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
-        self.assertIn('grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important', source)
+        self.assertIn('grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important', source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
         self.assertIn('<div class="stats-overlay">', source)
         self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
@@ -2335,11 +2335,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("pdfplumber", workflow)
         self.assertIn("git add docs/index.html data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_dias_chequeados.csv", workflow)
         self.assertIn("Registrar hora real de inicio", workflow)
-        self.assertIn("issues: write", workflow)
-        self.assertIn("Abrir issue si falla el segundo intento", workflow)
-        self.assertIn("github.event.schedule == '30 23 * * *'", workflow)
-        self.assertIn("gh issue create", workflow)
-        self.assertIn("RUN_URL:", workflow)
+        self.assertNotIn("issues: write", workflow)
+        self.assertNotIn("gh issue", workflow.lower())
+        self.assertNotIn("RUN_URL:", workflow)
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.renderizar_payload(app.leer_cache())
@@ -2587,7 +2585,15 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('aria-label="Cerrar ayuda"', source)
         self.assertIn("AYUDA_PANTALLAS", source)
         self.assertIn("<li><b>Cartera:</b>", source)
-        self.assertIn("Igual distribuye el capital en 34/33/33", source)
+        self.assertIn("Igual reparte el capital en 34/33/33.", source)
+        inicio_ayuda = source.index("const AYUDA_PANTALLAS={")
+        fin_ayuda = source.index("\\n};\\nconst ayudaEsc", inicio_ayuda)
+        bloque_ayuda = source[inicio_ayuda:fin_ayuda]
+        for campo in ("para", "lectura", "premisas"):
+            listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
+            self.assertEqual(len(listas), 5)
+            for lista in listas:
+                self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
         self.assertIn("<li><b>Base 100:</b>", source)
         self.assertNotIn("CAGR", source)
