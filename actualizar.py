@@ -3154,7 +3154,7 @@ const AYUDA_PANTALLAS={
     bajada:'Ajustá SPY, QQQ y BRK para observar la exposición final de la cartera.',
     para:'<ul><li>Mové los pesos o elegí una asignación rápida.</li><li>Establecer guarda la mezcla para próximas consultas.</li><li>Igual distribuye el capital en 34/33/33 por precisión entera.</li></ul>',
     lectura:'<ul><li><b>Cartera:</b> resume la asignación original.</li><li><b>Ponderación:</b> ordena empresas por aporte y muestra el acumulado.</li><li><b>Consolidado:</b> agrupa sectores; el detalle separa SPY, QQQ y BRK.</li></ul>',
-    premisas:'<ul><li>Cada aporte combina el peso de la tenencia con la asignación de su fuente.</li><li>BRK dentro de SPY se sustituye por su composición para evitar doble conteo.</li><li>Efectivo y futuros se separan; el residual BRK no valúa negocios privados.</li></ul>'
+    premisas:'<ul><li>El aporte combina el peso de la tenencia con la asignación de su fuente.</li><li>BRK dentro de SPY se sustituye por su composición para evitar doble conteo.</li><li>Efectivo, futuros y residual BRK se muestran por separado; el residual no valúa privados.</li><li>El último cierre contempla feriados recurrentes y cierres anticipados de NYSE.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -3232,7 +3232,7 @@ function ayudaFuentes(n){
   }
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
-    '<li>Fuente: '+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir informe PDF'):'Informe PDF no disponible')+'.</li>'+
+    '<li><b>S&amp;P 500 · FactSet:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','Earnings Insight')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir informe PDF'):'Informe PDF no disponible')+'.</li>'+
     '<li>Histórico: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'; verificado '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'.</li>'+
     '</ul>';
 }
