@@ -1824,6 +1824,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("width:auto!important;max-width:none!important;min-width:0!important;", source)
         self.assertIn("#w #p2 .chart-panel{", source)
         self.assertIn("margin:{l:62,r:14,t:18,b:32}", source)
+        self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
         inicio = source.index("function drawC(){")
         fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
