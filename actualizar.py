@@ -4562,7 +4562,7 @@ def extraer_cache_pagina(ruta="docs/index.html"):
 
     from lxml import html as lxml_html
     doc = lxml_html.fromstring(fuente)
-    nodos_p3 = doc.xpath('//*[@id="p3"]')
+    nodos_p3 = doc.xpath('//*[@id=$vista]', vista="p3")
     p3 = nodos_p3[0] if nodos_p3 else None
     p4 = doc.get_element_by_id("p4")
 
