@@ -1180,7 +1180,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="mt method-comparativa">
   <h4>03 · Rendimiento y optimización</h4>
-  <ul><li><b>Retornos:</b> Yahoo Close ajustado por splits + dividendos; se reinvierte el 65% neto (35% de retención supuesta).</li><li><b>Objetivo:</b> maximizar CAGR / volatilidad negativa anualizada sobre retornos diarios inferiores a 0%; cartera long-only.</li><li><b>Muestra:</b> entrenamiento configurable de 0% a 90%, en pasos de 10% (70% por defecto). Con 0% no hay optimización ni tramo de prueba.</li><li><b>Ejecución:</b> rebalanceo anual y fricción de 0,1815% sobre el volumen transado; sin costo inicial de conformación. Universo de ETF vigentes (sesgo de supervivencia); búsqueda multicomienzo y refinamiento local, sin garantía de óptimo global.</li></ul>
+  <ul><li><b>Retornos:</b> Yahoo Close (ajustado por splits) + 65% de las distribuciones registradas, reinvertidas en fecha ex. El 35% de retención supuesta es un supuesto del modelo aplicado a distribuciones, no al precio; no representa una retención fiscal individual. La regla general del <a href="https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens" target="_blank" rel="noopener">IRS</a> para dividendos estadounidenses pagados a no residentes es 30%, salvo reducción por tratado.</li><li><b>Objetivo:</b> maximizar CAGR / volatilidad negativa anualizada sobre retornos diarios inferiores a 0%; cartera long-only.</li><li><b>Muestra:</b> entrenamiento configurable de 0% a 90%, en pasos de 10% (70% por defecto). Con 0% no hay optimización ni tramo de prueba.</li><li><b>Ejecución:</b> rebalanceo anual y fricción de 0,1815% sobre el volumen transado; sin costo inicial de conformación. Universo de ETF vigentes (sesgo de supervivencia); búsqueda multicomienzo y refinamiento local, sin garantía de óptimo global.</li></ul>
  </div>
  <div class="mt method-quality">
   <h4>04 · S&amp;P 500 y controles</h4>
@@ -1821,11 +1821,13 @@ function actualizarPanelOptimo(result){
   const lista=asignados.map(x=>'<div class="opt-w-item"><span>'+x.k+'</span><b>'+fm(x.p,1,'%')+'</b></div>').join('');
   const cagr=fm(result.best.cagr*100,1,'%'),riesgo=fm(result.best.downsideVol*100,1,'%');
   const ratio=Number.isNaN(result.best.score)?'—':fm(result.best.score,2,'');
-  const nota=omitidos?' · '+omitidos+' sin historia completa':'';
+  const cobertura=universo.broad
+    ?' · '+universo.available+'/'+universo.total+' activos con historia completa; ETF vigentes (sesgo de supervivencia)'
+    :(omitidos?' · '+omitidos+' sin historia completa':'');
   panel.innerHTML='<div class="opt-w-title"><b>Óptimo · Todos</b><span>'+asignados.length+' posiciones</span></div>'+
     '<div class="opt-w-grid">'+lista+'</div>'+
     '<div class="opt-w-metrics">CAGR '+cagr+' · Vol. negativa '+riesgo+' · Eficiencia '+ratio+'</div>'+
-    '<div class="opt-w-foot">'+result.best.plan.label+' · '+(result.searchEvaluations||0).toLocaleString('es-AR')+' evaluaciones'+nota+'</div>';
+    '<div class="opt-w-foot">'+result.best.plan.label+' · '+(result.searchEvaluations||0).toLocaleString('es-AR')+' evaluaciones'+cobertura+'</div>';
   panel.hidden=false;
 }
 function reactOpt(traces,layout,options=cfg){
@@ -1866,7 +1868,7 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra;
+  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra+' · Simulación retrospectiva; no es recomendación ni garantiza resultados futuros.';
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
