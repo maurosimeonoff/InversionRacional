@@ -1765,6 +1765,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;", source)
         self.assertIn("grid-template-rows:minmax(0,1fr)!important;", source)
         self.assertIn("container-type:size;container-name:cmpstage", source)
+        self.assertIn("grid-template-rows:auto minmax(0,1fr)!important;", source)
+        self.assertIn("flex:none!important;width:100%;height:100%!important;", source)
         self.assertIn("position:relative!important;inset:auto!important;z-index:1!important;", source)
         self.assertNotIn("max-height:225px!important", source)
         self.assertIn("#w #p2 .chart-panel{", source)
