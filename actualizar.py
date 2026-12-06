@@ -4562,55 +4562,86 @@ def extraer_cache_pagina(ruta="docs/index.html"):
 
     from lxml import html as lxml_html
     doc = lxml_html.fromstring(fuente)
-    p3, p4 = doc.get_element_by_id("p3"), doc.get_element_by_id("p4")
-    bloques = p3.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " mt ")]')
+    nodos_p3 = doc.xpath('//*[@id="p3"]')
+    p3 = nodos_p3[0] if nodos_p3 else None
+    p4 = doc.get_element_by_id("p4")
 
-    def bloque_numero(numero):
-        # Admite títulos actuales con cero inicial (02) y la estructura previa sin él (2).
-        for nodo in bloques:
-            titulos = nodo.xpath("./h4")
-            if not titulos:
-                continue
-            m = re.match(r"\s*0*(\d+)\s*[·.-]", titulos[0].text_content())
-            if m and int(m.group(1)) == numero:
-                return nodo
-        return None
+    if p3 is not None:
+        bloques = p3.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " mt ")]')
 
-    def bloque(prefijo):
-        for nodo in bloques:
-            titulos = nodo.xpath("./h4")
-            if titulos and titulos[0].text_content().strip().startswith(prefijo):
-                return nodo
-        raise RuntimeError(f"No se encontró en la página publicada la sección «{prefijo}».")
+        def bloque_numero(numero):
+            # Admite títulos actuales con cero inicial (02) y la estructura previa sin él (2).
+            for nodo in bloques:
+                titulos = nodo.xpath("./h4")
+                if not titulos:
+                    continue
+                m = re.match(r"\\s*0*(\\d+)\\s*[·.-]", titulos[0].text_content())
+                if m and int(m.group(1)) == numero:
+                    return nodo
+            return None
 
-    bloque_fuentes = bloque_numero(2) or bloque("2 · Fuentes y fechas")
-    tabla_fechas = bloque_fuentes.xpath("./table")
-    if not tabla_fechas:
-        raise RuntimeError("La página publicada no contiene la tabla de fechas.")
+        def bloque(prefijo):
+            for nodo in bloques:
+                titulos = nodo.xpath("./h4")
+                if titulos and titulos[0].text_content().strip().startswith(prefijo):
+                    return nodo
+            raise RuntimeError(f"No se encontró en la página publicada la sección «{prefijo}».")
 
-    # Estructura actual: 03 = comparativa; 04 = GPA forward y controles.
-    bloque_comparativa = bloque_numero(3)
-    bloque_controles = bloque_numero(4)
-    if bloque_comparativa is not None and bloque_controles is not None:
-        from lxml import etree
-        listas_control = bloque_controles.xpath("./ul")
-        if len(listas_control) < 2:
-            raise RuntimeError("La metodología publicada no contiene los dos bloques de criterios y salvedades.")
-        criterios = etree.tostring(listas_control[0], encoding="unicode", method="html")
-        salvedades = etree.tostring(listas_control[1], encoding="unicode", method="html")
-        comparativa = _contenido_despues_del_titulo(bloque_comparativa)
+        bloque_fuentes = bloque_numero(2) or bloque("2 · Fuentes y fechas")
+        tabla_fechas = bloque_fuentes.xpath("./table")
+        if not tabla_fechas:
+            raise RuntimeError("La página publicada no contiene la tabla de fechas.")
+
+        # Estructura histórica: 03 = comparativa; 04 = GPA forward y controles.
+        bloque_comparativa = bloque_numero(3)
+        bloque_controles = bloque_numero(4)
+        if bloque_comparativa is not None and bloque_controles is not None:
+            from lxml import etree
+            listas_control = bloque_controles.xpath("./ul")
+            if len(listas_control) < 2:
+                raise RuntimeError("La metodología publicada no contiene los dos bloques de criterios y salvedades.")
+            criterios = etree.tostring(listas_control[0], encoding="unicode", method="html")
+            salvedades = etree.tostring(listas_control[1], encoding="unicode", method="html")
+            comparativa = _contenido_despues_del_titulo(bloque_comparativa)
+        else:
+            # Compatibilidad con páginas anteriores que separaban criterios y comparativa.
+            criterios = _contenido_despues_del_titulo(bloque("3 · Criterios de cálculo"))
+            salvedades = _contenido_despues_del_titulo(bloque("4 · Controles y salvedades"))
+            comparativa = _contenido_despues_del_titulo(bloque("5 · Comparativa cuantitativa"))
+        fechas = _inner_html(tabla_fechas[0])
     else:
-        # Compatibilidad con páginas anteriores que separaban criterios y comparativa.
-        criterios = _contenido_despues_del_titulo(bloque("3 · Criterios de cálculo"))
-        salvedades = _contenido_despues_del_titulo(bloque("4 · Controles y salvedades"))
-        comparativa = _contenido_despues_del_titulo(bloque("5 · Comparativa cuantitativa"))
+        # La versión actual eliminó la pestaña Metodología y trasladó las fuentes a la ayuda contextual.
+        ayuda_fuentes = objeto("AYUDA_FUENTES", ",AYUDA_FUENTES=", ",CITAS_BUFFETT=")
+        if not isinstance(ayuda_fuentes, dict) or not ayuda_fuentes:
+            raise RuntimeError("La página publicada no contiene las fuentes de la ayuda contextual.")
+        from lxml import etree
+        tabla = etree.Element("table")
+        for nombre, datos in ayuda_fuentes.items():
+            datos = datos if isinstance(datos, dict) else {}
+            fila = etree.SubElement(tabla, "tr")
+            nombre_celda = etree.SubElement(fila, "td")
+            url = datos.get("url")
+            if url:
+                enlace = etree.SubElement(nombre_celda, "a", href=str(url))
+                enlace.text = str(nombre)
+            else:
+                nombre_celda.text = str(nombre)
+            etree.SubElement(fila, "td").text = str(datos.get("fecha") or "s/d")
+            etree.SubElement(fila, "td").text = str(datos.get("detalle") or "")
+        fechas = _inner_html(tabla)
+        # Estos campos se conservan por compatibilidad del esquema del caché;
+        # la interfaz actual muestra las premisas en cada ayuda contextual.
+        criterios = metodologia_criterios()
+        salvedades = metodologia_salvedades()
+        comparativa = metodologia_comparativa()
+
     directorio = p4.xpath('.//*[contains(concat(" ", normalize-space(@class), " "), " sb ")]')
     titulos_privados = p4.xpath('.//*[@id="privadosTitle"]')
     if not directorio or not titulos_privados:
         raise RuntimeError("La página publicada no contiene el directorio de subsidiarias.")
     return {
         "schema": 1, "D": D, "meta": meta, "PX": PX, "BRK_FIN": BRK_FIN, "SPX": SPX,
-        "fechas": _inner_html(tabla_fechas[0]), "criterios": criterios,
+        "fechas": fechas, "criterios": criterios,
         "salvedades": salvedades, "comparativa": comparativa,
         "subs": _inner_html(directorio[0]),
         "titulo_privados": titulos_privados[0].text_content().strip(),
