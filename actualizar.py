@@ -4545,7 +4545,16 @@ def extraer_cache_pagina(ruta="docs/index.html"):
     PX = objeto("PX", ",PX=", ",BF=")
     tiene_spx = ",SPX=" in fuente
     BRK_FIN = objeto("BF", ",BF=", ",SPX=" if tiene_spx else ",$=")
-    SPX = objeto("SPX", ",SPX=", ",CITAS_BUFFETT=" if ",CITAS_BUFFETT=" in fuente[fuente.find(",SPX="):] else ",$=") if tiene_spx else {}
+    if tiene_spx:
+        inicio_spx = fuente.find(",SPX=")
+        marcadores_spx = (",AYUDA_FUENTES=", ",CITAS_BUFFETT=", ",$=")
+        cierres_spx = [(fuente.find(marcador, inicio_spx + len(",SPX=")), marcador)
+                       for marcador in marcadores_spx]
+        cierres_spx = [(posicion, marcador) for posicion, marcador in cierres_spx if posicion >= 0]
+        siguiente_spx = min(cierres_spx, key=lambda item: item[0])[1] if cierres_spx else ",$="
+        SPX = objeto("SPX", ",SPX=", siguiente_spx)
+    else:
+        SPX = {}
     if not isinstance(D, dict) or not all(k in D for k in ("t", "s", "q", "b")):
         raise RuntimeError("La página publicada no contiene una cartera válida.")
     if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
