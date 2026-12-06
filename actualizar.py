@@ -39,7 +39,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
 #           (parámetro Otro_activo). Sin recorte de historia para los activos del catálogo. El selector y la comparativa guardan su estado con "Establecer".
-# Interfaz: navegación de seis pantallas, con Ganancias de SPX entre Global y Berkshire Hathaway. Gráficos de cartera sin zoom; comparativa y ganancias permiten explorar períodos.
+# Interfaz: cinco pantallas operativas; la metodología se presenta como ayuda contextual por pantalla, sin pestaña independiente. Gráficos de cartera sin zoom; comparativa y ganancias permiten explorar períodos.
 # =====================================================================================================
 
 import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
@@ -2695,6 +2695,122 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w #p3 .method-sources table{table-layout:auto}
  #w #p3 .method-sources td{overflow-wrap:anywhere}
 }
+
+/* Ayuda contextual común: acceso superpuesto y modal de una sola pantalla. */
+#w .pages{position:relative}
+#w .screen-help-button{
+ position:absolute;top:7px;right:10px;z-index:140;
+ display:grid;place-items:center;width:32px;height:32px;
+ border:1px solid #62447C;border-radius:50%;
+ background:rgba(21,17,30,.94);color:#E7C9FF;
+ font:700 17px/1 Inter,ui-sans-serif,system-ui,sans-serif;
+ cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.24);
+}
+#w .screen-help-button:hover{border-color:#C58AFF;background:#271A35;color:#FFF}
+#w .screen-help-button:focus-visible{outline:2px solid #C58AFF;outline-offset:3px}
+#w .screen-help-tooltip{
+ position:absolute;top:calc(100% + 8px);right:0;z-index:150;
+ width:max-content;max-width:min(260px,80vw);padding:7px 10px;
+ border:1px solid #493653;border-radius:7px;background:#15111E;
+ color:#F5F1FA;font:500 11px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;
+ white-space:normal;text-align:right;box-shadow:0 6px 20px rgba(0,0,0,.3);
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-3px);
+ transition:opacity .14s ease,transform .14s ease,visibility .14s ease;
+}
+#w .screen-help-button:hover .screen-help-tooltip,
+#w .screen-help-button:focus-visible .screen-help-tooltip{
+ opacity:1;visibility:visible;transform:translateY(0)
+}
+#w .section-head{padding-right:43px}
+#w #p4>h1{max-width:calc(100% - 43px)}
+#w .screen-help-backdrop{
+ position:fixed;inset:0;z-index:100000;display:grid;place-items:center;
+ padding:clamp(10px,2vw,24px);background:rgba(5,3,9,.76);
+ -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+}
+#w .screen-help-backdrop[hidden]{display:none!important}
+#w .screen-help-dialog{
+ position:relative;display:flex;flex-direction:column;
+ width:min(1440px,calc(100vw - 32px));
+ height:min(860px,calc(100dvh - 32px));min-height:0;overflow:hidden;
+ padding:clamp(13px,2vw,25px);
+ border:1px solid #493653;border-radius:15px;
+ background:linear-gradient(145deg,#191421 0%,#0C0A11 100%);
+ color:#F5F1FA;box-shadow:0 24px 90px rgba(0,0,0,.62);
+}
+#w .screen-help-header{
+ display:flex;flex:0 0 auto;align-items:flex-start;justify-content:space-between;
+ gap:18px;min-width:0;padding:0 45px 12px 0;
+ border-bottom:1px solid rgba(197,138,255,.22);
+}
+#w .screen-help-heading{min-width:0}
+#w .screen-help-kicker{
+ display:block;margin:0 0 4px;color:#C58AFF;
+ font:750 9px/1.25 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.18em;
+}
+#w .screen-help-header h2{
+ margin:0;color:#FFF;font:650 clamp(18px,2vw,25px)/1.15 Inter,ui-sans-serif,system-ui,sans-serif;
+ letter-spacing:-.025em;text-transform:none;
+}
+#w .screen-help-header p{
+ margin:5px 0 0;color:#BFB4CC;
+ font:400 clamp(10px,.9vw,12px)/1.35 Inter,ui-sans-serif,system-ui,sans-serif;
+}
+#w .screen-help-close{
+ position:absolute;top:11px;right:12px;z-index:2;
+ display:grid;place-items:center;width:32px;height:32px;padding:0;
+ border:1px solid #62447C;border-radius:50%;background:#21192B;color:#FFF;
+ font:400 24px/1 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;
+}
+#w .screen-help-close:hover{background:#A100FF;border-color:#C58AFF}
+#w .screen-help-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,1.1vw,14px);
+ flex:1 1 auto;min-height:0;padding-top:clamp(9px,1.2vw,15px);overflow:hidden;
+}
+#w .screen-help-card{
+ min-width:0;min-height:0;overflow:hidden;padding:clamp(9px,1.15vw,15px);
+ border:1px solid #34283F;border-left:2px solid #754A91;border-radius:9px;
+ background:rgba(24,19,31,.86);
+}
+#w .screen-help-card h3{
+ margin:0 0 7px;color:#D5A9FF;
+ font:750 clamp(9px,.82vw,11px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
+ letter-spacing:.055em;text-transform:uppercase;
+}
+#w .screen-help-card p,#w .screen-help-card li{
+ margin:0 0 5px;color:#DED7E6;
+ font:400 clamp(9px,.82vw,12px)/1.42 Inter,ui-sans-serif,system-ui,sans-serif;
+ overflow-wrap:anywhere;
+}
+#w .screen-help-card ul{margin:0;padding:0 0 0 15px}
+#w .screen-help-card li{padding-left:1px}
+#w .screen-help-card b{color:#FFF;font-weight:700}
+#w .screen-help-card a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.35)}
+#w .screen-help-card a:hover{color:#FFF;border-color:#FFF}
+@media(max-width:760px){
+ #w .screen-help-dialog{width:calc(100vw - 20px);height:calc(100dvh - 20px);padding:11px;border-radius:12px}
+ #w .screen-help-grid{gap:6px;padding-top:8px}
+ #w .screen-help-card{padding:7px}
+ #w .screen-help-card h3{font-size:9px;margin-bottom:5px}
+ #w .screen-help-card p,#w .screen-help-card li{font-size:9px;line-height:1.32;margin-bottom:4px}
+ #w .screen-help-header{padding-bottom:8px}
+ #w .screen-help-header h2{font-size:17px}
+ #w .screen-help-header p{font-size:9.5px}
+}
+@media(max-height:560px){
+ #w .screen-help-dialog{height:calc(100dvh - 16px);padding:9px}
+ #w .screen-help-grid{gap:5px;padding-top:6px}
+ #w .screen-help-card{padding:6px}
+ #w .screen-help-card h3{font-size:8.5px;margin-bottom:3px}
+ #w .screen-help-card p,#w .screen-help-card li{font-size:8.5px;line-height:1.22;margin-bottom:3px}
+ #w .screen-help-header{padding-bottom:6px}
+ #w .screen-help-header h2{font-size:15px}
+ #w .screen-help-header p{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ #w .screen-help-tooltip{transition:none}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -2733,16 +2849,16 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
- <div class="nav-group nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c3-1.5 5.7-1.2 8 1v13c-2.3-2.2-5-2.5-8-1zM20 5.5c-3-1.5-5.7-1.2-8 1v13c2.3-2.2 5-2.5 8-1z"/></svg><span>Metodología</span></button></div>
-</aside>
+ </aside>
 <main class="pages" inert>
+<button id="screenHelpButton" class="screen-help-button" type="button" aria-label="Más información sobre esta pantalla" aria-haspopup="dialog" aria-controls="screenHelpBackdrop"><span aria-hidden="true">?</span><span class="screen-help-tooltip" role="tooltip">Más información sobre esta pantalla</span></button>
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
 <div class="section-head"><h1 id="tt"></h1><div class="sub" id="st"></div></div>
 <div class="ctl">
  <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
  <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
  <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
- <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="spy100">SPY 100%</button><button id="qqq100">QQQ 100%</button><button id="brk100">BRK 100%</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
+ <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="spy100">SPY 100%</button><button id="qqq100">QQQ 100%</button><button id="brk100">BRK 100%</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
 <div class="gr">
  <div><h3>Cartera</h3><p id="s1"></p><div id="g1"></div></div>
@@ -2810,42 +2926,167 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div id="brkFlow"></div>
 
 </section>
-<section id="p3" class="view" role="tabpanel" aria-labelledby="nav3" tabindex="-1" style="display:none">
-<div class="section-head method-head">
- <h1>Metodología</h1>
- <div class="sub">Fuentes, supuestos y límites del modelo · Herramienta analítica, no asesoramiento financiero.</div>
-</div>
-<div class="method-grid">
- <div class="mt method-exposure">
-  <h4>01 · Exposición consolidada</h4>
-  <p>SPY, QQQ y BRK se descomponen por tenencia. La exposición final consolida cada empresa una sola vez.</p>
-  <table class="kp" id="kp"></table>
-  <p class="method-note">Residual BRK = capitalización − acciones públicas − efectivo bruto. Es una exposición implícita, no una valuación de sus negocios privados.</p>
- </div>
- <div class="mt method-sources">
-  <h4>02 · Fuentes y fechas</h4>
-  <table class="kp">__FECHAS__</table>
-  <p class="method-note">Cada fuente conserva su fecha efectiva. Las diferencias temporales se muestran; no se fuerzan fechas comunes.</p>
- </div>
- <div class="mt method-comparativa">
-  <h4>03 · Rendimiento y optimización</h4>
-  __COMPARATIVA__
- </div>
- <div class="mt method-quality">
-  <h4>04 · S&amp;P 500 y controles</h4>
-  __CRITERIOS__
-  __SALVEDADES__
- </div>
-</div>
-</section>
 </main>
+
+<div id="screenHelpBackdrop" class="screen-help-backdrop" hidden aria-hidden="true">
+ <section class="screen-help-dialog" role="dialog" aria-modal="true" aria-labelledby="screenHelpTitle" aria-describedby="screenHelpLead">
+  <header class="screen-help-header">
+   <div class="screen-help-heading">
+    <span class="screen-help-kicker">GUÍA DE USO</span>
+    <h2 id="screenHelpTitle">Más información</h2>
+    <p id="screenHelpLead"></p>
+   </div>
+   <button id="screenHelpClose" class="screen-help-close" type="button" aria-label="Cerrar ayuda">×</button>
+  </header>
+  <div class="screen-help-grid">
+   <article class="screen-help-card"><h3>Para qué sirve</h3><div id="screenHelpPurpose"></div></article>
+   <article class="screen-help-card"><h3>Cómo interpretar la información</h3><div id="screenHelpReading"></div></article>
+   <article class="screen-help-card"><h3>Premisas y limitaciones</h3><div id="screenHelpPremises"></div></article>
+   <article class="screen-help-card"><h3>Fuentes y fechas</h3><div id="screenHelpSources"></div></article>
+  </div>
+ </section>
+</div>
 
 </div>
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
 (function(){
-const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,CITAS_BUFFETT=__BUFFETT_QUOTES__,$=id=>document.getElementById(id);
+
+const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,AYUDA_FUENTES=__AYUDA_FUENTES__,CITAS_BUFFETT=__BUFFETT_QUOTES__,$=id=>document.getElementById(id);
+const AYUDA_PANTALLAS={
+  1:{
+    titulo:'Cartera',
+    bajada:'Ajustá la asignación entre SPY, QQQ y Berkshire Hathaway y observá qué empresas y sectores explican la exposición final.',
+    para:'<p>Permite cambiar los pesos de SPY, QQQ y BRK, aplicar una cartera guardada o usar accesos rápidos. Los gráficos y la tabla muestran cómo esa asignación se transforma en exposición económica por empresa y sector.</p>',
+    lectura:'<p><b>Cartera</b> resume la asignación original. <b>Ponderación</b> ordena las empresas por aporte y muestra el acumulado. <b>Consolidado</b> agrupa la exposición por sector y categorías especiales. El detalle separa aportes de SPY, QQQ y BRK.</p>',
+    premisas:'<p>El aporte es el peso de cada tenencia multiplicado por la asignación de su fuente. BRK incluida dentro de SPY se sustituye por su composición y se suma a BRK directa, sin doble conteo.</p><p>Solo efectivo identificado se clasifica como efectivo. Futuros, colaterales y dividendos pendientes permanecen separados. El residual BRK es capitalización menos posiciones públicas y efectivo bruto; no es una valuación de privados. <b>Igual</b> fija 34/33/33 por la precisión entera de los controles.</p>'
+  },
+  2:{
+    titulo:'Comparativa',
+    bajada:'Contrastá rendimiento, riesgo y evolución de una inversión inicial equivalente entre distintas series y períodos.',
+    para:'<p>Elegí las series, el ETF adicional, el porcentaje de entrenamiento, el período y el diferencial estadístico. Podés ocultar series, cambiar fechas y comparar el resultado de la cartera con el Óptimo, Igual, SPY, QQQ o BRK.</p>',
+    lectura:'<p>El gráfico expresa cuánto valdrían <b>US$ 100</b> invertidos al inicio del tramo. La tabla resume retorno y riesgo para las mismas fechas; el diferencial resta las dos series seleccionadas. Las métricas de riesgo no equivalen a una garantía de pérdida máxima.</p>',
+    premisas:'<p>El Óptimo maximiza CAGR / volatilidad negativa, con pesos long-only. Entrenamiento predeterminado 70% (selector 0–90%); 0% desactiva la optimización. Óptimo, Cartera e <b>Igual (1/N)</b> usan rebalanceo anual y fricción de 0,1815% sobre lo transado, sin costo inicial. La búsqueda es heurística, no garantiza el óptimo global.</p><p>El índice reinvierte el 65% de las distribuciones registradas; el 35% restante es una retención supuesta, no una tasa fiscal individual. El catálogo de ETF vigentes tiene sesgo de supervivencia.</p>'
+  },
+  4:{
+    titulo:'Privados',
+    bajada:'Consultá el directorio de empresas que Berkshire Hathaway enlaza en su sitio oficial.',
+    para:'<p>La lista permite abrir la página de cada negocio enlazado por Berkshire Hathaway. El objetivo es facilitar la consulta de las participaciones y subsidiarias que la compañía presenta en su directorio.</p>',
+    lectura:'<p>Cada nombre es un enlace a su página de referencia. El total informado cuenta nombres enlazados únicos; no representa necesariamente la cantidad de sociedades legales ni una ponderación económica.</p>',
+    premisas:'<p>Esta pantalla es un directorio, no una valuación. No estima ventas, valor de mercado, participación accionaria ni peso de cada negocio. Tampoco incorpora estas empresas como tenencias cotizadas en la cartera consolidada.</p>'
+  },
+  5:{
+    titulo:'Resultados de Berkshire Hathaway',
+    bajada:'Revisá la evolución trimestral de ingresos, gastos y resultados informados por Berkshire Hathaway.',
+    para:'<p>Permite entender de qué negocios provienen los ingresos del grupo y cómo se reconcilian con los resultados consolidados del trimestre.</p>',
+    lectura:'<p>El Sankey representa importes: el ancho de cada flujo es proporcional al monto informado. Los valores actuales se comparan con el mismo trimestre del año previo. El margen operativo compara resultado operativo con ingresos. Si partidas negativas impiden un flujo positivo coherente, se muestra el detalle tabular en lugar de inventar flujos.</p>',
+    premisas:'<p>Se toma el último informe trimestral oficial disponible y se compara contra el mismo trimestre del año anterior para reducir distorsiones estacionales. Los segmentos se reconcilian con el estado consolidado. Las ganancias de inversión y otras partidas contables se mantienen diferenciadas del resultado operativo.</p>'
+  },
+  6:{
+    titulo:'Ganancias del S&P 500',
+    bajada:'Evaluá la relación entre precio, ganancias esperadas y múltiplos de valuación del S&P 500.',
+    para:'<p>Reúne la evolución del precio y de la ganancia por acción esperada, su relación estadística y la distribución del múltiplo precio/ganancias. Permite cambiar el período y alternar la escala logarítmica.</p>',
+    lectura:'<p>El gráfico principal compara índices relativos con base 100. La escala logarítmica ayuda a leer variaciones proporcionales, pero no cambia los datos. La relación anual usa tramos no superpuestos. El percentil ubica el múltiplo actual dentro de su historia; no es un precio objetivo.</p>',
+    premisas:'<p>La GPA esperada a 12 meses se deriva de nivel del índice / múltiplo precio/ganancias de FactSet; es consenso, no resultado realizado. La proyección pondera el crecimiento del año restante y mantiene para CY+2 la tasa de CY+1, porque FactSet no publica CY+2 en esta serie.</p><p>La relación estadística es descriptiva: R² y correlación no prueban causalidad ni permiten inferir por sí solos la dirección futura del precio.</p>'
+  }
+};
+const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function ayudaEnlace(url,texto){
+  const u=String(url||'');
+  if(!/^https:\/\//i.test(u))return ayudaEsc(texto);
+  return '<a href="'+ayudaEsc(u)+'" target="_blank" rel="noopener noreferrer">'+ayudaEsc(texto)+'</a>';
+}
+function ayudaFecha(nombre){
+  const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
+  return ayudaEsc(f.fecha||'fecha no disponible');
+}
+function ayudaLinkFuente(nombre,alternativa,etiqueta){
+  const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
+  return ayudaEnlace(f.url||alternativa,etiqueta||nombre);
+}
+function ayudaFechaPrecios(){
+  const fechas=PX&&Array.isArray(PX.f)?PX.f:[];
+  if(!fechas.length)return 'fecha no disponible';
+  const x=String(fechas[fechas.length-1]||'');
+  const m=x.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m?m[3]+'/'+m[2]+'/'+m[1].slice(-2):ayudaEsc(x);
+}
+function ayudaFuentes(n){
+  const consulta=ayudaEsc((M&&M.consulta)||'s/d');
+  if(n===1){
+    return '<ul>'+
+      '<li>'+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'</li>'+
+      '<li>'+ayudaLinkFuente('QQQ · Invesco','https://www.invesco.com/qqq-etf/en/home.html')+' · '+ayudaFecha('QQQ · Invesco')+'</li>'+
+      '<li>'+ayudaLinkFuente('BRK · acciones','https://www.cnbc.com/berkshire-hathaway-portfolio/')+' · '+ayudaFecha('BRK · acciones')+'; efectivo '+ayudaFecha('BRK · efectivo bruto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'. '+ayudaEnlace('https://www.sec.gov/edgar/search/','SEC EDGAR / 13F')+'</li>'+
+      '<li>Consulta: '+consulta+' (Buenos Aires). Las fechas efectivas se conservan por proveedor.</li>'+
+      '</ul>';
+  }
+  if(n===2){
+    return '<ul>'+
+      '<li>Precios y distribuciones: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'; última fecha incluida '+ayudaFechaPrecios()+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+      '<li>La retención de 35% es un supuesto del modelo. Como referencia general, el '+ayudaEnlace('https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens','IRS')+' establece 30% para ciertos dividendos de fuente estadounidense a no residentes, salvo reducciones aplicables.</li>'+
+      '</ul>';
+  }
+  if(n===4){
+    return '<ul><li>'+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','Directorio oficial de subsidiarias y negocios de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires). El listado puede cambiar cuando Berkshire actualiza su sitio.</li></ul>';
+  }
+  if(n===5){
+    const url=BF&&BF.fuente?BF.fuente:'https://www.berkshirehathaway.com/reports.html';
+    return '<ul>'+
+      '<li>Informe utilizado: '+ayudaEnlace(url,(BF&&BF.periodo)||'último informe trimestral disponible')+' frente a '+ayudaEsc((BF&&BF.comparacion)||'período interanual')+'.</li>'+
+      '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway · informes oficiales')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+      '</ul>';
+  }
+  const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
+  return '<ul>'+
+    '<li>'+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+' · informe: '+(pdf?ayudaEnlace(pdf[1],'PDF fuente'):'último informe no disponible')+'. Dato más reciente '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'.</li>'+
+    '<li>Última verificación '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'; histórico '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+    '</ul>';
+}
+let focoPrevioAyuda=null;
+function abrirAyudaPantalla(){
+  const spec=AYUDA_PANTALLAS[tab];
+  const modal=$('screenHelpBackdrop');
+  if(!spec||!modal)return;
+  focoPrevioAyuda=document.activeElement;
+  $('screenHelpTitle').textContent='Ayuda · '+spec.titulo;
+  $('screenHelpLead').textContent=spec.bajada;
+  $('screenHelpPurpose').innerHTML=spec.para;
+  $('screenHelpReading').innerHTML=spec.lectura;
+  $('screenHelpPremises').innerHTML=spec.premisas;
+  $('screenHelpSources').innerHTML=ayudaFuentes(tab);
+  modal.hidden=false;modal.setAttribute('aria-hidden','false');
+  const nav=document.querySelector('.nav'),pages=document.querySelector('.pages');
+  if(nav)nav.setAttribute('aria-hidden','true');
+  if(pages)pages.setAttribute('aria-hidden','true');
+  $('screenHelpClose').focus();
+}
+function cerrarAyudaPantalla(){
+  const modal=$('screenHelpBackdrop');
+  if(!modal||modal.hidden)return;
+  modal.hidden=true;modal.setAttribute('aria-hidden','true');
+  const nav=document.querySelector('.nav'),pages=document.querySelector('.pages');
+  if(nav)nav.removeAttribute('aria-hidden');
+  if(pages)pages.removeAttribute('aria-hidden');
+  if(focoPrevioAyuda&&typeof focoPrevioAyuda.focus==='function')focoPrevioAyuda.focus({preventScroll:true});
+}
+$('screenHelpButton').addEventListener('click',abrirAyudaPantalla);
+$('screenHelpClose').addEventListener('click',cerrarAyudaPantalla);
+$('screenHelpBackdrop').addEventListener('click',e=>{if(e.target===$('screenHelpBackdrop'))cerrarAyudaPantalla();});
+document.addEventListener('keydown',e=>{
+  const modal=$('screenHelpBackdrop');
+  if(!modal||modal.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();cerrarAyudaPantalla();return;}
+  if(e.key==='Tab'){
+    const focusables=Array.from(modal.querySelectorAll('button:not([disabled]),a[href],[tabindex="0"]'));
+    if(!focusables.length)return;
+    const first=focusables[0],last=focusables[focusables.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
+
 const CITA_BUFFETT_ACTUAL=(function(){
   const clave='ir_buffett_citas_v1',total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   if(!total)return null;
@@ -2990,7 +3231,7 @@ function render(){
 }
 let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render);};
 function sync(){for(const k of ['S','Q','B']){$('r'+k).value=w[k];$('n'+k).value=w[k];}}
-const PRESET_IDS=['applyOpt','restore','spy100','qqq100','brk100','es'];
+const PRESET_IDS=['applyOpt','restore','spy100','qqq100','brk100','equalWeights','es'];
 const PRESET_KEY='cg_preset_activo_v1';
 const presetGuardado=LS.get(PRESET_KEY);
 let presetActivo=PRESET_IDS.includes(presetGuardado)?presetGuardado:'restore';
@@ -3018,6 +3259,7 @@ $('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,sa
 $('spy100').onclick=()=>{w={S:100,Q:0,B:0};marcarPreset('spy100');sync();go();};
 $('qqq100').onclick=()=>{w={S:0,Q:100,B:0};marcarPreset('qqq100');sync();go();};
 $('brk100').onclick=()=>{w={S:0,Q:0,B:100};marcarPreset('brk100');sync();go();};
+$('equalWeights').onclick=()=>{w={S:34,Q:33,B:33};marcarPreset('equalWeights');sync();go();};
 $('applyOpt').onclick=()=>{
   if(Number(C.trainPct)===0||!PX||!PX.f)return;
   if(!cmpOK)initC();
@@ -3837,7 +4079,7 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',3:'metodologia',4:'privados',5:'resultados',6:'ganancias'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
@@ -3846,7 +4088,7 @@ let vistaInicializada=false;
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,3,4,5,6]){
+  for(const i of [1,2,4,5,6]){
     const activo=i===n,boton=$('nav'+i);
     $('p'+i).style.display=activo?'':'none';
     boton.className=activo?'on':'';
@@ -3863,7 +4105,6 @@ function show(n,actualizarUrl=true){
   vistaInicializada=true;
   if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
-  else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
   else if(n===6)renderSPX();
 }
@@ -3878,10 +4119,6 @@ botonesPestana.forEach(boton=>{
     botonesPestana[destino].focus();botonesPestana[destino].click();
   });
 });
-function renderObjetivo(){
-  const nodo=$('objectiveText');
-  if(nodo)nodo.textContent='';
-}
 function renderBrkFinanzas(){
   const box=$('brkFinNote');
   box.classList.remove('brk-stale');
@@ -4099,7 +4336,7 @@ $('spxLogToggle').addEventListener('click',()=>{
 });
 function resizeSPX(){['spxGrowth','spxAnnualRelation','spxPe','spxPeDist'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
-$('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
+$('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
   ajustarAlturas();
@@ -5054,7 +5291,7 @@ def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(meta_ui))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
-            .replace("__SPX__", j(payload.get("SPX", {}))).replace("__BUFFETT_QUOTES__", j(leer_citas_buffett()))
+            .replace("__SPX__", j(payload.get("SPX", {}))).replace("__AYUDA_FUENTES__", j(datos_fuentes_ayuda(payload.get("fechas", "")))).replace("__BUFFETT_QUOTES__", j(leer_citas_buffett()))
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])
@@ -5131,6 +5368,29 @@ def metodologia_fechas(fragmento):
         else:
             celdas[2].text = "Tenencias del último 13F; excepciones con fecha particular."
     return "".join(etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz)
+
+
+def datos_fuentes_ayuda(fragmento):
+    """Extrae fecha efectiva, descripción y URL de cada fuente para la ayuda contextual."""
+    from lxml import html as lxml_html
+    try:
+        raiz = lxml_html.fragment_fromstring(metodologia_fechas(fragmento or ""), create_parent="div")
+        salida = {}
+        for fila in raiz.xpath(".//tr"):
+            celdas = fila.xpath("./td")
+            if len(celdas) < 3:
+                continue
+            nombre = celdas[0].text_content().strip()
+            enlaces = celdas[0].xpath(".//a/@href")
+            salida[nombre] = {
+                "fecha": celdas[1].text_content().strip(),
+                "detalle": celdas[2].text_content().strip(),
+                "url": enlaces[0] if enlaces else None,
+            }
+        return salida
+    except Exception:
+        return {}
+
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia por acción forward:</b> S&amp;P 500 / P/E de consenso FactSet; es una expectativa, no una ganancia realizada.</li>"
