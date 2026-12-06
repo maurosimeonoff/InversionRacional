@@ -1805,7 +1805,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>', source)
         self.assertIn('<div class="ctl cmp-toolbar" id="cc">', source)
         self.assertIn('class="cmp-toolbar-row cmp-toolbar-series"', source)
-        self.assertIn('class="cmp-toolbar-settings"', source)
+        self.assertIn('class="cmp-toolbar-row cmp-toolbar-settings"', source)
         self.assertIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
         self.assertIn('grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important', source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
