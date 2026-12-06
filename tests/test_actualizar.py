@@ -1832,7 +1832,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         historic = source[inicio:fin]
         self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", historic)
         self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", historic)
-        self.assertIn("sin tramo de entrenamiento ni frecuencia de rebalanceo", historic)
+        self.assertIn("historia completa y sin frecuencia de rebalanceo", historic)
         self.assertIn("Óptimo no recalculado al aplicar Portafolio", historic)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test comparison date ranges")
@@ -2263,10 +2263,10 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_nota_y_corte_muestran_porcentaje_de_entrenamiento_configurable(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("Entrenamiento '+trainPct+'%'+(tramo?': '+tramo:'')", source)
+        self.assertIn("Ajuste '+trainPct+'%'+(tramo?': '+tramo:'')", source)
         self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", source)
         self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", source)
-        self.assertIn("sin tramo de entrenamiento ni frecuencia de rebalanceo", source)
+        self.assertIn("historia completa y sin frecuencia de rebalanceo", source)
         self.assertNotIn("no es una regla universal", source)
         self.assertIn("trainPct:70", source)
         self.assertIn('id="trainPct"', source)
@@ -2274,7 +2274,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(Number(C.trainPct)===0)", source)
         self.assertIn("if(trainPct===0)return null", source)
         self.assertIn("0%", source)
-        self.assertIn("Entrenamiento 0%: optimización desactivada", source)
+        self.assertIn("Ajuste 0%: optimización desactivada", source)
 
 
     def test_selector_unico_controla_series_y_diferencial_independiente(self):
@@ -2448,14 +2448,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("searchMethod:'multi-start'", source)
         self.assertIn("function repartirPorcentaje(pesos)", source)
-        self.assertIn("stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas())", source)
+        self.assertIn("stats(statsKeys,inicioMetricas,cb,ref,clavesBaseSeleccionadas())", source)
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
         self.assertNotIn("Regla automática:", source)
         self.assertIn("Óptimo no disponible:", source)
         self.assertIn("Rebalanceo:", source)
         self.assertIn("result.best.plan.label", source)
-        self.assertIn("stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas())", source)
+        self.assertIn("stats(statsKeys,inicioMetricas,cb,ref,clavesBaseSeleccionadas())", source)
         self.assertNotIn("Correlación y beta se calculan", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav4"', 'id="nav5"', 'id="nav6"'):
             self.assertIn(section, source)
@@ -3007,7 +3007,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Índice base 100", html)
         self.assertIn("Tramos anuales no superpuestos", html)
         self.assertIn("Revisión de la GPA esperada a 12 meses", html)
-        self.assertIn("La ganancia por acción forward", html)
+        self.assertIn("La ganancia por acción a 12 meses", html)
         self.assertIn("S&amp;P 500 · FactSet", html)
         self.assertIn("rendimiento anual y volatilidad negativa anualizada", html)
         self.assertNotIn("EPS forward", html)
