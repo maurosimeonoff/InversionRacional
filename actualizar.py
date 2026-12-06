@@ -4575,7 +4575,7 @@ def extraer_cache_pagina(ruta="docs/index.html"):
                 titulos = nodo.xpath("./h4")
                 if not titulos:
                     continue
-                m = re.match(r"\\s*0*(\\d+)\\s*[·.-]", titulos[0].text_content())
+                m = re.match(r"\s*0*(\d+)\s*[·.-]", titulos[0].text_content())
                 if m and int(m.group(1)) == numero:
                     return nodo
             return None
