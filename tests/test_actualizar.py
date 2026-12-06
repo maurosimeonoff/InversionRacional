@@ -3009,7 +3009,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Revisión de la GPA esperada a 12 meses", html)
         self.assertIn("La ganancia por acción a 12 meses", html)
         self.assertIn("S&amp;P 500 · FactSet", html)
-        self.assertIn("rendimiento anual y volatilidad negativa anualizada", html)
+        self.assertIn("rendimiento anual dividido por la volatilidad negativa anualizada", html)
         self.assertNotIn("EPS forward", html)
         self.assertNotIn("P/E forward", html)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
