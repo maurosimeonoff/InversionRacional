@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:                   # nunca dos corridas a la vez
   group: actualizar
@@ -26,6 +27,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Registrar hora real de inicio
+        env:
+          EVENT_SCHEDULE: ${{ github.event.schedule || '' }}
+        run: |
+          echo "Inicio UTC: $(date -u +'%Y-%m-%d %H:%M:%S %Z')"
+          echo "Inicio Buenos Aires: $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M:%S %Z')"
+          echo "Evento: $GITHUB_EVENT_NAME / ${EVENT_SCHEDULE:-manual o push}"
       - name: Omitir segundo intento si ya se actualizaron los datos de hoy
         id: gate
         env:
@@ -78,3 +86,30 @@ jobs:
             sleep 5
           done
           test "$publicado" = "1"
+
+      - name: Abrir issue si falla el segundo intento
+        if: failure() && github.event_name == 'schedule' && github.event.schedule == '30 23 * * *'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          FECHA=$(TZ=America/Argentina/Buenos_Aires date +%F)
+          TITULO="Actualización automática fallida — ${FECHA}"
+          export TITULO
+          EXISTENTE=$(gh issue list --repo "$REPOSITORY" --state open --json number,title --jq '.[] | select(.title == env.TITULO) | .number' | head -n1)
+          CUERPO=$(cat <<EOF
+          La segunda ejecución programada (20:30, hora de Buenos Aires) terminó con error. El último conjunto de datos validados se conserva y no se publicó información parcial.
+
+          - Ejecución: $RUN_URL
+          - Fecha local: $FECHA
+          - Commit: $GITHUB_SHA
+
+          Revisar los pasos fallidos y sus registros. GitHub puede retrasar u omitir eventos programados; este aviso confirma que el segundo intento ejecutado no pudo completar la actualización.
+          EOF
+          )
+          if [ -n "$EXISTENTE" ]; then
+            gh issue comment "$EXISTENTE" --repo "$REPOSITORY" --body "$CUERPO"
+          else
+            gh issue create --repo "$REPOSITORY" --title "$TITULO" --body "$CUERPO"
+          fi

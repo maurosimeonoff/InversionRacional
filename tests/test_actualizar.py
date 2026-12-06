@@ -1495,6 +1495,19 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("No se descuenta una retención del 35%", source)
 
 
+    def test_indice_neto_aplica_retencion_solo_a_distribuciones(self):
+        fechas = pd.date_range("2024-01-01", periods=3, freq="D")
+        cierre = pd.Series([100.0, 110.0, 120.0], index=fechas)
+        sin_distribuciones = pd.Series([0.0, 0.0, 0.0], index=fechas)
+        brk = app.indice_retorno_total_neto(cierre, sin_distribuciones)
+        np.testing.assert_allclose(brk.to_numpy(), cierre.to_numpy(), rtol=0, atol=1e-12)
+
+        distribuciones = pd.Series([0.0, 10.0, 0.0], index=fechas)
+        neto = app.indice_retorno_total_neto(cierre, distribuciones)
+        self.assertAlmostEqual(neto.iloc[1], 116.5, places=10)
+        self.assertAlmostEqual(neto.iloc[2], 116.5 * 120.0 / 110.0, places=10)
+
+
     def test_audio_inicio_es_serializado_y_reinicia_desde_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("// El desbloqueo silencioso y la reproducción audible")
@@ -1802,6 +1815,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("+(da-db)+'%'", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("searchMethod:'multi-start'", source)
+        self.assertIn("Simulación retrospectiva; no es recomendación", source)
+        self.assertIn("sesgo de supervivencia", source)
         self.assertNotIn("Equilibrado", source)
         self.assertIn("Óptimo no disponible:", source)
         self.assertIn("Rebalanceo:", source)
@@ -2241,6 +2256,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("git rm -q --ignore-unmatch .github/refresh-now", workflow)
         self.assertIn("pdfplumber", workflow)
         self.assertIn("git add docs/index.html data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_dias_chequeados.csv", workflow)
+        self.assertIn("Registrar hora real de inicio", workflow)
+        self.assertIn("issues: write", workflow)
+        self.assertIn("Abrir issue si falla el segundo intento", workflow)
+        self.assertIn("github.event.schedule == '30 23 * * *'", workflow)
+        self.assertIn("gh issue create", workflow)
+        self.assertIn("RUN_URL:", workflow)
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.renderizar_payload(app.leer_cache())
