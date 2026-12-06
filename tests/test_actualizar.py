@@ -1532,6 +1532,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("04 · S&amp;P 500 y controles", html)
         self.assertNotIn("Síntesis editorial basada en", html)
         self.assertIn("autor.textContent='Warren Buffett'", source)
+        self.assertIn("fin-splash-legal", source)
+        self.assertIn("Proyecto independiente y sin fines comerciales", html)
+        self.assertIn("no constituye asesoramiento financiero", html)
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
