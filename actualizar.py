@@ -4234,7 +4234,11 @@ function drawC(){
   if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=baseNivel*.96;hi=baseNivel*1.04;}
   lo=Math.min(lo,baseNivel);hi=Math.max(hi,baseNivel);
   const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(Math.max(Number.MIN_VALUE,lo/1.04)),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
-  const referenciaSpy=ys[keys.indexOf('SPY')]||new Array(N).fill(null);
+  const serieSpy=ser('SPY'),baseSpyIdx=serieSpy?Math.max(mostrarCorte?splitIdx:ca,serieSpy.s):N;
+  const baseSpy=serieSpy&&baseSpyIdx<=cb?serieSpy.p[baseSpyIdx]:NaN,referenciaSpy=new Array(N).fill(null);
+  if(Number.isFinite(baseSpy)&&baseSpy>0)for(let i=Math.max(ca,serieSpy.s);i<=cb;i++){
+    const valor=serieSpy.p[i];if(Number.isFinite(valor)&&valor>0)referenciaSpy[i]=100*valor/baseSpy;
+  }
   const tr=keys.map((k,i)=>({
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
     showlegend:true,visible:true,legendgroup:k,
