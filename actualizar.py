@@ -3839,7 +3839,7 @@ function drawMarkowitz(a,b){
     return;
   }
   if(!result||result.short){
-    nota.textContent=detalleEntrenamiento+' · Óptimo no disponible: requiere al menos 2 años de entrenamiento y 6 meses de prueba.';
+    nota.textContent=detalleEntrenamiento+' · Óptimo no disponible: requiere al menos 2 años de ajuste y 6 meses de prueba.';
     return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
@@ -5513,8 +5513,8 @@ def metodologia_salvedades():
 def metodologia_comparativa():
     return ("<ul>"
         "<li><b>Retornos:</b> Yahoo Close (ajustado por splits) + 65% de las distribuciones registradas, reinvertidas en fecha ex. El 35% de retención supuesta es un supuesto del modelo aplicado a distribuciones, no al precio; no representa una retención fiscal individual. La regla general del <a href=\"https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens\" target=\"_blank\" rel=\"noopener\">IRS</a> para dividendos estadounidenses pagados a no residentes es 30%, salvo reducción por tratado.</li>"
-        "<li><b>Objetivo:</b> maximizar CAGR / volatilidad negativa anualizada sobre retornos diarios inferiores a 0%; cartera long-only.</li>"
-        "<li><b>Muestra:</b> entrenamiento configurable de 0% a 90%, en pasos de 10% (70% por defecto). Con 0% no hay optimización ni tramo de prueba.</li>"
+        "<li><b>Objetivo:</b> maximizar el cociente entre rendimiento anual y volatilidad negativa anualizada, calculada sobre retornos diarios inferiores a 0%; cartera sin posiciones vendidas.</li>"
+        "<li><b>Muestra:</b> período de ajuste configurable de 0% a 90%, en pasos de 10% (70% por defecto). Con 0% no hay optimización ni tramo de prueba.</li>"
         "<li><b>Ejecución:</b> rebalanceo anual y fricción de 0,1815% sobre el volumen transado; sin costo inicial de conformación. Universo de ETF vigentes (sesgo de supervivencia); búsqueda multicomienzo y refinamiento local, sin garantía de óptimo global.</li>"
         "</ul>")
 
