@@ -2485,7 +2485,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("SPY · State Street", source)
         self.assertIn("QQQ · Invesco", source)
         self.assertIn("Yahoo Finance", source)
-        self.assertIn("CAGR anual", source)
+        self.assertIn("Rendimiento anual", source)
         self.assertNotIn("Bimensual", source)
         self.assertNotIn("Cuatrimestral", source)
         self.assertIn("Eficiencia (retorno/riesgo)", source)
