@@ -3161,7 +3161,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución, el rendimiento y el riesgo de distintas series.',
     para:'<ul><li>Elegí series y, si corresponde, un ETF adicional.</li><li>Ajuste define el tramo de cálculo entre 0% y 90%; 0% desactiva Óptimo.</li><li>Elegí fechas o rangos rápidos y mové la línea para cambiar el corte.</li></ul>',
     lectura:'<ul><li><b>Base 100:</b> el índice parte del inicio de la prueba; con ajuste 0%, parte del período completo.</li><li><b>Estadísticos:</b> rendimiento y riesgo usan las mismas fechas para todas las series.</li><li><b>Diferencial:</b> resta las métricas de las dos series seleccionadas.</li></ul>',
-    premisas:'<ul><li><b>Óptimo:</b> maximiza rendimiento anual sobre volatilidad negativa, sin ventas cortas.</li><li>El rebalanceo es anual y la fricción es 0,1815% sobre lo transado.</li><li>Se reinvierte el 65% de las distribuciones; el catálogo de ETF vigentes tiene sesgo de supervivencia.</li></ul>'
+    premisas:'<ul><li><b>Óptimo:</b> maximiza rendimiento anual sobre volatilidad negativa, sin ventas cortas.</li><li>El rebalanceo es anual y la fricción es 0,1815% sobre lo transado.</li><li>Igual (1/N) pondera en partes iguales; se reinvierte el 65% de las distribuciones y el catálogo de ETF vigentes tiene sesgo de supervivencia.</li></ul>'
   },
   4:{
     titulo:'Privados',
@@ -3182,7 +3182,7 @@ const AYUDA_PANTALLAS={
     bajada:'Evaluá precio, ganancias esperadas y múltiplos de valuación del índice.',
     para:'<ul><li>Los gráficos reúnen precio, ganancias esperadas y múltiplos.</li><li>Podés cambiar el período y la escala logarítmica.</li></ul>',
     lectura:'<ul><li><b>Base 100:</b> compara el crecimiento relativo desde un punto común.</li><li><b>Tramos anuales:</b> evita superponer períodos en la relación estadística.</li><li><b>Percentil:</b> ubica el múltiplo actual dentro de su historia.</li></ul>',
-    premisas:'<ul><li>La ganancia a 12 meses es una proyección de consenso, no un resultado realizado.</li><li>R² y correlación describen asociaciones; no demuestran causalidad.</li></ul>'
+    premisas:'<ul><li>La ganancia por acción a 12 meses es una proyección de consenso, no un resultado realizado.</li><li>R² y correlación describen asociaciones; no demuestran causalidad.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
