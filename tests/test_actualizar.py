@@ -2675,7 +2675,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertIn('<option value="">Ninguno</option>', source)
         self.assertIn("function obtenerSerieEquiponderada()", source)
         self.assertIn("Eficiencia (retorno/riesgo)", source)
-        self.assertIn("EQ:'Equiponderada'", source)
+        self.assertIn("EQ:'Igual'", source)
         self.assertIn("const OPT_REBALANCE_PLANS=[", source)
         self.assertIn("{kind:'months',months:12,label:'Anual'}", source)
         self.assertNotIn("Sortino vs. BIL", source)
