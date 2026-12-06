@@ -2888,6 +2888,120 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
     width:auto!important;height:100%!important;min-width:0!important;min-height:0!important;
   }
 }
+
+/* Rediseño de Comparativa: filtros en dos bandas, gráfico dominante y lectura estadística clara. */
+#w #p2{display:flex;flex-direction:column;gap:9px;min-height:0}
+#w #p2 .section-head{flex:0 0 auto;margin-bottom:0}
+#w #p2 .section-head .sub{margin:3px 0 0;font-size:12px;color:#AEBBC8}
+#w #p2 .cmp-toolbar{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;
+  flex:0 0 auto!important;min-width:0;padding:10px 12px!important;
+  border:1px solid #2D4051!important;border-radius:13px!important;
+  background:linear-gradient(135deg,rgba(22,37,49,.98),rgba(13,25,35,.98))!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.16)!important;
+}
+#w #p2 .cmp-toolbar-row{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;min-width:0}
+#w #p2 .cmp-toolbar-series{padding-bottom:8px;border-bottom:1px solid rgba(151,171,188,.16)}
+#w #p2 .cmp-toolbar-label{color:#91A7B8;font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+#w #p2 #chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#w #p2 #chips .chip{
+  margin:0!important;padding:5px 9px!important;gap:6px;border:1px solid rgba(146,164,181,.3);
+  border-radius:7px;background:rgba(255,255,255,.025);font-size:11.5px;font-weight:650;
+  line-height:1.15;transition:background .15s,border-color .15s;
+}
+#w #p2 #chips .chip:has(input:checked){background:rgba(161,0,255,.09);border-color:currentColor}
+#w #p2 #chips .chip input{width:13px;height:13px;margin:0}
+#w #p2 .cmp-toolbar .it{display:inline-flex;align-items:center;gap:6px;margin:0;color:#C5D0D9;font-size:12px;white-space:nowrap}
+#w #p2 .cmp-toolbar select{min-width:60px;height:30px;padding:4px 8px;border-radius:7px;font-size:12px}
+#w #p2 .cmp-toolbar #cx{min-width:150px;max-width:min(32vw,280px)}
+#w #p2 .cmp-toolbar .cmp-delta{gap:5px}
+#w #p2 .cmp-toolbar .cmp-delta select{min-width:86px;max-width:138px}
+#w #p2 .cmp-toolbar .cmp-log{gap:6px}
+#w #p2 .cmp-toolbar .cmp-log input{width:14px;height:14px;margin:0}
+#w #p2 .cmp-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+#w #p2 .cmp-actions button{min-height:30px;padding:5px 10px!important;font-size:11.5px!important}
+#w #p2 .cmp-actions #ce{border-color:#754A91;color:#E7D7F5;background:rgba(161,0,255,.09)}
+#w #p2 .cmp-actions #cp,#w #p2 .cmp-actions #cv{background:rgba(255,255,255,.035);border-color:#405363}
+#w #p2 .cmp{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;flex:1 1 0!important;height:0!important;
+  min-height:300px!important;max-height:none!important;overflow:hidden!important;gap:11px!important;margin-top:0!important}
+#w #p2 .stats-overlay{
+  position:relative!important;inset:auto!important;z-index:1!important;display:flex!important;flex-direction:column!important;
+  width:auto!important;max-width:none!important;min-width:0!important;height:100%!important;max-height:none!important;
+  min-height:0!important;align-self:stretch!important;overflow:hidden!important;margin:0!important;padding:13px 13px!important;
+  border:1px solid #2E4354!important;border-radius:14px!important;
+  background:linear-gradient(155deg,rgba(21,36,48,.98),rgba(12,23,32,.98))!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.16)!important;backdrop-filter:none!important;
+}
+#w #p2 .stats-overlay .cmp-panel-head{align-items:baseline;gap:8px;margin:0 0 7px!important;padding-bottom:8px;border-bottom:1px solid rgba(151,171,188,.18)}
+#w #p2 .stats-overlay .cmp-panel-head h2{color:#F2F5F8!important;font-size:12px!important;letter-spacing:.1em!important}
+#w #p2 .stats-overlay #cs{font-size:10.5px!important;line-height:1.3;color:#AAB8C4}
+#w #p2 .stats-overlay #cf{margin:0 0 7px!important;color:#AAB8C4!important;font-size:10.5px!important;line-height:1.35!important}
+#w #p2 .stats-overlay #ct{width:100%;flex:0 0 auto;table-layout:fixed;border-collapse:collapse}
+#w #p2 .stats-overlay #ct th{padding:7px 5px!important;color:#8FA5B6;background:rgba(255,255,255,.025);font-size:9.5px!important;letter-spacing:.04em;text-transform:uppercase}
+#w #p2 .stats-overlay #ct td{padding:7px 5px!important;color:#D7E0E7;border-bottom:1px solid rgba(151,171,188,.12);font-size:11px!important;line-height:1.25!important;font-variant-numeric:tabular-nums}
+#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:39%;white-space:normal;overflow-wrap:anywhere}
+#w #p2 .stats-overlay #ct th:not(:first-child),#w #p2 .stats-overlay #ct td:not(:first-child){text-align:center;white-space:nowrap}
+#w #p2 .stats-overlay #ct tr.metric-highlight td{color:#FFF;font-weight:750;background:rgba(161,0,255,.07)}
+#w #p2 .stats-overlay #ct tr.metric-first td{border-top:1px solid rgba(151,171,188,.32)}
+#w #p2 .chart-panel{
+  position:relative!important;inset:auto!important;z-index:1!important;display:flex!important;flex-direction:column!important;
+  width:auto!important;height:100%!important;min-width:0!important;min-height:0!important;padding:12px 13px!important;
+  border:1px solid #2E4354!important;border-radius:14px!important;overflow:hidden!important;
+  background:linear-gradient(155deg,rgba(18,32,43,.99),rgba(10,20,28,.99))!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.17)!important;
+}
+#w #p2 .cmp-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex:0 0 auto;padding:1px 3px 9px;border-bottom:1px solid rgba(151,171,188,.16)}
+#w #p2 .cmp-chart-head strong{color:#EDF2F6;font-size:12px;font-weight:700;letter-spacing:.02em}
+#w #p2 .cmp-chart-head span{color:#90A4B4;font-size:10.5px}
+#w #p2 .chart-panel .chart-tools{display:flex;flex:0 0 auto;flex-direction:column;gap:7px;padding:9px 2px 5px;min-width:0}
+#w #p2 .chart-panel .date-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#w #p2 .chart-panel .range-controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#w #p2 .chart-panel .range-controls button{min-width:33px;padding:4px 7px;font-size:10.5px;border-radius:6px}
+#w #p2 .chart-panel .chart-wrap{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
+#w #p2 .chart-panel #cch{width:100%;height:100%;min-height:0;flex:1 1 auto}
+@media(max-width:1180px) and (min-width:961px){
+  #w #p2 .cmp{grid-template-columns:minmax(0,.92fr) minmax(0,2.08fr)!important;gap:8px!important}
+  #w #p2 .stats-overlay{padding:10px 9px!important}
+  #w #p2 .stats-overlay #ct td{padding:5px 3px!important;font-size:10px!important}
+  #w #p2 .cmp-actions{margin-left:0}
+}
+@media(max-width:960px){
+  #w #p2{height:auto!important;min-height:calc(100vh - 120px)!important;overflow-y:auto!important;padding-bottom:10px}
+  #w #p2 .cmp{display:flex!important;position:static!important;flex-direction:column!important;
+    flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important;gap:9px!important}
+  #w #p2 .chart-panel{order:0;position:relative!important;inset:auto!important;height:420px!important;
+    min-height:420px!important;max-height:none!important;padding:10px!important}
+  #w #p2 .stats-overlay{order:1;position:relative!important;inset:auto!important;width:100%!important;
+    max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;
+    min-height:0!important;overflow:visible!important;padding:12px!important}
+  #w #p2 .cmp-toolbar-row{gap:7px}
+  #w #p2 .cmp-toolbar-settings{align-items:flex-start}
+  #w #p2 .cmp-actions{margin-left:0}
+}
+@media(max-width:620px){
+  #w #p2 .cmp-toolbar{padding:8px!important}
+  #w #p2 .cmp-toolbar-series{align-items:flex-start}
+  #w #p2 .cmp-toolbar-label{width:100%}
+  #w #p2 #chips{gap:5px}
+  #w #p2 #chips .chip{padding:4px 7px!important;font-size:10.5px}
+  #w #p2 .cmp-toolbar #cx{max-width:100%;min-width:0;width:min(230px,55vw)}
+  #w #p2 .cmp-delta select{min-width:75px;max-width:110px}
+  #w #p2 .chart-panel{height:390px!important;min-height:390px!important}
+  #w #p2 .cmp-chart-head{align-items:flex-start;flex-direction:column;gap:3px}
+  #w #p2 .chart-panel .range-controls{gap:3px}
+  #w #p2 .chart-panel .range-controls button{padding:4px 5px;font-size:10px}
+}
+@media(max-height:680px) and (min-width:961px){
+  #w #p2{gap:6px}
+  #w #p2 .cmp-toolbar{gap:5px!important;padding:7px 9px!important}
+  #w #p2 .cmp-toolbar-series{padding-bottom:5px}
+  #w #p2 .chart-panel{padding:8px 10px!important}
+  #w #p2 .chart-panel .chart-tools{gap:4px;padding:6px 2px 3px}
+  #w #p2 .stats-overlay{padding:8px 9px!important}
+  #w #p2 .stats-overlay #ct td{padding:4px 3px!important;font-size:10px!important}
+}
+
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -2945,16 +3059,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <h2 id="tableTitle">Detalle</h2><div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
-<div class="section-head"><h1>Comparativa</h1></div>
-<div class="ctl" id="cc">
- <span id="chips"></span>
- <label class="it">Otro <select id="cx"></select></label>
- <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
- <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
- <label class="it"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
-  <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
-</div>
-<div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside></div></div></div>
+<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>
+<div class="ctl cmp-toolbar" id="cc">
+  <div class="cmp-toolbar-row cmp-toolbar-series">
+   <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
+   <label class="it">Otro ETF <select id="cx"></select></label>
+  </div>
+  <div class="cmp-toolbar-row cmp-toolbar-settings">
+   <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
+   <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
+   <label class="it cmp-log"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
+   <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button></div>
+  </div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="cmp-chart-head"><strong>Evolución relativa</strong><span>Índice base 100 · retorno total neto</span></div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -3034,38 +3151,38 @@ const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,AYUDA_FUENTES=_
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
-    bajada:'Ajustá la asignación entre SPY, QQQ y Berkshire Hathaway y observá qué empresas y sectores explican la exposición final.',
-    para:'<ul><li><b>Asignación:</b> modificá los pesos de SPY, QQQ y BRK.</li><li><b>Accesos:</b> recuperá una cartera guardada o elegí una de las asignaciones rápidas.</li><li><b>Resultado:</b> los gráficos y la tabla traducen esa asignación en exposición por empresa y sector.</li></ul>',
-    lectura:'<ul><li><b>Cartera:</b> resume la asignación original.</li><li><b>Ponderación:</b> ordena las empresas según su aporte y muestra el acumulado.</li><li><b>Consolidado:</b> agrupa la exposición por sector y categorías especiales.</li><li><b>Detalle:</b> separa los aportes provenientes de SPY, QQQ y BRK.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso de cada tenencia multiplicado por la asignación de su fuente.</li><li><b>Desarme de BRK:</b> la posición de BRK incluida en SPY se sustituye por su composición y se suma a BRK directa, sin doble conteo.</li><li><b>Efectivo:</b> solo el efectivo identificado se clasifica como tal. Futuros, colaterales y dividendos pendientes permanecen separados.</li><li><b>Residual BRK:</b> capitalización menos posiciones públicas y efectivo bruto; es un residual, no una valuación de empresas privadas.</li><li>Igual asigna 34/33/33, la aproximación entera disponible a tercios.</li><li><b>Fecha:</b> el último cierre contempla feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li></ul>'
+    bajada:'Ajustá SPY, QQQ y BRK para observar la exposición final de la cartera.',
+    para:'<ul><li>Mové los pesos o elegí una asignación rápida.</li><li>Establecer guarda la mezcla para próximas consultas.</li><li>Igual distribuye el capital en 34/33/33 por precisión entera.</li></ul>',
+    lectura:'<ul><li><b>Cartera:</b> resume la asignación original.</li><li><b>Ponderación:</b> ordena empresas por aporte y muestra el acumulado.</li><li><b>Consolidado:</b> agrupa sectores; el detalle separa SPY, QQQ y BRK.</li></ul>',
+    premisas:'<ul><li>Cada aporte combina el peso de la tenencia con la asignación de su fuente.</li><li>BRK dentro de SPY se sustituye por su composición para evitar doble conteo.</li><li>Efectivo y futuros se separan; el residual BRK no valúa negocios privados.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
-    bajada:'Contrastá rendimiento, riesgo y evolución de las series en un tramo de ajuste y otro de prueba.',
-    para:'<ul><li><b>Series:</b> elegí qué mostrar entre Cartera, Óptimo, Igual, SPY, QQQ, BRK y un ETF adicional.</li><li><b>Ajuste:</b> definí qué porcentaje del período se usa para calcular las ponderaciones; el valor inicial es 70%.</li><li><b>Corte:</b> arrastrá la línea vertical del gráfico para mover el límite entre ajuste y prueba en saltos de 10%.</li><li><b>Período:</b> seleccioná un rango rápido o fijá las fechas desde y hasta.</li></ul>',
-    lectura:'<ul><li><b>Base 100:</b> con ajuste mayor que 0%, el índice toma valor 100 al comienzo del tramo de prueba. El tramo anterior queda como referencia; con ajuste 0%, la base se fija en el primer cierre del período.</li><li><b>Tabla:</b> rendimiento y riesgo se calculan sobre el período de prueba y las mismas fechas para todas las series; con ajuste 0%, se usa todo el período disponible.</li><li><b>Diferencial:</b> resta los resultados de las dos series seleccionadas.</li><li><b>Riesgo:</b> las métricas describen el período observado y no garantizan una pérdida máxima.</li></ul>',
-    premisas:'<ul><li><b>Óptimo:</b> maximiza el rendimiento anual dividido por la volatilidad negativa anualizada, calculada sobre retornos diarios inferiores a 0%; no admite posiciones vendidas.</li><li><b>Ajuste y prueba:</b> el ajuste predeterminado es 70% y puede configurarse entre 0% y 90%, en pasos de 10%. Con 0% se desactiva la optimización.</li><li><b>Rebalanceo:</b> Óptimo, Cartera e Igual (1/N) usan frecuencia anual y fricción de 0,1815% sobre lo transado; no se carga el costo inicial. La búsqueda es heurística y no garantiza el óptimo global.</li><li><b>Distribuciones:</b> se reinvierte el 65% de las distribuciones registradas; el 35% restante es una retención supuesta, no una tasa fiscal individual.</li><li><b>Universo:</b> el catálogo contiene ETF vigentes y tiene sesgo de supervivencia; no incorpora fondos deslistados.</li></ul>'
+    bajada:'Compará la evolución, el rendimiento y el riesgo de distintas series.',
+    para:'<ul><li>Elegí series y, si corresponde, un ETF adicional.</li><li>Ajuste define el tramo de cálculo entre 0% y 90%; 0% desactiva Óptimo.</li><li>Elegí fechas o rangos rápidos y mové la línea para cambiar el corte.</li></ul>',
+    lectura:'<ul><li><b>Base 100:</b> el índice parte del inicio de la prueba; con ajuste 0%, parte del período completo.</li><li><b>Estadísticos:</b> rendimiento y riesgo usan las mismas fechas para todas las series.</li><li><b>Diferencial:</b> resta las métricas de las dos series seleccionadas.</li></ul>',
+    premisas:'<ul><li><b>Óptimo:</b> maximiza rendimiento anual sobre volatilidad negativa, sin ventas cortas.</li><li>El rebalanceo es anual y la fricción es 0,1815% sobre lo transado.</li><li>Se reinvierte el 65% de las distribuciones; el catálogo de ETF vigentes tiene sesgo de supervivencia.</li></ul>'
   },
   4:{
     titulo:'Privados',
-    bajada:'Consultá el directorio de empresas que Berkshire Hathaway enlaza en su sitio oficial.',
-    para:'<ul><li><b>Directorio:</b> reúne los negocios que Berkshire Hathaway presenta en su sitio oficial.</li><li><b>Acceso:</b> cada nombre permite abrir la página de referencia de la empresa.</li></ul>',
-    lectura:'<ul><li><b>Enlaces:</b> cada nombre abre su página de referencia.</li><li><b>Conteo:</b> el total cuenta nombres enlazados únicos; no representa necesariamente sociedades legales ni una ponderación económica.</li></ul>',
-    premisas:'<ul><li><b>Alcance:</b> esta pantalla es un directorio, no una valuación.</li><li><b>Exclusiones:</b> no estima ventas, valor de mercado, participación accionaria ni peso de cada negocio. Tampoco incorpora estas empresas como tenencias cotizadas en la cartera consolidada.</li></ul>'
+    bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
+    para:'<ul><li>El directorio reúne los negocios publicados por Berkshire Hathaway.</li><li>Cada nombre abre la página de referencia de la empresa.</li></ul>',
+    lectura:'<ul><li>El conteo considera nombres enlazados únicos.</li><li>El listado no representa sociedades legales ni ponderaciones económicas.</li></ul>',
+    premisas:'<ul><li>Esta pantalla es un directorio, no una valuación.</li><li>No estima ventas, valor de mercado ni participación accionaria.</li><li>Los negocios privados no se incorporan como tenencias cotizadas.</li></ul>'
   },
   5:{
     titulo:'Resultados de Berkshire Hathaway',
-    bajada:'Revisá la evolución trimestral de ingresos, gastos y resultados informados por Berkshire Hathaway.',
-    para:'<ul><li><b>Composición:</b> permite identificar de qué negocios provienen los ingresos del grupo.</li><li><b>Conciliación:</b> muestra cómo se relacionan esos importes con los resultados consolidados del trimestre.</li></ul>',
-    lectura:'<ul><li><b>Flujos:</b> el Sankey representa importes; el ancho de cada flujo es proporcional al monto informado.</li><li><b>Comparación:</b> los valores actuales se contrastan con el mismo trimestre del año previo.</li><li><b>Margen operativo:</b> relaciona el resultado operativo con los ingresos.</li><li><b>Alternativa:</b> si partidas negativas impiden construir flujos coherentes, se muestra el detalle tabular en lugar de inventarlos.</li></ul>',
-    premisas:'<ul><li><b>Fuente:</b> se toma el último informe trimestral oficial disponible.</li><li><b>Período:</b> la comparación con el mismo trimestre del año anterior reduce distorsiones estacionales.</li><li><b>Resultados:</b> los segmentos se reconcilian con el estado consolidado y las ganancias de inversión se mantienen diferenciadas del resultado operativo.</li></ul>'
+    bajada:'Revisá los ingresos, gastos y resultados del último informe trimestral.',
+    para:'<ul><li>La composición identifica el origen de los ingresos del grupo.</li><li>La conciliación conecta los segmentos con el resultado consolidado.</li></ul>',
+    lectura:'<ul><li>El ancho de cada flujo representa su importe.</li><li>Los datos actuales se comparan con el mismo trimestre del año previo.</li><li>Las ganancias de inversión se separan del resultado operativo.</li></ul>',
+    premisas:'<ul><li>Se utiliza el último informe trimestral oficial disponible.</li><li>Las cifras se concilian con el estado consolidado.</li><li>Si los importes negativos impiden un flujo coherente, se muestra una tabla.</li></ul>'
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Evaluá la relación entre precio, ganancias esperadas y múltiplos de valuación del S&P 500.',
-    para:'<ul><li><b>Indicadores:</b> reúne el precio, la ganancia por acción esperada, su relación estadística y la distribución del múltiplo precio/ganancias.</li><li><b>Período:</b> permite cambiar el rango analizado y alternar la escala logarítmica.</li></ul>',
-    lectura:'<ul><li><b>Base 100:</b> el gráfico compara índices relativos desde una base común de 100.</li><li><b>Escala logarítmica:</b> facilita leer variaciones proporcionales, pero no modifica los datos.</li><li><b>Tramos anuales:</b> la relación anual utiliza períodos no superpuestos.</li><li><b>Percentil:</b> ubica el múltiplo actual dentro de su historia; no es un precio objetivo.</li></ul>',
-    premisas:'<ul><li><b>Proyección:</b> La ganancia por acción a 12 meses se deriva del nivel del índice dividido por el múltiplo precio/ganancias de FactSet; es consenso, no un resultado realizado.</li><li><b>Proyección:</b> pondera el crecimiento del año restante y mantiene para el segundo año la tasa del primero, porque FactSet no publica esa proyección en esta serie.</li><li><b>Relación estadística:</b> R² y correlación son descriptivos; no prueban causalidad ni permiten inferir por sí solos la dirección futura del precio.</li></ul>'
+    bajada:'Evaluá precio, ganancias esperadas y múltiplos de valuación del índice.',
+    para:'<ul><li>Los gráficos reúnen precio, ganancias esperadas y múltiplos.</li><li>Podés cambiar el período y la escala logarítmica.</li></ul>',
+    lectura:'<ul><li><b>Base 100:</b> compara el crecimiento relativo desde un punto común.</li><li><b>Tramos anuales:</b> evita superponer períodos en la relación estadística.</li><li><b>Percentil:</b> ubica el múltiplo actual dentro de su historia.</li></ul>',
+    premisas:'<ul><li>La ganancia a 12 meses es una proyección de consenso, no un resultado realizado.</li><li>R² y correlación describen asociaciones; no demuestran causalidad.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -3093,32 +3210,30 @@ function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
-      '<li>'+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'</li>'+
-      '<li>'+ayudaLinkFuente('QQQ · Invesco','https://www.invesco.com/qqq-etf/en/home.html')+' · '+ayudaFecha('QQQ · Invesco')+'</li>'+
-      '<li>'+ayudaLinkFuente('BRK · acciones','https://www.cnbc.com/berkshire-hathaway-portfolio/')+' · '+ayudaFecha('BRK · acciones')+'; efectivo '+ayudaFecha('BRK · efectivo bruto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'. '+ayudaEnlace('https://www.sec.gov/edgar/search/','SEC EDGAR / 13F')+'</li>'+
-      '<li>Consulta: '+consulta+' (Buenos Aires). Las fechas efectivas se conservan por proveedor.</li>'+
+      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/home.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
+      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+', efectivo '+ayudaFecha('BRK · efectivo bruto')+' y capitalización '+ayudaFecha('BRK · capitalización')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '</ul>';
   }
   if(n===2){
     return '<ul>'+
-      '<li>Precios y distribuciones: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'; última fecha incluida '+ayudaFechaPrecios()+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
-      '<li>La retención de 35% es un supuesto del modelo. Como referencia general, el '+ayudaEnlace('https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens','IRS')+' establece 30% para ciertos dividendos de fuente estadounidense a no residentes, salvo reducciones aplicables.</li>'+
+      '<li>Precios y distribuciones: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'; último cierre incluido '+ayudaFechaPrecios()+'.</li>'+
+      '<li>La retención del 35% es supuesta; el '+ayudaEnlace('https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens','IRS')+' informa una tasa general del 30%, sujeta a excepciones.</li>'+
       '</ul>';
   }
   if(n===4){
-    return '<ul><li>'+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','Directorio oficial de subsidiarias y negocios de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires). El listado puede cambiar cuando Berkshire actualiza su sitio.</li></ul>';
+    return '<ul><li>Fuente: '+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','directorio oficial de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li></ul>';
   }
   if(n===5){
     const url=BF&&BF.fuente?BF.fuente:'https://www.berkshirehathaway.com/reports.html';
     return '<ul>'+
-      '<li>Informe utilizado: '+ayudaEnlace(url,(BF&&BF.periodo)||'último informe trimestral disponible')+' frente a '+ayudaEsc((BF&&BF.comparacion)||'período interanual')+'.</li>'+
-      '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway · informes oficiales')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+      '<li>Informe utilizado: '+ayudaEnlace(url,(BF&&BF.periodo)||'último informe trimestral')+'; comparación: '+ayudaEsc((BF&&BF.comparacion)||'período interanual')+'.</li>'+
+      '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '</ul>';
   }
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
-    '<li><b>S&amp;P 500 · FactSet:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','Earnings Insight')+' · informe: '+(pdf?ayudaEnlace(pdf[1],'PDF fuente'):'último informe no disponible')+'. Dato más reciente '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'.</li>'+
-    '<li>Última verificación '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'; histórico '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+    '<li>Fuente: '+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir informe PDF'):'Informe PDF no disponible')+'.</li>'+
+    '<li>Histórico: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'; verificado '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'.</li>'+
     '</ul>';
 }
 let focoPrevioAyuda=null;
@@ -4092,8 +4207,8 @@ function drawC(){
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',
-      tickformat:',.0f',title:{text:'Índice base 100',font:{size:11,color:'#D8CEE1'}},
-      tickfont:{color:'#C9C0D3',size:10},gridcolor:'#342B40',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
+      tickformat:',.0f',title:{text:'Índice base 100',font:{size:12,color:'#D8CEE1'}},
+      tickfont:{color:'#C9C0D3',size:11},gridcolor:'#342B40',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
     shapes:[
       ...(mostrarCorte?[{type:'line',editable:true,xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#C77C82',width:1.8,dash:'dot'}}]:[]),
