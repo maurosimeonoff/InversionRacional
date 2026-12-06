@@ -2910,8 +2910,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   flex:0 0 auto;min-width:0;padding:0 2px clamp(5px,.5vmin,8px);
   border-bottom:1px solid rgba(197,138,255,.14);
 }
-#w #p2 .cmp-chart-head strong{color:#F5F1FA;font-size:clamp(10px,.78vw,13px);font-weight:700}
-#w #p2 .cmp-chart-head span{color:#BDB5C8;font-size:clamp(9px,.62vw,10px)}
+#w #p2 .cmp-chart-head strong{color:#F5F1FA;font-size:clamp(12px,.42vw,18px);font-weight:700}
+#w #p2 .cmp-chart-head span{color:#BDB5C8;font-size:clamp(10px,.32vw,13px)}
 #w #p2 .chart-panel .chart-tools{
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
   gap:5px clamp(6px,.7vw,12px);flex:0 0 auto;padding:clamp(5px,.5vmin,8px) 1px;
