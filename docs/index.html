@@ -1212,6 +1212,37 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .chart-panel{position:relative!important;inset:auto!important;height:470px!important;
     min-height:470px!important;max-height:none!important}
 }
+/* Ayuda contextual: viñetas legibles y separación uniforme entre conceptos. */
+#w .screen-help-card ul{display:flex;flex-direction:column;gap:8px;margin:0;padding:0 0 0 17px}
+#w .screen-help-card li{margin:0;padding-left:1px}
+#w .screen-help-card li::marker{color:#A98BC4}
+/* Comparativa de escritorio: tabla y gráfico en paneles separados, sin superposición ni scroll interno. */
+@media(min-width:961px){
+  #w #p2>.cmp{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    flex:1 1 0!important;height:0!important;min-height:0!important;
+    max-height:none!important;overflow:hidden!important;gap:10px!important;
+  }
+  #w #p2 .stats-overlay{
+    position:relative!important;inset:auto!important;z-index:1!important;
+    width:auto!important;max-width:none!important;min-width:0!important;
+    height:100%!important;max-height:none!important;min-height:0!important;
+    align-self:stretch!important;overflow:hidden!important;
+    padding:9px 10px!important;
+  }
+  #w #p2 .stats-overlay #ct th,#w #p2 .stats-overlay #ct td{
+    padding:3px 2px!important;font-size:clamp(9px,.66vw,11px)!important;line-height:1.22!important;
+  }
+  #w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{
+    width:40%;white-space:normal;overflow-wrap:anywhere;
+  }
+  #w #p2 .chart-panel{
+    position:relative!important;inset:auto!important;z-index:1!important;
+    width:auto!important;height:100%!important;min-width:0!important;min-height:0!important;
+  }
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -1273,7 +1304,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div class="ctl" id="cc">
  <span id="chips"></span>
  <label class="it">Otro <select id="cx"></select></label>
- <label class="it">Entren. <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
+ <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
@@ -1359,37 +1390,37 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Ajustá la asignación entre SPY, QQQ y Berkshire Hathaway y observá qué empresas y sectores explican la exposición final.',
-    para:'<p>Permite cambiar los pesos de SPY, QQQ y BRK, aplicar una cartera guardada o usar accesos rápidos. Los gráficos y la tabla muestran cómo esa asignación se transforma en exposición económica por empresa y sector.</p>',
-    lectura:'<p><b>Cartera</b> resume la asignación original. <b>Ponderación</b> ordena las empresas por aporte y muestra el acumulado. <b>Consolidado</b> agrupa la exposición por sector y categorías especiales. El detalle separa aportes de SPY, QQQ y BRK.</p>',
-    premisas:'<p>El aporte es el peso de cada tenencia multiplicado por la asignación de su fuente. BRK incluida dentro de SPY se sustituye por su composición y se suma a BRK directa, sin doble conteo.</p><p>Solo efectivo identificado se clasifica como efectivo. Futuros, colaterales y dividendos pendientes permanecen separados. El residual BRK es capitalización menos posiciones públicas y efectivo bruto; no es una valuación de privados. <b>Igual</b> fija 34/33/33 por la precisión entera de los controles.</p><p>La fecha del último cierre contempla feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</p>'
+    para:'<ul><li><b>Asignación:</b> modificá los pesos de SPY, QQQ y BRK.</li><li><b>Accesos:</b> recuperá una cartera guardada o elegí una de las asignaciones rápidas.</li><li><b>Resultado:</b> los gráficos y la tabla traducen esa asignación en exposición por empresa y sector.</li></ul>',
+    lectura:'<ul><li><b>Cartera:</b> resume la asignación original.</li><li><b>Ponderación:</b> ordena las empresas según su aporte y muestra el acumulado.</li><li><b>Consolidado:</b> agrupa la exposición por sector y categorías especiales.</li><li><b>Detalle:</b> separa los aportes provenientes de SPY, QQQ y BRK.</li></ul>',
+    premisas:'<ul><li><b>Aporte:</b> peso de cada tenencia multiplicado por la asignación de su fuente.</li><li><b>Desarme de BRK:</b> la posición de BRK incluida en SPY se sustituye por su composición y se suma a BRK directa, sin doble conteo.</li><li><b>Efectivo:</b> solo el efectivo identificado se clasifica como tal. Futuros, colaterales y dividendos pendientes permanecen separados.</li><li><b>Residual BRK:</b> capitalización menos posiciones públicas y efectivo bruto; es un residual, no una valuación de empresas privadas.</li><li>Igual asigna 34/33/33, la aproximación entera disponible a tercios.</li><li><b>Fecha:</b> el último cierre contempla feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
-    bajada:'Contrastá rendimiento, riesgo y evolución de una inversión inicial equivalente entre distintas series y períodos.',
-    para:'<p>Elegí las series, el ETF adicional, el porcentaje de entrenamiento, el período y el diferencial estadístico. Podés ocultar series, cambiar fechas y comparar Cartera, Óptimo, Igual, SPY, QQQ o BRK. Arrastrá la línea vertical del gráfico para desplazar el corte de entrenamiento en saltos de 10%.</p>',
-    lectura:'<p>El gráfico expresa cuánto valdrían <b>US$ 100</b> invertidos al inicio del tramo. La tabla resume retorno y riesgo para las mismas fechas; el diferencial resta las dos series seleccionadas. Las métricas de riesgo no equivalen a una garantía de pérdida máxima.</p>',
-    premisas:'<p>El Óptimo maximiza el ratio CAGR / volatilidad negativa anualizada sobre retornos diarios inferiores a 0%, con pesos long-only. Entrenamiento predeterminado 70% (selector 0–90%); 0% desactiva la optimización. Óptimo, Cartera e <b>Igual (1/N)</b> usan rebalanceo anual y fricción de 0,1815% sobre lo transado, sin costo inicial. La búsqueda es heurística, no garantiza el óptimo global.</p><p>El índice reinvierte el 65% de las distribuciones registradas; el 35% restante es una retención supuesta, no una tasa fiscal individual. El catálogo de ETF vigentes tiene sesgo de supervivencia.</p>'
+    bajada:'Contrastá rendimiento, riesgo y evolución de las series en un tramo de ajuste y otro de prueba.',
+    para:'<ul><li><b>Series:</b> elegí qué mostrar entre Cartera, Óptimo, Igual, SPY, QQQ, BRK y un ETF adicional.</li><li><b>Ajuste:</b> definí qué porcentaje del período se usa para calcular las ponderaciones; el valor inicial es 70%.</li><li><b>Corte:</b> arrastrá la línea vertical del gráfico para mover el límite entre ajuste y prueba en saltos de 10%.</li><li><b>Período:</b> seleccioná un rango rápido o fijá las fechas desde y hasta.</li></ul>',
+    lectura:'<ul><li><b>Base 100:</b> con ajuste mayor que 0%, el índice toma valor 100 al comienzo del tramo de prueba. El tramo anterior queda como referencia; con ajuste 0%, la base se fija en el primer cierre del período.</li><li><b>Tabla:</b> rendimiento y riesgo se calculan sobre el período de prueba y las mismas fechas para todas las series; con ajuste 0%, se usa todo el período disponible.</li><li><b>Diferencial:</b> resta los resultados de las dos series seleccionadas.</li><li><b>Riesgo:</b> las métricas describen el período observado y no garantizan una pérdida máxima.</li></ul>',
+    premisas:'<ul><li><b>Óptimo:</b> maximiza el rendimiento anual dividido por la volatilidad negativa anualizada, calculada sobre retornos diarios inferiores a 0%; no admite posiciones vendidas.</li><li><b>Ajuste y prueba:</b> el ajuste predeterminado es 70% y puede configurarse entre 0% y 90%, en pasos de 10%. Con 0% se desactiva la optimización.</li><li><b>Rebalanceo:</b> Óptimo, Cartera e Igual (1/N) usan frecuencia anual y fricción de 0,1815% sobre lo transado; no se carga el costo inicial. La búsqueda es heurística y no garantiza el óptimo global.</li><li><b>Distribuciones:</b> se reinvierte el 65% de las distribuciones registradas; el 35% restante es una retención supuesta, no una tasa fiscal individual.</li><li><b>Universo:</b> el catálogo contiene ETF vigentes y tiene sesgo de supervivencia; no incorpora fondos deslistados.</li></ul>'
   },
   4:{
     titulo:'Privados',
     bajada:'Consultá el directorio de empresas que Berkshire Hathaway enlaza en su sitio oficial.',
-    para:'<p>La lista permite abrir la página de cada negocio enlazado por Berkshire Hathaway. El objetivo es facilitar la consulta de las participaciones y subsidiarias que la compañía presenta en su directorio.</p>',
-    lectura:'<p>Cada nombre es un enlace a su página de referencia. El total informado cuenta nombres enlazados únicos; no representa necesariamente la cantidad de sociedades legales ni una ponderación económica.</p>',
-    premisas:'<p>Esta pantalla es un directorio, no una valuación. No estima ventas, valor de mercado, participación accionaria ni peso de cada negocio. Tampoco incorpora estas empresas como tenencias cotizadas en la cartera consolidada.</p>'
+    para:'<ul><li><b>Directorio:</b> reúne los negocios que Berkshire Hathaway presenta en su sitio oficial.</li><li><b>Acceso:</b> cada nombre permite abrir la página de referencia de la empresa.</li></ul>',
+    lectura:'<ul><li><b>Enlaces:</b> cada nombre abre su página de referencia.</li><li><b>Conteo:</b> el total cuenta nombres enlazados únicos; no representa necesariamente sociedades legales ni una ponderación económica.</li></ul>',
+    premisas:'<ul><li><b>Alcance:</b> esta pantalla es un directorio, no una valuación.</li><li><b>Exclusiones:</b> no estima ventas, valor de mercado, participación accionaria ni peso de cada negocio. Tampoco incorpora estas empresas como tenencias cotizadas en la cartera consolidada.</li></ul>'
   },
   5:{
     titulo:'Resultados de Berkshire Hathaway',
     bajada:'Revisá la evolución trimestral de ingresos, gastos y resultados informados por Berkshire Hathaway.',
-    para:'<p>Permite entender de qué negocios provienen los ingresos del grupo y cómo se reconcilian con los resultados consolidados del trimestre.</p>',
-    lectura:'<p>El Sankey representa importes: el ancho de cada flujo es proporcional al monto informado. Los valores actuales se comparan con el mismo trimestre del año previo. El margen operativo compara resultado operativo con ingresos. Si partidas negativas impiden un flujo positivo coherente, se muestra el detalle tabular en lugar de inventar flujos.</p>',
-    premisas:'<p>Se toma el último informe trimestral oficial disponible y se compara contra el mismo trimestre del año anterior para reducir distorsiones estacionales. Los segmentos se reconcilian con el estado consolidado. Las ganancias de inversión y otras partidas contables se mantienen diferenciadas del resultado operativo.</p>'
+    para:'<ul><li><b>Composición:</b> permite identificar de qué negocios provienen los ingresos del grupo.</li><li><b>Conciliación:</b> muestra cómo se relacionan esos importes con los resultados consolidados del trimestre.</li></ul>',
+    lectura:'<ul><li><b>Flujos:</b> el Sankey representa importes; el ancho de cada flujo es proporcional al monto informado.</li><li><b>Comparación:</b> los valores actuales se contrastan con el mismo trimestre del año previo.</li><li><b>Margen operativo:</b> relaciona el resultado operativo con los ingresos.</li><li><b>Alternativa:</b> si partidas negativas impiden construir flujos coherentes, se muestra el detalle tabular en lugar de inventarlos.</li></ul>',
+    premisas:'<ul><li><b>Fuente:</b> se toma el último informe trimestral oficial disponible.</li><li><b>Período:</b> la comparación con el mismo trimestre del año anterior reduce distorsiones estacionales.</li><li><b>Resultados:</b> los segmentos se reconcilian con el estado consolidado y las ganancias de inversión se mantienen diferenciadas del resultado operativo.</li></ul>'
   },
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Evaluá la relación entre precio, ganancias esperadas y múltiplos de valuación del S&P 500.',
-    para:'<p>Reúne la evolución del precio y de la ganancia por acción esperada, su relación estadística y la distribución del múltiplo precio/ganancias. Permite cambiar el período y alternar la escala logarítmica.</p>',
-    lectura:'<p>El gráfico principal compara índices relativos con base 100. La escala logarítmica ayuda a leer variaciones proporcionales, pero no cambia los datos. La relación anual usa tramos no superpuestos. El percentil ubica el múltiplo actual dentro de su historia; no es un precio objetivo.</p>',
-    premisas:'<p>La ganancia por acción forward (GPA) esperada a 12 meses se deriva de nivel del índice / múltiplo precio/ganancias de FactSet; es consenso, no resultado realizado. La proyección pondera el crecimiento del año restante y mantiene para CY+2 la tasa de CY+1, porque FactSet no publica CY+2 en esta serie.</p><p>La relación estadística es descriptiva: R² y correlación no prueban causalidad ni permiten inferir por sí solos la dirección futura del precio.</p>'
+    para:'<ul><li><b>Indicadores:</b> reúne el precio, la ganancia por acción esperada, su relación estadística y la distribución del múltiplo precio/ganancias.</li><li><b>Período:</b> permite cambiar el rango analizado y alternar la escala logarítmica.</li></ul>',
+    lectura:'<ul><li><b>Base 100:</b> el gráfico compara índices relativos desde una base común de 100.</li><li><b>Escala logarítmica:</b> facilita leer variaciones proporcionales, pero no modifica los datos.</li><li><b>Tramos anuales:</b> la relación anual utiliza períodos no superpuestos.</li><li><b>Percentil:</b> ubica el múltiplo actual dentro de su historia; no es un precio objetivo.</li></ul>',
+    premisas:'<ul><li><b>Proyección:</b> La ganancia por acción a 12 meses se deriva del nivel del índice dividido por el múltiplo precio/ganancias de FactSet; es consenso, no un resultado realizado.</li><li><b>Proyección:</b> pondera el crecimiento del año restante y mantiene para el segundo año la tasa del primero, porque FactSet no publica esa proyección en esta serie.</li><li><b>Relación estadística:</b> R² y correlación son descriptivos; no prueban causalidad ni permiten inferir por sí solos la dirección futura del precio.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -2107,13 +2138,13 @@ function actualizarPanelOptimo(result){
   const panel=$('optWeightsOverlay');if(!panel)return;
   if(C.x!==TODOS_ETF){panel.hidden=true;panel.innerHTML='';return;}
   if(Number(C.trainPct)===0){
-    panel.innerHTML='<div class="opt-w-title">Óptimo · Todos</div><div>Entrenamiento 0%: optimización desactivada.</div>';
+    panel.innerHTML='<div class="opt-w-title">Óptimo · Todos</div><div>Ajuste 0%: optimización desactivada.</div>';
     panel.hidden=false;return;
   }
   if(!result||result.short||!result.best){
     const mensaje=result&&result.universe&&result.universe.available<2
       ?'No hay suficientes series con historia común completa.'
-      :'No disponible: se requieren al menos 2 años de entrenamiento y 6 meses de prueba.';
+      :'No disponible: se requieren al menos 2 años de ajuste y 6 meses de prueba.';
     panel.innerHTML='<div class="opt-w-title">Óptimo · Todos</div><div>'+mensaje+'</div>';
     panel.hidden=false;return;
   }
@@ -2128,7 +2159,7 @@ function actualizarPanelOptimo(result){
     :(omitidos?' · '+omitidos+' sin historia completa':'');
   panel.innerHTML='<div class="opt-w-title"><b>Óptimo · Todos</b><span>'+asignados.length+' posiciones</span></div>'+
     '<div class="opt-w-grid">'+lista+'</div>'+
-    '<div class="opt-w-metrics">CAGR '+cagr+' · Vol. negativa '+riesgo+' · Eficiencia '+ratio+'</div>'+
+    '<div class="opt-w-metrics">Rendimiento anual '+cagr+' · Vol. negativa '+riesgo+' · Eficiencia '+ratio+'</div>'+
     '<div class="opt-w-foot">'+result.best.plan.label+' · '+(result.searchEvaluations||0).toLocaleString('es-AR')+' evaluaciones'+cobertura+'</div>';
   panel.hidden=false;
 }
@@ -2147,11 +2178,11 @@ function drawMarkowitz(a,b){
   const seriesCorte=clavesOptimizacion(a,b).map(ser).filter(Boolean);
   const ventana=trainPct>0?ventanaOptimizacion(a,b,seriesCorte):null;
   const tramo=ventana?formatoTramoComparativa(ventana.first,ventana.trainLast):'';
-  const detalleEntrenamiento='Entrenamiento '+trainPct+'%'+(tramo?': '+tramo:'');
+  const detalleEntrenamiento='Ajuste '+trainPct+'%'+(tramo?': '+tramo:'');
   const nota=$('optNote');
   if(!nota)return;
   if(trainPct===0){
-    nota.textContent='Entrenamiento 0%: optimización desactivada · historia completa, sin tramo de entrenamiento ni frecuencia de rebalanceo.';
+    nota.textContent='Ajuste 0%: optimización desactivada · historia completa y sin frecuencia de rebalanceo.';
     return;
   }
   if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion){
@@ -2163,13 +2194,13 @@ function drawMarkowitz(a,b){
     return;
   }
   if(!result||result.short){
-    nota.textContent=detalleEntrenamiento+' · Óptimo no disponible: requiere al menos 2 años de entrenamiento y 6 meses de prueba.';
+    nota.textContent=detalleEntrenamiento+' · Óptimo no disponible: requiere al menos 2 años de ajuste y 6 meses de prueba.';
     return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
   nota.textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra+
     ' · Simulación retrospectiva; no es recomendación ni garantiza resultados futuros.'+
-    ' Arrastrá la línea vertical para ajustar el entrenamiento en saltos de 10%.';
+    ' Arrastrá la línea vertical para mover el corte de ajuste en saltos de 10%.';
 }
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
@@ -2364,15 +2395,17 @@ function drawC(){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
+  const usarPeriodoPrueba=!!(mostrarCorte&&resultado&&!resultado.short&&!omitirOptimizacion&&Number(C.trainPct)>0);
+  const inicioMetricas=usarPeriodoPrueba?splitIdx:ca;
   const columnasStats=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));
-  const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
+  const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,inicioMetricas,cb,ref,clavesBaseSeleccionadas());
   if(!st){
     $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
-  const esPrueba=!!(mostrarCorte&&resultado&&!resultado.short&&!omitirOptimizacion&&Number(C.trainPct)>0);
+  const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
     ?'Un solo cierre común: '+fd(a2)+'; métricas de retorno no aplicables.'
     :(esPrueba?'Prueba '+(100-Number(C.trainPct))+'%: ':Number(C.trainPct)===0?'Historia completa: ':'Rango disponible: ')
@@ -2414,7 +2447,7 @@ function drawC(){
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',
-      tickformat:',.0f',title:{text:'Valor de 100 invertidos',font:{size:11,color:'#D8CEE1'}},
+      tickformat:',.0f',title:{text:'Índice base 100',font:{size:11,color:'#D8CEE1'}},
       tickfont:{color:'#C9C0D3',size:10},gridcolor:'#342B40',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
     shapes:[
