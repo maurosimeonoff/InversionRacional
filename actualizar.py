@@ -2950,15 +2950,15 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   margin:0!important;padding:0 0 5px!important;border-bottom:1px solid rgba(197,138,255,.14);
 }
 #w #p2 .stats-overlay .cmp-panel-head h2{
-  margin:0!important;color:#F5F1FA!important;font-size:clamp(9px,.65vw,11px)!important;
+  margin:0!important;color:#F5F1FA!important;font-size:clamp(10px,.35vw,14px)!important;
   letter-spacing:.1em!important;
 }
 #w #p2 .stats-overlay #cs{
-  color:#C9C1D2;font-size:clamp(8.5px,.62vw,10px)!important;line-height:1.25;
+  color:#C9C1D2;font-size:clamp(9px,.34vw,12px)!important;line-height:1.25;
 }
 #w #p2 .stats-overlay #cf{
   flex:0 0 auto;margin:0!important;color:#BDB5C8!important;
-  font-size:clamp(8.5px,.62vw,10px)!important;line-height:1.23!important;
+  font-size:clamp(9px,.34vw,12px)!important;line-height:1.23!important;
 }
 #w #p2 .stats-overlay #cf .rebalance-note{color:#C8B4D9!important}
 #w #p2 .stats-overlay #ct{
@@ -2967,13 +2967,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .stats-overlay #ct th{
   padding:4px 2px!important;color:#BDB5C8;background:rgba(255,255,255,.025);
-  font-size:clamp(8px,.58vw,9.5px)!important;letter-spacing:.015em;text-align:right;
+  font-size:clamp(9px,.34vw,13px)!important;letter-spacing:.015em;text-align:right;
   white-space:nowrap;
 }
 #w #p2 .stats-overlay #ct th:first-child{width:25%;text-align:left}
 #w #p2 .stats-overlay #ct td{
   padding:4px 2px!important;color:#E8E2ED;border-bottom:1px solid rgba(197,138,255,.10);
-  font-size:clamp(8px,.6vw,10px)!important;line-height:1.15!important;
+  font-size:clamp(10px,.43vw,17px)!important;line-height:1.15!important;
   font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;
 }
 #w #p2 .stats-overlay #ct td:first-child{
@@ -2983,7 +2983,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .stats-overlay #ct tr.metric-highlight td{color:#FFFFFF;font-weight:750}
 #w #p2 .stats-overlay #cmpDelta{
   flex:0 0 auto;padding-top:5px;border-top:1px solid rgba(197,138,255,.14);
-  color:#D8CDE3;font-size:clamp(8px,.6vw,9.5px);line-height:1.35;
+  color:#D8CDE3;font-size:clamp(9px,.34vw,12px);line-height:1.35;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
 #w #p2 .stats-overlay #cmpDelta:empty{display:none}
@@ -2993,14 +2993,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   display:flex;flex-direction:column;gap:5px;width:100%;max-height:none;overflow:hidden;
   margin:0;padding:5px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
   border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
-  color:#E8E2ED;font:clamp(8px,.58vw,9.5px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
+  color:#E8E2ED;font:clamp(9px,.35vw,13px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
 }
 #w #p2 .opt-weights-overlay[hidden]{display:none!important}
 #w #p2 .opt-w-title{
   display:flex;align-items:baseline;justify-content:space-between;gap:6px;
-  margin:0;color:#F5F1FA;font-size:clamp(9px,.66vw,10.5px);
+  margin:0;color:#F5F1FA;font-size:clamp(10px,.34vw,13px);
 }
-#w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(8px,.56vw,9px)}
+#w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
 #w #p2 .opt-w-grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   column-gap:clamp(6px,.8vw,12px);row-gap:clamp(4px,.55vmin,7px);
@@ -3015,7 +3015,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .opt-w-delta{color:#BDB5C8;font-size:.92em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #w #p2 .opt-w-track{grid-column:1/-1;height:3px;overflow:hidden;border-radius:3px;background:#30283E}
 #w #p2 .opt-w-track i{display:block;height:100%;border-radius:inherit;background:#BE82FF}
-#w #p2 .opt-w-foot{color:#BDB5C8;font-size:clamp(7.8px,.54vw,8.8px);line-height:1.25}
+#w #p2 .opt-w-foot{color:#BDB5C8;font-size:clamp(9px,.32vw,12px);line-height:1.25}
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
 #w #p2 .chart-panel .range-controls button:focus-visible,
