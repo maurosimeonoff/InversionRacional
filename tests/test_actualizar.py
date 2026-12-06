@@ -23,6 +23,10 @@ class CarteraInterfazTests(unittest.TestCase):
         with open(app.__file__, encoding="utf-8") as archivo:
             cls.source = archivo.read()
 
+    def test_render_cartera_no_depende_de_tabla_auxiliar_eliminada(self):
+        self.assertNotIn('id="kp"', self.source)
+        self.assertIn("const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML=", self.source)
+
     def test_presets_de_cartera_siguen_el_orden_de_comparativa(self):
         inicio = self.source.index('<section id="p1"')
         fin = self.source.index('<section id="p2"', inicio)
@@ -1682,9 +1686,25 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("for(const plan of OPT_REBALANCE_PLANS)", markowitz)
         self.assertIn("metricOpt(w,returns,days,first,plan)", markowitz)
         self.assertIn("searchMethod:'multi-start'", markowitz)
-        self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
-        self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
-        self.assertIn("title:{text:'Volatilidad negativa anual'", draw)
+        self.assertNotIn("result.basePoints.map", draw)
+        self.assertNotIn("result.frontier.map", draw)
+        self.assertIn("Arrastrá la línea vertical", draw)
+        self.assertIn("Rebalanceo:", draw)
+
+    def test_arrastre_del_corte_ajusta_entrenamiento_en_pasos_de_diez(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function porcentajeEntrenamientoDesdeCorte(")
+        fin = source.index("\\nfunction calcularOptimo", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const C={trainPct:70},idx=(x)=>[Number(x),Number(x)];"
+            + funcion
+            + ";console.log(JSON.stringify([0,10,19,31,49,70,91,100].map(x=>porcentajeEntrenamientoDesdeCorte(x,0,100))));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), [10,10,20,30,50,70,90,90])
+        self.assertIn("editable:true", source)
+        self.assertIn("edits:{shapePosition:true}", source)
 
     def test_optimo_separa_entrenamiento_y_validacion_con_ventanas_adaptativas(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1783,7 +1803,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn('<div class="section-head"><h1>Comparativa</h1></div>', source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
-        self.assertIn('<div class="opt-head cmp-meta"><h2>HISTÓRICO:</h2><div id="cf" class="cmp-panel-meta"></div></div>', source)
+        self.assertIn('<div class="stats-overlay">', source)
+        self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
+        self.assertIn('<div id="opt" hidden aria-hidden="true"></div>', source)
+        self.assertNotIn('HISTÓRICO:', source)
         self.assertIn("#w .cmp-meta{display:flex;flex-direction:row", source)
         self.assertIn("flex-wrap:wrap;white-space:normal;overflow:visible", source)
         self.assertIn("#w #cf{max-width:none;overflow:visible;white-space:normal", source)
@@ -1791,9 +1814,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("min-height:0;overflow:visible;text-overflow:clip;white-space:normal", source)
         self.assertIn("flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:3px 7px", source)
         self.assertIn("#w #p2 .cmp-panel-meta{font-size:10.5px;line-height:1.3}", source)
-        self.assertIn("#w .opt-head{margin:16px 0 0!important}", source)
+        self.assertIn("#w #p2 .stats-overlay{", source)
+        self.assertIn("width:min(54%,760px)", source)
+        self.assertIn("#w #p2 .chart-panel{", source)
         self.assertIn("margin:{l:62,r:14,t:18,b:32}", source)
-        self.assertIn("margin:{l:54,r:10,t:8,b:52}", source)
         inicio = source.index("function drawC(){")
         fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
@@ -1801,7 +1825,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("(st.dias/365.25).toFixed(1)+' años'", draw)
         self.assertNotIn("st.n+' ruedas'", draw)
         inicio = source.index("function drawMarkowitz(a,b){")
-        fin = source.index("  const punto=(nombre,pesos,color,symbol,position)=>{", inicio)
+        fin = source.index("function sincronizarAplicarOptimo(){", inicio)
         historic = source[inicio:fin]
         self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", historic)
         self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", historic)
@@ -1855,7 +1879,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2>', source)
         self.assertNotIn("' pp'", source)
-        self.assertIn("+(da-db)+'%'", source)
+        self.assertIn("fm(da-db,0,'%',true)", source)
+        self.assertIn("repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0))", source)
+        self.assertNotIn("fm(pesos[tipo][activos.indexOf(activo)]||0,1,'%')", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("searchMethod:'multi-start'", source)
         self.assertIn("Simulación retrospectiva; no es recomendación", source)
