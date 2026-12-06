@@ -2817,7 +2817,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .screen-help-card li{margin:0;padding-left:1px}
 #w .screen-help-card li::marker{color:#A98BC4}
 /* Comparativa: gráfico a todo el ancho y estadísticos en una franja inferior. */
-#w #p2{display:flex!important;flex-direction:column!important;gap:8px!important;min-height:0}
+#w #p2{display:flex;flex-direction:column!important;gap:8px!important;min-height:0}
 #w #p2 .section-head{flex:0 0 auto;margin-bottom:0}
 #w #p2 .section-head .sub{margin:3px 0 0;font-size:12px;color:#AEBBC8}
 #w #p2 .cmp-toolbar{
