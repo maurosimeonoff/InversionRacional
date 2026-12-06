@@ -2960,7 +2960,7 @@ const AYUDA_PANTALLAS={
     bajada:'Ajustá la asignación entre SPY, QQQ y Berkshire Hathaway y observá qué empresas y sectores explican la exposición final.',
     para:'<p>Permite cambiar los pesos de SPY, QQQ y BRK, aplicar una cartera guardada o usar accesos rápidos. Los gráficos y la tabla muestran cómo esa asignación se transforma en exposición económica por empresa y sector.</p>',
     lectura:'<p><b>Cartera</b> resume la asignación original. <b>Ponderación</b> ordena las empresas por aporte y muestra el acumulado. <b>Consolidado</b> agrupa la exposición por sector y categorías especiales. El detalle separa aportes de SPY, QQQ y BRK.</p>',
-    premisas:'<p>El aporte es el peso de cada tenencia multiplicado por la asignación de su fuente. BRK incluida dentro de SPY se sustituye por su composición y se suma a BRK directa, sin doble conteo.</p><p>Solo efectivo identificado se clasifica como efectivo. Futuros, colaterales y dividendos pendientes permanecen separados. El residual BRK es capitalización menos posiciones públicas y efectivo bruto; no es una valuación de privados. <b>Igual</b> fija 34/33/33 por la precisión entera de los controles.</p>'
+    premisas:'<p>El aporte es el peso de cada tenencia multiplicado por la asignación de su fuente. BRK incluida dentro de SPY se sustituye por su composición y se suma a BRK directa, sin doble conteo.</p><p>Solo efectivo identificado se clasifica como efectivo. Futuros, colaterales y dividendos pendientes permanecen separados. El residual BRK es capitalización menos posiciones públicas y efectivo bruto; no es una valuación de privados. <b>Igual</b> fija 34/33/33 por la precisión entera de los controles.</p><p>La fecha del último cierre contempla feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</p>'
   },
   2:{
     titulo:'Comparativa',
@@ -3040,7 +3040,7 @@ function ayudaFuentes(n){
   }
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
-    '<li>'+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+' · informe: '+(pdf?ayudaEnlace(pdf[1],'PDF fuente'):'último informe no disponible')+'. Dato más reciente '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'.</li>'+
+    '<li><b>S&amp;P 500 · FactSet:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','Earnings Insight')+' · informe: '+(pdf?ayudaEnlace(pdf[1],'PDF fuente'):'último informe no disponible')+'. Dato más reciente '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'.</li>'+
     '<li>Última verificación '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'; histórico '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
     '</ul>';
 }
