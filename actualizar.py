@@ -3161,7 +3161,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución, el rendimiento y el riesgo de distintas series.',
     para:'<ul><li>Elegí series y, si corresponde, un ETF adicional.</li><li>Ajuste define el tramo de cálculo entre 0% y 90%; 0% desactiva Óptimo.</li><li>Elegí fechas o rangos rápidos y mové la línea para cambiar el corte.</li></ul>',
     lectura:'<ul><li><b>Base 100:</b> el índice parte del inicio de la prueba; con ajuste 0%, parte del período completo.</li><li><b>Estadísticos:</b> rendimiento y riesgo usan las mismas fechas para todas las series.</li><li><b>Diferencial:</b> resta las métricas de las dos series seleccionadas.</li></ul>',
-    premisas:'<ul><li><b>Óptimo:</b> maximiza rendimiento anual sobre volatilidad negativa, sin ventas cortas.</li><li>El rebalanceo es anual, con fricción del 0,1815%; el universo de ETF vigentes tiene sesgo de supervivencia.</li><li>Igual (1/N) distribuye el capital por igual y se reinvierte el 65% de las distribuciones.</li></ul>'
+    premisas:'<ul><li><b>Óptimo:</b> maximiza el rendimiento anual dividido por la volatilidad negativa anualizada, sin ventas cortas.</li><li>El rebalanceo es anual, con fricción del 0,1815%; el universo de ETF vigentes tiene sesgo de supervivencia.</li><li>Igual (1/N) distribuye el capital por igual y se reinvierte el 65% de las distribuciones.</li></ul>'
   },
   4:{
     titulo:'Privados',
