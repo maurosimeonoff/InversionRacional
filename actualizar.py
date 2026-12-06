@@ -3037,7 +3037,7 @@ $('applyOpt').onclick=()=>{
 };
 // ---------------- comparativa cuantitativa ----------------
 const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';
-const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',EQ:'Equiponderada',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
+const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',EQ:'Igual',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
@@ -3424,7 +3424,7 @@ function renderEstadisticos(result,st){
       (tipo==='OPT'?repartirPorcentajeDecimal(activos.map(activo=>peso(tipo,activo)||0)):
         repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0)))
   ]));
-  const nombres={OPT:'Óptimo',CG:'Cartera',EQ:'Equiponderada',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
+  const nombres={OPT:'Óptimo',CG:'Cartera',EQ:'Igual',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
   let html='<thead><tr><th>Variable</th>'+columnas.map(k=>'<th style="color:'+colK(k)+'">'+(nombres[k]||nmK(k))+'</th>').join('')+(diferencial?'<th class="delta-col">Δ</th>':'')+'</tr></thead><tbody>';
   if(C.x!=='__TODOS__')for(const activo of activos){
     const nombre=OPT_LABELS[activo]||(activo===C.x?'Otro · '+activo:nmK(activo));
@@ -3542,7 +3542,7 @@ function drawMarkowitz(a,b){
     const p=punto(OPT_LABELS[k]||k,pesos,colK(k),'circle',posiciones[k]);if(p)trazas.push(p);
   });
   const cartera=punto('Cartera',carteraPesos,colK('CG'),'hexagon','middle right');
-  const equiponderada=punto('Equiponderada',Array(result.keys.length).fill(1/result.keys.length),colK('EQ'),'diamond','top center');
+  const equiponderada=punto('Igual',Array(result.keys.length).fill(1/result.keys.length),colK('EQ'),'diamond','top center');
   const mejorPesos=result.best.weights.map(x=>Number((x*100).toFixed(1))).concat(result.best.plan.label);
   const mejor={
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
