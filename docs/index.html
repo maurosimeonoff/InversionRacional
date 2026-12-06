@@ -2574,7 +2574,7 @@ function drawC(){
   const version=++chartRenderVersion;busy=true;
   chartRenderQueue=chartRenderQueue.catch(()=>{}).then(()=>{
     if(version!==chartRenderVersion)return;
-    return Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false,editable:true,edits:{shapePosition:true}});
+    return Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false,editable:true,edits:{shapePosition:true,axisTitleText:false}});
   }).then(()=>{
     if(version!==chartRenderVersion)return;
     try{Plotly.Plots.resize('cch')}catch(e){}
