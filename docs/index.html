@@ -1213,7 +1213,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
  <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
  <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
- <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="spy100">SPY 100%</button><button id="qqq100">QQQ 100%</button><button id="brk100">BRK 100%</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
+ <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
 <div class="gr">
  <div><h3>Cartera</h3><p id="s1"></p><div id="g1"></div></div>
@@ -1530,8 +1530,17 @@ function donutLabelSize(id){
 }
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize},texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+function renderDetalle(c){
+  const tabla=$('tf');
+  if(!tabla)return;
+  const filas=c.all.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.t+'</td><td>'+r.n+'</td><td>'+(r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'No aplica':r.sector||'Sin clasificar')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+[r.S>1e-10?'SPY':'',r.Q>1e-10?'QQQ':'',r.B>1e-10?'BRK':''].filter(Boolean).join(' + ')+'</td></tr>').join('');
+  const vacio='<tr><td colspan="9">Sin posiciones para la asignación actual.</td></tr>';
+  tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>Sector GICS</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th><th>Fuentes</th></tr></thead><tbody>'+(filas||vacio)+'</tbody>';
+  $('tableTitle').textContent='Detalle';
+}
 function render(){
-  const c=calc(),ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
+  const c=calc();renderDetalle(c);
+  const ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
   $('tt').textContent='Cartera';
   $('st').innerHTML='<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span><span class="header-meta">'+c.all.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
   $('s1').textContent=n+(n>1?' asignaciones':' asignación');
@@ -1570,7 +1579,7 @@ function render(){
     if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0});
     const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
   });
-  const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
+  const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(c.tot>0&&Math.round(100*g.T/c.tot)>0)).sort((a,b)=>b.T-a.T);
   const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
   const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
   Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
@@ -1578,15 +1587,11 @@ function render(){
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
    '<tr><td>Efectivo / residual BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
-  $('tableTitle').textContent='Detalle';
-  $('tf').innerHTML='<tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>Sector GICS</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th><th>Fuentes</th></tr>'+
-   c.all.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.t+'</td><td>'+r.n+'</td><td>'+(r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'No aplica':r.sector||'Sin clasificar')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+
-   [r.S>1e-10?'SPY':'',r.Q>1e-10?'QQQ':'',r.B>1e-10?'BRK':''].filter(Boolean).join(' + ')+'</td></tr>').join('');
   delete cache.CG; if(tab==2&&cmpOK)drawC();
 }
 let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render);};
 function sync(){for(const k of ['S','Q','B']){$('r'+k).value=w[k];$('n'+k).value=w[k];}}
-const PRESET_IDS=['applyOpt','restore','spy100','qqq100','brk100','equalWeights','es'];
+const PRESET_IDS=['applyOpt','restore','equalWeights','spy100','qqq100','brk100','es'];
 const PRESET_KEY='cg_preset_activo_v1';
 const presetGuardado=LS.get(PRESET_KEY);
 let presetActivo=PRESET_IDS.includes(presetGuardado)?presetGuardado:'restore';
