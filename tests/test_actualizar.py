@@ -1955,6 +1955,21 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("sonidoInicio.muted=true", audio)
         self.assertNotIn("desbloquearSonidoInicio", audio)
 
+    def test_musica_de_fondo_opcional_persistente_y_con_transiciones(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('id="musicToggle"', source)
+        self.assertIn('aria-pressed="false"', source)
+        self.assertIn("ir_musica_fondo", source)
+        self.assertIn("function siguientePistaMusica()", source)
+        self.assertIn("function fundirMusica(", source)
+        self.assertIn("Math.random()", source)
+        self.assertIn("VOLUMEN_MUSICA=.16", source)
+        self.assertIn("preload='none'", source)
+        self.assertIn("https://wsos.app/media/music/rain-window-notes.m4a", source)
+        self.assertIn("iniciarMusicaPreferida();", source)
+        self.assertIn("CC0 1.0", source)
+        self.assertNotIn('id="musicVolume"', source)
+
     def test_bienvenida_sin_scroll_y_ayuda_contextual_cabe_en_una_pantalla(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("body:has(#w.app-preparing)", source)
