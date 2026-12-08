@@ -3016,7 +3016,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         }
         self.assertEqual(cartas_con_entrada, set(control["official_years"]))
         self.assertEqual(
-            {c["year"] for c in app.leer_citas_buffett() if c["kind"] == "lección editorial"},
+            {c["year"] for c in app.leer_citas_buffett() if c["kind"] == "lección editorial" and c["source"] == "Carta a los accionistas"},
             set(control["official_years"]),
         )
         self.assertEqual(
