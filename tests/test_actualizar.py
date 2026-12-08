@@ -2185,7 +2185,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn(".delta-help", source)
         self.assertNotIn(".delta-note", source)
         self.assertNotIn('<th class="delta-col">Δ</th>', source)
-        self.assertIn('id="cmpDelta"', source)
+        self.assertNotIn('id="cmpDelta"', source)
         self.assertIn("Máxima caída del rango", source)
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
@@ -2237,7 +2237,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const serieReferencia=C.dB?get(C.dB):null", source)
         self.assertNotIn("const serieSpy=ser('SPY')", source)
         self.assertIn("OB=['CG','EQ','SPY','QQQ','BRK-A']", source)
-        self.assertIn("x.entero+'%'", source)
+        self.assertIn("if(C.dA&&C.dA===C.dB)C.dB='';", source)
+        self.assertIn("op.disabled=!!(C.dB&&op.value===C.dB)", source)
+        self.assertIn("op.disabled=!!(C.dA&&op.value===C.dA)", source)
+        self.assertIn("x.entero+'% · Δ vs Igual", source)
         self.assertIn("fm(diferencia,0,'%',true)", source)
         self.assertIn('width:106px!important;min-width:106px!important;flex-basis:106px!important;', source)
         self.assertLess(source.index('id="dateFromText"'), source.index('id="rangeControls"'))
@@ -2429,7 +2432,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("'n/d'", source)
         self.assertIn("metricas.map(([label,key,d,u,ayuda])", source)
         self.assertIn("if(C.dA&&C.dB&&st)", source)
-        self.assertIn("cmpDelta", source)
+        self.assertIn("delta-row", source)
         weekly_script = (
             "let prices={SPY:[100,101,99,100,102,101],QQQ:[100,99,101,102,100,103],'BRK-A':[100,100.5,100.2,100.8,101,102]};"
             "let TS=Array.from({length:6},(_,i)=>Date.UTC(2026,0,1+i));"
@@ -2543,28 +2546,28 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),IWM:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
-            "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'OPT'};let ca=0,cb=N-1;"
-            "const w={S:50,Q:30,B:20},nodes={ct:{innerHTML:''},cmpDelta:{innerHTML:''}},table=nodes.ct,$=id=>nodes[id];"
+            "const OB=['CG','EQ','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'OPT'};let ca=0,cb=N-1;"
+            "const w={S:50,Q:30,B:20},nodes={ct:{innerHTML:''}},table=nodes.ct,$=id=>nodes[id];"
             "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
             "const colorDelta=()=>'#eee';"
             + seleccion + "\n" + funciones + "\n" + reparto + "\n" + render
             + "\nlet probadas=0;"
             + "for(let mask=0;mask<32;mask++){for(const x of ['', 'IWM']){C.x=x;"
             + "C.chk={CG:!!(mask&1),OPT:!!(mask&2),SPY:!!(mask&4),QQQ:!!(mask&8),'BRK-A':!!(mask&16)};"
-            + "const deltaOptions=['','OPT','CG','SPY','QQQ','BRK-A'].concat(x?[x]:[]);for(const da of deltaOptions)for(const db of deltaOptions){C.dA=da;C.dB=db;"
+            + "const deltaOptions=['','OPT','CG','EQ','SPY','QQQ','BRK-A'].concat(x?[x]:[]);for(const da of deltaOptions)for(const db of deltaOptions){if(da&&da===db)continue;C.dA=da;C.dB=db;"
             + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat(C.x?[C.x]:[]);"
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
             + "if(!table.innerHTML.includes('Eficiencia (retorno/riesgo)')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
-            + "if(da&&db&&!nodes.cmpDelta.innerHTML.includes('Δ '))throw new Error('falta resumen diferencial');"
-            + "if((!da||!db)&&nodes.cmpDelta.innerHTML.includes('Δ '))throw new Error('diferencial no se apagó');probadas++;"
+            + "if(da&&db&&!table.innerHTML.includes('class="delta-row"'))throw new Error('falta fila diferencial');"
+            + "if((!da||!db||da===db)&&table.innerHTML.includes('class="delta-row"'))throw new Error('diferencial inválido visible');probadas++;"
             + "}}}"
             + "console.log(JSON.stringify({probadas,ultimo:table.innerHTML.length}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["probadas"], 32 * (6 * 6 + 7 * 7))
+        self.assertEqual(valores["probadas"], 32 * ((7 * 7 + 8 * 8) - 6 - 7))
 
     def test_cache_de_comparativa_no_reoptimiza_por_cambios_de_presentacion(self):
         source = open(app.__file__, encoding="utf-8").read()
