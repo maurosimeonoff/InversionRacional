@@ -2737,6 +2737,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .graph-head .drill-back{flex:0 0 27px;width:27px;height:27px;margin:0}
 #w .tf{table-layout:fixed}
 #w .tf th{text-align:center!important}
+#w .tf td:first-child{vertical-align:middle!important;text-align:center!important}
 #w .tf th .th-filter{align-items:center;text-align:center}
 #w .tf th:nth-child(1){width:4%}
 #w .tf th:nth-child(2){width:7%}
