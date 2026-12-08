@@ -3369,6 +3369,28 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 *,#w #p2 *::before,#w #p2 *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
 
+
+/* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
+#w #p1>.section-head,#w #p1>.ctl,#w #p1>.gr,#w #p1>.table-tools{flex:0 0 auto}
+#w #p1>.table-tools{display:flex;justify-content:flex-end;align-items:center;min-height:22px;margin:2px 0 4px}
+#w #p1>.table-tools button{padding:3px 9px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF;color:#542078;font:600 11.5px var(--font-ui),sans-serif;cursor:pointer}
+#w #p1>.table-tools button:hover{border-color:#A100FF;background:#F7F0FC}
+#w #p1>.sc{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+#w .weight-head-side{flex:0 0 224px;width:224px}
+#w .positions-control,#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
+#w .positions-control label,#w .weight-head-side .coverage-control>span{white-space:nowrap}
+#w .positions-control input[type=number]{width:56px;min-width:56px;padding:3px 4px;text-align:center}
+#w .weight-head-side .coverage-control output{width:56px;min-width:56px;text-align:center}
+#w .positions-control input[type=range],#w .weight-head-side .coverage-control input[type=range]{width:100%;min-width:0;height:13px}
+#w .tf th{font-size:12px!important}
+#w .tf td{font-size:14px!important;padding:8px 9px}
+#w .tf th:first-child{vertical-align:middle!important;text-align:center!important}
+@media(max-width:460px){
+  #w .weight-head-side{flex-basis:194px;width:194px}
+  #w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:58px 50px minmax(70px,1fr);gap:5px}
+  #w .positions-control input[type=number]{width:50px;min-width:50px}
+  #w .weight-head-side .coverage-control output{width:50px;min-width:50px}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -3423,7 +3445,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><label for="topCoverage" class="coverage-control"><span>Cobertura</span><output id="topCoverageValue">—</output><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"></label></div></div><div id="g2"></div></div>
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
-<h2 id="tableTitle">Detalle</h2>
+<div class="table-tools"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Restablecer filtros</button></div>
 <div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
@@ -3745,7 +3767,7 @@ function volverExploracion(){
 function ajustarAlturas(){
   const columnas=window.innerWidth<=460?1:window.innerWidth<=1250?2:3;
   const filas=Math.ceil(3/columnas);
-  const factor=filas===1?.72:filas===2?.45:.28;
+  const factor=filas===1?.72:filas===2?.45:.24;
   const minimo=window.innerWidth<=680?220:filas===1?200:140;
   const h=Math.max(window.innerWidth<=680?minimo:Math.max(112,minimo-28),Math.min(620,Math.round((window.innerHeight-170)*factor/filas)-28));
   ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
@@ -3820,8 +3842,8 @@ function renderDetalle(c){
     return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
-  tabla.innerHTML='<thead><tr><th>#</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
-  $('tableTitle').innerHTML='<span>'+escHtml(industryDrill?'Detalle · '+sectorDrill+' · '+industryDrill:sectorDrill?'Detalle · '+sectorDrill:'Detalle')+'</span><small id="detailCount" aria-live="polite">'+filas.length+' de '+baseRows.length+'</small>';
+  tabla.innerHTML='<thead><tr><th># '+filas.length+'</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  return {baseRows,filas};
 }
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('tf').addEventListener('click',e=>{
@@ -3830,24 +3852,25 @@ $('tf').addEventListener('click',e=>{
   const clave=boton.dataset.sort;
   if(filtrosDetalle.orden===clave)filtrosDetalle.direccion*=-1;
   else{filtrosDetalle.orden=clave;filtrosDetalle.direccion=-1;}
-  renderDetalle(calc());
+  go();
 });
 function render(){
-  const c=calc();renderDetalle(c);
-  const ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
+  const c=calc(),detalle=renderDetalle(c);
+  const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
+  const visibleRows=(detalle?.filas||scopeRows).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
+  const ov=visibleRows.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
   $('tt').textContent='Cartera';
   const panelAnterior=navStack.length?navStack[navStack.length-1].panel:null;$('drillBackPortfolio').hidden=panelAnterior!=='g1';$('drillBack').hidden=panelAnterior!=='g3';
-  $('st').innerHTML=(industryDrill?'<span class="header-meta">Acciones de '+escHtml(industryDrill)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Industrias de '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+c.all.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
+  $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
   $('s1').textContent=n+(n>1?' asignaciones':' asignación');
-  const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
-  const visibleRows=industryDrill?scopeRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):scopeRows;
   const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
-  const pct0=v=>fmtN(scopeTotal>0?100*v/scopeTotal:0,1)+'%';
   const maxPosiciones=Math.max(1,visibleRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
-  if(!sectorDrill)posiciones=cantidad;
-  $('s2').textContent=industryDrill?cantidad+' de '+visibleRows.length+' acciones · '+pct0(visibles.reduce((a,r)=>a+r.T,0))+' de la industria':sectorDrill?cantidad+' de '+visibleRows.length+' empresas · '+pct0(visibles.reduce((a,r)=>a+r.T,0))+' del sector':cantidad+(cantidad===1?' primer activo':' primeros activos')+' ('+pct0(visibles.reduce((a,r)=>a+r.T,0))+') · '+resto.length+' en resto ('+pct0(resto.reduce((a,r)=>a+r.T,0))+')';
+  const concentracion=fmtN(visibles.reduce((a,r)=>a+r.T,0),0)+'%';
+  $('s2').textContent=cantidad===1
+    ?'El primer activo de '+visibleRows.length+' concentra el '+concentracion+' de la cartera.'
+    :'Los primeros '+cantidad+' de '+visibleRows.length+' activos concentran el '+concentracion+' de la cartera.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
   $('topCoverage').value=String(Math.max(1,Math.min(100,Math.round(cobertura))));$('topCoverageValue').textContent=fmtN(cobertura,0)+'%';$('topCoverageValue').title='Cobertura real: '+fmtN(cobertura,2)+'%';
@@ -3862,12 +3885,11 @@ function render(){
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
    Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
   conectarClick('g1',p=>{if(sectorDrill)return;const k=({SPY:'S',QQQ:'Q',BRK:'B'})[String(p.label||'').toUpperCase()];if(k&&w[k]!==100)entrarFuente(k);});
-  const escalaAlcance=sectorDrill&&scopeTotal>0?100/scopeTotal:1;
-  const valorTotal=r=>r.T*escalaAlcance,valorFuente=(r,k)=>r[k]*escalaAlcance;
+  const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados BRK':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
   visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(acumuladoActual);});
-  const maxEtiquetas=cantidad<=24?cantidad:cantidad<=80?18:12;
+  const maxEtiquetas=Math.min(cantidad,18);
   const pasoEtiquetas=Math.max(1,Math.ceil(cantidad/maxEtiquetas));
   const etiquetasEje=etiquetas.filter((_,i)=>i%pasoEtiquetas===0||i===cantidad-1);
   const tr=[];
@@ -3875,13 +3897,14 @@ function render(){
     hovertemplate:'<b>%{customdata[0]}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
   tr.push({type:'scatter',mode:cantidad<=35?'lines+markers':'lines',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'rgba(197,138,255,.72)',width:1.6},marker:{color:'rgba(197,138,255,.72)',size:2},hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'});
   if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:10},showlegend:false,hoverinfo:'skip',cliponaxis:false});
-  const maxTotal=Math.max(1,...visibles.map(r=>valorTotal(r)));
+  const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
+  const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
-  const fuenteEje=cantidad>200?7:cantidad>80?8:cantidad>24?9:10;
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:30,r:36,t:14,b:cantidad>80?84:74},
+  const fuenteEje=cantidad>80?9:10;
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:66,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
-    yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal*1.28],fixedrange:true},
-    yaxis2:{overlaying:'y',side:'right',range:[0,100],tickvals:[0,25,50,75,100],ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:9,color:'rgba(197,138,255,.62)'},title:{text:'Acum.',font:{size:9,color:'rgba(197,138,255,.62)'}}}}),cfg);conectarHover('g2','bar');
+    yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
+    yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Acumulado',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
@@ -3889,7 +3912,7 @@ function render(){
     const etiquetasAcciones=acciones.map(r=>r.t);
     const etiquetasVisibles=etiquetasAcciones.filter((_,i)=>i%paso===0||i===acciones.length-1);
     const pesosIndustria=acciones.map(r=>scopeTotal>0?100*r.T/scopeTotal:0);
-    $('s3').textContent=acciones.length+' acciones · '+industryDrill+' · orden descendente';
+    $('s3').textContent=acciones.length+' acciones · '+industryDrill;
     const barrasAcciones={type:'bar',orientation:'h',x:pesosIndustria,y:etiquetasAcciones,
       marker:{color:acciones.map((_,i)=>PAL[i%PAL.length])},
       customdata:acciones.map(r=>[r.n,p1(r.T),p1(scopeTotal>0?100*r.T/scopeTotal:0)]),
@@ -3901,7 +3924,7 @@ function render(){
     }),cfg);
   }else if(sectorDrill){
     const porIndustria=new Map();
-    scopeRows.forEach(r=>{
+    visibleRows.forEach(r=>{
       const industria=r.industria&&r.industria!=='—'?r.industria:'Sin industria informada';
       if(!porIndustria.has(industria))porIndustria.set(industria,{sector:industria,T:0,S:0,Q:0,B:0});
       const g=porIndustria.get(industria);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
@@ -3909,24 +3932,24 @@ function render(){
     const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
     const lb=gruposIndustria.map(g=>g.sector),vl=gruposIndustria.map(g=>g.T);
     const infoIndustria=gruposIndustria.map(g=>'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g));
-    $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill+' · orden descendente';
+    $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill;
     const trazaIndustria=pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3'));
     if(gruposIndustria.length>14)trazaIndustria.textposition='none';
     Plotly.react('g3',[trazaIndustria],Object.assign({},L0,{margin:{l:32,r:32,t:22,b:22},transition:{duration:0}}),cfg);
   }else{
     const porSector=new Map();
-    c.all.forEach(r=>{
+    visibleRows.forEach(r=>{
       const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros':r.sector||'Sin clasificar';
       if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0});
       const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
-    const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(c.tot>0&&Math.round(100*g.T/c.tot)>0)).sort((a,b)=>b.T-a.T);
+    const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(scopeTotal>0&&Math.round(100*g.T/scopeTotal)>0)).sort((a,b)=>b.T-a.T);
     const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
     Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
   }
-  conectarHover('g3',industryDrill?'bar':'pie');
-  conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(industryDrill)return;if(sectorDrill)entrarIndustria(etiqueta);else if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
+  conectarHover('g3','pie');
+  conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(sectorDrill||industryDrill)return;if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
 const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
@@ -3958,25 +3981,24 @@ function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BR
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
 function aplicarPosiciones(valor){
- const c=calc(),sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
- const filas=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
+ const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
  const max=Math.max(1,filas.length);
  posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||10)));
  LS.set(TOP_N_KEY,posiciones);$('topN').value=String(posiciones);$('topNRange').value=String(posiciones);go();
 }
-$('topN').onchange=e=>aplicarPosiciones(e.target.value);
+$('topN').oninput=e=>aplicarPosiciones(e.target.value);
 $('topNRange').oninput=e=>aplicarPosiciones(e.target.value);
 $('topCoverage').oninput=e=>{
- const c=calc(),sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
- const filas=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
+ const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
  const total=filas.reduce((a,r)=>a+r.T,0),objetivo=Math.max(1,Math.min(100,Number(e.target.value)||1));
  let suma=0,n=0;
  for(const r of filas){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
  posiciones=Math.max(1,n);LS.set(TOP_N_KEY,posiciones);
  $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);$('topCoverageValue').textContent=fmtN(objetivo,0)+'%';go();
 };
-$('tf').addEventListener('input',e=>{const control=e.target.closest('[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.selectionStart;filtrosDetalle[clave]=valor;renderDetalle(calc());const nuevo=$('tf').querySelector('[data-filter="'+clave+'"]');if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}});
-$('tf').addEventListener('change',e=>{const control=e.target.closest('select[data-filter]');if(!control)return;filtrosDetalle[control.dataset.filter]=control.value;renderDetalle(calc());const nuevo=$('tf').querySelector('[data-filter="'+control.dataset.filter+'"]');if(nuevo)nuevo.focus();});
+$('tf').addEventListener('input',e=>{const control=e.target.closest('input[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.type==='search'?control.selectionStart:null;filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"]');if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}});});
+$('tf').addEventListener('change',e=>{const control=e.target.closest('select[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value;if(clave==='sector'&&valor&&SECTORES_GICS.includes(valor)&&!sectorDrill){entrarSector(valor);return;}filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('select[data-filter="'+clave+'"]');if(nuevo)nuevo.focus();});});
+$('resetTableFilters').onclick=()=>{Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();};
 $('drillBack').onclick=volverExploracion;$('drillBackPortfolio').onclick=volverExploracion;
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};

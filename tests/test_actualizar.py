@@ -67,7 +67,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("function entrarSector(sector)", source)
         self.assertIn("const porIndustria=new Map()", source)
         self.assertIn("scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all", source)
-        self.assertIn("const escalaAlcance=sectorDrill&&scopeTotal>0?100/scopeTotal:1", source)
+        self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
         self.assertIn("const industria=r.industria&&r.industria!=='—'?r.industria:'Sin industria informada'", source)
         self.assertIn("gruposIndustria.map(g=>g.T)", source)
 
@@ -92,7 +92,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('class="coverage-control"', cartera)
         self.assertLess(cartera.index('id="topCoverage"'), cartera.index('<div id="g2">'))
         self.assertNotIn('id="tableTools"', cartera)
-        self.assertIn("filas===1?.72:filas===2?.45:.28", source)
+        self.assertIn("filas===1?.72:filas===2?.45:.24", source)
         self.assertIn("filas===1?200:140", source)
 
     def test_posiciones_permite_todo_el_universo_y_el_grafico_reduce_etiquetas(self):
@@ -113,6 +113,34 @@ class CarteraInterfazTests(unittest.TestCase):
 
     def test_numeracion_de_detalle_queda_centrada_verticalmente(self):
         self.assertIn("#w .tf td:first-child{vertical-align:middle!important;text-align:center!important}", self.source)
+
+    def test_filtros_de_tabla_sincronizan_graficos_contadores_y_selector_sectorial(self):
+        source = self.source
+        self.assertIn("const visibleRows=(detalle?.filas||scopeRows).slice().sort(", source)
+        self.assertIn("'+visibleRows.length+' activos", source)
+        self.assertIn("<th># '+filas.length+'</th>", source)
+        self.assertIn("entrarSector(valor);return;", source)
+        self.assertIn('id="resetTableFilters"', source)
+        self.assertIn("$('resetTableFilters').onclick=", source)
+        self.assertIn("const filas=(renderDetalle(calc())?.filas||[])", source)
+        self.assertIn("Los primeros '+cantidad+' de '+visibleRows.length+' activos concentran el '", source)
+
+    def test_posiciones_sin_tope_arbitrario_y_grafico_legible_hasta_el_universo(self):
+        source = self.source
+        cartera = source[source.index('<section id="p1"'):source.index('<section id="p2"')]
+        self.assertIn('id="topN" type="number" min="1" max="536"', cartera)
+        self.assertIn('id="topNRange" type="range" min="1" max="536"', cartera)
+        self.assertIn("const maxEtiquetas=Math.min(cantidad,18)", source)
+        self.assertIn("const fuenteEje=cantidad>80?9:10", source)
+        self.assertNotIn("MAX_POSICIONES_GRAFICO", source)
+
+    def test_ponderacion_refleja_el_peso_real_y_acumulado_dinamico(self):
+        source = self.source
+        self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
+        self.assertIn("range:[0,maxTotal/0.90]", source)
+        self.assertIn("text:'Acumulado'", source)
+        self.assertIn("tickfont:{size:13,color:'#7500C0'}", source)
+        self.assertNotIn("orden descendente", source)
 
     def test_consolidado_muestra_cantidad_de_sectores_presentes_sin_fijar_11(self):
         inicio = self.source.index("function render(){")
