@@ -3918,13 +3918,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .stats-overlay #ct .series-name{color:#E8E2ED}
 #w #p2 .stats-overlay #ct tr.metric-highlight td{color:#FFFFFF;font-weight:750}
-#w #p2 .stats-overlay #cmpDelta{
-  flex:0 0 auto;padding-top:5px;border-top:1px solid rgba(197,138,255,.14);
-  color:#D8CDE3;font-size:clamp(9px,.34vw,12px);line-height:1.35;
-  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+#w #p2 .stats-overlay #ct tr.delta-row td{
+  border-top:1px solid rgba(197,138,255,.36);padding-top:7px!important;
+  color:#FFFFFF;font-weight:750;
 }
-#w #p2 .stats-overlay #cmpDelta:empty{display:none}
-#w #p2 .stats-overlay #cmpDelta b{color:#FFFFFF;font-weight:700}
+#w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:normal;overflow:visible}
 #w #p2 .opt-weights-overlay{
   position:relative!important;inset:auto!important;z-index:auto!important;
   display:flex;flex-direction:column;gap:5px;width:100%;max-height:none;overflow:hidden;
@@ -4053,9 +4051,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   padding:6px 4px!important;
   font-size:clamp(11px,.72cqw,13px)!important;line-height:1.2!important;
 }
-#w #p2 .stats-overlay #cmpDelta{
-  font-size:clamp(10.5px,.68cqw,12px)!important;line-height:1.38!important;
-}
 #w #p2 .stats-overlay .opt-weights-overlay{
   flex:0 0 auto!important;gap:7px!important;padding-top:7px!important;
 }
@@ -4084,6 +4079,53 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .stats-overlay{order:1}
 }
 
+/* Comparativa compacta: barra de controles y fechas sin recortar. */
+#w #p2 .cmp-toolbar{grid-template-rows:auto auto!important}
+#w #p2 .cmp-toolbar-row.cmp-toolbar-series{
+  display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(3px,.34vw,6px);
+  min-width:0;padding:0!important;border:0!important;
+}
+#w #p2 .cmp-toolbar-label{font-size:clamp(8px,.54vw,9px);margin-right:1px}
+#w #p2 #chips{display:flex;align-items:center;gap:3px;flex:1 1 auto;flex-wrap:nowrap;min-width:0;white-space:nowrap}
+#w #p2 #chips .chip{padding:3px 5px!important;gap:3px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 #chips .chip input{width:11px;height:11px}
+#w #p2 .cmp-toolbar .it{gap:3px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 .cmp-toolbar select{height:25px;padding:2px 5px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 .cmp-toolbar #cx{width:98px;min-width:80px;max-width:112px}
+#w #p2 .cmp-toolbar .cmp-delta{flex:0 0 auto;gap:3px}
+#w #p2 .cmp-toolbar .cmp-delta select{width:clamp(54px,5.6vw,72px);min-width:52px;max-width:74px}
+#w #p2 .cmp-toolbar .cmp-log{flex:0 0 auto;gap:3px}
+#w #p2 .cmp-actions{flex:0 0 auto;gap:3px;margin-left:auto}
+#w #p2 .cmp-actions button{min-height:25px;padding:3px 6px!important;font-size:clamp(8px,.54vw,9.5px)!important}
+#w #p2 .chart-panel .cmp-chart-head{display:none!important}
+#w #p2 .chart-panel .chart-tools{display:block!important;flex:0 0 auto;padding:4px 0 6px!important}
+#w #p2 .chart-panel .date-controls{
+  display:flex!important;align-items:center;justify-content:space-between;gap:clamp(5px,.55vw,9px);
+  flex-wrap:nowrap;width:100%;min-width:0;
+}
+#w #p2 .chart-panel .date-controls label{display:flex;align-items:center;gap:4px;white-space:nowrap;flex:0 0 auto}
+#w #p2 .chart-panel .date-controls .date-text{
+  width:106px!important;min-width:106px!important;flex-basis:106px!important;
+  padding:3px 5px!important;font-size:10px!important;
+}
+#w #p2 .chart-panel .calendar-button{width:21px;height:21px;flex-basis:21px}
+#w #p2 .chart-panel .date-controls .range-controls{
+  display:flex;align-items:center;justify-content:center;flex:1 1 auto;gap:2px;
+  flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap;padding:0 2px;
+}
+#w #p2 .chart-panel .range-controls button{min-width:25px;padding:3px 4px;font-size:clamp(8px,.52vw,9px);line-height:1.1}
+@container workspace (max-width:1120px){
+  #w #p2 .cmp-toolbar-row.cmp-toolbar-series{gap:3px}
+  #w #p2 .cmp-toolbar-label{display:none}
+  #w #p2 #chips .chip{padding:3px 4px!important}
+  #w #p2 .cmp-toolbar #cx{width:86px;min-width:72px}
+  #w #p2 .cmp-toolbar .cmp-delta select{width:54px;min-width:50px}
+  #w #p2 .cmp-actions button{padding:3px 4px!important}
+}
+@container cmpchart (max-width:680px){
+  #w #p2 .chart-panel .date-controls{flex-wrap:wrap;justify-content:flex-start}
+  #w #p2 .chart-panel .date-controls .range-controls{order:3;flex:1 1 100%;justify-content:space-between}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4146,14 +4188,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-  </div>
-  <div class="cmp-toolbar-row cmp-toolbar-settings">
    <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <label class="it cmp-log"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button></div>
   </div>
- </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><div id="cmpDelta" aria-live="polite"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="cmp-chart-head"><strong>Evolución relativa</strong><span>Índice base 100 · retorno total neto</span></div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -4729,7 +4769,7 @@ $('applyOpt').onclick=()=>{
 };
 // ---------------- comparativa cuantitativa ----------------
 const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';
-const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',EQ:'Igual',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
+const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',EQ:'Igual',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','EQ','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
@@ -5103,10 +5143,10 @@ function repartirPorcentajeDecimal(pesos){
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const metricas=[
-    ['Rend. anual','ann',1,'%','Rendimiento anual'],
-    ['Vol. neg.','dsd',1,'%','Volatilidad negativa anual'],
-    ['Eficiencia','rr',2,'','Eficiencia (retorno/riesgo)'],
-    ['Máx. caída','mdd',1,'%','Máxima caída del rango']
+    ['Rend. anual','ann',0,'%','Rendimiento anual'],
+    ['Vol. neg.','dsd',0,'%','Volatilidad negativa anual'],
+    ['Eficiencia','rr',0,'%','Eficiencia (retorno/riesgo)'],
+    ['Máx. caída','mdd',0,'%','Máxima caída del rango']
   ];
   const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));
@@ -5117,22 +5157,24 @@ function renderEstadisticos(result,st){
     const valores=st&&st.res&&st.res[k]?st.res[k]:null;
     const nombre=nmK(k),color=typeof chartColor==='function'?chartColor(k):colK(k);
     html+='<tr><td class="series-name" title="'+nombre+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
-      metricas.map(([label,key,d,u])=>'<td'+(key==='rr'?' class="metric-highlight"':'')+'>'+fm(valores?valores[key]:NaN,d,u)+'</td>').join('')+'</tr>';
+      metricas.map(([label,key,d,u])=>{
+        const valor=valores?(key==='rr'?valores[key]*100:valores[key]):NaN;
+        return '<td'+(key==='rr'?' class="metric-highlight"':'')+'>'+fm(valor,d,u)+'</td>';
+      }).join('')+'</tr>';
   });
-  tabla.innerHTML=html+'</tbody>';
-  const deltaNode=$('cmpDelta');if(!deltaNode)return;
-  if(C.dA&&C.dB&&st){
+  if(C.dA&&C.dB&&C.dA!==C.dB&&st){
     const serieA=get(C.dA),serieB=get(C.dB);
     const inicio=Math.max(st.a2,serieA?serieA.s:st.a2,serieB?serieB.s:st.a2);
     const ma=serieA?metricasSerie(serieA,inicio,st.end):null;
     const mb=serieB?metricasSerie(serieB,inicio,st.end):null;
-    const diferencias=metricas.map(([label,key,d,u])=>{
+    const diferencias=metricas.map(([label,key])=>{
       const a=ma?ma[key]:NaN,b=mb?mb[key]:NaN;
-      const valor=Number.isFinite(a)&&Number.isFinite(b)?fm(a-b,d,u,true):'—';
-      return '<span><b>'+label+'</b> '+valor+'</span>';
-    }).join(' · ');
-    deltaNode.innerHTML='<b>Δ '+nmK(C.dA)+' − '+nmK(C.dB)+'</b> · '+diferencias;
-  }else deltaNode.innerHTML='';
+      const valor=Number.isFinite(a)&&Number.isFinite(b)?(key==='rr'?(a-b)*100:a-b):NaN;
+      return '<td'+(key==='rr'?' class="metric-highlight"':'')+'>'+fm(valor,0,'%',true)+'</td>';
+    }).join('');
+    html+='<tr class="delta-row"><td class="series-name"><b>Δ '+nmK(C.dA)+' − '+nmK(C.dB)+'</b></td>'+diferencias+'</tr>';
+  }
+  tabla.innerHTML=html+'</tbody>';
 }
 
 
@@ -5142,14 +5184,20 @@ function actualizarPanelOptimo(result){
     panel.hidden=true;panel.innerHTML='';return;
   }
   const cantidad=result.keys.length,igual=100/cantidad;
-  const asignados=result.keys.map((k,i)=>({k,p:result.best.weights[i]*100}))
-    .filter(x=>x.p>1e-6).sort((a,b)=>b.p-a.p||a.k.localeCompare(b.k));
+  const redondeadas=result.keys.map((k,i)=>{
+    const p=result.best.weights[i]*100;
+    return {k,p,entero:Math.floor(p),fraccion:p-Math.floor(p)};
+  });
+  const resto=Math.round(100-redondeadas.reduce((s,x)=>s+x.entero,0));
+  redondeadas.slice().sort((a,b)=>b.fraccion-a.fraccion||a.k.localeCompare(b.k))
+    .slice(0,Math.max(0,Math.min(redondeadas.length,resto))).forEach(x=>x.entero++);
+  const asignados=redondeadas.filter(x=>x.p>1e-6&&x.entero>0).sort((a,b)=>b.p-a.p||a.k.localeCompare(b.k));
   const lista=asignados.map(x=>{
-    const diferencia=x.p-igual,ancho=Math.max(0,Math.min(100,x.p));
+    const diferencia=x.entero-igual,ancho=Math.max(0,Math.min(100,x.p));
     const etiqueta=OPT_LABELS[x.k]||nmK(x.k);
-    return '<div class="opt-w-item" title="'+etiqueta+': '+fm(x.p,1,'%')+' · Δ vs Igual '+fm(diferencia,1,'%',true)+'">'+
-      '<span class="opt-w-label">'+etiqueta+'</span><b class="opt-w-value">'+fm(x.p,1,'%')+'</b>'+
-      '<span class="opt-w-delta">'+fm(diferencia,1,'%',true)+'</span>'+
+    return '<div class="opt-w-item" title="'+etiqueta+': '+x.entero+'% · Δ vs Igual '+fm(diferencia,0,'%',true)+'">'+
+      '<span class="opt-w-label">'+etiqueta+'</span><b class="opt-w-value">'+x.entero+'%</b>'+
+      '<span class="opt-w-delta">'+fm(diferencia,0,'%',true)+'</span>'+
       '<span class="opt-w-track"><i style="width:'+ancho.toFixed(2)+'%"></i></span></div>';
   }).join('');
   const universo=result.universe||{};
@@ -5215,7 +5263,6 @@ function initC(){
   const sv=LS.get('cg_comp_v1');if(sv&&sv.chk){C=Object.assign(C,sv);lgx=!!sv.lgx;}
   C.chk=Object.assign({CG:1,OPT:1,EQ:1,SPY:1,QQQ:1,'BRK-A':1},C.chk||{});
   if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1;
-  if(C.dA==='EQ')C.dA='CG';if(C.dB==='EQ')C.dB='SPY';
   if(sv&&sv.trainPct===undefined&&C.dA==='CG'&&C.dB==='SPY')C.dB='OPT';
   C.trainPct=[0,10,20,30,40,50,60,70,80,90].includes(Number(C.trainPct))?Number(C.trainPct):70;
   C.fee=.1815;delete C.rebalance;delete C.drift;
@@ -5235,7 +5282,7 @@ function initC(){
     if(C.dB&&!deltaKeys.includes(C.dB))C.dB='OPT';
     const opts='<option value="">—</option>'+deltaKeys.map(k=>'<option value="'+k+'">'+(LB[k]||(k===C.x?'Otro · '+k:nmK(k)))+'</option>').join('');
     $('da').innerHTML=opts;$('db').innerHTML=opts;
-    $('da').value=C.dA;$('db').value=C.dB;
+    sincronizarSelectoresDiferencial();
   };
   renderSelector();
   $('cx').innerHTML='<option value="'+TODOS_ETF+'">Todos</option><option value="">Ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,34):'')+'</option>').join('');
@@ -5247,7 +5294,8 @@ function initC(){
     if(C.dA===anterior)C.dA='CG';if(C.dB===anterior)C.dB='OPT';
     actualizarDeltas();renderSelector();sincronizarAplicarOptimo();drawC();
   };
-  $('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
+  $('da').onchange=e=>{C.dA=e.target.value;if(C.dA&&C.dA===C.dB)C.dB='';sincronizarSelectoresDiferencial();drawC();};
+  $('db').onchange=e=>{C.dB=e.target.value;if(C.dB&&C.dB===C.dA)C.dA='';sincronizarSelectoresDiferencial();drawC();};
   $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
@@ -5352,12 +5400,19 @@ function limpiarGraficoComparativa(){
     if(version===chartRenderVersion)busy=false;
   });
 }
+function sincronizarSelectoresDiferencial(){
+  if(C.dA&&C.dA===C.dB)C.dB='';
+  const a=$('da'),b=$('db');
+  if(a)Array.from(a.options).forEach(op=>{op.disabled=!!(C.dB&&op.value===C.dB);});
+  if(b)Array.from(b.options).forEach(op=>{op.disabled=!!(C.dA&&op.value===C.dA);});
+  if(a)a.value=C.dA||'';if(b)b.value=C.dB||'';
+}
 function sincronizarOptimo(){
   const desactivado=Number(C.trainPct)===0,check=document.querySelector('#chips input[data-k="OPT"]');
   if(check){check.disabled=desactivado;if(desactivado){check.checked=false;C.chk.OPT=0;}}
   for(const id of ['da','db']){const select=$(id),option=select&&select.querySelector('option[value="OPT"]');if(option)option.disabled=desactivado;}
   if(desactivado){if(C.dA==='OPT')C.dA='CG';if(C.dB==='OPT')C.dB='';}
-  if($('da'))$('da').value=C.dA;if($('db'))$('db').value=C.dB;
+  sincronizarSelectoresDiferencial();
 }
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
@@ -5436,18 +5491,19 @@ function drawC(){
   if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=baseNivel*.96;hi=baseNivel*1.04;}
   lo=Math.min(lo,baseNivel);hi=Math.max(hi,baseNivel);
   const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(Math.max(Number.MIN_VALUE,lo/1.04)),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
-  const serieSpy=ser('SPY'),baseSpyIdx=serieSpy?Math.max(mostrarCorte?splitIdx:ca,serieSpy.s):N;
-  const baseSpy=serieSpy&&baseSpyIdx<=cb?serieSpy.p[baseSpyIdx]:NaN,referenciaSpy=new Array(N).fill(null);
-  if(Number.isFinite(baseSpy)&&baseSpy>0)for(let i=Math.max(ca,serieSpy.s);i<=cb;i++){
-    const valor=serieSpy.p[i];if(Number.isFinite(valor)&&valor>0)referenciaSpy[i]=100*valor/baseSpy;
+  const serieReferencia=C.dB?get(C.dB):null;
+  const baseReferenciaIdx=serieReferencia?Math.max(mostrarCorte?splitIdx:ca,serieReferencia.s):N;
+  const baseReferencia=serieReferencia&&baseReferenciaIdx<=cb?serieReferencia.p[baseReferenciaIdx]:NaN,referenciaSeleccionada=new Array(N).fill(null);
+  if(Number.isFinite(baseReferencia)&&baseReferencia>0)for(let i=Math.max(ca,serieReferencia.s);i<=cb;i++){
+    const valor=serieReferencia.p[i];if(Number.isFinite(valor)&&valor>0)referenciaSeleccionada[i]=100*valor/baseReferencia;
   }
   const tr=keys.map((k,i)=>({
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
     showlegend:true,visible:true,legendgroup:k,
-    customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&Number.isFinite(referenciaSpy[j])?valor-referenciaSpy[j]:null]),
+    customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&Number.isFinite(referenciaSeleccionada[j])?valor-referenciaSeleccionada[j]:null]),
     line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,
       dash:k==='EQ'?'dash':k==='SPY'?'dot':k==='QQQ'?'dashdot':k==='BRK-A'?'longdash':'solid'},
-    hovertemplate:'<b>%{fullData.name}</b>: %{y:,.2f}<br>Dif. vs SPY: %{customdata[0]:+,.2f} pt<extra></extra>'
+    hovertemplate:'<b>%{fullData.name}</b>: %{y:,.2f}'+(C.dB?'<br>Dif. vs '+nmK(C.dB)+': %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
   }));
   const annotations=[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',

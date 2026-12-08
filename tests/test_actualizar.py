@@ -2185,7 +2185,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn(".delta-help", source)
         self.assertNotIn(".delta-note", source)
         self.assertNotIn('<th class="delta-col">Δ</th>', source)
-        self.assertIn('id="cmpDelta"', source)
+        self.assertNotIn('id="cmpDelta"', source)
         self.assertIn("Máxima caída del rango", source)
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
@@ -2209,12 +2209,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn('<div class="ctl cmp-toolbar" id="cc">', source)
         self.assertIn('<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>', source)
-        self.assertIn('grid-template-rows:auto auto auto!important;', source)
+        self.assertIn('grid-template-rows:auto auto!important;', source)
         self.assertIn('class="cmp-toolbar-row cmp-toolbar-series"', source)
-        self.assertIn('class="cmp-toolbar-row cmp-toolbar-settings"', source)
-        self.assertIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
+        self.assertNotIn('class="cmp-toolbar-row cmp-toolbar-settings"', source)
+        self.assertNotIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
         self.assertIn('grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;', source)
-        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
+        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS:</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
         self.assertIn('<div class="stats-overlay">', source)
         self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
         self.assertIn('<div id="opt" hidden aria-hidden="true"></div>', source)
@@ -2233,8 +2233,18 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));", source)
         self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
         self.assertIn("itemdoubleclick:'toggleothers'", source)
-        self.assertIn("Dif. vs SPY:", source)
-        self.assertIn("const serieSpy=ser('SPY')", source)
+        self.assertIn("Dif. vs '+nmK(C.dB)+':", source)
+        self.assertIn("const serieReferencia=C.dB?get(C.dB):null", source)
+        self.assertNotIn("const serieSpy=ser('SPY')", source)
+        self.assertIn("OB=['CG','EQ','SPY','QQQ','BRK-A']", source)
+        self.assertIn("if(C.dA&&C.dA===C.dB)C.dB='';", source)
+        self.assertIn("op.disabled=!!(C.dB&&op.value===C.dB)", source)
+        self.assertIn("op.disabled=!!(C.dA&&op.value===C.dA)", source)
+        self.assertIn("x.entero+'% · Δ vs Igual", source)
+        self.assertIn("fm(diferencia,0,'%',true)", source)
+        self.assertIn('width:106px!important;min-width:106px!important;flex-basis:106px!important;', source)
+        self.assertLess(source.index('id="dateFromText"'), source.index('id="rangeControls"'))
+        self.assertLess(source.index('id="rangeControls"'), source.index('id="dateToText"'))
         self.assertIn("fillcolor:'rgba(161,0,255,.09)'", source)
         self.assertIn("title:{text:'',subtitle:{text:''}}", source)
         inicio = source.index("function drawC(){")
@@ -2298,9 +2308,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function renderEstadisticos(result,st)", source)
         self.assertIn("const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];", source)
         self.assertNotIn("COMPOSICIÓN (%)", source)
-        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2>', source)
+        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS:</h2>', source)
         self.assertNotIn("' pp'", source)
-        self.assertIn("fm(diferencia,1,'%',true)", source)
+        self.assertIn("fm(diferencia,0,'%',true)", source)
         self.assertIn("const cantidad=result.keys.length,igual=100/cantidad;", source)
         self.assertIn("result.best.weights[i]*100", source)
         self.assertIn("opt-w-track", source)
@@ -2421,8 +2431,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(json.loads(formatted.stdout), ["-","-","0%"])
         self.assertNotIn("'n/d'", source)
         self.assertIn("metricas.map(([label,key,d,u,ayuda])", source)
-        self.assertIn("if(C.dA&&C.dB&&st)", source)
-        self.assertIn("cmpDelta", source)
+        self.assertIn("if(C.dA&&C.dB&&C.dA!==C.dB&&st)", source)
+        self.assertIn("delta-row", source)
         weekly_script = (
             "let prices={SPY:[100,101,99,100,102,101],QQQ:[100,99,101,102,100,103],'BRK-A':[100,100.5,100.2,100.8,101,102]};"
             "let TS=Array.from({length:6},(_,i)=>Date.UTC(2026,0,1+i));"
@@ -2536,28 +2546,28 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),IWM:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
-            "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'OPT'};let ca=0,cb=N-1;"
-            "const w={S:50,Q:30,B:20},nodes={ct:{innerHTML:''},cmpDelta:{innerHTML:''}},table=nodes.ct,$=id=>nodes[id];"
+            "const OB=['CG','EQ','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'OPT'};let ca=0,cb=N-1;"
+            "const w={S:50,Q:30,B:20},nodes={ct:{innerHTML:''}},table=nodes.ct,$=id=>nodes[id];"
             "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
             "const colorDelta=()=>'#eee';"
             + seleccion + "\n" + funciones + "\n" + reparto + "\n" + render
             + "\nlet probadas=0;"
             + "for(let mask=0;mask<32;mask++){for(const x of ['', 'IWM']){C.x=x;"
             + "C.chk={CG:!!(mask&1),OPT:!!(mask&2),SPY:!!(mask&4),QQQ:!!(mask&8),'BRK-A':!!(mask&16)};"
-            + "const deltaOptions=['','OPT','CG','SPY','QQQ','BRK-A'].concat(x?[x]:[]);for(const da of deltaOptions)for(const db of deltaOptions){C.dA=da;C.dB=db;"
+            + "const deltaOptions=['','OPT','CG','EQ','SPY','QQQ','BRK-A'].concat(x?[x]:[]);for(const da of deltaOptions)for(const db of deltaOptions){if(da&&da===db)continue;C.dA=da;C.dB=db;"
             + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat(C.x?[C.x]:[]);"
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
             + "if(!table.innerHTML.includes('Eficiencia (retorno/riesgo)')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
-            + "if(da&&db&&!nodes.cmpDelta.innerHTML.includes('Δ '))throw new Error('falta resumen diferencial');"
-            + "if((!da||!db)&&nodes.cmpDelta.innerHTML.includes('Δ '))throw new Error('diferencial no se apagó');probadas++;"
+            + "if(da&&db&&!table.innerHTML.includes('class=\"delta-row\"'))throw new Error('falta fila diferencial');"
+            + "if((!da||!db||da===db)&&table.innerHTML.includes('class=\"delta-row\"'))throw new Error('diferencial inválido visible');probadas++;"
             + "}}}"
             + "console.log(JSON.stringify({probadas,ultimo:table.innerHTML.length}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["probadas"], 32 * (6 * 6 + 7 * 7))
+        self.assertEqual(valores["probadas"], 32 * ((7 * 7 + 8 * 8) - 6 - 7))
 
     def test_cache_de_comparativa_no_reoptimiza_por_cambios_de_presentacion(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2718,7 +2728,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("dA:'CG',dB:'OPT'", source)
         self.assertIn("const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
-        self.assertIn("if(C.dA&&C.dB&&st)", source)
+        self.assertIn("if(C.dA&&C.dB&&C.dA!==C.dB&&st)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
         source = open(app.__file__, encoding="utf-8").read()
