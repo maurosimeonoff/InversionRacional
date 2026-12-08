@@ -270,7 +270,9 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_consolidado_usa_el_mismo_tamano_de_etiquetas_que_cartera(self):
         source = self.source
         self.assertIn("const tamanoEtiquetaCartera=donutLabelSize('g1',ks.length,ks)", source)
-        self.assertIn("infoIndustria,tamanoEtiquetaCartera)", source)
+        self.assertIn("function donutLabelSize(id,cantidad=1,labels=[])", source)
+        self.assertIn("Math.max(9.5,Math.min(12.5", source)
+        self.assertIn("infoIndustria,donutLabelSize('g3',lb.length,lb))", source)
         self.assertIn("infoSector,tamanoEtiquetaCartera)", source)
 
     def test_otros_se_oculta_del_anillo_si_redondea_a_cero(self):
@@ -297,7 +299,9 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all", source)
         self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
         self.assertIn("const industria=r.industria&&r.industria!=='—'?r.industria:'Sin industria informada'", source)
-        self.assertIn("gruposIndustria.map(g=>g.T)", source)
+        self.assertIn("const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v)", source)
+        self.assertIn("const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length)", source)
+        self.assertIn("l:'Resto'", source)
         self.assertIn("if(sectorDrill){entrarIndustria(etiqueta);return;}", source)
         self.assertIn("const totalIndustria=acciones.reduce((a,r)=>a+r.T,0)", source)
         self.assertIn("100*r.T/totalIndustria", source)
