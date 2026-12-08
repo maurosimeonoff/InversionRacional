@@ -166,7 +166,7 @@ class CarteraInterfazTests(unittest.TestCase):
         source = self.source
         self.assertIn("const visibleRows=(detalle?.filas||scopeRows).slice().sort(", source)
         self.assertIn("'+visibleRows.length+' activos", source)
-        self.assertIn('<div class="table-index-head"><span># '+filas.length+'</span>', source)
+        self.assertIn("""<div class="table-index-head"><span># '+filas.length+'</span>""", source)
         self.assertIn("entrarSector(valor);return;", source)
         self.assertIn('id="resetTableFilters"', source)
         self.assertIn("$('resetTableFilters').onclick=", source)
