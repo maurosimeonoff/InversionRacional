@@ -5429,7 +5429,7 @@ function renderBrkFinanzas(){
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
   const fmtPct=(c,p)=>{if(p===0)return 's/d';const cambio=(c-p)/Math.abs(p)*100;return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'%';};
-  $('brkFinMargin').textContent=': margen operativo (actual '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' versus '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+')';
+  $('brkFinMargin').textContent=' margen operativo (actual '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' versus '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+')';
   const flow=$('brkFlow');
   const height=Math.max(320,flow.clientHeight||Math.max(320,window.innerHeight-180));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
