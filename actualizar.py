@@ -876,7 +876,7 @@ def resolver_industrias(tickers, existentes=None):
     alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
     def ticker_yahoo(ticker):
         if ticker in alias_yahoo: return alias_yahoo[ticker]
-        if re.match(r"^\\d{4}:TYO$", ticker): return ticker.replace(":TYO", ".T")
+        if re.match(r"^\d{4}:TYO$", ticker): return ticker.replace(":TYO", ".T")
         return ticker.replace(".", "-")
     pendientes = sorted({
         str(t).strip().upper() for t in tickers
@@ -891,7 +891,7 @@ def resolver_industrias(tickers, existentes=None):
                 try:
                     info = yf.Ticker(ticker_yahoo(ticker)).info
                     industria = normalizar_industria_yahoo(info.get("industryDisp") or info.get("industry") or info.get("industryKey"))
-                    return ticker, industria or "—"
+                    return ticker, industria or "—", None
                 except Exception as exc:
                     return ticker, "—", f"{type(exc).__name__}: {str(exc)[:150]}"
             with ThreadPoolExecutor(max_workers=8) as pool:
