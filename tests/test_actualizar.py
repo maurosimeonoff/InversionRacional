@@ -1795,6 +1795,22 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(resultado.index("Acme Brick Company"), resultado.index("MármOn Group"))
         self.assertLess(resultado.index("MármOn Group"), resultado.index("Zeta Holdings"))
 
+    def test_normaliza_destinos_canonicos_y_migra_http_a_https(self):
+        lista = (
+            '<li><a href="http://www.brick.com/">Acme Brick Company</a></li>'
+            '<li><a href="http://www.berkshirehathawayenergyco.com/">Berkshire Hathaway Energy Company</a></li>'
+            '<li><a href="http://www.larsonjuhl.com/">Larson-Juhl</a></li>'
+            '<li><a href="http://www.gua-stl.com/">Gateway Underwriters Agency</a></li>'
+            '<li><a href="http://www.netjets.com/">NetJets</a></li>'
+        )
+        resultado = app.normalizar_directorio_html(lista)
+        self.assertIn('href="https://brick.com/"', resultado)
+        self.assertIn('href="https://www.brkenergy.com/"', resultado)
+        self.assertIn('href="https://www.larsonjuhl.com/en-US/"', resultado)
+        self.assertIn('href="https://www.gua-stl.com/"', resultado)
+        self.assertIn('href="https://www.netjets.com/en-us/"', resultado)
+        self.assertNotIn('href="http://', resultado)
+
     def test_migra_directorio_de_cache_antiguo_a_ol_numerado(self):
         legado = (
             '<div>1. <a href="https://example.com/acme">Acme Brick Company</a></div>'
