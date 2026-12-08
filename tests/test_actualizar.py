@@ -49,7 +49,7 @@ class CarteraInterfazTests(unittest.TestCase):
         inicio = self.source.index("function renderDetalle(c)")
         fin = self.source.index("function sync()", inicio)
         render = self.source[inicio:fin]
-        self.assertIn("Math.round(100*g.T/c.tot)>0", render)
+        self.assertIn("Math.round(100*g.T/scopeTotal)>0", render)
 
 
     def test_cartera_permite_entrar_a_fuente_y_volver_al_estado_anterior(self):
@@ -141,6 +141,16 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("text:'Acumulado'", source)
         self.assertIn("tickfont:{size:13,color:'#7500C0'}", source)
         self.assertNotIn("orden descendente", source)
+
+    def test_resumen_de_sector_y_categorias_usa_solo_activos_filtrados(self):
+        source = self.source
+        inicio = source.index("function render(){")
+        fin = source.index("let q=0", inicio)
+        render = source[inicio:fin]
+        self.assertIn("new Set(visibleRows.filter(", render)
+        self.assertIn("if(visibleRows.some(r=>r.l==='Efectivo'))", render)
+        self.assertIn("if(visibleRows.some(r=>r.l==='Privados BRK'))", render)
+        self.assertIn("No hay activos para la selección actual.", render)
 
     def test_consolidado_muestra_cantidad_de_sectores_presentes_sin_fijar_11(self):
         inicio = self.source.index("function render(){")

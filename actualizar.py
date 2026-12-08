@@ -3868,18 +3868,20 @@ function render(){
   const maxPosiciones=Math.max(1,visibleRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
   const concentracion=fmtN(visibles.reduce((a,r)=>a+r.T,0),0)+'%';
-  $('s2').textContent=cantidad===1
-    ?'El primer activo de '+visibleRows.length+' concentra el '+concentracion+' de la cartera.'
-    :'Los primeros '+cantidad+' de '+visibleRows.length+' activos concentran el '+concentracion+' de la cartera.';
+  $('s2').textContent=!visibleRows.length
+    ?'No hay activos para la selección actual.'
+    :cantidad===1
+      ?'El primer activo de '+visibleRows.length+' concentra el '+concentracion+' de la cartera.'
+      :'Los primeros '+cantidad+' de '+visibleRows.length+' activos concentran el '+concentracion+' de la cartera.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
   $('topCoverage').value=String(Math.max(1,Math.min(100,Math.round(cobertura))));$('topCoverageValue').textContent=fmtN(cobertura,0)+'%';$('topCoverageValue').title='Cobertura real: '+fmtN(cobertura,2)+'%';
-  const sectoresPresentes=new Set(c.all.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
+  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
-  if(c.all.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
-  if(c.all.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados BRK');
-  if(c.all.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
-  if(c.all.some(r=>r.sector==='No aplica'))clasesSector.push('Otros');
+  if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
+  if(visibleRows.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados BRK');
+  if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
+  if(visibleRows.some(r=>r.sector==='No aplica'))clasesSector.push('Otros');
   $('s3').textContent=clasesSector.join(' · ');
   const ks=['S','Q','B'].filter(k=>w[k]>0);
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
@@ -3895,13 +3897,13 @@ function render(){
   const tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
     hovertemplate:'<b>%{customdata[0]}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:cantidad<=35?'lines+markers':'lines',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'rgba(197,138,255,.72)',width:1.6},marker:{color:'rgba(197,138,255,.72)',size:2},hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'});
+  tr.push({type:'scatter',mode:cantidad<=35?'lines+markers':'lines',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#7500C0',width:2},marker:{color:'#7500C0',size:2},hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'});
   if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:10},showlegend:false,hoverinfo:'skip',cliponaxis:false});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
   const fuenteEje=cantidad>80?9:10;
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:66,t:14,b:cantidad>80?84:74},
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:82,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
     yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Acumulado',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
