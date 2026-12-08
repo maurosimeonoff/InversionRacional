@@ -92,8 +92,48 @@ class CarteraInterfazTests(unittest.TestCase):
         resultado = app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes)
         self.assertEqual(resultado["AAPL"], "https://investor.apple.com/investor-relations/")
         self.assertEqual(resultado["MSFT"], existentes["MSFT"])
-        self.assertEqual(len(app.IR_OFICIALES), 80)
+        self.assertGreaterEqual(len(app.IR_OFICIALES), 200)
         self.assertNotIn("SPCX", app.IR_OFICIALES)
+        self.assertEqual(
+            {
+                ticker: app.IR_OFICIALES[ticker]
+                for ticker in ("ADBE", "CMCSA", "8058:TYO", "MAR")
+            },
+            {
+                "ADBE": "https://www.adobe.com/investor-relations.html",
+                "CMCSA": "https://www.cmcsa.com/investors",
+                "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
+                "MAR": "https://marriott.gcs-web.com/investor-relations",
+            },
+        )
+
+
+    def test_resolver_ir_adapta_el_cache_a_altas_y_bajas_del_universo(self):
+        import types
+        yf = types.ModuleType("yfinance")
+        llamadas = []
+
+        def ticker(symbol):
+            llamadas.append(symbol)
+            return types.SimpleNamespace(info={"irWebsite": "https://ir.nuevo.example/"})
+
+        yf.Ticker = ticker
+        cache = {
+            "ADBE": "__SIN_IR__",
+            "NUEVO": None,
+            "RETIRADO": "https://ir.retirado.example/",
+        }
+        with patch.dict(sys.modules, {"yfinance": yf}), patch.object(
+            app, "_verificar_enlace_ir",
+            side_effect=lambda url: (url, True),
+        ):
+            resultado = app.resolver_enlaces_ir(
+                ["ADBE", "NUEVO"], cache, reintentar_sin_ir=True
+            )
+        self.assertEqual(resultado["ADBE"], app.IR_OFICIALES["ADBE"])
+        self.assertEqual(resultado["NUEVO"], "https://ir.nuevo.example/")
+        self.assertNotIn("RETIRADO", resultado)
+        self.assertEqual(llamadas, ["NUEVO"])
 
     def test_resolver_ir_reintenta_un_cache_negativo_una_vez(self):
         import types
