@@ -79,17 +79,90 @@ class CarteraInterfazTests(unittest.TestCase):
                 ("https://corporate.example/ir", True),
             )
 
-    def test_resolver_ir_reutiliza_el_cache_sin_consultas(self):
-        existentes = {"AAPL": "https://investor.apple.com/", "MSFT": "__SIN_IR__"}
-        self.assertEqual(
-            app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes),
-            existentes,
+    def test_verificador_ir_identifica_portales_por_titulo_y_rechaza_homepage(self):
+        class Respuesta:
+            status_code = 200
+            url = "https://empresa.example/"
+            encoding = "utf-8"
+
+            def __init__(self, contenido):
+                self.contenido = contenido
+
+            def iter_content(self, chunk_size):
+                yield self.contenido
+
+            def close(self):
+                pass
+
+        homepage = Respuesta(
+            b"<html><head><title>Empresa - Inicio</title></head>"
+            b"<body><a>Investor Relations</a><p>Productos y servicios</p></body></html>"
         )
+        portal = Respuesta(
+            b"<html><head><title>Empresa | Investor Relations</title></head>"
+            b"<body>Financial Results</body></html>"
+        )
+        with patch.object(app.requests, "get", return_value=homepage):
+            self.assertEqual(app._verificar_enlace_ir("https://empresa.example/"), (None, True))
+        with patch.object(app.requests, "get", return_value=portal):
+            self.assertEqual(
+                app._verificar_enlace_ir("https://empresa.example/"),
+                ("https://empresa.example/", True),
+            )
+
+    def test_verificador_ir_trata_bloqueos_automaticos_como_inconclusos(self):
+        class Respuesta:
+            status_code = 403
+            url = "https://empresa.example/"
+            def close(self):
+                pass
+
+        with patch.object(app.requests, "get", return_value=Respuesta()):
+            self.assertEqual(
+                app._verificar_enlace_ir("https://empresa.example/"),
+                (None, False),
+            )
+
+    def test_resolver_ir_reemplaza_un_destino_cacheado_que_dejo_de_ser_ir(self):
+        import types
+        yf = types.ModuleType("yfinance")
+        yf.Ticker = lambda symbol: types.SimpleNamespace(
+            info={"irWebsite": "https://ir.nuevo.example/"}
+        )
+        llamadas = []
+
+        def verificar(url):
+            llamadas.append(url)
+            return (None, True) if url == "https://empresa.example/" else (url, True)
+
+        with patch.dict(sys.modules, {"yfinance": yf}), patch.object(
+            app, "_verificar_enlace_ir", side_effect=verificar
+        ):
+            resultado = app.resolver_enlaces_ir(
+                ["NUEVO"], {"NUEVO": "https://empresa.example/"}
+            )
+        self.assertEqual(resultado["NUEVO"], "https://ir.nuevo.example/")
+        self.assertEqual(llamadas, ["https://empresa.example/", "https://ir.nuevo.example/"])
+
+    def test_resolver_ir_revalida_enlaces_del_cache(self):
+        existentes = {
+            "AAPL": app.IR_OFICIALES["AAPL"],
+            "MSFT": "__SIN_IR__",
+        }
+        with patch.object(
+            app, "_verificar_enlace_ir", side_effect=lambda url: (url, True)
+        ) as verificar:
+            resultado = app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes)
+        self.assertEqual(resultado, existentes)
+        verificar.assert_called_once_with(app.IR_OFICIALES["AAPL"])
 
 
     def test_resolver_ir_completa_emisores_con_pagina_oficial_verificada(self):
         existentes = {"AAPL": "__SIN_IR__", "MSFT": "https://www.microsoft.com/en-us/investor/default"}
-        resultado = app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes)
+        with patch.object(
+            app, "_verificar_enlace_ir", side_effect=lambda url: (url, True)
+        ):
+            resultado = app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes)
         self.assertEqual(resultado["AAPL"], "https://investor.apple.com/investor-relations/")
         self.assertEqual(resultado["MSFT"], existentes["MSFT"])
         self.assertGreaterEqual(len(app.IR_OFICIALES), 200)
@@ -97,13 +170,24 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(
             {
                 ticker: app.IR_OFICIALES[ticker]
-                for ticker in ("ADBE", "CMCSA", "8058:TYO", "MAR", "HONA", "VMRK", "VYLR")
+                for ticker in (
+                    "ADBE", "CMCSA", "8053:TYO", "8058:TYO", "MAR",
+                    "ACGL", "BA", "DHI", "RMD", "TFC", "TTWO",
+                    "HONA", "VMRK", "VYLR"
+                )
             },
             {
                 "ADBE": "https://www.adobe.com/investor-relations.html",
                 "CMCSA": "https://www.cmcsa.com/investors",
+                "8053:TYO": "https://www.sumitomocorp.com/en/jp/ir/",
                 "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
                 "MAR": "https://marriott.gcs-web.com/investor-relations",
+                "ACGL": "https://ir.archgroup.com/overview/",
+                "BA": "https://investors.boeing.com/investors/overview/",
+                "DHI": "https://investor.drhorton.com/",
+                "RMD": "https://investor.resmed.com/",
+                "TFC": "https://ir.truist.com/",
+                "TTWO": "https://www.take2games.com/ir",
                 "HONA": "https://investor.honeywellaerospace.com/",
                 "VMRK": "https://investors.vivmarkresidential.com/",
                 "VYLR": "https://www.vylor.com/en/investors/",

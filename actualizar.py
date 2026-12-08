@@ -1051,7 +1051,7 @@ def resolver_industrias(tickers, existentes=None):
 
 
 def _verificar_enlace_ir(url):
-    """Devuelve una URL HTTPS funcional y si la consulta pudo completarse."""
+    """Confirma HTTPS y que el destino final sea realmente una página de IR."""
     valor = str(url or "").strip()
     if not valor:
         return None, True
@@ -1060,20 +1060,86 @@ def _verificar_enlace_ir(url):
     partes = urlparse(valor)
     if partes.scheme.lower() not in ("http", "https") or not partes.netloc:
         return None, True
+
+    respuesta = None
     try:
         respuesta = requests.get(
             valor,
             headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*"},
             timeout=(4, 8), allow_redirects=True, stream=True
         )
-        estado, destino = respuesta.status_code, respuesta.url
-        respuesta.close()
+        estado = respuesta.status_code
+        destino = str(getattr(respuesta, "url", valor) or valor)
+        if estado in (401, 403, 408, 425, 429) or estado >= 500:
+            return None, False
+        if not 200 <= estado < 400:
+            return None, True
+
+        final = urlparse(destino)
+        if final.scheme.lower() != "https" or not final.netloc:
+            return None, True
+
+        # Un dominio o una ruta de IR identifican el destino sin descargar toda la página.
+        ubicacion = final.netloc + final.path
+        tiene_marca_ir = bool(re.search(
+            r"(?:^|[./_-])(?:investors?|ir|shareholders?|stockholders?)(?=$|[./_-])",
+            ubicacion, re.I
+        )) or bool(re.search(r"\binvrel\b", final.query, re.I))
+        if tiene_marca_ir:
+            return destino, True
+
+        # Para dominios corporativos genéricos, comprobar el título y el contenido.
+        contenido = bytearray()
+        for bloque in respuesta.iter_content(chunk_size=32768):
+            if bloque:
+                contenido.extend(bloque)
+                if len(contenido) >= 180_000:
+                    break
+        if not contenido:
+            return None, False
+
+        from html import unescape
+        documento = bytes(contenido).decode(
+            getattr(respuesta, "encoding", None) or "utf-8", errors="ignore"
+        )
+        coincidencia_titulo = re.search(
+            r"<title[^>]*>(.*?)</title>", documento, re.I | re.S
+        )
+        titulo = unescape(re.sub(
+            r"<[^>]+>", " ", coincidencia_titulo.group(1) if coincidencia_titulo else ""
+        ))
+        texto = unescape(re.sub(r"<[^>]+>", " ", documento))
+        titulo = re.sub(r"\s+", " ", titulo).strip()
+        texto = re.sub(r"\s+", " ", texto).strip().lower()
+
+        if re.search(r"\b(?:page not found|404 not found|site not found)\b", titulo, re.I):
+            return None, True
+        if re.search(
+            r"\binvestor(?:s)? relations\b|\binvestor center\b|\binvestors\b|"
+            r"\bshareholder relations\b|\bstockholder relations\b",
+            titulo, re.I
+        ):
+            return destino, True
+
+        indicadores = (
+            "quarterly results", "financial results", "annual reports",
+            "financial reports", "stock information", "shareholder services",
+            "sec filings", "investor contacts", "events & presentations"
+        )
+        presentes = sum(indicador in texto for indicador in indicadores)
+        if "investor relations" in texto and presentes >= 2:
+            return destino, True
+        return None, True
     except requests.RequestException:
         return None, False
-    final = urlparse(str(destino or ""))
-    if 200 <= estado < 400 and final.scheme.lower() == "https" and final.netloc:
-        return str(destino), True
-    return None, True
+    except Exception:
+        return None, False
+    finally:
+        if respuesta is not None:
+            try:
+                respuesta.close()
+            except Exception:
+                pass
 
 
 def _enlace_ir_desde_homepage(homepage):
@@ -1212,8 +1278,15 @@ IR_OFICIALES = {
     "SYK": "https://investors.stryker.com/",
     "PYPL": "https://investor.pypl.com/",
     # Directorio ampliado: emisores con página oficial de Relaciones con Inversores.
+    "8053:TYO": "https://www.sumitomocorp.com/en/jp/ir/",
     "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
     "8766:TYO": "https://www.tokiomarinehd.com/en/ir/",
+    "ACGL": "https://ir.archgroup.com/overview/",
+    "BA": "https://investors.boeing.com/investors/overview/",
+    "DHI": "https://investor.drhorton.com/",
+    "RMD": "https://investor.resmed.com/",
+    "TFC": "https://ir.truist.com/",
+    "TTWO": "https://www.take2games.com/ir",
     "A": "https://www.investor.agilent.com/overview/default.aspx",
     "ABNB": "https://investors.airbnb.com/home/default.aspx",
     "ADBE": "https://www.adobe.com/investor-relations.html",
@@ -1431,9 +1504,50 @@ def resolver_enlaces_ir(tickers, existentes=None, reintentar_sin_ir=False):
         return ticker.replace(".", "-")
 
     negativos_previos = {ticker for ticker in universo if resultado.get(ticker) == "__SIN_IR__"}
+    # El directorio del código prevalece sobre URLs antiguas del caché.
     for ticker in universo:
-        if resultado.get(ticker) in (None, "__SIN_IR__") and ticker in IR_OFICIALES:
+        if ticker in IR_OFICIALES:
             resultado[ticker] = IR_OFICIALES[ticker]
+
+    # Revalidar también los enlaces ya existentes: el caché no vuelve confiable una URL obsoleta.
+    enlaces = [
+        (ticker, url) for ticker, url in resultado.items()
+        if isinstance(url, str) and url.lower().startswith(("http://", "https://"))
+    ]
+    descartados, inconclusos = [], []
+
+    def comprobar_enlace(item):
+        ticker, url = item
+        try:
+            validada, completa = _verificar_enlace_ir(url)
+            return ticker, url, validada, completa
+        except Exception:
+            return ticker, url, None, False
+
+    if enlaces:
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            comprobaciones = list(pool.map(comprobar_enlace, enlaces))
+        for ticker, url, validada, completa in comprobaciones:
+            if validada:
+                resultado[ticker] = validada
+            elif completa:
+                resultado[ticker] = None
+                descartados.append(ticker)
+            else:
+                # Una denegación temporal o un bloqueo automático no justifica borrar el enlace.
+                resultado[ticker] = url
+                inconclusos.append(ticker)
+        print(
+            f"Auditoría IR: {len(enlaces)} destinos revisados; "
+            f"{len(enlaces) - len(descartados) - len(inconclusos)} confirmados, "
+            f"{len(descartados)} descartados y {len(inconclusos)} sin respuesta concluyente."
+        )
+        if descartados:
+            print("Símbolos con destino IR descartado: " + ", ".join(descartados[:30]))
+        if inconclusos:
+            print("Símbolos con verificación IR pendiente por bloqueo o error temporal: "
+                  + ", ".join(inconclusos[:30]))
+
     pendientes = [
         ticker for ticker in universo
         if (
@@ -6755,6 +6869,10 @@ def construir_desde_cache():
     payload = leer_cache()
     datos = payload.get("D", {})
     datos.setdefault("industria", ["—"] * len(datos.get("t", [])))
+    # Los enlaces IR se revisan en enriquecer_cache_industrias antes de regenerar la página.
+    universo_ir = set(datos.get("t", []))
+    datos["ir"] = {ticker: url for ticker, url in datos.get("ir", {}).items()
+                   if ticker in universo_ir}
     payload["D"] = datos
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
