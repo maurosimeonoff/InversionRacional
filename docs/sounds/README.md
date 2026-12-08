@@ -7,3 +7,12 @@
 - Descarga servida por: https://slapalert.com/sounds
 
 Grabación real de una caja registradora antigua: golpe de tecla, campanilla y cierre del cajón. La atribución no es obligatoria bajo CC0; se conserva este registro de procedencia.
+
+# Música de fondo lo-fi
+
+- Biblioteca: [WSOS · Lo-Fi Music](https://wsos.app/music/lofi).
+- Licencia declarada por la biblioteca: **Creative Commons CC0 1.0 Universal**; uso comercial y modificaciones permitidos, sin atribución obligatoria.
+- Las pistas se reproducen desde el alojamiento de audio del proveedor y solo se solicitan cuando el visitante activa la música.
+- Selección rotativa: Rain Window Notes, Dusty Piano Daydream, Library Hush, Tea Gone Cold, Window Seat Study, Overcast Café y Sunday Crossword.
+- Los enlaces de audio M4A se mantienen en `actualizar.py`; no se descargan ni se incorporan al HTML generado.
+- La preferencia de reproducción se guarda localmente en el navegador. El volumen es fijo y las pistas se alternan con transición gradual.
