@@ -4051,9 +4051,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   padding:6px 4px!important;
   font-size:clamp(11px,.72cqw,13px)!important;line-height:1.2!important;
 }
-#w #p2 .stats-overlay #cmpDelta{
-  font-size:clamp(10.5px,.68cqw,12px)!important;line-height:1.38!important;
-}
 #w #p2 .stats-overlay .opt-weights-overlay{
   flex:0 0 auto!important;gap:7px!important;padding-top:7px!important;
 }
