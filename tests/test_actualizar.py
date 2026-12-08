@@ -52,6 +52,58 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("Math.round(100*g.T/c.tot)>0", render)
 
 
+    def test_cartera_permite_entrar_a_fuente_y_volver_al_estado_anterior(self):
+        source = self.source
+        self.assertIn('id="drillBack"', source)
+        self.assertIn("conectarClick('g1'", source)
+        self.assertIn("function entrarFuente(k)", source)
+        self.assertIn("function volverExploracion()", source)
+        self.assertIn("marcarPreset(({S:'spy100',Q:'qqq100',B:'brk100'})[k])", source)
+        self.assertIn("$('drillBack').onclick=volverExploracion", source)
+
+    def test_sector_abre_industrias_del_universo_y_peso_actual(self):
+        source = self.source
+        self.assertIn("conectarClick('g3'", source)
+        self.assertIn("function entrarSector(sector)", source)
+        self.assertIn("const porIndustria=new Map()", source)
+        self.assertIn("scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all", source)
+        self.assertIn("const escalaAlcance=sectorDrill&&scopeTotal>0?100/scopeTotal:1", source)
+        self.assertIn("const industria=r.industria&&r.industria!=='—'?r.industria:'Sin industria informada'", source)
+        self.assertIn("gruposIndustria.map(g=>g.T)", source)
+
+    def test_filtros_estan_integrados_en_los_encabezados_y_ordenan_por_final(self):
+        source = self.source
+        self.assertNotIn('id="tableTools"', source)
+        self.assertNotIn('id="detailSearch"', source)
+        self.assertIn("thTexto('Símbolo','q'", source)
+        self.assertIn("thTexto('Empresa','empresa'", source)
+        self.assertIn("thSelect('Sector',selectSector)", source)
+        self.assertIn("thSelect('Industria',selectIndustria)", source)
+        self.assertIn("thSelect('Fuentes',selectFuente)", source)
+        for clave in ("S", "Q", "B", "T"):
+            self.assertIn("thOrden('"+clave+"'", source)
+            self.assertIn("min"+clave, source)
+        self.assertIn("orden:'T',direccion:-1", source)
+
+    def test_cobertura_queda_junto_a_posiciones_y_los_graficos_se_comprimen(self):
+        source = self.source
+        cartera = source[source.index('<section id="p1"'):source.index('<section id="p2"')]
+        self.assertIn('class="weight-head-side"', cartera)
+        self.assertIn('class="coverage-control"', cartera)
+        self.assertLess(cartera.index('id="topCoverage"'), cartera.index('<div id="g2">'))
+        self.assertNotIn('id="tableTools"', cartera)
+        self.assertIn("filas===1?.72:filas===2?.45:.28", source)
+        self.assertIn("filas===1?200:140", source)
+
+    def test_consolidado_muestra_cantidad_de_sectores_presentes_sin_fijar_11(self):
+        inicio = self.source.index("function render(){")
+        fin = self.source.index("let q=0", inicio)
+        render = self.source[inicio:fin]
+        self.assertIn("sectoresPresentes.size", render)
+        self.assertIn("sectoresPresentes.size===1?'sector':'sectores'", render)
+        self.assertNotIn("sectores GICS", render)
+
+
 class SectoresGICSTests(unittest.TestCase):
     def test_color_inmobiliario_respeta_la_paleta_violeta_rosa_y_gris(self):
         source = open(app.__file__, encoding="utf-8").read()
