@@ -4084,6 +4084,53 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .stats-overlay{order:1}
 }
 
+/* Comparativa compacta: barra de controles y fechas sin recortar. */
+#w #p2 .cmp-toolbar{grid-template-rows:auto auto!important}
+#w #p2 .cmp-toolbar-row.cmp-toolbar-series{
+  display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(3px,.34vw,6px);
+  min-width:0;padding:0!important;border:0!important;
+}
+#w #p2 .cmp-toolbar-label{font-size:clamp(8px,.54vw,9px);margin-right:1px}
+#w #p2 #chips{display:flex;align-items:center;gap:3px;flex:1 1 auto;flex-wrap:nowrap;min-width:0;white-space:nowrap}
+#w #p2 #chips .chip{padding:3px 5px!important;gap:3px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 #chips .chip input{width:11px;height:11px}
+#w #p2 .cmp-toolbar .it{gap:3px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 .cmp-toolbar select{height:25px;padding:2px 5px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 .cmp-toolbar #cx{width:98px;min-width:80px;max-width:112px}
+#w #p2 .cmp-toolbar .cmp-delta{flex:0 0 auto;gap:3px}
+#w #p2 .cmp-toolbar .cmp-delta select{width:clamp(54px,5.6vw,72px);min-width:52px;max-width:74px}
+#w #p2 .cmp-toolbar .cmp-log{flex:0 0 auto;gap:3px}
+#w #p2 .cmp-actions{flex:0 0 auto;gap:3px;margin-left:auto}
+#w #p2 .cmp-actions button{min-height:25px;padding:3px 6px!important;font-size:clamp(8px,.54vw,9.5px)!important}
+#w #p2 .chart-panel .cmp-chart-head{display:none!important}
+#w #p2 .chart-panel .chart-tools{display:block!important;flex:0 0 auto;padding:4px 0 6px!important}
+#w #p2 .chart-panel .date-controls{
+  display:flex!important;align-items:center;justify-content:space-between;gap:clamp(5px,.55vw,9px);
+  flex-wrap:nowrap;width:100%;min-width:0;
+}
+#w #p2 .chart-panel .date-controls label{display:flex;align-items:center;gap:4px;white-space:nowrap;flex:0 0 auto}
+#w #p2 .chart-panel .date-controls .date-text{
+  width:106px!important;min-width:106px!important;flex-basis:106px!important;
+  padding:3px 5px!important;font-size:10px!important;
+}
+#w #p2 .chart-panel .calendar-button{width:21px;height:21px;flex-basis:21px}
+#w #p2 .chart-panel .date-controls .range-controls{
+  display:flex;align-items:center;justify-content:center;flex:1 1 auto;gap:2px;
+  flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap;padding:0 2px;
+}
+#w #p2 .chart-panel .range-controls button{min-width:25px;padding:3px 4px;font-size:clamp(8px,.52vw,9px);line-height:1.1}
+@container workspace (max-width:1120px){
+  #w #p2 .cmp-toolbar-row.cmp-toolbar-series{gap:3px}
+  #w #p2 .cmp-toolbar-label{display:none}
+  #w #p2 #chips .chip{padding:3px 4px!important}
+  #w #p2 .cmp-toolbar #cx{width:86px;min-width:72px}
+  #w #p2 .cmp-toolbar .cmp-delta select{width:54px;min-width:50px}
+  #w #p2 .cmp-actions button{padding:3px 4px!important}
+}
+@container cmpchart (max-width:680px){
+  #w #p2 .chart-panel .date-controls{flex-wrap:wrap;justify-content:flex-start}
+  #w #p2 .chart-panel .date-controls .range-controls{order:3;flex:1 1 100%;justify-content:space-between}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4146,14 +4193,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-  </div>
-  <div class="cmp-toolbar-row cmp-toolbar-settings">
    <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <label class="it cmp-log"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button></div>
   </div>
- </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><div id="cmpDelta" aria-live="polite"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="cmp-chart-head"><strong>Evolución relativa</strong><span>Índice base 100 · retorno total neto</span></div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><div id="cmpDelta" aria-live="polite"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -4729,7 +4774,7 @@ $('applyOpt').onclick=()=>{
 };
 // ---------------- comparativa cuantitativa ----------------
 const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';
-const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',EQ:'Igual',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
+const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',EQ:'Igual',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','EQ','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
@@ -5142,14 +5187,20 @@ function actualizarPanelOptimo(result){
     panel.hidden=true;panel.innerHTML='';return;
   }
   const cantidad=result.keys.length,igual=100/cantidad;
-  const asignados=result.keys.map((k,i)=>({k,p:result.best.weights[i]*100}))
-    .filter(x=>x.p>1e-6).sort((a,b)=>b.p-a.p||a.k.localeCompare(b.k));
+  const redondeadas=result.keys.map((k,i)=>{
+    const p=result.best.weights[i]*100;
+    return {k,p,entero:Math.floor(p),fraccion:p-Math.floor(p)};
+  });
+  const resto=Math.round(100-redondeadas.reduce((s,x)=>s+x.entero,0));
+  redondeadas.slice().sort((a,b)=>b.fraccion-a.fraccion||a.k.localeCompare(b.k))
+    .slice(0,Math.max(0,Math.min(redondeadas.length,resto))).forEach(x=>x.entero++);
+  const asignados=redondeadas.filter(x=>x.p>1e-6&&x.entero>0).sort((a,b)=>b.p-a.p||a.k.localeCompare(b.k));
   const lista=asignados.map(x=>{
-    const diferencia=x.p-igual,ancho=Math.max(0,Math.min(100,x.p));
+    const diferencia=x.entero-igual,ancho=Math.max(0,Math.min(100,x.p));
     const etiqueta=OPT_LABELS[x.k]||nmK(x.k);
-    return '<div class="opt-w-item" title="'+etiqueta+': '+fm(x.p,1,'%')+' · Δ vs Igual '+fm(diferencia,1,'%',true)+'">'+
-      '<span class="opt-w-label">'+etiqueta+'</span><b class="opt-w-value">'+fm(x.p,1,'%')+'</b>'+
-      '<span class="opt-w-delta">'+fm(diferencia,1,'%',true)+'</span>'+
+    return '<div class="opt-w-item" title="'+etiqueta+': '+x.entero+'% · Δ vs Igual '+fm(diferencia,0,'%',true)+'">'+
+      '<span class="opt-w-label">'+etiqueta+'</span><b class="opt-w-value">'+x.entero+'%</b>'+
+      '<span class="opt-w-delta">'+fm(diferencia,0,'%',true)+'</span>'+
       '<span class="opt-w-track"><i style="width:'+ancho.toFixed(2)+'%"></i></span></div>';
   }).join('');
   const universo=result.universe||{};
@@ -5215,7 +5266,6 @@ function initC(){
   const sv=LS.get('cg_comp_v1');if(sv&&sv.chk){C=Object.assign(C,sv);lgx=!!sv.lgx;}
   C.chk=Object.assign({CG:1,OPT:1,EQ:1,SPY:1,QQQ:1,'BRK-A':1},C.chk||{});
   if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1;
-  if(C.dA==='EQ')C.dA='CG';if(C.dB==='EQ')C.dB='SPY';
   if(sv&&sv.trainPct===undefined&&C.dA==='CG'&&C.dB==='SPY')C.dB='OPT';
   C.trainPct=[0,10,20,30,40,50,60,70,80,90].includes(Number(C.trainPct))?Number(C.trainPct):70;
   C.fee=.1815;delete C.rebalance;delete C.drift;
@@ -5436,18 +5486,19 @@ function drawC(){
   if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=baseNivel*.96;hi=baseNivel*1.04;}
   lo=Math.min(lo,baseNivel);hi=Math.max(hi,baseNivel);
   const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(Math.max(Number.MIN_VALUE,lo/1.04)),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
-  const serieSpy=ser('SPY'),baseSpyIdx=serieSpy?Math.max(mostrarCorte?splitIdx:ca,serieSpy.s):N;
-  const baseSpy=serieSpy&&baseSpyIdx<=cb?serieSpy.p[baseSpyIdx]:NaN,referenciaSpy=new Array(N).fill(null);
-  if(Number.isFinite(baseSpy)&&baseSpy>0)for(let i=Math.max(ca,serieSpy.s);i<=cb;i++){
-    const valor=serieSpy.p[i];if(Number.isFinite(valor)&&valor>0)referenciaSpy[i]=100*valor/baseSpy;
+  const serieReferencia=C.dB?get(C.dB):null;
+  const baseReferenciaIdx=serieReferencia?Math.max(mostrarCorte?splitIdx:ca,serieReferencia.s):N;
+  const baseReferencia=serieReferencia&&baseReferenciaIdx<=cb?serieReferencia.p[baseReferenciaIdx]:NaN,referenciaSeleccionada=new Array(N).fill(null);
+  if(Number.isFinite(baseReferencia)&&baseReferencia>0)for(let i=Math.max(ca,serieReferencia.s);i<=cb;i++){
+    const valor=serieReferencia.p[i];if(Number.isFinite(valor)&&valor>0)referenciaSeleccionada[i]=100*valor/baseReferencia;
   }
   const tr=keys.map((k,i)=>({
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
     showlegend:true,visible:true,legendgroup:k,
-    customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&Number.isFinite(referenciaSpy[j])?valor-referenciaSpy[j]:null]),
+    customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&Number.isFinite(referenciaSeleccionada[j])?valor-referenciaSeleccionada[j]:null]),
     line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,
       dash:k==='EQ'?'dash':k==='SPY'?'dot':k==='QQQ'?'dashdot':k==='BRK-A'?'longdash':'solid'},
-    hovertemplate:'<b>%{fullData.name}</b>: %{y:,.2f}<br>Dif. vs SPY: %{customdata[0]:+,.2f} pt<extra></extra>'
+    hovertemplate:'<b>%{fullData.name}</b>: %{y:,.2f}'+(C.dB?'<br>Dif. vs '+nmK(C.dB)+': %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
   }));
   const annotations=[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
@@ -5467,7 +5518,7 @@ function drawC(){
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',nticks:Math.max(3,Math.min(8,Math.floor(altoGrafico/48))),
-      tickformat:',.0f',title:{text:'Índice base 100',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+      tickformat:',.0f',title:{text:''},
       tickfont:{color:'#C9C1D2',size:fuenteGrafico},gridcolor:'#30283E',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
     shapes:[
