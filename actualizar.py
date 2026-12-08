@@ -4092,7 +4092,7 @@ function volverExploracion(){
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
   for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Privados BRK',S:0,Q:0,B:pb*D.bp/100};
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Privados BRK',ir:'https://www.berkshirehathaway.com/subs/sublinks.html',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -4168,7 +4168,8 @@ function renderDetalle(c){
   const filasHtml=filas.map((r,i)=>{
     const fuentesFila=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
     const textoSimbolo=r.l==='Privados BRK'?'Privados':r.t;
-    const simbolo=r.ir&&String(r.ir).startsWith('https://')?'<a class="ticker-ir" href="'+escHtml(r.ir)+'" target="_blank" rel="noopener noreferrer" title="Abrir relaciones con inversores oficiales">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
+    const tituloEnlace=r.l==='Privados BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
+    const simbolo=r.ir&&String(r.ir).startsWith('https://')?'<a class="ticker-ir" href="'+escHtml(r.ir)+'" target="_blank" rel="noopener noreferrer" title="'+tituloEnlace+'">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
     return '<tr><td>'+String(i+1)+'</td><td>'+simbolo+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
