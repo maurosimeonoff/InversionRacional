@@ -2890,9 +2890,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .tf th{text-align:center!important}
 #w .tf td:first-child{vertical-align:middle!important;text-align:center!important}
 #w .tf th .th-filter{align-items:center;text-align:center}
-#w .tf th:nth-child(1),#w .tf td:nth-child(1){width:4%}
-#w .tf th:nth-child(2),#w .tf td:nth-child(2){width:8%}
-#w .tf th:nth-child(3),#w .tf td:nth-child(3){width:17%}
+#w .tf th:nth-child(1),#w .tf td:nth-child(1){width:6%}
+#w .tf th:nth-child(2),#w .tf td:nth-child(2){width:7%}
+#w .tf th:nth-child(3),#w .tf td:nth-child(3){width:16%}
 #w .tf th:nth-child(4),#w .tf td:nth-child(4){width:10%}
 #w .tf th:nth-child(5),#w .tf td:nth-child(5){width:19%}
 #w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:8%}
@@ -3530,9 +3530,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .gr>div>div[id^="g"]{flex:1 1 0;height:0!important;min-height:0!important;width:100%}
 #w #p1>.sc{flex:2 1 0!important;height:0!important;min-height:0;max-height:none;overflow:auto}
 #w #p1 .tf thead tr:first-child th{position:sticky;top:0;z-index:4;padding:3px 5px!important;text-align:left!important;background:#20172A}
-#w #p1 .tf thead tr:nth-child(2) th{top:25px;z-index:3}
-#w #p1 .table-tools-head button{padding:3px 9px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF!important;color:#542078!important;font:650 10px/1.1 var(--font-ui),sans-serif;cursor:pointer}
-#w #p1 .table-tools-head button:hover{border-color:#A100FF;background:#F7F0FC!important}
+#w #p1 .table-index-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap;text-align:center}
+#w #p1 .table-index-head>span{font-weight:750;line-height:1.15}
+#w #p1 .table-index-head button{width:100%;max-width:52px;padding:3px 2px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF!important;color:#542078!important;font:650 9px/1.1 var(--font-ui),sans-serif;cursor:pointer}
+#w #p1 .table-index-head button:hover:not(:disabled){border-color:#A100FF;background:#F7F0FC!important}
+#w #p1 .table-index-head button:disabled{opacity:.38;cursor:not-allowed}
 #w #p1>.sc{flex:2 1 0!important;height:0!important;min-height:0;max-height:none;overflow:auto}
 #w .weight-head-side{flex:0 0 224px;width:224px}
 #w .positions-control,#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
@@ -4005,7 +4007,8 @@ function renderDetalle(c){
     return '<tr><td>'+String(i+1)+'</td><td>'+simbolo+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
-  tabla.innerHTML='<thead><tr><th colspan="10" class="table-tools-head"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Limpiar</button></th></tr><tr><th># '+filas.length+'</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  const hayAlgoParaLimpiar=Boolean(filtrosDetalle.q.trim()||filtrosDetalle.empresa.trim()||filtrosDetalle.sector||filtrosDetalle.industria||filtrosDetalle.fuente!=='all'||['S','Q','B','T'].some(k=>filtrosDetalle['min'+k]!=='')||navStack.length||sectorDrill||industryDrill);
+  tabla.innerHTML='<thead><tr><th><div class="table-index-head"><span># '+filas.length+'</span><button id="resetTableFilters" type="button" title="Quita los filtros y vuelve al universo completo"'+(hayAlgoParaLimpiar?'':' disabled')+'>Limpiar</button></div></th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
   $('resetTableFilters').onclick=()=>{Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();};
   return {baseRows,filas};
 }
@@ -4047,8 +4050,9 @@ function render(){
   if(visibleRows.some(r=>r.sector==='No aplica'))clasesSector.push('Otros');
   $('s3').textContent=clasesSector.join(' · ');
   const ks=['S','Q','B'].filter(k=>w[k]>0);
+  const tamanoEtiquetaCartera=donutLabelSize('g1',ks.length,ks);
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
-   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1',ks.length,ks))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
+   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),tamanoEtiquetaCartera)],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
   conectarClick('g1',p=>{if(sectorDrill)return;const k=({SPY:'S',QQQ:'Q',BRK:'B'})[String(p.label||'').toUpperCase()];if(k&&w[k]!==100)entrarFuente(k);});
   const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
@@ -4098,7 +4102,7 @@ function render(){
     const lb=gruposIndustria.map(g=>g.sector),vl=gruposIndustria.map(g=>g.T);
     const infoIndustria=gruposIndustria.map(g=>'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g));
     $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill;
-    const trazaIndustria=pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',gruposIndustria.length,lb));
+    const trazaIndustria=pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,tamanoEtiquetaCartera);
     Plotly.react('g3',[trazaIndustria],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }else{
     const porSector=new Map();
@@ -4110,7 +4114,7 @@ function render(){
     const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(scopeTotal>0&&Math.round(100*g.T/scopeTotal)>0)).sort((a,b)=>b.T-a.T);
     const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',gruposSector.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
+    Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,tamanoEtiquetaCartera)],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(sectorDrill||industryDrill)return;if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});

@@ -49,6 +49,10 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_boton_limpiar_y_enlaces_ir_en_simbolos(self):
         source = self.source
         self.assertIn('>Limpiar</button>', source)
+        self.assertIn('<div class="table-index-head">', source)
+        self.assertIn("const hayAlgoParaLimpiar=Boolean(", source)
+        self.assertIn("(hayAlgoParaLimpiar?'':' disabled')", source)
+        self.assertIn(".table-index-head button:disabled{opacity:.38;cursor:not-allowed}", source)
         self.assertNotIn('>Restablecer</button>', source)
         self.assertIn('info.get("irWebsite")', source)
         self.assertIn('class="ticker-ir"', source)
@@ -81,6 +85,13 @@ class CarteraInterfazTests(unittest.TestCase):
             app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes),
             existentes,
         )
+
+
+    def test_consolidado_usa_el_mismo_tamano_de_etiquetas_que_cartera(self):
+        source = self.source
+        self.assertIn("const tamanoEtiquetaCartera=donutLabelSize('g1',ks.length,ks)", source)
+        self.assertIn("infoIndustria,tamanoEtiquetaCartera)", source)
+        self.assertIn("infoSector,tamanoEtiquetaCartera)", source)
 
     def test_otros_se_oculta_del_anillo_si_redondea_a_cero(self):
         inicio = self.source.index("function renderDetalle(c)")
@@ -155,14 +166,15 @@ class CarteraInterfazTests(unittest.TestCase):
         source = self.source
         self.assertIn("const visibleRows=(detalle?.filas||scopeRows).slice().sort(", source)
         self.assertIn("'+visibleRows.length+' activos", source)
-        self.assertIn("<th># '+filas.length+'</th>", source)
+        self.assertIn('<div class="table-index-head"><span># '+filas.length+'</span>', source)
         self.assertIn("entrarSector(valor);return;", source)
         self.assertIn('id="resetTableFilters"', source)
         self.assertIn("$('resetTableFilters').onclick=", source)
         self.assertIn("const filas=(renderDetalle(calc())?.filas||[])", source)
         self.assertIn("const porcentajeActivos=visibleRows.length?Math.round(100*cantidad/visibleRows.length):0", source)
         self.assertIn("'El '+porcentajeActivos+'% de los activos concentra el '", source)
-        self.assertLess(source.index('class="table-tools-head"'), source.index("<th># '+filas.length+'</th>"))
+        self.assertNotIn('class="table-tools-head"', source)
+        self.assertIn("hayAlgoParaLimpiar=Boolean(", source)
 
     def test_posiciones_sin_tope_arbitrario_y_grafico_legible_hasta_el_universo(self):
         source = self.source
