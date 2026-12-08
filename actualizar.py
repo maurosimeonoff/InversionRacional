@@ -2601,6 +2601,44 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #detailCount{flex:1 1 100%;margin:2px 0 0;text-align:right}
 }
 
+
+/* Controles de cartera en una sola línea también en pantallas de notebook. */
+@media(min-width:761px){
+  #w #p1>.ctl{
+    flex-wrap:nowrap;gap:clamp(3px,.32vw,6px);padding:5px 6px;
+  }
+  #w #p1>.ctl .it{
+    flex:0 1 auto;min-width:0;gap:4px;white-space:nowrap;
+    font-size:clamp(10px,.72vw,12px);
+  }
+  #w #p1>.ctl .S input[type=range],
+  #w #p1>.ctl .Q input[type=range],
+  #w #p1>.ctl .B input[type=range]{
+    flex:1 1 auto;width:clamp(40px,5.2vw,88px);min-width:38px;
+  }
+  #w #p1>.ctl .S input[type=number],
+  #w #p1>.ctl .Q input[type=number],
+  #w #p1>.ctl .B input[type=number]{
+    flex:0 0 auto;width:clamp(35px,2.8vw,44px);padding:4px 3px;
+    font-size:clamp(10px,.7vw,11px);text-align:center;
+  }
+  #w #p1>.ctl button{
+    flex:0 0 auto;padding:5px clamp(4px,.42vw,8px);
+    font-size:clamp(8.5px,.62vw,10.5px);white-space:nowrap;
+  }
+}
+@media(min-width:761px) and (max-width:980px){
+  #w #p1>.ctl{gap:3px;padding-inline:4px}
+  #w #p1>.ctl .it{gap:3px;font-size:10px}
+  #w #p1>.ctl .S input[type=range],
+  #w #p1>.ctl .Q input[type=range],
+  #w #p1>.ctl .B input[type=range]{width:38px;min-width:34px}
+  #w #p1>.ctl .S input[type=number],
+  #w #p1>.ctl .Q input[type=number],
+  #w #p1>.ctl .B input[type=number]{width:34px;font-size:9.5px}
+  #w #p1>.ctl button{padding:4px 3px;font-size:8.5px}
+}
+
 /* Comparativa: usar todo el alto real del área de trabajo, sin depender de alturas intrínsecas. */
 #w #p2{
   display:flex;flex-direction:column!important;
@@ -3476,10 +3514,10 @@ const fmtCache=new Map(),fmtN=(v,d=0)=>{
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
 function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;const pull=Array(n).fill(0);pull[p.pointNumber]=.025;Plotly.restyle(el,{pull:[pull]},[0]);}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;Plotly.restyle(el,{pull:[Array(n).fill(0)]},[0]);}else Plotly.restyle(el,{opacity:1});});}
 function ajustarAlturas(){
-  const columnas=window.innerWidth<=460?1:window.innerWidth<=1180?2:3;
+  const columnas=window.innerWidth<=460?1:window.innerWidth<=1250?2:3;
   const filas=Math.ceil(3/columnas);
-  const factor=filas===1?.72:filas===2?.60:.42;
-  const minimo=window.innerWidth<=680?220:filas===1?200:180;
+  const factor=filas===1?.72:filas===2?.51:.42;
+  const minimo=window.innerWidth<=680?220:filas===1?200:160;
   const h=Math.max(minimo,Math.min(620,Math.round((window.innerHeight-170)*factor/filas)));
   ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
 }
@@ -3517,7 +3555,7 @@ function renderDetalle(c){
   const opciones=(id,valores,todos,clave)=>{
     const select=$(id),actual=filtrosDetalle[clave];
     if(actual&&!valores.includes(actual))filtrosDetalle[clave]='';
-    select.innerHTML='<option value="">'+todos+'</option>'+valores.map(v=>'<option value="'+escHtml(v)+'">'+escHtml(v)+'</option>').join('');
+    select.innerHTML='<option value="">'+todos+'</option>'+valores.map(v=>'<option value="'+escHtml(v)+'">'+escHtml(v==='No aplica'?'—':v)+'</option>').join('');
     select.value=filtrosDetalle[clave];
   };
   const sectores=[...new Set(c.all.map(r=>r.sector||'No aplica'))].sort((a,b)=>a.localeCompare(b,'es'));
@@ -3545,10 +3583,10 @@ function renderDetalle(c){
   const thOrden=(clave,nombre)=>'<th><button type="button" class="table-sort" data-sort="'+clave+'" aria-label="Ordenar por '+nombre+'">'+nombre+simbolo(clave)+'</button></th>';
   const filasHtml=filas.map((r,i)=>{
     const fuentes=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
-    return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(r.sector||'—')+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentes+'</td></tr>';
+    return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(r.sector==='No aplica'?'—':r.sector||'—')+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentes+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(c.all.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
-  tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th title="Clasificación sectorial GICS">Sector</th><th title="Industria informada por Yahoo Finance; referencia complementaria, no una asignación oficial GICS">Industria</th>'+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+'<th>Fuentes</th></tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th title="Fuente: clasificación sectorial GICS; ver más información sobre esta pantalla">Sector</th><th title="Industria informada por Yahoo Finance; referencia complementaria, no una asignación oficial GICS">Industria</th>'+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+'<th>Fuentes</th></tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
   $('tableTitle').textContent='Detalle';
   $('detailCount').textContent='Mostrando '+filas.length+' de '+c.all.length+' posiciones';
 }
