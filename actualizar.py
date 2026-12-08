@@ -3333,7 +3333,7 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Ajustá SPY, QQQ y BRK para observar la exposición final.',
     para:'<ul><li>Ajustá los pesos y guardá la mezcla con Establecer.</li><li>Igual reparte el capital en 34/33/33.</li></ul>',
-    lectura:'<ul><li><b>Cartera:</b> muestra la asignación elegida.</li><li><b>Ponderación:</b> ordena activos y sincroniza posiciones con cobertura.</li><li><b>Sector:</b> clasificación GICS; Industria usa la ficha de Yahoo Finance.</li><li>Los filtros del detalle no modifican los gráficos.</li></ul>',
+    lectura:'<ul><li><b>Gráficos:</b> Ponderación sincroniza posiciones y cobertura; los demás conservan la asignación.</li><li><b>Detalle:</b> permite filtrar y ordenar. Sector sigue GICS; Industria usa Yahoo Finance. Los filtros no modifican los gráficos.</li></ul>',
     premisas:'<ul><li>Los aportes combinan tenencias y asignación elegida.</li><li>BRK se desarma dentro de SPY para evitar doble conteo.</li></ul>'
   },
   2:{
@@ -5874,12 +5874,23 @@ def metodologia_comparativa():
 
 
 
+def enriquecer_cache_industrias():
+    """Completa una vez la columna de industria del caché sin alterar las tenencias ni los pesos."""
+    payload = leer_cache()
+    datos = payload.get("D", {})
+    tickers = datos.get("t", [])
+    existentes = dict(zip(tickers, datos.get("industria", [])))
+    industrias = resolver_industrias(tickers, existentes)
+    datos["industria"] = [industrias.get(t, "—") for t in tickers]
+    payload["D"] = datos
+    guardar_cache(payload)
+    return sum(valor != "—" for valor in datos["industria"])
+
+
 def construir_desde_cache():
     payload = leer_cache()
     datos = payload.get("D", {})
-    existentes = dict(zip(datos.get("t", []), datos.get("industria", [])))
-    industrias = resolver_industrias(datos.get("t", []), existentes)
-    datos["industria"] = [industrias.get(t, "—") for t in datos.get("t", [])]
+    datos.setdefault("industria", ["—"] * len(datos.get("t", [])))
     payload["D"] = datos
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
@@ -6008,6 +6019,10 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         clear_output(wait=True); display(HTML(frag))
         display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (se actualiza sola todos los días a las 18:30): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
     else:
+        if "--refresh-industries-cache" in sys.argv:
+            cantidad = enriquecer_cache_industrias()
+            print(f"Industrias completadas: {cantidad} activos.")
+            return
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
         os.makedirs("docs", exist_ok=True)
         open("docs/index.html", "w", encoding="utf-8").write(pagina(frag))
