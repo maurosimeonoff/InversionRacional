@@ -3371,10 +3371,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 
 /* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
-#w #p1>.section-head,#w #p1>.ctl,#w #p1>.gr,#w #p1>.table-tools{flex:0 0 auto}
-#w #p1>.table-tools{display:flex;justify-content:flex-end;align-items:center;min-height:22px;margin:2px 0 4px}
-#w #p1>.table-tools button{padding:3px 9px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF;color:#542078;font:600 11.5px var(--font-ui),sans-serif;cursor:pointer}
-#w #p1>.table-tools button:hover{border-color:#A100FF;background:#F7F0FC}
+#w #p1>.section-head,#w #p1>.ctl,#w #p1>.gr{flex:0 0 auto}
+#w #p1>.gr{margin-top:6px}
+#w #p1 .gr>div>div[id^="g"]{height:clamp(174px,25vh,218px)!important;min-height:174px}
+#w #p1 .table-count-head{min-width:74px;padding:4px 5px!important;text-align:center!important;vertical-align:middle!important}
+#w #p1 .table-count-head button{display:block;width:100%;margin:0 0 4px;padding:3px 4px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF!important;color:#542078!important;font:650 10px/1.1 var(--font-ui),sans-serif;cursor:pointer}
+#w #p1 .table-count-head button:hover{border-color:#A100FF;background:#F7F0FC!important}
+#w #p1 .table-count-head span{display:block;font-size:11px;font-weight:750}
 #w #p1>.sc{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
 #w .weight-head-side{flex:0 0 224px;width:224px}
 #w .positions-control,#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
@@ -3445,7 +3448,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><label for="topCoverage" class="coverage-control"><span>Cobertura</span><output id="topCoverageValue">—</output><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"></label></div></div><div id="g2"></div></div>
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
-<div class="table-tools"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Restablecer filtros</button></div>
 <div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
@@ -3794,11 +3796,12 @@ function donutDomain(id){
   const dx=Math.min(.8,target/w),dy=Math.min(.8,target/h);
   return {x:[(1-dx)/2,(1+dx)/2],y:[(1-dy)/2,(1+dy)/2]};
 }
-function donutLabelSize(id){
+function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
-  return Math.max(10,Math.min(11.5,ancho/32));
+  const largo=Math.max(1,...labels.map(x=>String(x).length));
+  return Math.max(7,Math.min(11.5,ancho/32,18/Math.sqrt(Math.max(1,cantidad)),105/largo));
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize},texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function renderDetalle(c){
   const tabla=$('tf');
@@ -3842,7 +3845,7 @@ function renderDetalle(c){
     return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
-  tabla.innerHTML='<thead><tr><th># '+filas.length+'</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  tabla.innerHTML='<thead><tr><th class="table-count-head"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Restablecer</button><span># '+filas.length+'</span></th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
   return {baseRows,filas};
 }
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3868,11 +3871,10 @@ function render(){
   const maxPosiciones=Math.max(1,visibleRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
   const concentracion=fmtN(visibles.reduce((a,r)=>a+r.T,0),0)+'%';
+  const porcentajeActivos=visibleRows.length?Math.round(100*cantidad/visibleRows.length):0;
   $('s2').textContent=!visibleRows.length
     ?'No hay activos para la selección actual.'
-    :cantidad===1
-      ?'El primer activo de '+visibleRows.length+' concentra el '+concentracion+' de la cartera.'
-      :'Los primeros '+cantidad+' de '+visibleRows.length+' activos concentran el '+concentracion+' de la cartera.';
+    :'El '+porcentajeActivos+'% de los activos concentra el '+concentracion+' de la cartera.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
   $('topCoverage').value=String(Math.max(1,Math.min(100,Math.round(cobertura))));$('topCoverageValue').textContent=fmtN(cobertura,0)+'%';$('topCoverageValue').title='Cobertura real: '+fmtN(cobertura,2)+'%';
@@ -3885,7 +3887,7 @@ function render(){
   $('s3').textContent=clasesSector.join(' · ');
   const ks=['S','Q','B'].filter(k=>w[k]>0);
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
-   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
+   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1',ks.length,ks))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
   conectarClick('g1',p=>{if(sectorDrill)return;const k=({SPY:'S',QQQ:'Q',BRK:'B'})[String(p.label||'').toUpperCase()];if(k&&w[k]!==100)entrarFuente(k);});
   const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados BRK':r.l==='Efectivo'?'Efectivo':r.t);
@@ -3935,8 +3937,7 @@ function render(){
     const lb=gruposIndustria.map(g=>g.sector),vl=gruposIndustria.map(g=>g.T);
     const infoIndustria=gruposIndustria.map(g=>'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g));
     $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill;
-    const trazaIndustria=pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3'));
-    if(gruposIndustria.length>14)trazaIndustria.textposition='none';
+    const trazaIndustria=pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',gruposIndustria.length,lb));
     Plotly.react('g3',[trazaIndustria],Object.assign({},L0,{margin:{l:32,r:32,t:22,b:22},transition:{duration:0}}),cfg);
   }else{
     const porSector=new Map();
@@ -3948,7 +3949,7 @@ function render(){
     const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(scopeTotal>0&&Math.round(100*g.T/scopeTotal)>0)).sort((a,b)=>b.T-a.T);
     const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
+    Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',gruposSector.length,lb))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(sectorDrill||industryDrill)return;if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
@@ -4000,7 +4001,7 @@ $('topCoverage').oninput=e=>{
 };
 $('tf').addEventListener('input',e=>{const control=e.target.closest('input[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.type==='search'?control.selectionStart:null;filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"]');if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}});});
 $('tf').addEventListener('change',e=>{const control=e.target.closest('select[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value;if(clave==='sector'&&valor&&SECTORES_GICS.includes(valor)&&!sectorDrill){entrarSector(valor);return;}filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('select[data-filter="'+clave+'"]');if(nuevo)nuevo.focus();});});
-$('resetTableFilters').onclick=()=>{Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();};
+$('tf').addEventListener('click',e=>{if(!e.target.closest('#resetTableFilters'))return;Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();});
 $('drillBack').onclick=volverExploracion;$('drillBackPortfolio').onclick=volverExploracion;
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};
