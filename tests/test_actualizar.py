@@ -1948,7 +1948,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("// Un único reproductor, sin intentos mudos previos")
+        inicio = source.index("// Un único reproductor. El primer gesto real durante la lectura lo habilita en silencio;")
         fin = source.index("let finSplash=document.getElementById", inicio)
         audio = source[inicio:fin]
         self.assertIn("function prepararAudioLectura(event)", audio)
