@@ -1403,6 +1403,9 @@ IR_OFICIALES = {
     "WTW": "https://ir.wtwco.com/",
     "WY": "https://investor.weyerhaeuser.com/",
     "WYNN": "https://investors.wynnresorts.com/",
+    "HONA": "https://investor.honeywellaerospace.com/",
+    "VMRK": "https://investors.vivmarkresidential.com/",
+    "VYLR": "https://www.vylor.com/en/investors/",
 
 }
 
