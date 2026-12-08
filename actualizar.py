@@ -2623,8 +2623,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
     font-size:clamp(10px,.7vw,11px);text-align:center;
   }
   #w #p1>.ctl button{
-    flex:0 0 auto;padding:5px clamp(4px,.42vw,8px);
-    font-size:clamp(8.5px,.62vw,10.5px);white-space:nowrap;
+    flex:0 0 auto;padding:5px clamp(5px,.42vw,8px);
+    font-size:clamp(9.5px,.72vw,11.5px);white-space:nowrap;
   }
 }
 @media(min-width:761px) and (max-width:980px){
@@ -3516,8 +3516,8 @@ function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el._
 function ajustarAlturas(){
   const columnas=window.innerWidth<=460?1:window.innerWidth<=1250?2:3;
   const filas=Math.ceil(3/columnas);
-  const factor=filas===1?.72:filas===2?.51:.42;
-  const minimo=window.innerWidth<=680?220:filas===1?200:160;
+  const factor=filas===1?.72:filas===2?.49:.42;
+  const minimo=window.innerWidth<=680?220:filas===1?200:150;
   const h=Math.max(minimo,Math.min(620,Math.round((window.innerHeight-170)*factor/filas)));
   ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
 }
@@ -3558,7 +3558,8 @@ function renderDetalle(c){
     select.innerHTML='<option value="">'+todos+'</option>'+valores.map(v=>'<option value="'+escHtml(v)+'">'+escHtml(v==='No aplica'?'—':v)+'</option>').join('');
     select.value=filtrosDetalle[clave];
   };
-  const sectores=[...new Set(c.all.map(r=>r.sector||'No aplica'))].sort((a,b)=>a.localeCompare(b,'es'));
+  const sectorClave=r=>['Efectivo','Privados BRK'].includes(r.l)||r.sector==='No aplica'?'No aplica':r.sector||'No aplica';
+  const sectores=[...new Set(c.all.map(sectorClave))].sort((a,b)=>a.localeCompare(b,'es'));
   const industrias=[...new Set(c.all.map(r=>r.industria||'—'))].sort((a,b)=>a.localeCompare(b,'es'));
   opciones('detailSector',sectores,'Todos','sector');
   opciones('detailIndustry',industrias,'Todas','industria');
@@ -3573,7 +3574,7 @@ function renderDetalle(c){
   const q=filtrosDetalle.q.trim().toLocaleLowerCase('es-AR');
   const filas=c.all.filter(r=>
     (!q||(String(r.t)+' '+String(r.n)).toLocaleLowerCase('es-AR').includes(q)) &&
-    (!filtrosDetalle.sector||r.sector===filtrosDetalle.sector) &&
+    (!filtrosDetalle.sector||sectorClave(r)===filtrosDetalle.sector) &&
     (!filtrosDetalle.industria||r.industria===filtrosDetalle.industria) &&
     coincideFuente(r)
   );
@@ -3583,7 +3584,7 @@ function renderDetalle(c){
   const thOrden=(clave,nombre)=>'<th><button type="button" class="table-sort" data-sort="'+clave+'" aria-label="Ordenar por '+nombre+'">'+nombre+simbolo(clave)+'</button></th>';
   const filasHtml=filas.map((r,i)=>{
     const fuentes=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
-    return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(r.sector==='No aplica'?'—':r.sector||'—')+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentes+'</td></tr>';
+    return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentes+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(c.all.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
   tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th title="Fuente: clasificación sectorial GICS; ver más información sobre esta pantalla">Sector</th><th title="Industria informada por Yahoo Finance; referencia complementaria, no una asignación oficial GICS">Industria</th>'+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+'<th>Fuentes</th></tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
