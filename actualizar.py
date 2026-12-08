@@ -5842,75 +5842,20 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
-// El desbloqueo silencioso y la reproducción audible se serializan sobre un solo Audio.
+// Un único reproductor, sin intentos mudos previos que alteren la posición del sonido.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoInicio.preload='auto';sonidoInicio.volume=.30;sonidoInicio.load();
-let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false;
-let sonidoInicioDesbloqueado=false,sonidoInicioDesbloqueando=false;
-let sonidoInicioDesbloqueo=Promise.resolve(false);
-function restaurarAudioInicio(volumen){
-  sonidoInicio.muted=false;
-  sonidoInicio.volume=volumen;
-}
-function desbloquearSonidoInicio(){
-  if(sonidoInicioEmitido||sonidoInicioDesbloqueado||sonidoInicioDesbloqueando||sonidoInicioPendiente)return;
-  sonidoInicioDesbloqueando=true;
-  const volumen=sonidoInicio.volume;
+let sonidoInicioEmitido=false;
+function reproducirSonidoInicio(){
+  if(sonidoInicioEmitido)return;
+  sonidoInicioEmitido=true;
   try{
     sonidoInicio.pause();
     sonidoInicio.currentTime=0;
-    sonidoInicio.muted=true;
-    sonidoInicioDesbloqueo=Promise.resolve(sonidoInicio.play()).then(()=>{
-      sonidoInicio.pause();
-      sonidoInicio.currentTime=0;
-      restaurarAudioInicio(volumen);
-      sonidoInicioDesbloqueado=true;
-      return true;
-    }).catch(()=>{
-      restaurarAudioInicio(volumen);
-      return false;
-    }).finally(()=>{sonidoInicioDesbloqueando=false;});
-  }catch(e){
-    restaurarAudioInicio(volumen);
-    sonidoInicioDesbloqueando=false;
-    sonidoInicioDesbloqueo=Promise.resolve(false);
-  }
+    const reproduccion=sonidoInicio.play();
+    if(reproduccion&&typeof reproduccion.catch==='function')reproduccion.catch(()=>{});
+  }catch(e){}
 }
-function reproducirSonidoInicio(){
-  if(sonidoInicioEmitido||intentoSonidoInicio)return;
-  intentoSonidoInicio=true;
-  const iniciarDesdeCero=()=>{
-    try{
-      sonidoInicio.pause();
-      sonidoInicio.muted=false;
-      sonidoInicio.volume=.30;
-      sonidoInicio.currentTime=0;
-      Promise.resolve(sonidoInicio.play()).then(()=>{
-        sonidoInicioEmitido=true;
-        sonidoInicioPendiente=false;
-      }).catch(()=>{
-        sonidoInicioPendiente=true;
-      }).finally(()=>{intentoSonidoInicio=false;});
-    }catch(e){
-      sonidoInicioPendiente=true;
-      intentoSonidoInicio=false;
-    }
-  };
-  // Si el primer clic está terminando el desbloqueo mudo, esperar a que pause
-  // y reinicie el audio antes de iniciar la reproducción audible.
-  if(sonidoInicioDesbloqueando){
-    sonidoInicioDesbloqueo.then(iniciarDesdeCero,iniciarDesdeCero);
-  }else{
-    iniciarDesdeCero();
-  }
-}
-function gestionarGestoSonidoInicio(){
-  if(sonidoInicioEmitido||intentoSonidoInicio)return;
-  if(sonidoInicioPendiente)reproducirSonidoInicio();
-  else desbloquearSonidoInicio();
-}
-window.addEventListener('pointerdown',gestionarGestoSonidoInicio,{passive:true});
-window.addEventListener('keydown',gestionarGestoSonidoInicio);
 let finSplash=document.getElementById('finSplash');
 let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
 const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
