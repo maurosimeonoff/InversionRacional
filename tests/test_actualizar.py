@@ -102,7 +102,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('id="topNRange" type="range" min="1" max="536"', source)
         self.assertIn("tickvals:etiquetasEje", source)
         self.assertIn("if(cantidad<=16)", source)
-        self.assertIn("acciones.slice().sort((a,b)=>b.T-a.T", source)
+        self.assertIn("const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T", source)
         self.assertIn("orientation:'h'", source)
 
     def test_filtro_sector_muestra_todos_guion_y_luego_alfabetico(self):
