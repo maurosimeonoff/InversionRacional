@@ -3648,6 +3648,72 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w .positions-control input[type=number]{width:50px;min-width:50px}
   #w .weight-head-side .coverage-control output{width:50px;min-width:50px}
 }
+
+/* Comparativa: reglas finales unificadas para lectura y ajuste de pantalla. */
+#w #p2 .section-head .sub{padding-right:44px}
+#w #p2>.cmp{
+  grid-template-columns:minmax(0,1fr) clamp(340px,30cqw,440px)!important;
+}
+#w #p2 .stats-overlay{
+  gap:clamp(6px,.65vmin,10px)!important;
+}
+#w #p2 .stats-overlay .cmp-panel-head{
+  align-items:center!important;gap:5px 9px!important;flex-wrap:wrap!important;
+}
+#w #p2 .stats-overlay #cs{
+  font-size:clamp(10px,.66cqw,12px)!important;line-height:1.3!important;
+}
+#w #p2 .stats-overlay #cf{
+  flex:0 0 auto!important;min-width:0!important;margin:0!important;
+  font-size:clamp(10.5px,.68cqw,12px)!important;line-height:1.32!important;
+}
+#w #p2 .stats-overlay #cf .rebalance-note{
+  display:block!important;min-height:0!important;max-height:none!important;
+  margin:0!important;overflow:visible!important;white-space:normal!important;
+  font-size:inherit!important;line-height:inherit!important;
+}
+#w #p2 .stats-overlay #ct{flex:0 0 auto!important}
+#w #p2 .stats-overlay #ct th{
+  position:static!important;top:auto!important;
+  padding:6px 4px!important;
+  font-size:clamp(10px,.64cqw,12px)!important;line-height:1.2!important;
+}
+#w #p2 .stats-overlay #ct th:first-child{width:24%!important}
+#w #p2 .stats-overlay #ct td{
+  padding:6px 4px!important;
+  font-size:clamp(11px,.72cqw,13px)!important;line-height:1.2!important;
+}
+#w #p2 .stats-overlay #cmpDelta{
+  font-size:clamp(10.5px,.68cqw,12px)!important;line-height:1.38!important;
+}
+#w #p2 .stats-overlay .opt-weights-overlay{
+  flex:0 0 auto!important;gap:7px!important;padding-top:7px!important;
+}
+#w #p2 .chart-panel .date-controls .date-text{
+  width:94px!important;min-width:94px!important;flex-basis:94px!important;
+  padding:4px 7px!important;font-size:11px!important;
+  font-variant-numeric:tabular-nums;
+}
+#w #p2 .chart-panel .date-controls label{font-size:10.5px!important}
+#w #p2 .chart-panel .range-controls{gap:3px!important}
+#w #p2 .chart-panel .range-controls button{
+  min-width:30px!important;padding:5px 6px!important;
+  font-size:10px!important;line-height:1.15!important;
+}
+@container cmpstage (max-height:440px){
+  #w #p2 .stats-overlay{gap:4px!important;padding:6px!important}
+  #w #p2 .stats-overlay #ct th{padding:4px 3px!important}
+  #w #p2 .stats-overlay #ct td{padding:4px 3px!important}
+  #w #p2 .stats-overlay #cf{font-size:10px!important;line-height:1.25!important}
+  #w #p2 .chart-panel .date-controls .date-text{
+    width:90px!important;min-width:90px!important;flex-basis:90px!important;
+  }
+}
+@container workspace (max-width:900px){
+  #w #p2>.cmp{grid-template-columns:minmax(0,1fr)!important}
+  #w #p2 .stats-overlay{order:1}
+}
+
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -3807,7 +3873,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución, el rendimiento y el riesgo de distintas series.',
     para:'<ul><li>Elegí las series y el período que querés comparar.</li><li>Ajuste separa entrenamiento y prueba; 0% desactiva Óptimo.</li></ul>',
     lectura:'<ul><li>Base 100 compara el crecimiento desde un inicio común.</li><li>El cuadro resume retorno, riesgo y diferencial.</li></ul>',
-    premisas:'<ul><li>Óptimo prioriza rendimiento frente a volatilidad negativa.</li><li>La simulación es long-only, rebalancea cada año y descuenta 0,1815%.</li></ul>'
+    premisas:'<ul><li>Óptimo prioriza rendimiento frente a volatilidad negativa.</li><li>La simulación es long-only, rebalancea cada año y descuenta 0,1815%.</li><li>Es retrospectiva: no es recomendación ni garantiza resultados futuros.</li></ul>'
   },
   4:{
     titulo:'Privados',
@@ -4300,7 +4366,7 @@ let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=nu
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
 let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
 window.addEventListener('resize',()=>{if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
-const chartColor=k=>k==='OPT'?'#BE82FF':k==='CG'?'#F5F1FA':'#928B9B',colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
+const chartColor=k=>CP[k]||'#B79CED',colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
   const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
   return visible>1e-10?token('--positive'):visible< -1e-10?token('--negative'):token('--neutral');
@@ -4762,8 +4828,7 @@ function drawMarkowitz(a,b){
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
   nota.textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra+
-    ' · Simulación retrospectiva; no es recomendación ni garantiza resultados futuros.'+
-    ' Arrastrá la línea vertical para mover el corte de ajuste en saltos de 10%.';
+    ' · Arrastrá la línea vertical para cambiar el corte.';
 }
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
@@ -5009,7 +5074,8 @@ function drawC(){
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
     showlegend:true,visible:true,legendgroup:k,
     customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&Number.isFinite(referenciaSpy[j])?valor-referenciaSpy[j]:null]),
-    line:{color:chartColor(k),width:k==='CG'?2.7:k==='OPT'?2.6:1.55},
+    line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,
+      dash:k==='EQ'?'dash':k==='SPY'?'dot':k==='QQQ'?'dashdot':k==='BRK-A'?'longdash':'solid'},
     hovertemplate:'<b>%{fullData.name}</b>: %{y:,.2f}<br>Dif. vs SPY: %{customdata[0]:+,.2f} pt<extra></extra>'
   }));
   const annotations=[];
