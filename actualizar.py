@@ -3392,7 +3392,7 @@ function ayudaFuentes(n){
     return '<ul>'+
       '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/home.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
       '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+', efectivo '+ayudaFecha('BRK · efectivo bruto')+' y capitalización '+ayudaFecha('BRK · capitalización')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
-      '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance').</li>'+
+      '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'.</li>'+
       '</ul><p>El calendario considera feriados recurrentes y cierres anticipados de NYSE.</p>';
   }
   if(n===2){
