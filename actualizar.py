@@ -5880,16 +5880,66 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
-// Un único reproductor, sin intentos mudos previos que alteren la posición del sonido.
+// Un único reproductor. El primer gesto real durante la lectura lo habilita en silencio;
+// el sonido se reproduce recién al cerrar la bienvenida.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoInicio.preload='auto';sonidoInicio.volume=.30;sonidoInicio.load();
-let sonidoInicioEmitido=false;
-function reproducirSonidoInicio(){
-  if(sonidoInicioEmitido)return;
-  sonidoInicioEmitido=true;
+let sonidoInicioEmitido=false,sonidoInicioHabilitado=false,sonidoInicioPreparando=false,sonidoInicioIntento=0;
+function retirarPreparadoresAudioInicio(){
+  window.removeEventListener('pointerdown',prepararAudioLectura,true);
+  window.removeEventListener('touchstart',prepararAudioLectura,true);
+  window.removeEventListener('keydown',prepararAudioLectura,true);
+}
+function prepararAudioLectura(event){
+  const bienvenida=document.getElementById('finSplash');
+  if(!event.isTrusted||sonidoInicioHabilitado||sonidoInicioPreparando||sonidoInicioEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
+  sonidoInicioPreparando=true;
+  const intento=++sonidoInicioIntento;
   try{
     sonidoInicio.pause();
     sonidoInicio.currentTime=0;
+    sonidoInicio.muted=true;
+    const preparacion=sonidoInicio.play();
+    if(preparacion&&typeof preparacion.then==='function'){
+      preparacion.then(()=>{
+        if(intento!==sonidoInicioIntento||sonidoInicioEmitido)return;
+        sonidoInicio.pause();
+        sonidoInicio.currentTime=0;
+        sonidoInicio.muted=false;
+        sonidoInicioPreparando=false;
+        sonidoInicioHabilitado=true;
+        retirarPreparadoresAudioInicio();
+      }).catch(()=>{
+        if(intento!==sonidoInicioIntento||sonidoInicioEmitido)return;
+        sonidoInicio.pause();
+        sonidoInicio.currentTime=0;
+        sonidoInicio.muted=false;
+        sonidoInicioPreparando=false;
+      });
+    }else{
+      sonidoInicio.pause();
+      sonidoInicio.currentTime=0;
+      sonidoInicio.muted=false;
+      sonidoInicioPreparando=false;
+      sonidoInicioHabilitado=true;
+      retirarPreparadoresAudioInicio();
+    }
+  }catch(e){
+    sonidoInicio.muted=false;
+    sonidoInicioPreparando=false;
+  }
+}
+window.addEventListener('pointerdown',prepararAudioLectura,{capture:true,passive:true});
+window.addEventListener('touchstart',prepararAudioLectura,{capture:true,passive:true});
+window.addEventListener('keydown',prepararAudioLectura,true);
+function reproducirSonidoInicio(){
+  if(sonidoInicioEmitido)return;
+  sonidoInicioEmitido=true;
+  sonidoInicioIntento++;
+  try{
+    sonidoInicio.pause();
+    sonidoInicio.currentTime=0;
+    sonidoInicio.muted=false;
     const reproduccion=sonidoInicio.play();
     if(reproduccion&&typeof reproduccion.catch==='function')reproduccion.catch(()=>{});
   }catch(e){}
@@ -6033,6 +6083,7 @@ function cerrarBienvenida(){
   if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
   finSplashPausado=true;
   pintarCuentaInicio();
+  retirarPreparadoresAudioInicio();
   reproducirSonidoInicio();
   iniciarMusicaPreferida();
   const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
