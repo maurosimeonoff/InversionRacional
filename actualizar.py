@@ -3232,6 +3232,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-main{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,58px);min-height:0}
 #w .fin-splash-copy{min-width:0;padding:clamp(14px,2.7vw,34px) 0}
 #w .fin-splash-kicker{margin-bottom:14px;color:#C5A9E3;font:600 10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+#w .fin-splash-quote-count{margin-left:5px;color:#A89BB7;font-size:10px;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap}
 #w .fin-splash-quote{margin:0;color:#FFFFFF;font:italic 500 clamp(22px,3.1vw,36px)/1.32 "Source Serif 4",Georgia,serif;text-wrap:balance}
 #w .fin-splash-source{margin-top:22px;color:#B5AABE;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:right}
 #w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
@@ -4134,7 +4135,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="fin-splash-main">
    <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async"></div>
    <div class="fin-splash-copy">
-    <div class="fin-splash-kicker">Una idea para empezar</div>
+    <div class="fin-splash-kicker">Una idea para empezar <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span></div>
     <blockquote class="fin-splash-quote" id="finSplashQuote"></blockquote>
     <div class="fin-splash-source" id="finSplashSource"></div>
    </div>
@@ -4404,6 +4405,8 @@ document.addEventListener('keydown',e=>{
 
 const CITA_BUFFETT_ACTUAL=(function(){
   const clave='ir_buffett_citas_v1',total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
+  const contador=$('finSplashQuoteCount');
+  if(contador)contador.textContent=total.toLocaleString('es-AR')+' ideas · una nueva por visita';
   if(!total)return null;
   let vistos=[];
   try{const guardado=JSON.parse(localStorage.getItem(clave)||'[]');if(Array.isArray(guardado))vistos=guardado.filter(i=>Number.isInteger(i)&&i>=0&&i<total);}catch(e){}
@@ -6738,6 +6741,7 @@ def leer_citas_buffett():
         "berkshirehathaway.com", "www.berkshirehathaway.com",
         "buffett.cnbc.com", "www.nytimes.com",
         "www.hbomax.com", "hbomax.com",
+        "fortune.com", "business.columbia.edu",
     }
     tipos_permitidos = {"traducción", "lección editorial"}
     textos = []
@@ -6750,12 +6754,19 @@ def leer_citas_buffett():
             raise RuntimeError("Solo se admiten citas traducidas o lecciones editoriales con fuentes primarias autorizadas.")
         if not isinstance(cita["year"], int) or len(str(cita["text"]).split()) > 25:
             raise RuntimeError("El año debe ser numérico y cada entrada debe respetar el límite de 25 palabras.")
-        if cita["kind"] == "lección editorial" and (
-            dominio not in {"berkshirehathaway.com", "www.berkshirehathaway.com"}
-            or cita["source"] != "Carta a los accionistas"
-            or not 1977 <= cita["year"] <= 2024
-        ):
-            raise RuntimeError("Cada lección editorial de una carta debe enlazar la carta oficial correspondiente.")
+        if cita["kind"] == "lección editorial":
+            if cita["source"] == "Carta a los accionistas":
+                if (
+                    dominio not in {"berkshirehathaway.com", "www.berkshirehathaway.com"}
+                    or not 1977 <= cita["year"] <= 2024
+                ):
+                    raise RuntimeError("Cada lección de una carta debe enlazar la carta oficial correspondiente.")
+            elif dominio not in {
+                "berkshirehathaway.com", "www.berkshirehathaway.com",
+                "buffett.cnbc.com", "www.nytimes.com",
+                "fortune.com", "business.columbia.edu",
+            }:
+                raise RuntimeError("Las lecciones editoriales adicionales deben enlazar una fuente primaria autorizada.")
         normalizado = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(cita["text"])).strip()).casefold()
         textos.append(normalizado)
     if len(textos) != len(set(textos)):

@@ -2944,29 +2944,46 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_citas_buffett_distingue_traducciones_y_lecciones_editoriales_sin_duplicados(self):
         citas = app.leer_citas_buffett()
-        self.assertGreaterEqual(len(citas), 55)
+        self.assertGreaterEqual(len(citas), 111)
         self.assertEqual(len({c["id"] for c in citas}), len(citas))
         self.assertEqual({c["kind"] for c in citas}, {"traducción", "lección editorial"})
         traducciones = [c for c in citas if c["kind"] == "traducción"]
         lecciones = [c for c in citas if c["kind"] == "lección editorial"]
+        lecciones_cartas = [c for c in lecciones if c["source"] == "Carta a los accionistas"]
+        lecciones_adicionales = [c for c in lecciones if c["source"] != "Carta a los accionistas"]
         self.assertEqual(len(traducciones), 36)
-        self.assertEqual(len(lecciones), 48)
+        self.assertEqual(len(lecciones_cartas), 48)
+        self.assertGreaterEqual(len(lecciones_adicionales), 27)
         self.assertEqual(
-            {c["year"] for c in lecciones},
+            {c["year"] for c in lecciones_cartas},
             set(range(1977, 2025)),
         )
-        self.assertTrue(all(c["source"] == "Carta a los accionistas" for c in lecciones))
         self.assertTrue(all(
             c["url"].startswith("https://www.berkshirehathaway.com/") and str(c["year"]) in c["url"]
-            for c in lecciones
+            for c in lecciones_cartas
         ))
+        fuentes_adicionales = {c["source"] for c in lecciones_adicionales}
+        self.assertTrue({
+            "Reunión anual · CNBC",
+            "Preguntas y respuestas · CNBC",
+            "Artículo · Fortune",
+            "Ensayo · Columbia Business School",
+            "Opinión · The New York Times",
+        }.issubset(fuentes_adicionales))
         hosts = {c["url"].split("/")[2] for c in citas}
-        self.assertTrue({"buffett.cnbc.com", "www.nytimes.com", "www.hbomax.com"}.issubset(hosts))
+        self.assertTrue({
+            "buffett.cnbc.com", "www.nytimes.com", "www.hbomax.com",
+            "fortune.com", "business.columbia.edu",
+        }.issubset(hosts))
         self.assertTrue(any("nov1025.pdf" in c["url"] for c in citas))
         self.assertTrue(any("nov1626.pdf" in c["url"] for c in citas))
         self.assertTrue(any("sep1826.pdf" in c["url"] for c in citas))
-        normalizados = [re.sub(r"\s+", " ", c["text"].strip()).casefold() for c in citas]
+        normalizados = [re.sub(r"\\s+", " ", c["text"].strip()).casefold() for c in citas]
         self.assertEqual(len(normalizados), len(set(normalizados)))
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('id="finSplashQuoteCount"', source)
+        self.assertIn("total.toLocaleString('es-AR')", source)
+        self.assertIn("una nueva por visita", source)
 
     def test_control_de_avance_buffett_registra_el_lote_y_las_cartas_pendientes(self):
         ruta = os.path.join(os.path.dirname(app.__file__), "data", "buffett_pendientes.json")

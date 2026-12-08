@@ -670,5 +670,221 @@
     "url": "https://www.berkshirehathaway.com/letters/1996.html",
     "kind": "lección editorial",
     "source": "Carta a los accionistas"
+  },
+  {
+    "id": "1995-reunion-cultura",
+    "text": "Una cultura sólida requiere incentivos que alineen a los ejecutivos con los accionistas y una estructura que preserve autonomía con responsabilidad.",
+    "year": 1995,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/1995-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "1996-reunion-diversificacion",
+    "text": "Diversificar protege contra lo que no entendés; concentrar exige conocimiento real, no solo convicción o tolerancia al riesgo.",
+    "year": 1996,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/1996-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "1999-reunion-burbuja",
+    "text": "No compres una moda que no podés valorar: abstenerse de participar en una burbuja también es una decisión activa de inversión.",
+    "year": 1999,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/1999-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2001-reunion-oportunidad",
+    "text": "Medí cada decisión por su costo de oportunidad: compará el resultado con la mejor alternativa razonable, no con la inacción.",
+    "year": 2001,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2001-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2003-reunion-derivados",
+    "text": "Los derivados pueden acumular riesgos difíciles de medir y conectar entre contrapartes; el valor nocional no refleja por sí solo el riesgo económico.",
+    "year": 2003,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2003-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2003-reunion-gerentes",
+    "text": "Elegí gerentes que amen el negocio y piensen como propietarios; la capacidad técnica sin compromiso genuino no garantiza buenas decisiones.",
+    "year": 2003,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2003-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2006-reunion-mercado",
+    "text": "El mercado ofrece precios, no instrucciones: decidí por el valor del negocio y no por la dirección de la cotización.",
+    "year": 2006,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2006-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2008-reunion-dislocaciones",
+    "text": "Las dislocaciones del mercado abren oportunidades breves; preparate con liquidez y criterio, porque los precios pueden recuperarse antes que la confianza.",
+    "year": 2008,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2008-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2011-reunion-controles",
+    "text": "La confianza en la gerencia no elimina los controles: investigá conflictos de interés cuando un ejecutivo participa en una operación sensible.",
+    "year": 2011,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2011-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2012-reunion-precio",
+    "text": "El mercado puede comportarse irracionalmente; aprovechá sus precios sin delegarle a la cotización el juicio sobre la calidad del negocio.",
+    "year": 2012,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2012-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2012-reunion-riesgo",
+    "text": "El riesgo no se mide solo con volatilidad: preguntá qué puede causar una pérdida permanente de poder adquisitivo durante tu horizonte de inversión.",
+    "year": 2012,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2012-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2015-reunion-promocion",
+    "text": "No promociones tus posiciones para influir en su cotización: separá el análisis de una inversión del interés personal en su precio.",
+    "year": 2015,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2015-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2019-reunion-gratificacion",
+    "text": "La disciplina no exige postergar toda gratificación: el dinero también debe servir para vivir, sin sacrificar el futuro por impulsos presentes.",
+    "year": 2019,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2019-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2020-reunion-error",
+    "text": "Cuando nueva evidencia cambia la economía de un negocio, reconocé el error y revisá la tesis; el precio pagado no justifica sostenerla.",
+    "year": 2020,
+    "kind": "lección editorial",
+    "source": "Preguntas y respuestas · CNBC",
+    "url": "https://buffett.cnbc.com/video/2020/05/04/berkshire-hathaway-annual-meeting-qa---may-02-2020.html"
+  },
+  {
+    "id": "2020-reunion-capital",
+    "text": "No financies indefinidamente un negocio cuya perspectiva cambió de forma estructural; asignar capital también implica saber retirarlo.",
+    "year": 2020,
+    "kind": "lección editorial",
+    "source": "Preguntas y respuestas · CNBC",
+    "url": "https://buffett.cnbc.com/video/2020/05/04/berkshire-hathaway-annual-meeting-qa---may-02-2020.html"
+  },
+  {
+    "id": "2021-reunion-apuestas",
+    "text": "Cuando operar se convierte en apostar, el movimiento del precio reemplaza el análisis; evitá que la actividad desplace el criterio.",
+    "year": 2021,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2021-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2021-reunion-accion-propia",
+    "text": "No recomiendes automáticamente la acción de tu propia empresa: la idoneidad depende del horizonte, la diversificación y las necesidades del inversor.",
+    "year": 2021,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2021-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2022-reunion-liquidez",
+    "text": "La liquidez cumple una función de supervivencia: su valor se revela cuando el crédito o los mercados dejan de estar disponibles.",
+    "year": 2022,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2022-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2022-reunion-especulacion",
+    "text": "La especulación ajena puede ofrecer mejores precios al inversor disciplinado; no confundas actividad bursátil con creación de valor.",
+    "year": 2022,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2022-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2023-reunion-emociones",
+    "text": "No tomes decisiones de inversión en caliente: separá la evaluación del negocio de la reacción emocional a las noticias.",
+    "year": 2023,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2023-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2023-reunion-calidad",
+    "text": "Evaluá la calidad económica de una empresa por su negocio, no por si se posee por completo o mediante una participación bursátil.",
+    "year": 2023,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2023-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2024-reunion-ia",
+    "text": "La innovación también puede facilitar fraudes; al evaluar una tecnología, considerá sus usos adversos además de su potencial productivo.",
+    "year": 2024,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2024-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "2025-reunion-sucesion",
+    "text": "La sucesión eficaz se prepara con anticipación: una empresa duradera forma referentes y preserva su cultura antes del cambio de liderazgo.",
+    "year": 2025,
+    "kind": "lección editorial",
+    "source": "Reunión anual · CNBC",
+    "url": "https://buffett.cnbc.com/2025-berkshire-hathaway-annual-meeting/"
+  },
+  {
+    "id": "1977-fortune-inflacion",
+    "text": "La inflación no solo reduce el poder adquisitivo del efectivo: también puede limitar la rentabilidad real del capital invertido en empresas.",
+    "year": 1977,
+    "kind": "lección editorial",
+    "source": "Artículo · Fortune",
+    "url": "https://fortune.com/article/buffett-how-inflation-swindles-the-equity-investor-fortune-classics-1977/"
+  },
+  {
+    "id": "1984-columbia-superinvestors",
+    "text": "Un resultado superior exige una explicación económica repetible; antes de atribuirlo a la suerte, examiná el método, los incentivos y la disciplina.",
+    "year": 1984,
+    "kind": "lección editorial",
+    "source": "Ensayo · Columbia Business School",
+    "url": "https://business.columbia.edu/insights/chazen-global-insights/superinvestors-graham-and-doddsville"
+  },
+  {
+    "id": "2011-nyt-impuestos",
+    "text": "La discusión fiscal debe mirar la carga efectiva y los incentivos, no solo las tasas nominales; las reglas también moldean la conducta económica.",
+    "year": 2011,
+    "kind": "lección editorial",
+    "source": "Opinión · The New York Times",
+    "url": "https://www.nytimes.com/2011/08/15/opinion/stop-coddling-the-super-rich.html"
+  },
+  {
+    "id": "2012-fortune-activos-productivos",
+    "text": "Los activos productivos pueden preservar mejor el poder adquisitivo a largo plazo que el efectivo o el oro, siempre que se compren a precios razonables.",
+    "year": 2012,
+    "kind": "lección editorial",
+    "source": "Ensayo · Fortune",
+    "url": "https://fortune.com/2012/02/09/warren-buffett-why-stocks-beat-gold-and-bonds/"
   }
 ]
