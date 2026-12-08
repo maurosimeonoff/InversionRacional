@@ -841,6 +841,64 @@ def resolver_sectores(S, Q, B, sector_map=None):
     print(f"Clasificación GICS verificada: {len(resultado)} símbolos empresariales; 11 sectores posibles.")
     return resultado
 
+
+def normalizar_industria_yahoo(valor):
+    if not valor or pd.isna(valor): return None
+    bruto = str(valor).replace("&amp;", "&").strip()
+    clave = re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", bruto.casefold()).encode("ascii", "ignore").decode("ascii"))
+    traducciones = {
+        "semiconductors": "Semiconductores", "softwareinfrastructure": "Software e infraestructura",
+        "softwareapplication": "Software de aplicaciones", "internetcontentinformation": "Contenido e información de internet",
+        "consumerelectronics": "Electrónica de consumo", "banksdiversified": "Bancos diversificados",
+        "banksregional": "Bancos regionales", "capitalmarkets": "Mercados de capitales",
+        "assetmanagement": "Gestión de activos", "insurancediversified": "Seguros diversificados",
+        "drugmanufacturersgeneral": "Fabricantes de medicamentos", "biotechnology": "Biotecnología",
+        "medicaldevices": "Dispositivos médicos", "medicalinstrumentsandsupplies": "Instrumental y suministros médicos",
+        "aerospacedefense": "Aeroespacial y defensa", "automakers": "Fabricantes de automóviles",
+        "specialtyretail": "Comercio minorista especializado", "discountstores": "Tiendas de descuento",
+        "telecomservices": "Servicios de telecomunicaciones", "oilgasintegrated": "Petróleo y gas integrados",
+        "oilgasep": "Exploración y producción de petróleo y gas", "utilitiesregulatedelectric": "Servicios eléctricos regulados",
+        "reitdiversified": "Fondos inmobiliarios diversificados", "realestateservices": "Servicios inmobiliarios",
+        "restaurants": "Restaurantes", "householdpersonalproducts": "Productos del hogar y cuidado personal",
+        "packagedfoods": "Alimentos envasados", "beveragesnonalcoholic": "Bebidas sin alcohol",
+    }
+    return traducciones.get(clave, bruto)
+
+
+def resolver_industrias(tickers, existentes=None):
+    """Completa la industria desde Yahoo Finance; conserva el caché y no bloquea la publicación."""
+    resultado = {str(t): str(v) for t, v in (existentes or {}).items() if v and str(v).strip()}
+    alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
+    def ticker_yahoo(ticker):
+        if ticker in alias_yahoo: return alias_yahoo[ticker]
+        if re.match(r"^\\d{4}:TYO$", ticker): return ticker.replace(":TYO", ".T")
+        return ticker.replace(".", "-")
+    pendientes = sorted({
+        str(t).strip().upper() for t in tickers
+        if t and str(t).strip().upper() not in resultado
+        and str(t).strip().upper() not in EFEC
+        and not str(t).strip().upper().startswith("__")
+    })
+    if pendientes:
+        try:
+            import yfinance as yf
+            def consultar(ticker):
+                try:
+                    info = yf.Ticker(ticker_yahoo(ticker)).info
+                    industria = normalizar_industria_yahoo(info.get("industryDisp") or info.get("industry"))
+                    return ticker, industria or "—"
+                except Exception:
+                    return ticker, "—"
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                resultado.update(dict(pool.map(consultar, pendientes)))
+        except Exception:
+            resultado.update({ticker: "—" for ticker in pendientes})
+    for ticker in tickers:
+        if ticker and not str(ticker).startswith("__") and str(ticker).upper() not in EFEC:
+            resultado.setdefault(str(ticker).upper(), "—")
+    return resultado
+
+
 def proc_spy(b):
     raw = pd.read_excel(io.BytesIO(b), header=None)
     fecha = next((iso(m.group(1)) for v in raw.head(12).to_numpy().ravel() for m in [re.search(r"As\s+of\s+(\d{1,2}-[A-Za-z]{3}-\d{2,4})", str(v), re.I)] if m), None)
@@ -1753,7 +1811,7 @@ HTML_T = r'''
 #w .pages{min-width:0;height:calc(100vh - 16px);min-height:0;overflow:hidden}
 #w .view{min-width:0;height:100%;overflow-x:hidden;overflow-y:auto}
 #w #p1{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#w #p1>h1,#w #p1>.sub,#w #p1>.ctl,#w #p1>.gr,#w #p1>#tableTitle{flex:0 0 auto}
+#w #p1>h1,#w #p1>.sub,#w #p1>.ctl,#w #p1>.gr,#w #p1>#tableTitle,#w #p1>.table-tools{flex:0 0 auto}
 #w #p1>#tableTitle{margin:8px 0 5px}
 #w #p1>.sc{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
 #w h1{font:550 30px/1.15 Inter,ui-sans-serif,system-ui,sans-serif;margin:0 0 4px;letter-spacing:-.35px;color:var(--tx)!important}
@@ -2517,6 +2575,32 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .weight-head input[type=number]:focus{border-color:#C58AFF;outline:1px solid #A100FF}
 @media(max-width:460px){#w .weight-head{gap:6px}#w .weight-head label{font-size:10px}#w .weight-head input[type=number]{width:48px}}
 
+
+/* Cartera: más área útil para el detalle y controles exploratorios compactos. */
+#w .gr h3,#w .gr p{text-align:left!important}
+#w .coverage-control{display:flex;align-items:center;gap:9px;margin:2px 2px 0;color:#A69DB4;font:600 10.5px var(--font-ui),sans-serif}
+#w .coverage-control label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#w .coverage-control output{color:#F5F1FA;font-variant-numeric:tabular-nums}
+#w .coverage-control input{flex:1;min-width:0;width:100%;height:12px;accent-color:#BE82FF;cursor:pointer}
+#w .table-tools{display:flex;align-items:end;gap:7px;flex-wrap:wrap;margin:0 0 5px;padding:6px 8px;border:1px solid #30283E;border-radius:9px;background:#100D17}
+#w .table-tools label{display:flex;flex-direction:column;gap:2px;min-width:0;color:#A69DB4;font:650 10px/1.2 var(--font-ui),sans-serif}
+#w .table-tools label:first-child{flex:1 1 190px}
+#w .table-tools input,#w .table-tools select{height:27px;min-width:0;padding:4px 7px;border:1px solid #493653;border-radius:6px;background:#0E0B14;color:#F5F1FA;font:500 11px var(--font-ui),sans-serif}
+#w .table-tools select{width:100%;max-width:none}
+#w .table-tools label:not(:first-child){flex:1 1 125px}
+#w #detailCount{margin:0 0 6px auto;color:#A69DB4;font:500 10px var(--font-ui),sans-serif;white-space:nowrap}
+#w .table-sort{padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;cursor:pointer}
+#w .table-sort:hover{color:#D5A9FF!important;text-decoration:underline;text-underline-offset:3px}
+#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9){text-align:right}
+#w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left}
+#w .sc{overscroll-behavior:contain}
+@media(max-width:760px){
+  #w .table-tools{gap:5px;padding:6px}
+  #w .table-tools label:first-child{flex-basis:100%}
+  #w .table-tools label:not(:first-child){flex:1 1 42%}
+  #w #detailCount{flex:1 1 100%;margin:2px 0 0;text-align:right}
+}
+
 /* Comparativa: usar todo el alto real del área de trabajo, sin depender de alturas intrínsecas. */
 #w #p2{
   display:flex;flex-direction:column!important;
@@ -3103,10 +3187,18 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
 <div class="gr">
  <div><h3>Cartera</h3><p id="s1"></p><div id="g1"></div></div>
- <div><div class="weight-head"><div><h3>Ponderación</h3><p id="s2"></p></div><label for="topN">Posiciones <input id="topN" type="number" min="1" max="1" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"></label></div><div id="g2"></div></div>
+ <div><div class="weight-head"><div><h3>Ponderación</h3><p id="s2"></p></div><label for="topN">Posiciones <input id="topN" type="number" min="1" max="1" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"></label></div><div id="g2"></div><div class="coverage-control"><label for="topCoverage">Cobertura <output id="topCoverageValue">—</output></label><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de cartera que debe explicar Ponderación"></div></div>
  <div><h3>Consolidado</h3><p id="s3"></p><div id="g3"></div></div>
 </div>
-<h2 id="tableTitle">Detalle</h2><div class="sc"><table class="tf" id="tf"></table></div>
+<h2 id="tableTitle">Detalle</h2>
+<div class="table-tools" id="tableTools" role="search" aria-label="Filtros del detalle">
+ <label><span>Activo</span><input id="detailSearch" type="search" placeholder="Símbolo o empresa" autocomplete="off"></label>
+ <label><span>Sector</span><select id="detailSector"><option value="">Todos</option></select></label>
+ <label><span>Industria</span><select id="detailIndustry"><option value="">Todas</option></select></label>
+ <label><span>Fuentes</span><select id="detailSource"><option value="all">Todas</option><option value="3">Las tres</option><option value="2">Dos fuentes</option><option value="SQ">SPY + QQQ</option><option value="SB">SPY + BRK</option><option value="QB">QQQ + BRK</option><option value="S">Solo SPY</option><option value="Q">Solo QQQ</option><option value="B">Solo BRK</option></select></label>
+ <span id="detailCount" aria-live="polite"></span>
+</div>
+<div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
 <div class="ctl cmp-toolbar" id="cc">
@@ -3203,7 +3295,7 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Ajustá SPY, QQQ y BRK para observar la exposición final.',
     para:'<ul><li>Ajustá los pesos y guardá la mezcla con Establecer.</li><li>Igual reparte el capital en 34/33/33.</li></ul>',
-    lectura:'<ul><li><b>Cartera:</b> muestra la asignación elegida.</li><li><b>Ponderación:</b> ordena empresas y Consolidado agrupa sectores.</li></ul>',
+    lectura:'<ul><li><b>Cartera:</b> muestra la asignación elegida.</li><li><b>Ponderación:</b> ordena activos y sincroniza posiciones con cobertura.</li><li><b>Sector:</b> clasificación GICS; Industria usa la ficha de Yahoo Finance.</li><li>Los filtros del detalle no modifican los gráficos.</li></ul>',
     premisas:'<ul><li>Los aportes combinan tenencias y asignación elegida.</li><li>BRK se desarma dentro de SPY para evitar doble conteo.</li></ul>'
   },
   2:{
@@ -3262,6 +3354,7 @@ function ayudaFuentes(n){
     return '<ul>'+
       '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/home.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
       '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+', efectivo '+ayudaFecha('BRK · efectivo bruto')+' y capitalización '+ayudaFecha('BRK · capitalización')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+      '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance').</li>'+
       '</ul><p>El calendario considera feriados recurrentes y cierres anticipados de NYSE.</p>';
   }
   if(n===2){
@@ -3364,6 +3457,7 @@ window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.max(1,Math.round(Number(LS.get(TOP_N_KEY))||10));
+const filtrosDetalle={q:'',sector:'',industria:'',fuente:'all',orden:'T',direccion:-1};
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
@@ -3384,15 +3478,15 @@ function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el._
 function ajustarAlturas(){
   const columnas=window.innerWidth<=460?1:window.innerWidth<=1180?2:3;
   const filas=Math.ceil(3/columnas);
-  const factor=filas===1?.72:filas===2?.60:.50;
-  const minimo=window.innerWidth<=680?220:filas===1?230:200;
+  const factor=filas===1?.72:filas===2?.60:.42;
+  const minimo=window.innerWidth<=680?220:filas===1?200:180;
   const h=Math.max(minimo,Math.min(620,Math.round((window.innerHeight-170)*factor/filas)));
   ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
 }
 ajustarAlturas();
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
-  for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',S:S,Q:Q,B:B,T:T});}
+  for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',S:S,Q:Q,B:B,T:T});}
   const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual de mercado implícito de Berkshire: capitalización − acciones − efectivo (no es una valuación de negocios)',sector:'Privados BRK',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
@@ -3420,11 +3514,53 @@ const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation
 function renderDetalle(c){
   const tabla=$('tf');
   if(!tabla)return;
-  const filas=c.all.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.t+'</td><td>'+r.n+'</td><td>'+(r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'No aplica':r.sector||'Sin clasificar')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+[r.S>1e-10?'SPY':'',r.Q>1e-10?'QQQ':'',r.B>1e-10?'BRK':''].filter(Boolean).join(' + ')+'</td></tr>').join('');
-  const vacio='<tr><td colspan="9">Sin posiciones para la asignación actual.</td></tr>';
-  tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>Sector GICS</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th><th>Fuentes</th></tr></thead><tbody>'+(filas||vacio)+'</tbody>';
+  const opciones=(id,valores,todos,clave)=>{
+    const select=$(id),actual=filtrosDetalle[clave];
+    if(actual&&!valores.includes(actual))filtrosDetalle[clave]='';
+    select.innerHTML='<option value="">'+todos+'</option>'+valores.map(v=>'<option value="'+escHtml(v)+'">'+escHtml(v)+'</option>').join('');
+    select.value=filtrosDetalle[clave];
+  };
+  const sectores=[...new Set(c.all.map(r=>r.sector||'No aplica'))].sort((a,b)=>a.localeCompare(b,'es'));
+  const industrias=[...new Set(c.all.map(r=>r.industria||'—'))].sort((a,b)=>a.localeCompare(b,'es'));
+  opciones('detailSector',sectores,'Todos','sector');
+  opciones('detailIndustry',industrias,'Todas','industria');
+  const mascara=r=>['S','Q','B'].filter(k=>r[k]>1e-10).join('');
+  const coincideFuente=r=>{
+    const m=mascara(r),f=filtrosDetalle.fuente;
+    if(f==='all')return true;
+    if(f==='3')return m.length===3;
+    if(f==='2')return m.length===2;
+    return m===f;
+  };
+  const q=filtrosDetalle.q.trim().toLocaleLowerCase('es-AR');
+  const filas=c.all.filter(r=>
+    (!q||(String(r.t)+' '+String(r.n)).toLocaleLowerCase('es-AR').includes(q)) &&
+    (!filtrosDetalle.sector||r.sector===filtrosDetalle.sector) &&
+    (!filtrosDetalle.industria||r.industria===filtrosDetalle.industria) &&
+    coincideFuente(r)
+  );
+  const orden=filtrosDetalle.orden,dir=filtrosDetalle.direccion;
+  filas.sort((a,b)=>dir*((Number(a[orden])||0)-(Number(b[orden])||0))||b.T-a.T||String(a.t).localeCompare(String(b.t)));
+  const simbolo=clave=>filtrosDetalle.orden===clave?(filtrosDetalle.direccion<0?' ↓':' ↑'):'';
+  const thOrden=(clave,nombre)=>'<th><button type="button" class="table-sort" data-sort="'+clave+'" aria-label="Ordenar por '+nombre+'">'+nombre+simbolo(clave)+'</button></th>';
+  const filasHtml=filas.map((r,i)=>{
+    const fuentes=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
+    return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(r.sector||'—')+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentes+'</td></tr>';
+  }).join('');
+  const vacio='<tr><td colspan="10">'+(c.all.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
+  tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th title="Clasificación sectorial GICS">Sector</th><th title="Industria informada por Yahoo Finance; referencia complementaria, no una asignación oficial GICS">Industria</th>'+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+'<th>Fuentes</th></tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
   $('tableTitle').textContent='Detalle';
+  $('detailCount').textContent='Mostrando '+filas.length+' de '+c.all.length+' posiciones';
 }
+const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('tf').addEventListener('click',e=>{
+  const boton=e.target.closest('button[data-sort]');
+  if(!boton)return;
+  const clave=boton.dataset.sort;
+  if(filtrosDetalle.orden===clave)filtrosDetalle.direccion*=-1;
+  else{filtrosDetalle.orden=clave;filtrosDetalle.direccion=-1;}
+  renderDetalle(calc());
+});
 function render(){
   const c=calc();renderDetalle(c);
   const ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
@@ -3436,6 +3572,8 @@ function render(){
   posiciones=cantidad;
   $('s2').textContent=cantidad+(cantidad===1?' primer activo':' primeros activos')+' ('+pct0(visibles.reduce((a,r)=>a+r.T,0))+') · '+resto.length+' en resto ('+pct0(resto.reduce((a,r)=>a+r.T,0))+')';
   $('topN').max=String(Math.max(1,c.all.length));$('topN').value=String(cantidad);
+  const cobertura=c.tot>0?100*visibles.reduce((a,r)=>a+r.T,0)/c.tot:0;
+  $('topCoverage').value=String(Math.max(1,Math.min(100,Math.round(cobertura))));$('topCoverageValue').textContent=fmtN(cobertura,1)+'%';
   const sectoresPresentes=new Set(c.all.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' sectores GICS'];
   if(c.all.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
@@ -3500,6 +3638,11 @@ function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BR
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
 $('topN').onchange=e=>{const max=calc().all.length;posiciones=Math.min(Math.max(1,max),Math.max(1,Math.round(Number(e.target.value)||10)));LS.set(TOP_N_KEY,posiciones);go();};
+$('topCoverage').oninput=e=>{const c=calc(),objetivo=Math.max(1,Math.min(100,Number(e.target.value)||1));let suma=0,n=0;for(const r of c.all){suma+=r.T;n++;if(c.tot>0&&100*suma/c.tot>=objetivo)break;}posiciones=Math.max(1,n);LS.set(TOP_N_KEY,posiciones);$('topN').value=String(posiciones);$('topCoverageValue').textContent=objetivo+'%';go();};
+$('detailSearch').oninput=e=>{filtrosDetalle.q=e.target.value;renderDetalle(calc());};
+$('detailSector').onchange=e=>{filtrosDetalle.sector=e.target.value;renderDetalle(calc());};
+$('detailIndustry').onchange=e=>{filtrosDetalle.industria=e.target.value;renderDetalle(calc());};
+$('detailSource').onchange=e=>{filtrosDetalle.fuente=e.target.value;renderDetalle(calc());};
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};
 $('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};marcarPreset('restore');sync();go();};
@@ -5695,6 +5838,11 @@ def metodologia_comparativa():
 
 def construir_desde_cache():
     payload = leer_cache()
+    datos = payload.get("D", {})
+    existentes = dict(zip(datos.get("t", []), datos.get("industria", [])))
+    industrias = resolver_industrias(datos.get("t", []), existentes)
+    datos["industria"] = [industrias.get(t, "—") for t in datos.get("t", [])]
+    payload["D"] = datos
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
     migrar_px_a_retorno_neto(payload.get("PX"))
@@ -5712,6 +5860,11 @@ def construir_desde_cache():
     return renderizar_payload(payload)
 
 async def construir():
+    try:
+        datos_previos = leer_cache().get("D", {})
+        industrias_previas = dict(zip(datos_previos.get("t", []), datos_previos.get("industria", [])))
+    except Exception:
+        industrias_previas = {}
     raw = await traer()
     loop = asyncio.get_running_loop()
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
@@ -5719,6 +5872,8 @@ async def construir():
     S, Q, B = proc_spy(raw["spy"]), proc_qqq(*raw["qqq"]), proc_brk(*raw["brk"])
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
+    industrias = resolver_industrias(D["t"], industrias_previas)
+    D["industria"] = [industrias.get(t, "—") for t in D["t"]]
     w0 = np.array([Peso_SPY, Peso_QQQ, Peso_BRK], float)
     if w0.sum() <= 0: raise ValueError("La asignación original suma 0%.")
     w = enteros(w0); aviso = "" if abs(w0.sum() - 100) < 1e-9 else f"La asignación ingresada sumaba {w0.sum():.0f}% y se reescaló a 100%. "
@@ -5781,7 +5936,7 @@ async def construir():
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
         "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
-        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones en inglés y español para consolidar cada sector en una única categoría. Si una acción no puede verificarse, se detiene la actualización para evitar publicar posiciones sin clasificar. Efectivo y privados de BRK se muestran por separado.</li>"
+        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
         "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario; el remanente se resume como resto. Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
     alertas = []
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
