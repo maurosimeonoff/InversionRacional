@@ -3801,7 +3801,7 @@ function donutLabelSize(id,cantidad=1,labels=[]){
   const largo=Math.max(1,...labels.map(x=>String(x).length));
   return Math.max(7,Math.min(11.5,ancho/32,22/Math.sqrt(Math.max(1,cantidad)),105/largo));
 }
-function envolverEtiquetas(etiquetas,maxCaracteres=16){
+function envolverEtiquetas(etiquetas,maxCaracteres=17){
   return etiquetas.map(etiqueta=>{
     const lineas=[];let linea='';
     for(const palabra of String(etiqueta).split(/\\s+/)){
