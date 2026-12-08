@@ -2646,6 +2646,7 @@ HTML_T = r'''
 
 .nav-group{display:flex;flex-direction:column;gap:3px;margin-top:5px}
 .nav-heading{padding:8px 10px 3px;color:#8ea5b6;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.nav-heading-link{display:block;color:inherit;text-decoration:none;line-height:1.45}.nav-heading-link:hover{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
 .nav-group button{padding-left:19px!important}
 .save-preset{opacity:.72;font-size:10px!important;padding:5px 8px!important}
 .nav-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(142,165,182,.18)}
@@ -3959,7 +3960,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="nav-group"><div class="nav-heading">S&amp;P 500</div>
   <button id="nav6" role="tab" aria-selected="false" aria-controls="p6" tabindex="-1" data-purpose="explorar la valuación fundamental, las ganancias forward y las proyecciones del S&amp;P 500."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/><path d="M16 5.5h3v3"/></svg><span>Ganancias</span></button>
  </div>
- <div class="nav-group"><div class="nav-heading">Berkshire<br>Hathaway</div>
+ <div class="nav-group"><a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway">Berkshire<br>Hathaway · Sitio oficial</a>
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
@@ -4039,7 +4040,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
-<div class="section-head"><h1 id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway — información para inversores">Berkshire Hathaway <span class="brk-ir-label">Investor Relations</span></a><span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
+<div class="section-head"><h1 id="brkFinTitle">Resultados de Berkshire Hathaway<span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
 <div id="brkFlow"></div>
 
 </section>
@@ -5432,7 +5433,7 @@ function renderBrkFinanzas(){
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
   const fmtPct=(c,p)=>{if(p===0)return 's/d';const cambio=(c-p)/Math.abs(p)*100;return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'%';};
-  $('brkFinMargin').textContent=' · Margen '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' / '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%');
+  $('brkFinMargin').textContent=' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' en '+BF.periodo+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+' en '+BF.comparacion;
   const flow=$('brkFlow');
   const height=Math.max(320,flow.clientHeight||Math.max(320,window.innerHeight-180));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
