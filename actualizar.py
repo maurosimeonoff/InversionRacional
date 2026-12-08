@@ -1211,17 +1211,213 @@ IR_OFICIALES = {
     "COF": "https://investor.capitalone.com/",
     "SYK": "https://investors.stryker.com/",
     "PYPL": "https://investor.pypl.com/",
+    # Directorio ampliado: emisores con página oficial de Relaciones con Inversores.
+    "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
+    "8766:TYO": "https://www.tokiomarinehd.com/en/ir/",
+    "A": "https://www.investor.agilent.com/overview/default.aspx",
+    "ABNB": "https://investors.airbnb.com/home/default.aspx",
+    "ADBE": "https://www.adobe.com/investor-relations.html",
+    "ADI": "https://investor.analog.com/",
+    "ADSK": "https://investors.autodesk.com/",
+    "AFL": "https://investors.aflac.com/home/default.aspx",
+    "AKAM": "https://www.akamai.com/company/investor-relations",
+    "ALAB": "https://ir.asteralabs.com/",
+    "ALGN": "https://investor.aligntech.com/",
+    "ALL": "https://www.allstateinvestors.com/",
+    "AME": "https://investors.ametek.com/",
+    "AMP": "https://ir.ameriprise.com/overview/default.aspx",
+    "AMT": "https://americantower.gcs-web.com/",
+    "AOS": "https://investor.aosmith.com/",
+    "APA": "https://investor.apacorp.com/",
+    "APD": "https://investors.airproducts.com/",
+    "ARM": "https://investors.arm.com/",
+    "AWK": "https://ir.amwater.com/",
+    "AXON": "https://investor.axon.com/",
+    "AZO": "https://about.autozone.com/investor-overview",
+    "BDX": "https://investors.bd.com/",
+    "BEN": "https://investors.franklintempleton.com/investor-relations/investor-home/default.aspx",
+    "BIIB": "https://investors.biogen.com/",
+    "BKR": "https://investors.bakerhughes.com/",
+    "BRO": "https://investor.bbrown.com/",
+    "BXP": "https://investors.bxp.com/",
+    "CASY": "https://investor.caseys.com/",
+    "CCEP": "https://ir.cocacolaep.com/",
+    "CCI": "https://investor.crowncastle.com/",
+    "CDW": "https://investor.cdw.com/overview/default.aspx",
+    "CFG": "https://investor.citizensbank.com/",
+    "CHTR": "https://ir.charter.com/",
+    "CINF": "https://investors.cinfin.com/",
+    "CL": "https://investor.colgatepalmolive.com/",
+    "CMCSA": "https://www.cmcsa.com/investors",
+    "CNP": "https://investors.centerpointenergy.com/",
+    "COHR": "https://investor.coherent.com/",
+    "COO": "https://investor.coopercos.com/",
+    "CPAY": "https://investor.corpay.com/",
+    "CPRT": "https://investor.copart.com/",
+    "CRL": "https://ir.criver.com/",
+    "CSGP": "https://investors.costargroup.com/",
+    "CVNA": "https://investors.carvana.com/",
+    "DELL": "https://investors.delltechnologies.com/",
+    "DLR": "https://investor.digitalrealty.com/",
+    "DOV": "https://investors.dovercorporation.com/",
+    "DOW": "https://investors.dow.com/",
+    "DPZ": "https://ir.dominos.com/",
+    "DRI": "https://investor.darden.com/",
+    "EBAY": "https://investors.ebayinc.com/",
+    "ECHO": "https://ir.echostar.com/",
+    "ELV": "https://ir.elevancehealth.com/",
+    "ERIE": "https://www.erieinsurance.com/about/investors",
+    "ES": "https://investors.eversource.com/",
+    "ESS": "https://investors.essex.com/",
+    "EVRG": "https://investors.evergy.com/",
+    "EXC": "https://www.exeloncorp.com/investors",
+    "EXE": "https://investors.expandenergy.com/",
+    "EXR": "https://investor.extraspace.com/",
+    "F": "https://shareholder.ford.com/",
+    "FANG": "https://ir.diamondbackenergy.com/",
+    "FDS": "https://investor.factset.com/",
+    "FDX": "https://investors.fedex.com/",
+    "FDXF": "https://ir.fedexfreight.com/",
+    "FIS": "https://investor.fisglobal.com/",
+    "FISV": "https://investors.fiserv.com/",
+    "FITB": "https://ir.53.com/",
+    "FIX": "https://investors.comfortsystemsusa.com/",
+    "FLEX": "https://investors.flex.com/",
+    "GDDY": "https://investors.godaddy.net/",
+    "GEHC": "https://investor.gehealthcare.com/",
+    "GLW": "https://investor.corning.com/",
+    "GM": "https://investor.gm.com/",
+    "GNRC": "https://investors.generac.com/",
+    "GPN": "https://investors.globalpayments.com/",
+    "GWW": "https://invest.grainger.com/",
+    "HAL": "https://investor.halliburton.com/",
+    "HAS": "https://investor.hasbro.com/",
+    "HBAN": "https://ir.huntington.com/",
+    "HCA": "https://investor.hcahealthcare.com/",
+    "HLT": "https://ir.hilton.com/",
+    "HOOD": "https://investors.robinhood.com/",
+    "HPE": "https://investors.hpe.com/",
+    "HPQ": "https://investor.hp.com/",
+    "HST": "https://www.hosthotels.com/investors/",
+    "HUM": "https://investors.humana.com/",
+    "IFF": "https://investor.iff.com/",
+    "ILMN": "https://investor.illumina.com/",
+    "INCY": "https://investor.incyte.com/",
+    "IR": "https://investors.irco.com/",
+    "IRM": "https://investors.ironmountain.com/",
+    "ISRG": "https://isrg.intuitive.com/",
+    "IT": "https://investor.gartner.com/",
+    "JKHY": "https://investors.jackhenry.com/",
+    "KEY": "https://investor.key.com/",
+    "KEYS": "https://investor.keysight.com/",
+    "KIM": "https://investors.kimcorealty.com/",
+    "KMB": "https://investors.kimberly-clark.com/",
+    "KMI": "https://ir.kindermorgan.com/",
+    "LDOS": "https://investors.leidos.com/",
+    "LH": "https://investor.labcorp.com/",
+    "LHX": "https://investors.l3harris.com/",
+    "LII": "https://investor.lennox.com/",
+    "LMT": "https://investors.lockheedmartin.com/",
+    "LRCX": "https://investor.lamresearch.com/",
+    "LUV": "https://ir.southwest.com/",
+    "LVS": "https://investor.sands.com/",
+    "LYV": "https://investors.livenationentertainment.com/",
+    "MAR": "https://marriott.gcs-web.com/investor-relations",
+    "MCD": "https://corporate.mcdonalds.com/corpmcd/investors.html",
+    "MCHP": "https://investor.microchip.com/",
+    "MDT": "https://investor.medtronic.com/",
+    "MELI": "https://investor.mercadolibre.com/",
+    "MET": "https://investor.metlife.com/",
+    "MGM": "https://investors.mgmresorts.com/",
+    "MKC": "https://ir.mccormick.com/",
+    "MMM": "https://investors.3m.com/",
+    "MOS": "https://investors.mosaicco.com/",
+    "MPC": "https://ir.marathonpetroleum.com/",
+    "MSCI": "https://ir.msci.com/",
+    "MSTR": "https://www.strategy.com/investor-relations",
+    "MTB": "https://ir.mtb.com/",
+    "MTD": "https://ir.mt.com/",
+    "NDAQ": "https://ir.nasdaq.com/",
+    "NDSN": "https://investors.nordson.com/",
+    "NOC": "https://investor.northropgrumman.com/",
+    "NOW": "https://investors.servicenow.com/",
+    "NRG": "https://investors.nrg.com/",
+    "NVR": "https://investor.nvrinc.com/",
+    "NWS": "https://newscorp.com/investors/",
+    "ON": "https://investor.onsemi.com/",
+    "ORLY": "https://investor.oreillyauto.com/",
+    "OTIS": "https://investors.otis.com/",
+    "PDD": "https://investor.pddholdings.com/",
+    "PFG": "https://investors.principal.com/",
+    "PKG": "https://investors.packagingcorp.com/",
+    "PNC": "https://investor.pnc.com/",
+    "PNR": "https://investors.pentair.com/",
+    "PSX": "https://investor.phillips66.com/",
+    "REG": "https://investors.regencycenters.com/",
+    "REGN": "https://investor.regeneron.com/",
+    "RJF": "https://ir.raymondjames.com/",
+    "RKLB": "https://investors.rocketlabcorp.com/",
+    "RKT": "https://ir.rocketcompanies.com/",
+    "RL": "https://investor.ralphlauren.com/",
+    "ROK": "https://investors.rockwellautomation.com/",
+    "ROL": "https://investors.rollins.com/",
+    "ROP": "https://investors.ropertech.com/",
+    "RSG": "https://investor.republicservices.com/",
+    "RVTY": "https://investors.revvity.com/",
+    "SCHW": "https://investor.schwab.com/",
+    "SJM": "https://investors.jmsmucker.com/",
+    "SKYD": "https://ir.skydance.com/",
+    "SLB": "https://investor.slb.com/",
+    "SN": "https://ir.sharkninja.com/",
+    "SNDK": "https://investor.sandisk.com/",
+    "SPG": "https://investors.simon.com/",
+    "STE": "https://investors.steris.com/",
+    "STT": "https://investors.statestreet.com/",
+    "SWK": "https://ir.stanleyblackanddecker.com/",
+    "TDG": "https://investor.transdigm.com/",
+    "TDY": "https://investor.teledyne.com/",
+    "TEL": "https://investors.te.com/",
+    "TER": "https://investor.teradyne.com/",
+    "TJX": "https://investors.tjx.com/",
+    "TPR": "https://investors.tapestry.com/",
+    "TRGP": "https://ir.targaresources.com/",
+    "TRI": "https://ir.thomsonreuters.com/",
+    "TRMB": "https://investor.trimble.com/",
+    "TROW": "https://investors.troweprice.com/",
+    "TSCO": "https://ir.tractorsupply.com/",
+    "TWLO": "https://investors.twilio.com/",
+    "UAL": "https://ir.united.com/",
+    "UHS": "https://uhs.com/investor-relations/",
+    "USB": "https://ir.usbank.com/",
+    "VICI": "https://investors.viciproperties.com/",
+    "VRSK": "https://ir.verisk.com/",
+    "VRSN": "https://investor.verisign.com/",
+    "VTRS": "https://investor.viatris.com/",
+    "WAB": "https://ir.wabteccorp.com/",
+    "WAT": "https://investor.waters.com/",
+    "WEC": "https://investor.wecenergygroup.com/",
+    "WM": "https://investors.wm.com/",
+    "WMB": "https://investor.williams.com/",
+    "WRB": "https://ir.berkley.com/",
+    "WST": "https://investor.westpharma.com/",
+    "WTW": "https://ir.wtwco.com/",
+    "WY": "https://investor.weyerhaeuser.com/",
+    "WYNN": "https://investors.wynnresorts.com/",
+
 }
 
 
 def resolver_enlaces_ir(tickers, existentes=None, reintentar_sin_ir=False):
     """Obtiene y conserva destinos oficiales de IR; permite reintentar cachés negativos."""
+    universo = list(dict.fromkeys(str(t).strip().upper() for t in tickers if t))
     if isinstance(existentes, dict):
-        resultado = {str(k).strip().upper(): v for k, v in existentes.items()}
+        cache_normalizado = {str(k).strip().upper(): v for k, v in existentes.items()}
     elif isinstance(existentes, list):
-        resultado = {str(t).strip().upper(): v for t, v in zip(tickers, existentes)}
+        cache_normalizado = {str(t).strip().upper(): v for t, v in zip(tickers, existentes)}
     else:
-        resultado = {}
+        cache_normalizado = {}
+    # El caché se limita al universo vigente: no conserva emisores retirados.
+    resultado = {ticker: cache_normalizado[ticker] for ticker in universo if ticker in cache_normalizado}
     alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
 
     def ticker_yahoo(ticker):
@@ -1231,7 +1427,6 @@ def resolver_enlaces_ir(tickers, existentes=None, reintentar_sin_ir=False):
             return ticker.replace(":TYO", ".T")
         return ticker.replace(".", "-")
 
-    universo = list(dict.fromkeys(str(t).strip().upper() for t in tickers if t))
     negativos_previos = {ticker for ticker in universo if resultado.get(ticker) == "__SIN_IR__"}
     for ticker in universo:
         if resultado.get(ticker) in (None, "__SIN_IR__") and ticker in IR_OFICIALES:
@@ -1247,6 +1442,13 @@ def resolver_enlaces_ir(tickers, existentes=None, reintentar_sin_ir=False):
         )
     ]
     if not pendientes:
+        sin_ir_actuales = [
+            ticker for ticker in universo
+            if ticker not in EFEC and not ticker.startswith("__")
+            and not (isinstance(resultado.get(ticker), str) and resultado[ticker].startswith("https://"))
+        ]
+        if sin_ir_actuales:
+            print("Símbolos sin página IR identificada: " + ", ".join(sin_ir_actuales[:40]))
         return resultado
 
     try:
@@ -1285,12 +1487,18 @@ def resolver_enlaces_ir(tickers, existentes=None, reintentar_sin_ir=False):
                 resultado[ticker] = url if url else "__SIN_IR__"
         verificados = sum(isinstance(url, str) and url.startswith("https://") for url in resultado.values())
         errores = [ticker for ticker, _, completa in consultas if not completa]
-        sin_ir = sum(1 for ticker in universo if resultado.get(ticker) == "__SIN_IR__")
+        sin_ir_tickers = [
+            ticker for ticker in universo
+            if ticker not in EFEC and not ticker.startswith("__")
+            and not (isinstance(resultado.get(ticker), str) and resultado[ticker].startswith("https://"))
+        ]
         print(
-            f"Relaciones con inversores: {verificados} enlaces oficiales validados; "
-            f"{sin_ir} perfiles sin URL IR; {len(errores)} consultas pendientes de reintento "
-            f"de {len(pendientes)} símbolos."
+            f"Relaciones con inversores: {verificados} enlaces oficiales registrados; "
+            f"{len(sin_ir_tickers)} emisores sin URL IR; {len(errores)} consultas pendientes "
+            f"de reintento de {len(pendientes)} símbolos."
         )
+        if sin_ir_tickers:
+            print("Símbolos sin página IR identificada: " + ", ".join(sin_ir_tickers[:40]))
         if errores:
             print("Perfiles IR pendientes por error de consulta: " + ", ".join(errores[:8]))
     except Exception as exc:
