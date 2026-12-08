@@ -55,6 +55,24 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('D.ir?.[D.t[i]]', source)
         self.assertIn('width:19%', source)
 
+
+    def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
+        class Respuesta:
+            status_code = 200
+            url = "https://corporate.example/"
+
+            def iter_content(self, chunk_size):
+                yield b'<html><a href="/investors">Investors</a><a href="/ir">Investor Relations</a></html>'
+
+            def close(self):
+                pass
+
+        with patch.object(app.requests, "get", return_value=Respuesta()):
+            self.assertEqual(
+                app._enlace_ir_desde_homepage("https://corporate.example"),
+                ("https://corporate.example/ir", True),
+            )
+
     def test_resolver_ir_reutiliza_el_cache_sin_consultas(self):
         existentes = {"AAPL": "https://investor.apple.com/", "MSFT": None}
         self.assertEqual(

@@ -1106,9 +1106,9 @@ def _enlace_ir_desde_homepage(homepage):
         from lxml import html
         documento = html.fromstring(bytes(contenido), base_url=destino)
         candidatos = []
-        patron = re.compile(r"\\binvestor(?:s)?(?:\\s+relations?)?\\b|\\bshareholders?(?:\\s+information|\\s+center)?\\b", re.I)
+        patron = re.compile(r"\binvestor(?:s)?(?:\s+relations?)?\b|\bshareholders?(?:\s+information|\s+center)?\b", re.I)
         for enlace in documento.xpath("//a[@href]"):
-            etiqueta = re.sub(r"\\s+", " ", " ".join(enlace.itertext()) or enlace.get("aria-label") or enlace.get("title") or "").strip()
+            etiqueta = re.sub(r"\s+", " ", " ".join(enlace.itertext()) or enlace.get("aria-label") or enlace.get("title") or "").strip()
             if not patron.search(etiqueta):
                 continue
             href = str(enlace.get("href") or "").strip()
