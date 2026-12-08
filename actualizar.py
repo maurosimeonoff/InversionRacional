@@ -3160,7 +3160,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 }
 
 /* Berkshire: metadatos compactos en una sola línea y Sankey limitado al espacio disponible. */
-#w #p5 .section-head h1 .brk-title-margin{display:inline;font-size:clamp(11px,.78vw,14px);font-weight:500;letter-spacing:0;color:#776A83;white-space:normal}
+#w #p5 .section-head h1{font-size:clamp(17px,1.45vw,23px);letter-spacing:-.45px;white-space:nowrap}#w #p5 .section-head h1 .brk-ir-link{color:inherit;text-decoration:none}#w #p5 .section-head h1 .brk-ir-link:hover{text-decoration:underline;text-underline-offset:3px}#w #p5 .section-head h1 .brk-ir-label{display:inline;margin-left:7px;font-size:.43em;font-weight:650;letter-spacing:.02em;color:#A100FF;vertical-align:middle;white-space:nowrap}#w #p5 .section-head h1 .brk-title-margin{display:inline;font-size:clamp(10px,.68vw,12px);font-weight:500;letter-spacing:0;color:#776A83;white-space:nowrap}
 #w #p5 .brk-fin-meta{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:flex-end;gap:0;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 #w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(8.5px,.55vw,10.5px);line-height:1.25}
 #w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
@@ -4036,7 +4036,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
-<div class="section-head"><h1 id="brkFinTitle">Resultados de Berkshire Hathaway<span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
+<div class="section-head"><h1 id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway — información para inversores">Berkshire Hathaway</a><span class="brk-ir-label">Investor Relations</span><span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
 <div id="brkFlow"></div>
 
 </section>
@@ -5429,7 +5429,7 @@ function renderBrkFinanzas(){
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
   const fmtPct=(c,p)=>{if(p===0)return 's/d';const cambio=(c-p)/Math.abs(p)*100;return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'%';};
-  $('brkFinMargin').textContent=' margen operativo (actual '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' versus '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+')';
+  $('brkFinMargin').textContent=' · Margen '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' / '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%');
   const flow=$('brkFlow');
   const height=Math.max(320,flow.clientHeight||Math.max(320,window.innerHeight-180));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
