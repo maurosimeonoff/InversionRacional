@@ -1942,16 +1942,18 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertAlmostEqual(neto.iloc[2], 116.5 * 120.0 / 110.0, places=10)
 
 
-    def test_audio_inicio_es_serializado_y_reinicia_desde_cero(self):
+    def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("// El desbloqueo silencioso y la reproducción audible")
+        inicio = source.index("// Un único reproductor, sin intentos mudos previos")
         fin = source.index("let finSplash=document.getElementById", inicio)
         audio = source[inicio:fin]
-        self.assertIn("sonidoInicioDesbloqueo", audio)
-        self.assertIn("function gestionarGestoSonidoInicio()", audio)
+        self.assertIn("function reproducirSonidoInicio()", audio)
         self.assertIn("sonidoInicio.currentTime=0", audio)
-        self.assertIn("sonidoInicio.pause()", audio)
-        self.assertNotIn("reintentarSonidoInicio", audio)
+        self.assertIn("sonidoInicio.play()", audio)
+        self.assertIn("if(sonidoInicioEmitido)return;", audio)
+        self.assertNotIn("sonidoInicioPendiente", audio)
+        self.assertNotIn("sonidoInicio.muted=true", audio)
+        self.assertNotIn("desbloquearSonidoInicio", audio)
 
     def test_bienvenida_sin_scroll_y_ayuda_contextual_cabe_en_una_pantalla(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2833,10 +2835,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Ingresar ahora", source)
         self.assertNotIn("setTimeout(reproducirSonidoInicio,180)", source)
         self.assertIn("new Audio('/InversionRacional/sounds/cash-register.mp3')", source)
-        self.assertIn("sonidoInicioPendiente", source)
+        self.assertIn("function reproducirSonidoInicio()", source)
+        self.assertNotIn("sonidoInicioPendiente", source)
+        self.assertNotIn("gestionarGestoSonidoInicio", source)
         self.assertIn("iniciarCuentaInicio();", source)
-        self.assertIn("window.addEventListener('pointerdown',gestionarGestoSonidoInicio", source)
-        self.assertIn("window.addEventListener('keydown',gestionarGestoSonidoInicio", source)
         self.assertIn("CITAS_BUFFETT=__BUFFETT_QUOTES__", source)
         self.assertIn("ir_buffett_citas_v1", source)
         self.assertNotIn("AudioContext", source)
