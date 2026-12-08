@@ -1105,27 +1105,33 @@ def resolver_enlaces_ir(tickers, existentes=None):
         import yfinance as yf
 
         def consultar(ticker):
-            try:
-                info = yf.Ticker(ticker_yahoo(ticker)).info
-                url = info.get("irWebsite") if isinstance(info, dict) else None
-                if not url:
-                    return ticker, None, True
-                validada, completa = _verificar_enlace_ir(url)
-                return ticker, validada, completa
-            except Exception:
-                return ticker, None, False
+            for intento in range(3):
+                try:
+                    info = yf.Ticker(ticker_yahoo(ticker)).info
+                    url = info.get("irWebsite") if isinstance(info, dict) else None
+                    if not url:
+                        return ticker, None, True
+                    validada, completa = _verificar_enlace_ir(url)
+                    return ticker, validada, completa
+                except Exception:
+                    if intento == 2:
+                        return ticker, None, False
+                    time.sleep(1.5 * (intento + 1))
 
-        with ThreadPoolExecutor(max_workers=10) as pool:
+        # Menos concurrencia y reintentos para evitar bloqueos transitorios del perfil de Yahoo.
+        with ThreadPoolExecutor(max_workers=4) as pool:
             consultas = list(pool.map(consultar, pendientes))
         for ticker, url, completa in consultas:
             if completa:
                 resultado[ticker] = url
         verificados = sum(bool(url) for url in resultado.values())
-        print(
-            f"Relaciones con inversores: {verificados} enlaces oficiales verificados; "
-            f"{len(pendientes)} símbolos consultados."
-        )
         errores = [ticker for ticker, _, completa in consultas if not completa]
+        sin_ir = sum(1 for ticker in universo if ticker in resultado and not resultado[ticker])
+        print(
+            f"Relaciones con inversores: {verificados} enlaces oficiales validados; "
+            f"{sin_ir} perfiles sin URL IR; {len(errores)} consultas pendientes de reintento "
+            f"de {len(pendientes)} símbolos."
+        )
         if errores:
             print("Perfiles IR pendientes por error de consulta: " + ", ".join(errores[:8]))
     except Exception as exc:
