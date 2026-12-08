@@ -58,7 +58,7 @@ jobs:
       # La compactación de ayuda y el rediseño de Comparativa se validan antes de regenerar el HTML.
       - name: Pruebas
         run: python -m unittest discover -s tests -v
-      - name: Completar industrias de los activos desde Yahoo Finance
+      - name: Completar industrias y enlaces oficiales de IR
         run: python actualizar.py --refresh-industries-cache
       - name: Regenerar interfaz con el último conjunto de datos validado
         run: python actualizar.py --build-from-cache
