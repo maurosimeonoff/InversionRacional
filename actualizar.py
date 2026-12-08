@@ -3419,7 +3419,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
 <div class="gr">
  <div><div class="graph-head"><div><h3>Cartera</h3><p id="s1"></p></div><button id="drillBackPortfolio" class="drill-back" type="button" aria-label="Volver al nivel anterior en Cartera" title="Volver al nivel anterior" hidden>←</button></div><div id="g1"></div></div>
- <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="83" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="83" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><label for="topCoverage" class="coverage-control"><span>Cobertura</span><output id="topCoverageValue">—</output><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"></label></div></div><div id="g2"></div></div>
+ <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><label for="topCoverage" class="coverage-control"><span>Cobertura</span><output id="topCoverageValue">—</output><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"></label></div></div><div id="g2"></div></div>
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
 <h2 id="tableTitle">Detalle</h2>
@@ -3681,7 +3681,7 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const MAX_POSICIONES_GRAFICO=83,TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.min(MAX_POSICIONES_GRAFICO,Math.max(1,Math.round(Number(LS.get(TOP_N_KEY))||10)));
+const TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.max(1,Math.round(Number(LS.get(TOP_N_KEY))||10));
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
 let sectorDrill=null,industryDrill=null;
 const navStack=[];
@@ -3709,7 +3709,7 @@ function conectarClick(id,accion){
   el.__finClick=e=>{const p=e&&e.points&&e.points[0];if(p&&el.__finClickAction)el.__finClickAction(p);};
   el.on('plotly_click',el.__finClick);
 }
-function guardarNivel(panel){navStack.push({w:{...w},preset:presetActivo,sectorDrill,industryDrill,panel});}
+function guardarNivel(panel){navStack.push({w:{...w},preset:presetActivo,sectorDrill,industryDrill,filtrosDetalle:{...filtrosDetalle},posiciones,panel});}
 function limpiarNavegacion(){navStack.length=0;sectorDrill=null;industryDrill=null;}
 function entrarFuente(k){
   if(!['S','Q','B'].includes(k)||w[k]===100)return;
@@ -3736,6 +3736,7 @@ function volverExploracion(){
   if(!navStack.length)return;
   const anterior=navStack.pop();
   w=anterior.w;sectorDrill=anterior.sectorDrill;industryDrill=anterior.industryDrill;
+  Object.assign(filtrosDetalle,anterior.filtrosDetalle||{});posiciones=anterior.posiciones||posiciones;
   marcarPreset(anterior.preset,false);
   sync();go();
 }
@@ -3774,7 +3775,7 @@ function donutLabelSize(id){
   const el=$(id),ancho=el?el.clientWidth:320;
   return Math.max(10,Math.min(11.5,ancho/32));
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   textfont:{size:labelSize},texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function renderDetalle(c){
   const tabla=$('tf');
@@ -3782,7 +3783,7 @@ function renderDetalle(c){
   const sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
   const baseRows=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
   const sectorClave=r=>['Efectivo','Privados BRK'].includes(r.l)||r.sector==='No aplica'?'No aplica':r.sector||'No aplica';
-  const sectores=[...new Set(baseRows.map(sectorClave))].sort((a,b)=>a.localeCompare(b,'es'));
+  const sectores=[...new Set(baseRows.map(sectorClave))].sort((a,b)=>a==='No aplica'?-1:b==='No aplica'?1:a.localeCompare(b,'es'));
   const industrias=[...new Set(baseRows.map(r=>r.industria||'—'))].sort((a,b)=>a.localeCompare(b,'es'));
   if(filtrosDetalle.sector&&!sectores.includes(filtrosDetalle.sector))filtrosDetalle.sector='';
   if(filtrosDetalle.industria&&!industrias.includes(filtrosDetalle.industria))filtrosDetalle.industria='';
@@ -3842,7 +3843,7 @@ function render(){
   const visibleRows=industryDrill?scopeRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):scopeRows;
   const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
   const pct0=v=>fmtN(scopeTotal>0?100*v/scopeTotal:0,1)+'%';
-  const maxPosiciones=Math.max(1,Math.min(MAX_POSICIONES_GRAFICO,visibleRows.length));
+  const maxPosiciones=Math.max(1,visibleRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
   if(!sectorDrill)posiciones=cantidad;
   $('s2').textContent=industryDrill?cantidad+' de '+visibleRows.length+' acciones · '+pct0(visibles.reduce((a,r)=>a+r.T,0))+' de la industria':sectorDrill?cantidad+' de '+visibleRows.length+' empresas · '+pct0(visibles.reduce((a,r)=>a+r.T,0))+' del sector':cantidad+(cantidad===1?' primer activo':' primeros activos')+' ('+pct0(visibles.reduce((a,r)=>a+r.T,0))+') · '+resto.length+' en resto ('+pct0(resto.reduce((a,r)=>a+r.T,0))+')';
@@ -3865,24 +3866,38 @@ function render(){
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados BRK':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
   visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(acumuladoActual);});
+  const maxEtiquetas=cantidad<=24?cantidad:cantidad<=80?18:12;
+  const pasoEtiquetas=Math.max(1,Math.ceil(cantidad/maxEtiquetas));
+  const etiquetasEje=etiquetas.filter((_,i)=>i%pasoEtiquetas===0||i===cantidad-1);
   const tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
     hovertemplate:'<b>%{customdata[0]}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'lines+markers',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'rgba(197,138,255,.72)',width:1.6},marker:{color:'rgba(197,138,255,.8)',size:3},hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:10},showlegend:false,hoverinfo:'skip',cliponaxis:false});
+  tr.push({type:'scatter',mode:cantidad<=35?'lines+markers':'lines',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'rgba(197,138,255,.72)',width:1.6},marker:{color:'rgba(197,138,255,.72)',size:2},hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'});
+  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:10},showlegend:false,hoverinfo:'skip',cliponaxis:false});
   const maxTotal=Math.max(1,...visibles.map(r=>valorTotal(r)));
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:30,r:36,t:14,b:74},
-    xaxis:{type:'category',tickangle:-45,tickfont:{size:Math.max(7,Math.min(10,Math.round(1000/cantidad))),color:'#BFB4CC'},automargin:true,fixedrange:true},
+  const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
+  const fuenteEje=cantidad>200?7:cantidad>80?8:cantidad>24?9:10;
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:30,r:36,t:14,b:cantidad>80?84:74},
+    xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal*1.28],fixedrange:true},
     yaxis2:{overlaying:'y',side:'right',range:[0,100],tickvals:[0,25,50,75,100],ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:9,color:'rgba(197,138,255,.62)'},title:{text:'Acum.',font:{size:9,color:'rgba(197,138,255,.62)'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
-    const tope=acciones.slice(0,MAX_POSICIONES_GRAFICO),adicionales=acciones.slice(MAX_POSICIONES_GRAFICO);
-    const lb=tope.map(r=>r.t),vl=tope.map(r=>r.T),info=tope.map(r=>r.n+' · '+p1(r.T));
-    if(adicionales.length){lb.push('Resto');vl.push(adicionales.reduce((a,r)=>a+r.T,0));info.push(adicionales.length+' acciones adicionales');}
+    const paso= Math.max(1,Math.ceil(acciones.length/12));
+    const etiquetasAcciones=acciones.map(r=>r.t);
+    const etiquetasVisibles=etiquetasAcciones.filter((_,i)=>i%paso===0||i===acciones.length-1);
+    const pesosIndustria=acciones.map(r=>scopeTotal>0?100*r.T/scopeTotal:0);
     $('s3').textContent=acciones.length+' acciones · '+industryDrill+' · orden descendente';
-    Plotly.react('g3',[pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),info,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
+    const barrasAcciones={type:'bar',orientation:'h',x:pesosIndustria,y:etiquetasAcciones,
+      marker:{color:acciones.map((_,i)=>PAL[i%PAL.length])},
+      customdata:acciones.map(r=>[r.n,p1(r.T),p1(scopeTotal>0?100*r.T/scopeTotal:0)]),
+      hovertemplate:'<b>%{y}</b> · %{customdata[0]}<br>Peso en la industria: %{customdata[2]}<br>Aporte a la cartera: %{customdata[1]}<extra></extra>'};
+    Plotly.react('g3',[barrasAcciones],Object.assign({},L0,{
+      margin:{l:54,r:12,t:8,b:24},bargap:acciones.length>150?.08:.22,
+      xaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.24)',zeroline:false,tickfont:{size:9,color:'#BFB4CC'},fixedrange:true},
+      yaxis:{autorange:'reversed',tickmode:'array',tickvals:etiquetasVisibles,tickfont:{size:acciones.length>80?7:9,color:'#D4CCDE'},automargin:true,fixedrange:true}
+    }),cfg);
   }else if(sectorDrill){
     const porIndustria=new Map();
     scopeRows.forEach(r=>{
@@ -3894,7 +3909,9 @@ function render(){
     const lb=gruposIndustria.map(g=>g.sector),vl=gruposIndustria.map(g=>g.T);
     const infoIndustria=gruposIndustria.map(g=>'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g));
     $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill+' · orden descendente';
-    Plotly.react('g3',[pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:32,r:32,t:22,b:22},transition:{duration:0}}),cfg);
+    const trazaIndustria=pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3'));
+    if(gruposIndustria.length>14)trazaIndustria.textposition='none';
+    Plotly.react('g3',[trazaIndustria],Object.assign({},L0,{margin:{l:32,r:32,t:22,b:22},transition:{duration:0}}),cfg);
   }else{
     const porSector=new Map();
     c.all.forEach(r=>{
@@ -3942,7 +3959,7 @@ for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k)
 function aplicarPosiciones(valor){
  const c=calc(),sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
  const filas=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
- const max=Math.max(1,Math.min(MAX_POSICIONES_GRAFICO,filas.length));
+ const max=Math.max(1,filas.length);
  posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||10)));
  LS.set(TOP_N_KEY,posiciones);$('topN').value=String(posiciones);$('topNRange').value=String(posiciones);go();
 }
@@ -3953,7 +3970,7 @@ $('topCoverage').oninput=e=>{
  const filas=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
  const total=filas.reduce((a,r)=>a+r.T,0),objetivo=Math.max(1,Math.min(100,Number(e.target.value)||1));
  let suma=0,n=0;
- for(const r of filas.slice(0,MAX_POSICIONES_GRAFICO)){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
+ for(const r of filas){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
  posiciones=Math.max(1,n);LS.set(TOP_N_KEY,posiciones);
  $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);$('topCoverageValue').textContent=fmtN(objetivo,0)+'%';go();
 };
