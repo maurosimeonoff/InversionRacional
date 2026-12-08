@@ -3999,6 +3999,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 
 
+/* Cartera: dos gráficos, sin el anillo redundante de asignaciones. */
+#w #p1>.gr{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)!important;gap:14px}
+#w #p1>.gr>div{min-width:0;overflow:visible}
+#w #p1 #g2,#w #p1 #g3{width:100%;min-width:0;overflow:visible}
+@media(max-width:760px){#w #p1>.gr{grid-template-columns:1fr!important}#w #p1>.gr>div{min-height:340px}}
+
 /* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
 #w #p1>.section-head,#w #p1>.ctl{flex:0 0 auto}
 #w #p1>.gr{flex:3 1 0!important;height:0!important;min-height:0!important;margin-top:6px}
@@ -4192,8 +4198,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
  <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
-<div class="gr">
- <div><div class="graph-head"><div><h3>Cartera</h3><p id="s1"></p></div><button id="drillBackPortfolio" class="drill-back" type="button" aria-label="Volver al nivel anterior en Cartera" title="Volver al nivel anterior" hidden>←</button></div><div id="g1"></div></div>
+ <div class="gr">
  <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura</label><output id="topCoverageValue">—</output><div class="coverage-adjust"><button id="coverageDown" type="button" aria-label="Reducir cobertura un punto porcentual" title="Reducir 1%">−</button><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"><button id="coverageUp" type="button" aria-label="Aumentar cobertura un punto porcentual" title="Aumentar 1%">+</button></div></div></div></div><div id="g2"></div></div>
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
@@ -4533,15 +4538,14 @@ const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:fal
 function donutDomain(id){
   // Igualar el diámetro en píxeles aunque las tres columnas tengan anchos distintos.
   const base=$( 'g1' ),actual=$(id);
-  const margen=48,baseW=Math.max(1,(base?.clientWidth||320)-margen),baseH=Math.max(1,(base?.clientHeight||240)-margen);
-  const target=Math.min(baseW*.8,baseH*.8);
-  const w=Math.max(1,(actual?.clientWidth||320)-margen),h=Math.max(1,(actual?.clientHeight||240)-margen);
-  const dx=Math.min(.8,target/w),dy=Math.min(.8,target/h);
+  const margen=64,w=Math.max(1,(actual?.clientWidth||640)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
+  const diametro=Math.min(w*.78,h*.78);
+  const dx=Math.min(.82,diametro/w),dy=Math.min(.82,diametro/h);
   return {x:[(1-dx)/2,(1+dx)/2],y:[(1-dy)/2,(1+dy)/2]};
 }
 function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
-  return Math.max(9.5,Math.min(12.5,ancho/29,25/Math.sqrt(Math.max(1,cantidad))));
+  return 12.5;
 }
 function envolverEtiquetas(etiquetas,maxCaracteres=17){
   return etiquetas.map(etiqueta=>{
@@ -4621,10 +4625,9 @@ function render(){
   const visibleRows=(detalle?.filas||scopeRows).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
   const ov=visibleRows.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
   $('tt').textContent='Cartera';
-  const panelAnterior=navStack.length?navStack[navStack.length-1].panel:null;$('drillBackPortfolio').hidden=panelAnterior!=='g1';$('drillBack').hidden=panelAnterior!=='g3';
+  const panelAnterior=navStack.length?navStack[navStack.length-1].panel:null;$('drillBack').hidden=panelAnterior!=='g3';
   $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
-  $('s1').textContent=n+(n>1?' asignaciones':' asignación');
   const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
   const maxPosiciones=Math.max(1,visibleRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
@@ -4643,12 +4646,6 @@ function render(){
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
   if(visibleRows.some(r=>r.sector==='No aplica'))clasesSector.push('Otros');
   $('s3').textContent=clasesSector.join(' · ');
-  const ks=['S','Q','B'].filter(k=>w[k]>0);
-  const tamanoEtiquetaCartera=donutLabelSize('g1',ks.length,ks);
-  const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
-   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),tamanoEtiquetaCartera)],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
-  conectarClick('g1',p=>{if(sectorDrill)return;const k=({SPY:'S',QQQ:'Q',BRK:'B'})[String(p.label||'').toUpperCase()];if(k&&w[k]!==100)entrarFuente(k);});
-  const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
   visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(acumuladoActual);});
