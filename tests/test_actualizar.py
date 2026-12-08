@@ -2508,7 +2508,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/"', source)
         self.assertIn('Investor Relations</span><span id="brkFinMargin"', source)
         self.assertIn("BF.periodo+' versus '+BF.comparacion+' · importes en miles de millones de USD · '", source)
-        self.assertIn("textContent=' margen operativo (actual '+", source)
+        self.assertIn("textContent=' · Margen '+", source)
         self.assertIn("margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null", source)
         self.assertIn("margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null", source)
         self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75)", source)
