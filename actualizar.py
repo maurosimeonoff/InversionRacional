@@ -1128,8 +1128,94 @@ def _enlace_ir_desde_homepage(homepage):
         return None, True
 
 
-def resolver_enlaces_ir(tickers, existentes=None):
-    """Obtiene irWebsite del perfil Yahoo y conserva solo destinos oficiales verificables."""
+# Páginas oficiales de Relaciones con Inversores comprobadas el 08/12/2026.
+# Se usan solo cuando el caché no tiene una URL válida; no se infieren dominios por ticker.
+IR_OFICIALES = {
+    "AAPL": "https://investor.apple.com/investor-relations/",
+    "GOOG": "https://abc.xyz/investor/",
+    "NVDA": "https://investor.nvidia.com/",
+    "AMZN": "https://ir.aboutamazon.com/",
+    "META": "https://investor.atmeta.com/home/default.aspx",
+    "AVGO": "https://investors.broadcom.com/",
+    "TSLA": "https://ir.tesla.com/",
+    "MU": "https://investors.micron.com/overview/",
+    "WMT": "https://stock.walmart.com/",
+    "LLY": "https://investor.lilly.com/investor-relations",
+    "COST": "https://investor.costco.com/",
+    "CSCO": "https://investor.cisco.com/",
+    "PLTR": "https://investors.palantir.com/",
+    "PANW": "https://investors.paloaltonetworks.com/",
+    "V": "https://investor.visa.com/",
+    "XOM": "https://investor.exxonmobil.com/",
+    "JNJ": "https://investor.jnj.com/",
+    "CRWD": "https://ir.crowdstrike.com/",
+    "AMGN": "https://investors.amgen.com/",
+    "TXN": "https://investor.ti.com/",
+    "AMAT": "https://ir.appliedmaterials.com/",
+    "NFLX": "https://ir.netflix.net/",
+    "MA": "https://investor.mastercard.com/",
+    "ABBV": "https://investors.abbvie.com/",
+    "GILD": "https://investors.gilead.com/",
+    "QCOM": "https://investor.qualcomm.com/",
+    "HD": "https://ir.homedepot.com/",
+    "VRTX": "https://investors.vrtx.com/",
+    "CB": "https://investors.chubb.com/",
+    "MRVL": "https://investor.marvell.com/",
+    "ADP": "https://investors.adp.com/",
+    "SBUX": "https://investor.starbucks.com/",
+    "RTX": "https://investors.rtx.com/",
+    "STX": "https://investors.seagate.com/",
+    "FTNT": "https://investor.fortinet.com/",
+    "CAT": "https://investors.caterpillar.com/",
+    "TMO": "https://ir.thermofisher.com/",
+    "WDC": "https://investor.wdc.com/",
+    "BKNG": "https://ir.bookingholdings.com/",
+    "APP": "https://investors.applovin.com/",
+    "MCO": "https://ir.moodys.com/",
+    "OXY": "https://www.oxy.com/investors/",
+    "DIS": "https://thewaltdisneycompany.com/investor-relations/",
+    "MRNA": "https://investors.modernatx.com/",
+    "CSX": "https://investors.csx.com/",
+    "ANET": "https://investors.arista.com/",
+    "APH": "https://investor.amphenol.com/",
+    "ORCL": "https://investor.oracle.com/",
+    "CEG": "https://investors.constellationenergy.com/",
+    "MDLZ": "https://ir.mondelezinternational.com/",
+    "CDNS": "https://investor.cadence.com/",
+    "ABT": "https://www.abbottinvestor.com/",
+    "UNP": "https://investor.unionpacific.com/",
+    "SNPS": "https://investor.synopsys.com/",
+    "MNST": "https://investors.monsterbevcorp.com/",
+    "DE": "https://investor.deere.com/",
+    "BLK": "https://ir.blackrock.com/",
+    "PFE": "https://investors.pfizer.com/",
+    "ASML": "https://www.asml.com/en/investors",
+    "NXPI": "https://investors.nxp.com/",
+    "DASH": "https://ir.doordash.com/",
+    "CRM": "https://investor.salesforce.com/",
+    "ROST": "https://investors.rossstores.com/",
+    "SPGI": "https://investor.spglobal.com/",
+    "DDOG": "https://investors.datadoghq.com/",
+    "FAST": "https://investor.fastenal.com/",
+    "PCAR": "https://investors.paccar.com/",
+    "PGR": "https://investor.progressive.com/",
+    "ETN": "https://www.eaton.com/us/en-us/company/investor-relations.html",
+    "UBER": "https://investor.uber.com/",
+    "MCK": "https://investor.mckesson.com/",
+    "PLD": "https://ir.prologis.com/",
+    "DAL": "https://ir.delta.com/",
+    "NEM": "https://investors.newmont.com/",
+    "PH": "https://investors.parker.com/",
+    "CME": "https://investor.cmegroup.com/",
+    "XEL": "https://investors.xcelenergy.com/",
+    "COF": "https://investor.capitalone.com/",
+    "SYK": "https://investors.stryker.com/",
+    "PYPL": "https://investor.pypl.com/",
+}
+
+
+def resolver_enlaces_ir(tickers, existentes=None, reintentar_sin_ir=False):
+    """Obtiene y conserva destinos oficiales de IR; permite reintentar cachés negativos."""
     if isinstance(existentes, dict):
         resultado = {str(k).strip().upper(): v for k, v in existentes.items()}
     elif isinstance(existentes, list):
@@ -1146,9 +1232,19 @@ def resolver_enlaces_ir(tickers, existentes=None):
         return ticker.replace(".", "-")
 
     universo = list(dict.fromkeys(str(t).strip().upper() for t in tickers if t))
+    negativos_previos = {ticker for ticker in universo if resultado.get(ticker) == "__SIN_IR__"}
+    for ticker in universo:
+        if resultado.get(ticker) in (None, "__SIN_IR__") and ticker in IR_OFICIALES:
+            resultado[ticker] = IR_OFICIALES[ticker]
     pendientes = [
         ticker for ticker in universo
-        if (ticker not in resultado or resultado[ticker] is None) and ticker not in EFEC and not ticker.startswith("__")
+        if (
+            ticker not in EFEC and not ticker.startswith("__")
+            and (
+                ticker not in resultado or resultado[ticker] is None
+                or (reintentar_sin_ir and resultado[ticker] == "__SIN_IR__")
+            )
+        )
     ]
     if not pendientes:
         return resultado
@@ -1157,7 +1253,8 @@ def resolver_enlaces_ir(tickers, existentes=None):
         import yfinance as yf
 
         def consultar(ticker):
-            for intento in range(3):
+            max_intentos = 1 if ticker in negativos_previos else 3
+            for intento in range(max_intentos):
                 try:
                     info = yf.Ticker(ticker_yahoo(ticker)).info
                     url = info.get("irWebsite") if isinstance(info, dict) else None
@@ -1176,7 +1273,7 @@ def resolver_enlaces_ir(tickers, existentes=None):
                     validada, completa = _verificar_enlace_ir(enlace)
                     return ticker, validada, completa
                 except Exception:
-                    if intento == 2:
+                    if intento == max_intentos - 1:
                         return ticker, None, False
                     time.sleep(1.5 * (intento + 1))
 
@@ -6370,7 +6467,7 @@ def enriquecer_cache_industrias():
     existentes = dict(zip(tickers, datos.get("industria", [])))
     industrias = resolver_industrias(tickers, existentes)
     datos["industria"] = [industrias.get(t, "—") for t in tickers]
-    datos["ir"] = resolver_enlaces_ir(tickers, datos.get("ir", {}))
+    datos["ir"] = resolver_enlaces_ir(tickers, datos.get("ir", {}), reintentar_sin_ir=True)
     payload["D"] = datos
     guardar_cache(payload)
     return sum(valor != "—" for valor in datos["industria"])
@@ -6412,7 +6509,7 @@ async def construir():
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     industrias = resolver_industrias(D["t"], industrias_previas)
     D["industria"] = [industrias.get(t, "—") for t in D["t"]]
-    D["ir"] = resolver_enlaces_ir(D["t"], datos_previos.get("ir", {}))
+    D["ir"] = resolver_enlaces_ir(D["t"], datos_previos.get("ir", {}), reintentar_sin_ir=True)
     w0 = np.array([Peso_SPY, Peso_QQQ, Peso_BRK], float)
     if w0.sum() <= 0: raise ValueError("La asignación original suma 0%.")
     w = enteros(w0); aviso = "" if abs(w0.sum() - 100) < 1e-9 else f"La asignación ingresada sumaba {w0.sum():.0f}% y se reescaló a 100%. "
