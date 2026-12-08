@@ -3374,10 +3374,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1>.section-head,#w #p1>.ctl,#w #p1>.gr{flex:0 0 auto}
 #w #p1>.gr{margin-top:6px}
 #w #p1 .gr>div>div[id^="g"]{height:clamp(174px,25vh,218px)!important;min-height:174px}
-#w #p1 .table-count-head{min-width:74px;padding:4px 5px!important;text-align:center!important;vertical-align:middle!important}
-#w #p1 .table-count-head button{display:block;width:100%;margin:0 0 4px;padding:3px 4px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF!important;color:#542078!important;font:650 10px/1.1 var(--font-ui),sans-serif;cursor:pointer}
-#w #p1 .table-count-head button:hover{border-color:#A100FF;background:#F7F0FC!important}
-#w #p1 .table-count-head span{display:block;font-size:11px;font-weight:750}
+#w #p1 .tf thead tr:first-child th{position:sticky;top:0;z-index:4;padding:3px 5px!important;text-align:left!important;background:#20172A}
+#w #p1 .tf thead tr:nth-child(2) th{top:25px;z-index:3}
+#w #p1 .table-tools-head button{padding:3px 9px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF!important;color:#542078!important;font:650 10px/1.1 var(--font-ui),sans-serif;cursor:pointer}
+#w #p1 .table-tools-head button:hover{border-color:#A100FF;background:#F7F0FC!important}
 #w #p1>.sc{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
 #w .weight-head-side{flex:0 0 224px;width:224px}
 #w .positions-control,#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
@@ -3845,7 +3845,8 @@ function renderDetalle(c){
     return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
-  tabla.innerHTML='<thead><tr><th class="table-count-head"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Restablecer</button><span># '+filas.length+'</span></th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  tabla.innerHTML='<thead><tr><th colspan="10" class="table-tools-head"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Restablecer</button></th></tr><tr><th># '+filas.length+'</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  $('resetTableFilters').onclick=()=>{Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();};
   return {baseRows,filas};
 }
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4001,7 +4002,7 @@ $('topCoverage').oninput=e=>{
 };
 $('tf').addEventListener('input',e=>{const control=e.target.closest('input[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.type==='search'?control.selectionStart:null;filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"]');if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}});});
 $('tf').addEventListener('change',e=>{const control=e.target.closest('select[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value;if(clave==='sector'&&valor&&SECTORES_GICS.includes(valor)&&!sectorDrill){entrarSector(valor);return;}filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('select[data-filter="'+clave+'"]');if(nuevo)nuevo.focus();});});
-$('tf').addEventListener('click',e=>{if(!e.target.closest('#resetTableFilters'))return;Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();});
+
 $('drillBack').onclick=volverExploracion;$('drillBackPortfolio').onclick=volverExploracion;
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};
