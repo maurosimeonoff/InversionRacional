@@ -111,6 +111,9 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('<option value="">Todos</option>', source)
         self.assertIn("v==='No aplica'?'—':v", source)
 
+    def test_numeracion_de_detalle_queda_centrada_verticalmente(self):
+        self.assertIn("#w .tf td:first-child{vertical-align:middle!important;text-align:center!important}", self.source)
+
     def test_consolidado_muestra_cantidad_de_sectores_presentes_sin_fijar_11(self):
         inicio = self.source.index("function render(){")
         fin = self.source.index("let q=0", inicio)
