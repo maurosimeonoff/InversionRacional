@@ -50,7 +50,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Dependencias de generación y pruebas
-        run: pip install -q pandas numpy requests openpyxl lxml pypdf
+        run: pip install -q pandas numpy requests openpyxl lxml pypdf yfinance
       - name: Verificar sonido versionado
         run: |
           test -s docs/sounds/cash-register.mp3
