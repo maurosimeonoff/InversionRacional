@@ -3333,7 +3333,7 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Ajustá SPY, QQQ y BRK para observar la exposición final.',
     para:'<ul><li>Ajustá los pesos y guardá la mezcla con Establecer.</li><li>Igual reparte el capital en 34/33/33.</li></ul>',
-    lectura:'<ul><li><b>Gráficos:</b> Ponderación sincroniza posiciones y cobertura; los demás conservan la asignación.</li><li><b>Detalle:</b> permite filtrar y ordenar. Sector sigue GICS; Industria usa Yahoo Finance. Los filtros no modifican los gráficos.</li></ul>',
+    lectura:'<ul><li><b>Cartera:</b> conserva la asignación elegida; Ponderación sincroniza posiciones y cobertura.</li><li><b>Detalle:</b> permite filtrar y ordenar. Sector sigue GICS; Industria usa Yahoo Finance. Los filtros no modifican los gráficos.</li></ul>',
     premisas:'<ul><li>Los aportes combinan tenencias y asignación elegida.</li><li>BRK se desarma dentro de SPY para evitar doble conteo.</li></ul>'
   },
   2:{
