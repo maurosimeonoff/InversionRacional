@@ -166,12 +166,12 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(resultado["AAPL"], "https://investor.apple.com/investor-relations/")
         self.assertEqual(resultado["MSFT"], existentes["MSFT"])
         self.assertGreaterEqual(len(app.IR_OFICIALES), 200)
-        self.assertNotIn("SPCX", app.IR_OFICIALES)
+        self.assertEqual(app.IR_OFICIALES["SPCX"], "https://ir.spacex.com/investors/")
         self.assertEqual(
             {
                 ticker: app.IR_OFICIALES[ticker]
                 for ticker in (
-                    "ADBE", "CMCSA", "8053:TYO", "8058:TYO", "MAR",
+                    "ADBE", "CMCSA", "8053:TYO", "8058:TYO", "SPCX", "MAR",
                     "ACGL", "ARES", "BA", "DHI", "ERIE", "EXC",
                     "NWS", "RMD", "SCHW", "TFC", "TTWO", "HONA", "VMRK", "VYLR"
                 )
@@ -181,6 +181,7 @@ class CarteraInterfazTests(unittest.TestCase):
                 "CMCSA": "https://www.cmcsa.com/investors",
                 "8053:TYO": "https://www.sumitomocorp.com/en/jp/ir/",
                 "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
+                "SPCX": "https://ir.spacex.com/investors/",
                 "MAR": "https://marriott.gcs-web.com/investor-relations",
                 "ACGL": "https://ir.archgroup.com/overview/",
                 "ARES": "https://www.ir.ares.com/",

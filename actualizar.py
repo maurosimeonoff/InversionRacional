@@ -1312,6 +1312,7 @@ IR_OFICIALES = {
     "PYPL": "https://investor.pypl.com/",
     # Directorio ampliado: emisores con página oficial de Relaciones con Inversores.
     "8053:TYO": "https://www.sumitomocorp.com/en/jp/ir/",
+    "SPCX": "https://ir.spacex.com/investors/",
     "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
     "8766:TYO": "https://www.tokiomarinehd.com/en/ir/",
     "ACGL": "https://ir.archgroup.com/overview/",
