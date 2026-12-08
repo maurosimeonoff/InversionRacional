@@ -4040,7 +4040,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
-<div class="section-head"><h1 id="brkFinTitle">Resultados de Berkshire Hathaway<span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
+<div class="section-head"><h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
 <div id="brkFlow"></div>
 
 </section>
@@ -5409,7 +5409,7 @@ function renderBrkFinanzas(){
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
     Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
   }
-  $('brkFinSub').textContent=BF.periodo+' versus '+BF.comparacion+' · importes en miles de millones de USD · ';
+  $('brkFinSub').textContent=BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+' · importes en miles de millones de USD · ';
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
   let nota=BF.puente_completo
     ?'Ingresos segmentados y resultado consolidado, conciliados con el '
@@ -5429,11 +5429,10 @@ function renderBrkFinanzas(){
     box.appendChild(document.createTextNode('.'));
   }
   const compacto=window.innerWidth<900;
-  const operativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
-  const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
-  const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
-  const fmtPct=(c,p)=>{if(p===0)return 's/d';const cambio=(c-p)/Math.abs(p)*100;return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'%';};
-  $('brkFinMargin').textContent=' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' en '+BF.periodo+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+' en '+BF.comparacion;
+  const resultadoOperativoActual=BF.actual.ingresos-BF.actual.gastos;
+  const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
+  const margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null;
+  const margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null;
   const flow=$('brkFlow');
   const height=Math.max(320,flow.clientHeight||Math.max(320,window.innerHeight-180));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
