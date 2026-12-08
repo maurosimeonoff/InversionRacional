@@ -1128,8 +1128,8 @@ def _enlace_ir_desde_homepage(homepage):
         return None, True
 
 
-# Páginas oficiales de Relaciones con Inversores comprobadas el 08/12/2026.
-# Se usan solo cuando el caché no tiene una URL válida; no se infieren dominios por ticker.
+# Directorio central de destinos oficiales de Relaciones con Inversores.
+# Se aplica a símbolos nuevos o sin URL; los demás se descubren dinámicamente desde Yahoo Finance.
 IR_OFICIALES = {
     "AAPL": "https://investor.apple.com/investor-relations/",
     "GOOG": "https://abc.xyz/investor/",
