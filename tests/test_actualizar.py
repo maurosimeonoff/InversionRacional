@@ -173,7 +173,7 @@ class CarteraInterfazTests(unittest.TestCase):
                 for ticker in (
                     "ADBE", "CMCSA", "8053:TYO", "8058:TYO", "SPCX", "MAR",
                     "ACGL", "ARES", "BA", "DHI", "ERIE", "EXC",
-                    "NWS", "RMD", "SCHW", "TFC", "TTWO", "HONA", "VMRK", "VYLR"
+                    "GPC", "NWS", "RMD", "SCHW", "TFC", "TTWO", "HONA", "VMRK", "VYLR"
                 )
             },
             {
@@ -182,6 +182,7 @@ class CarteraInterfazTests(unittest.TestCase):
                 "8053:TYO": "https://www.sumitomocorp.com/en/jp/ir/",
                 "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
                 "SPCX": "https://ir.spacex.com/investors/",
+                "GPC": "https://www.genpt.com/overview",
                 "MAR": "https://marriott.gcs-web.com/investor-relations",
                 "ACGL": "https://ir.archgroup.com/overview/",
                 "ARES": "https://www.ir.ares.com/",

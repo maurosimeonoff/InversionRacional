@@ -1255,6 +1255,7 @@ IR_OFICIALES = {
     "MA": "https://investor.mastercard.com/",
     "ABBV": "https://investors.abbvie.com/",
     "GILD": "https://investors.gilead.com/",
+    "GPC": "https://www.genpt.com/overview",
     "QCOM": "https://investor.qualcomm.com/",
     "HD": "https://ir.homedepot.com/",
     "VRTX": "https://investors.vrtx.com/",
