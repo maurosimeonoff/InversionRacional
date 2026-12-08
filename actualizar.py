@@ -1148,7 +1148,7 @@ def resolver_enlaces_ir(tickers, existentes=None):
     universo = list(dict.fromkeys(str(t).strip().upper() for t in tickers if t))
     pendientes = [
         ticker for ticker in universo
-        if ticker not in resultado and ticker not in EFEC and not ticker.startswith("__")
+        if (ticker not in resultado or resultado[ticker] is None) and ticker not in EFEC and not ticker.startswith("__")
     ]
     if not pendientes:
         return resultado
@@ -1185,10 +1185,10 @@ def resolver_enlaces_ir(tickers, existentes=None):
             consultas = list(pool.map(consultar, pendientes))
         for ticker, url, completa in consultas:
             if completa:
-                resultado[ticker] = url
-        verificados = sum(bool(url) for url in resultado.values())
+                resultado[ticker] = url if url else "__SIN_IR__"
+        verificados = sum(isinstance(url, str) and url.startswith("https://") for url in resultado.values())
         errores = [ticker for ticker, _, completa in consultas if not completa]
-        sin_ir = sum(1 for ticker in universo if ticker in resultado and not resultado[ticker])
+        sin_ir = sum(1 for ticker in universo if resultado.get(ticker) == "__SIN_IR__")
         print(
             f"Relaciones con inversores: {verificados} enlaces oficiales validados; "
             f"{sin_ir} perfiles sin URL IR; {len(errores)} consultas pendientes de reintento "

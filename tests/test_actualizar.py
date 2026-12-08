@@ -53,6 +53,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('info.get("irWebsite")', source)
         self.assertIn('class="ticker-ir"', source)
         self.assertIn('D.ir?.[D.t[i]]', source)
+        self.assertIn('resultado[ticker] is None', source)
+        self.assertIn('__SIN_IR__', source)
         self.assertIn('width:19%', source)
 
 
@@ -74,7 +76,7 @@ class CarteraInterfazTests(unittest.TestCase):
             )
 
     def test_resolver_ir_reutiliza_el_cache_sin_consultas(self):
-        existentes = {"AAPL": "https://investor.apple.com/", "MSFT": None}
+        existentes = {"AAPL": "https://investor.apple.com/", "MSFT": "__SIN_IR__"}
         self.assertEqual(
             app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes),
             existentes,
