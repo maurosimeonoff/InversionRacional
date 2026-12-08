@@ -45,6 +45,23 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("tabla.innerHTML=", render)
         self.assertIn("Sin posiciones para la asignación actual.", render)
 
+
+    def test_boton_limpiar_y_enlaces_ir_en_simbolos(self):
+        source = self.source
+        self.assertIn('>Limpiar</button>', source)
+        self.assertNotIn('>Restablecer</button>', source)
+        self.assertIn('info.get("irWebsite")', source)
+        self.assertIn('class="ticker-ir"', source)
+        self.assertIn('D.ir?.[D.t[i]]', source)
+        self.assertIn('width:19%', source)
+
+    def test_resolver_ir_reutiliza_el_cache_sin_consultas(self):
+        existentes = {"AAPL": "https://investor.apple.com/", "MSFT": None}
+        self.assertEqual(
+            app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes),
+            existentes,
+        )
+
     def test_otros_se_oculta_del_anillo_si_redondea_a_cero(self):
         inicio = self.source.index("function renderDetalle(c)")
         fin = self.source.index("function sync()", inicio)
@@ -92,8 +109,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('class="coverage-control"', cartera)
         self.assertLess(cartera.index('id="topCoverage"'), cartera.index('<div id="g2">'))
         self.assertNotIn('id="tableTools"', cartera)
-        self.assertIn("filas===1?.72:filas===2?.45:.24", source)
-        self.assertIn("filas===1?200:140", source)
+        self.assertIn("#w #p1>.gr{flex:3 1 0!important", source)
+        self.assertIn("#w #p1>.sc{flex:2 1 0!important", source)
 
     def test_posiciones_permite_todo_el_universo_y_el_grafico_reduce_etiquetas(self):
         source = self.source
@@ -152,6 +169,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("new Set(visibleRows.filter(", render)
         self.assertIn("if(visibleRows.some(r=>r.l==='Efectivo'))", render)
         self.assertIn("if(visibleRows.some(r=>r.l==='Privados BRK'))", render)
+        self.assertIn("clasesSector.push('Privados')", render)
+        self.assertIn("Residual implícito de BRK; no es una valuación de negocios privados", source)
         self.assertIn("No hay activos para la selección actual.", render)
 
     def test_consolidado_muestra_cantidad_de_sectores_presentes_sin_fijar_11(self):

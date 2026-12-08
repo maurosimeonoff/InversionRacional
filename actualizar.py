@@ -1050,6 +1050,89 @@ def resolver_industrias(tickers, existentes=None):
     return resultado
 
 
+def _verificar_enlace_ir(url):
+    """Devuelve una URL HTTPS funcional y si la consulta pudo completarse."""
+    valor = str(url or "").strip()
+    if not valor:
+        return None, True
+    if not urlparse(valor).scheme:
+        valor = "https://" + valor.lstrip("/")
+    partes = urlparse(valor)
+    if partes.scheme.lower() not in ("http", "https") or not partes.netloc:
+        return None, True
+    try:
+        respuesta = requests.get(
+            valor,
+            headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*"},
+            timeout=(4, 8), allow_redirects=True, stream=True
+        )
+        estado, destino = respuesta.status_code, respuesta.url
+        respuesta.close()
+    except requests.RequestException:
+        return None, False
+    final = urlparse(str(destino or ""))
+    if 200 <= estado < 400 and final.scheme.lower() == "https" and final.netloc:
+        return str(destino), True
+    return None, True
+
+
+def resolver_enlaces_ir(tickers, existentes=None):
+    """Obtiene irWebsite del perfil Yahoo y conserva solo destinos oficiales verificables."""
+    if isinstance(existentes, dict):
+        resultado = {str(k).strip().upper(): v for k, v in existentes.items()}
+    elif isinstance(existentes, list):
+        resultado = {str(t).strip().upper(): v for t, v in zip(tickers, existentes)}
+    else:
+        resultado = {}
+    alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
+
+    def ticker_yahoo(ticker):
+        if ticker in alias_yahoo:
+            return alias_yahoo[ticker]
+        if re.match(r"^[0-9]{4}:TYO$", ticker):
+            return ticker.replace(":TYO", ".T")
+        return ticker.replace(".", "-")
+
+    universo = list(dict.fromkeys(str(t).strip().upper() for t in tickers if t))
+    pendientes = [
+        ticker for ticker in universo
+        if ticker not in resultado and ticker not in EFEC and not ticker.startswith("__")
+    ]
+    if not pendientes:
+        return resultado
+
+    try:
+        import yfinance as yf
+
+        def consultar(ticker):
+            try:
+                info = yf.Ticker(ticker_yahoo(ticker)).info
+                url = info.get("irWebsite") if isinstance(info, dict) else None
+                if not url:
+                    return ticker, None, True
+                validada, completa = _verificar_enlace_ir(url)
+                return ticker, validada, completa
+            except Exception:
+                return ticker, None, False
+
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            consultas = list(pool.map(consultar, pendientes))
+        for ticker, url, completa in consultas:
+            if completa:
+                resultado[ticker] = url
+        verificados = sum(bool(url) for url in resultado.values())
+        print(
+            f"Relaciones con inversores: {verificados} enlaces oficiales verificados; "
+            f"{len(pendientes)} símbolos consultados."
+        )
+        errores = [ticker for ticker, _, completa in consultas if not completa]
+        if errores:
+            print("Perfiles IR pendientes por error de consulta: " + ", ".join(errores[:8]))
+    except Exception as exc:
+        print(f"No se pudieron consultar enlaces IR: {type(exc).__name__}: {str(exc)[:160]}")
+    return resultado
+
+
 def proc_spy(b):
     raw = pd.read_excel(io.BytesIO(b), header=None)
     fecha = next((iso(m.group(1)) for v in raw.head(12).to_numpy().ravel() for m in [re.search(r"As\s+of\s+(\d{1,2}-[A-Za-z]{3}-\d{2,4})", str(v), re.I)] if m), None)
@@ -2739,14 +2822,16 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .tf th{text-align:center!important}
 #w .tf td:first-child{vertical-align:middle!important;text-align:center!important}
 #w .tf th .th-filter{align-items:center;text-align:center}
-#w .tf th:nth-child(1){width:4%}
-#w .tf th:nth-child(2){width:7%}
-#w .tf th:nth-child(3){width:19%}
-#w .tf th:nth-child(4){width:12%}
-#w .tf th:nth-child(5){width:13%}
-#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9){width:8%}
-#w .tf th:nth-child(10){width:13%}
+#w .tf th:nth-child(1),#w .tf td:nth-child(1){width:4%}
+#w .tf th:nth-child(2),#w .tf td:nth-child(2){width:8%}
+#w .tf th:nth-child(3),#w .tf td:nth-child(3){width:17%}
+#w .tf th:nth-child(4),#w .tf td:nth-child(4){width:10%}
+#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:19%}
+#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:8%}
+#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:10%}
 #w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left;white-space:normal;overflow-wrap:anywhere}
+#w .tf td:nth-child(2) .ticker-ir{color:#D5A9FF;font-weight:700;text-decoration:underline;text-decoration-color:rgba(213,169,255,.42);text-underline-offset:2px}
+#w .tf td:nth-child(2) .ticker-ir:hover{color:#FFFFFF;text-decoration-color:#A100FF}
 @media(max-width:460px){#w .weight-head-side{flex-basis:145px}#w .positions-control{grid-template-columns:auto 38px minmax(42px,1fr);gap:3px}#w .positions-control input[type=number]{width:38px}}
 
 @media(max-width:460px){#w .weight-head{gap:6px}#w .weight-head label{font-size:10px}#w .weight-head input[type=number]{width:48px}}
@@ -3371,9 +3456,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 
 /* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
-#w #p1>.section-head,#w #p1>.ctl,#w #p1>.gr{flex:0 0 auto}
-#w #p1>.gr{margin-top:6px}
-#w #p1 .gr>div>div[id^="g"]{height:clamp(174px,25vh,218px)!important;min-height:174px}
+#w #p1>.section-head,#w #p1>.ctl{flex:0 0 auto}
+#w #p1>.gr{flex:3 1 0!important;height:0!important;min-height:0!important;margin-top:6px}
+#w #p1>.gr>div{display:flex;flex-direction:column;min-width:0;min-height:0}
+#w #p1 .gr>div>div[id^="g"]{flex:1 1 0;height:0!important;min-height:0!important;width:100%}
+#w #p1>.sc{flex:2 1 0!important;height:0!important;min-height:0;max-height:none;overflow:auto}
 #w #p1 .tf thead tr:first-child th{position:sticky;top:0;z-index:4;padding:3px 5px!important;text-align:left!important;background:#20172A}
 #w #p1 .tf thead tr:nth-child(2) th{top:25px;z-index:3}
 #w #p1 .table-tools-head button{padding:3px 9px;border:1px solid #BDBDBD;border-radius:5px;background:#FFFFFF!important;color:#542078!important;font:650 10px/1.1 var(--font-ui),sans-serif;cursor:pointer}
@@ -3766,19 +3853,11 @@ function volverExploracion(){
   sync();go();
 }
 
-function ajustarAlturas(){
-  const columnas=window.innerWidth<=460?1:window.innerWidth<=1250?2:3;
-  const filas=Math.ceil(3/columnas);
-  const factor=filas===1?.72:filas===2?.45:.24;
-  const minimo=window.innerWidth<=680?220:filas===1?200:140;
-  const h=Math.max(window.innerWidth<=680?minimo:Math.max(112,minimo-28),Math.min(620,Math.round((window.innerHeight-170)*factor/filas)-28));
-  ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
-}
-ajustarAlturas();
+
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
-  for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual de mercado implícito de Berkshire: capitalización − acciones − efectivo (no es una valuación de negocios)',sector:'Privados BRK',S:0,Q:0,B:pb*D.bp/100};
+  for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Privados BRK',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -3853,10 +3932,12 @@ function renderDetalle(c){
   const selectFuente='<select class="table-filter" data-filter="fuente" aria-label="Filtrar por fuentes">'+fuentes.map(([v,l])=>'<option value="'+v+'"'+(filtrosDetalle.fuente===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   const filasHtml=filas.map((r,i)=>{
     const fuentesFila=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
-    return '<tr><td>'+String(i+1)+'</td><td>'+escHtml(r.t)+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
+    const textoSimbolo=r.l==='Privados BRK'?'Privados':r.t;
+    const simbolo=r.ir&&String(r.ir).startsWith('https://')?'<a class="ticker-ir" href="'+escHtml(r.ir)+'" target="_blank" rel="noopener noreferrer" title="Abrir relaciones con inversores oficiales">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
+    return '<tr><td>'+String(i+1)+'</td><td>'+simbolo+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
-  tabla.innerHTML='<thead><tr><th colspan="10" class="table-tools-head"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Restablecer</button></th></tr><tr><th># '+filas.length+'</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  tabla.innerHTML='<thead><tr><th colspan="10" class="table-tools-head"><button id="resetTableFilters" type="button" title="Quita los filtros de la tabla y vuelve al universo completo">Limpiar</button></th></tr><tr><th># '+filas.length+'</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
   $('resetTableFilters').onclick=()=>{Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();};
   return {baseRows,filas};
 }
@@ -3893,7 +3974,7 @@ function render(){
   const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
-  if(visibleRows.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados BRK');
+  if(visibleRows.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
   if(visibleRows.some(r=>r.sector==='No aplica'))clasesSector.push('Otros');
   $('s3').textContent=clasesSector.join(' · ');
@@ -3902,7 +3983,7 @@ function render(){
    Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1',ks.length,ks))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
   conectarClick('g1',p=>{if(sectorDrill)return;const k=({SPY:'S',QQQ:'Q',BRK:'B'})[String(p.label||'').toUpperCase()];if(k&&w[k]!==100)entrarFuente(k);});
   const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
-  const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados BRK':r.l==='Efectivo'?'Efectivo':r.t);
+  const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
   visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(acumuladoActual);});
   const maxEtiquetas=Math.min(cantidad,18);
@@ -3959,9 +4040,9 @@ function render(){
       const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
     const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(scopeTotal>0&&Math.round(100*g.T/scopeTotal)>0)).sort((a,b)=>b.T-a.T);
-    const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
+    const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',gruposSector.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
+    Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',gruposSector.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(sectorDrill||industryDrill)return;if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
@@ -4049,7 +4130,7 @@ const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:
 let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null;
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
 let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
-window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
+window.addEventListener('resize',()=>{if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const chartColor=k=>k==='OPT'?'#BE82FF':k==='CG'?'#F5F1FA':'#928B9B',colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
   const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
@@ -5092,7 +5173,7 @@ function resizeSPX(){['spxGrowth','spxAnnualRelation','spxPe','spxPeDist'].forEa
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
-  ajustarAlturas();
+  
   if(cmpOK&&tab===2)drawC();
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
@@ -6217,6 +6298,7 @@ def enriquecer_cache_industrias():
     existentes = dict(zip(tickers, datos.get("industria", [])))
     industrias = resolver_industrias(tickers, existentes)
     datos["industria"] = [industrias.get(t, "—") for t in tickers]
+    datos["ir"] = resolver_enlaces_ir(tickers, datos.get("ir", {}))
     payload["D"] = datos
     guardar_cache(payload)
     return sum(valor != "—" for valor in datos["industria"])
@@ -6258,6 +6340,7 @@ async def construir():
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     industrias = resolver_industrias(D["t"], industrias_previas)
     D["industria"] = [industrias.get(t, "—") for t in D["t"]]
+    D["ir"] = resolver_enlaces_ir(D["t"], datos_previos.get("ir", {}))
     w0 = np.array([Peso_SPY, Peso_QQQ, Peso_BRK], float)
     if w0.sum() <= 0: raise ValueError("La asignación original suma 0%.")
     w = enteros(w0); aviso = "" if abs(w0.sum() - 100) < 1e-9 else f"La asignación ingresada sumaba {w0.sum():.0f}% y se reescaló a 100%. "
