@@ -123,7 +123,9 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('id="resetTableFilters"', source)
         self.assertIn("$('resetTableFilters').onclick=", source)
         self.assertIn("const filas=(renderDetalle(calc())?.filas||[])", source)
-        self.assertIn("Los primeros '+cantidad+' de '+visibleRows.length+' activos concentran el '", source)
+        self.assertIn("const porcentajeActivos=visibleRows.length?Math.round(100*cantidad/visibleRows.length):0", source)
+        self.assertIn("'El '+porcentajeActivos+'% de los activos concentra el '", source)
+        self.assertLess(source.index('class=\"table-tools-head\"'), source.index('<th># '+filas.length+'</th>'))
 
     def test_posiciones_sin_tope_arbitrario_y_grafico_legible_hasta_el_universo(self):
         source = self.source
