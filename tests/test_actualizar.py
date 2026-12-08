@@ -2978,7 +2978,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(any("nov1025.pdf" in c["url"] for c in citas))
         self.assertTrue(any("nov1626.pdf" in c["url"] for c in citas))
         self.assertTrue(any("sep1826.pdf" in c["url"] for c in citas))
-        normalizados = [re.sub(r"\\s+", " ", c["text"].strip()).casefold() for c in citas]
+        normalizados = [re.sub(r"\s+", " ", c["text"].strip()).casefold() for c in citas]
         self.assertEqual(len(normalizados), len(set(normalizados)))
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn('id="finSplashQuoteCount"', source)
