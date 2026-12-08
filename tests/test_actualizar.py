@@ -95,6 +95,22 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("filas===1?.72:filas===2?.45:.28", source)
         self.assertIn("filas===1?200:140", source)
 
+    def test_posiciones_permite_todo_el_universo_y_el_grafico_reduce_etiquetas(self):
+        source = self.source
+        self.assertNotIn("MAX_POSICIONES_GRAFICO", source)
+        self.assertIn("const maxPosiciones=Math.max(1,visibleRows.length)", source)
+        self.assertIn('id="topNRange" type="range" min="1" max="536"', source)
+        self.assertIn("tickvals:etiquetasEje", source)
+        self.assertIn("if(cantidad<=16)", source)
+        self.assertIn("acciones.slice().sort((a,b)=>b.T-a.T", source)
+        self.assertIn("orientation:'h'", source)
+
+    def test_filtro_sector_muestra_todos_guion_y_luego_alfabetico(self):
+        source = self.source
+        self.assertIn("a==='No aplica'?-1:b==='No aplica'?1:a.localeCompare(b,'es')", source)
+        self.assertIn('<option value="">Todos</option>', source)
+        self.assertIn("v==='No aplica'?'—':v", source)
+
     def test_consolidado_muestra_cantidad_de_sectores_presentes_sin_fijar_11(self):
         inicio = self.source.index("function render(){")
         fin = self.source.index("let q=0", inicio)
