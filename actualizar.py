@@ -400,6 +400,39 @@ SUBS_ENLACES_GENERICOS = {
     "privacy policy", "terms of use", "terms and conditions",
 }
 
+# Destinos canónicos observados al auditar los enlaces publicados por Berkshire Hathaway.
+# El resto conserva su dominio original y pasa a HTTPS.
+SUBS_URLS_CANONICAS = {
+    "www.brick.com": "https://brick.com/",
+    "www.berkshirehathawayenergyco.com": "https://www.brkenergy.com/",
+    "www.bhhc.com": "https://bhhc.com/",
+    "www.bnsf.com": "https://bnsf.com/",
+    "www.benjaminmoore.com": "https://www.benjaminmoore.com/en-us",
+    "www.brooksrunning.com": "https://www.brooksrunning.com/en_us",
+    "www.csi-omaha.com": "https://csi-omaha.com/",
+    "www.dairyqueen.com": "https://www.dairyqueen.com/en-us/",
+    "www.duracell.com": "https://duracell.com/",
+    "www.genre.com": "https://www.genre.com/int",
+    "www.hhbrown.com": "https://www.berkshirehathawayshoes.com/",
+    "www.larsonjuhl.com": "https://www.larsonjuhl.com/en-US/",
+    "www.louis-moto.com": "https://www.louis-moto.com/en-ww/startseite",
+    "www.netjets.com": "https://www.netjets.com/en-us/",
+    "pilotflyingj.com": "https://pilotcompany.com/",
+    "www.shawinc.com": "https://shawinc.com/",
+    "www.starfurniture.com": "https://starfurniture.com/",
+    "www.tti.com": "https://www.tti.com/content/ttiinc/en.html",
+}
+
+def url_subsidiaria_canonica(url):
+    url = unescape(str(url or "").strip())
+    partes = urlparse(url)
+    host = (partes.hostname or "").lower()
+    if host in SUBS_URLS_CANONICAS:
+        return SUBS_URLS_CANONICAS[host]
+    if partes.scheme.lower() == "http":
+        return partes._replace(scheme="https").geturl()
+    return url
+
 def clave_alfabetica_subs(nombre):
     import unicodedata
     normalizado = unicodedata.normalize("NFKD", str(nombre))
@@ -4155,7 +4188,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
 <h1 id="privadosTitle">__TITULO_PRIVADOS__</h1>
-<div class="sub">Directorio oficial; conteo por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener" title="Abrir directorio de subsidiarias del sitio oficial de Berkshire Hathaway">Subsidiarias oficiales de Berkshire Hathaway</a>.</div>
+<div class="sub">El listado sigue los enlaces publicados por Berkshire Hathaway; el conteo es por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer" title="Abrir directorio de subsidiarias según el sitio oficial de Berkshire Hathaway">Subsidiarias según el sitio oficial de Berkshire Hathaway</a>.</div>
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
@@ -6660,11 +6693,15 @@ def resultados_brk_con_respaldo(error):
     return {**previo, "actualizacion_error": mensaje}
 
 def normalizar_directorio_html(fragmento):
-    # Ordena alfabéticamente también los cachés que ya contienen <li>.
-    if not re.search(r"<(?:li|div)\b", fragmento, re.I):
+    # Ordena alfabéticamente y sustituye destinos antiguos por las URL canónicas verificadas.
+    if not re.search(r"<(?:li|div)\\b", fragmento, re.I):
         return fragmento
     from lxml import etree, html as lxml_html
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
+    for enlace in raiz.xpath(".//a[@href]"):
+        enlace.set("href", url_subsidiaria_canonica(enlace.get("href")))
+        enlace.set("target", "_blank")
+        enlace.set("rel", "noopener noreferrer")
     items = raiz.xpath(".//li[.//a[@href]]")
     if items:
         items.sort(key=lambda nodo: clave_alfabetica_subs(nodo.xpath(".//a[@href]")[0].text_content()))
@@ -6674,7 +6711,7 @@ def normalizar_directorio_html(fragmento):
         return fragmento
     enlaces = sorted(enlaces, key=lambda item: clave_alfabetica_subs(item[0]))
     return "".join(
-        f'<li><a href="{escape(url, quote=True)}" target="_blank" rel="noopener">{escape(nombre)}</a></li>'
+        f'<li><a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{escape(nombre)}</a></li>'
         for nombre, url in enlaces if nombre and url
     )
 
