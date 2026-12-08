@@ -146,6 +146,12 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
         self.assertIn("const industria=r.industria&&r.industria!=='—'?r.industria:'Sin industria informada'", source)
         self.assertIn("gruposIndustria.map(g=>g.T)", source)
+        self.assertIn("if(sectorDrill){entrarIndustria(etiqueta);return;}", source)
+        self.assertIn("const totalIndustria=acciones.reduce((a,r)=>a+r.T,0)", source)
+        self.assertIn("100*r.T/totalIndustria", source)
+        self.assertIn("const trazaAcciones=pie(etiquetasAcciones,pesosIndustria", source)
+        self.assertIn("baseRows=industryDrill?sectorRows.filter", source)
+        self.assertIn("function limpiarFiltrosExploracion()", source)
 
     def test_filtros_estan_integrados_en_los_encabezados_y_ordenan_por_final(self):
         source = self.source
