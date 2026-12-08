@@ -172,8 +172,8 @@ class CarteraInterfazTests(unittest.TestCase):
                 ticker: app.IR_OFICIALES[ticker]
                 for ticker in (
                     "ADBE", "CMCSA", "8053:TYO", "8058:TYO", "MAR",
-                    "ACGL", "BA", "DHI", "RMD", "TFC", "TTWO",
-                    "HONA", "VMRK", "VYLR"
+                    "ACGL", "ARES", "BA", "DHI", "ERIE", "EXC",
+                    "NWS", "RMD", "SCHW", "TFC", "TTWO", "HONA", "VMRK", "VYLR"
                 )
             },
             {
@@ -183,9 +183,14 @@ class CarteraInterfazTests(unittest.TestCase):
                 "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
                 "MAR": "https://marriott.gcs-web.com/investor-relations",
                 "ACGL": "https://ir.archgroup.com/overview/",
+                "ARES": "https://www.ir.ares.com/",
                 "BA": "https://investors.boeing.com/investors/overview/",
                 "DHI": "https://investor.drhorton.com/",
+                "ERIE": "https://www.erieinsurance.com/investors",
+                "EXC": "https://investors.exeloncorp.com/",
+                "NWS": "https://investors.newscorp.com/",
                 "RMD": "https://investor.resmed.com/",
+                "SCHW": "https://www.aboutschwab.com/investor-relations",
                 "TFC": "https://ir.truist.com/",
                 "TTWO": "https://www.take2games.com/ir",
                 "HONA": "https://investor.honeywellaerospace.com/",
