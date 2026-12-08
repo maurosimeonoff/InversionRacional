@@ -858,6 +858,10 @@ def normalizar_industria_yahoo(valor):
         "semiconductors": "Semiconductores",
         "softwareapplication": "Programas de aplicación",
         "softwareinfrastructure": "Programas de infraestructura",
+        "softwareeinfraestructura": "Programas de infraestructura",
+        "softwaredeaplicaciones": "Programas de aplicación",
+        "contenidoeinformaciondeinternet": "Contenidos e información en internet",
+        "productosdelhogarycuidadopersonal": "Productos para el hogar y cuidado personal",
         "solar": "Energía solar",
         "advertisingagencies": "Agencias de publicidad",
         "broadcasting": "Radiodifusión",
@@ -994,6 +998,7 @@ def normalizar_industria_yahoo(valor):
         "utilitiesregulatedwater": "Servicios de agua regulados",
         "utilitiesrenewable": "Servicios de energía renovable",
     }
+    if bruto in traducciones.values(): return bruto
     return traducciones.get(clave, "Otra industria")
 
 
@@ -1005,6 +1010,8 @@ def resolver_industrias(tickers, existentes=None):
         for t, v in (existentes or {}).items()
         if v is not None and str(v).strip().casefold() not in placeholders
     }
+    # Reprocesa también los nombres del caché: evita conservar etiquetas inglesas de versiones anteriores.
+    resultado = {ticker: normalizar_industria_yahoo(industria) or industria for ticker, industria in resultado.items()}
     alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
     def ticker_yahoo(ticker):
         if ticker in alias_yahoo: return alias_yahoo[ticker]
