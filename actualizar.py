@@ -6694,7 +6694,7 @@ def resultados_brk_con_respaldo(error):
 
 def normalizar_directorio_html(fragmento):
     # Ordena alfabéticamente y sustituye destinos antiguos por las URL canónicas verificadas.
-    if not re.search(r"<(?:li|div)\\b", fragmento, re.I):
+    if not re.search(r"<(?:li|div)\b", fragmento, re.I):
         return fragmento
     from lxml import etree, html as lxml_html
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
