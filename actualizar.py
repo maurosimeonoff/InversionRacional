@@ -4671,7 +4671,7 @@ function render(){
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
-    const totalIndustria=acciones.reduce((a,r)=>a+r.T,0),cantidadConsolidado=Math.min(10,acciones.length);
+    const totalIndustria=acciones.reduce((a,r)=>a+r.T,0),cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length);
     const principales=acciones.slice(0,cantidadConsolidado),restantes=acciones.slice(cantidadConsolidado);
     const filasPie=principales.map(r=>({l:r.t,v:totalIndustria>0?100*r.T/totalIndustria:0,info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
     if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasPie.push({l:'Resto',v:totalIndustria>0?100*pesoResto/totalIndustria:0,info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
@@ -4687,7 +4687,7 @@ function render(){
       const g=porIndustria.get(industria);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
     const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
-    const principales=gruposIndustria.slice(0,10),restantes=gruposIndustria.slice(10);
+    const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length),principales=gruposIndustria.slice(0,cantidadConsolidado),restantes=gruposIndustria.slice(cantidadConsolidado);
     const filasPie=principales.map(g=>({l:g.sector,v:g.T,info:'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g)}));
     if(restantes.length){const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});filasPie.push({l:'Resto',v:resto.T,info:restantes.length+' industrias agrupadas · Aportes: '+detalleOrigen(resto)});}
     const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
