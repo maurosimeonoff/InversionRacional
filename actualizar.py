@@ -3924,7 +3924,7 @@ function render(){
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
     Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
   }
-  conectarHover('g3','pie');
+  conectarHover('g3',industryDrill?'bar':'pie');
   conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(industryDrill)return;if(sectorDrill)entrarIndustria(etiqueta);else if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
 const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
