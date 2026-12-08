@@ -3873,7 +3873,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución, el rendimiento y el riesgo de distintas series.',
     para:'<ul><li>Elegí las series y el período que querés comparar.</li><li>Ajuste separa entrenamiento y prueba; 0% desactiva Óptimo.</li></ul>',
     lectura:'<ul><li>Base 100 compara el crecimiento desde un inicio común.</li><li>El cuadro resume retorno, riesgo y diferencial.</li></ul>',
-    premisas:'<ul><li>Óptimo prioriza rendimiento frente a volatilidad negativa.</li><li>La simulación es long-only, rebalancea cada año y descuenta 0,1815%.</li><li>Es retrospectiva: no es recomendación ni garantiza resultados futuros.</li></ul>'
+    premisas:'<ul><li>Óptimo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación ni garantiza resultados futuros. Es long-only, rebalancea cada año y descuenta 0,1815%.</li></ul>'
   },
   4:{
     titulo:'Privados',
