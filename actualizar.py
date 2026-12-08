@@ -1076,6 +1076,58 @@ def _verificar_enlace_ir(url):
     return None, True
 
 
+def _enlace_ir_desde_homepage(homepage):
+    """Busca un enlace IR explícito dentro del sitio corporativo informado por el emisor."""
+    valor = str(homepage or "").strip()
+    if not valor:
+        return None, True
+    if not urlparse(valor).scheme:
+        valor = "https://" + valor.lstrip("/")
+    try:
+        respuesta = requests.get(
+            valor,
+            headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*"},
+            timeout=(4, 10), allow_redirects=True, stream=True
+        )
+        estado, destino = respuesta.status_code, respuesta.url
+        if estado == 429 or estado >= 500:
+            respuesta.close()
+            return None, False
+        if not 200 <= estado < 400:
+            respuesta.close()
+            return None, True
+        contenido = bytearray()
+        for bloque in respuesta.iter_content(chunk_size=65536):
+            if bloque:
+                contenido.extend(bloque)
+                if len(contenido) >= 1_500_000:
+                    break
+        respuesta.close()
+        from lxml import html
+        documento = html.fromstring(bytes(contenido), base_url=destino)
+        candidatos = []
+        patron = re.compile(r"\\binvestor(?:s)?(?:\\s+relations?)?\\b|\\bshareholders?(?:\\s+information|\\s+center)?\\b", re.I)
+        for enlace in documento.xpath("//a[@href]"):
+            etiqueta = re.sub(r"\\s+", " ", " ".join(enlace.itertext()) or enlace.get("aria-label") or enlace.get("title") or "").strip()
+            if not patron.search(etiqueta):
+                continue
+            href = str(enlace.get("href") or "").strip()
+            if not href or href.startswith(("#", "mailto:", "javascript:", "tel:")):
+                continue
+            destino_ir = urljoin(str(destino), href)
+            clave = etiqueta.casefold()
+            prioridad = 0 if "investor relations" in clave else 1 if "investors" in clave else 2
+            candidatos.append((prioridad, destino_ir))
+        if candidatos:
+            candidatos.sort(key=lambda x: x[0])
+            return candidatos[0][1], True
+        return None, True
+    except requests.RequestException:
+        return None, False
+    except Exception:
+        return None, True
+
+
 def resolver_enlaces_ir(tickers, existentes=None):
     """Obtiene irWebsite del perfil Yahoo y conserva solo destinos oficiales verificables."""
     if isinstance(existentes, dict):
@@ -1109,9 +1161,19 @@ def resolver_enlaces_ir(tickers, existentes=None):
                 try:
                     info = yf.Ticker(ticker_yahoo(ticker)).info
                     url = info.get("irWebsite") if isinstance(info, dict) else None
-                    if not url:
+                    if url:
+                        validada, completa = _verificar_enlace_ir(url)
+                        if validada:
+                            return ticker, validada, True
+                        if not completa:
+                            raise RuntimeError("No se pudo comprobar irWebsite")
+                    homepage = info.get("website") if isinstance(info, dict) else None
+                    enlace, completa = _enlace_ir_desde_homepage(homepage)
+                    if not completa:
+                        raise RuntimeError("No se pudo consultar el sitio corporativo")
+                    if not enlace:
                         return ticker, None, True
-                    validada, completa = _verificar_enlace_ir(url)
+                    validada, completa = _verificar_enlace_ir(enlace)
                     return ticker, validada, completa
                 except Exception:
                     if intento == 2:
