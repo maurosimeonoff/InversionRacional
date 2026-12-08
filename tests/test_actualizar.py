@@ -2431,7 +2431,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(json.loads(formatted.stdout), ["-","-","0%"])
         self.assertNotIn("'n/d'", source)
         self.assertIn("metricas.map(([label,key,d,u,ayuda])", source)
-        self.assertIn("if(C.dA&&C.dB&&st)", source)
+        self.assertIn("if(C.dA&&C.dB&&C.dA!==C.dB&&st)", source)
         self.assertIn("delta-row", source)
         weekly_script = (
             "let prices={SPY:[100,101,99,100,102,101],QQQ:[100,99,101,102,100,103],'BRK-A':[100,100.5,100.2,100.8,101,102]};"
@@ -2728,7 +2728,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("dA:'CG',dB:'OPT'", source)
         self.assertIn("const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
-        self.assertIn("if(C.dA&&C.dB&&st)", source)
+        self.assertIn("if(C.dA&&C.dB&&C.dA!==C.dB&&st)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
         source = open(app.__file__, encoding="utf-8").read()
