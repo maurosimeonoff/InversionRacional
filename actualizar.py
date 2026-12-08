@@ -4039,7 +4039,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
-<div class="section-head"><h1 id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway — información para inversores">Berkshire Hathaway</a><span class="brk-ir-label">Investor Relations</span><span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
+<div class="section-head"><h1 id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway — información para inversores">Berkshire Hathaway <span class="brk-ir-label">Investor Relations</span></a><span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
 <div id="brkFlow"></div>
 
 </section>
