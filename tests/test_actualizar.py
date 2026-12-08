@@ -87,6 +87,34 @@ class CarteraInterfazTests(unittest.TestCase):
         )
 
 
+    def test_resolver_ir_completa_emisores_con_pagina_oficial_verificada(self):
+        existentes = {"AAPL": "__SIN_IR__", "MSFT": "https://www.microsoft.com/en-us/investor/default"}
+        resultado = app.resolver_enlaces_ir(["AAPL", "MSFT"], existentes)
+        self.assertEqual(resultado["AAPL"], "https://investor.apple.com/investor-relations/")
+        self.assertEqual(resultado["MSFT"], existentes["MSFT"])
+        self.assertEqual(len(app.IR_OFICIALES), 80)
+        self.assertNotIn("SPCX", app.IR_OFICIALES)
+
+    def test_resolver_ir_reintenta_un_cache_negativo_una_vez(self):
+        import types
+        yf = types.ModuleType("yfinance")
+        llamadas = []
+
+        def ticker(symbol):
+            llamadas.append(symbol)
+            return types.SimpleNamespace(info={"irWebsite": "https://ir.example.com/"})
+
+        yf.Ticker = ticker
+        with patch.dict(sys.modules, {"yfinance": yf}), patch.object(
+            app, "_verificar_enlace_ir", return_value=("https://ir.example.com/", True)
+        ):
+            resultado = app.resolver_enlaces_ir(
+                ["MSFT"], {"MSFT": "__SIN_IR__"}, reintentar_sin_ir=True
+            )
+        self.assertEqual(resultado["MSFT"], "https://ir.example.com/")
+        self.assertEqual(llamadas, ["MSFT"])
+
+
     def test_consolidado_usa_el_mismo_tamano_de_etiquetas_que_cartera(self):
         source = self.source
         self.assertIn("const tamanoEtiquetaCartera=donutLabelSize('g1',ks.length,ks)", source)
