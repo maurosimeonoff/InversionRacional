@@ -2505,7 +2505,8 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_resultado_operativo_se_integra_en_sankey_y_margen_en_titulo(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertNotIn('id="brkSummary"', source)
-        self.assertIn('id="brkFinTitle">Resultados de Berkshire Hathaway<span id="brkFinMargin"', source)
+        self.assertIn('id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/"', source)
+        self.assertIn('Investor Relations</span><span id="brkFinMargin"', source)
         self.assertIn("BF.periodo+' versus '+BF.comparacion+' · importes en miles de millones de USD · '", source)
         self.assertIn("textContent=' margen operativo (actual '+", source)
         self.assertIn("margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null", source)
@@ -2794,7 +2795,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertIn('data-period="1d">1d', source)
         self.assertNotIn("Caída desde el máximo del rango (%)", source)
-        self.assertIn('id="brkFinTitle">Resultados de Berkshire Hathaway', source)
+        self.assertIn('id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/"', source)
         self.assertIn("Privados: {negocios} {'negocio privado' if negocios == 1 else 'negocios privados'} de Berkshire Hathaway", source)
         self.assertIn('data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada."', source)
         self.assertIn('data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas."', source)
