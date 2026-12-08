@@ -136,6 +136,34 @@ class SectoresGICSTests(unittest.TestCase):
 
 
 
+class IndustriasYahooTests(unittest.TestCase):
+    def test_industrias_de_tecnologia_se_muestran_en_castellano(self):
+        casos = [
+            ("Software - Infrastructure", "Programas de infraestructura"),
+            ("Software - Application", "Programas de aplicación"),
+            ("Consumer Electronics", "Electrónica de consumo"),
+            ("Semiconductor Equipment & Materials", "Equipamiento y materiales para semiconductores"),
+            ("Computer Hardware", "Equipos y componentes de computación"),
+            ("Information Technology Services", "Servicios de tecnología de la información"),
+        ]
+        for entrada, esperado in casos:
+            with self.subTest(entrada=entrada):
+                self.assertEqual(app.normalizar_industria_yahoo(entrada), esperado)
+
+    def test_el_cache_antiguo_se_normaliza_sin_consultas_externas(self):
+        existentes = {
+            "AAPL": "Electrónica de consumo",
+            "MSFT": "Software e infraestructura",
+            "ADBE": "Software de aplicaciones",
+            "AMZN": "Software - Application",
+        }
+        resultado = app.resolver_industrias(list(existentes), existentes)
+        self.assertEqual(resultado["AAPL"], "Electrónica de consumo")
+        self.assertEqual(resultado["MSFT"], "Programas de infraestructura")
+        self.assertEqual(resultado["ADBE"], "Programas de aplicación")
+        self.assertEqual(resultado["AMZN"], "Programas de aplicación")
+
+
 class CierreMercadoTests(unittest.TestCase):
     def test_ult_cierre_no_usa_una_rueda_de_eeuu_antes_del_cierre(self):
         original = app.AHORA
