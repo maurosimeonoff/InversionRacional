@@ -3799,10 +3799,21 @@ function donutDomain(id){
 function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
   const largo=Math.max(1,...labels.map(x=>String(x).length));
-  return Math.max(7,Math.min(11.5,ancho/32,18/Math.sqrt(Math.max(1,cantidad)),105/largo));
+  return Math.max(7,Math.min(11.5,ancho/32,22/Math.sqrt(Math.max(1,cantidad)),105/largo));
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
-  textfont:{size:labelSize},texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+function envolverEtiquetas(etiquetas,maxCaracteres=15){
+  return etiquetas.map(etiqueta=>{
+    const lineas=[];let linea='';
+    for(const palabra of String(etiqueta).split(/\\s+/)){
+      if(linea&&linea.length+1+palabra.length>maxCaracteres){lineas.push(linea);linea=palabra;}
+      else linea+=(linea?' ':'')+palabra;
+    }
+    if(linea)lineas.push(linea);
+    return lineas.join('<br>');
+  });
+}
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
+  textfont:{size:labelSize},texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function renderDetalle(c){
   const tabla=$('tf');
   if(!tabla)return;
@@ -3939,7 +3950,7 @@ function render(){
     const infoIndustria=gruposIndustria.map(g=>'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g));
     $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill;
     const trazaIndustria=pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',gruposIndustria.length,lb));
-    Plotly.react('g3',[trazaIndustria],Object.assign({},L0,{margin:{l:32,r:32,t:22,b:22},transition:{duration:0}}),cfg);
+    Plotly.react('g3',[trazaIndustria],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }else{
     const porSector=new Map();
     visibleRows.forEach(r=>{
@@ -3950,7 +3961,7 @@ function render(){
     const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(scopeTotal>0&&Math.round(100*g.T/scopeTotal)>0)).sort((a,b)=>b.T-a.T);
     const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',gruposSector.length,lb))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
+    Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',gruposSector.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(sectorDrill||industryDrill)return;if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
