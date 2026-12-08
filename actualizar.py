@@ -2295,6 +2295,10 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w{--bg:#08070D;--sf:#15111E;--bd:#30283E;--tx:#FFFFFF;--t2:#D4CCDE;--t3:#A2A2A0;--ac:#A100FF;--active:#A100FF;--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;--gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;grid-template-columns:158px minmax(0,1fr);gap:10px;padding:10px}
 #w .nav{padding:13px 8px}#w .brand{font-size:22px;padding:4px 8px 15px}#w .nav-heading{font-size:10px;line-height:1.25}
 #w .nav-bottom{margin-top:7px;padding-top:0;border:0}#w .nav-bottom button{justify-content:flex-start;text-align:left}
+#w .nav-bottom .music-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;border:1px solid rgba(166,157,180,.2);border-radius:8px;background:#15111E;color:#D4CCDE;padding:9px 10px;font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;transition:background .18s,border-color .18s,color .18s}
+#w .nav-bottom .music-toggle .nav-icon{width:16px;height:16px;flex:0 0 16px}
+#w .nav-bottom .music-toggle[aria-pressed="true"]{border-color:rgba(190,130,255,.62);background:#21152D;color:#E9D7FF}
+#w .nav-bottom .music-toggle:focus-visible{outline:2px solid #BE82FF;outline-offset:3px}
 #w .nav button{font-size:13.5px;padding:11px 9px}#w .pages{padding:8px 10px 5px}
 #w .view>h1{display:inline-block;vertical-align:baseline;margin:0 12px 7px 0}#w .view>.sub{display:inline-block;vertical-align:baseline;margin:0 0 9px;color:#A2A2A0;font-size:14px;line-height:1.45}
 #w h2{font-size:14px}#w .ctl .it,#w .ctl input[type=number],#w .ctl select{font-size:14px}#w .ctl button{font-size:13px}
@@ -4165,6 +4169,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
+ <div class="nav-bottom" aria-label="Preferencias">
+  <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
+   <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+   <span id="musicToggleText">Música apagada</span>
+  </button>
+ </div>
  </aside>
 <main class="pages" inert>
 <button id="screenHelpButton" class="screen-help-button" type="button" aria-label="Más información sobre esta pantalla" aria-haspopup="dialog" aria-controls="screenHelpBackdrop"><span aria-hidden="true">?</span><span class="screen-help-tooltip" role="tooltip">Más información sobre esta pantalla</span></button>
@@ -5859,6 +5869,123 @@ function reproducirSonidoInicio(){
     if(reproduccion&&typeof reproduccion.catch==='function')reproduccion.catch(()=>{});
   }catch(e){}
 }
+
+const PISTAS_MUSICA=[
+ {nombre:'Rain Window Notes',url:'https://wsos.app/media/music/rain-window-notes.m4a'},
+ {nombre:'Dusty Piano Daydream',url:'https://wsos.app/media/music/dusty-piano-daydream.m4a'},
+ {nombre:'Library Hush',url:'https://wsos.app/media/music/library-hush.m4a'},
+ {nombre:'Tea Gone Cold',url:'https://wsos.app/media/music/tea-gone-cold.m4a'},
+ {nombre:'Window Seat Study',url:'https://wsos.app/media/music/window-seat-study.m4a'},
+ {nombre:'Overcast Café',url:'https://wsos.app/media/music/overcast-cafe.m4a'},
+ {nombre:'Sunday Crossword',url:'https://wsos.app/media/music/sunday-crossword.m4a'}
+]; // Biblioteca lo-fi publicada bajo CC0 1.0; procedencia documentada en docs/sounds/README.md.
+const CLAVE_MUSICA='ir_musica_fondo',VOLUMEN_MUSICA=.16,CRUCE_MUSICA_MS=2300;
+const reproductoresMusica=[new Audio(),new Audio()];
+reproductoresMusica.forEach(a=>{a.preload='none';a.volume=0;});
+let musicaPreferida=(()=>{try{return localStorage.getItem(CLAVE_MUSICA)==='on';}catch(e){return false;}})();
+let musicaActiva=false,indiceMusicaActiva=0,pistaMusicaActual=null,colaMusica=[],ultimaPistaMusica=null;
+let cambioMusica=false,animacionMusica=0,reintentoMusicaDesde=0;
+function pintarControlMusica(){
+ const boton=$('musicToggle'),texto=$('musicToggleText');if(!boton)return;
+ boton.setAttribute('aria-pressed',musicaActiva?'true':'false');
+ boton.setAttribute('aria-label',musicaActiva?'Apagar música de fondo':musicaPreferida?'Reanudar música de fondo':'Activar música de fondo');
+ boton.title=musicaActiva?'Apagar música de fondo':musicaPreferida?'El navegador bloqueó el inicio automático. Activá la música con un clic.':'Activar música de fondo';
+ if(texto)texto.textContent=musicaActiva?'Música activada':musicaPreferida?'Reanudar música':'Música apagada';
+}
+function guardarPreferenciaMusica(estado){
+ musicaPreferida=!!estado;
+ try{localStorage.setItem(CLAVE_MUSICA,estado?'on':'off');}catch(e){}
+ pintarControlMusica();
+}
+function siguientePistaMusica(){
+ if(!colaMusica.length){
+  colaMusica=PISTAS_MUSICA.filter(p=>p.nombre!==ultimaPistaMusica);
+  for(let i=colaMusica.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[colaMusica[i],colaMusica[j]]=[colaMusica[j],colaMusica[i]];}
+ }
+ const pista=colaMusica.shift()||PISTAS_MUSICA[0];
+ ultimaPistaMusica=pista.nombre;
+ return pista;
+}
+function limpiarReproductorMusica(audio){
+ audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;
+}
+function fundirEntradaMusica(audio){
+ const inicio=performance.now();
+ function paso(ahora){
+  if(!musicaActiva||audio!==reproductoresMusica[indiceMusicaActiva])return;
+  const p=Math.min(1,(ahora-inicio)/1500);
+  audio.volume=VOLUMEN_MUSICA*p;
+  if(p<1)animacionMusica=requestAnimationFrame(paso);
+ }
+ animacionMusica=requestAnimationFrame(paso);
+}
+function iniciarMusica(guardar=true,entradaSuave=true){
+ if(musicaActiva)return;
+ if(guardar)guardarPreferenciaMusica(true);
+ if(!musicaPreferida)return;
+ const audio=reproductoresMusica[indiceMusicaActiva],pista=siguientePistaMusica();
+ limpiarReproductorMusica(audio);
+ pistaMusicaActual=pista;
+ audio.preload='auto';audio.src=pista.url;audio.volume=entradaSuave?0:VOLUMEN_MUSICA;audio.load();
+ let promesa;
+ try{promesa=audio.play();}catch(e){promesa=Promise.reject(e);}
+ Promise.resolve(promesa).then(()=>{
+  if(!musicaPreferida){limpiarReproductorMusica(audio);return;}
+  musicaActiva=true;pintarControlMusica();
+  if(entradaSuave)fundirEntradaMusica(audio);
+ }).catch(()=>{
+  musicaActiva=false;limpiarReproductorMusica(audio);pintarControlMusica();
+ });
+}
+function fundirMusica(duracion=CRUCE_MUSICA_MS,forzado=false){
+ if(!musicaActiva||cambioMusica||(!forzado&&Date.now()<reintentoMusicaDesde))return;
+ cambioMusica=true;
+ const indiceNuevo=1-indiceMusicaActiva,anterior=reproductoresMusica[indiceMusicaActiva],siguiente=reproductoresMusica[indiceNuevo],pista=siguientePistaMusica();
+ limpiarReproductorMusica(siguiente);
+ siguiente.preload='auto';siguiente.src=pista.url;siguiente.volume=0;siguiente.load();
+ let promesa;
+ try{promesa=siguiente.play();}catch(e){promesa=Promise.reject(e);}
+ Promise.resolve(promesa).then(()=>{
+  if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
+  const inicio=performance.now();
+  function paso(ahora){
+   if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
+   const p=Math.min(1,(ahora-inicio)/duracion);
+   anterior.volume=VOLUMEN_MUSICA*(1-p);siguiente.volume=VOLUMEN_MUSICA*p;
+   if(p<1){animacionMusica=requestAnimationFrame(paso);return;}
+   limpiarReproductorMusica(anterior);
+   indiceMusicaActiva=indiceNuevo;pistaMusicaActual=pista;cambioMusica=false;reintentoMusicaDesde=0;pintarControlMusica();
+  }
+  animacionMusica=requestAnimationFrame(paso);
+ }).catch(()=>{
+  limpiarReproductorMusica(siguiente);cambioMusica=false;reintentoMusicaDesde=Date.now()+5000;
+ });
+}
+function detenerMusica(guardar=true){
+ if(guardar)guardarPreferenciaMusica(false);
+ musicaActiva=false;cambioMusica=false;
+ if(animacionMusica)cancelAnimationFrame(animacionMusica);
+ animacionMusica=0;
+ reproductoresMusica.forEach(limpiarReproductorMusica);
+ indiceMusicaActiva=0;pistaMusicaActual=null;pintarControlMusica();
+}
+reproductoresMusica.forEach((audio,indice)=>{
+ audio.addEventListener('timeupdate',()=>{
+  if(indice!==indiceMusicaActiva||!musicaActiva||cambioMusica||!Number.isFinite(audio.duration))return;
+  if(audio.duration-audio.currentTime<=4)fundirMusica();
+ });
+ audio.addEventListener('ended',()=>{
+  if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)fundirMusica(650,true);
+ });
+ audio.addEventListener('error',()=>{
+  if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)detenerMusica(false);
+ });
+});
+const botonMusica=$('musicToggle');
+if(botonMusica)botonMusica.addEventListener('click',()=>{if(musicaActiva||cambioMusica)detenerMusica(true);else iniciarMusica(true,true);});
+function iniciarMusicaPreferida(){if(musicaPreferida)iniciarMusica(false,true);}
+pintarControlMusica();
+
 let finSplash=document.getElementById('finSplash');
 let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
 const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
@@ -5882,6 +6009,7 @@ function cerrarBienvenida(){
   finSplashPausado=true;
   pintarCuentaInicio();
   reproducirSonidoInicio();
+  iniciarMusicaPreferida();
   const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
   if(nav)nav.removeAttribute('inert');
   if(paginas)paginas.removeAttribute('inert');
