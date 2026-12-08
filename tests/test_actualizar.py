@@ -2506,7 +2506,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertNotIn('id="brkSummary"', source)
         self.assertIn('id="brkFinTitle">Resultados de <a class="brk-ir-link" href="https://www.berkshirehathaway.com/"', source)
-        self.assertIn('Investor Relations</span><span id="brkFinMargin"', source)
+        self.assertIn('class="brk-ir-label">Investor Relations</span>', source)
         self.assertIn("BF.periodo+' versus '+BF.comparacion+' · importes en miles de millones de USD · '", source)
         self.assertIn("textContent=' · Margen '+", source)
         self.assertIn("margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null", source)
