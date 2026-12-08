@@ -2560,8 +2560,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
             + "if(!table.innerHTML.includes('Eficiencia (retorno/riesgo)')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
-            + "if(da&&db&&!table.innerHTML.includes('class="delta-row"'))throw new Error('falta fila diferencial');"
-            + "if((!da||!db||da===db)&&table.innerHTML.includes('class="delta-row"'))throw new Error('diferencial inválido visible');probadas++;"
+            + "if(da&&db&&!table.innerHTML.includes('class=\"delta-row\"'))throw new Error('falta fila diferencial');"
+            + "if((!da||!db||da===db)&&table.innerHTML.includes('class=\"delta-row\"'))throw new Error('diferencial inválido visible');probadas++;"
             + "}}}"
             + "console.log(JSON.stringify({probadas,ultimo:table.innerHTML.length}));"
         )
