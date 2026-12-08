@@ -5954,10 +5954,10 @@ const PISTAS_MUSICA=[
  {nombre:'Overcast Café',url:'https://wsos.app/media/music/overcast-cafe.m4a'},
  {nombre:'Sunday Crossword',url:'https://wsos.app/media/music/sunday-crossword.m4a'}
 ]; // Biblioteca lo-fi publicada bajo CC0 1.0; procedencia documentada en docs/sounds/README.md.
-const CLAVE_MUSICA='ir_musica_fondo',VOLUMEN_MUSICA=.16,CRUCE_MUSICA_MS=2300;
+const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.05,CRUCE_MUSICA_MS=2300;
 const reproductoresMusica=[new Audio(),new Audio()];
 reproductoresMusica.forEach(a=>{a.preload='none';a.volume=0;});
-let musicaPreferida=(()=>{try{return localStorage.getItem(CLAVE_MUSICA)==='on';}catch(e){return false;}})();
+let musicaPreferida=(()=>{try{const valor=localStorage.getItem(CLAVE_MUSICA);return valor===null?true:valor==='on';}catch(e){return true;}})();
 let musicaActiva=false,indiceMusicaActiva=0,pistaMusicaActual=null,colaMusica=[],ultimaPistaMusica=null;
 let cambioMusica=false,animacionMusica=0,reintentoMusicaDesde=0;
 function pintarControlMusica(){
@@ -5982,13 +5982,13 @@ function siguientePistaMusica(){
  return pista;
 }
 function limpiarReproductorMusica(audio){
- audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;
+ audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;audio.muted=false;
 }
 function fundirEntradaMusica(audio){
  const inicio=performance.now();
  function paso(ahora){
   if(!musicaActiva||audio!==reproductoresMusica[indiceMusicaActiva])return;
-  const p=Math.min(1,(ahora-inicio)/1500);
+  const p=Math.min(1,(ahora-inicio)/3200);
   audio.volume=VOLUMEN_MUSICA*p;
   if(p<1)animacionMusica=requestAnimationFrame(paso);
  }
@@ -6001,13 +6001,14 @@ function iniciarMusica(guardar=true,entradaSuave=true){
  const audio=reproductoresMusica[indiceMusicaActiva],pista=siguientePistaMusica();
  limpiarReproductorMusica(audio);
  pistaMusicaActual=pista;
- audio.preload='auto';audio.src=pista.url;audio.volume=entradaSuave?0:VOLUMEN_MUSICA;audio.load();
+ audio.preload='auto';audio.src=pista.url;audio.volume=0;audio.muted=true;audio.load();
  let promesa;
  try{promesa=audio.play();}catch(e){promesa=Promise.reject(e);}
  Promise.resolve(promesa).then(()=>{
   if(!musicaPreferida){limpiarReproductorMusica(audio);return;}
+  audio.muted=false;
   musicaActiva=true;pintarControlMusica();
-  if(entradaSuave)fundirEntradaMusica(audio);
+  if(entradaSuave)fundirEntradaMusica(audio);else audio.volume=VOLUMEN_MUSICA;
  }).catch(()=>{
   musicaActiva=false;limpiarReproductorMusica(audio);pintarControlMusica();
  });
