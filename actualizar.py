@@ -4536,9 +4536,9 @@ function calc(){
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id){
-  // Igualar el diámetro en píxeles aunque las tres columnas tengan anchos distintos.
-  const base=$( 'g1' ),actual=$(id);
-  const margen=64,w=Math.max(1,(actual?.clientWidth||640)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
+  // Reserva espacio para etiquetas externas sin reducir su tipografía.
+  const actual=$(id),margen=64;
+  const w=Math.max(1,(actual?.clientWidth||640)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
   const diametro=Math.min(w*.78,h*.78);
   const dx=Math.min(.82,diametro/w),dy=Math.min(.82,diametro/h);
   return {x:[(1-dx)/2,(1+dx)/2],y:[(1-dy)/2,(1+dy)/2]};
@@ -4623,7 +4623,7 @@ function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
   const visibleRows=(detalle?.filas||scopeRows).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
-  const ov=visibleRows.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
+  const ov=visibleRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
   const panelAnterior=navStack.length?navStack[navStack.length-1].panel:null;$('drillBack').hidden=panelAnterior!=='g3';
   $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
