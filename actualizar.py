@@ -4056,6 +4056,9 @@ function conectarClick(id,accion){
 }
 function guardarNivel(panel){navStack.push({w:{...w},preset:presetActivo,sectorDrill,industryDrill,filtrosDetalle:{...filtrosDetalle},posiciones,panel});}
 function limpiarNavegacion(){navStack.length=0;sectorDrill=null;industryDrill=null;}
+function limpiarFiltrosExploracion(){
+  Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});
+}
 function entrarFuente(k){
   if(!['S','Q','B'].includes(k)||w[k]===100)return;
   guardarNivel('g1');sectorDrill=null;industryDrill=null;
@@ -4067,15 +4070,14 @@ function entrarFuente(k){
 function entrarSector(sector){
   if(sectorDrill||!SECTORES_GICS.includes(sector))return;
   if(!calc().all.some(r=>r.sector===sector))return;
-  guardarNivel('g3');sectorDrill=sector;industryDrill=null;
-  filtrosDetalle.sector='';filtrosDetalle.industria='';
+  guardarNivel('g3');limpiarFiltrosExploracion();sectorDrill=sector;industryDrill=null;
   go();
 }
 function entrarIndustria(industria){
   if(!sectorDrill||industryDrill)return;
   const filas=calc().all.filter(r=>r.sector===sectorDrill&&(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industria);
   if(!filas.length)return;
-  guardarNivel('g3');industryDrill=industria;filtrosDetalle.orden='T';filtrosDetalle.direccion=-1;go();
+  guardarNivel('g3');limpiarFiltrosExploracion();industryDrill=industria;go();
 }
 function volverExploracion(){
   if(!navStack.length)return;
@@ -4240,20 +4242,13 @@ function render(){
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
-    const paso= Math.max(1,Math.ceil(acciones.length/12));
+    const totalIndustria=acciones.reduce((a,r)=>a+r.T,0);
     const etiquetasAcciones=acciones.map(r=>r.t);
-    const etiquetasVisibles=etiquetasAcciones.filter((_,i)=>i%paso===0||i===acciones.length-1);
-    const pesosIndustria=acciones.map(r=>scopeTotal>0?100*r.T/scopeTotal:0);
-    $('s3').textContent=acciones.length+' acciones · '+industryDrill;
-    const barrasAcciones={type:'bar',orientation:'h',x:pesosIndustria,y:etiquetasAcciones,
-      marker:{color:acciones.map((_,i)=>PAL[i%PAL.length])},
-      customdata:acciones.map(r=>[r.n,p1(r.T),p1(scopeTotal>0?100*r.T/scopeTotal:0)]),
-      hovertemplate:'<b>%{y}</b> · %{customdata[0]}<br>Peso en la industria: %{customdata[2]}<br>Aporte a la cartera: %{customdata[1]}<extra></extra>'};
-    Plotly.react('g3',[barrasAcciones],Object.assign({},L0,{
-      margin:{l:54,r:12,t:8,b:24},bargap:acciones.length>150?.08:.22,
-      xaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.24)',zeroline:false,tickfont:{size:9,color:'#BFB4CC'},fixedrange:true},
-      yaxis:{autorange:'reversed',tickmode:'array',tickvals:etiquetasVisibles,tickfont:{size:acciones.length>80?7:9,color:'#D4CCDE'},automargin:true,fixedrange:true}
-    }),cfg);
+    const pesosIndustria=acciones.map(r=>totalIndustria>0?100*r.T/totalIndustria:0);
+    const infoAcciones=acciones.map((r,i)=>'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(pesosIndustria[i])+' · Aporte a la cartera: '+p1(r.T));
+    $('s3').textContent=acciones.length+' empresas · 100% de '+industryDrill;
+    const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,acciones.map((_,i)=>PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',acciones.length,etiquetasAcciones));
+    Plotly.react('g3',[trazaAcciones],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }else if(sectorDrill){
     const porIndustria=new Map();
     visibleRows.forEach(r=>{
@@ -4280,7 +4275,12 @@ function render(){
     Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,tamanoEtiquetaCartera)],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }
   conectarHover('g3','pie');
-  conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(sectorDrill||industryDrill)return;if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
+  conectarClick('g3',p=>{
+    const etiqueta=String(p.label||'');
+    if(industryDrill)return;
+    if(sectorDrill){entrarIndustria(etiqueta);return;}
+    if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);
+  });
 const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
