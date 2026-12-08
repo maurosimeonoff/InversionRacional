@@ -53,6 +53,11 @@ class CarteraInterfazTests(unittest.TestCase):
 
 
 class SectoresGICSTests(unittest.TestCase):
+    def test_color_inmobiliario_respeta_la_paleta_violeta_rosa_y_gris(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("const COLORES_SECTOR=['#A100FF','#7500C0','#460073','#B455AA','#A055F5','#BE82FF','#DCAFFF','#E6DCFF','#FF50A0','#0041F0','#A2A2A0'];", source)
+        self.assertNotIn("#00FFFF", source)
+
     def test_normaliza_los_11_sectores_gics_y_unifica_sus_aliases(self):
         casos = [
             ("Energy", "Energía"),
@@ -1577,6 +1582,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="nav3"', html)
         self.assertIn("autor.textContent='Warren Buffett'", source)
         self.assertIn("fin-splash-legal", source)
+        self.assertIn('media/finance-welcome-bg.svg?v=20261208', source)
+        self.assertIn("#w .fin-splash-content{position:relative;z-index:1;isolation:isolate", source)
         self.assertIn("Proyecto independiente y sin fines comerciales", html)
         self.assertIn("no constituye asesoramiento financiero", html)
 
