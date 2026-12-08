@@ -97,13 +97,16 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(
             {
                 ticker: app.IR_OFICIALES[ticker]
-                for ticker in ("ADBE", "CMCSA", "8058:TYO", "MAR")
+                for ticker in ("ADBE", "CMCSA", "8058:TYO", "MAR", "HONA", "VMRK", "VYLR")
             },
             {
                 "ADBE": "https://www.adobe.com/investor-relations.html",
                 "CMCSA": "https://www.cmcsa.com/investors",
                 "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
                 "MAR": "https://marriott.gcs-web.com/investor-relations",
+                "HONA": "https://investor.honeywellaerospace.com/",
+                "VMRK": "https://investors.vivmarkresidential.com/",
+                "VYLR": "https://www.vylor.com/en/investors/",
             },
         )
 
