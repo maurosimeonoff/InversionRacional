@@ -1118,7 +1118,11 @@ def _verificar_enlace_ir(url):
             r"(?:^|[./_-])(?:investors?|ir|shareholders?|stockholders?)(?=$|[./_-])",
             ubicacion, re.I
         )) or bool(re.search(r"\binvrel\b", final.query, re.I))
-        if tiene_marca_ir:
+        portal_gpc = (
+            final.netloc.lower().endswith("genpt.com")
+            and final.path.rstrip("/").lower() == "/overview"
+        )
+        if tiene_marca_ir or portal_gpc:
             return destino, True
 
         # Para dominios corporativos genéricos, comprobar el título y el contenido.
@@ -1500,7 +1504,7 @@ IR_OFICIALES = {
     "TSCO": "https://ir.tractorsupply.com/",
     "TWLO": "https://investors.twilio.com/",
     "UAL": "https://ir.united.com/",
-    "UHS": "https://uhs.com/investor-relations/",
+    "UHS": "https://ir.uhs.com/investor-overview",
     "USB": "https://ir.usbank.com/",
     "VICI": "https://investors.viciproperties.com/",
     "VRSK": "https://ir.verisk.com/",

@@ -110,6 +110,23 @@ class CarteraInterfazTests(unittest.TestCase):
                 ("https://empresa.example/", True),
             )
 
+    def test_verificador_reconoce_overview_oficial_de_gpc(self):
+        class Respuesta:
+            status_code = 200
+            url = "https://www.genpt.com/overview"
+
+            def close(self):
+                pass
+
+            def iter_content(self, chunk_size):
+                raise AssertionError("No debe descargar el cuerpo de un portal reconocido")
+
+        with patch.object(app.requests, "get", return_value=Respuesta()):
+            self.assertEqual(
+                app._verificar_enlace_ir("https://www.genpt.com/overview"),
+                ("https://www.genpt.com/overview", True),
+            )
+
     def test_verificador_ir_trata_bloqueos_automaticos_como_inconclusos(self):
         class Respuesta:
             status_code = 403
@@ -173,7 +190,7 @@ class CarteraInterfazTests(unittest.TestCase):
                 for ticker in (
                     "ADBE", "CMCSA", "8053:TYO", "8058:TYO", "SPCX", "MAR",
                     "ACGL", "ARES", "BA", "DHI", "ERIE", "EXC",
-                    "GPC", "NWS", "RMD", "SCHW", "TFC", "TTWO", "HONA", "VMRK", "VYLR"
+                    "GPC", "NWS", "RMD", "SCHW", "TFC", "TTWO", "UHS", "HONA", "VMRK", "VYLR"
                 )
             },
             {
@@ -195,6 +212,7 @@ class CarteraInterfazTests(unittest.TestCase):
                 "SCHW": "https://www.aboutschwab.com/investor-relations",
                 "TFC": "https://ir.truist.com/",
                 "TTWO": "https://www.take2games.com/ir",
+                "UHS": "https://ir.uhs.com/investor-overview",
                 "HONA": "https://investor.honeywellaerospace.com/",
                 "VMRK": "https://investors.vivmarkresidential.com/",
                 "VYLR": "https://www.vylor.com/en/investors/",
