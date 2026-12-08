@@ -847,22 +847,154 @@ def normalizar_industria_yahoo(valor):
     bruto = str(valor).replace("&amp;", "&").strip()
     clave = re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", bruto.casefold()).encode("ascii", "ignore").decode("ascii"))
     traducciones = {
-        "semiconductors": "Semiconductores", "softwareinfrastructure": "Software e infraestructura",
-        "softwareapplication": "Software de aplicaciones", "internetcontentinformation": "Contenido e información de internet",
-        "consumerelectronics": "Electrónica de consumo", "banksdiversified": "Bancos diversificados",
-        "banksregional": "Bancos regionales", "capitalmarkets": "Mercados de capitales",
-        "assetmanagement": "Gestión de activos", "insurancediversified": "Seguros diversificados",
-        "drugmanufacturersgeneral": "Fabricantes de medicamentos", "biotechnology": "Biotecnología",
-        "medicaldevices": "Dispositivos médicos", "medicalinstrumentsandsupplies": "Instrumental y suministros médicos",
-        "aerospacedefense": "Aeroespacial y defensa", "automakers": "Fabricantes de automóviles",
-        "specialtyretail": "Comercio minorista especializado", "discountstores": "Tiendas de descuento",
-        "telecomservices": "Servicios de telecomunicaciones", "oilgasintegrated": "Petróleo y gas integrados",
-        "oilgasep": "Exploración y producción de petróleo y gas", "utilitiesregulatedelectric": "Servicios eléctricos regulados",
-        "reitdiversified": "Fondos inmobiliarios diversificados", "realestateservices": "Servicios inmobiliarios",
-        "restaurants": "Restaurantes", "householdpersonalproducts": "Productos del hogar y cuidado personal",
-        "packagedfoods": "Alimentos envasados", "beveragesnonalcoholic": "Bebidas sin alcohol",
+        "communicationequipment": "Equipos de comunicación",
+        "computerhardware": "Equipos y componentes de computación",
+        "consumerelectronics": "Electrónica de consumo",
+        "electroniccomponents": "Componentes electrónicos",
+        "electronicscomputerdist": "Distribución de electrónica y equipos informáticos",
+        "informationtechnologyservices": "Servicios de tecnología de la información",
+        "scientifictechnicalinstruments": "Instrumentos científicos y técnicos",
+        "semiconductorequipmentmaterials": "Equipamiento y materiales para semiconductores",
+        "semiconductors": "Semiconductores",
+        "softwareapplication": "Programas de aplicación",
+        "softwareinfrastructure": "Programas de infraestructura",
+        "solar": "Energía solar",
+        "advertisingagencies": "Agencias de publicidad",
+        "broadcasting": "Radiodifusión",
+        "electronicgamingmultimedia": "Videojuegos y contenidos multimedia",
+        "entertainment": "Entretenimiento",
+        "internetcontentinformation": "Contenidos e información en internet",
+        "publishing": "Editoriales",
+        "telecomservices": "Servicios de telecomunicaciones",
+        "apparelmanufacturing": "Fabricación de indumentaria",
+        "apparelretail": "Venta minorista de indumentaria",
+        "autotruckdealerships": "Concesionarios de automóviles y camiones",
+        "automanufacturers": "Fabricantes de automóviles",
+        "automakers": "Fabricantes de automóviles",
+        "autoparts": "Autopartes",
+        "departmentstores": "Tiendas departamentales",
+        "footwearaccessories": "Calzado y accesorios",
+        "furnishingsfixturesappliances": "Muebles, equipamiento y electrodomésticos",
+        "gambling": "Juegos de azar",
+        "homeimprovementretail": "Venta minorista de artículos para el hogar y refacción",
+        "internetretail": "Comercio minorista por internet",
+        "leisure": "Ocio y recreación",
+        "lodging": "Alojamiento",
+        "luxurygoods": "Artículos de lujo",
+        "packagingcontainers": "Envases y embalajes",
+        "personalservices": "Servicios personales",
+        "recreationalvehicles": "Vehículos recreativos",
+        "residentialconstruction": "Construcción residencial",
+        "resortscasinos": "Centros turísticos y casinos",
+        "restaurants": "Restaurantes",
+        "specialtyretail": "Comercio minorista especializado",
+        "textilemanufacturing": "Fabricación textil",
+        "travelservices": "Servicios turísticos",
+        "beveragesbrewers": "Cerveceras",
+        "beveragesnonalcoholic": "Bebidas sin alcohol",
+        "beverageswineriesdistilleries": "Bodegas y destilerías",
+        "confectioners": "Fabricantes de golosinas",
+        "discountstores": "Tiendas de descuento",
+        "educationtrainingservices": "Servicios educativos y de capacitación",
+        "farmproducts": "Productos agropecuarios",
+        "fooddistribution": "Distribución de alimentos",
+        "grocerystores": "Supermercados y almacenes",
+        "householdpersonalproducts": "Productos para el hogar y cuidado personal",
+        "packagedfoods": "Alimentos envasados",
+        "tobacco": "Tabaco",
+        "oilgasdrilling": "Perforación de petróleo y gas",
+        "oilgasep": "Exploración y producción de petróleo y gas",
+        "oilgasequipmentservices": "Equipos y servicios para petróleo y gas",
+        "oilgasintegrated": "Petróleo y gas integrados",
+        "oilgasmidstream": "Transporte y almacenamiento de petróleo y gas",
+        "oilgasrefiningmarketing": "Refinación y comercialización de petróleo y gas",
+        "thermalcoal": "Carbón térmico",
+        "uranium": "Uranio",
+        "assetmanagement": "Gestión de activos",
+        "banksdiversified": "Bancos diversificados",
+        "banksregional": "Bancos regionales",
+        "capitalmarkets": "Mercados de capitales",
+        "creditservices": "Servicios crediticios",
+        "financialconglomerates": "Conglomerados financieros",
+        "financialdatastockexchanges": "Datos financieros y bolsas de valores",
+        "insurancebrokers": "Corredores de seguros",
+        "insurancediversified": "Seguros diversificados",
+        "insurancelife": "Seguros de vida",
+        "insurancepropertycasualty": "Seguros patrimoniales y contra accidentes",
+        "insurancereinsurance": "Reaseguros",
+        "insurancespecialty": "Seguros especializados",
+        "mortgagefinance": "Financiación hipotecaria",
+        "shellcompanies": "Sociedades instrumentales",
+        "biotechnology": "Biotecnología",
+        "diagnosticsresearch": "Diagnóstico e investigación",
+        "drugmanufacturersgeneral": "Fabricantes de medicamentos",
+        "drugmanufacturersspecialtygeneric": "Fabricantes de medicamentos especializados y genéricos",
+        "healthinformationservices": "Servicios de información sanitaria",
+        "healthcareplans": "Planes de salud",
+        "medicalcarefacilities": "Centros de atención médica",
+        "medicaldevices": "Dispositivos médicos",
+        "medicaldistribution": "Distribución de productos médicos",
+        "medicalinstrumentsandsupplies": "Instrumental y suministros médicos",
+        "pharmaceuticalretailers": "Farmacias minoristas",
+        "aerospacedefense": "Aeroespacial y defensa",
+        "airlines": "Aerolíneas",
+        "airportsairservices": "Aeropuertos y servicios aeroportuarios",
+        "buildingproductsequipment": "Materiales y equipos de construcción",
+        "businessequipmentsupplies": "Equipos y suministros comerciales",
+        "conglomerates": "Conglomerados",
+        "consultingservices": "Servicios de consultoría",
+        "electricalequipmentparts": "Equipos y componentes eléctricos",
+        "engineeringconstruction": "Ingeniería y construcción",
+        "farmheavyconstructionmachinery": "Maquinaria agrícola y de construcción pesada",
+        "industrialdistribution": "Distribución industrial",
+        "infrastructureoperations": "Operación de infraestructura",
+        "integratedfreightlogistics": "Transporte de cargas y logística integrada",
+        "marineshipping": "Transporte marítimo",
+        "metalfabrication": "Fabricación metalúrgica",
+        "pollutiontreatmentcontrols": "Control y tratamiento de la contaminación",
+        "railroads": "Ferrocarriles",
+        "rentalleasingservices": "Alquiler y arrendamiento",
+        "securityprotectionservices": "Servicios de seguridad y protección",
+        "specialtybusinessservices": "Servicios empresariales especializados",
+        "specialtyindustrialmachinery": "Maquinaria industrial especializada",
+        "staffingemploymentservices": "Servicios de empleo y selección de personal",
+        "toolsaccessories": "Herramientas y accesorios",
+        "trucking": "Transporte por camión",
+        "wastemanagement": "Gestión de residuos",
+        "agriculturalinputs": "Insumos agrícolas",
+        "aluminum": "Aluminio",
+        "buildingmaterials": "Materiales de construcción",
+        "chemicals": "Productos químicos",
+        "cokingcoal": "Carbón de coque",
+        "copper": "Cobre",
+        "gold": "Oro",
+        "lumberwoodproduction": "Madera y productos forestales",
+        "otherindustrialmetalsmining": "Otros metales industriales y minería",
+        "otherpreciousmetalsmining": "Otros metales preciosos y minería",
+        "paperpaperproducts": "Papel y productos de papel",
+        "silver": "Plata",
+        "specialtychemicals": "Productos químicos especializados",
+        "steel": "Acero",
+        "realestatedevelopment": "Desarrollo inmobiliario",
+        "realestatediversified": "Inmobiliarias diversificadas",
+        "realestateservices": "Servicios inmobiliarios",
+        "reitdiversified": "Fondos inmobiliarios diversificados",
+        "reithealthcarefacilities": "Fondos inmobiliarios de centros de salud",
+        "reithotelmotel": "Fondos inmobiliarios de hoteles y moteles",
+        "reitindustrial": "Fondos inmobiliarios industriales",
+        "reitmortgage": "Fondos inmobiliarios hipotecarios",
+        "reitoffice": "Fondos inmobiliarios de oficinas",
+        "reitresidential": "Fondos inmobiliarios residenciales",
+        "reitretail": "Fondos inmobiliarios minoristas",
+        "reitspecialty": "Fondos inmobiliarios especializados",
+        "utilitiesdiversified": "Servicios públicos diversificados",
+        "utilitiesindependentpowerproducers": "Productores independientes de energía",
+        "utilitiesregulatedelectric": "Servicios eléctricos regulados",
+        "utilitiesregulatedgas": "Servicios de gas regulados",
+        "utilitiesregulatedwater": "Servicios de agua regulados",
+        "utilitiesrenewable": "Servicios de energía renovable",
     }
-    return traducciones.get(clave, bruto)
+    return traducciones.get(clave, "Otra industria")
 
 
 def resolver_industrias(tickers, existentes=None):
@@ -2585,6 +2717,30 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .weight-head label{display:flex;align-items:center;gap:5px;flex:0 0 auto;color:#A69DB4;font-size:10.5px;font-weight:650;white-space:nowrap}
 #w .weight-head input[type=number]{width:52px;min-width:0;padding:4px 5px;border:1px solid #493653;border-radius:7px;background:#0E0B14;color:#F5F1FA;font:650 12px var(--font-ui),sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 #w .weight-head input[type=number]:focus{border-color:#C58AFF;outline:1px solid #A100FF}
+#w .weight-head-side{flex-basis:190px}
+#w .positions-control{display:grid;grid-template-columns:auto 43px minmax(58px,1fr);align-items:center;gap:5px;min-width:0;color:#A69DB4;font:600 10.5px var(--font-ui),sans-serif}
+#w .positions-control label{white-space:nowrap}
+#w .positions-control input[type=number]{width:43px;min-width:0;padding:3px 4px;text-align:center}
+#w .positions-control input[type=range]{width:100%;min-width:0;height:12px;accent-color:#BE82FF;cursor:pointer}
+#w .weight-head-side .coverage-control{grid-template-columns:auto auto minmax(42px,1fr)}
+#w .graph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;min-width:0;margin:0 0 3px}
+#w .graph-head>div{min-width:0}
+#w .graph-head h3,#w .graph-head p{display:block!important;margin:0!important;text-align:left!important}
+#w .graph-head p{margin-top:2px!important}
+#w .graph-head .drill-back{flex:0 0 27px;width:27px;height:27px;margin:0}
+#w .tf{table-layout:fixed}
+#w .tf th{text-align:center!important}
+#w .tf th .th-filter{align-items:center;text-align:center}
+#w .tf th:nth-child(1){width:4%}
+#w .tf th:nth-child(2){width:7%}
+#w .tf th:nth-child(3){width:19%}
+#w .tf th:nth-child(4){width:12%}
+#w .tf th:nth-child(5){width:13%}
+#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9){width:8%}
+#w .tf th:nth-child(10){width:13%}
+#w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:460px){#w .weight-head-side{flex-basis:145px}#w .positions-control{grid-template-columns:auto 38px minmax(42px,1fr);gap:3px}#w .positions-control input[type=number]{width:38px}}
+
 @media(max-width:460px){#w .weight-head{gap:6px}#w .weight-head label{font-size:10px}#w .weight-head input[type=number]{width:48px}}
 
 #w .weight-head-side{display:flex;flex:0 0 142px;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;min-width:0}
@@ -3247,7 +3403,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <main class="pages" inert>
 <button id="screenHelpButton" class="screen-help-button" type="button" aria-label="Más información sobre esta pantalla" aria-haspopup="dialog" aria-controls="screenHelpBackdrop"><span aria-hidden="true">?</span><span class="screen-help-tooltip" role="tooltip">Más información sobre esta pantalla</span></button>
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
-<div class="section-head"><h1 id="tt"></h1><div class="sub" id="st"></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior" title="Volver al nivel anterior" hidden>←</button></div>
+<div class="section-head"><h1 id="tt"></h1><div class="sub" id="st"></div></div>
 <div class="ctl">
  <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
  <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
@@ -3255,9 +3411,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
 <div class="gr">
- <div><h3>Cartera</h3><p id="s1"></p><div id="g1"></div></div>
- <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><label for="topN">Posiciones <input id="topN" type="number" min="1" max="1" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"></label><label for="topCoverage" class="coverage-control"><span>Cobertura</span><output id="topCoverageValue">—</output><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"></label></div></div><div id="g2"></div></div>
- <div><h3>Consolidado</h3><p id="s3"></p><div id="g3"></div></div>
+ <div><div class="graph-head"><div><h3>Cartera</h3><p id="s1"></p></div><button id="drillBackPortfolio" class="drill-back" type="button" aria-label="Volver al nivel anterior en Cartera" title="Volver al nivel anterior" hidden>←</button></div><div id="g1"></div></div>
+ <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="83" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="83" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><label for="topCoverage" class="coverage-control"><span>Cobertura</span><output id="topCoverageValue">—</output><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"></label></div></div><div id="g2"></div></div>
+ <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
 <h2 id="tableTitle">Detalle</h2>
 <div class="sc"><table class="tf" id="tf"></table></div>
@@ -3518,9 +3674,9 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.max(1,Math.round(Number(LS.get(TOP_N_KEY))||10));
+const MAX_POSICIONES_GRAFICO=83,TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.min(MAX_POSICIONES_GRAFICO,Math.max(1,Math.round(Number(LS.get(TOP_N_KEY))||10)));
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
-let sectorDrill=null;
+let sectorDrill=null,industryDrill=null;
 const navStack=[];
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
@@ -3546,11 +3702,11 @@ function conectarClick(id,accion){
   el.__finClick=e=>{const p=e&&e.points&&e.points[0];if(p&&el.__finClickAction)el.__finClickAction(p);};
   el.on('plotly_click',el.__finClick);
 }
-function guardarNivel(){navStack.push({w:{...w},preset:presetActivo,sectorDrill});}
-function limpiarNavegacion(){navStack.length=0;sectorDrill=null;}
+function guardarNivel(panel){navStack.push({w:{...w},preset:presetActivo,sectorDrill,industryDrill,panel});}
+function limpiarNavegacion(){navStack.length=0;sectorDrill=null;industryDrill=null;}
 function entrarFuente(k){
   if(!['S','Q','B'].includes(k)||w[k]===100)return;
-  guardarNivel();sectorDrill=null;
+  guardarNivel('g1');sectorDrill=null;industryDrill=null;
   w={S:0,Q:0,B:0};w[k]=100;
   filtrosDetalle.sector='';filtrosDetalle.industria='';
   marcarPreset(({S:'spy100',Q:'qqq100',B:'brk100'})[k]);
@@ -3559,14 +3715,20 @@ function entrarFuente(k){
 function entrarSector(sector){
   if(sectorDrill||!SECTORES_GICS.includes(sector))return;
   if(!calc().all.some(r=>r.sector===sector))return;
-  guardarNivel();sectorDrill=sector;
+  guardarNivel('g3');sectorDrill=sector;industryDrill=null;
   filtrosDetalle.sector='';filtrosDetalle.industria='';
   go();
+}
+function entrarIndustria(industria){
+  if(!sectorDrill||industryDrill)return;
+  const filas=calc().all.filter(r=>r.sector===sectorDrill&&(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industria);
+  if(!filas.length)return;
+  guardarNivel('g3');industryDrill=industria;filtrosDetalle.orden='T';filtrosDetalle.direccion=-1;go();
 }
 function volverExploracion(){
   if(!navStack.length)return;
   const anterior=navStack.pop();
-  w=anterior.w;sectorDrill=anterior.sectorDrill;
+  w=anterior.w;sectorDrill=anterior.sectorDrill;industryDrill=anterior.industryDrill;
   marcarPreset(anterior.preset,false);
   sync();go();
 }
@@ -3576,7 +3738,7 @@ function ajustarAlturas(){
   const filas=Math.ceil(3/columnas);
   const factor=filas===1?.72:filas===2?.45:.28;
   const minimo=window.innerWidth<=680?220:filas===1?200:140;
-  const h=Math.max(minimo,Math.min(620,Math.round((window.innerHeight-170)*factor/filas)));
+  const h=Math.max(window.innerWidth<=680?minimo:Math.max(112,minimo-28),Math.min(620,Math.round((window.innerHeight-170)*factor/filas)-28));
   ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
 }
 ajustarAlturas();
@@ -3610,7 +3772,8 @@ const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation
 function renderDetalle(c){
   const tabla=$('tf');
   if(!tabla)return;
-  const baseRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
+  const sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
+  const baseRows=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
   const sectorClave=r=>['Efectivo','Privados BRK'].includes(r.l)||r.sector==='No aplica'?'No aplica':r.sector||'No aplica';
   const sectores=[...new Set(baseRows.map(sectorClave))].sort((a,b)=>a.localeCompare(b,'es'));
   const industrias=[...new Set(baseRows.map(r=>r.industria||'—'))].sort((a,b)=>a.localeCompare(b,'es'));
@@ -3649,7 +3812,7 @@ function renderDetalle(c){
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
   tabla.innerHTML='<thead><tr><th>#</th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
-  $('tableTitle').innerHTML='<span>'+escHtml(sectorDrill?'Detalle · '+sectorDrill:'Detalle')+'</span><small id="detailCount" aria-live="polite">'+filas.length+' de '+baseRows.length+'</small>';
+  $('tableTitle').innerHTML='<span>'+escHtml(industryDrill?'Detalle · '+sectorDrill+' · '+industryDrill:sectorDrill?'Detalle · '+sectorDrill:'Detalle')+'</span><small id="detailCount" aria-live="polite">'+filas.length+' de '+baseRows.length+'</small>';
 }
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('tf').addEventListener('click',e=>{
@@ -3664,19 +3827,21 @@ function render(){
   const c=calc();renderDetalle(c);
   const ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
   $('tt').textContent='Cartera';
-  $('drillBack').hidden=navStack.length===0;
-  $('st').innerHTML=(sectorDrill?'<span class="header-meta">Industrias de '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+c.all.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
-  $('weightTitle').textContent=sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
+  const panelAnterior=navStack.length?navStack[navStack.length-1].panel:null;$('drillBackPortfolio').hidden=panelAnterior!=='g1';$('drillBack').hidden=panelAnterior!=='g3';
+  $('st').innerHTML=(industryDrill?'<span class="header-meta">Acciones de '+escHtml(industryDrill)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Industrias de '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+c.all.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
+  $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
   $('s1').textContent=n+(n>1?' asignaciones':' asignación');
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
-  const scopeTotal=sectorDrill?scopeRows.reduce((a,r)=>a+r.T,0):c.tot;
-  const pct0=v=>fmtN(scopeTotal>0?100*v/scopeTotal:0,0)+'%';
-  const cantidad=Math.min(scopeRows.length,Math.max(1,Math.round(posiciones)||10)),visibles=scopeRows.slice(0,cantidad),resto=scopeRows.slice(cantidad);
+  const visibleRows=industryDrill?scopeRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):scopeRows;
+  const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
+  const pct0=v=>fmtN(scopeTotal>0?100*v/scopeTotal:0,1)+'%';
+  const maxPosiciones=Math.max(1,Math.min(MAX_POSICIONES_GRAFICO,visibleRows.length));
+  const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
   if(!sectorDrill)posiciones=cantidad;
-  $('s2').textContent=sectorDrill?cantidad+' de '+scopeRows.length+' empresas · '+pct0(visibles.reduce((a,r)=>a+r.T,0))+' del sector':cantidad+(cantidad===1?' primer activo':' primeros activos')+' ('+pct0(visibles.reduce((a,r)=>a+r.T,0))+') · '+resto.length+' en resto ('+pct0(resto.reduce((a,r)=>a+r.T,0))+')';
-  $('topN').max=String(Math.max(1,scopeRows.length));$('topN').value=String(cantidad);
+  $('s2').textContent=industryDrill?cantidad+' de '+visibleRows.length+' acciones · '+pct0(visibles.reduce((a,r)=>a+r.T,0))+' de la industria':sectorDrill?cantidad+' de '+visibleRows.length+' empresas · '+pct0(visibles.reduce((a,r)=>a+r.T,0))+' del sector':cantidad+(cantidad===1?' primer activo':' primeros activos')+' ('+pct0(visibles.reduce((a,r)=>a+r.T,0))+') · '+resto.length+' en resto ('+pct0(resto.reduce((a,r)=>a+r.T,0))+')';
+  $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
-  $('topCoverage').value=String(Math.max(1,Math.min(100,Math.round(cobertura))));$('topCoverageValue').textContent=fmtN(cobertura,1)+'%';
+  $('topCoverage').value=String(Math.max(1,Math.min(100,Math.round(cobertura))));$('topCoverageValue').textContent=fmtN(cobertura,0)+'%';$('topCoverageValue').title='Cobertura real: '+fmtN(cobertura,2)+'%';
   const sectoresPresentes=new Set(c.all.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
   if(c.all.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
@@ -3704,7 +3869,14 @@ function render(){
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal*1.28],fixedrange:true},
     yaxis2:{overlaying:'y',side:'right',range:[0,100],tickvals:[0,25,50,75,100],ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:9,color:'rgba(197,138,255,.62)'},title:{text:'Acum.',font:{size:9,color:'rgba(197,138,255,.62)'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
-  if(sectorDrill){
+  if(industryDrill){
+    const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
+    const tope=acciones.slice(0,MAX_POSICIONES_GRAFICO),adicionales=acciones.slice(MAX_POSICIONES_GRAFICO);
+    const lb=tope.map(r=>r.t),vl=tope.map(r=>r.T),info=tope.map(r=>r.n+' · '+p1(r.T));
+    if(adicionales.length){lb.push('Resto');vl.push(adicionales.reduce((a,r)=>a+r.T,0));info.push(adicionales.length+' acciones adicionales');}
+    $('s3').textContent=acciones.length+' acciones · '+industryDrill+' · orden descendente';
+    Plotly.react('g3',[pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),info,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
+  }else if(sectorDrill){
     const porIndustria=new Map();
     scopeRows.forEach(r=>{
       const industria=r.industria&&r.industria!=='—'?r.industria:'Sin industria informada';
@@ -3713,9 +3885,9 @@ function render(){
     });
     const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
     const lb=gruposIndustria.map(g=>g.sector),vl=gruposIndustria.map(g=>g.T);
-    const infoIndustria=gruposIndustria.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill;
-    Plotly.react('g3',[pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
+    const infoIndustria=gruposIndustria.map(g=>'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g));
+    $('s3').textContent=gruposIndustria.length+' industrias · '+sectorDrill+' · orden descendente';
+    Plotly.react('g3',[pie(lb,vl,lb.map((_,i)=>PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:32,r:32,t:22,b:22},transition:{duration:0}}),cfg);
   }else{
     const porSector=new Map();
     c.all.forEach(r=>{
@@ -3726,10 +3898,11 @@ function render(){
     const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(c.tot>0&&Math.round(100*g.T/c.tot)>0)).sort((a,b)=>b.T-a.T);
     const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
-    conectarClick('g3',p=>{const sector=String(p.label||'');if(!sectorDrill&&SECTORES_GICS.includes(sector))entrarSector(sector);});
+    Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);
   }
-  const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
+  conectarHover('g3','pie');
+  conectarClick('g3',p=>{const etiqueta=String(p.label||'');if(industryDrill)return;if(sectorDrill)entrarIndustria(etiqueta);else if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);});
+const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
    '<tr><td>Efectivo / residual BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
@@ -3759,11 +3932,27 @@ function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BR
   sync();go();
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
-$('topN').onchange=e=>{const c=calc(),filas=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all,max=filas.length;posiciones=Math.min(Math.max(1,max),Math.max(1,Math.round(Number(e.target.value)||10)));LS.set(TOP_N_KEY,posiciones);go();};
-$('topCoverage').oninput=e=>{const c=calc(),filas=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all,total=filas.reduce((a,r)=>a+r.T,0),objetivo=Math.max(1,Math.min(100,Number(e.target.value)||1));let suma=0,n=0;for(const r of filas){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}posiciones=Math.max(1,n);LS.set(TOP_N_KEY,posiciones);$('topN').value=String(posiciones);$('topCoverageValue').textContent=objetivo+'%';go();};
+function aplicarPosiciones(valor){
+ const c=calc(),sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
+ const filas=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
+ const max=Math.max(1,Math.min(MAX_POSICIONES_GRAFICO,filas.length));
+ posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||10)));
+ LS.set(TOP_N_KEY,posiciones);$('topN').value=String(posiciones);$('topNRange').value=String(posiciones);go();
+}
+$('topN').onchange=e=>aplicarPosiciones(e.target.value);
+$('topNRange').oninput=e=>aplicarPosiciones(e.target.value);
+$('topCoverage').oninput=e=>{
+ const c=calc(),sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
+ const filas=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
+ const total=filas.reduce((a,r)=>a+r.T,0),objetivo=Math.max(1,Math.min(100,Number(e.target.value)||1));
+ let suma=0,n=0;
+ for(const r of filas.slice(0,MAX_POSICIONES_GRAFICO)){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
+ posiciones=Math.max(1,n);LS.set(TOP_N_KEY,posiciones);
+ $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);$('topCoverageValue').textContent=fmtN(objetivo,0)+'%';go();
+};
 $('tf').addEventListener('input',e=>{const control=e.target.closest('[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.selectionStart;filtrosDetalle[clave]=valor;renderDetalle(calc());const nuevo=$('tf').querySelector('[data-filter="'+clave+'"]');if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}});
 $('tf').addEventListener('change',e=>{const control=e.target.closest('select[data-filter]');if(!control)return;filtrosDetalle[control.dataset.filter]=control.value;renderDetalle(calc());const nuevo=$('tf').querySelector('[data-filter="'+control.dataset.filter+'"]');if(nuevo)nuevo.focus();});
-$('drillBack').onclick=volverExploracion;
+$('drillBack').onclick=volverExploracion;$('drillBackPortfolio').onclick=volverExploracion;
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};
 $('restore').onclick=()=>{limpiarNavegacion();const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};marcarPreset('restore');sync();go();};
