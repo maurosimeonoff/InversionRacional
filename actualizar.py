@@ -867,7 +867,12 @@ def normalizar_industria_yahoo(valor):
 
 def resolver_industrias(tickers, existentes=None):
     """Completa la industria desde Yahoo Finance; conserva el caché y no bloquea la publicación."""
-    resultado = {str(t): str(v) for t, v in (existentes or {}).items() if v and str(v).strip()}
+    placeholders = {"", "—", "-", "n/a", "na", "none", "null"}
+    resultado = {
+        str(t): str(v).strip()
+        for t, v in (existentes or {}).items()
+        if v is not None and str(v).strip().casefold() not in placeholders
+    }
     alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
     def ticker_yahoo(ticker):
         if ticker in alias_yahoo: return alias_yahoo[ticker]
@@ -885,14 +890,21 @@ def resolver_industrias(tickers, existentes=None):
             def consultar(ticker):
                 try:
                     info = yf.Ticker(ticker_yahoo(ticker)).info
-                    industria = normalizar_industria_yahoo(info.get("industryDisp") or info.get("industry"))
+                    industria = normalizar_industria_yahoo(info.get("industryDisp") or info.get("industry") or info.get("industryKey"))
                     return ticker, industria or "—"
-                except Exception:
-                    return ticker, "—"
+                except Exception as exc:
+                    return ticker, "—", f"{type(exc).__name__}: {str(exc)[:150]}"
             with ThreadPoolExecutor(max_workers=8) as pool:
-                resultado.update(dict(pool.map(consultar, pendientes)))
-        except Exception:
+                consultas = list(pool.map(consultar, pendientes))
+            resultado.update({ticker: industria for ticker, industria, _ in consultas})
+            errores = [f"{ticker}: {error}" for ticker, industria, error in consultas if error]
+            verificadas = sum(industria != "—" for _, industria, _ in consultas)
+            print(f"Industrias Yahoo Finance: {verificadas}/{len(consultas)} verificadas.")
+            if errores:
+                print("Diagnóstico de industria (muestra): " + " | ".join(errores[:3]))
+        except Exception as exc:
             resultado.update({ticker: "—" for ticker in pendientes})
+            print(f"No se pudo consultar Yahoo Finance para industrias: {type(exc).__name__}: {str(exc)[:180]}")
     for ticker in tickers:
         if ticker and not str(ticker).startswith("__") and str(ticker).upper() not in EFEC:
             resultado.setdefault(str(ticker).upper(), "—")
