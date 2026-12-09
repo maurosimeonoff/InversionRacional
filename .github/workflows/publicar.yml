@@ -13,7 +13,6 @@ on:
       - data/sp500_forward_eps_full.csv
       - data/sp500_dias_chequeados.csv
       - data/sp500_forward_pe_lseg.csv
-      - data/sp500_shiller_earnings.csv
       - docs/index.html
       - docs/404.html
       - docs/sounds/**
@@ -30,7 +29,6 @@ on:
       - data/sp500_forward_eps_full.csv
       - data/sp500_dias_chequeados.csv
       - data/sp500_forward_pe_lseg.csv
-      - data/sp500_shiller_earnings.csv
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
 
@@ -54,12 +52,13 @@ jobs:
         with:
           python-version: "3.11"
       - name: Dependencias de generación y pruebas
-        run: pip install -q pandas numpy requests openpyxl lxml pypdf yfinance
+        run: pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber yfinance
       - name: Verificar sonido versionado
         run: |
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
-      # La compactación de ayuda y el rediseño de Comparativa se validan antes de regenerar el HTML.
+      - name: Completar EPS TTM histórico desde los informes PDF de FactSet
+        run: python actualizar.py --backfill-factset-trailing-eps
       - name: Pruebas
         run: python -m unittest discover -s tests -v
       - name: Completar industrias y enlaces oficiales de IR
@@ -71,8 +70,8 @@ jobs:
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/index.html docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json
-          for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv data/sp500_shiller_earnings.csv; do
+          git add docs/index.html docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json data/sp500_forward_eps_full.csv
+          for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv; do
             if [ -s "$f" ]; then git add "$f"; fi
           done
           git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"
