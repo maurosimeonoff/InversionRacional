@@ -425,6 +425,19 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn("text:'Acumulado'", source)
         self.assertNotIn("orden descendente", source)
 
+    def test_guia_visual_global_preserva_precision_y_usa_porcentajes_consistentemente(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        readme_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "README.md")
+        with open(readme_path, encoding="utf-8") as archivo:
+            readme = archivo.read()
+        self.assertIn('usar siempre el signo "%"', source)
+        self.assertIn('no usar "pp" ni "p.p."', source)
+        self.assertIn("preservar decimales y cifras significativas", source)
+        self.assertIn("1,234.56", readme)
+        self.assertIn("no utilizar «pp» ni «p.p.»", readme)
+        self.assertIn("sin redondear a enteros", readme)
+        self.assertIn("sufijos redundantes", readme)
+
     def test_eje_cobertura_usa_marcas_enteras_en_pasos_de_25(self):
         source = self.source
         self.assertIn("const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25))", source)
@@ -452,7 +465,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B]", render)
         self.assertIn("vistaConsolidado==='macro'", render)
         self.assertIn("programarCambioAutomaticoConsolidado();", source)
-        self.assertIn("},4200);", source)
+        self.assertIn("},8000);", source)
         self.assertIn("consolidadoFadePendiente=true;", source)
         self.assertIn("consolidado-fade-out", source)
         self.assertIn("dibujarConsolidado([anilloMacro]", render)
