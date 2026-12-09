@@ -6959,8 +6959,11 @@ def leer_citas_buffett():
         dominio = url.split("/")[2].lower() if url.startswith("https://") and len(url.split("/")) > 2 else ""
         if cita["kind"] not in tipos_permitidos or dominio not in dominios_primarios:
             raise RuntimeError("Solo se admiten citas traducidas o lecciones editoriales con fuentes primarias autorizadas.")
-        if not isinstance(cita["year"], int) or len(str(cita["text"]).split()) > 25:
-            raise RuntimeError("El año debe ser numérico y cada entrada debe respetar el límite de 25 palabras.")
+        if not isinstance(cita["year"], int):
+            raise RuntimeError(f"La entrada {cita['id']} debe tener un año numérico.")
+        cantidad_palabras = len(str(cita["text"]).split())
+        if cantidad_palabras > 25:
+            raise RuntimeError(f"La entrada {cita['id']} tiene {cantidad_palabras} palabras; el máximo es 25.")
         if cita["kind"] == "lección editorial":
             if cita["source"] == "Carta a los accionistas":
                 if (
