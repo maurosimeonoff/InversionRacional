@@ -5685,14 +5685,14 @@ function drawC(){
   let hayDelta=false,rangoDelta=[-1,1];
   if(mostrarCorte&&C.dA&&C.dB&&C.dA!==C.dB){
     const serieA=get(C.dA),serieB=get(C.dB);
-    const desdeDelta=serieA&&serieB?Math.max(splitIdx,serieA.s,serieB.s):N;
+    const desdeDelta=serieA&&serieB?Math.max(st.a2,serieA.s,serieB.s):N;
     if(serieA&&serieB&&desdeDelta<=cb&&Number.isFinite(serieA.p[desdeDelta])&&serieA.p[desdeDelta]>0&&Number.isFinite(serieB.p[desdeDelta])&&serieB.p[desdeDelta]>0){
       const baseA=serieA.p[desdeDelta],baseB=serieB.p[desdeDelta],delta=new Array(N).fill(null);
       let minimo=0,maximo=0,observaciones=0;
       for(let i=desdeDelta;i<=cb;i++){
         const a=serieA.p[i],b=serieB.p[i];
         if(!(Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0))continue;
-        const valor=((a/baseA)/(b/baseB)-1)*100;
+        const valor=(a/baseA-b/baseB)*100;
         delta[i]=valor;minimo=Math.min(minimo,valor);maximo=Math.max(maximo,valor);observaciones++;
       }
       if(observaciones>0){
@@ -5701,13 +5701,13 @@ function drawC(){
           x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v>=0?v:null),name:etiquetaDelta,
           type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
           line:{color:'#55D6A5',width:1.25},fill:'tozeroy',fillcolor:'rgba(85,214,165,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Ventaja relativa %{y:+,.0f}%<extra></extra>'
+          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha acumulada %{y:+,.1f} p.p.<extra></extra>'
         });
         tr.push({
           x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v<0?v:null),name:etiquetaDelta,
           type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
           line:{color:'#FF6696',width:1.25},fill:'tozeroy',fillcolor:'rgba(255,102,150,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Ventaja relativa %{y:+,.0f}%<extra></extra>'
+          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha acumulada %{y:+,.1f} p.p.<extra></extra>'
         });
         const margenDelta=Math.max((maximo-minimo)*.12,Math.max(Math.abs(minimo),Math.abs(maximo))*.08,.5);
         rangoDelta=[Math.min(0,minimo-margenDelta),Math.max(0,maximo+margenDelta)];
@@ -5725,7 +5725,7 @@ function drawC(){
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
     margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
-    uirevision:'comparativa-base100-v4',
+    uirevision:'comparativa-base100-v5-brecha',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',nticks:Math.max(3,Math.min(8,Math.floor(altoGrafico/48))),
@@ -5734,8 +5734,8 @@ function drawC(){
     },
     yaxis2:hayDelta?{
       overlaying:'y',side:'right',type:'linear',range:rangoDelta,nticks:5,
-      tickformat:'+,.0f',title:{text:'Ventaja relativa (%)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
-      tickfont:{color:'#C9C1D2',size:fuenteGrafico},ticksuffix:'%',showgrid:false,zeroline:true,zerolinecolor:'#78658A',
+      tickformat:'+,.0f',title:{text:'Brecha acumulada (p.p.)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+      tickfont:{color:'#C9C1D2',size:fuenteGrafico},ticksuffix:' p.p.',showgrid:false,zeroline:true,zerolinecolor:'#78658A',
       fixedrange:true,automargin:true
     }:undefined,
     shapes:[
