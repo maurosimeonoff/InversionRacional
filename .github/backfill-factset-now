@@ -1,4 +1,0 @@
-Ejecución solicitada: backfill FactSet por cada día calendario hacia atrás hasta 01/01/2007; guardar resultados y reanudar desde cursor.
-Reintento 09/12/2026: iniciar la exploración completa si no existe cursor; reanudar desde el cursor versionado si ya existe.
-Reintento: volver a procesar los PDFs 200 sin campos extraídos con el parser actualizado y completar fechas pendientes; detenerse ante HTTP 429 y reanudar tras cooldown.
-Nuevo intento: parser histórico FactSet 2016/2017; reanudación desde cursor, respetar HTTP 429 y publicar cada checkpoint.

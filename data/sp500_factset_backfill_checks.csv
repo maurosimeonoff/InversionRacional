@@ -17,7 +17,6 @@ dia,sufijo,url,http_status,status,parser_v,fecha_informe,precio,forward_pe,forwa
 2017-06-03,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060317.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-06-03,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060317A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-06-03,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060317B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
-2017-06-02,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060217.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T19:54:19.501381-03:00
 2017-06-02,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060217A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-06-02,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060217B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-06-01,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060117.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
@@ -38,7 +37,6 @@ dia,sufijo,url,http_status,status,parser_v,fecha_informe,precio,forward_pe,forwa
 2017-05-27,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052717.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-27,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052717A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-27,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052717B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
-2017-05-26,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052617.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T19:54:19.501381-03:00
 2017-05-26,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052617A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-26,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052617B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-25,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052517.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
@@ -59,7 +57,6 @@ dia,sufijo,url,http_status,status,parser_v,fecha_informe,precio,forward_pe,forwa
 2017-05-20,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052017.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-20,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052017A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-20,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052017B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
-2017-05-19,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051917.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T19:54:19.501381-03:00
 2017-05-19,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051917A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-19,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051917B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-18,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051817.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
@@ -80,7 +77,6 @@ dia,sufijo,url,http_status,status,parser_v,fecha_informe,precio,forward_pe,forwa
 2017-05-13,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051317.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-13,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051317A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-13,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051317B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
-2017-05-12,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051217.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T19:54:19.501381-03:00
 2017-05-12,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051217A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-12,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051217B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-11,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051117.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
@@ -101,7 +97,6 @@ dia,sufijo,url,http_status,status,parser_v,fecha_informe,precio,forward_pe,forwa
 2017-05-06,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050617.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-06,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050617A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-06,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050617B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
-2017-05-05,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050517.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T19:54:19.501381-03:00
 2017-05-05,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050517A.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-05,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050517B.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
 2017-05-04,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050417.pdf,404,404,v1,,,,,,2026-12-09T19:54:19.501381-03:00
@@ -11339,3 +11334,104 @@ dia,sufijo,url,http_status,status,parser_v,fecha_informe,precio,forward_pe,forwa
 2007-02-02,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_020207.pdf,429,error,v1,,,,,HTTP 429,2026-12-09T19:54:19.501381-03:00
 2007-02-02,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_020207A.pdf,429,error,v1,,,,,HTTP 429,2026-12-09T19:54:19.501381-03:00
 2007-02-02,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_020207B.pdf,429,error,v1,,,,,HTTP 429,2026-12-09T19:54:19.501381-03:00
+2017-06-02,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_060217.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T20:06:51.705918-03:00
+2017-05-26,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_052617.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T20:06:51.705918-03:00
+2017-05-19,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051917.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T20:06:51.705918-03:00
+2017-05-12,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_051217.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T20:06:51.705918-03:00
+2017-05-05,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050517.pdf,200,sin_match,v1,,,,,"PDF disponible, sin campos forward reconocibles.",2026-12-09T20:06:51.705918-03:00
+2007-02-01,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_020107.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-02-01,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_020107A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-02-01,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_020107B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-31,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_013107.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-31,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_013107A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-31,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_013107B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-30,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_013007.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-30,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_013007A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-30,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_013007B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-29,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012907.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-29,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012907A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-29,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012907B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-28,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012807.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-28,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012807A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-28,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012807B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-27,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012707.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-27,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012707A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-27,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012707B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-26,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012607.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-26,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012607A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-26,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012607B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-25,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012507.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-25,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012507A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-25,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012507B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-24,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012407.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-24,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012407A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-24,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012407B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-23,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012307.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-23,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012307A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-23,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012307B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-22,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012207.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-22,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012207A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-22,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012207B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-21,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012107.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-21,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012107A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-21,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012107B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-20,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012007.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-20,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012007A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-20,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_012007B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-19,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011907.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-19,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011907A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-19,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011907B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-18,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011807.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-18,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011807A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-18,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011807B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-17,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011707.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-17,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011707A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-17,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011707B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-16,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011607.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-16,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011607A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-16,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011607B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-15,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011507.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-15,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011507A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-15,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011507B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-14,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011407.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-14,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011407A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-14,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011407B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-13,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011307.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-13,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011307A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-13,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011307B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-12,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011207.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-12,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011207A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-12,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011207B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-11,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011107.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-11,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011107A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-11,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011107B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-10,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011007.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-10,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011007A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-10,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_011007B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-09,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010907.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-09,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010907A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-09,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010907B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-08,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010807.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-08,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010807A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-08,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010807B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-07,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010707.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-07,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010707A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-07,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010707B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-06,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010607.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-06,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010607A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-06,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010607B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-05,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010507.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-05,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010507A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-05,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010507B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-04,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010407.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-04,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010407A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-04,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010407B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-03,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010307.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-03,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010307A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-03,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010307B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-02,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010207.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-02,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010207A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-02,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010207B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-01,,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010107.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-01,A,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010107A.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
+2007-01-01,B,https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_010107B.pdf,404,404,v1,,,,,,2026-12-09T20:06:51.705918-03:00
