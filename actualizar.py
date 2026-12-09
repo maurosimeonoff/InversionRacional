@@ -3371,11 +3371,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .tf th:nth-child(1),#w .tf td:nth-child(1){width:6%}
 #w .tf th:nth-child(2),#w .tf td:nth-child(2){width:7%}
 #w .tf th:nth-child(3),#w .tf td:nth-child(3){width:16%}
-#w .tf th:nth-child(4),#w .tf td:nth-child(4){width:10%}
-#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:19%}
+#w .tf th:nth-child(4),#w .tf td:nth-child(4){width:7%}
+#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:22%}
 #w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:8%}
 #w .tf th:nth-child(10),#w .tf td:nth-child(10){width:10%}
-#w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left;white-space:normal;overflow-wrap:anywhere}
+#w .tf tbody tr{height:31px}
+#w .tf tbody td{box-sizing:border-box;height:31px;padding:5px 5px!important;line-height:1.2;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left}
 #w .tf td:nth-child(2) .ticker-ir{color:#D5A9FF;font-weight:700;text-decoration:underline;text-decoration-color:rgba(213,169,255,.42);text-underline-offset:2px}
 #w .tf td:nth-child(2) .ticker-ir:hover{color:#FFFFFF;text-decoration-color:#A100FF}
 @media(max-width:460px){#w .weight-head-side{flex-basis:145px}#w .positions-control{grid-template-columns:auto 38px minmax(42px,1fr);gap:3px}#w .positions-control input[type=number]{width:38px}}
@@ -4692,7 +4694,8 @@ function renderDetalle(c){
     const textoSimbolo=r.l==='Privados BRK'?'Privados':r.t;
     const tituloEnlace=r.l==='Privados BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
     const simbolo=r.ir?'<a class="ticker-ir" href="'+escHtml(r.ir)+'"'+(String(r.ir).startsWith('https://')?' target="_blank" rel="noopener noreferrer"':'')+' title="'+tituloEnlace+'">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
-    return '<tr><td>'+String(i+1)+'</td><td>'+simbolo+'</td><td>'+escHtml(r.n)+'</td><td>'+escHtml(sectorClave(r)==='No aplica'?'—':sectorClave(r))+'</td><td>'+escHtml(r.industria||'—')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
+    const empresa=r.n,sector=sectorClave(r)==='No aplica'?'—':sectorClave(r),industria=r.industria||'—';
+    return '<tr><td>'+String(i+1)+'</td><td>'+simbolo+'</td><td title="'+escHtml(empresa)+'">'+escHtml(empresa)+'</td><td title="'+escHtml(sector)+'">'+escHtml(sector)+'</td><td title="'+escHtml(industria)+'">'+escHtml(industria)+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
   const hayAlgoParaLimpiar=Boolean(filtrosDetalle.q.trim()||filtrosDetalle.empresa.trim()||filtrosDetalle.sector||filtrosDetalle.industria||filtrosDetalle.fuente!=='all'||['S','Q','B','T'].some(k=>filtrosDetalle['min'+k]!=='')||navStack.length||sectorDrill||industryDrill);
