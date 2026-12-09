@@ -11,6 +11,13 @@ on:
       - data/buffett_citas.json
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
+      - data/sp500_forward_eps_integrado.csv
+      - data/sp500_factset_backfill_checks.csv
+      - data/sp500_factset_backfill_state.json
+      - data/sp500_forward_eps_yardeni_1979_1989_samples.csv
+      - data/sp500_forward_eps_pre_factset_1988_2017.csv
+      - data/sp500_forward_eps_lseg_1990_2026.csv
+      - data/sp500_price_monthly.csv
       - data/sp500_dias_chequeados.csv
       - data/sp500_forward_pe_lseg.csv
       - docs/index.html
@@ -28,6 +35,13 @@ on:
       - data/buffett_citas.json
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
+      - data/sp500_forward_eps_integrado.csv
+      - data/sp500_factset_backfill_checks.csv
+      - data/sp500_factset_backfill_state.json
+      - data/sp500_forward_eps_yardeni_1979_1989_samples.csv
+      - data/sp500_forward_eps_pre_factset_1988_2017.csv
+      - data/sp500_forward_eps_lseg_1990_2026.csv
+      - data/sp500_price_monthly.csv
       - data/sp500_dias_chequeados.csv
       - data/sp500_forward_pe_lseg.csv
       - .github/workflows/publicar.yml
@@ -45,6 +59,7 @@ concurrency:
 
 jobs:
   publicar:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Checkpoint backfill FactSet forward')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -73,8 +88,8 @@ jobs:
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/index.html docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json data/sp500_forward_eps_full.csv
-          for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv; do
+          git add docs/index.html docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
+          for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json; do
             if [ -s "$f" ]; then git add "$f"; fi
           done
           git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"

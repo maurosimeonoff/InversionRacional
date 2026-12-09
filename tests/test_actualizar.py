@@ -2047,7 +2047,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
-        self.assertIn("P/G futura EPS: %{y:.1f}", source)
+        self.assertIn("P/G futura: %{y:.0f}", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("ticksuffix:'%'", source)
         self.assertIn("symbol:'cross'", source)
@@ -3180,7 +3180,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("contains(github.event.head_commit.message, 'Forzar refresco excepcional')", workflow)
         self.assertIn("git rm -q --ignore-unmatch .github/refresh-now", workflow)
         self.assertIn("pdfplumber", workflow)
-        self.assertIn("git add docs/index.html data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_dias_chequeados.csv", workflow)
+        self.assertIn("git add docs/index.html data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv", workflow)
         self.assertIn("Registrar hora real de inicio", workflow)
         self.assertNotIn("issues: write", workflow)
         self.assertNotIn("gh issue", workflow.lower())
@@ -4001,24 +4001,24 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Proyección de precio a 12 meses", html)
         self.assertIn("Proyección de EPS a 12 meses", html)
         self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
-        self.assertIn("P/G futura EPS", html)
+        self.assertIn("P/G futura", html)
         self.assertNotIn("Precio/ganancias previstas", html)
         self.assertNotIn("trailing_pe", html)
         self.assertNotIn("realized_eps", html)
         self.assertNotIn("mínimo 7 ventanas", html)
         self.assertNotIn("P/E esperado", html)
         self.assertNotIn("P/E inicial", html)
-        self.assertIn("EPS forward · base 100", html)
-        self.assertIn("Precio y EPS · base 100 | P/G futura EPS · eje derecho", html)
-        self.assertIn("const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1)", open(app.__file__, encoding="utf-8").read())
+        self.assertIn("Ganancia esperada a 12 meses · base 100", html)
+        self.assertIn("Precio y ganancia esperada · base 100 | P/G futura · eje derecho", html)
+        self.assertIn("Percentil histórico:", open(app.__file__, encoding="utf-8").read())
         self.assertIn("toLocaleString('en-US'", open(app.__file__, encoding="utf-8").read())
         self.assertIn("labels={7:'1 semana'", open(app.__file__, encoding="utf-8").read())
         self.assertIn("spxSigned(r.change_pct,1)", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("P/G futura EPS: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("P/G futura EPS proyectada: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
+        self.assertIn("P/G futura: %{y:.0f}", open(app.__file__, encoding="utf-8").read())
+        self.assertIn("P/G futura proyectada: %{y:.0f}", open(app.__file__, encoding="utf-8").read())
         source = open(app.__file__, encoding="utf-8").read()
         y2 = source[source.index("yaxis2:{type:'linear'", source.index("function drawSPX")):source.index("hoverlabel:", source.index("function drawSPX"))]
-        self.assertIn("tickformat:'.1f'", y2)
+        self.assertIn("tickformat:'.0f'", y2)
         self.assertNotIn("ticksuffix:'x'", y2)
         self.assertIn("margin:{l:66,r:78,t:42,b:30}", source)
         self.assertIn("legend:{orientation:'h',x:0,y:1.06", source)
@@ -4029,11 +4029,56 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("font:{size:13,color:'#A100FF'}", y2)
         self.assertIn("font:{family:font,color:'#D8CEE1',size:12}", source)
         self.assertIn("font:{size:12,color:'#D8CEE1'}", source)
-        self.assertIn("44 muestras trimestrales", source)
+        self.assertIn("36 muestras trimestrales", source)
         self.assertIn("±USD 1.50", source)
         self.assertIn("ts85cc.pdf", source)
-        self.assertIn("todavía no forman parte del gráfico activo", source)
+        self.assertIn("interpolación lineal solo visual", source)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
+        self.assertIn("Precio y ganancia esperada", html)
+        self.assertNotIn("US$ '+spxFmt(m.eps", open(app.__file__, encoding="utf-8").read())
+        self.assertNotIn("percentil histórico P", open(app.__file__, encoding="utf-8").read())
+
+    def test_base_historica_integra_yardeni_fed_lseg_y_factset(self):
+        resultado = app.procesar_datos_sp500()
+        fuentes = {fila["source"] for fila in resultado["series"]}
+        self.assertIn("Yardeni", fuentes)
+        self.assertIn("FED / LSEG", fuentes)
+        self.assertIn("FactSet", fuentes)
+        self.assertEqual(sum(fila["source"] == "Yardeni" for fila in resultado["series"]), 36)
+        self.assertEqual(resultado["series"][0]["date"], "1979-01-01")
+        self.assertEqual(resultado["price_series"][0]["date"], "1979-01-01")
+        base = pd.read_csv(app.SP500_HISTORICO_CSV)
+        self.assertEqual(len(base[(base["fuente"] == "Yardeni") & (base["rol"] == "control_solapamiento")]), 8)
+        self.assertEqual(len(base[(base["fuente"] == "FED / LSEG · control de empalme") & (base["rol"] == "control_solapamiento")]), 113)
+        self.assertNotIn("SEC", set(base["fuente"]))
+
+    def test_backfill_consulta_fecha_diaria_y_reanuda_sin_repetir(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_factset_backfill_checks.csv")
+            state_path = os.path.join(directorio, "sp500_factset_backfill_state.json")
+            pd.DataFrame({"fecha": ["2017-06-09"]}).to_csv(csv_path, index=False)
+            urls = []
+            def get(url, headers, timeout):
+                urls.append(url)
+                return types.SimpleNamespace(status_code=404, content=b"")
+            with patch.object(app, "SP500_CSV", csv_path), \
+                 patch.object(app, "SP500_BACKFILL_CHECKS", checks_path), \
+                 patch.object(app, "SP500_BACKFILL_STATE", state_path), \
+                 patch.object(app.requests, "get", side_effect=get):
+                primero = app.actualizar_backfill_factset_historico(max_dias=2, workers=3)
+                self.assertEqual(primero["dias_explorados"], 2)
+                self.assertEqual(len(urls), 6)
+                segundo = app.actualizar_backfill_factset_historico(max_dias=2, workers=3)
+                self.assertEqual(segundo["dias_explorados"], 2)
+                self.assertEqual(len(urls), 12)
+            checks = pd.read_csv(checks_path)
+            self.assertEqual(len(checks), 12)
+            self.assertEqual(checks["dia"].nunique(), 4)
+            self.assertTrue((checks["status"] == "404").all())
+            with open(state_path, encoding="utf-8") as archivo:
+                state = json.load(archivo)
+            self.assertEqual(state["cursor_date"], "2017-06-04")
 
 
 if __name__ == "__main__":

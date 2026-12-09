@@ -4364,7 +4364,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2>Precio y EPS esperado a 12 meses</h2><span>Precio y EPS · base 100 | P/G futura EPS · eje derecho</span></div>
+  <div class="spx-card-head"><h2>Precio y ganancia esperada a 12 meses</h2><span>Precio y ganancia esperada · base 100 | P/G futura · eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
   <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y expectativa de ganancias a 12 meses del S&amp;P 500, con P/G futura EPS"></div>
  </article>
@@ -4440,10 +4440,10 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Compará la evolución del precio con la expectativa de EPS de consenso a doce meses.',
-    para:'<ul><li>Precio y EPS forward se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra la P/G futura EPS. Las líneas punteadas distinguen la proyección futura.</li></ul>',
-    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Yardeni conserva 44 muestras trimestrales aproximadas de Operating EPS forward (1979–1989), con tolerancia visual estimada de ±USD 1.50 y sin interpolación; junto con Fed/LSEG permanece separado de FactSet. El gráfico activo todavía utiliza únicamente FactSet.</li></ul>'
+    bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
+    para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio; las líneas rosas muestran la ganancia esperada a doce meses de Yardeni, FED/LSEG y FactSet.</li><li>El eje derecho muestra la P/G futura. Los estilos de línea distinguen proveedores y proyecciones.</li></ul>',
+    premisas:'<ul><li>Yardeni aporta 36 muestras trimestrales aproximadas de ganancia operativa esperada (1979–1987); FED/LSEG aporta consenso mensual desde 1988 y FactSet conserva cada informe en su fecha efectiva.</li><li>Las líneas conectan observaciones mediante interpolación lineal solo visual. No se crean puntos sintéticos ni se calibra un proveedor contra otro.</li><li>El percentil histórico usa P/G mensual FED/LSEG y FactSet desde 1988; Yardeni queda excluido por ser una digitalización aproximada y de base operativa.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -4495,9 +4495,10 @@ function ayudaFuentes(n){
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
     '<li><b>FactSet Earnings Insight:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','consenso forward a 12 meses')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir PDF'):'Informe PDF no disponible')+'.</li>'+
-    '<li><b>Fed/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; serie mensual derivada por precio/P-E desde 1988 hasta 2017 y continuación LSEG hasta octubre de 2026.</li>'+
-    '<li><b>Yardeni:</b> '+ayudaEnlace('https://archive.yardeni.com/pub/ts85cc.pdf','Topical Study #85 · Figura 2 (11/03/2022)')+'; 44 muestras trimestrales 1979–1989 de Operating EPS forward, lectura visual aproximada (±USD 1.50 estimados), no serie mensual y aún fuera del gráfico activo.</li>'+
-    '<li>Histórico FactSet: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
+    '<li><b>FED/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; 353 observaciones mensuales tabulares entre enero de 1988 y mayo de 2017.</li>'+
+    '<li><b>Yardeni:</b> '+ayudaEnlace('https://archive.yardeni.com/pub/ts85cc.pdf','Topical Study #85 · Figura 2 (11/03/2022)')+'; 36 muestras trimestrales de ganancia operativa esperada (1979–1987), lectura aproximada con incertidumbre estimada de ±USD 1.50; ocho muestras posteriores quedan como controles.</li>'+
+    '<li><b>FactSet:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','informes Earnings Insight')+'; observaciones por fecha efectiva. El backfill consulta cada día calendario hacia atrás hasta 01/01/2007.</li>'+
+    '<li>Histórico integrado: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
 
@@ -6231,45 +6232,71 @@ function renderSPX(){
  $('spxSubtitle').textContent=meta.latest?'Último informe de FactSet: '+meta.latest:'Datos no disponibles';
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · P/G futura EPS: '+spxFmt(m.pe,1)+' · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: '+spxFmt(m.eps,0)+' · P/G futura: '+spxFmt(m.pe,0)+' · Percentil histórico: '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
  const revisions=meta.revisions||[],labels={7:'1 semana',30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
- $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,1)+'</b> ('+r.elapsed_days+' días)').join(' · ');
+ $('spxRevision').innerHTML='Actualización de la ganancia esperada a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,1)+'</b> ('+r.elapsed_days+' días)').join(' · ');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
  if(meta.series&&meta.series.length)drawSPX(spxPeriod(),spxScale());
 }
 function drawSPX(period,scale){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
- const rows=SPX.series,latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
+ const rows=SPX.series,prices=SPX.price_series||[];
+ const latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
  const cutoff=period==='all'?null:new Date(latest);
  if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
  const inPeriod=r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff;
- const shown=rows.filter(inPeriod),projection=(SPX.projection||[]).filter(inPeriod);
- if(!shown.length)return;
- const xStart=shown[0].date,xEnd=projection.length?projection[projection.length-1].date:rows[rows.length-1].date;
- const basePrice=Number(shown[0].price),baseEps=Number(shown[0].eps),last=shown[shown.length-1];
- const growthPrice=(Number(last.price)/basePrice-1)*100,growthEps=(Number(last.eps)/baseEps-1)*100;
- const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1);
- $('spxGrowthStats').textContent='Desde '+xStart+' · Precio '+spxSigned(growthPrice,0)+' · EPS forward '+spxSigned(growthEps,0)+' · P/G futura EPS '+fmtPe(peStats.pe);
- const priceIndex=shown.map(r=>Number(r.price)/basePrice*100),epsIndex=shown.map(r=>Number(r.eps)/baseEps*100);
- const peHistory=shown.map(r=>Number(r.pe)),peProjection=projection.map(r=>Number(r.pe));
+ const shown=rows.filter(inPeriod),priceShown=prices.filter(inPeriod);
+ const projection=(SPX.projection||[]).filter(inPeriod);
+ if(!shown.length||!priceShown.length)return;
+ const firstDate=shown[0].date<priceShown[0].date?shown[0].date:priceShown[0].date;
+ const lastDate=shown[shown.length-1].date>priceShown[priceShown.length-1].date?shown[shown.length-1].date:priceShown[priceShown.length-1].date;
+ const xStart=firstDate,xEnd=projection.length?projection[projection.length-1].date:lastDate;
+ const basePrice=Number(priceShown[0].price),baseGain=Number(shown[0].eps);
+ const lastPrice=Number(priceShown[priceShown.length-1].price),lastGain=Number(shown[shown.length-1].eps);
+ const growthPrice=(lastPrice/basePrice-1)*100,growthGain=(lastGain/baseGain-1)*100;
+ const dateLabel=s=>{const p=String(s).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s;};
+ $('spxGrowthStats').textContent='Desde '+dateLabel(xStart)+' · Precio '+spxSigned(growthPrice,0)+' · Ganancia esperada a 12 meses '+spxSigned(growthGain,0);
+ const sources=[...new Set(shown.map(r=>r.source||'Fuente histórica'))];
+ const priceIndex=priceShown.map(r=>Number(r.price)/basePrice*100);
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
- Plotly.react('spxGrowth',[
-  {x:shown.map(r=>r.date),y:priceIndex,name:'Precio · base 100',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:epsIndex,name:'EPS forward · base 100',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>EPS forward a 12 meses · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'P/G futura EPS',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.9},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEps*100),name:'Proyección de EPS a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancias previstas proyectadas · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Proyección de P/G futura EPS · FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS proyectada: %{y:.1f}<extra></extra>'}
- ],{
+ const earnings=sources.map(source=>{
+   const points=shown.filter(r=>(r.source||'Fuente histórica')===source);
+   const dash=source==='Yardeni'?'dot':source==='FactSet'?'solid':'dash';
+   return {
+     x:points.map(r=>r.date),y:points.map(r=>Number(r.eps)/baseGain*100),
+     customdata:points.map(r=>[r.definition||'',r.frequency||'',r.quality||'']),
+     name:'Ganancia esperada · '+source,type:'scatter',mode:'lines',
+     line:{color:'#FF50A0',width:2.3,dash},
+     hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada a 12 meses · base 100: %{y:.1f}<br>%{customdata[0]}<br>Frecuencia: %{customdata[1]}<br>Calidad: %{customdata[2]}<extra></extra>'
+   };
+ });
+ const valuations=sources.map(source=>{
+   const points=shown.filter(r=>(r.source||'Fuente histórica')===source&&r.pe!=null);
+   const dash=source==='Yardeni'?'dot':source==='FactSet'?'solid':'dash';
+   return {
+     x:points.map(r=>r.date),y:points.map(r=>Number(r.pe)),
+     customdata:points.map(r=>[r.definition||'',r.frequency||'',r.quality||'']),
+     yaxis:'y2',name:'P/G futura · '+source,type:'scatter',mode:'lines',
+     line:{color:'#A100FF',width:1.7,dash},
+     hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura: %{y:.0f}<br>%{customdata[0]}<br>Frecuencia: %{customdata[1]}<br>Calidad: %{customdata[2]}<extra></extra>'
+   };
+ });
+ const traces=[
+  {x:priceShown.map(r=>r.date),y:priceIndex,name:'Precio · base 100',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
+  ...earnings,...valuations,
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseGain*100),name:'Proyección de ganancia esperada · 12 meses',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada proyectada · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),yaxis:'y2',name:'Proyección de P/G futura',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura proyectada: %{y:.0f}<extra></extra>'}
+ ];
+ Plotly.react('spxGrowth',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
   margin:{l:66,r:78,t:42,b:30},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.06,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},automargin:true},
-  yaxis2:{type:'linear',tickformat:'.1f',title:{text:'P/G futura EPS',font:{size:13,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:12,color:'#A100FF'},automargin:true},
+  yaxis2:{type:'linear',tickformat:'.0f',title:{text:'P/G futura',font:{size:13,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:12,color:'#A100FF'},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:13}},uirevision:'spx-growth-'+period+'-'+scale
  },cfg);
 }
-
 document.querySelectorAll('[data-spx-period]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-spx-period]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
  if(tab===6)drawSPX(b.dataset.spxPeriod,spxScale());
@@ -6841,6 +6868,16 @@ SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
+# Base histórica consolidada de Ganancias y backfill diario de FactSet.
+SP500_YARDENI_CSV = os.path.join("data", "sp500_forward_eps_yardeni_1979_1989_samples.csv")
+SP500_PRE_FACTSET_CSV = os.path.join("data", "sp500_forward_eps_pre_factset_1988_2017.csv")
+SP500_LSEG_EXTENDIDO_CSV = os.path.join("data", "sp500_forward_eps_lseg_1990_2026.csv")
+SP500_HISTORICO_CSV = os.path.join("data", "sp500_forward_eps_integrado.csv")
+SP500_BACKFILL_CHECKS = os.path.join("data", "sp500_factset_backfill_checks.csv")
+SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
+SP500_BACKFILL_MIN_DATE = "2007-01-01"
+SP500_BACKFILL_PARSER_VERSION = "v1"
+
 
 def actualizar_series_valoracion_sp500():
     """Actualiza el P/E previsto LSEG/IBES y el índice de precio mensual S&P 500 (^GSPC)."""
@@ -7126,6 +7163,233 @@ def actualizar_informes_sp500():
         os.replace(temporary, SP500_CHECKS)
     return "; ".join(warnings_sp500) or None
 
+
+
+def _guardar_checkpoint_backfill_sp500(raw, checks, state):
+    """Guarda informes, chequeos y cursor de forma atómica."""
+    os.makedirs("data", exist_ok=True)
+    for path, frame in ((SP500_CSV, raw), (SP500_BACKFILL_CHECKS, checks)):
+        temporal = path + ".backfill.tmp"
+        frame.to_csv(temporal, index=False)
+        os.replace(temporal, path)
+    temporal = SP500_BACKFILL_STATE + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump(state, archivo, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporal, SP500_BACKFILL_STATE)
+
+
+def _publicar_checkpoint_backfill_sp500():
+    """Publica avances periódicos en el workflow dedicado."""
+    if os.environ.get("SP500_BACKFILL_PUSH_CHECKPOINTS") != "1":
+        return
+    archivos = (SP500_CSV, SP500_BACKFILL_CHECKS, SP500_BACKFILL_STATE)
+    subprocess.run(["git", "add", *archivos], check=True)
+    commit = subprocess.run(
+        ["git", "commit", "-m", "Checkpoint backfill FactSet forward"],
+        text=True, capture_output=True
+    )
+    if commit.returncode == 0:
+        subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True)
+        subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+
+
+def actualizar_backfill_factset_historico(max_dias=None, workers=8):
+    """Consulta cada fecha calendario y URL base/A/B hacia atrás hasta 01/01/2007.
+
+    200/parseado, 404 y PDF sin datos son terminales por versión de parser.
+    Los errores de red/HTTP son reintentables. El cursor y los CSV se guardan
+    por bloques para reanudar desde el primer día no comprobado.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    if not os.path.isfile(SP500_CSV):
+        return {"error": "No existe el CSV FactSet para determinar la fecha de inicio."}
+    raw = pd.read_csv(SP500_CSV)
+    fechas = pd.to_datetime(raw.get("fecha"), errors="coerce").dropna()
+    if fechas.empty:
+        return {"error": "El CSV FactSet no contiene fechas válidas."}
+
+    minimo = datetime.strptime(SP500_BACKFILL_MIN_DATE, "%Y-%m-%d").date()
+    if os.path.isfile(SP500_BACKFILL_STATE):
+        try:
+            with open(SP500_BACKFILL_STATE, encoding="utf-8") as archivo:
+                state = json.load(archivo)
+        except (OSError, ValueError, json.JSONDecodeError):
+            state = {}
+    else:
+        state = {}
+
+    if state.get("parser_v") != SP500_BACKFILL_PARSER_VERSION:
+        cursor = fechas.min().date() - timedelta(days=1)
+    elif state.get("complete"):
+        cursor = minimo - timedelta(days=1)
+    else:
+        try:
+            cursor = datetime.strptime(state["cursor_date"], "%Y-%m-%d").date()
+        except (KeyError, TypeError, ValueError):
+            cursor = fechas.min().date() - timedelta(days=1)
+    cursor = min(cursor, AHORA.date())
+
+    columnas = [
+        "dia", "sufijo", "url", "http_status", "status", "parser_v",
+        "fecha_informe", "precio", "forward_pe", "forward_eps", "error", "checked_at"
+    ]
+    if os.path.isfile(SP500_BACKFILL_CHECKS):
+        try:
+            checks = pd.read_csv(SP500_BACKFILL_CHECKS, dtype={"dia": "string", "sufijo": "string"})
+        except (OSError, ValueError, pd.errors.ParserError):
+            checks = pd.DataFrame(columns=columnas)
+    else:
+        checks = pd.DataFrame(columns=columnas)
+    for columna in columnas:
+        if columna not in checks:
+            checks[columna] = ""
+    checks = checks[columnas].copy()
+    for columna in ("dia", "sufijo", "status", "parser_v"):
+        checks[columna] = checks[columna].fillna("").astype(str)
+
+    sufijos = ("", "A", "B")
+    terminales = {"ok", "404", "sin_match", "parser_error"}
+    mapa = {
+        (str(fila.dia), str(fila.sufijo)): (str(fila.status), str(fila.parser_v))
+        for fila in checks.itertuples(index=False)
+    }
+    intentadas, reintentos, nuevos_pdf = set(), 0, 0
+
+    def consultar(dia, sufijo):
+        url = SP500_BASE_URL.format(dia.strftime("%m%d%y"))
+        if sufijo:
+            url = url[:-4] + sufijo + ".pdf"
+        registro = {
+            "dia": dia.isoformat(), "sufijo": sufijo, "url": url,
+            "http_status": "", "status": "error", "parser_v": SP500_BACKFILL_PARSER_VERSION,
+            "fecha_informe": "", "precio": "", "forward_pe": "", "forward_eps": "",
+            "error": "", "checked_at": AHORA.isoformat(),
+        }
+        try:
+            respuesta = requests.get(
+                url,
+                headers={"User-Agent": UA, "Referer": "https://www.factset.com/earningsinsight"},
+                timeout=(8, 25),
+            )
+            registro["http_status"] = int(respuesta.status_code)
+            if respuesta.status_code == 404:
+                registro["status"] = "404"
+                return registro, None
+            if respuesta.status_code != 200 or not respuesta.content:
+                registro["error"] = f"HTTP {respuesta.status_code}" if respuesta.status_code != 200 else "PDF vacío"
+                return registro, None
+            try:
+                fila = _parsear_informe_sp500(respuesta.content, dia)
+            except Exception as exc:
+                registro["status"] = "parser_error"
+                registro["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+                return registro, None
+            if fila is None:
+                registro["status"] = "sin_match"
+                registro["error"] = "PDF disponible, sin campos forward reconocibles."
+                return registro, None
+            fila["url"] = url
+            registro.update({
+                "status": "ok", "fecha_informe": fila.get("fecha", ""),
+                "precio": fila.get("sp500_price", ""),
+                "forward_pe": fila.get("forward_pe", ""),
+                "forward_eps": fila.get("sp500_fwd_eps", ""),
+            })
+            return registro, fila
+        except requests.RequestException as exc:
+            registro["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+            return registro, None
+
+    def procesar_lote(items):
+        nonlocal raw, checks, reintentos, nuevos_pdf
+        if not items:
+            return
+        with ThreadPoolExecutor(max_workers=max(1, int(workers))) as executor:
+            resultados = list(executor.map(lambda item: consultar(*item), items))
+        nuevas_filas, nuevos_checks = [], []
+        for registro, fila in resultados:
+            clave = (registro["dia"], registro["sufijo"])
+            intentadas.add(clave)
+            if clave in mapa:
+                reintentos += 1
+            mapa[clave] = (registro["status"], SP500_BACKFILL_PARSER_VERSION)
+            nuevos_checks.append(registro)
+            if fila is not None:
+                nuevas_filas.append(fila)
+        if nuevas_filas:
+            columnas_raw = list(dict.fromkeys(list(raw.columns) + list(pd.DataFrame(nuevas_filas).columns)))
+            raw = raw.reindex(columns=columnas_raw)
+            incorporadas = pd.DataFrame(nuevas_filas).reindex(columns=columnas_raw)
+            raw = pd.concat([raw, incorporadas], ignore_index=True)
+            raw = raw.drop_duplicates("url", keep="last")
+            nuevos_pdf += len(nuevas_filas)
+        checks = pd.concat([checks, pd.DataFrame(nuevos_checks)], ignore_index=True)
+        checks = checks.drop_duplicates(["dia", "sufijo"], keep="last")
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+
+    # Los errores técnicos se reintentan; los PDFs ya consultados no se descargan otra vez.
+    errores = checks[checks["status"] == "error"]
+    reintentar_items = []
+    for fila in errores.itertuples(index=False):
+        try:
+            dia = datetime.strptime(str(fila.dia), "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        sufijo = str(fila.sufijo)
+        if sufijo in sufijos:
+            reintentar_items.append((dia, sufijo))
+    max_reintentos = min(300, max_dias * 3 if max_dias is not None else 300)
+    procesar_lote(reintentar_items[:max_reintentos])
+
+    if cursor < minimo:
+        state.update({
+            "cursor_date": minimo.isoformat(), "min_date": SP500_BACKFILL_MIN_DATE,
+            "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
+            "complete": True,
+        })
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        return {"complete": True, "cursor_date": state["cursor_date"], "dias_explorados": 0,
+                "reintentos": reintentos, "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks)}
+
+    disponibles = max(0, (cursor - minimo).days + 1)
+    cantidad = disponibles if max_dias is None else min(disponibles, max(0, int(max_dias)))
+    dias = [cursor - timedelta(days=i) for i in range(cantidad)]
+    explorados, siguiente = 0, cursor
+    for inicio in range(0, len(dias), 10):
+        bloque = dias[inicio:inicio + 10]
+        tareas = []
+        for dia in bloque:
+            for sufijo in sufijos:
+                clave = (dia.isoformat(), sufijo)
+                estado_previo, version_previa = mapa.get(clave, ("", ""))
+                if estado_previo not in terminales or version_previa != SP500_BACKFILL_PARSER_VERSION:
+                    if clave not in intentadas:
+                        tareas.append((dia, sufijo))
+        procesar_lote(tareas)
+        explorados += len(bloque)
+        siguiente = bloque[-1] - timedelta(days=1)
+        state.update({
+            "cursor_date": siguiente.isoformat(), "min_date": SP500_BACKFILL_MIN_DATE,
+            "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
+            "complete": siguiente < minimo,
+            "dias_explorados_total": int(state.get("dias_explorados_total", 0)) + len(bloque),
+        })
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        if os.environ.get("SP500_BACKFILL_PUSH_CHECKPOINTS") == "1" and explorados % 90 == 0:
+            _publicar_checkpoint_backfill_sp500()
+
+    completo = siguiente < minimo if dias else cursor < minimo
+    if completo:
+        state["cursor_date"], state["complete"] = minimo.isoformat(), True
+    _guardar_checkpoint_backfill_sp500(raw, checks, state)
+    return {
+        "complete": bool(completo), "cursor_date": state.get("cursor_date"),
+        "dias_explorados": explorados, "reintentos": reintentos,
+        "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks),
+    }
+
+
 def _numero_sp500(value, digits=None):
     try:
         number = float(value)
@@ -7309,6 +7573,193 @@ def pares_anuales_no_superpuestos_sp500(weekly, tolerancia_dias=14):
     return pairs
 
 
+
+
+def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
+    """Combina Yardeni, FED/LSEG y FactSet en la base auditable sin mezclar definiciones."""
+    columnas = [
+        "fecha", "precio_indice", "ganancia_esperada_12m", "pg_futura",
+        "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url"
+    ]
+    if os.path.isfile(SP500_PRICE_CSV):
+        precios = pd.read_csv(SP500_PRICE_CSV)
+        precios["fecha"] = pd.to_datetime(precios["fecha"], errors="coerce")
+        precios["precio"] = pd.to_numeric(precios["precio"], errors="coerce")
+        precios = precios.dropna(subset=["fecha", "precio"]).sort_values("fecha")
+    else:
+        precios = pd.DataFrame(columns=["fecha", "precio"])
+    precio_mensual = {
+        pd.Timestamp(fecha).strftime("%Y-%m-%d"): float(precio)
+        for fecha, precio in zip(precios.get("fecha", []), precios.get("precio", []))
+        if pd.notna(fecha) and np.isfinite(precio) and precio > 0
+    }
+
+    registros, series = [], []
+
+    if os.path.isfile(SP500_YARDENI_CSV):
+        yardeni = pd.read_csv(SP500_YARDENI_CSV)
+        for fila in yardeni.to_dict("records"):
+            fecha = pd.to_datetime(fila.get("fecha"), errors="coerce")
+            ganancia = pd.to_numeric(pd.Series([fila.get("eps_operativo_forward_yardeni_usd_estimado")]), errors="coerce").iloc[0]
+            if pd.isna(fecha) or pd.isna(ganancia) or ganancia <= 0:
+                continue
+            fecha_txt = fecha.strftime("%Y-%m-%d")
+            precio = precio_mensual.get(fecha_txt)
+            pg = float(precio / ganancia) if precio is not None else None
+            control = fecha >= pd.Timestamp("1988-01-01")
+            definicion = "Ganancia operativa esperada a doce meses; promedio temporal del consenso de año corriente y siguiente"
+            registro = {
+                "fecha": fecha_txt, "precio_indice": precio,
+                "ganancia_esperada_12m": float(ganancia), "pg_futura": pg,
+                "fuente": "Yardeni", "definicion": definicion,
+                "frecuencia": str(fila.get("frecuencia_muestra") or "trimestral"),
+                "calidad": "aproximado digitalizado · incertidumbre estimada ±USD 1.50",
+                "tipo_dato": "aproximado_digitalizado",
+                "rol": "control_solapamiento" if control else "principal",
+                "url": str(fila.get("url_fuente") or ""),
+            }
+            registros.append(registro)
+            if not control:
+                series.append({
+                    "date": fecha_txt, "price": precio, "eps": float(ganancia), "pe": pg,
+                    "source": "Yardeni", "definition": definicion,
+                    "frequency": registro["frecuencia"], "quality": registro["calidad"],
+                })
+
+    # El archivo previo a FactSet entrega 353 observaciones mensuales desde 1988.
+    fed = pd.read_csv(SP500_PRE_FACTSET_CSV) if os.path.isfile(SP500_PRE_FACTSET_CSV) else pd.DataFrame()
+    pg_mensual = {}
+    if not fed.empty:
+        fed["fecha"] = pd.to_datetime(fed["fecha"], errors="coerce")
+        for fila in fed.to_dict("records"):
+            fecha = fila.get("fecha")
+            if pd.isna(fecha):
+                continue
+            valores = [
+                pd.to_numeric(pd.Series([fila.get(col)]), errors="coerce").iloc[0]
+                for col in ("precio_indice", "forward_pe", "forward_eps")
+            ]
+            precio, pg, ganancia = valores
+            if any(pd.isna(v) or v <= 0 for v in valores):
+                continue
+            fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            definicion = str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses")
+            registros.append({
+                "fecha": fecha_txt, "precio_indice": float(precio),
+                "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+                "fuente": "FED / LSEG-I/B/E/S", "definicion": definicion,
+                "frecuencia": str(fila.get("frecuencia") or "mensual"),
+                "calidad": "tabular · ganancia derivada de precio/P-G forward",
+                "tipo_dato": "consenso_tabular_derivado", "rol": "principal",
+                "url": str(fila.get("url_forward_pe") or ""),
+            })
+            series.append({
+                "date": fecha_txt, "price": float(precio), "eps": float(ganancia), "pe": float(pg),
+                "source": "FED / LSEG", "definition": definicion,
+                "frequency": str(fila.get("frecuencia") or "mensual"),
+                "quality": "tabular · ganancia derivada de precio/P-G forward",
+            })
+            pg_mensual[pd.Timestamp(fecha).to_period("M")] = (float(pg), 1)
+
+    # Solapamiento FED/LSEG desde junio de 2017 hasta la última observación mensual.
+    if os.path.isfile(SP500_LSEG_EXTENDIDO_CSV):
+        lseg = pd.read_csv(SP500_LSEG_EXTENDIDO_CSV)
+        lseg["fecha"] = pd.to_datetime(lseg["fecha"], errors="coerce")
+        for fila in lseg.to_dict("records"):
+            fecha = fila.get("fecha")
+            if pd.isna(fecha) or pd.Timestamp(fecha) < pd.Timestamp("2017-06-01"):
+                continue
+            valores = [
+                pd.to_numeric(pd.Series([fila.get(col)]), errors="coerce").iloc[0]
+                for col in ("precio_indice", "forward_pe", "forward_eps")
+            ]
+            precio, pg, ganancia = valores
+            if any(pd.isna(v) or v <= 0 for v in valores):
+                continue
+            fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            registros.append({
+                "fecha": fecha_txt, "precio_indice": float(precio),
+                "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+                "fuente": "FED / LSEG · control de empalme",
+                "definicion": str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses"),
+                "frecuencia": "mensual", "calidad": "tabular · control de solapamiento",
+                "tipo_dato": "control_empalme", "rol": "control_solapamiento",
+                "url": str(fila.get("url_forward_pe") or ""),
+            })
+            periodo = pd.Timestamp(fecha).to_period("M")
+            pg_mensual[periodo] = (float(pg), 1)
+
+    # FactSet aporta cada informe a la curva. Para el percentil, solo uno por mes.
+    factset = factset_df.copy()
+    factset["fecha"] = pd.to_datetime(factset["fecha"], errors="coerce")
+    factset = factset.sort_values("fecha")
+    pg_factset_mes = {}
+    for fila in factset.to_dict("records"):
+        fecha = fila.get("fecha")
+        valores = [
+            pd.to_numeric(pd.Series([fila.get(col)]), errors="coerce").iloc[0]
+            for col in ("price_clean", "forward_pe", "eps")
+        ]
+        precio, pg, ganancia = valores
+        if pd.isna(fecha) or any(pd.isna(v) or v <= 0 for v in valores):
+            continue
+        fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+        definicion = "Consenso FactSet de ganancias esperadas a doce meses; ganancia implícita como precio/P-G forward"
+        registro = {
+            "fecha": fecha_txt, "precio_indice": float(precio),
+            "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+            "fuente": "FactSet", "definicion": definicion,
+            "frecuencia": "fecha de informe · semanal/bi-semanal según publicación",
+            "calidad": "informe PDF · ganancia derivada de precio/P-G forward",
+            "tipo_dato": "consenso_derivado_factset", "rol": "principal",
+            "url": str(fila.get("url") or ""),
+        }
+        registros.append(registro)
+        series.append({
+            "date": fecha_txt, "price": float(precio), "eps": float(ganancia), "pe": float(pg),
+            "source": "FactSet", "definition": definicion,
+            "frequency": registro["frecuencia"], "quality": registro["calidad"],
+        })
+        periodo = pd.Timestamp(fecha).to_period("M")
+        previo = pg_factset_mes.get(periodo)
+        if previo is None or pd.Timestamp(fecha) > previo[0]:
+            pg_factset_mes[periodo] = (pd.Timestamp(fecha), float(pg))
+
+    for periodo, (fecha, pg) in pg_factset_mes.items():
+        pg_mensual[periodo] = (pg, 2)
+    percentil_pg = [
+        dato[0] for _, dato in sorted(pg_mensual.items(), key=lambda item: item[0])
+        if np.isfinite(dato[0]) and dato[0] > 0
+    ]
+
+    # El precio mensual se conserva hasta el mes anterior al primero de FactSet;
+    # desde allí se usan precios de informes, fechados por su publicación real.
+    fechas_factset = pd.to_datetime(factset_weekly["fecha"], errors="coerce").dropna()
+    primer_factset = fechas_factset.min() if len(fechas_factset) else pd.Timestamp.max
+    precio_serie = []
+    if not precios.empty:
+        antes = precios[precios["fecha"].dt.to_period("M") < primer_factset.to_period("M")]
+        precio_serie.extend({
+            "date": pd.Timestamp(r.fecha).strftime("%Y-%m-%d"), "price": float(r.precio)
+        } for r in antes.itertuples(index=False) if r.precio > 0)
+    for fila in factset_weekly.itertuples(index=False):
+        if np.isfinite(fila.price_clean) and fila.price_clean > 0:
+            precio_serie.append({
+                "date": pd.Timestamp(fila.fecha).strftime("%Y-%m-%d"),
+                "price": float(fila.price_clean),
+            })
+
+    base = pd.DataFrame(registros, columns=columnas)
+    if not base.empty:
+        base = base.sort_values(["fecha", "fuente", "rol"]).reset_index(drop=True)
+        temporal = SP500_HISTORICO_CSV + ".tmp"
+        base.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_HISTORICO_CSV)
+    series.sort(key=lambda fila: (fila["date"], fila["source"]))
+    precio_serie.sort(key=lambda fila: fila["date"])
+    return series, precio_serie, percentil_pg
+
+
 def procesar_datos_sp500(update_error=None):
     if not os.path.isfile(SP500_CSV):
         return {"error": "No se encontró data/sp500_forward_eps_full.csv.", "metrics": {}, "series": []}
@@ -7384,28 +7835,17 @@ def procesar_datos_sp500(update_error=None):
             "actual": (prices[index] / prices[base] - 1) * 100,
             "forecast": forecast[base],
         })
-    series = []
-    for index, row in weekly.iterrows():
-        start = dates[index] - pd.Timedelta(days=1826)
-        sample = pes[(dates > start) & (dates <= dates[index])]
-        p10 = float(np.quantile(sample, 0.10)) if len(sample) >= 52 else None
-        p50 = float(np.quantile(sample, 0.50)) if len(sample) >= 52 else None
-        p90 = float(np.quantile(sample, 0.90)) if len(sample) >= 52 else None
-        series.append({
-            "date": dates[index].strftime("%Y-%m-%d"),
-            "price": _numero_sp500(prices[index], 2),
-            "eps": _numero_sp500(eps[index], 2),
-            "pe": _numero_sp500(pes[index], 2),
-            "p10": _numero_sp500(p10, 2),
-            "p50": _numero_sp500(p50, 2),
-            "p90": _numero_sp500(p90, 2),
-        })
+    series, price_series, pe_historical = compilar_historico_ganancias_sp500(df, weekly)
+    if not series or not price_series:
+        return {"error": "No se pudo compilar la base histórica de ganancias esperadas.", "metrics": {}, "series": []}
     latest_date = dates[-1]
     latest_row = weekly.iloc[-1]
     current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
     pe_window = pes[np.isfinite(pes)]
     pe_window_5y = pes[dates > latest_date - pd.Timedelta(days=1826)]
-    pe_rank = float(np.mean(pe_window <= current_pe) * 100) if len(pe_window) else None
+    pe_historical = np.asarray(pe_historical, dtype=float)
+    pe_historical = pe_historical[np.isfinite(pe_historical) & (pe_historical > 0)]
+    pe_rank = float(np.mean(pe_historical <= current_pe) * 100) if len(pe_historical) else None
     pe_p10 = float(np.quantile(pe_window_5y, 0.10)) if len(pe_window_5y) >= 52 else None
     pe_p50 = float(np.quantile(pe_window_5y, 0.50)) if len(pe_window_5y) >= 52 else None
     pe_p90 = float(np.quantile(pe_window_5y, 0.90)) if len(pe_window_5y) >= 52 else None
@@ -7466,9 +7906,11 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La expectativa de EPS forward corresponde al consenso a doce meses y se deriva del precio del índice dividido por el P/E forward informado por FactSet. "
-        + "El gráfico compara únicamente precio y expectativa de ganancias futura; la P/G futura EPS es el múltiplo implícito del consenso forward a doce meses. No incluye EPS realizado, trailing ni múltiplos ex post. "
-        + "Las series se indexan en base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales. "
+        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017) y FactSet (fecha efectiva de cada informe semanal o bi-semanal). "
+        + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG que se solapan con FactSet se conservan como controles, sin duplicar las observaciones principales. "
+        + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
+        + "El percentil histórico usa una observación mensual de P/G FED/LSEG o FactSet desde 1988; FactSet tiene prioridad cuando ambos aparecen en un mismo mes. Yardeni queda excluido por su definición operativa y la digitalización aproximada. "
+        + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
         + "La proyección futura combina el objetivo de precio vigente (hasta 21 días) con la ganancia por acción prevista. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
@@ -7492,7 +7934,7 @@ def procesar_datos_sp500(update_error=None):
         "error": error, "latest": latest_date.strftime("%d/%m/%y"),
         "from": dates[0].strftime("%d/%m/%y"), "to": latest_date.strftime("%d/%m/%y"),
         "count": len(weekly), "updated": checked_date, "metrics": metrics,
-        "series": series, "projection": projection, "pairs": pairs,
+        "series": series, "price_series": price_series, "projection": projection, "pairs": pairs,
         "annual_pairs": annual_pairs, "annual_stats": annual_stats,
         "annual_lag_stats": annual_lag_stats, "valuation_returns": valuation_returns,
         "revisions": revisions,
@@ -7509,6 +7951,12 @@ def preparar_datos_sp500(refrescar=False):
                 errores.append(error_factset)
         except requests.RequestException as exc:
             errores.append(f"No se pudo consultar FactSet: {type(exc).__name__}: {exc}")
+        try:
+            avance = actualizar_backfill_factset_historico(max_dias=30)
+            if avance.get("error"):
+                errores.append(avance["error"])
+        except Exception as exc:
+            errores.append(f"Backfill FactSet histórico: {type(exc).__name__}: {str(exc)[:180]}")
     if refrescar or not (os.path.isfile(SP500_FORWARD_PE_CSV) and os.path.isfile(SP500_PRICE_CSV)):
         error_series = actualizar_series_valoracion_sp500()
         if error_series:
@@ -7527,8 +7975,8 @@ def actualizar_fila_fecha_sp500(payload):
     ultima = escape(str(spx.get("latest") or "s/d"))
     chequeo = escape(str(spx.get("updated") or "s/d"))
     payload["fechas"] += (
-        f"<tr><td>S&amp;P 500 · FactSet</td><td>{ultima}</td>"
-        f"<td>Precio y EPS de consenso forward a 12 meses; P/E forward, último chequeo {chequeo}</td></tr>"
+        f"<tr><td>S&amp;P 500 · Ganancias esperadas</td><td>{ultima}</td>"
+        f"<td>Ganancia esperada a doce meses y P/G futura; último chequeo FactSet {chequeo}</td></tr>"
     )
     analisis = spx.get("valuation_returns", {})
     desde = escape(str(analisis.get("from") or "s/d"))
@@ -7801,7 +8249,7 @@ def datos_fuentes_ayuda(fragmento):
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica el P/E forward, se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
-        "<li><b>Valuación:</b> se muestra el P/E forward de la misma fecha. Yardeni expresa Operating EPS forward; Fed/LSEG y FactSet utilizan sus propios consensos forward. Las 44 muestras Yardeni están digitalizadas por trimestre, con tolerancia visual estimada ±USD 1.50; no se interpolan ni se empalman automáticamente y todavía no forman parte del gráfico activo.</li>"
+        "<li><b>Valuación:</b> se muestra la P/G futura de la misma fecha. Yardeni expresa ganancia operativa esperada; FED/LSEG y FactSet utilizan sus propios consensos. Las líneas interpolan visualmente entre observaciones originales, sin crear datos estadísticos ni calibrar niveles entre proveedores.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
 
@@ -7973,6 +8421,10 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         clear_output(wait=True); display(HTML(frag))
         display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (se actualiza sola todos los días a las 18:30): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
     else:
+        if "--backfill-factset" in sys.argv:
+            resultado = actualizar_backfill_factset_historico(max_dias=None)
+            print("Backfill FactSet:", json.dumps(resultado, ensure_ascii=False))
+            return
         if "--refresh-industries-cache" in sys.argv:
             cantidad = enriquecer_cache_industrias()
             print(f"Industrias completadas: {cantidad} activos.")
