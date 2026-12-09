@@ -12,6 +12,8 @@ on:
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
       - data/sp500_dias_chequeados.csv
+      - data/sp500_forward_pe_lseg.csv
+      - data/sp500_total_return.csv
       - docs/index.html
       - docs/404.html
       - docs/sounds/**
@@ -27,6 +29,8 @@ on:
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
       - data/sp500_dias_chequeados.csv
+      - data/sp500_forward_pe_lseg.csv
+      - data/sp500_total_return.csv
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
 
@@ -68,6 +72,9 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
           git add docs/index.html docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json
+          for f in data/sp500_forward_pe_lseg.csv data/sp500_total_return.csv; do
+            if [ -s "$f" ]; then git add "$f"; fi
+          done
           git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"
           git pull --rebase origin main
           git push
