@@ -10,12 +10,14 @@ Grabación real de una caja registradora antigua: golpe de tecla, campanilla y c
 
 # Música de fondo
 
-La selección utiliza grabaciones instrumentales de John Bartmann, publicadas en la colección [SoundSafari / Public-Domain-Music](https://huggingface.co/datasets/SoundSafari/Public-Domain-Music), cuyo registro declara licencia **CC0 1.0**. Las fichas individuales también informan CC0.
+La selección evita percusión marcada y cambios dramáticos: combina dos piezas ambientales de piano y capas suaves con una pista acústica cálida. Las grabaciones pertenecen a la colección [SoundSafari / Public-Domain-Music](https://huggingface.co/datasets/SoundSafari/Public-Domain-Music), que declara licencia **CC0 1.0**. Las fichas individuales también informan CC0.
 
-- **Mellow Cafe Vibe** — jazz relajado con guitarra, contrabajo y escobillas; 1:40. [Ficha y licencia](https://sonvela.site/library/mellow-cafe-vibe-john-bartmann).
-- **Somewhere Nice** — guitarra y teclas, acústica cálida y dinámica pareja; 2:22. [Ficha y licencia](https://sonvela.site/library/somewhere-nice-john-bartmann).
-- **Above The Clouds** — piano y colchón ambiental, textura espaciosa; 4:04. [Ficha y licencia](https://sonvela.site/library/above-the-clouds-john-bartmann).
+- **First Snow** — piano y capas ambientales serenas, con dinámica pareja; 2:54. [Ficha y licencia](https://sonvela.site/library/first-snow-holiznacc0).
+- **Above The Clouds** — piano y capas ambientales livianas; 4:04. [Ficha y licencia](https://sonvela.site/library/above-the-clouds-john-bartmann).
+- **Somewhere Nice** — guitarra acústica y teclas cálidas, con nivel muy parejo; 2:22. [Ficha y licencia](https://sonvela.site/library/somewhere-nice-john-bartmann).
 
-Los enlaces directos a los MP3 se mantienen en `actualizar.py`; los archivos se transmiten desde Hugging Face y no se incorporan al HTML generado. La música entra gradualmente en 5,6 segundos, mantiene un nivel bajo y ajustado de forma aproximada según la sonoridad publicada de cada pista, y cambia con fundidos cruzados de 5,2 segundos. El control lateral permite apagarla o reanudarla; la preferencia queda guardada localmente.
+Los enlaces directos a los MP3 se mantienen en \`actualizar.py\`; las pistas se transmiten desde Hugging Face y no se incorporan al HTML generado. El volumen se mantiene bajo y se ajusta de forma aproximada según la sonoridad publicada de cada vista previa. La entrada desde silencio dura 8 segundos y los cambios entre pistas usan fundidos cruzados de 8 segundos.
+
+La pista siguiente se selecciona de una cola aleatoria sin repetición inmediata. Apagar la música detiene y descarga los reproductores; volver a activarla inicia otra pista. Durante la bienvenida, el reproductor se prepara en silencio y recién se vuelve audible al ingresar. El control lateral permite apagarla o reanudarla; la preferencia queda guardada localmente.
 
 La atribución no es obligatoria bajo CC0; se conserva el registro de procedencia de cada grabación.

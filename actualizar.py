@@ -6030,26 +6030,27 @@ function reproducirSonidoInicio(){
 }
 
 const PISTAS_MUSICA=[
- {nombre:'Mellow Cafe Vibe',lufs:-12.4,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Mellow%20Cafe%20Vibe.mp3'},
- {nombre:'Somewhere Nice',lufs:-20.7,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3'},
- {nombre:'Above The Clouds',lufs:-17.5,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3'}
-]; // Grabaciones originales instrumentales bajo licencia CC0 1.0: jazz acústico, guitarra, piano y ambiente.
-const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.045,CRUCE_MUSICA_MS=5200,DURACION_ENTRADA_MUSICA_MS=5600;
+ {nombre:'First Snow',lufs:-15.9,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/HoliznaCC0%20-%20First%20Snow.mp3.mp3'},
+ {nombre:'Above The Clouds',lufs:-17.5,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3'},
+ {nombre:'Somewhere Nice',lufs:-20.7,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3'}
+]; // Ambient piano/pads and acoustic guitar/keys, without marked percussion; all CC0 1.0.
+const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=8000;
 function volumenPistaMusica(pista){
  const lufs=Number(pista?.lufs);
  if(!Number.isFinite(lufs))return VOLUMEN_MUSICA;
- return Math.min(.075,Math.max(.025,VOLUMEN_MUSICA*Math.pow(10,(-18-lufs)/20)));
+ return Math.min(.035,Math.max(.015,VOLUMEN_MUSICA*Math.pow(10,(-18-lufs)/20)));
 }
 const reproductoresMusica=[new Audio(),new Audio()];
-reproductoresMusica.forEach(a=>{a.preload='none';a.volume=0;});
+reproductoresMusica.forEach(a=>{a.preload='none';a.volume=0;a.muted=true;});
 let musicaPreferida=(()=>{try{const valor=localStorage.getItem(CLAVE_MUSICA);return valor===null?true:valor==='on';}catch(e){return true;}})();
-let musicaActiva=false,indiceMusicaActiva=0,pistaMusicaActual=null,colaMusica=[],ultimaPistaMusica=null;
+let musicaActiva=false,musicaPreparada=false,musicaPreparando=false,musicaInicioSolicitado=false,musicaIntento=0;
+let indiceMusicaActiva=0,pistaMusicaActual=null,colaMusica=[],ultimaPistaMusica=null;
 let cambioMusica=false,animacionMusica=0,reintentoMusicaDesde=0;
 function pintarControlMusica(){
  const boton=$('musicToggle'),texto=$('musicToggleText');if(!boton)return;
  boton.setAttribute('aria-pressed',musicaActiva?'true':'false');
  boton.setAttribute('aria-label',musicaActiva?'Apagar música de fondo':musicaPreferida?'Reanudar música de fondo':'Activar música de fondo');
- boton.title=musicaActiva?'Apagar música de fondo':musicaPreferida?'El navegador bloqueó el inicio automático. Activá la música con un clic.':'Activar música de fondo';
+ boton.title=musicaActiva?'Apagar música de fondo':musicaPreferida?'Reanudar música de fondo':'Activar música de fondo';
  if(texto)texto.textContent=musicaActiva?'Música activada':musicaPreferida?'Reanudar música':'Música apagada';
 }
 function guardarPreferenciaMusica(estado){
@@ -6062,55 +6063,83 @@ function siguientePistaMusica(){
   colaMusica=PISTAS_MUSICA.filter(p=>p.nombre!==ultimaPistaMusica);
   for(let i=colaMusica.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[colaMusica[i],colaMusica[j]]=[colaMusica[j],colaMusica[i]];}
  }
- const pista=colaMusica.shift()||PISTAS_MUSICA[0];
+ const pista=colaMusica.shift()||PISTAS_MUSICA.find(p=>p.nombre!==ultimaPistaMusica)||PISTAS_MUSICA[0];
  ultimaPistaMusica=pista.nombre;
  return pista;
 }
 function limpiarReproductorMusica(audio){
- audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;audio.muted=false;
+ audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;audio.muted=true;audio.loop=false;
 }
 function fundirEntradaMusica(audio){
- const inicio=performance.now(),volumen=volumenPistaMusica(pistaMusicaActual);
+ const intento=musicaIntento,volumen=volumenPistaMusica(pistaMusicaActual),inicio=performance.now();
  function paso(ahora){
-  if(!musicaActiva||audio!==reproductoresMusica[indiceMusicaActiva])return;
+  if(!musicaActiva||intento!==musicaIntento||audio!==reproductoresMusica[indiceMusicaActiva])return;
   const p=Math.min(1,(ahora-inicio)/DURACION_ENTRADA_MUSICA_MS);
   audio.volume=volumen*p;
   if(p<1)animacionMusica=requestAnimationFrame(paso);
+  else animacionMusica=0;
  }
  animacionMusica=requestAnimationFrame(paso);
 }
-function iniciarMusica(guardar=true,entradaSuave=true){
- if(musicaActiva)return;
- if(guardar)guardarPreferenciaMusica(true);
- if(!musicaPreferida)return;
- const audio=reproductoresMusica[indiceMusicaActiva],pista=siguientePistaMusica();
+function activarMusicaPreparada(entradaSuave=true){
+ if(!musicaPreferida||!musicaPreparada)return;
+ const audio=reproductoresMusica[indiceMusicaActiva];
+ musicaPreparada=false;musicaInicioSolicitado=false;
+ audio.loop=false;
+ try{audio.currentTime=0;}catch(e){}
+ audio.muted=false;audio.volume=0;
+ musicaActiva=true;pintarControlMusica();
+ if(entradaSuave)fundirEntradaMusica(audio);
+ else audio.volume=volumenPistaMusica(pistaMusicaActual);
+}
+function prepararMusicaSilenciosa(){
+ if(!musicaPreferida||musicaActiva||musicaPreparada||musicaPreparando)return;
+ musicaPreparando=true;
+ const intento=++musicaIntento,audio=reproductoresMusica[indiceMusicaActiva],pista=siguientePistaMusica();
  limpiarReproductorMusica(audio);
  pistaMusicaActual=pista;
- audio.preload='auto';audio.src=pista.url;audio.volume=0;audio.muted=true;audio.load();
+ audio.preload='auto';audio.src=pista.url;audio.volume=0;audio.muted=true;audio.loop=true;audio.load();
  let promesa;
  try{promesa=audio.play();}catch(e){promesa=Promise.reject(e);}
  Promise.resolve(promesa).then(()=>{
-  if(!musicaPreferida){limpiarReproductorMusica(audio);return;}
-  audio.muted=false;
-  musicaActiva=true;pintarControlMusica();
-  if(entradaSuave)fundirEntradaMusica(audio);else audio.volume=volumenPistaMusica(pista);
+  if(intento!==musicaIntento||!musicaPreferida)return;
+  musicaPreparando=false;musicaPreparada=true;
+  if(musicaInicioSolicitado)activarMusicaPreparada(true);
  }).catch(()=>{
-  musicaActiva=false;limpiarReproductorMusica(audio);pintarControlMusica();
+  if(intento!==musicaIntento)return;
+  musicaPreparando=false;musicaPreparada=false;
+  limpiarReproductorMusica(audio);
  });
+}
+function desbloquearMusicaLectura(event){
+ if(!event.isTrusted||!musicaPreferida||musicaActiva||musicaPreparada||musicaPreparando)return;
+ prepararMusicaSilenciosa();
+}
+window.addEventListener('pointerdown',desbloquearMusicaLectura,{capture:true,passive:true});
+window.addEventListener('touchstart',desbloquearMusicaLectura,{capture:true,passive:true});
+window.addEventListener('keydown',desbloquearMusicaLectura,true);
+function iniciarMusica(guardar=true,entradaSuave=true){
+ if(guardar)guardarPreferenciaMusica(true);
+ if(!musicaPreferida||musicaActiva)return;
+ musicaInicioSolicitado=true;
+ if(musicaPreparada){activarMusicaPreparada(entradaSuave);return;}
+ prepararMusicaSilenciosa();
 }
 function fundirMusica(duracion=CRUCE_MUSICA_MS,forzado=false){
  if(!musicaActiva||cambioMusica||(!forzado&&Date.now()<reintentoMusicaDesde))return;
  cambioMusica=true;
- const indiceNuevo=1-indiceMusicaActiva,anterior=reproductoresMusica[indiceMusicaActiva],siguiente=reproductoresMusica[indiceNuevo],pista=siguientePistaMusica();
+ const intento=musicaIntento,indiceNuevo=1-indiceMusicaActiva,anterior=reproductoresMusica[indiceMusicaActiva],siguiente=reproductoresMusica[indiceNuevo],pista=siguientePistaMusica();
  const volumenAnterior=volumenPistaMusica(pistaMusicaActual),volumenSiguiente=volumenPistaMusica(pista);
  limpiarReproductorMusica(siguiente);
- siguiente.preload='auto';siguiente.src=pista.url;siguiente.volume=0;siguiente.load();
+ siguiente.preload='auto';siguiente.src=pista.url;siguiente.volume=0;siguiente.muted=false;siguiente.loop=false;siguiente.load();
  let promesa;
  try{promesa=siguiente.play();}catch(e){promesa=Promise.reject(e);}
  Promise.resolve(promesa).then(()=>{
+  if(intento!==musicaIntento)return;
   if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
   const inicio=performance.now();
   function paso(ahora){
+   if(intento!==musicaIntento)return;
    if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
    const p=Math.min(1,(ahora-inicio)/duracion);
    anterior.volume=volumenAnterior*(1-p);siguiente.volume=volumenSiguiente*p;
@@ -6120,12 +6149,13 @@ function fundirMusica(duracion=CRUCE_MUSICA_MS,forzado=false){
   }
   animacionMusica=requestAnimationFrame(paso);
  }).catch(()=>{
+  if(intento!==musicaIntento)return;
   limpiarReproductorMusica(siguiente);cambioMusica=false;reintentoMusicaDesde=Date.now()+5000;
  });
 }
 function detenerMusica(guardar=true){
  if(guardar)guardarPreferenciaMusica(false);
- musicaActiva=false;cambioMusica=false;
+ musicaIntento++;musicaActiva=false;musicaPreparada=false;musicaPreparando=false;musicaInicioSolicitado=false;cambioMusica=false;
  if(animacionMusica)cancelAnimationFrame(animacionMusica);
  animacionMusica=0;
  reproductoresMusica.forEach(limpiarReproductorMusica);
@@ -6137,16 +6167,20 @@ reproductoresMusica.forEach((audio,indice)=>{
   if(audio.duration-audio.currentTime<=CRUCE_MUSICA_MS/1000+.5)fundirMusica();
  });
  audio.addEventListener('ended',()=>{
-  if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)fundirMusica(650,true);
+  if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)fundirMusica(CRUCE_MUSICA_MS,true);
  });
  audio.addEventListener('error',()=>{
   if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)detenerMusica(false);
  });
 });
 const botonMusica=$('musicToggle');
-if(botonMusica)botonMusica.addEventListener('click',()=>{if(musicaActiva||cambioMusica)detenerMusica(true);else iniciarMusica(true,true);});
+if(botonMusica)botonMusica.addEventListener('click',()=>{
+ if(musicaActiva||musicaPreparando||musicaPreparada||cambioMusica)detenerMusica(true);
+ else iniciarMusica(true,true);
+});
 function iniciarMusicaPreferida(){if(musicaPreferida)iniciarMusica(false,true);}
 pintarControlMusica();
+prepararMusicaSilenciosa();
 
 let finSplash=document.getElementById('finSplash');
 let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
