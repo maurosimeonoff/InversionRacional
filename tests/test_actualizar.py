@@ -65,7 +65,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:22%}", source)
         self.assertIn("#w .tf tbody tr{height:31px}", source)
         self.assertIn("white-space:nowrap;overflow:hidden;text-overflow:ellipsis", source)
-        self.assertIn('title="'+escHtml(empresa)+'">', source)
+        self.assertIn("title=\"'+escHtml(empresa)+'\">", source)
 
 
     def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
