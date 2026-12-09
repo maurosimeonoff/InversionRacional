@@ -3541,7 +3541,7 @@ class GraficoComparativaRenderTests(unittest.TestCase):
     def test_reconstruye_el_grafico_si_plotly_react_falla(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function renderizarGraficoComparativa(")
-        fin = source.index("\\nfunction drawC(){", inicio)
+        fin = source.index("\nfunction drawC(){", inicio)
         funcion = source[inicio:fin]
         script = (
             "let calls={react:0,purge:0,newPlot:0},nombres=[];"
@@ -3553,7 +3553,7 @@ class GraficoComparativaRenderTests(unittest.TestCase):
             "newPlot:(_id,traces)=>{calls.newPlot++;if(calls.newPlot===1)return Promise.reject(new Error('fallo completo simulado'));nombres=traces.map(t=>t.name);return Promise.resolve();}"
             "};"
             + funcion
-            + "\\nrenderizarGraficoComparativa(["
+            + "\nrenderizarGraficoComparativa(["
             + "{x:['2026-01-01'],y:[100],name:'SPY',line:{color:'#A100FF'}},"
             + "{x:['2026-01-01'],y:[2],name:'Delta',yaxis:'y2'}"
             + "],{xaxis:{range:['2026-01-01','2026-12-01']},yaxis:{type:'log',range:[1,2]}},1)"
