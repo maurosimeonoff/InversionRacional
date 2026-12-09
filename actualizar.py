@@ -4715,7 +4715,7 @@ function render(){
   $('s3').textContent=clasesSector.join(' · ');
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
-  visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(acumuladoActual);});
+  visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0);});
   const maxEtiquetas=Math.min(cantidad,18);
   const pasoEtiquetas=Math.max(1,Math.ceil(cantidad/maxEtiquetas));
   const etiquetasEje=etiquetas.filter((_,i)=>i%pasoEtiquetas===0||i===cantidad-1);
