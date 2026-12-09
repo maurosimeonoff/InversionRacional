@@ -4110,6 +4110,54 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertFalse(state["complete"])
             self.assertTrue(state["rate_limited_until"])
 
+    def test_backfill_no_declara_completo_con_errores_429_en_cooldown(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_factset_backfill_checks.csv")
+            state_path = os.path.join(directorio, "sp500_factset_backfill_state.json")
+            pd.DataFrame({"fecha": ["2017-06-09"]}).to_csv(csv_path, index=False)
+            ahora = pd.Timestamp(app.AHORA)
+            if ahora.tzinfo is None:
+                ahora = ahora.tz_localize("America/Argentina/Buenos_Aires")
+            checks = pd.DataFrame([
+                {
+                    "dia": "2017-06-08", "sufijo": "", "url": "https://example.test/429.pdf",
+                    "http_status": 429, "status": "error", "parser_v": app.SP500_BACKFILL_PARSER_VERSION,
+                    "fecha_informe": "", "precio": "", "forward_pe": "", "forward_eps": "",
+                    "error": "HTTP 429", "checked_at": ahora.isoformat(),
+                },
+                {
+                    "dia": "2017-06-07", "sufijo": "", "url": "https://example.test/sin-match.pdf",
+                    "http_status": 200, "status": "sin_match", "parser_v": app.SP500_BACKFILL_PARSER_VERSION,
+                    "fecha_informe": "", "precio": "", "forward_pe": "", "forward_eps": "",
+                    "error": "PDF disponible, sin campos forward reconocibles.", "checked_at": ahora.isoformat(),
+                },
+            ])
+            checks.to_csv(checks_path, index=False)
+            with open(state_path, "w", encoding="utf-8") as archivo:
+                json.dump({
+                    "cursor_date": "2007-01-01", "min_date": "2007-01-01",
+                    "parser_v": app.SP500_BACKFILL_PARSER_VERSION, "complete": True,
+                    "dias_explorados_total": 3812, "rate_limited_until": "",
+                }, archivo)
+
+            with patch.object(app, "SP500_CSV", csv_path), \
+                 patch.object(app, "SP500_BACKFILL_CHECKS", checks_path), \
+                 patch.object(app, "SP500_BACKFILL_STATE", state_path), \
+                 patch.object(app.requests, "get", side_effect=AssertionError("No debe repetir consultas en cooldown/sin_match")):
+                resultado = app.actualizar_backfill_factset_historico(max_dias=0, workers=1)
+
+            self.assertTrue(resultado["calendar_sweep_complete"])
+            self.assertFalse(resultado["complete"])
+            self.assertEqual(resultado["pending_errors"], 1)
+            self.assertEqual(resultado["sin_match"], 1)
+            self.assertEqual(resultado["reintentos"], 0)
+            with open(state_path, encoding="utf-8") as archivo:
+                state = json.load(archivo)
+            self.assertTrue(state["calendar_sweep_complete"])
+            self.assertFalse(state["complete"])
+            self.assertEqual(state["pending_errors"], 1)
+
     def test_backfill_consulta_fecha_diaria_y_reanuda_sin_repetir(self):
         with tempfile.TemporaryDirectory() as directorio:
             csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")

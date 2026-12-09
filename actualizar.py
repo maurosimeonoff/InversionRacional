@@ -7247,6 +7247,12 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
             if pausa > ahora:
                 return {
                     "complete": bool(state.get("complete")),
+                    "calendar_sweep_complete": bool(
+                        state.get("calendar_sweep_complete", state.get("complete", False))
+                    ),
+                    "pending_errors": int(state.get("pending_errors", 0)),
+                    "parser_errors": int(state.get("parser_errors", 0)),
+                    "sin_match": int(state.get("sin_match", 0)),
                     "rate_limited": True,
                     "deferred_until": pausa.isoformat(),
                     "cursor_date": state.get("cursor_date"),
@@ -7258,9 +7264,15 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
         except (TypeError, ValueError):
             pass
 
-    if state.get("parser_v") != SP500_BACKFILL_PARSER_VERSION:
+    version_parser_cambio = state.get("parser_v") != SP500_BACKFILL_PARSER_VERSION
+    # Compatibilidad con el estado anterior: complete=True significaba que se
+    # había recorrido el calendario, aunque todavía quedaran respuestas HTTP 429.
+    barrido_calendario_completo = bool(
+        state.get("calendar_sweep_complete", state.get("complete", False))
+    ) and not version_parser_cambio
+    if version_parser_cambio:
         cursor = fechas.min().date() - timedelta(days=1)
-    elif state.get("complete"):
+    elif barrido_calendario_completo:
         cursor = minimo - timedelta(days=1)
     else:
         try:
@@ -7286,6 +7298,20 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
     checks = checks[columnas].copy()
     for columna in ("dia", "sufijo", "status", "parser_v"):
         checks[columna] = checks[columna].fillna("").astype(str)
+
+    def resumen_checks():
+        estados = checks["status"].fillna("").astype(str)
+        return {
+            "pending_errors": int(estados.eq("error").sum()),
+            "parser_errors": int(estados.eq("parser_error").sum()),
+            "sin_match": int(estados.eq("sin_match").sum()),
+            "pdfs_ok": int(estados.eq("ok").sum()),
+            "not_found": int(estados.eq("404").sum()),
+        }
+
+    def sin_pendientes():
+        resumen = resumen_checks()
+        return not any(resumen[k] for k in ("pending_errors", "parser_errors", "sin_match"))
 
     sufijos = ("", "A", "B")
     terminales = {"ok", "404", "sin_match", "parser_error"}
@@ -7388,6 +7414,7 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
     def detener_por_rate_limit(fecha):
         espera = timedelta(hours=SP500_BACKFILL_RETRY_COOLDOWN_HOURS)
         hasta = AHORA + espera
+        resumen = resumen_checks()
         state.update({
             "cursor_date": fecha.isoformat(),
             "min_date": SP500_BACKFILL_MIN_DATE,
@@ -7395,36 +7422,32 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
             "updated_at": AHORA.isoformat(),
             "rate_limited_until": hasta.isoformat(),
             "rate_limited_date": fecha.isoformat(),
+            "calendar_sweep_complete": barrido_calendario_completo,
             "complete": False,
+            **resumen,
         })
         _guardar_checkpoint_backfill_sp500(raw, checks, state)
         return {
-            "complete": False, "rate_limited": True,
+            "complete": False,
+            "calendar_sweep_complete": barrido_calendario_completo,
+            **resumen,
+            "rate_limited": True,
             "deferred_until": hasta.isoformat(),
             "cursor_date": state["cursor_date"],
             "dias_explorados": 0, "reintentos": reintentos,
             "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks),
         }
 
-    # Reintentar primero los errores más antiguos; los intentados recientemente
-    # esperan el período de enfriamiento y no repiten una respuesta 429 en bucle.
+    # Reintentar únicamente errores transitorios (HTTP 429/red). Los PDF 200
+    # clasificados como sin_match ya se reprocesaron con la plantilla corregida;
+    # repetirlos en cada ejecución no agrega información y bloquea el avance.
     errores = checks[checks["status"] == "error"].copy()
     if not errores.empty:
         errores["_checked_at"] = pd.to_datetime(errores["checked_at"], errors="coerce", utc=True)
         cutoff = ahora_utc - pd.Timedelta(hours=SP500_BACKFILL_RETRY_COOLDOWN_HOURS)
         errores = errores[errores["_checked_at"].isna() | (errores["_checked_at"] <= cutoff)]
-    # Los cinco PDFs de 2017 ya respondieron 200, pero necesitan probarse de
-    # nuevo con el parser de la plantilla antigua; no deben esperar el cooldown HTTP.
-    if not errores.empty:
-        errores["_prioridad"] = 1
-    sin_match = checks[checks["status"] == "sin_match"].copy()
-    if not sin_match.empty:
-        sin_match["_checked_at"] = pd.to_datetime(sin_match["checked_at"], errors="coerce", utc=True)
-        sin_match["_prioridad"] = 0
-        errores = pd.concat([sin_match, errores], ignore_index=True)
-    if not errores.empty:
-        errores = errores.sort_values(["_prioridad", "_checked_at", "dia", "sufijo"],
-                                      ascending=[True, True, False, False], na_position="first")
+        errores = errores.sort_values(["_checked_at", "dia", "sufijo"],
+                                      ascending=[True, False, False], na_position="first")
     reintentar_items = []
     for fila in errores.head(min(300, max_dias * 3 if max_dias is not None else 300)).itertuples(index=False):
         try:
@@ -7439,14 +7462,21 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
         return detener_por_rate_limit(fecha_limitada)
 
     if cursor < minimo:
+        resumen = resumen_checks()
+        barrido_calendario_completo = True
+        complete = sin_pendientes()
         state.update({
             "cursor_date": minimo.isoformat(), "min_date": SP500_BACKFILL_MIN_DATE,
             "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
-            "complete": True, "rate_limited_until": "",
+            "calendar_sweep_complete": True,
+            "complete": complete, "rate_limited_until": "",
+            **resumen,
         })
         _guardar_checkpoint_backfill_sp500(raw, checks, state)
         return {
-            "complete": True, "rate_limited": False,
+            "complete": complete, "calendar_sweep_complete": True,
+            **resumen,
+            "rate_limited": False,
             "cursor_date": state["cursor_date"], "dias_explorados": 0,
             "reintentos": reintentos, "nuevos_pdf": nuevos_pdf,
             "consultas_registradas": len(checks),
@@ -7471,23 +7501,39 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
             return detener_por_rate_limit(fecha_limitada)
         explorados += len(bloque)
         siguiente = bloque[-1] - timedelta(days=1)
+        resumen = resumen_checks()
+        barrido_calendario_completo = siguiente < minimo
         state.update({
             "cursor_date": siguiente.isoformat(), "min_date": SP500_BACKFILL_MIN_DATE,
             "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
-            "complete": siguiente < minimo,
+            "calendar_sweep_complete": barrido_calendario_completo,
+            "complete": barrido_calendario_completo and sin_pendientes(),
             "dias_explorados_total": int(state.get("dias_explorados_total", 0)) + len(bloque),
             "rate_limited_until": "",
+            **resumen,
         })
         _guardar_checkpoint_backfill_sp500(raw, checks, state)
         if os.environ.get("SP500_BACKFILL_PUSH_CHECKPOINTS") == "1" and explorados % 90 == 0:
             _publicar_checkpoint_backfill_sp500()
 
     completo = siguiente < minimo if dias else cursor < minimo
+    resumen = resumen_checks()
     if completo:
-        state["cursor_date"], state["complete"] = minimo.isoformat(), True
+        state["cursor_date"] = minimo.isoformat()
+    state["calendar_sweep_complete"] = bool(completo)
+    state["complete"] = bool(completo and sin_pendientes())
+    state.update({
+        "parser_v": SP500_BACKFILL_PARSER_VERSION,
+        "updated_at": AHORA.isoformat(),
+        "rate_limited_until": "",
+        **resumen,
+    })
     _guardar_checkpoint_backfill_sp500(raw, checks, state)
     return {
-        "complete": bool(completo), "rate_limited": False,
+        "complete": bool(state["complete"]),
+        "calendar_sweep_complete": bool(completo),
+        **resumen,
+        "rate_limited": False,
         "cursor_date": state.get("cursor_date"),
         "dias_explorados": explorados, "reintentos": reintentos,
         "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks),
