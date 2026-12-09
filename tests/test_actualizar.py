@@ -2076,7 +2076,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const BF=" + datos + ";"
             "const elementos={"
             "brkFinNote:{textContent:'',classList:{remove(){},add(){}},appendChild(){}},"
-            "brkFinSub:{textContent:''},brkFlow:{clientHeight:520,innerHTML:''}};"
+            "brkFinSub:{textContent:'',children:[],appendChild(n){this.children.push(n);this.textContent+=typeof n==='string'?n:(n.textContent||'');}},brkFlow:{clientHeight:520,innerHTML:''}};"
             "const $=id=>elementos[id];"
             "const window={innerWidth:1280,innerHeight:800};"
             "const document={createElement(){return {};},createTextNode(text){return text;}};"
@@ -2090,6 +2090,9 @@ class CacheYRiesgoTests(unittest.TestCase):
             "if(llamadas!==1||!elementos.brkFinSub.textContent.includes(BF.periodo))"
             "throw new Error('La vista de Berkshire no se completó');"
             "if(!etiquetas.some(x=>x.includes('+14%')))throw new Error('No se calcularon las variaciones de los nodos');"
+            "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
+            "const variacion=Math.round((BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100)-Math.round((BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100);"
+            "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
 
