@@ -3189,7 +3189,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .section-head .header-alloc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:700}
 #w .section-head .header-plus,#w .section-head .header-sep{color:#776A83}
 #w .section-head .header-meta{color:#AAA1B7;font-size:11.5px;font-weight:500;white-space:nowrap}
-#w #p5{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+#w #p5{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 #w #p5 .section-head{flex:0 0 auto}
 #w #p5 .brk-fin-meta{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:3px 12px;margin:0;text-align:right}
 #w #brkFinSub{color:#AAA1B7;font-size:12.5px}
@@ -3331,7 +3331,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(8.5px,.55vw,10.5px);line-height:1.25}
 #w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
 #w #p5 #brkFinNote a{color:#7500C0;white-space:nowrap}
-#w #p5 #brkFlow{display:block;flex:1 1 0;width:100%;height:0!important;min-height:360px;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
+#w #p5 #brkFlow{display:block;flex:1 1 auto;width:100%;height:auto!important;min-height:360px;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
 @media(max-width:760px){
   #w #p5 .brk-fin-meta{width:100%;justify-content:flex-start;overflow:hidden}
   #w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:8.5px}
@@ -5751,7 +5751,19 @@ function show(n,actualizarUrl=true){
   vistaInicializada=true;
   if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
-  else if(n===5)requestAnimationFrame(()=>{if(tab===5)renderBrkFinanzas();});
+  else if(n===5)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(tab!==5)return;
+    const flow=$('brkFlow');
+    try{
+      renderBrkFinanzas();
+      requestAnimationFrame(()=>{if(tab===5&&typeof Plotly!=='undefined'&&Plotly.Plots){try{Plotly.Plots.resize(flow)}catch(e){}}});
+    }catch(error){
+      console.error('No se pudo inicializar Resultados de Berkshire:',error);
+      const nota=$('brkFinNote');
+      if(nota)nota.textContent='No se pudo renderizar el gráfico. Se conserva el detalle trimestral validado.';
+      if(flow)flow.innerHTML='<div class="brk-fallback"><p>No se pudo dibujar el Sankey. Volvé a seleccionar Resultados para reintentar.</p></div>';
+    }
+  }));
   else if(n===6)renderSPX();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
@@ -5771,7 +5783,9 @@ function renderBrkFinanzas(){
   if(!BF||BF.err){
     $('brkFinSub').textContent='Datos trimestrales no disponibles.';
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
-    Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
+    const contenedor=$('brkFlow');
+    if(typeof Plotly!=='undefined'&&typeof Plotly.purge==='function')Plotly.purge(contenedor);
+    contenedor.innerHTML='<div class="brk-fallback"><p>No hay datos trimestrales validados para representar en este momento.</p></div>';return;
   }
   const resultadoOperativoActual=BF.actual.ingresos-BF.actual.gastos;
   const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
