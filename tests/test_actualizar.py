@@ -2499,7 +2499,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="optWeightDonut"', source)
         self.assertIn("label:OPT_LABELS[k]||nmK(k),valor:Math.max(0,Number(result.best.weights[i])*100)", source)
         self.assertIn("type:'pie',hole:.68", source)
-        self.assertIn("legend:{orientation:'v'", source)
+        self.assertIn("const leyenda=partes.map((x,i)=>{", source)
+        self.assertIn("showlegend:false", source)
         self.assertIn("Asignación estimada para el tramo de ajuste", source)
         self.assertNotIn("fm(pesos[tipo][activos.indexOf(activo)]||0,1,'%')", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
@@ -2982,7 +2983,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("RUN_URL:", workflow)
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
-        html = app.renderizar_payload(app.leer_cache())
+        html = app.pagina(app.renderizar_payload(app.leer_cache()))
         reglas_p2 = re.findall(r"#w #p2\s*\{([^}]*)\}", html)
 
         self.assertTrue(reglas_p2)
@@ -3788,7 +3789,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertNotIn("P/E esperado", html)
         self.assertNotIn("P/E inicial", html)
         self.assertNotIn("EPS forward", html)
-        self.assertNotIn("P/E forward", html)
+        self.assertIn("P/E forward y ex post · eje derecho", html)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
 
 
