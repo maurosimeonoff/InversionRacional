@@ -335,6 +335,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('class="coverage-control"', cartera)
         self.assertIn('id="topCoverage" type="number" min="1" max="100" step="1"', cartera)
         self.assertIn('id="topCoverageRange" type="range" min="1" max="100" step="1"', cartera)
+        self.assertIn("#w .weight-head-side .coverage-control{display:grid;grid-template-columns:max-content 56px minmax(64px,1fr);", source)
+        self.assertIn("#w .weight-head-side .coverage-control{grid-template-columns:max-content 50px minmax(42px,1fr);gap:4px}", source)
         self.assertLess(cartera.index('id="topCoverage"'), cartera.index('<div id="g2">'))
         self.assertIn("$('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);", source)
         self.assertNotIn('id="tableTools"', cartera)
