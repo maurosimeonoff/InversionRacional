@@ -2010,6 +2010,9 @@ class CacheYRiesgoTests(unittest.TestCase):
             cierre.index("app.classList.remove('app-preparing')"),
             cierre.index("finSplash.classList.add('is-hidden')")
         )
+        self.assertIn("finSplashEnter.textContent='Ingresando';", source)
+        self.assertIn("finSplashEnter.setAttribute('aria-busy','true');", source)
+        self.assertIn("Math.max(0,500-(performance.now()-finSplashIngresoManualDesde))", cierre)
 
     def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
         source = open(app.__file__, encoding="utf-8").read()

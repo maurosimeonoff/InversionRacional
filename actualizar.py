@@ -6338,7 +6338,7 @@ pintarControlMusica();
 prepararMusicaSilenciosa();
 
 let finSplash=document.getElementById('finSplash');
-let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
+let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0,finSplashIngresoManualDesde=0;
 const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
 const finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.3*1000)+6500));
 let finSplashRestante=finSplashDuracion;
@@ -6369,15 +6369,21 @@ function cerrarBienvenida(){
   const entradaSonido=reproducirSonidoInicio();
   iniciarMusicaPreferida();
   entradaSonido.then(()=>{
-    const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
-    if(nav)nav.removeAttribute('inert');
-    if(paginas)paginas.removeAttribute('inert');
-    const app=document.getElementById('w');
-    if(app)app.classList.remove('app-preparing');
-    const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
-    if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
-    if(finSplash)finSplash.classList.add('is-hidden');
-    window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
+    const completarIngreso=()=>{
+      const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
+      if(nav)nav.removeAttribute('inert');
+      if(paginas)paginas.removeAttribute('inert');
+      const app=document.getElementById('w');
+      if(app)app.classList.remove('app-preparing');
+      const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
+      if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
+      if(finSplash)finSplash.classList.add('is-hidden');
+      window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
+    };
+    const esperaIngreso=finSplashIngresoManualDesde
+      ?Math.max(0,500-(performance.now()-finSplashIngresoManualDesde)):0;
+    if(esperaIngreso>0)window.setTimeout(completarIngreso,esperaIngreso);
+    else completarIngreso();
   });
 }
 function avanzarCuentaInicio(ahora){
@@ -6404,7 +6410,14 @@ if(finSplashPause)finSplashPause.addEventListener('click',()=>{
   else if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
 });
 const finSplashEnter=document.getElementById('finSplashEnter');
-if(finSplashEnter)finSplashEnter.addEventListener('click',cerrarBienvenida);
+if(finSplashEnter)finSplashEnter.addEventListener('click',()=>{
+  if(finSplashCerrado)return;
+  finSplashIngresoManualDesde=performance.now();
+  finSplashEnter.textContent='Ingresando';
+  finSplashEnter.disabled=true;
+  finSplashEnter.setAttribute('aria-busy','true');
+  cerrarBienvenida();
+});
 if(entradaDirectaPrivados){
   finSplashCerrado=true;
   finSplashPausado=true;
