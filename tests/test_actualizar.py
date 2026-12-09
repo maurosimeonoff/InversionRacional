@@ -2849,7 +2849,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("size:compacto?10:12", source)
         self.assertIn("textContent='informe oficial'", source)
         self.assertNotIn("detalleMargen", source)
-        self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+fmtPct(current,prior))", source)
+        self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+variacionPorcentualBrk(current,prior))", source)
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
