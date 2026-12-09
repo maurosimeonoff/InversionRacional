@@ -4364,7 +4364,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2>Precio y ganancia esperada a 12 meses</h2><span>Precio y ganancia esperada · base 100 | P/G futura · eje derecho</span></div>
+  <div class="spx-card-head"><h2>Precio y ganancia esperada a 12 meses</h2><span>Índices base 100 · P/G futura EPS en eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
   <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y ganancia esperada a doce meses del S&amp;P 500, con P/G futura"></div>
  </article>
