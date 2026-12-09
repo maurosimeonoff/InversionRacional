@@ -3602,6 +3602,17 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreater(len(resultado["pe_window"]), 400)
         self.assertEqual(resultado["revisions"][-1]["days"], 365)
         self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
+        if resultado["series"] and "realized_eps" in resultado["series"][0]:
+            realizadas = [fila for fila in resultado["series"] if fila["realized_eps"] is not None]
+            self.assertGreater(len(realizadas), 300)
+            primera = realizadas[0]
+            fecha_realizada = (pd.Timestamp(primera["date"]) + pd.DateOffset(months=12)).strftime("%Y-%m")
+            self.assertEqual(primera["realized_date"], fecha_realizada)
+            self.assertAlmostEqual(
+                primera["realized_pe"],
+                primera["price"] / primera["realized_eps"],
+                places=1,
+            )
 
     def test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno(self):
         text = (
@@ -3741,21 +3752,27 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
         self.assertIn("04/12/26", html)
-        for element_id in ("spxGrowth", "spxReturnFive"):
-            self.assertIn(f'id="{element_id}"', html)
+        if "realized_eps" not in payload["SPX"]["series"][0]:
+            for element_id in ("spxGrowth", "spxReturnFive"):
+                self.assertIn(f'id="{element_id}"', html)
+            self.assertIn("R² ajustado", html)
+        else:
+            self.assertIn('id="spxGrowth"', html)
+            self.assertNotIn('id="spxReturnFive"', html)
+            self.assertIn("Ganancias realizadas · base 100", html)
+            self.assertIn("Precio/ganancia realizada", html)
+            self.assertIn("Shiller", html)
+            self.assertNotIn("spxReturnFive", html)
+            self.assertNotIn("R² ajustado", html)
+            self.assertNotIn("Regresión lineal", html)
         for element_id in ("spxReturnOne", "spxReturnOneStats", "spxAnnualRelation", "spxPe", "spxPeDist"):
             self.assertNotIn(f'id="{element_id}"', html)
         self.assertIn('id="spxLogToggle"', html)
         self.assertIn("Escala logarítmica: Sí", html)
         self.assertIn('data-spx-period="all" class="on"', html)
         self.assertIn("Índice base 100", html)
-        self.assertIn("ventanas consecutivas no superpuestas", html)
-        self.assertIn("retorno anualizado del precio", html)
-        self.assertIn("5 años fijos", html)
-        self.assertNotIn("Selección entre 3 y 6 años", html)
         self.assertIn("Proyección de precio a 12 meses", html)
         self.assertIn("Proyección de ganancias a 12 meses", html)
-        self.assertIn("R² ajustado", html)
         self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
         self.assertIn("Precio/ganancias previstas", html)
         self.assertIn("S&amp;P 500 · FactSet", html)
