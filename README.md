@@ -10,7 +10,7 @@ Hay dos procesos independientes de GitHub Actions:
 - **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:30 (Buenos Aires), después del cierre de EE. UU. Consulta FactSet a diario; sus informes suelen publicarse semanalmente, por lo que un chequeo sin informe conserva la última observación válida. Hay un segundo intento a las 20:30. Se registra la hora real de cada ejecución; si falla el segundo intento programado, el error queda registrado en los registros de GitHub Actions. Los errores de FactSet se muestran en la pestaña sin borrar el histórico disponible.
 - **Publicar interfaz:** al cambiar `actualizar.py` o sus pruebas, regenera `docs/index.html` con el último caché validado, sin consultar a los proveedores de datos. Así los cambios visuales y de cálculo pueden publicarse aunque una fuente externa esté temporalmente caída.
 
-La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El histórico FactSet se reprocesa desde los CSV versionados en cada generación y la serie analítica `SPX` queda persistida en `data/ultima_publicacion.json`; los huecos no se interpolan para estadísticas. La relación estadística usa tramos anuales consecutivos no superpuestos y agrega un diagnóstico con desfase; no se fuerza una correlación positiva ni causal.
+La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El histórico FactSet se reprocesa desde los CSV versionados en cada generación y la serie analítica `SPX` queda persistida en `data/ultima_publicacion.json`. La relación entre P/E esperado inicial y retorno total posterior usa el histórico mensual LSEG/IBES publicado por la Reserva Federal y el índice `^SP500TR` de Yahoo Finance, que incluye dividendos reinvertidos. Para cada plazo se toman ventanas consecutivas no superpuestas y se anualiza el retorno total; se muestra un año como referencia y se elige entre dos y cinco años el mayor R² ajustado, siempre que existan al menos 12 ventanas. La reducción de n al alargar el plazo queda informada junto a los gráficos. No se interpolan meses faltantes y la ausencia de solapamiento no elimina toda dependencia temporal ni implica causalidad.
 
 ## Interfaz
 La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografía libre Inter. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
@@ -38,6 +38,8 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `data/ultima_publicacion.json` | Último conjunto de datos validado |
 | `data/sp500_forward_eps_full.csv` | Informes históricos FactSet, incluidas revisiones para auditoría |
 | `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
+| `data/sp500_forward_pe_lseg.csv` | P/E esperado mensual del S&P 500, LSEG/IBES publicado por la Reserva Federal |
+| `data/sp500_total_return.csv` | Índice mensual S&P 500 Total Return (^SP500TR), con dividendos reinvertidos |
 | `docs/index.html` | Página publicada (se genera sola) |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida; procedencia y licencia documentadas en `docs/media/README.md` |
 | `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
