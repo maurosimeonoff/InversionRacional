@@ -5951,7 +5951,7 @@ const PISTAS_MUSICA=[
  {nombre:'Mellow Cafe Vibe',lufs:-12.4,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Mellow%20Cafe%20Vibe.mp3'},
  {nombre:'Somewhere Nice',lufs:-20.7,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3'},
  {nombre:'Above The Clouds',lufs:-17.5,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3'}
-]; // Grabaciones originales CC0: jazz acústico, guitarra, piano y ambiente.
+]; // Grabaciones originales instrumentales bajo licencia CC0 1.0: jazz acústico, guitarra, piano y ambiente.
 const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.045,CRUCE_MUSICA_MS=5200,DURACION_ENTRADA_MUSICA_MS=5600;
 function volumenPistaMusica(pista){
  const lufs=Number(pista?.lufs);
