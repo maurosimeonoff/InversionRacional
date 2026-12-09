@@ -3783,7 +3783,7 @@ class RegresionesInterfazTests(unittest.TestCase):
     def test_comparativa_define_fuente_grafico_antes_de_la_anotacion_del_corte(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function drawC(){")
-        fin = source.index("\\nfunction animarCartera", inicio)
+        fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
         self.assertLess(draw.index("const fuenteGrafico="), draw.index("const annotations="))
         self.assertIn("size:fuenteGrafico", draw)
