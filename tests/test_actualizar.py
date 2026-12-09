@@ -335,14 +335,25 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('class="coverage-control"', cartera)
         self.assertIn('id="topCoverage" type="number" min="1" max="100" step="1"', cartera)
         self.assertIn('id="topCoverageRange" type="range" min="1" max="100" step="1"', cartera)
-        self.assertIn("#w .weight-head-side .coverage-control{display:grid;grid-template-columns:max-content 56px minmax(64px,1fr);", source)
-        self.assertIn("#w .weight-head-side .coverage-control{grid-template-columns:max-content 50px minmax(42px,1fr);gap:4px}", source)
+        self.assertIn("#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);", source)
+        self.assertIn("#w .weight-head-side .coverage-control{grid-template-columns:58px 50px minmax(42px,1fr);gap:4px}", source)
+        self.assertIn("#w .positions-control,#w .weight-head-side .coverage-control{height:25px;min-height:25px;box-sizing:border-box}", source)
         self.assertLess(cartera.index('id="topCoverage"'), cartera.index('<div id="g2">'))
         self.assertIn("$('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);", source)
         self.assertNotIn('id="tableTools"', cartera)
         self.assertIn("#w #p1>.gr{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important", source)
         self.assertIn("#w #p1>.gr>div:nth-child(2){overflow:hidden}", source)
         self.assertIn("#w #p1>.sc{flex:2 1 0!important", source)
+
+    def test_concentracion_se_normaliza_al_nivel_explorado(self):
+        source = self.source
+        inicio = source.index("function render(){")
+        fin = source.index("let q=0", inicio)
+        render = source[inicio:fin]
+        self.assertIn("const pesoSeleccionado=visibles.reduce((a,r)=>a+r.T,0);", render)
+        self.assertIn("const concentracion=scopeTotal>0?fmtN(100*pesoSeleccionado/scopeTotal,0)+'%':'0%';", render)
+        self.assertIn("industryDrill?'de la industria':sectorDrill?'del sector':'de la cartera'", render)
+        self.assertIn("' '+referenciaConcentracion+'.';", render)
 
     def test_anillo_de_empresa_agrupa_excedente_para_evitar_desborde(self):
         source = self.source
