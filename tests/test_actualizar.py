@@ -2105,9 +2105,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(scripts, "La página debe contener el JavaScript de inicialización")
         script = scripts[-1]
         runner = (
-            "let source='';process.stdin.setEncoding('utf8');"
+            "const vm=require('vm');let source='';process.stdin.setEncoding('utf8');"
             "process.stdin.on('data',chunk=>source+=chunk);"
-            "process.stdin.on('end',()=>new Function(source));"
+            "process.stdin.on('end',()=>new vm.Script(source,{filename:'generated-page.js'}));"
         )
         resultado = subprocess.run(
             ["node", "-e", runner], input=script, encoding="utf-8", capture_output=True
