@@ -3189,7 +3189,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .section-head .header-alloc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:700}
 #w .section-head .header-plus,#w .section-head .header-sep{color:#776A83}
 #w .section-head .header-meta{color:#AAA1B7;font-size:11.5px;font-weight:500;white-space:nowrap}
-#w #p5{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#w #p5{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
 #w #p5 .section-head{flex:0 0 auto}
 #w #p5 .brk-fin-meta{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:3px 12px;margin:0;text-align:right}
 #w #brkFinSub{color:#AAA1B7;font-size:12.5px}
@@ -3331,7 +3331,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(8.5px,.55vw,10.5px);line-height:1.25}
 #w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
 #w #p5 #brkFinNote a{color:#7500C0;white-space:nowrap}
-#w #p5 #brkFlow{flex:1 1 auto;height:auto;min-height:360px;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
+#w #p5 #brkFlow{display:block;flex:1 1 0;width:100%;height:0!important;min-height:360px;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
 @media(max-width:760px){
   #w #p5 .brk-fin-meta{width:100%;justify-content:flex-start;overflow:hidden}
   #w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:8.5px}
@@ -5751,7 +5751,7 @@ function show(n,actualizarUrl=true){
   vistaInicializada=true;
   if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
-  else if(n===5)renderBrkFinanzas();
+  else if(n===5)requestAnimationFrame(()=>{if(tab===5)renderBrkFinanzas();});
   else if(n===6)renderSPX();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
@@ -5798,7 +5798,7 @@ function renderBrkFinanzas(){
   }
   const compacto=window.innerWidth<900;
   const flow=$('brkFlow');
-  const height=Math.max(320,flow.clientHeight||Math.max(320,window.innerHeight-180));
+  const height=Math.max(360,flow.clientHeight||Math.max(360,window.innerHeight-180));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
   const fmtPctAnterior=(c,p)=>{
     if(p===0)return 'i.a. s/d';
@@ -5806,14 +5806,22 @@ function renderBrkFinanzas(){
     return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'% i.a.';
   };
 
-  if(!BF.segmentos_no_negativos){
-    const filas=BF.segmentos.map(x=>[x.nombre,x.actual,x.anterior]);
+  const escaparHTML=valor=>String(valor??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tablaRespaldo=mensaje=>{
+    const filas=(BF.segmentos||[]).map(x=>[x.nombre,x.actual,x.anterior]);
     [['Ingresos totales','ingresos'],['Costos y gastos','gastos'],['Ganancias de inversión','ganancias_inversion'],
       ['Resultado antes de impuestos','antes_impuestos'],['Impuestos','impuestos'],['Ganancia neta atribuible a BRK','atribuible']]
       .forEach(([nombre,k])=>filas.push([nombre,BF.actual[k],BF.anterior[k]]));
-    Plotly.purge('brkFlow');
-    $('brkFlow').innerHTML='<div class="brk-fallback"><table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
-      filas.map(x=>'<tr><td><strong>'+x[0]+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
+    flow.innerHTML='<div class="brk-fallback">'+(mensaje?'<p>'+escaparHTML(mensaje)+'</p>':'')+
+      '<table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
+      filas.map(x=>'<tr><td><strong>'+escaparHTML(x[0])+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
+  };
+  if(!BF.segmentos_no_negativos){
+    tablaRespaldo('Hay ingresos segmentados negativos; se conserva el detalle sin representar flujos positivos.');
+    return;
+  }
+  if(typeof Plotly==='undefined'||typeof Plotly.react!=='function'){
+    tablaRespaldo('No se pudo cargar el motor de gráficos. Se muestran los importes validados.');
     return;
   }
   const nombresGrafico={
@@ -5870,13 +5878,23 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  const dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F7F1FC'},
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:14,thickness:compacto?15:18,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
-      hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
-    link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
-      hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
-  if(dibujado&&typeof dibujado.then==='function')dibujado.then(()=>requestAnimationFrame(()=>{try{Plotly.Plots.resize(flow)}catch(e){}}));
+  let dibujado;
+  try{
+    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F7F1FC'},
+      node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:14,thickness:compacto?15:18,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+        hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
+      link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
+        hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
+    }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
+  }catch(error){
+    console.error('No se pudo dibujar el Sankey de Berkshire:',error);
+    tablaRespaldo('No se pudo renderizar el gráfico. Se muestran los importes validados.');
+    return;
+  }
+  if(dibujado&&typeof dibujado.then==='function')dibujado.then(()=>requestAnimationFrame(()=>{try{Plotly.Plots.resize(flow)}catch(e){}})).catch(error=>{
+    console.error('Falló el renderizado del Sankey de Berkshire:',error);
+    tablaRespaldo('No se pudo completar el gráfico. Se muestran los importes validados.');
+  });
 }
 const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'all';};
 const spxFmt=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
