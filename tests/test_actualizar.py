@@ -2031,8 +2031,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         cierre_inicio = source.index("function cerrarBienvenida(){")
         cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
-        self.assertIn("reproducirSonidoInicio().then(()=>", cierre)
-        self.assertNotIn("iniciarMusicaPreferida();", cierre.split("reproducirSonidoInicio().then(()=>", 1)[0])
+        self.assertIn("const entradaSonido=reproducirSonidoInicio();", cierre)
+        self.assertIn("entradaSonido.then(()=>", cierre)
+        self.assertLess(cierre.index("const entradaSonido=reproducirSonidoInicio();"), cierre.index("iniciarMusicaPreferida();"))
+        self.assertLess(cierre.index("iniciarMusicaPreferida();"), cierre.index("entradaSonido.then(()=>"))
         self.assertNotIn("sonidoInicioPendiente", audio)
         self.assertNotIn("AudioContext", audio)
 
