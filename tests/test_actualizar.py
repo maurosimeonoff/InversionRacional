@@ -2247,8 +2247,24 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
             "const variacion=Math.round((BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100)-Math.round((BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100);"
             "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
+            "if(!delta.textContent.includes(' pp)'))throw new Error('El delta del margen debe estar expresado en puntos porcentuales');"
+            "if(!elementos.brkFinNote.textContent.includes('Variación porcentual interanual'))throw new Error('No se aclaró la base temporal de las variaciones');"
+            "if(!elementos.brkFinNote.textContent.includes('Según el informe oficial'))throw new Error('No se identifica el informe oficial');"
+            "if(elementos.brkFinNote.textContent.includes('Ingresos segmentados y resultado consolidado'))throw new Error('Quedó texto redundante en el encabezado');"
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+
+    def test_resultados_brk_aclara_variacion_interanual_y_margen_en_pp(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function renderBrkFinanzas(){")
+        fin = source.index("\nconst spxPeriod", inicio)
+        funcion = source[inicio:fin]
+        self.assertIn("Variación porcentual interanual", funcion)
+        self.assertIn("Según el informe oficial", funcion)
+        self.assertIn("' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+' pp)'", funcion)
+        self.assertNotIn("Ingresos segmentados y resultado consolidado, conciliados con el", funcion)
+        self.assertIn("link.textContent='informe oficial'", funcion)
+        self.assertIn("Variación interanual: %{customdata[2]}", funcion)
 
     def test_musica_de_fondo_opcional_persistente_y_con_transiciones(self):
         source = open(app.__file__, encoding="utf-8").read()
