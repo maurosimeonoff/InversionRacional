@@ -4443,7 +4443,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio; las líneas rosas muestran la ganancia esperada a doce meses de Yardeni, FED/LSEG y FactSet.</li><li>El eje derecho muestra la P/G futura. Los estilos de línea distinguen proveedores y proyecciones.</li></ul>',
-    premisas:'<ul><li>Yardeni aporta 36 muestras trimestrales aproximadas de ganancia operativa esperada (1979–1987); FED/LSEG aporta consenso mensual desde 1988 y FactSet conserva cada informe en su fecha efectiva.</li><li>Las líneas conectan observaciones mediante interpolación lineal solo visual. No se crean puntos sintéticos ni se calibra un proveedor contra otro.</li><li>El percentil histórico usa P/G mensual FED/LSEG y FactSet desde 1988; Yardeni queda excluido por ser una digitalización aproximada y de base operativa.</li></ul>'
+    premisas:'<ul><li>Yardeni aporta 36 muestras trimestrales aproximadas de ganancia operativa esperada (1979–1987); FED/LSEG aporta consenso mensual desde 1988 y FactSet conserva cada informe en su fecha efectiva.</li><li>Las líneas conectan observaciones mediante interpolación lineal solo visual. No se crean puntos sintéticos ni se calibra un proveedor contra otro. El percentil histórico usa P/G mensual FED/LSEG y FactSet desde 1988; Yardeni queda excluido por su definición operativa aproximada.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -7838,6 +7838,22 @@ def procesar_datos_sp500(update_error=None):
     series, price_series, pe_historical = compilar_historico_ganancias_sp500(df, df)
     if not series or not price_series:
         return {"error": "No se pudo compilar la base histórica de ganancias esperadas.", "metrics": {}, "series": []}
+    # Conserva los percentiles móviles históricos que consumen otros análisis:
+    # se calculan sobre observaciones FactSet reales, nunca sobre líneas interpoladas.
+    for observacion in series:
+        p10 = p50 = p90 = None
+        if observacion["source"] == "FactSet":
+            fecha_obs = pd.Timestamp(observacion["date"])
+            muestra = pes[(dates > fecha_obs - pd.Timedelta(days=1826)) & (dates <= fecha_obs)]
+            if len(muestra) >= 52:
+                p10 = float(np.quantile(muestra, 0.10))
+                p50 = float(np.quantile(muestra, 0.50))
+                p90 = float(np.quantile(muestra, 0.90))
+        observacion.update({
+            "p10": _numero_sp500(p10, 2),
+            "p50": _numero_sp500(p50, 2),
+            "p90": _numero_sp500(p90, 2),
+        })
     latest_date = dates[-1]
     latest_row = weekly.iloc[-1]
     current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]

@@ -4075,7 +4075,7 @@ class GananciasSP500Tests(unittest.TestCase):
             checks = pd.read_csv(checks_path)
             self.assertEqual(len(checks), 12)
             self.assertEqual(checks["dia"].nunique(), 4)
-            self.assertTrue((checks["status"] == "404").all())
+            self.assertTrue((checks["status"].astype(str) == "404").all())
             with open(state_path, encoding="utf-8") as archivo:
                 state = json.load(archivo)
             self.assertEqual(state["cursor_date"], "2017-06-04")
