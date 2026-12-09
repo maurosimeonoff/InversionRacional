@@ -2247,6 +2247,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
             "const variacion=Math.round((BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100)-Math.round((BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100);"
             "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
+            "if(!delta.textContent.endsWith(' pp)')||delta.textContent.endsWith('%'))throw new Error('El delta del margen debe expresarse en puntos porcentuales');"
+            "if(!elementos.brkFinNote.textContent.startsWith('Variación porcentual interanual.'))throw new Error('Falta aclarar la base interanual');"
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
 
@@ -3039,7 +3041,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const height=Math.max(360,flow.clientHeight||Math.max(360,window.innerHeight-180));", source)
         self.assertIn("pad:compacto?10:14", source)
         self.assertIn("size:compacto?10:12", source)
-        self.assertIn("textContent='informe oficial'", source)
+        self.assertIn("textContent='Según el informe oficial'", source)
+        self.assertIn("box.textContent='Variación porcentual interanual. '+nota;", source)
+        self.assertIn("delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+' pp)'", source)
+        self.assertNotIn("Ingresos segmentados y resultado consolidado, conciliados con el", source)
         self.assertNotIn("detalleMargen", source)
         self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+variacionPorcentualBrk(current,prior))", source)
         self.assertIn("arrangement:'fixed'", source)
