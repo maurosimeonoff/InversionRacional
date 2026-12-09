@@ -6079,7 +6079,7 @@ const PISTAS_MUSICA=[
  {nombre:'Above The Clouds',lufs:-17.5,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3'},
  {nombre:'Somewhere Nice',lufs:-20.7,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3'}
 ]; // Ambient piano/pads and acoustic guitar/keys, without marked percussion; all CC0 1.0.
-const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=8000;
+const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=1800;
 function volumenPistaMusica(pista){
  const lufs=Number(pista?.lufs);
  if(!Number.isFinite(lufs))return VOLUMEN_MUSICA;
@@ -6259,8 +6259,9 @@ function cerrarBienvenida(){
   if(ingresar)ingresar.disabled=true;
   const pausa=document.getElementById('finSplashPause');
   if(pausa)pausa.disabled=true;
-  reproducirSonidoInicio().then(()=>{
-    iniciarMusicaPreferida();
+  const entradaSonido=reproducirSonidoInicio();
+  iniciarMusicaPreferida();
+  entradaSonido.then(()=>{
     const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
     if(nav)nav.removeAttribute('inert');
     if(paginas)paginas.removeAttribute('inert');
