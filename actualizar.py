@@ -2392,6 +2392,9 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 /* La bienvenida ocupa una pantalla fija: sin scroll y sin mostrar la app detrás mientras se prepara la cita. */
 #w .fin-splash{overflow:hidden}
 #w.app-preparing>.nav,#w.app-preparing>.pages{visibility:hidden}
+
+/* Evita que las reglas responsive de Comparativa muestren una pestaña inactiva. */
+#w #p2[style*="display: none"]{display:none!important}
 </style></head><body>"""
             + frag + '</body></html>')
 

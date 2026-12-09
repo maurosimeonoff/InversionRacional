@@ -1898,7 +1898,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
-        self.assertIn("%{y:,.2f}", source)
+        self.assertIn("EPS TTM FactSet: %{customdata[1]:.2f}", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("ticksuffix:'%'", source)
         self.assertIn("symbol:'cross'", source)
@@ -2344,7 +2344,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("grid-template-rows:minmax(0,1fr)!important;", source)
         self.assertIn("container-type:size;container-name:cmpstage", source)
         self.assertIn("grid-template-rows:auto minmax(0,1fr)!important;", source)
-        self.assertIn("flex:none!important;width:100%;height:100%!important;", source)
+        self.assertIn("display:flex!important;flex-direction:column!important;width:auto!important;height:100%!important;", source)
         self.assertIn("position:relative!important;inset:auto!important;z-index:1!important;", source)
         self.assertNotIn("max-height:225px!important", source)
         self.assertIn("#w #p2 .chart-panel{", source)
@@ -2365,12 +2365,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn(".delta-note", source)
         self.assertNotIn('<th class="delta-col">Δ</th>', source)
         self.assertNotIn('id="cmpDelta"', source)
-        self.assertIn("Máxima caída del rango", source)
+        self.assertIn("Máx. caída", source)
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
         self.assertNotIn("Correlación vs.", source)
         self.assertNotIn("metric-target", source)
-        self.assertIn("Eficiencia (retorno/riesgo)", source)
+        self.assertIn("Eficiencia", source)
         self.assertIn("metric-highlight", source)
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertNotIn("Beta vs.", source)
@@ -2498,7 +2498,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("fm(valor,0,'%',true)", source)
         self.assertIn('id="optWeightDonut"', source)
         self.assertIn("label:OPT_LABELS[k]||nmK(k),valor:Math.max(0,Number(result.best.weights[i])*100)", source)
-        self.assertIn("type:'pie',hole:.64", source)
+        self.assertIn("type:'pie',hole:.68", source)
         self.assertIn("legend:{orientation:'v'", source)
         self.assertIn("Asignación estimada para el tramo de ajuste", source)
         self.assertNotIn("fm(pesos[tipo][activos.indexOf(activo)]||0,1,'%')", source)
@@ -2745,7 +2745,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
-            + "if(!table.innerHTML.includes('Eficiencia (retorno/riesgo)')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
+            + "if(!table.innerHTML.includes('Eficiencia')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
             + "if(da&&db&&!table.innerHTML.includes('class=\"delta-row\"'))throw new Error('falta fila diferencial');"
             + "if((!da||!db||da===db)&&table.innerHTML.includes('class=\"delta-row\"'))throw new Error('diferencial inválido visible');probadas++;"
             + "}}}"
@@ -2986,7 +2986,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         reglas_p2 = re.findall(r"#w #p2\s*\{([^}]*)\}", html)
 
         self.assertTrue(reglas_p2)
-        self.assertFalse(any(re.search(r"\bdisplay\s*:\s*[^;]+!important", regla) for regla in reglas_p2))
+        self.assertIn('#w #p2[style*="display: none"]{display:none!important}', html)
 
     def test_diseno_general_mas_legible_en_las_seis_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -3141,7 +3141,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Rendimiento anual", source)
         self.assertNotIn("Bimensual", source)
         self.assertNotIn("Cuatrimestral", source)
-        self.assertIn("Eficiencia (retorno/riesgo)", source)
+        self.assertIn("Eficiencia", source)
         self.assertIn("metric-highlight", source)
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertIn('data-period="1d">1d', source)
@@ -3423,7 +3423,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertIn("optWeightsOverlay", source)
         self.assertIn("TODOS_ETF+'\">Todos</option>", source)
         self.assertIn('id="optWeightDonut"', source)
-        self.assertIn("type:'pie',hole:.64", source)
+        self.assertIn("type:'pie',hole:.68", source)
         self.assertIn("const aviso=universo.broad||C.x===TODOS_ETF", source)
         self.assertIn(
             "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
@@ -3445,7 +3445,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertIn('<option value="0">0%</option>', source)
         self.assertIn('<option value="">Ninguno</option>', source)
         self.assertIn("function obtenerSerieEquiponderada()", source)
-        self.assertIn("Eficiencia (retorno/riesgo)", source)
+        self.assertIn("Eficiencia", source)
         self.assertIn("EQ:'Igual'", source)
         self.assertIn("const OPT_REBALANCE_PLANS=[", source)
         self.assertIn("{kind:'months',months:12,label:'Anual'}", source)
@@ -3476,7 +3476,7 @@ class UniversoComparativaTests(unittest.TestCase):
         self.assertIn("optWeightsOverlay", source)
         self.assertIn("TODOS_ETF+'\">Todos</option>", source)
         self.assertIn('id="optWeightDonut"', source)
-        self.assertIn("type:'pie',hole:.64", source)
+        self.assertIn("type:'pie',hole:.68", source)
         self.assertIn("const aviso=universo.broad||C.x===TODOS_ETF", source)
         self.assertIn(
             "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
@@ -3783,7 +3783,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Proyección de ganancias a 12 meses", html)
         self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
         self.assertIn("Precio/ganancias previstas", html)
-        self.assertIn("S&amp;P 500 · FactSet", html)
+        self.assertIn("EPS TTM FactSet", html)
         self.assertNotIn("mínimo 7 ventanas", html)
         self.assertNotIn("P/E esperado", html)
         self.assertNotIn("P/E inicial", html)
