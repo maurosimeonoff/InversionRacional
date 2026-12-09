@@ -5728,6 +5728,7 @@ const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'priv
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
+const entradaDirectaPrivados=rutaNumero()===4;
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
 let vistaInicializada=false;
 function show(n,actualizarUrl=true){
@@ -6298,8 +6299,16 @@ if(finSplashPause)finSplashPause.addEventListener('click',()=>{
 });
 const finSplashEnter=document.getElementById('finSplashEnter');
 if(finSplashEnter)finSplashEnter.addEventListener('click',cerrarBienvenida);
-pintarCuentaInicio();
-window.setTimeout(iniciarCuentaInicio,180);
+if(entradaDirectaPrivados){
+  finSplashCerrado=true;
+  finSplashPausado=true;
+  retirarPreparadoresAudioInicio();
+  if(finSplash&&finSplash.parentNode)finSplash.remove();
+  finSplash=null;
+}else{
+  pintarCuentaInicio();
+  window.setTimeout(iniciarCuentaInicio,180);
+}
 function actualizarAntiguedad(){
   const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const p=Object.fromEntries(partes.map(x=>[x.type,x.value]));
@@ -6314,6 +6323,13 @@ function actualizarAntiguedad(){
 }
 actualizarAntiguedad();
 sync();marcarPreset(presetActivo,false);show(rutaNumero(),false);
+if(entradaDirectaPrivados){
+  const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages'),app=document.getElementById('w');
+  if(nav)nav.removeAttribute('inert');
+  if(paginas)paginas.removeAttribute('inert');
+  if(app)app.classList.remove('app-preparing');
+  iniciarMusicaPreferida();
+}
 })();
 </script>
 '''
