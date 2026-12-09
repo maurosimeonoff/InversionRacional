@@ -6091,18 +6091,19 @@ function renderBrkFinanzas(){
     const delta=document.createElement('span');
     delta.className=deltaMargen<0?'brk-delta-neg':deltaMargen>0?'brk-delta-pos':'brk-delta-neutral';
     const signo=deltaMargen<0?'-':deltaMargen>0?'+':'';
-    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)';
+    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+' pp)';
     brkSub.appendChild(delta);
   }
   brkSub.appendChild(document.createTextNode(' · importes en miles de millones de USD · '));
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
+  const aclaracionSankey='Importes en miles de millones de USD · Variación porcentual interanual · ';
   let nota=BF.puente_completo
-    ?'Ingresos segmentados y resultado consolidado, conciliados con el '
+    ?aclaracionSankey+'Según el '
     :!BF.segmentos_no_negativos
-      ?'Hay ingresos segmentados negativos; no se representan como flujos positivos. Se conserva el detalle en una tabla. Consulte el '
+      ?'Hay ingresos segmentados negativos; se conserva el detalle sin representarlos como flujos positivos. · '+aclaracionSankey+'Según el '
       :!puedeMostrarOperacion
-        ?'El resultado operativo no admite un puente positivo completo; se muestran solo los flujos conciliables. Consulte el '
-        :'Hay partidas negativas fuera del tramo operativo; el Sankey se limita a ingresos y resultado operativo, sin flujos inventados. Consulte el ';
+        ?'El resultado operativo no admite un puente positivo completo; se muestran solo flujos conciliables. · '+aclaracionSankey+'Según el '
+        :'Hay partidas negativas fuera del tramo operativo; se muestran solo flujos conciliables. · '+aclaracionSankey+'Según el ';
   if(BF.actualizacion_error){
     nota='No se pudo actualizar el informe: '+BF.actualizacion_error+'. Se conserva el último trimestre validado. '+nota;
     box.classList.add('brk-stale');
