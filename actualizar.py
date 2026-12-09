@@ -6229,7 +6229,7 @@ function renderSPX(){
  $('spxSubtitle').textContent=meta.latest?'Último informe de FactSet: '+meta.latest:'Datos no disponibles';
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · P/G futura EPS: '+spxFmt(m.pe,1) · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · P/G futura EPS: '+spxFmt(m.pe,1)+' · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
  const revisions=meta.revisions||[],labels={30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
  $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,0)+'</b> ('+r.elapsed_days+' días)').join(' · ');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
