@@ -2000,6 +2000,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
         self.assertIn("P/G futura EPS: %{y:.1f}", source)
+        self.assertIn("const spxMultipleFmt=v=>", source)
+        self.assertIn("P/G futura EPS: '+spxMultipleFmt(m.pe)", source)
         self.assertIn("tickformat:'.1f'", source)
         self.assertNotIn("ticksuffix:'x'", source)
         self.assertIn("tickformat:',.0f'", source)
@@ -3893,6 +3895,18 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(modelo["n"], 3)
         self.assertAlmostEqual(modelo["points"][0]["annualized_pct"], 10.0, places=2)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the EPS multiple formatter")
+    def test_pg_futura_eps_conserva_un_decimal_con_punto(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("const spxMultipleFmt=v=>")
+        fin = source.index("\nconst spxScale", inicio)
+        funcion = source[inicio:fin]
+        resultado = subprocess.run(
+            ["node", "-e", funcion + ";console.log(spxMultipleFmt(17.5)+'|'+spxMultipleFmt(null));"],
+            capture_output=True, text=True, check=True
+        )
+        self.assertEqual(resultado.stdout.strip(), "17.5|s/d")
+
     def test_grafico_ganancias_usa_pg_futura_eps_y_tipografia_legible(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("const spxMultipleFmt=v=>", source)
@@ -3935,8 +3949,9 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Proyección de precio a 12 meses", html)
         self.assertIn("Proyección de ganancias a 12 meses", html)
         self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
-        self.assertIn("P/G futura EPS: "+ "17.5", html)
+        self.assertIn("P/G futura EPS: '+spxMultipleFmt(m.pe)", html)
         self.assertNotIn("Precio/ganancias previstas", html)
+        self.assertIn("Precio y EPS forward · base 100 | P/G futura EPS · eje derecho", html)
         self.assertNotIn("trailing_pe", html)
         self.assertNotIn("realized_eps", html)
         self.assertNotIn("mínimo 7 ventanas", html)
