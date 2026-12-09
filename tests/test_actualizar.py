@@ -4110,6 +4110,16 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertFalse(state["complete"])
             self.assertTrue(state["rate_limited_until"])
 
+    def test_refresco_diario_no_reintenta_backfill_historico_por_defecto(self):
+        with patch.object(app, "actualizar_informes_sp500", return_value=None), \
+             patch.object(app, "actualizar_series_valoracion_sp500", return_value=None), \
+             patch.object(app, "procesar_datos_sp500", return_value={"ok": True}), \
+             patch.object(app, "actualizar_backfill_factset_historico") as backfill:
+            resultado = app.preparar_datos_sp500(refrescar=True)
+
+        self.assertEqual(resultado, {"ok": True})
+        backfill.assert_not_called()
+
     def test_backfill_no_declara_completo_con_errores_429_en_cooldown(self):
         with tempfile.TemporaryDirectory() as directorio:
             csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")

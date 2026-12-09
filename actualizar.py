@@ -7213,7 +7213,7 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
 
     Respeta la frecuencia de la fuente (una petición por segundo). Si FactSet devuelve
     HTTP 429, registra el error, guarda el cursor en la fecha afectada y pausa el
-    proceso. Un workflow programado reintenta los errores tras el período de espera.
+    proceso. Los errores se reintentan sólo mediante ejecución manual tras el cooldown.
     """
     from concurrent.futures import ThreadPoolExecutor
 
@@ -8121,12 +8121,15 @@ def preparar_datos_sp500(refrescar=False):
                 errores.append(error_factset)
         except requests.RequestException as exc:
             errores.append(f"No se pudo consultar FactSet: {type(exc).__name__}: {exc}")
-        try:
-            avance = actualizar_backfill_factset_historico(max_dias=30)
-            if avance.get("error"):
-                errores.append(avance["error"])
-        except Exception as exc:
-            errores.append(f"Backfill FactSet histórico: {type(exc).__name__}: {str(exc)[:180]}")
+        # El backfill histórico es exploratorio y manual: los 429 no deben
+        # provocar un reintento diario dentro del refresco normal de la cartera.
+        if os.environ.get("SP500_BACKFILL_ENABLED") == "1":
+            try:
+                avance = actualizar_backfill_factset_historico(max_dias=30)
+                if avance.get("error"):
+                    errores.append(avance["error"])
+            except Exception as exc:
+                errores.append(f"Backfill FactSet histórico: {type(exc).__name__}: {str(exc)[:180]}")
     if refrescar or not (os.path.isfile(SP500_FORWARD_PE_CSV) and os.path.isfile(SP500_PRICE_CSV)):
         error_series = actualizar_series_valoracion_sp500()
         if error_series:

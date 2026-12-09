@@ -1,8 +1,6 @@
-name: Backfill histórico FactSet forward
+name: Backfill histórico FactSet forward (manual)
 
 on:
-  schedule:
-    - cron: "30 4 * * *" # Reanuda el backfill cada día luego del enfriamiento de FactSet.
   push:
     branches:
       - main
@@ -19,7 +17,7 @@ concurrency:
 
 jobs:
   backfill:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.head_commit.message, 'Iniciar backfill FactSet forward')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Iniciar backfill FactSet forward')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
