@@ -408,6 +408,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
         self.assertIn("range:[0,maxTotal/0.90]", source)
         self.assertIn("name:'Cobertura'", source)
+        self.assertIn("acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0)", source)
         self.assertIn("Cobertura: %{y:.1f}%", source)
         self.assertIn("title:{text:'Cobertura',font:{size:13,color:'#7500C0'}}", source)
         self.assertIn("ticksuffix:'%'", source)
