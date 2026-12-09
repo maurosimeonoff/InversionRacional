@@ -78,5 +78,9 @@ jobs:
             if [ -s "$f" ]; then git add "$f"; fi
           done
           git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"
-          git pull --rebase origin main
-          git push
+          publicado=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push; then publicado=1; break; fi
+            sleep 5
+          done
+          test "$publicado" = "1"
