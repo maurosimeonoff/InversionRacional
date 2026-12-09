@@ -3820,7 +3820,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreater(resultado["count"], 400)
         self.assertEqual(
             resultado["latest"],
-            pd.to_datetime(resultado["series"][-1]["date"]).strftime("%d/%m/%y"),
+            pd.to_datetime(resultado["series"][-1]["date"]).strftime("%d/%m/%Y"),
         )
         self.assertEqual(len({fila["date"] for fila in resultado["series"]}), len(resultado["series"]))
         self.assertEqual(resultado["metrics"]["price"], resultado["series"][-1]["price"])
