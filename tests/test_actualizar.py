@@ -44,7 +44,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const c=calc(),detalle=renderDetalle(c);", render)
         self.assertLess(render.index("renderDetalle(c);"), render.index("Plotly.react('g2'"))
         self.assertIn("tabla.innerHTML=", self.source)
-        self.assertIn("Sin posiciones para la asignación actual.", render)
+        detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
+        self.assertIn("Sin posiciones para la asignación actual.", detalle)
 
 
     def test_boton_limpiar_y_enlaces_ir_en_simbolos(self):
@@ -1950,7 +1951,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("// Un único reproductor. El primer gesto real durante la lectura lo habilita en silencio;")
+        inicio = source.index("// El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.")
         fin = source.index("let finSplash=document.getElementById", inicio)
         audio = source[inicio:fin]
         self.assertIn("function prepararAudioLectura(event)", audio)
