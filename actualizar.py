@@ -6994,7 +6994,7 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
     # Plantilla FactSet 2016/2017: informa el cierre del período como
     # “to 2411.80 from 2362.72”, en lugar de “closing price of ...”.
     period_close_rx = re.compile(
-        rf"From\s+{SP500_MESES}\s+\d{{1,2}}\s+through\s+{SP500_MESES}\s+\d{{1,2}},"
+        rf"From\s+(?:{SP500_MESES})\s+\d{{1,2}}\s+through\s+(?:{SP500_MESES})\s+\d{{1,2}},"
         rf"\s+the\s+value\s+of\s+the\s+S&P\s+500(?:\s+index)?\s+increased"
         rf".{{0,180}}?\(to\s+\$?({SP500_NUM})\s+from\s+\$?({SP500_NUM})\)",
         re.I,
