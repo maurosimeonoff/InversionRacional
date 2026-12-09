@@ -6091,7 +6091,7 @@ function renderBrkFinanzas(){
     const delta=document.createElement('span');
     delta.className=deltaMargen<0?'brk-delta-neg':deltaMargen>0?'brk-delta-pos':'brk-delta-neutral';
     const signo=deltaMargen<0?'-':deltaMargen>0?'+':'';
-    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+' pp)';
+    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)';
     brkSub.appendChild(delta);
   }
   brkSub.appendChild(document.createTextNode(' · importes en miles de millones de USD · '));
