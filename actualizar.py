@@ -3526,9 +3526,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-period button.on,#w #p6 .spx-scale button.on{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-period button:focus-visible,#w #p6 .spx-scale button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
 #w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:10px;white-space:nowrap}
-#w #p6 .spx-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr);gap:8px}
+#w #p6 .spx-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
 #w #p6 .spx-card{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:7px 9px;border:1px solid #342B40;border-radius:9px;background:linear-gradient(145deg,#15111B,#100D15)}
-#w #p6 .spx-evolution{grid-column:1/-1}
+#w #p6 .spx-evolution{grid-column:auto}
 #w #p6 .spx-card-head{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
 #w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:12px;font-weight:750;letter-spacing:.025em}
 #w #p6 .spx-card-head>span{color:#A69DB4;font-size:10px;white-space:nowrap}
@@ -3546,8 +3546,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-controls{flex-wrap:wrap}
  #w #p6 .spx-grid{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}
  #w #p6 .spx-card{min-height:260px}
- #w #p6 .spx-evolution{height:390px;grid-column:auto}
- #w #p6 .spx-return-one,#w #p6 .spx-return-best{height:300px}
+ #w #p6 .spx-evolution,#w #p6 .spx-return-best{height:340px}
 }
 
 /* Metodología: cuatro módulos legibles en una sola pantalla. */
@@ -4326,26 +4325,21 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div id="spxRevision" class="spx-revision"></div>
 <div class="spx-controls">
  <div class="spx-period" role="group" aria-label="Período de análisis">
-  <button type="button" data-spx-period="1" aria-pressed="false">1a</button><button type="button" data-spx-period="3" aria-pressed="false">3a</button><button type="button" data-spx-period="5" aria-pressed="false">5a</button><button type="button" data-spx-period="10" aria-pressed="false">10a</button><button type="button" data-spx-period="all" class="on" aria-pressed="true">Todo</button>
+  <button type="button" data-spx-period="1" aria-pressed="false">1 año</button><button type="button" data-spx-period="3" aria-pressed="false">3 años</button><button type="button" data-spx-period="5" aria-pressed="false">5 años</button><button type="button" data-spx-period="10" aria-pressed="false">10 años</button><button type="button" data-spx-period="all" class="on" aria-pressed="true">Todo</button>
  </div>
- <div class="spx-scale" role="group" aria-label="Alternar escala logarítmica"><button type="button" id="spxLogToggle" class="on" aria-pressed="true">Escala log: Sí</button></div>
+ <div class="spx-scale" role="group" aria-label="Alternar escala logarítmica"><button type="button" id="spxLogToggle" class="on" aria-pressed="true">Escala logarítmica: Sí</button></div>
  <span id="spxUpdated"></span>
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2>Precio, ganancias esperadas y múltiplo</h2><span>Índices base 100 · P/E a la derecha</span></div>
+  <div class="spx-card-head"><h2>Precio, ganancias previstas y múltiplo</h2><span>Índices base 100 · Precio/ganancias previstas a la derecha</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
-  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y ganancias esperadas indexados con múltiplo P/E observado y proyectado"></div>
- </article>
- <article class="spx-card spx-return-one">
-  <div class="spx-card-head"><h2>P/E inicial vs. retorno total posterior · 1 año</h2><span>Ventanas no superpuestas</span></div>
-  <p id="spxReturnOneStats" class="spx-statline"></p>
-  <div id="spxReturnOne" class="spx-chart spx-fill" role="img" aria-label="Relación entre P/E inicial y retorno total posterior a un año"></div>
+  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y ganancias por acción previstas, junto con el múltiplo precio/ganancias observado y proyectado"></div>
  </article>
  <article class="spx-card spx-return-best">
-  <div class="spx-card-head"><h2>P/E inicial vs. retorno total anualizado · <span id="spxBestLabel">mejor plazo</span></h2><span>R² ajustado · n mínimo 12</span></div>
+  <div class="spx-card-head"><h2>Precio/ganancias previstas al inicio vs. retorno total anualizado · <span id="spxBestLabel">mejor plazo</span></h2><span>Selección entre 3 y 6 años · mínimo 7 ventanas</span></div>
   <p id="spxReturnBestStats" class="spx-statline"></p>
-  <div id="spxReturnBest" class="spx-chart spx-fill" role="img" aria-label="P/E inicial y retorno total anualizado para el horizonte elegible con mayor R cuadrado ajustado"></div>
+  <div id="spxReturnBest" class="spx-chart spx-fill" role="img" aria-label="Relación entre precio/ganancias previstas iniciales y retorno total anualizado posterior, para el plazo con mejor ajuste"></div>
  </article>
 </div>
 </section>
@@ -4419,10 +4413,10 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Compará crecimiento, múltiplo y retornos posteriores.',
-    para:'<ul><li>Elegí el período de precio y ganancias.</li><li>Compará el P/E inicial con retornos futuros en ventanas no superpuestas.</li></ul>',
-    lectura:'<ul><li>El gráfico superior indexa precio y ganancia por acción a 12 meses con base 100; el P/E usa el eje derecho.</li><li>Los diagramas comparan P/E inicial con retornos totales anualizados en ventanas no superpuestas; R² ajustado no prueba causalidad.</li></ul>',
-    premisas:'<ul><li>La ganancia por acción a 12 meses es una proyección; la valuación histórica usa múltiplo esperado a 12 meses de LSEG/IBES.</li><li>El retorno total incluye dividendos reinvertidos; se exigen 12 pares y el no solapamiento no garantiza independencia serial.</li></ul>'
+bajada:'Compará la evolución del precio y de las ganancias previstas, y su relación con retornos futuros.',
+para:'<ul><li>Elegí el período de evolución que querés observar.</li><li>La regresión compara el múltiplo precio/ganancias previstas inicial con el retorno total anualizado posterior.</li></ul>',
+lectura:'<ul><li>El gráfico izquierdo muestra precio y ganancias por acción previstas con base 100; el múltiplo usa el eje derecho.</li><li>El gráfico derecho presenta una sola regresión: el horizonte de 3 a 6 años con mayor R² ajustado.</li></ul>',
+premisas:'<ul><li>La ganancia por acción a 12 meses es una previsión, no un resultado realizado.</li><li>Se exigen al menos 7 ventanas no superpuestas. Esto reduce el solapamiento mecánico, pero no garantiza independencia estadística ni causalidad.</li></ul>'
 
   }
 };
@@ -4473,11 +4467,14 @@ function ayudaFuentes(n){
       '</ul>';
   }
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
+  const valoracion=(SPX&&SPX.valuation_returns)||{};
   return '<ul>'+
     '<li><b>S&amp;P 500 · FactSet:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','Earnings Insight')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir informe PDF'):'Informe PDF no disponible')+'.</li>'+
-    '<li>Histórico: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'; verificado '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'.</li>'+
+    '<li>Múltiplo precio/ganancias previstas: LSEG/IBES, publicado por la '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','Reserva Federal')+'. Rendimiento total: '+ayudaEnlace('https://finance.yahoo.com/quote/%5ESP500TR/','S&amp;P 500 con dividendos reinvertidos')+'.</li>'+
+    '<li>Histórico FactSet: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'; serie mensual común para regresiones: '+ayudaEsc(valoracion.from||'s/d')+' a '+ayudaEsc(valoracion.to||'s/d')+'. Verificado '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'.</li>'+
     '</ul>';
-}
+  }
+
 let focoPrevioAyuda=null;
 function abrirAyudaPantalla(){
   const spec=AYUDA_PANTALLAS[tab];
@@ -5911,8 +5908,8 @@ function renderBrkFinanzas(){
   });
 }
 const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'all';};
-const spxFmt=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const spxSigned=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':(Number(v)>0?'+':'')+spxFmt(v,d)+'%';
+const spxFmt=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const spxSigned=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':(Number(v)>0?'+':'')+spxFmt(v,d)+'%';
 const spxScale=()=>$('spxLogToggle')&&$('spxLogToggle').getAttribute('aria-pressed')==='true'?'log':'linear';
 function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
@@ -5920,9 +5917,9 @@ function renderSPX(){
  $('spxSubtitle').textContent=meta.latest?'Último informe de FactSet: '+meta.latest:'Datos no disponibles';
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
- $('spxSummary').textContent='S&P '+spxFmt(m.price,0)+' · GPA esperada US$ '+spxFmt(m.eps,2)+' · Precio/ganancias '+spxFmt(m.pe,1)+'x · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · Precio/ganancias previstas: '+spxFmt(m.pe,0)+'x · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
  const revisions=meta.revisions||[],labels={30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
- $('spxRevision').innerHTML='Revisión de la GPA esperada a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,1)+'</b> ('+r.elapsed_days+' días)').join(' · ');
+ $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,0)+'</b> ('+r.elapsed_days+' días)').join(' · ');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
  if(meta.series&&meta.series.length)drawSPX(spxPeriod(),spxScale());
 }
@@ -5937,64 +5934,63 @@ function drawSPX(period,scale){
  const xStart=shown[0].date,xEnd=projection.length?projection[projection.length-1].date:rows[rows.length-1].date;
  const basePrice=Number(shown[0].price),baseEps=Number(shown[0].eps),last=shown[shown.length-1];
  const growthPrice=(Number(last.price)/basePrice-1)*100,growthEps=(Number(last.eps)/baseEps-1)*100;
- const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1)+'x';
- $('spxGrowthStats').textContent='Desde '+xStart+' · Precio '+spxSigned(growthPrice,1)+' · GPA esperada '+spxSigned(growthEps,1)+' · P/E '+fmtPe(peStats.pe)+' → '+fmtPe(peStats.pe_12m);
+ const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,0)+'x';
+ $('spxGrowthStats').textContent='Desde '+xStart+' · Precio '+spxSigned(growthPrice,0)+' · Ganancias previstas '+spxSigned(growthEps,0)+' · Precio/ganancias '+fmtPe(peStats.pe)+' → '+fmtPe(peStats.pe_12m);
  const priceIndex=shown.map(r=>Number(r.price)/basePrice*100),epsIndex=shown.map(r=>Number(r.eps)/baseEps*100);
  const peHistory=shown.map(r=>Number(r.pe)),peProjection=projection.map(r=>Number(r.pe));
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  Plotly.react('spxGrowth',[
-  {x:shown.map(r=>r.date),y:priceIndex,name:'Precio S&P 500',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:epsIndex,name:'Ganancia esperada a 12 meses',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'P/E esperado',type:'scatter',mode:'lines',line:{color:'#F2EAF7',width:1.8},hovertemplate:'%{x|%d/%m/%Y}<br>P/E esperado: %{y:.1f}x<extra></extra>'},
-  {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'P/E proyectado a 12 meses',type:'scatter',mode:'lines',line:{color:'#F6BBD4',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/E proyectado: %{y:.1f}x<extra></extra>'}
+  {x:shown.map(r=>r.date),y:priceIndex,name:'Precio S&P 500',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.0f}<extra></extra>'},
+  {x:shown.map(r=>r.date),y:epsIndex,name:'Ganancia por acción prevista a 12 meses',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia por acción prevista · base 100: %{y:.0f}<extra></extra>'},
+  {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'Precio/ganancias previstas',type:'scatter',mode:'lines',line:{color:'#F2EAF7',width:1.8},hovertemplate:'%{x|%d/%m/%Y}<br>Precio/ganancias previstas: %{y:.0f}x<extra></extra>'},
+  {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Precio/ganancias futuras proyectadas a 12 meses',type:'scatter',mode:'lines',line:{color:'#F6BBD4',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio/ganancias futuras: %{y:.0f}x<extra></extra>'}
  ],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:11},
   margin:{l:62,r:66,t:30,b:34},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.13,font:{size:10,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:scale,title:{text:'Índice · base 100',font:{size:10}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',ticksuffix:'x',title:{text:'P/E esperado',font:{size:10}},overlaying:'y',side:'right',showgrid:false,linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
+  yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:10}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
+  yaxis2:{type:'linear',tickformat:'.0f',ticksuffix:'x',title:{text:'Precio/ganancias previstas',font:{size:10}},overlaying:'y',side:'right',showgrid:false,linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:11}},uirevision:'spx-growth-'+period+'-'+scale
  },cfg);
- const valuation=SPX.valuation_returns||{},one=valuation.one_year||{},best=valuation.best||null;
- const five=valuation.five_year||{},minN=Number(valuation.min_n||12);
- const diagnostics=(valuation.diagnostics||[]).map(d=>d.years+'a n='+d.n).join(' · ');
- const fiveNote='5a: n='+Number(five.n||0)+' (mínimo '+minN+')',currentPE=Number(valuation.current_pe||peStats.pe);
+ const valuation=SPX.valuation_returns||{},best=valuation.best||null;
+ const minN=Number(valuation.min_n||7),currentPE=Number(valuation.current_pe||peStats.pe);
+ const horizonDetails=(valuation.diagnostics||[]).filter(d=>d.years>=3&&d.years<=6).map(d=>d.years+' años: '+d.n+' ventanas, R² ajustado '+(d.adjusted_r2==null?'s/d':spxFmt(d.adjusted_r2*100,0)+'%')).join(' · ');
+ // El gráfico presenta solo el horizonte de 3 a 6 años con mejor R² ajustado.
  function drawReturn(id,model){
   const points=model&&model.points||[],st=model||{},xs=points.map(p=>Number(p.pe)),ys=points.map(p=>Number(p.annualized_pct));
   const n=Number(st.n||points.length),valid=Number.isFinite(Number(st.slope))&&Number.isFinite(Number(st.intercept))&&n>=3;
   const minX=xs.length?Math.min(...xs):0,maxX=xs.length?Math.max(...xs):1;
   const fitX=valid&&maxX>minX?[minX,maxX]:[],fitY=fitX.map(x=>Number(st.intercept)+Number(st.slope)*x);
   const traces=[
-   {x:xs,y:ys,text:points.map(p=>p.start+' → '+p.end),name:'Ventanas no superpuestas',type:'scatter',mode:'markers',marker:{color:'#C9C3D0',size:8,symbol:'diamond',opacity:.86,line:{color:'#F8E9FF',width:.7}},hovertemplate:'Inicio: %{text}<br>P/E esperado: %{x:.1f}x<br>Retorno total anualizado: %{y:.1f}%<extra></extra>'},
+   {x:xs,y:ys,text:points.map(p=>p.start+' → '+p.end),name:'Ventanas no superpuestas',type:'scatter',mode:'markers',marker:{color:'#C9C3D0',size:8,symbol:'diamond',opacity:.86,line:{color:'#F8E9FF',width:.7}},hovertemplate:'Período: %{text}<br>Precio/ganancias previstas: %{x:.0f}x<br>Retorno total anualizado: %{y:.0f}%<extra></extra>'},
    {x:fitX,y:fitY,name:'Regresión lineal',type:'scatter',mode:'lines',line:{color:'#FF9B45',width:2},hoverinfo:'skip'}
   ];
   if(valid&&Number.isFinite(currentPE)){
    const estimacion=Number(st.intercept)+Number(st.slope)*currentPE;
-   traces.push({x:[currentPE],y:[estimacion],name:'Valuación vigente · estimación',type:'scatter',mode:'markers',marker:{color:'#F05A78',size:12,symbol:'diamond',line:{color:'#FFFFFF',width:1}},hovertemplate:'P/E vigente: %{x:.1f}x<br>Retorno estimado por regresión: %{y:.1f}%<br><i>No es un retorno observado.</i><extra></extra>'});
+   traces.push({x:[currentPE],y:[estimacion],name:'Valuación vigente · estimación',type:'scatter',mode:'markers',marker:{color:'#F05A78',size:12,symbol:'diamond',line:{color:'#FFFFFF',width:1}},hovertemplate:'Precio/ganancias vigentes: %{x:.0f}x<br>Retorno estimado por regresión: %{y:.0f}%<br><i>No es un retorno observado.</i><extra></extra>'});
   }
   const shapes=Number.isFinite(currentPE)?[{type:'line',xref:'x',yref:'paper',x0:currentPE,x1:currentPE,y0:0,y1:1,line:{color:'#F05A78',width:1,dash:'dot'}}]:[];
   Plotly.react(id,traces,{
    paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:10},
    margin:{l:58,r:12,t:6,b:48},showlegend:false,hovermode:'closest',
-   xaxis:{title:{text:'P/E esperado al inicio (veces)',font:{size:10}},ticksuffix:'x',gridcolor:'#342B40',zeroline:false,tickfont:{size:10},automargin:true},
-   yaxis:{title:{text:'Retorno total anualizado posterior (%)',font:{size:10}},ticksuffix:'%',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',tickfont:{size:10},automargin:true},
+  xaxis:{title:{text:'Precio/ganancias previstas al inicio (veces)',font:{size:10}},tickformat:'.0f',ticksuffix:'x',gridcolor:'#342B40',zeroline:false,tickfont:{size:10},automargin:true},
+  yaxis:{title:{text:'Retorno total anualizado posterior (%)',font:{size:10}},tickformat:'.0f',ticksuffix:'%',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',tickfont:{size:10},automargin:true},
    shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:10}}
   },cfg);
  }
- const fmtR2=v=>v==null?'s/d':spxFmt(Number(v)*100,1)+'%',fmtR=v=>v==null?'s/d':spxFmt(v,2);
- const statsText=model=>!model||!model.points||!model.points.length?'Sin suficientes observaciones para este horizonte.':
+ const fmtR2=v=>v==null?'s/d':spxFmt(Number(v)*100,0)+'%';
+ const statsText=model=>!model||!model.points||!model.points.length?'No hay suficientes ventanas para estimar la regresión.':Number(model.n||model.points.length)+' ventanas · R² ajustado '+fmtR2(model.adjusted_r2);
   'n = '+Number(model.n||model.points.length)+' ventanas · r = '+fmtR(model.r)+' · R² = '+fmtR2(model.r2)+' · R² ajustado = '+fmtR2(model.adjusted_r2);
- $('spxReturnOneStats').textContent=statsText(one);drawReturn('spxReturnOne',one);
  $('spxBestLabel').textContent=best?best.years+' años':'sin plazo elegible';
- const bestText=statsText(best);
- $('spxReturnBestStats').textContent=bestText==='Sin suficientes observaciones para este horizonte.'?bestText:bestText+' · '+fiveNote+' · '+diagnostics;
+ $('spxReturnBestStats').textContent=statsText(best)+(best&&horizonDetails?' · '+horizonDetails:'');
  if(best)drawReturn('spxReturnBest',best);
  else Plotly.react('spxReturnBest',[],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:11},
   margin:{l:28,r:15,t:8,b:28},xaxis:{visible:false},yaxis:{visible:false},
-  annotations:[{text:'No hay un horizonte de 2 a 5 años con al menos '+minN+' ventanas válidas.',showarrow:false,font:{color:'#C9C0D3',size:11}}]
+  annotations:[{text:'No hay un horizonte de 3 a 6 años con al menos '+minN+' ventanas válidas.',showarrow:false,font:{color:'#C9C0D3',size:11}}]
  },cfg);
-}
+ }
+
 document.querySelectorAll('[data-spx-period]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-spx-period]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
  if(tab===6)drawSPX(b.dataset.spxPeriod,spxScale());
@@ -6004,7 +6000,7 @@ $('spxLogToggle').addEventListener('click',()=>{
  b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);b.textContent='Escala log: '+(on?'Sí':'No');
  if(tab===6)drawSPX(spxPeriod(),spxScale());
 });
-function resizeSPX(){['spxGrowth','spxReturnOne','spxReturnBest'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
+function resizeSPX(){['spxGrowth','spxReturnBest'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
 let resizeFrame=0;
@@ -6549,7 +6545,7 @@ SP500_NUM = r"[\d,]+(?:\.\d+)?"
 
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_TOTAL_RETURN_CSV = os.path.join("data", "sp500_total_return.csv")
-SP500_MIN_PARES_HORIZONTE = 12  # Umbral mínimo de observaciones para elegir un horizonte; no se premian ajustes con pocas ventanas.
+SP500_MIN_PARES_HORIZONTE = 7  # Mínimo de ventanas para comparar horizontes de 3 a 6 años.
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 
@@ -6899,8 +6895,8 @@ def estadistica_correlacion_sp500(x, y):
 
 
 
-def analizar_pares_pe_retorno_total_sp500(pe_mensual, retorno_total, min_n=SP500_MIN_PARES_HORIZONTE, max_anios=5):
-    """P/E inicial frente a retornos anualizados de ventanas calendario no superpuestas."""
+def analizar_pares_pe_retorno_total_sp500(pe_mensual, retorno_total, min_n=SP500_MIN_PARES_HORIZONTE, max_anios=6):
+    """Múltiplo precio/ganancias inicial frente a retornos anualizados en ventanas no superpuestas."""
     def mapa_mensual(frame, columna):
         if frame is None or frame.empty or not {"fecha", columna}.issubset(frame.columns):
             return {}
@@ -6915,7 +6911,8 @@ def analizar_pares_pe_retorno_total_sp500(pe_mensual, retorno_total, min_n=SP500
              "intercept": None, "points": [], "years": None}
     if len(comunes) < 24:
         return {"one_year": dict(vacio, years=1), "best": None, "five_year": dict(vacio, years=5),
-                "diagnostics": [], "min_n": int(min_n), "from": None, "to": None}
+                "six_year": dict(vacio, years=6), "horizons": {}, "diagnostics": [],
+                "min_n": int(min_n), "from": None, "to": None}
     primero, ultimo = comunes[0], comunes[-1]
     resultados, diagnosticos = {}, []
     for anios in range(1, int(max_anios) + 1):
@@ -6930,19 +6927,24 @@ def analizar_pares_pe_retorno_total_sp500(pe_mensual, retorno_total, min_n=SP500
                         "pe": round(float(pe_map[inicio]), 4),
                         "annualized_pct": round(float(((final / inicial) ** (1 / anios) - 1) * 100), 4),
                     })
+            # Cada ventana empieza donde terminó la anterior; así no comparte meses de retorno.
             inicio += paso
         stats = estadistica_correlacion_sp500([p["pe"] for p in puntos], [p["annualized_pct"] for p in puntos])
         n = stats["n"]
         adjusted = 1 - (1 - stats["r2"]) * (n - 1) / (n - 2) if n >= 3 and stats["r2"] is not None else None
         resultados[anios] = dict(stats, adjusted_r2=adjusted, years=anios, points=puntos)
         diagnosticos.append({"years": anios, "n": n, "r2": stats["r2"], "adjusted_r2": adjusted,
-                             "eligible": bool(n >= min_n and adjusted is not None)})
-    candidatos = [resultados[a] for a in range(2, int(max_anios) + 1)
+                             "eligible": bool(3 <= anios <= 6 and n >= min_n and adjusted is not None)})
+    # Se elige entre 3 y 6 años; 1 y 2 años se calculan solo como diagnóstico.
+    candidatos = [resultados[a] for a in range(3, min(6, int(max_anios)) + 1)
                   if resultados[a]["n"] >= min_n and resultados[a]["adjusted_r2"] is not None]
     mejor = max(candidatos, key=lambda r: (r["adjusted_r2"], -r["years"])) if candidatos else None
     return {"one_year": resultados.get(1, dict(vacio, years=1)), "best": mejor,
-            "five_year": resultados.get(5, dict(vacio, years=5)), "diagnostics": diagnosticos,
+            "five_year": resultados.get(5, dict(vacio, years=5)),
+            "six_year": resultados.get(6, dict(vacio, years=6)),
+            "horizons": resultados, "diagnostics": diagnosticos,
             "min_n": int(min_n), "from": primero.strftime("%Y-%m"), "to": ultimo.strftime("%Y-%m")}
+
 
 
 def cargar_analisis_valoracion_sp500():
@@ -7144,15 +7146,15 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuente: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La ganancia por acción (GPA) esperada a doce meses se obtiene como precio del índice / múltiplo precio/ganancias informado; refleja expectativas del consenso y no resultados realizados. "
-        + ("Al faltar la previsión de crecimiento del siguiente año calendario, se utiliza como aproximación la variación interanual de la GPA esperada. " if growth_missing else "")
+        + ". La ganancia por acción prevista a doce meses se obtiene al dividir el nivel del índice por el múltiplo precio/ganancias informado; refleja expectativas del consenso y no resultados realizados. "
+        + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
         + "El gráfico principal expresa ambas series como índices de crecimiento relativo con base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales y no se usa para inferir correlación. "
-        + "La relación entre valuación inicial y retorno posterior usa el P/E esperado mensual de LSEG/IBES publicado por la Reserva Federal y el índice S&P 500 Total Return de Yahoo Finance (^SP500TR), que incorpora dividendos reinvertidos. "
-        + "Para cada horizonte de 1 a 5 años se usan ventanas calendario consecutivas separadas por el horizonte completo; el retorno se anualiza como (índice final / índice inicial)^(1/años) − 1. No se solapan ventanas y no se interpolan meses faltantes. "
-        + "El gráfico izquierdo muestra un año; el derecho selecciona entre 2 y 5 años el mayor R² ajustado, solo si hay al menos " + str(SP500_MIN_PARES_HORIZONTE) + " ventanas. Se informa n para transparentar la pérdida de muestra. "
-        + ("El plazo de cinco años cuenta con n = " + str(valuation_returns["five_year"]["n"]) + " ventanas y queda fuera de la selección por no alcanzar el mínimo. " if valuation_returns.get("five_year") else "")
-        + "Las ventanas no superpuestas eliminan el solapamiento mecánico, pero no garantizan independencia serial, capacidad predictiva ni causalidad. El punto vigente sobre la recta es una estimación de regresión, no un retorno observado. "
-        + "El múltiplo a doce meses combina el objetivo de precio vigente (hasta 21 días) con la GPA esperada proyectada. "
+        + "La relación entre múltiplo inicial y retorno posterior usa la serie mensual de precio/ganancias previstas a doce meses de LSEG/IBES, publicada por la Reserva Federal, y el índice de rendimiento total del S&P 500 de Yahoo Finance (^SP500TR), con dividendos reinvertidos. "
+        + "Para cada horizonte de 1 a 6 años se construyen ventanas calendario consecutivas, separadas por el plazo completo; el retorno total se anualiza como (índice final / índice inicial)^(1/años) − 1. No se solapan ventanas ni se interpolan meses faltantes. "
+        + "La única regresión mostrada selecciona entre 3 y 6 años el mayor R² ajustado, siempre que cuente con al menos " + str(SP500_MIN_PARES_HORIZONTE) + " ventanas. Se informa el tamaño de la muestra. "
+        + "El no solapamiento elimina la superposición mecánica, pero no garantiza independencia serial, capacidad predictiva ni causalidad; además, seleccionar el mejor ajuste entre varios horizontes puede sesgar al alza el ajuste observado. "
+        + "El punto de valuación vigente sobre la recta es una estimación de regresión, no un retorno observado. "
+        + "El múltiplo futuro combina el objetivo de precio vigente (hasta 21 días) con la ganancia por acción prevista. "
         + "Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
     metrics = {
@@ -7483,9 +7485,9 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia por acción esperada:</b> S&amp;P 500 / P/E de consenso FactSet; es una estimación, no una ganancia realizada.</li>"
-        "<li><b>Relación valuación-retorno:</b> múltiplo mensual esperado a 12 meses, estimado por LSEG/IBES frente al retorno total del S&amp;P 500 (^SP500TR), con dividendos reinvertidos.</li>"
-        "<li><b>Horizontes:</b> ventanas calendario no superpuestas; el mejor plazo de 2 a 5 años maximiza R² ajustado y exige al menos 12 pares.</li>"
+        "<li><b>Ganancia por acción prevista:</b> nivel del S&amp;P 500 dividido por el múltiplo precio/ganancias de consenso de FactSet; es una estimación, no un resultado realizado.</li>"
+        "<li><b>Relación valuación-retorno:</b> múltiplo mensual previsto a 12 meses de LSEG/IBES frente al índice de rendimiento total del S&amp;P 500 (^SP500TR), con dividendos reinvertidos.</li>"
+        "<li><b>Horizontes:</b> ventanas calendario no superpuestas; el mejor plazo de 3 a 6 años maximiza R² ajustado y exige al menos 7 ventanas.</li>"
         "<li><b>Alcance:</b> evitar ventanas solapadas no elimina toda dependencia temporal ni convierte correlación en causalidad o pronóstico.</li>"
         "</ul>")
 
