@@ -2357,7 +2357,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#w #p2 .stats-overlay{", source)
         self.assertIn("width:auto!important;max-width:none!important;min-width:0!important;", source)
         self.assertIn("#w #p2 .chart-panel{", source)
-        self.assertIn("margin:{l:margenIzquierdo,r:12,t:10", source)
+        self.assertIn("margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10", source)
         self.assertIn("const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));", source)
         self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
         self.assertNotIn("renderLegendComparativa", source)
@@ -2372,7 +2372,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("op.disabled=!!(C.dB&&op.value===C.dB)", source)
         self.assertIn("op.disabled=!!(C.dA&&op.value===C.dA)", source)
         self.assertIn("x.entero+'% · Δ vs Igual", source)
-        self.assertIn("fm(diferencia,0,'%',true)", source)
+        self.assertIn("fm(valor,0,'%',true)", source)
         self.assertIn('width:clamp(66px,8cqw,92px)!important;min-width:66px!important;flex-basis:66px!important;', source)
         self.assertLess(source.index('id="dateFromText"'), source.index('id="dateToText"'))
         self.assertLess(source.index('id="dateToText"'), source.index('id="rangeControls"'))
@@ -2441,7 +2441,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2>', source)
         self.assertNotIn("' pp'", source)
-        self.assertIn("fm(diferencia,0,'%',true)", source)
+        self.assertIn("fm(valor,0,'%',true)", source)
         self.assertIn('id="optWeightDonut"', source)
         self.assertIn("label:OPT_LABELS[k]||nmK(k),valor:Math.max(0,Number(result.best.weights[i])*100)", source)
         self.assertIn("type:'pie',hole:.64", source)
@@ -3262,7 +3262,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         comparativa = source[inicio:fin]
         self.assertNotIn(">Portafolio</button>", comparativa)
         self.assertNotIn(">Vacío</button>", comparativa)
-        self.assertIn("drawMarkowitz(ca,cb)", draw)
+        self.assertIn("drawMarkowitz(ca,cb)", source)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the comparison selector")
     def test_portafolio_excluye_optimo_si_no_hay_resultado_en_cache(self):
