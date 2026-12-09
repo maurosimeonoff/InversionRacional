@@ -3327,9 +3327,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 
 /* Berkshire: metadatos compactos en una sola línea y Sankey limitado al espacio disponible. */
 #w #p5 .section-head h1{font-size:clamp(17px,1.45vw,23px);letter-spacing:-.45px;white-space:nowrap}#w #p5 .section-head h1 .brk-ir-link{color:inherit;text-decoration:none}#w #p5 .section-head h1 .brk-ir-link:hover{text-decoration:underline;text-underline-offset:3px}#w #p5 .section-head h1 .brk-ir-label{display:inline;margin-left:7px;font-size:.43em;font-weight:650;letter-spacing:.02em;color:#A100FF;vertical-align:middle;white-space:nowrap}#w #p5 .section-head h1 .brk-title-margin{display:inline;font-size:clamp(10px,.68vw,12px);font-weight:500;letter-spacing:0;color:#776A83;white-space:nowrap}
-#w #p5 .brk-fin-meta{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:flex-end;gap:0;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+#w #p5 .brk-fin-meta{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:flex-end;gap:.45em;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 #w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(8.5px,.55vw,10.5px);line-height:1.25}
 #w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
+#w #p5 #brkFinSub .brk-delta-neg{color:#FF7777;font-weight:750}
+#w #p5 #brkFinSub .brk-delta-pos{color:#55D995;font-weight:750}
 #w #p5 #brkFinNote a{color:#7500C0;white-space:nowrap}
 #w #p5 #brkFlow{display:block;flex:1 1 auto;width:100%;height:auto!important;min-height:360px;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
 @media(max-width:760px){
@@ -5814,7 +5816,19 @@ function renderBrkFinanzas(){
   const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
   const margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null;
-  $('brkFinSub').textContent=BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+' · importes en miles de millones de USD · ';
+  const brkSub=$('brkFinSub');
+  brkSub.textContent=BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%');
+  const deltaMargen=margenActual===null||margenAnterior===null?null:Math.round(margenActual)-Math.round(margenAnterior);
+  if(deltaMargen===null){
+    brkSub.appendChild(document.createTextNode(' (Δ s/d)'));
+  }else{
+    const delta=document.createElement('span');
+    delta.className=deltaMargen<0?'brk-delta-neg':deltaMargen>0?'brk-delta-pos':'brk-delta-neutral';
+    const signo=deltaMargen<0?'-':deltaMargen>0?'+':'';
+    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)';
+    brkSub.appendChild(delta);
+  }
+  brkSub.appendChild(document.createTextNode(' · importes en miles de millones de USD · '));
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
   let nota=BF.puente_completo
     ?'Ingresos segmentados y resultado consolidado, conciliados con el '
