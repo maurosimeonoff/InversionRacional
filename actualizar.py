@@ -4421,7 +4421,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará crecimiento, múltiplo y retornos posteriores.',
     para:'<ul><li>Elegí el período de precio y ganancias.</li><li>Compará el P/E inicial con retornos futuros en ventanas no superpuestas.</li></ul>',
     lectura:'<ul><li>El gráfico superior indexa precio y ganancia por acción a 12 meses con base 100; el P/E usa el eje derecho.</li><li>Los diagramas comparan P/E inicial con retornos totales anualizados en ventanas no superpuestas; R² ajustado no prueba causalidad.</li></ul>',
-    premisas:'<ul><li>La ganancia por acción a 12 meses es una proyección; la valuación histórica usa P/E forward LSEG/IBES.</li><li>El retorno total incluye dividendos reinvertidos; se exigen 12 pares y el no solapamiento no garantiza independencia serial.</li></ul>'
+    premisas:'<ul><li>La ganancia por acción a 12 meses es una proyección; la valuación histórica usa múltiplo esperado a 12 meses de LSEG/IBES.</li><li>El retorno total incluye dividendos reinvertidos; se exigen 12 pares y el no solapamiento no garantiza independencia serial.</li></ul>'
 
   }
 };
@@ -6505,7 +6505,7 @@ SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-s
 
 
 def actualizar_series_valoracion_sp500():
-    """Actualiza P/E forward LSEG/IBES e índice mensual S&P 500 Total Return."""
+    """Actualiza múltiplo esperado a 12 meses de LSEG/IBES e índice mensual S&P 500 Total Return."""
     errores = []
     os.makedirs("data", exist_ok=True)
     candidatos = sorted(
@@ -7435,7 +7435,7 @@ def datos_fuentes_ayuda(fragmento):
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia por acción esperada:</b> S&amp;P 500 / P/E de consenso FactSet; es una estimación, no una ganancia realizada.</li>"
-        "<li><b>Relación valuación-retorno:</b> P/E forward mensual LSEG/IBES frente al retorno total del S&amp;P 500 (^SP500TR), con dividendos reinvertidos.</li>"
+        "<li><b>Relación valuación-retorno:</b> múltiplo mensual esperado a 12 meses, estimado por LSEG/IBES frente al retorno total del S&amp;P 500 (^SP500TR), con dividendos reinvertidos.</li>"
         "<li><b>Horizontes:</b> ventanas calendario no superpuestas; el mejor plazo de 2 a 5 años maximiza R² ajustado y exige al menos 12 pares.</li>"
         "<li><b>Alcance:</b> evitar ventanas solapadas no elimina toda dependencia temporal ni convierte correlación en causalidad o pronóstico.</li>"
         "</ul>")
