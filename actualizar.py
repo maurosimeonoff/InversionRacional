@@ -6991,6 +6991,14 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         re.compile(rf"S&P\s*500(?:\s*index)?\s*(?:closed|close[d]?)\s*(?:at|on)\s*\$?({SP500_NUM})", re.I),
         re.compile(rf"S&P\s*500(?:\s*index)?\s*(?:was|stood\s*at)\s*\$?({SP500_NUM})", re.I),
     ]
+    # Plantilla FactSet 2016/2017: informa el cierre del período como
+    # “to 2411.80 from 2362.72”, en lugar de “closing price of ...”.
+    period_close_rx = re.compile(
+        rf"From\s+{SP500_MESES}\s+\d{{1,2}}\s+through\s+{SP500_MESES}\s+\d{{1,2}},"
+        rf"\s+the\s+value\s+of\s+the\s+S&P\s+500(?:\s+index)?\s+increased"
+        rf".{{0,180}}?\(to\s+\$?({SP500_NUM})\s+from\s+\$?({SP500_NUM})\)",
+        re.I,
+    )
     growth_rx = re.compile(
         r"For\s*CY\s*(\d{4}),?\s*analysts\s*are\s*(?:projecting|predicting|calling\s*for)[^%]{0,80}?earnings\s*growth\s*of\s*(-?\d+(?:\.\d+)?)%",
         re.I,
@@ -7035,6 +7043,11 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
                 price = float(close.group(1).replace(",", ""))
                 price_source = "closing_price"
                 break
+        if price is None:
+            period_close = period_close_rx.search(text)
+            if period_close:
+                price = float(period_close.group(1).replace(",", ""))
+                price_source = "period_end_close"
         if target is not None and price is not None:
             stated_return = (target / price - 1) * 100
     if price is None and target is not None:
@@ -7400,7 +7413,15 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
         errores["_checked_at"] = pd.to_datetime(errores["checked_at"], errors="coerce", utc=True)
         cutoff = ahora_utc - pd.Timedelta(hours=SP500_BACKFILL_RETRY_COOLDOWN_HOURS)
         errores = errores[errores["_checked_at"].isna() | (errores["_checked_at"] <= cutoff)]
-        errores = errores.sort_values(["_checked_at", "dia", "sufijo"], na_position="first")
+    # Los cinco PDFs de 2017 ya respondieron 200, pero necesitan probarse de
+    # nuevo con el parser de la plantilla antigua; no deben esperar el cooldown HTTP.
+    sin_match = checks[checks["status"] == "sin_match"].copy()
+    if not sin_match.empty:
+        sin_match["_checked_at"] = pd.to_datetime(sin_match["checked_at"], errors="coerce", utc=True)
+        errores = pd.concat([sin_match, errores], ignore_index=True)
+    if not errores.empty:
+        errores = errores.sort_values(["status", "_checked_at", "dia", "sufijo"],
+                                      ascending=[True, True, False, False], na_position="first")
     reintentar_items = []
     for fila in errores.head(min(300, max_dias * 3 if max_dias is not None else 300)).itertuples(index=False):
         try:
