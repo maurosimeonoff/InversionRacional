@@ -4900,7 +4900,7 @@ const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null;
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
-let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
+let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,nivelBaseComparativa=100,indiceShapeBase100=0,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
 window.addEventListener('resize',()=>{if(tab===1)['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const chartColor=k=>CP[k]||'#B79CED',colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
@@ -5667,7 +5667,8 @@ function drawC(){
     }
     ys.push(y);
   });
-  const baseNivel=100;
+  indiceShapeBase100=mostrarCorte?2:0;
+  const baseNivel=nivelBaseComparativa;
   if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=baseNivel*.96;hi=baseNivel*1.04;}
   lo=Math.min(lo,baseNivel);hi=Math.max(hi,baseNivel);
   const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(Math.max(Number.MIN_VALUE,lo/1.04)),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
@@ -5744,7 +5745,7 @@ function drawC(){
     shapes:[
       ...(mostrarCorte?[{type:'line',editable:true,xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#BE82FF',width:1.7,dash:'dot'}},
         {type:'rect',editable:false,xref:'x',yref:'paper',x0:PX.f[ca],x1:PX.f[splitIdx],y0:0,y1:1,fillcolor:'rgba(161,0,255,.09)',line:{width:0},layer:'below'}]:[]),
-      {type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8E8799',width:1,dash:'dot'}},
+      {type:'line',editable:true,xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8E8799',width:1,dash:'dot'}},
       ...(hayDelta?[{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:0,y1:0,line:{color:'#8E8799',width:1,dash:'dot'}}]:[])
     ],
     annotations:annotations
@@ -5773,6 +5774,17 @@ function drawC(){
               drawC();
             }
           }
+        }
+        return;
+      }
+      const claveBaseY0='shapes['+indiceShapeBase100+'].y0';
+      const claveBaseY1='shapes['+indiceShapeBase100+'].y1';
+      const baseMovida=e[claveBaseY0]!==undefined?e[claveBaseY0]:e[claveBaseY1];
+      if(baseMovida!==undefined){
+        const nuevoBase=Number(baseMovida);
+        if(Number.isFinite(nuevoBase)&&nuevoBase>0&&Math.abs(nuevoBase-nivelBaseComparativa)>1e-8){
+          nivelBaseComparativa=nuevoBase;
+          drawC();
         }
         return;
       }
