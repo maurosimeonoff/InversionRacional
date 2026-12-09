@@ -2059,8 +2059,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         cierre = source[cierre_inicio:cierre_fin]
         self.assertIn("const entradaSonido=reproducirSonidoInicio();", cierre)
         self.assertIn("entradaSonido.then(()=>", cierre)
-        self.assertLess(cierre.index("const entradaSonido=reproducirSonidoInicio();"), cierre.index("iniciarMusicaPreferida();"))
-        self.assertLess(cierre.index("iniciarMusicaPreferida();"), cierre.index("entradaSonido.then(()=>"))
+        self.assertLess(cierre.index("const entradaSonido=reproducirSonidoInicio();"), cierre.index("entradaSonido.then(()=>"))
+        self.assertNotIn("iniciarMusicaPreferida();", cierre.split("entradaSonido.then(()=>", 1)[0])
+        self.assertIn("window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);", cierre)
+        self.assertIn("PAUSA_MUSICA_POST_ENTRADA_MS=600", source)
         self.assertNotIn("sonidoInicioPendiente", audio)
         self.assertNotIn("AudioContext", audio)
 
@@ -2133,8 +2135,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Mellow Cafe Vibe", source)
         self.assertIn("if(audio.duration-audio.currentTime<=CRUCE_MUSICA_MS/1000+.5)fundirMusica();", source)
         self.assertIn("iniciarMusicaPreferida();", source)
-        self.assertIn("const entradaSonido=reproducirSonidoInicio();\n  iniciarMusicaPreferida();\n  entradaSonido.then(()=>{", source)
-        self.assertNotIn("reproducirSonidoInicio().then(()=>{\n    iniciarMusicaPreferida();", source)
+        self.assertIn("const entradaSonido=reproducirSonidoInicio();\n  entradaSonido.then(()=>{\n    window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);", source)
+        self.assertIn("PAUSA_MUSICA_POST_ENTRADA_MS=600", source)
+        self.assertNotIn("const entradaSonido=reproducirSonidoInicio();\n  iniciarMusicaPreferida();", source)
     def test_bienvenida_sin_scroll_y_ayuda_contextual_cabe_en_una_pantalla(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("body:has(#w.app-preparing)", source)
@@ -2571,6 +2574,20 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("cache.claveCG", source)
         self.assertIn("cache.claveOpt", source)
 
+    def test_anillo_optimo_usa_el_espacio_libre_y_se_ajusta_al_panel(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("#w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}", source)
+        self.assertIn("grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important", source)
+        self.assertIn("autosize:true", source)
+        self.assertIn("Object.assign({},cfg,{responsive:true})", source)
+        self.assertIn("Plotly.Plots.resize(grafico)", source)
+
+    def test_eje_derecho_ponderacion_muestra_cobertura_acumulada_porcentual(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("tickformat:'.1f',ticksuffix:'%'", source)
+        self.assertIn("title:{text:'Cobertura acumulada (%)'", source)
+        self.assertIn("hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'", source)
+
     def test_cambiar_1d_a_1s_refresca_desde_fechas_ancladas_al_ultimo_cierre(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
@@ -2604,6 +2621,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("chartRenderQueue=chartRenderQueue.catch(()=>{}).then", draw)
         self.assertIn("const version=++chartRenderVersion;busy=true;", draw)
         self.assertIn("function reactOpt(traces,layout,options=cfg)", source)
+        self.assertIn("uirevision:'comparativa-base100-v6-rango-'+PX.f[ca]+'-'+PX.f[cb]", draw)
 
     def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -3805,7 +3823,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertNotIn("mínimo 7 ventanas", html)
         self.assertNotIn("P/E esperado", html)
         self.assertNotIn("P/E inicial", html)
-        self.assertNotIn("EPS forward", html)
+        self.assertIn("EPS forward · base 100", html)
         self.assertIn("Precio y EPS forward · base 100 | P/E forward · eje derecho", html)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
 

@@ -4266,6 +4266,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .opt-w-layout{flex:1 1 0;min-height:88px}
 #w #p2 #optWeightDonut{display:block;width:100%;height:100%;min-width:0;min-height:88px}
+/* El anillo absorbe el espacio vertical libre debajo de la tabla de resultados. */
+#w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}
+#w #p2 .opt-w-layout{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;flex:1 1 0!important;min-height:0!important}
+#w #p2 #optWeightDonut{min-height:0!important}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4769,7 +4773,7 @@ function render(){
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
-    yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Cobertura',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
+    yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.1f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
@@ -5348,18 +5352,20 @@ function actualizarPanelOptimo(result){
     '<div class="opt-w-foot">'+aviso+' · '+result.best.plan.label+'</div>';
   panel.hidden=false;
   const grafico=$('optWeightDonut');
-  Plotly.react('optWeightDonut',[{
+  const renderDonut=Plotly.react('optWeightDonut',[{
     type:'pie',hole:.68,sort:false,direction:'clockwise',
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
     marker:{colors:colores,line:{color:'#100D17',width:2}},
     domain:{x:[0,1],y:[0,1]},textinfo:'none',
     hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
-    width:grafico.clientWidth||128,height:Math.max(88,grafico.clientHeight||112),
-    margin:{l:3,r:3,t:3,b:3},showlegend:false,hovermode:'closest',
+    autosize:true,margin:{l:3,r:3,t:3,b:3},showlegend:false,hovermode:'closest',
     annotations:[{x:.5,y:.5,text:'Óptimo<br><b>100%</b>',showarrow:false,
       font:{family:'Inter, sans-serif',size:10,color:'#D9D0E5'}}]
-  }),cfg);
+  }),Object.assign({},cfg,{responsive:true}));
+  Promise.resolve(renderDonut).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(grafico&&grafico.isConnected){try{Plotly.Plots.resize(grafico)}catch(e){}}
+  })));
 }
 
 
@@ -5732,7 +5738,7 @@ function drawC(){
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
     margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
-    uirevision:'comparativa-base100-v5-brecha',
+    uirevision:'comparativa-base100-v6-rango-'+PX.f[ca]+'-'+PX.f[cb],
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',nticks:Math.max(3,Math.min(8,Math.floor(altoGrafico/48))),
@@ -6209,7 +6215,7 @@ const PISTAS_MUSICA=[
  {nombre:'Above The Clouds',lufs:-17.5,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3'},
  {nombre:'Somewhere Nice',lufs:-20.7,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3'}
 ]; // Ambient piano/pads and acoustic guitar/keys, without marked percussion; all CC0 1.0.
-const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=1800;
+const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=1800,PAUSA_MUSICA_POST_ENTRADA_MS=600;
 function volumenPistaMusica(pista){
  const lufs=Number(pista?.lufs);
  if(!Number.isFinite(lufs))return VOLUMEN_MUSICA;
@@ -6390,8 +6396,8 @@ function cerrarBienvenida(){
   const pausa=document.getElementById('finSplashPause');
   if(pausa)pausa.disabled=true;
   const entradaSonido=reproducirSonidoInicio();
-  iniciarMusicaPreferida();
   entradaSonido.then(()=>{
+    window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);
     const completarIngreso=()=>{
       const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
       if(nav)nav.removeAttribute('inert');
