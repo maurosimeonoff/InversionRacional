@@ -2229,7 +2229,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = (
             "const BF=" + datos + ";"
             "const elementos={"
-            "brkFinNote:{textContent:'',classList:{remove(){},add(){}},appendChild(){}},"
+            "brkFinNote:{textContent:'',classList:{remove(){},add(){}},appendChild(n){this.textContent+=n&&n.textContent!==undefined?n.textContent:String(n||'');}},"
             "brkFinSub:{textContent:'',children:[],appendChild(n){this.children.push(n);this.textContent+=typeof n==='string'?n:(n.textContent||'');}},brkFlow:{clientHeight:520,innerHTML:''}};"
             "const $=id=>elementos[id];"
             "const window={innerWidth:1280,innerHeight:800};"
