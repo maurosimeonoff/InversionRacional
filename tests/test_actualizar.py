@@ -425,6 +425,54 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn("text:'Acumulado'", source)
         self.assertNotIn("orden descendente", source)
 
+    def test_consolidado_inicia_en_macrocartera_y_funde_a_sectores(self):
+        source = self.source
+        render = source[source.index("function render(){"):source.index("let q=0")]
+        self.assertIn("let vistaConsolidado='macro'", source)
+        self.assertIn("const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B]", render)
+        self.assertIn("vistaConsolidado==='macro'", render)
+        self.assertIn("programarCambioAutomaticoConsolidado();", source)
+        self.assertIn("},4200);", source)
+        self.assertIn("consolidadoFadePendiente=true;", source)
+        self.assertIn("consolidado-fade-out", source)
+        self.assertIn("dibujarConsolidado([anilloMacro]", render)
+        self.assertIn("botonConsolidado.hidden=false;", render)
+        self.assertIn("No se pudo actualizar el gráfico Consolidado.", source)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the Consolidado view toggle")
+    def test_flecha_consolidado_alterna_macro_y_sectores_repetidamente(self):
+        source = self.source
+        inicio = source.index("function alternarVistaConsolidado(){")
+        fin = source.index("\\nfunction volverExploracion", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "let vistaConsolidado='macro',consolidadoAutoTimer=7,consolidadoAutoCompletado=false,consolidadoFadePendiente=false;"
+            "const navStack=[];let dibujados=0;const window={clearTimeout(){}};const go=()=>dibujados++;"
+            + funcion
+            + ";alternarVistaConsolidado();const uno=vistaConsolidado;"
+            + "alternarVistaConsolidado();const dos=vistaConsolidado;"
+            + "alternarVistaConsolidado();console.log(JSON.stringify([uno,dos,vistaConsolidado,consolidadoAutoCompletado,consolidadoFadePendiente,dibujados]));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), ["sectores", "macro", "sectores", True, True, 3])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the Consolidado automatic transition")
+    def test_consolidado_cambia_automaticamente_solo_con_cartera_visible(self):
+        source = self.source
+        inicio = source.index("function programarCambioAutomaticoConsolidado(){")
+        fin = source.index("\\nfunction renderDetalle", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "let vistaConsolidado='macro',consolidadoAutoCompletado=false,consolidadoAutoTimer=0,consolidadoFadePendiente=false;"
+            "let tab=1,sectorDrill=null,industryDrill=null,callback=null,delay=0,dibujados=0;"
+            "const window={setTimeout(fn,ms){callback=fn;delay=ms;return 23;}};const go=()=>dibujados++;"
+            + funcion
+            + ";programarCambioAutomaticoConsolidado();callback();"
+            + "console.log(JSON.stringify([vistaConsolidado,consolidadoAutoCompletado,consolidadoFadePendiente,delay,dibujados]));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), ["sectores", True, True, 4200, 1])
+
     def test_resumen_de_sector_y_categorias_usa_solo_activos_filtrados(self):
         source = self.source
         inicio = source.index("function render(){")

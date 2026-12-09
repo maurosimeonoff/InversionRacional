@@ -3368,6 +3368,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .graph-head h3,#w .graph-head p{display:block!important;margin:0!important;text-align:left!important}
 #w .graph-head p{margin-top:2px!important}
 #w .graph-head .drill-back{flex:0 0 27px;width:27px;height:27px;margin:0}
+#w #p1 #g3{opacity:1;transition:opacity .32s ease}
+#w #p1 #g3.consolidado-fade-out{opacity:0}
+@media(prefers-reduced-motion:reduce){#w #p1 #g3{transition:none}}
 #w .tf{table-layout:fixed}
 #w .tf th{text-align:center!important}
 #w .tf td:first-child{vertical-align:middle!important;text-align:center!important}
@@ -4575,6 +4578,7 @@ const TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.max(1,Math.ro
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
 let sectorDrill=null,industryDrill=null;
 const navStack=[];
+let vistaConsolidado='macro',consolidadoAutoTimer=0,consolidadoAutoCompletado=false,consolidadoFadePendiente=false,consolidadoFadeTimer=0;
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
@@ -4618,8 +4622,16 @@ function entrarIndustria(industria){
   if(!filas.length)return;
   guardarNivel('g3');limpiarFiltrosExploracion();industryDrill=industria;go();
 }
+function alternarVistaConsolidado(){
+  if(navStack.length){volverExploracion();return;}
+  if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
+  consolidadoAutoCompletado=true;
+  vistaConsolidado=vistaConsolidado==='macro'?'sectores':'macro';
+  consolidadoFadePendiente=true;
+  go();
+}
 function volverExploracion(){
-  if(!navStack.length)return;
+  if(!navStack.length){alternarVistaConsolidado();return;}
   const anterior=navStack.pop();
   w=anterior.w;sectorDrill=anterior.sectorDrill;industryDrill=anterior.industryDrill;
   Object.assign(filtrosDetalle,anterior.filtrosDetalle||{});posiciones=anterior.posiciones||posiciones;
@@ -4665,6 +4677,36 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
 }
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   textfont:{size:labelSize},texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+function dibujarConsolidado(trazas,layout){
+  const contenedor=$('g3');
+  if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
+  if(!consolidadoFadePendiente){
+    contenedor.classList.remove('consolidado-fade-out');
+    return Plotly.react('g3',trazas,layout,cfg);
+  }
+  consolidadoFadePendiente=false;
+  contenedor.classList.add('consolidado-fade-out');
+  consolidadoFadeTimer=window.setTimeout(()=>{
+    consolidadoFadeTimer=0;
+    Promise.resolve(Plotly.react('g3',trazas,layout,cfg)).then(()=>{
+      requestAnimationFrame(()=>contenedor.classList.remove('consolidado-fade-out'));
+    }).catch(error=>{
+      contenedor.classList.remove('consolidado-fade-out');
+      console.warn('No se pudo actualizar el gráfico Consolidado.',error);
+    });
+  },220);
+}
+function programarCambioAutomaticoConsolidado(){
+  if(consolidadoAutoCompletado||consolidadoAutoTimer||vistaConsolidado!=='macro')return;
+  consolidadoAutoTimer=window.setTimeout(()=>{
+    consolidadoAutoTimer=0;
+    if(tab!==1||vistaConsolidado!=='macro'||sectorDrill||industryDrill)return;
+    consolidadoAutoCompletado=true;
+    vistaConsolidado='sectores';
+    consolidadoFadePendiente=true;
+    go();
+  },4200);
+}
 function renderDetalle(c){
   const tabla=$('tf');
   if(!tabla)return;
@@ -4731,7 +4773,12 @@ function render(){
   const visibleRows=(detalle?.filas||scopeRows).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
   const ov=visibleRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
-  const panelAnterior=navStack.length?navStack[navStack.length-1].panel:null;$('drillBack').hidden=panelAnterior!=='g3';
+  const botonConsolidado=$('drillBack');
+  botonConsolidado.hidden=false;
+  if(industryDrill){botonConsolidado.textContent='←';botonConsolidado.title='Volver al sector';botonConsolidado.setAttribute('aria-label','Volver al sector');}
+  else if(sectorDrill){botonConsolidado.textContent='←';botonConsolidado.title='Volver a la vista por sectores';botonConsolidado.setAttribute('aria-label','Volver a la vista por sectores');}
+  else if(vistaConsolidado==='macro'){botonConsolidado.textContent='→';botonConsolidado.title='Ver distribución por sectores, efectivo y privados';botonConsolidado.setAttribute('aria-label','Ver distribución por sectores, efectivo y privados');}
+  else{botonConsolidado.textContent='←';botonConsolidado.title='Volver a macrocartera SPY, QQQ y BRK';botonConsolidado.setAttribute('aria-label','Volver a macrocartera SPY, QQQ y BRK');}
   $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
   const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
@@ -4784,7 +4831,7 @@ function render(){
     const etiquetasAcciones=filasPie.map(r=>r.l),pesosIndustria=filasPie.map(r=>r.v),infoAcciones=filasPie.map(r=>r.info);
     $('s3').textContent=principales.length+' empresas destacadas'+(restantes.length?' · '+restantes.length+' agrupadas en Resto':'')+' · '+industryDrill;
     const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',filasPie.length,etiquetasAcciones));
-    Plotly.react('g3',[trazaAcciones],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
+    dibujarConsolidado([trazaAcciones],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
   }else if(sectorDrill){
     const porIndustria=new Map();
     visibleRows.forEach(r=>{
@@ -4799,7 +4846,7 @@ function render(){
     const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
     $('s3').textContent=principales.length+' industrias visibles'+(restantes.length?' · '+restantes.length+' en Resto':'')+' · '+sectorDrill;
     const trazaIndustria=pie(lb,vl,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb));
-    Plotly.react('g3',[trazaIndustria],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
+    dibujarConsolidado([trazaIndustria],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
   }else{
     const porSector=new Map();
     visibleRows.forEach(r=>{
@@ -4809,14 +4856,23 @@ function render(){
       const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
     const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
-    const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
-    const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
+    if(vistaConsolidado==='macro'){
+      const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B];
+      const macroInfo=['SPY · '+w.S+'% de la cartera','QQQ · '+w.Q+'% de la cartera','BRK · '+w.B+'% de la cartera'];
+      const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
+      $('s3').textContent='Macrocartera · distribución SPY / QQQ / BRK';
+      const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3'),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
+      dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+    }else{
+      const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
+      const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
+      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+    }
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{
     const etiqueta=String(p.label||'');
-    if(industryDrill)return;
+    if(industryDrill||vistaConsolidado==='macro')return;
     if(sectorDrill){entrarIndustria(etiqueta);return;}
     if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);
   });
@@ -5870,8 +5926,9 @@ function show(n,actualizarUrl=true){
   }
   vistaInicializada=true;
   if(n!==2)cmpActivationId++;
+  if(n!==1&&consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
   if(n===2)programarComparativaVisible(true);
-  else if(n===1){render();animarCartera();setTimeout(()=>['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
+  else if(n===1){render();animarCartera();programarCambioAutomaticoConsolidado();setTimeout(()=>['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===5)requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(tab!==5)return;
     const flow=$('brkFlow');
