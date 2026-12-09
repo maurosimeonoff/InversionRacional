@@ -1,1 +1,1 @@
-Iniciar backfill histórico FactSet por fecha calendario; objetivo 01/01/2007. Cursor y consultas persistentes.
+Ejecución solicitada: backfill FactSet por cada día calendario hacia atrás hasta 01/01/2007; guardar resultados y reanudar desde cursor.

@@ -4366,7 +4366,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <article class="spx-card spx-evolution">
   <div class="spx-card-head"><h2>Precio y ganancia esperada a 12 meses</h2><span>Precio y ganancia esperada · base 100 | P/G futura · eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
-  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y expectativa de ganancias a 12 meses del S&amp;P 500, con P/G futura EPS"></div>
+  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y ganancia esperada a doce meses del S&amp;P 500, con P/G futura"></div>
  </article>
 </div>
 </section>
@@ -7435,7 +7435,7 @@ def ultimo_dia_chequeado_sp500():
         dates = pd.to_datetime(raw_dates.str.slice(0, 10), format="%Y-%m-%d", errors="coerce").dropna()
     except (OSError, ValueError, KeyError, pd.errors.ParserError):
         return None
-    return dates.max().strftime("%d/%m/%y") if len(dates) else None
+    return dates.max().strftime("%d/%m/%Y") if len(dates) else None
 
 
 def estadistica_correlacion_sp500(x, y):
@@ -7835,7 +7835,7 @@ def procesar_datos_sp500(update_error=None):
             "actual": (prices[index] / prices[base] - 1) * 100,
             "forecast": forecast[base],
         })
-    series, price_series, pe_historical = compilar_historico_ganancias_sp500(df, weekly)
+    series, price_series, pe_historical = compilar_historico_ganancias_sp500(df, df)
     if not series or not price_series:
         return {"error": "No se pudo compilar la base histórica de ganancias esperadas.", "metrics": {}, "series": []}
     latest_date = dates[-1]
@@ -7892,15 +7892,17 @@ def procesar_datos_sp500(update_error=None):
     if re.fullmatch(r"https://advantage\.factset\.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_\d{6}[AB]?\.pdf", source_url):
         source_link = f' · <a href="{escape(source_url, quote=True)}" target="_blank" rel="noopener">informe más reciente</a>'
     revisions = []
+    fechas_informes = pd.DatetimeIndex(df["fecha"])
+    ganancias_informes = pd.to_numeric(df["eps"], errors="coerce").to_numpy(dtype=float)
     for horizon in (7, 30, 90, 180, 365):
         cutoff = latest_date - pd.Timedelta(days=horizon)
-        candidates = np.flatnonzero(dates <= cutoff)
+        candidates = np.flatnonzero(fechas_informes <= cutoff)
         if len(candidates):
             base_index = int(candidates[-1])
-            base_eps = eps[base_index]
+            base_eps = ganancias_informes[base_index]
             if np.isfinite(base_eps) and base_eps > 0:
-                revisions.append({"days": horizon, "from": dates[base_index].strftime("%Y-%m-%d"),
-                                  "elapsed_days": int((latest_date - dates[base_index]).days),
+                revisions.append({"days": horizon, "from": fechas_informes[base_index].strftime("%Y-%m-%d"),
+                                  "elapsed_days": int((latest_date - fechas_informes[base_index]).days),
                                   "base_eps": _numero_sp500(base_eps, 2), "latest_eps": _numero_sp500(current_eps, 2),
                                   "change_pct": _numero_sp500((current_eps / base_eps - 1) * 100, 2)})
     notes = (
@@ -7931,9 +7933,10 @@ def procesar_datos_sp500(update_error=None):
     if error:
         notes += " La actualización diaria no se completó; se conserva el histórico validado."
     return {
-        "error": error, "latest": latest_date.strftime("%d/%m/%y"),
-        "from": dates[0].strftime("%d/%m/%y"), "to": latest_date.strftime("%d/%m/%y"),
-        "count": len(weekly), "updated": checked_date, "metrics": metrics,
+        "error": error, "latest": latest_date.strftime("%d/%m/%Y"),
+        "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
+        "to": latest_date.strftime("%d/%m/%Y"),
+        "count": len(series), "updated": checked_date, "metrics": metrics,
         "series": series, "price_series": price_series, "projection": projection, "pairs": pairs,
         "annual_pairs": annual_pairs, "annual_stats": annual_stats,
         "annual_lag_stats": annual_lag_stats, "valuation_returns": valuation_returns,
@@ -8248,7 +8251,7 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica el P/E forward, se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
+        "<li><b>Ganancia prevista:</b> consenso de ganancia por acción esperado a doce meses. Cuando la fuente publica la P/G futura, se obtiene como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
         "<li><b>Valuación:</b> se muestra la P/G futura de la misma fecha. Yardeni expresa ganancia operativa esperada; FED/LSEG y FactSet utilizan sus propios consensos. Las líneas interpolan visualmente entre observaciones originales, sin crear datos estadísticos ni calibrar niveles entre proveedores.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")

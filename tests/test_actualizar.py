@@ -3932,7 +3932,7 @@ class GananciasSP500Tests(unittest.TestCase):
             checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
             pd.DataFrame({"dia": ["2026-11-28 00:00:00", "2026-12-04"]}).to_csv(checks_path, index=False)
             with patch.object(app, "SP500_CHECKS", checks_path):
-                self.assertEqual(app.ultimo_dia_chequeado_sp500(), "04/12/26")
+                self.assertEqual(app.ultimo_dia_chequeado_sp500(), "04/12/2026")
 
 
     def test_pares_valuacion_usan_cinco_anos_fijos_no_superpuestos_y_anclan_al_ultimo_mes(self):
@@ -3981,7 +3981,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
-        self.assertIn("04/12/26", html)
+        self.assertIn("04/12/2026", html)
         self.assertIn('id="spxGrowth"', html)
         self.assertNotIn('id="spxReturnFive"', html)
         self.assertNotIn("Ganancia realizada TTM", html)
