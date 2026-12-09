@@ -12,6 +12,16 @@ Hay dos procesos independientes de GitHub Actions:
 
 La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El histórico FactSet se reprocesa desde los CSV versionados en cada generación y la serie analítica `SPX` queda persistida en `data/ultima_publicacion.json`. El gráfico compara precio, EPS previsto a doce meses y EPS TTM realizado, todos en base 100. El EPS realizado se obtiene del mismo informe semanal de FactSet: precio del S&P 500 dividido por el P/E trailing de doce meses informado en el PDF. Como FactSet publica ese P/E redondeado a una décima, el EPS implícito es aproximado. Para comparar una previsión formulada en t con el resultado posterior, el EPS TTM del informe t+12 se desplaza doce meses hacia atrás y se alinea en t. El múltiplo ex post es el precio de t dividido por ese EPS TTM posterior; no era una medida conocida por el inversor en la fecha inicial. No se extrapolan datos realizados y la serie termina en el último informe FactSet que permite completar el horizonte.
 
+## Criterios visuales y numéricos transversales
+
+Estas reglas aplican a todas las pantallas, gráficos, tablas, tooltips, resúmenes y textos de estado:
+
+- **Separadores:** coma para miles y punto para decimales (ejemplo: `1,234.56`). Las fechas visibles usan `dd/mm/aaaa`.
+- **Porcentajes:** utilizar siempre `%`, también al expresar la diferencia entre dos porcentajes o márgenes. No utilizar «pp» ni «p.p.».
+- **Decimales y cifras significativas:** conservar la precisión que aporta información y respeta la fuente. No redondear automáticamente a enteros cuando se pierde una diferencia relevante; evitar decimales o ceros finales que no agregan información. Para múltiplos de valuación, mostrar un decimal cuando esté disponible (ejemplo: `17.5`).
+- **Unidades y sufijos:** aclarar unidad, período y base una sola vez en el título, encabezado o eje correspondiente. No repetir unidades en todos los elementos de una misma visualización ni agregar sufijos redundantes (por ejemplo, `x` en un múltiplo cuando el eje ya lo identifica).
+- **Precisión honesta:** no mostrar más cifras significativas que las respaldadas por la fuente ni aparentar una precisión inexistente. El redondeo de presentación no debe alterar cálculos, comparaciones ni datos almacenados.
+
 ## Interfaz
 La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografía libre Inter. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
 
