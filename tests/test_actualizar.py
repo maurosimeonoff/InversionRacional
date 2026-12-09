@@ -3778,6 +3778,25 @@ class GraficoComparativaRenderTests(unittest.TestCase):
         self.assertTrue(valores["estado"]["recuperado"])
 
 
+
+class RegresionesInterfazTests(unittest.TestCase):
+    def test_comparativa_define_fuente_grafico_antes_de_la_anotacion_del_corte(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function drawC(){")
+        fin = source.index("\\nfunction animarCartera", inicio)
+        draw = source[inicio:fin]
+        self.assertLess(draw.index("const fuenteGrafico="), draw.index("const annotations="))
+        self.assertIn("size:fuenteGrafico", draw)
+
+    def test_titulo_de_consolidado_refleja_solo_las_fuentes_activas(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn(
+            "$('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');",
+            source,
+        )
+        self.assertNotIn("Cartera · distribución SPY / QQQ / BRK';", source)
+
+
 class GananciasSP500Tests(unittest.TestCase):
     def test_variaciones_semanales_usan_t_menos_1_y_omiten_semanas_sin_informe(self):
         weekly = pd.DataFrame({

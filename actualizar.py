@@ -4909,7 +4909,7 @@ function render(){
         'Berkshire Hathaway Inc. · Peso efectivo en la cartera: '+w.B+'%'
       ];
       const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
-      $('s3').textContent='Cartera · distribución SPY / QQQ / BRK';
+      $('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');
       const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3'),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
       dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }else{
@@ -5899,12 +5899,12 @@ function drawC(){
       }
     }
   }
+  const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
+  const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));
   const annotations=mostrarCorte?[{x:PX.f[splitIdx],y:1,xref:'x',yref:'paper',text:'Base 100 · arrastrar',showarrow:false,xanchor:'center',yanchor:'bottom',yshift:5,bgcolor:'rgba(16,13,23,.88)',bordercolor:'#BE82FF',borderwidth:1,borderpad:3,font:{color:'#D9B8F5',size:fuenteGrafico}}]:[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
-  const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
-  const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));
   const margenIzquierdo=Math.max(52,Math.min(68,fuenteGrafico*5.2));
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
