@@ -4720,8 +4720,8 @@ function render(){
   const tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
     hovertemplate:'<b>%{customdata[0]}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:cantidad<=35?'lines+markers':'lines',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#7500C0',width:2},marker:{color:'#7500C0',size:2},hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'});
-  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:10},showlegend:false,hoverinfo:'skip',cliponaxis:false});
+  tr.push({type:'scatter',mode:cantidad<=35?'lines+markers':'lines',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#7500C0',width:2},marker:{color:'#7500C0',size:2},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
+  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?10:9},showlegend:false,hoverinfo:'skip',cliponaxis:true});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
@@ -4729,7 +4729,7 @@ function render(){
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:82,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
-    yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Acumulado',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
+    yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Cobertura',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
