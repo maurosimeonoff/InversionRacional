@@ -2018,7 +2018,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio = source.index("function renderBrkFinanzas(){")
         fin = source.index("\nconst spxPeriod", inicio)
         funcion = source[inicio:fin]
-        self.assertLess(funcion.index("const margenActual"), funcion.index("$('brkFinSub').textContent"))
+        self.assertLess(funcion.index("const margenActual"), funcion.index("BF.periodo+' vs.'"))
         self.assertNotIn("operativoAnterior", funcion)
         datos = json.dumps(app.leer_cache()["BRK_FIN"], ensure_ascii=False)
         script = (
