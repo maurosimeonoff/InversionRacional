@@ -4364,7 +4364,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <article class="spx-card spx-evolution">
   <div class="spx-card-head"><h2>Precio y ganancias previstas a 12 meses</h2><span>Precio y EPS forward · base 100 | P/G futura EPS · eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
-  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y expectativa de ganancias a 12 meses del S&amp;P 500, con P/E forward"></div>
+  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y expectativa de EPS forward a 12 meses del S&amp;P 500, con P/G futura EPS"></div>
  </article>
 </div>
 </section>
@@ -4440,8 +4440,8 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la expectativa de EPS de consenso a doce meses.',
     para:'<ul><li>Precio y EPS forward se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra el P/E forward. Las líneas punteadas distinguen la proyección futura.</li></ul>',
-    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Las series de Yardeni, Fed/LSEG y FactSet conservan sus definiciones, frecuencias y precisiones originales; no se consideran idénticas.</li></ul>'
+    lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra la P/G futura EPS. Las líneas punteadas distinguen la proyección futura.</li></ul>',
+    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por la P/G futura EPS de la misma fecha.</li><li>Las series de Yardeni, Fed/LSEG y FactSet conservan sus definiciones, frecuencias y precisiones originales; no se consideran idénticas.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -7433,7 +7433,7 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La expectativa de EPS forward corresponde al consenso a doce meses y se deriva del precio del índice dividido por el P/E forward informado por FactSet. "
+        + ". La expectativa de EPS forward corresponde al consenso a doce meses y se deriva del precio del índice dividido por la P/G futura EPS (P/E forward) informada por FactSet. "
         + "El gráfico compara únicamente precio y expectativa de ganancias futura; el P/E mostrado es forward. No incluye EPS realizado, trailing ni múltiplos ex post. "
         + "Las series se indexan en base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
@@ -7495,14 +7495,14 @@ def actualizar_fila_fecha_sp500(payload):
     chequeo = escape(str(spx.get("updated") or "s/d"))
     payload["fechas"] += (
         f"<tr><td>S&amp;P 500 · FactSet</td><td>{ultima}</td>"
-        f"<td>Precio y EPS de consenso forward a 12 meses; P/E forward, último chequeo {chequeo}</td></tr>"
+        f"<td>Precio y EPS de consenso forward a 12 meses; P/G futura EPS, último chequeo {chequeo}</td></tr>"
     )
     analisis = spx.get("valuation_returns", {})
     desde = escape(str(analisis.get("from") or "s/d"))
     hasta = escape(str(analisis.get("to") or "s/d"))
     payload["fechas"] += (
         f"<tr><td>S&amp;P 500 · valuación y retorno del precio</td><td>{desde}—{hasta}</td>"
-        "<td>P/E mensual LSEG/IBES · índice de precio ^GSPC de Yahoo Finance, sin dividendos</td></tr>"
+        "<td>P/G futura EPS mensual LSEG/IBES · índice de precio ^GSPC de Yahoo Finance, sin dividendos</td></tr>"
     )
 
 
@@ -7767,7 +7767,7 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica el P/E forward, se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
+        "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica la P/G futura EPS (P/E forward), se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
         "<li><b>Valuación:</b> se muestra la P/G futura EPS de la misma fecha (métrica P/E forward). Las fuentes conservan sus definiciones y frecuencias; Yardeni expresa Operating EPS forward y Fed/LSEG utiliza consenso IBES.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
