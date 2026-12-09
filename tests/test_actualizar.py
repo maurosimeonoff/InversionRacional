@@ -2003,7 +2003,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         cita = source[cita_inicio:cita_fin]
         self.assertNotIn("app.classList.remove('app-preparing')", cita)
         cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\\nfunction avanzarCuentaInicio", cierre_inicio)
+        cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
         self.assertIn("app.classList.remove('app-preparing')", cierre)
         self.assertLess(
