@@ -6722,6 +6722,7 @@ SP500_NUM = r"[\d,]+(?:\.\d+)?"
 
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
+SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 
@@ -6790,12 +6791,12 @@ def actualizar_series_valoracion_sp500():
         }).dropna()
         ultimo_mes_completo = pd.Timestamp(AHORA.date()).to_period("M") - 1
         precio = precio[precio["fecha"].dt.to_period("M") <= ultimo_mes_completo]
-        precio = precio[(precio["precio"] > 0) & (precio["fecha"] >= pd.Timestamp("1990-01-01"))]
+        precio = precio[(precio["precio"] > 0) & (precio["fecha"] >= pd.Timestamp(SP500_PRICE_MIN_DATE))]
         precio["fecha"] = precio["fecha"].dt.strftime("%Y-%m-%d")
         precio["fuente"] = "S&P 500 Price Index · Yahoo Finance (^GSPC)"
         precio = precio.drop_duplicates("fecha", keep="last").sort_values("fecha")
-        if len(precio) < 300 or pd.to_datetime(precio["fecha"]).min() > pd.Timestamp("1991-01-01"):
-            raise RuntimeError("El histórico de ^GSPC no cubre desde 1990 con al menos 300 meses.")
+        if len(precio) < 560 or pd.to_datetime(precio["fecha"]).min() > pd.Timestamp(SP500_PRICE_MIN_DATE):
+            raise RuntimeError("El histórico de ^GSPC no cubre desde enero de 1979 con al menos 560 meses.")
         temporal = SP500_PRICE_CSV + ".tmp"
         precio.to_csv(temporal, index=False)
         os.replace(temporal, SP500_PRICE_CSV)

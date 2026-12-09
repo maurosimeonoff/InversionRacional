@@ -597,6 +597,57 @@ class CierreMercadoTests(unittest.TestCase):
 
 
 class PreciosTests(unittest.TestCase):
+    def test_precio_mensual_sp500_se_extiende_hasta_1979_y_se_persiste(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            price_path = os.path.join(directorio, "sp500_price_monthly.csv")
+            pe_path = os.path.join(directorio, "sp500_forward_pe_lseg.csv")
+            pd.DataFrame({
+                "fecha": ["1990-01-01"],
+                "forward_pe": [11.3],
+                "fuente": ["fixture"],
+            }).to_csv(pe_path, index=False)
+            fechas = pd.date_range("1979-01-01", "2026-11-01", freq="MS")
+            historico = pd.DataFrame({"Close": np.arange(100.0, 100.0 + len(fechas))}, index=fechas)
+            llamadas = {}
+
+            class FakeTicker:
+                def history(self, **kwargs):
+                    llamadas.update(kwargs)
+                    return historico
+
+            class FakeYahoo:
+                def Ticker(self, ticker):
+                    llamadas["ticker"] = ticker
+                    return FakeTicker()
+
+            class FakeResponse:
+                status_code = 404
+                content = b""
+
+            class FakeSession:
+                def __init__(self):
+                    self.headers = {}
+                def get(self, url, timeout):
+                    return FakeResponse()
+
+            with patch.object(app, "SP500_PRICE_CSV", price_path), \\
+                    patch.object(app, "SP500_FORWARD_PE_CSV", pe_path), \\
+                    patch.object(app, "_yf", return_value=FakeYahoo()), \\
+                    patch.object(app.requests, "Session", FakeSession):
+                error = app.actualizar_series_valoracion_sp500()
+
+            guardado = pd.read_csv(price_path)
+            self.assertIsNone(error)
+            self.assertEqual(llamadas["ticker"], "^GSPC")
+            self.assertEqual(llamadas["period"], "max")
+            self.assertEqual(llamadas["interval"], "1mo")
+            self.assertFalse(llamadas["auto_adjust"])
+            self.assertFalse(llamadas["actions"])
+            self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
+            self.assertEqual(guardado.iloc[-1]["fecha"], "2026-11-01")
+            self.assertEqual(len(guardado), len(fechas))
+            self.assertTrue((guardado["precio"] > 0).all())
+
     def test_volumen_brk_suma_el_valor_negociado_de_las_clases_a_y_b(self):
         fechas = pd.date_range("2026-01-01", periods=60)
         activos = {
