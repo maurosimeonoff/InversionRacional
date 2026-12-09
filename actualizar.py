@@ -6575,7 +6575,7 @@ def actualizar_series_valoracion_sp500():
                 continue
             for tabla in pd.read_html(io.StringIO(respuesta.text)):
                 if isinstance(tabla.columns, pd.MultiIndex):
-                    tabla.columns = [" ".join(str(p) for p in c if str(p) != "nan") for p in c] if False else [" ".join(str(p) for p in c if str(p) != "nan") for c in tabla.columns]
+                    tabla.columns = [" ".join(str(p) for p in columna if str(p) != "nan") for columna in tabla.columns]
                 columnas = list(tabla.columns)
                 fecha_col = next((c for c in columnas if nk(c).startswith("date")), None)
                 pe_col = next((c for c in columnas if "forwardpricetoearningsratio" in nk(c)), None)
