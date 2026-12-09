@@ -2359,6 +2359,17 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("result.basePoints.map", source)
         self.assertNotIn("result.frontier.map", source)
 
+    def test_comparativa_inicializa_plotly_con_el_panel_visible_y_recupera_resize(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("function programarComparativaVisible(redibujar=true){", source)
+        self.assertIn("panel.getBoundingClientRect()", source)
+        self.assertIn("caja.width<120||caja.height<160", source)
+        self.assertIn("requestAnimationFrame(()=>requestAnimationFrame(intentar));", source)
+        self.assertIn("if(n===2)programarComparativaVisible(true);", source)
+        self.assertIn("else if(tab===2&&cmpOK)programarComparativaVisible(false);", source)
+        self.assertIn("if(!grafico||!grafico._fullLayout){programarComparativaVisible(false);return;}", source)
+        self.assertIn("El panel del gráfico no obtuvo dimensiones suficientes.", source)
+
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)

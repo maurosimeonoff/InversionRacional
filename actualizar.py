@@ -4898,10 +4898,10 @@ const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,Q
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
-let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null;
+let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null,cmpActivationId=0;
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
 let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,nivelBaseComparativa=100,indiceShapeBase100=0,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
-window.addEventListener('resize',()=>{if(tab===1)['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
+window.addEventListener('resize',()=>{if(tab===1)['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)programarComparativaVisible(false);});
 const chartColor=k=>CP[k]||'#B79CED',colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
   const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
@@ -5459,7 +5459,9 @@ function initC(){
     const area=$('p2').querySelector('.chart-wrap');
     if(area){cmpResizeObserver=new ResizeObserver(()=>{
       if(tab!==2||!cmpOK)return;
-      requestAnimationFrame(()=>{try{Plotly.Plots.resize('cch')}catch(e){}});
+      const grafico=$('cch');
+      if(!grafico||!grafico._fullLayout){programarComparativaVisible(false);return;}
+      requestAnimationFrame(()=>{if(tab===2){try{Plotly.Plots.resize(grafico)}catch(e){}}});
     });cmpResizeObserver.observe(area);}
   }
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
@@ -5812,6 +5814,36 @@ function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/Inve
 const entradaDirectaPrivados=rutaNumero()===4;
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
 let vistaInicializada=false;
+function programarComparativaVisible(redibujar=true){
+  const token=++cmpActivationId;
+  let intentos=0;
+  const intentar=()=>{
+    if(token!==cmpActivationId||tab!==2)return;
+    const grafico=$('cch'),panel=$('p2').querySelector('.chart-panel');
+    if(!grafico||!panel)return;
+    const caja=panel.getBoundingClientRect();
+    if((caja.width<120||caja.height<160)&&intentos<12){
+      intentos++;
+      requestAnimationFrame(intentar);
+      return;
+    }
+    if(caja.width<120||caja.height<160){
+      const estado=$('cs');
+      if(estado)estado.textContent='El panel del gráfico no obtuvo dimensiones suficientes. Volvé a seleccionar Comparativa para reintentar.';
+      return;
+    }
+    if(!cmpOK)initC();
+    else if(redibujar||!grafico._fullLayout)drawC();
+    Promise.resolve(chartRenderQueue).then(()=>requestAnimationFrame(()=>{
+      if(token!==cmpActivationId||tab!==2)return;
+      const visible=grafico.getBoundingClientRect();
+      if(visible.width>0&&visible.height>0){
+        try{Plotly.Plots.resize(grafico)}catch(error){console.warn('No se pudo redimensionar el gráfico de Comparativa.',error);}
+      }
+    }));
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(intentar));
+}
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
@@ -5830,7 +5862,8 @@ function show(n,actualizarUrl=true){
     vistaActiva.classList.add('view-enter');
   }
   vistaInicializada=true;
-  if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
+  if(n!==2)cmpActivationId++;
+  if(n===2)programarComparativaVisible(true);
   else if(n===1){render();animarCartera();setTimeout(()=>['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===5)requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(tab!==5)return;
