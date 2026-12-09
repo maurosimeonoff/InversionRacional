@@ -6819,7 +6819,9 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
     }
 
 def completar_historico_eps_ttm_factset():
-    """Relee PDFs históricos de FactSet para completar el P/E trailing y el EPS TTM implícito."""
+    """Relee PDFs históricos de FactSet en paralelo para completar P/E trailing y EPS TTM."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     if not os.path.isfile(SP500_CSV):
         raise RuntimeError("No se encontró el histórico versionado de FactSet.")
     raw = pd.read_csv(SP500_CSV)
@@ -6828,42 +6830,53 @@ def completar_historico_eps_ttm_factset():
             raw[column] = np.nan
     fechas = pd.to_datetime(raw.get("fecha"), errors="coerce")
     trailing = pd.to_numeric(raw["trailing_pe"], errors="coerce")
-    pendientes = raw.index[trailing.isna() & raw.get("url", pd.Series(index=raw.index, dtype="object")).notna()]
+    urls = raw.get("url", pd.Series(index=raw.index, dtype="object"))
+    pendientes = raw.index[trailing.isna() & urls.notna()]
     if not len(pendientes):
         return {"actualizados": 0, "pendientes": 0, "sin_dato": 0}
-    session = requests.Session()
-    session.headers.update({
-        "User-Agent": UA,
-        "Referer": "https://www.factset.com/earningsinsight",
-    })
-    actualizados = sin_dato = 0
-    errores = []
-    for index in pendientes:
-        url = str(raw.at[index, "url"] or "").strip()
-        if not url.startswith("https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/"):
-            sin_dato += 1
-            continue
+
+    prefijo = "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/"
+
+    def leer_pdf(index):
         fecha = fechas.iloc[index]
-        if pd.isna(fecha):
-            sin_dato += 1
-            continue
+        url = str(raw.at[index, "url"] or "").strip()
+        if pd.isna(fecha) or not url.startswith(prefijo):
+            return index, None, None, "URL o fecha inválida"
         try:
-            respuesta = session.get(url, timeout=(8, 30))
+            respuesta = requests.get(
+                url,
+                headers={"User-Agent": UA, "Referer": "https://www.factset.com/earningsinsight"},
+                timeout=(8, 30),
+            )
             if respuesta.status_code != 200 or not respuesta.content:
-                sin_dato += 1
-                continue
+                return index, None, None, f"HTTP {respuesta.status_code}"
             fila = _parsear_informe_sp500(respuesta.content, fecha.date())
-            trailing_pe = (fila or {}).get("trailing_pe")
+            pe = (fila or {}).get("trailing_pe")
             precio = (fila or {}).get("sp500_price")
-            if trailing_pe is None or precio is None or trailing_pe <= 0 or precio <= 0:
-                sin_dato += 1
-                continue
-            raw.at[index, "trailing_pe"] = float(trailing_pe)
-            raw.at[index, "sp500_actual_eps"] = float(precio) / float(trailing_pe)
-            actualizados += 1
+            if pe is None or precio is None or pe <= 0 or precio <= 0:
+                return index, None, None, "El PDF no publica P/E trailing interpretable"
+            return index, float(pe), float(precio) / float(pe), None
         except Exception as exc:
-            errores.append(f"{fecha:%Y-%m-%d}: {type(exc).__name__}: {str(exc)[:100]}")
+            return index, None, None, f"{type(exc).__name__}: {str(exc)[:100]}"
+
+    resultados = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        tareas = [pool.submit(leer_pdf, int(index)) for index in pendientes]
+        for tarea in as_completed(tareas):
+            resultados.append(tarea.result())
+
+    errores, actualizados, sin_dato = [], 0, 0
+    for index, pe, eps, error in resultados:
+        if error:
             sin_dato += 1
+            if len(errores) < 8:
+                fecha = fechas.iloc[index]
+                errores.append(f"{fecha:%Y-%m-%d}: {error}" if pd.notna(fecha) else error)
+            continue
+        raw.at[index, "trailing_pe"] = pe
+        raw.at[index, "sp500_actual_eps"] = eps
+        actualizados += 1
+
     temporal = SP500_CSV + ".tmp"
     raw.to_csv(temporal, index=False)
     os.replace(temporal, SP500_CSV)
@@ -6871,7 +6884,7 @@ def completar_historico_eps_ttm_factset():
         "actualizados": actualizados,
         "pendientes": len(pendientes),
         "sin_dato": sin_dato,
-        "errores": errores[:8],
+        "errores": errores,
     }
 
 
