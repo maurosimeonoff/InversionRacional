@@ -3550,7 +3550,7 @@ class GraficoComparativaRenderTests(unittest.TestCase):
             "const Plotly={"
             "react:()=>{calls.react++;return Promise.reject(new Error('fallo simulado'));},"
             "purge:()=>{calls.purge++;},"
-            "newPlot:(_id,traces)=>{calls.newPlot++;nombres=traces.map(t=>t.name);return Promise.resolve();}"
+            "newPlot:(_id,traces)=>{calls.newPlot++;if(calls.newPlot===1)return Promise.reject(new Error('fallo completo simulado'));nombres=traces.map(t=>t.name);return Promise.resolve();}"
             "};"
             + funcion
             + "\\nrenderizarGraficoComparativa(["
@@ -3561,7 +3561,7 @@ class GraficoComparativaRenderTests(unittest.TestCase):
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["calls"], {"react": 1, "purge": 1, "newPlot": 1})
+        self.assertEqual(valores["calls"], {"react": 1, "purge": 2, "newPlot": 2})
         self.assertEqual(valores["nombres"], ["SPY"])
         self.assertTrue(valores["estado"]["recuperado"])
 
