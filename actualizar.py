@@ -3842,7 +3842,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;
   grid-template-rows:minmax(0,1fr)!important;
   gap:clamp(8px,.9vw,16px)!important;
-  flex:none!important;width:100%;height:100%!important;min-width:0;min-height:0!important;
+  flex:1 1 0!important;width:100%;height:auto!important;min-width:0;min-height:0!important;align-self:stretch;
   max-height:none!important;overflow:hidden!important;margin:0!important;
   container-type:size;container-name:cmpstage;
 }
@@ -3931,7 +3931,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   text-align:left;font-weight:650;overflow:hidden;text-overflow:ellipsis;
 }
 #w #p2 .stats-overlay #ct .series-name{color:#E8E2ED}
-#w #p2 .stats-overlay #ct tr.metric-highlight td{color:#FFFFFF;font-weight:750}
+#w #p2 .stats-overlay #ct th.metric-highlight,#w #p2 .stats-overlay #ct td.metric-highlight{color:#FFFFFF;font-weight:800}
+#w #p2 .stats-overlay #ct td.metric-cell{border-radius:3px}
+#w #p2 .stats-overlay #ct td.metric-rank-0{background:rgba(255,102,150,.15)}
+#w #p2 .stats-overlay #ct td.metric-rank-1{background:rgba(255,102,150,.08)}
+#w #p2 .stats-overlay #ct td.metric-rank-2{background:rgba(255,255,255,.025)}
+#w #p2 .stats-overlay #ct td.metric-rank-3{background:rgba(85,214,165,.08)}
+#w #p2 .stats-overlay #ct td.metric-rank-4{background:rgba(85,214,165,.15)}
 #w #p2 .stats-overlay #ct tr.delta-row td{
   border-top:1px solid rgba(197,138,255,.36);padding-top:7px!important;
   color:#FFFFFF;font-weight:750;
@@ -3950,20 +3956,25 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   margin:0;color:#F5F1FA;font-size:clamp(10px,.34vw,13px);
 }
 #w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
-#w #p2 .opt-w-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  column-gap:clamp(6px,.8vw,12px);row-gap:clamp(4px,.55vmin,7px);
-  min-height:0;overflow:hidden;
+#w #p2 .opt-w-layout{
+  display:grid;grid-template-columns:minmax(94px,.78fr) minmax(0,1.22fr);
+  align-items:center;gap:clamp(6px,.65vw,10px);flex:1 1 0;min-width:0;min-height:0;
 }
+#w #p2 .opt-w-grid{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  row-gap:clamp(4px,.45vmin,7px);align-content:center;
+  min-width:0;min-height:0;overflow:hidden;
+}
+#w #p2 .opt-w-grid.many{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(5px,.55vw,8px)}
 #w #p2 .opt-w-item{
-  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  display:grid;grid-template-columns:7px minmax(0,1fr) auto;
   grid-template-rows:auto 3px;align-items:center;column-gap:4px;row-gap:3px;min-width:0;
 }
-#w #p2 .opt-w-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D7D0E0}
-#w #p2 .opt-w-value{color:#FFFFFF;font-weight:750;font-variant-numeric:tabular-nums}
-#w #p2 .opt-w-delta{color:#BDB5C8;font-size:.92em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#w #p2 .opt-w-swatch{display:block;width:7px;height:7px;border-radius:2px;grid-column:1;grid-row:1}
+#w #p2 .opt-w-label{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D7D0E0}
+#w #p2 .opt-w-value{grid-column:3;color:#FFFFFF;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
 #w #p2 .opt-w-track{grid-column:1/-1;height:3px;overflow:hidden;border-radius:3px;background:#30283E}
-#w #p2 .opt-w-track i{display:block;height:100%;border-radius:inherit;background:#BE82FF}
+#w #p2 .opt-w-track i{display:block;height:100%;border-radius:inherit}
 #w #p2 .opt-w-foot{color:#BDB5C8;font-size:clamp(9px,.32vw,12px);line-height:1.25}
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
@@ -3984,18 +3995,24 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .opt-w-grid{row-gap:3px}
   #w #p2 .chart-panel{padding:6px!important}
 }
-@container workspace (max-width:900px){
-  #w #p2{display:flex;flex-direction:column!important;height:auto!important;min-height:calc(100vh - 120px)!important;overflow:visible!important}
-  #w #p2>.cmp{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important}
-  #w #p2 .chart-panel{order:0;height:auto!important;min-height:clamp(350px,62vh,560px)!important}
-  #w #p2 .stats-overlay{order:1;height:auto!important;overflow:visible!important}
-  #w #p2 .opt-weights-overlay{overflow:visible}
+@container workspace (max-width:900px) and (min-width:761px){
+  #w #p2{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+  #w #p2>.cmp{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(238px,32cqw)!important;grid-template-rows:minmax(0,1fr)!important;gap:6px!important;flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}
+  #w #p2 .chart-panel{grid-column:1;grid-row:1;order:0;height:100%!important;min-height:0!important}
+  #w #p2 .stats-overlay{grid-column:2;grid-row:1;order:0;height:100%!important;min-height:0!important;overflow:hidden!important;padding:5px!important;gap:3px!important}
 }
-@container workspace (max-height:560px){
-  #w #p2{display:flex;flex-direction:column!important;height:auto!important;min-height:calc(100vh - 95px)!important;overflow:visible!important}
-  #w #p2>.cmp{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important}
-  #w #p2 .chart-panel{order:0;height:auto!important;min-height:clamp(350px,62vh,560px)!important}
-  #w #p2 .stats-overlay{order:1;height:auto!important;overflow:visible!important}
+@container workspace (max-height:560px) and (min-width:761px){
+  #w #p2{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+  #w #p2>.cmp{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(238px,32cqw)!important;grid-template-rows:minmax(0,1fr)!important;gap:6px!important;flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}
+  #w #p2 .chart-panel{grid-column:1;grid-row:1;order:0;height:100%!important;min-height:0!important;padding:5px!important}
+  #w #p2 .stats-overlay{grid-column:2;grid-row:1;order:0;height:100%!important;min-height:0!important;overflow:hidden!important;padding:5px!important;gap:3px!important}
+  #w #p2 .stats-overlay .cmp-panel-head{padding-bottom:3px!important}
+  #w #p2 .stats-overlay #ct th{padding:2px 1px!important;font-size:9px!important}
+  #w #p2 .stats-overlay #ct td{padding:2px 1px!important;font-size:10px!important}
+  #w #p2 .stats-overlay #cs,#w #p2 .stats-overlay #cf{font-size:9px!important}
+  #w #p2 .opt-weights-overlay{min-height:88px!important;gap:2px!important}
+  #w #p2 .opt-w-layout{min-height:64px!important}
+  #w #p2 #optWeightDonut{min-height:64px!important}
 }
 @media(prefers-reduced-motion:reduce){
   #w #p2 *,#w #p2 *::before,#w #p2 *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
@@ -4244,7 +4261,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   display:flex!important;flex:1 1 0!important;min-height:118px!important;
   flex-direction:column!important;gap:5px!important;overflow:hidden!important;
 }
-#w #p2 #optWeightDonut{display:block;flex:1 1 0;width:100%;height:100%;min-height:100px}
+#w #p2 .opt-w-layout{flex:1 1 0;min-height:88px}
+#w #p2 #optWeightDonut{display:block;width:100%;height:100%;min-width:0;min-height:88px}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -5247,23 +5265,37 @@ function repartirPorcentajeDecimal(pesos){
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const metricas=[
-    ['Rend. anual','ann',0,'%','Rendimiento anual'],
-    ['Vol. neg.','dsd',0,'%','Volatilidad negativa anual'],
-    ['Eficiencia','rr',0,'%','Eficiencia (retorno/riesgo)'],
-    ['Máx. caída','mdd',0,'%','Máxima caída del rango']
+    ['Rend. anual','ann',0,'%','Rendimiento anualizado compuesto',1],
+    ['Vol. neg.','dsd',0,'%','Volatilidad negativa anualizada; menor es mejor',-1],
+    ['Eficiencia','rr',0,'%','Cociente entre rendimiento anualizado compuesto y volatilidad negativa anualizada. La diferencia Δ resta ambos cocientes del período completo; no es un promedio diario.',1],
+    ['Máx. caída','mdd',0,'%','Máxima caída desde un máximo previo; más cerca de cero es mejor',1]
   ];
   const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));
   const columnas=base.concat(extras);
   const visibles=columnas.filter(k=>!!C.chk[k]||k===C.dA||k===C.dB);
+  const escalas=metricas.map(m=>{
+    const key=m[1],sentido=m[5];
+    const validos=visibles.map(k=>({k,v:st&&st.res&&st.res[k]?(key==='rr'?st.res[k][key]*100:st.res[k][key]):NaN}))
+      .filter(x=>Number.isFinite(x.v));
+    if(!validos.length)return new Map();
+    const minimo=Math.min(...validos.map(x=>x.v)),maximo=Math.max(...validos.map(x=>x.v));
+    return new Map(validos.map(x=>{
+      const relativo=maximo-minimo>1e-12?(x.v-minimo)/(maximo-minimo):.5;
+      const favorable=sentido<0?1-relativo:relativo;
+      const nivel=maximo-minimo>1e-12?Math.max(0,Math.min(4,Math.round(favorable*4))):2;
+      return [x.k,'metric-cell metric-rank-'+nivel];
+    }));
+  });
   let html='<thead><tr><th>Serie</th>'+metricas.map(([label,key,d,u,ayuda])=>'<th title="'+ayuda+'"'+(key==='rr'?' class="metric-highlight"':'')+'>'+label+'</th>').join('')+'</tr></thead><tbody>';
   visibles.forEach(k=>{
     const valores=st&&st.res&&st.res[k]?st.res[k]:null;
     const nombre=nmK(k),color=typeof chartColor==='function'?chartColor(k):colK(k);
     html+='<tr><td class="series-name" title="'+nombre+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
-      metricas.map(([label,key,d,u])=>{
+      metricas.map(([label,key,d,u],j)=>{
         const valor=valores?(key==='rr'?valores[key]*100:valores[key]):NaN;
-        return '<td'+(key==='rr'?' class="metric-highlight"':'')+'>'+fm(valor,d,u)+'</td>';
+        const clase=(escalas[j].get(k)||'metric-cell')+(key==='rr'?' metric-highlight':'');
+        return '<td class="'+clase+'">'+fm(valor,d,u)+'</td>';
       }).join('')+'</tr>';
   });
   if(C.dA&&C.dB&&C.dA!==C.dB&&st){
@@ -5295,25 +5327,34 @@ function actualizarPanelOptimo(result){
   const aviso=universo.broad||C.x===TODOS_ETF
     ?'Universo Todos · heurística y sesgo de supervivencia'
     :'Asignación estimada para el tramo de ajuste';
-  panel.innerHTML='<div class="opt-w-title"><b>Ponderaciones del Óptimo</b><span>Distribución</span></div>'+
-    '<div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
+  const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
+  const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
+  const leyenda=partes.map((x,i)=>{
+    const valor=Math.max(0,Math.min(100,x.valor));
+    return '<div class="opt-w-item" title="'+x.label+' '+fm(x.valor,0,'%')+'">'+
+      '<span class="opt-w-swatch" style="background:'+colores[i]+'"></span>'+
+      '<span class="opt-w-label">'+x.label+'</span>'+
+      '<span class="opt-w-value">'+fm(x.valor,0,'%')+'</span>'+
+      '<span class="opt-w-track"><i style="width:'+valor.toFixed(1)+'%;background:'+colores[i]+'"></i></span>'+
+      '</div>';
+  }).join('');
+  panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b><span>Ponderaciones</span></div>'+
+    '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
+    '<div class="opt-w-grid'+(partes.length>3?' many':'')+'">'+leyenda+'</div></div>'+
     '<div class="opt-w-foot">'+aviso+' · '+result.best.plan.label+'</div>';
   panel.hidden=false;
   const grafico=$('optWeightDonut');
-  const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
-  const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
   Plotly.react('optWeightDonut',[{
-    type:'pie',hole:.64,sort:false,direction:'clockwise',
+    type:'pie',hole:.68,sort:false,direction:'clockwise',
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
     marker:{colors:colores,line:{color:'#100D17',width:2}},
-    domain:{x:[0,.62],y:[0,1]},textinfo:'percent',textposition:'inside',
-    textfont:{family:'Inter, sans-serif',size:10,color:'#FFFFFF'},
-    hovertemplate:'<b>%{label}</b><br>%{percent:.1%} del Óptimo<extra></extra>'
+    domain:{x:[0,1],y:[0,1]},textinfo:'none',
+    hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
-    width:grafico.clientWidth||320,height:Math.max(108,grafico.clientHeight||128),
-    margin:{l:0,r:3,t:0,b:0},showlegend:true,hovermode:'closest',
-    legend:{orientation:'v',x:.66,y:.5,xanchor:'left',yanchor:'middle',font:{size:10,color:'#E8E2ED'},itemsizing:'constant'},
-    annotations:[{x:.31,y:.5,text:'Óptimo',showarrow:false,font:{family:'Inter, sans-serif',size:10,color:'#BDB5C8'}}]
+    width:grafico.clientWidth||128,height:Math.max(88,grafico.clientHeight||112),
+    margin:{l:3,r:3,t:3,b:3},showlegend:false,hovermode:'closest',
+    annotations:[{x:.5,y:.5,text:'Óptimo<br><b>100%</b>',showarrow:false,
+      font:{family:'Inter, sans-serif',size:10,color:'#D9D0E5'}}]
   }),cfg);
 }
 
@@ -5636,10 +5677,10 @@ function drawC(){
   const tr=keys.map((k,i)=>({
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
     showlegend:false,legendgroup:k,
-    customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&Number.isFinite(referenciaSeleccionada[j])?valor-referenciaSeleccionada[j]:null]),
+    customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&valor>0&&Number.isFinite(referenciaSeleccionada[j])&&referenciaSeleccionada[j]>0?(valor/referenciaSeleccionada[j]-1)*100:null]),
     line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,
       dash:k==='EQ'?'dash':k==='SPY'?'dot':k==='QQQ'?'dashdot':k==='BRK-A'?'longdash':'solid'},
-    hovertemplate:'<b>%{fullData.name}</b> %{y:,.2f}'+(C.dB?'<br>'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
+    hovertemplate:'<b>%{fullData.name}</b> %{y:,.0f}'+(C.dB?'<br>'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
   }));
   let hayDelta=false,rangoDelta=[-1,1];
   if(mostrarCorte&&C.dA&&C.dB&&C.dA!==C.dB){
@@ -5651,7 +5692,7 @@ function drawC(){
       for(let i=desdeDelta;i<=cb;i++){
         const a=serieA.p[i],b=serieB.p[i];
         if(!(Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0))continue;
-        const valor=(a/baseA-b/baseB)*100;
+        const valor=((a/baseA)/(b/baseB)-1)*100;
         delta[i]=valor;minimo=Math.min(minimo,valor);maximo=Math.max(maximo,valor);observaciones++;
       }
       if(observaciones>0){
@@ -5660,13 +5701,13 @@ function drawC(){
           x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v>=0?v:null),name:etiquetaDelta,
           type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
           line:{color:'#55D6A5',width:1.25},fill:'tozeroy',fillcolor:'rgba(85,214,165,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b> %{y:+,.0f} p.p.<extra></extra>'
+          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Ventaja relativa %{y:+,.0f}%<extra></extra>'
         });
         tr.push({
           x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v<0?v:null),name:etiquetaDelta,
           type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
           line:{color:'#FF6696',width:1.25},fill:'tozeroy',fillcolor:'rgba(255,102,150,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b> %{y:+,.0f} p.p.<extra></extra>'
+          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Ventaja relativa %{y:+,.0f}%<extra></extra>'
         });
         const margenDelta=Math.max((maximo-minimo)*.12,Math.max(Math.abs(minimo),Math.abs(maximo))*.08,.5);
         rangoDelta=[Math.min(0,minimo-margenDelta),Math.max(0,maximo+margenDelta)];
@@ -5674,7 +5715,7 @@ function drawC(){
       }
     }
   }
-  const annotations=[];
+  const annotations=mostrarCorte?[{x:PX.f[splitIdx],y:1,xref:'x',yref:'paper',text:'Base 100 · arrastrar',showarrow:false,xanchor:'center',yanchor:'bottom',yshift:5,bgcolor:'rgba(16,13,23,.88)',bordercolor:'#BE82FF',borderwidth:1,borderpad:3,font:{color:'#D9B8F5',size:fuenteGrafico}}]:[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
@@ -5684,7 +5725,7 @@ function drawC(){
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
     margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
-    uirevision:'comparativa-base100-v3',
+    uirevision:'comparativa-base100-v4',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',nticks:Math.max(3,Math.min(8,Math.floor(altoGrafico/48))),
@@ -5693,8 +5734,8 @@ function drawC(){
     },
     yaxis2:hayDelta?{
       overlaying:'y',side:'right',type:'linear',range:rangoDelta,nticks:5,
-      tickformat:'+,.0f',title:{text:'Brecha acumulada (p.p.)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
-      tickfont:{color:'#C9C1D2',size:fuenteGrafico},showgrid:false,zeroline:true,zerolinecolor:'#78658A',
+      tickformat:'+,.0f',title:{text:'Ventaja relativa (%)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+      tickfont:{color:'#C9C1D2',size:fuenteGrafico},ticksuffix:'%',showgrid:false,zeroline:true,zerolinecolor:'#78658A',
       fixedrange:true,automargin:true
     }:undefined,
     shapes:[
