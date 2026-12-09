@@ -61,7 +61,10 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('D.ir?.[D.t[i]]', source)
         self.assertIn('resultado[ticker] is None', source)
         self.assertIn('__SIN_IR__', source)
-        self.assertIn('width:19%', source)
+        self.assertIn("#w .tf th:nth-child(4),#w .tf td:nth-child(4){width:7%}", source)
+        self.assertIn("#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:22%}", source)
+        self.assertIn("#w .tf tbody tr{height:31px}", source)
+        self.assertIn("white-space:nowrap;overflow:hidden;text-overflow:ellipsis", source)
 
 
     def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
