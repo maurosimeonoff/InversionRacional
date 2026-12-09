@@ -4735,6 +4735,8 @@ function dibujarConsolidado(trazas,layout){
   },220);
 }
 function programarCambioAutomaticoConsolidado(){
+  // El tiempo de exhibición debe correr cuando la macrocartera ya está visible.
+  if($('w')?.classList.contains('app-preparing'))return;
   if(consolidadoAutoCompletado||consolidadoAutoTimer||vistaConsolidado!=='macro')return;
   consolidadoAutoTimer=window.setTimeout(()=>{
     consolidadoAutoTimer=0;
@@ -6543,6 +6545,7 @@ function cerrarBienvenida(){
       if(paginas)paginas.removeAttribute('inert');
       const app=document.getElementById('w');
       if(app)app.classList.remove('app-preparing');
+      if(tab===1)programarCambioAutomaticoConsolidado();
       const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
       if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
       if(finSplash)finSplash.classList.add('is-hidden');
