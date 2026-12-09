@@ -4213,6 +4213,36 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .chart-panel .signal-label{display:none}
   #w #p2 .chart-panel .signal-toggle{padding:3px 2px!important}
 }
+ 
+/* Comparativa: controles legibles, delta completo y distribución del Óptimo en el espacio inferior. */
+#w #p2 .cmp-toolbar .cmp-delta select{
+  width:clamp(84px,7.2vw,92px)!important;min-width:84px!important;max-width:92px!important;
+}
+@container workspace (max-width:1120px){
+  #w #p2 .cmp-toolbar .cmp-delta select{width:84px!important;min-width:84px!important;max-width:84px!important}
+}
+#w #p2 .chart-panel .chart-tools{grid-template-columns:max-content minmax(0,1fr)!important}
+#w #p2 .chart-panel .date-controls .date-text{
+  width:96px!important;min-width:96px!important;flex-basis:96px!important;
+  font-size:10px!important;letter-spacing:0!important;
+}
+@container cmpchart (max-width:760px){
+  #w #p2 .chart-panel .date-controls .date-text{width:86px!important;min-width:86px!important;flex-basis:86px!important}
+}
+@container cmpchart (max-width:560px){
+  #w #p2 .chart-panel .date-controls .date-text{width:82px!important;min-width:82px!important;flex-basis:82px!important}
+}
+#w #p2 .stats-overlay #ct th:first-child{width:35%!important}
+#w #p2 .stats-overlay #ct td:first-child{width:35%!important}
+#w #p2 .stats-overlay #ct tr.delta-row td:first-child{
+  overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
+  font-size:clamp(10px,.72cqw,12px)!important;letter-spacing:-.02em!important;
+}
+#w #p2 .opt-weights-overlay{
+  display:flex!important;flex:1 1 0!important;min-height:118px!important;
+  flex-direction:column!important;gap:5px!important;overflow:hidden!important;
+}
+#w #p2 #optWeightDonut{display:block;flex:1 1 0;width:100%;height:100%;min-height:100px}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4283,9 +4313,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <label class="it cmp-log"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
-   <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button></div>
+   <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
- </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div><div id="chartLegend" class="chart-legend" role="group" aria-label="Mostrar u ocultar señales"></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -4858,7 +4888,6 @@ const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null;
-let chartLegendVisibility=Object.create(null);
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
 let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
 window.addEventListener('resize',()=>{if(tab===1)['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
@@ -5268,31 +5297,34 @@ function actualizarPanelOptimo(result){
   if(Number(C.trainPct)===0||!result||result.short||!result.best||!result.keys||!result.keys.length){
     panel.hidden=true;panel.innerHTML='';return;
   }
-  const cantidad=result.keys.length,igual=100/cantidad;
-  const redondeadas=result.keys.map((k,i)=>{
-    const p=result.best.weights[i]*100;
-    return {k,p,entero:Math.floor(p),fraccion:p-Math.floor(p)};
-  });
-  const resto=Math.round(100-redondeadas.reduce((s,x)=>s+x.entero,0));
-  redondeadas.slice().sort((a,b)=>b.fraccion-a.fraccion||a.k.localeCompare(b.k))
-    .slice(0,Math.max(0,Math.min(redondeadas.length,resto))).forEach(x=>x.entero++);
-  const asignados=redondeadas.filter(x=>x.p>1e-6&&x.entero>0).sort((a,b)=>b.p-a.p||a.k.localeCompare(b.k));
-  const lista=asignados.map(x=>{
-    const diferencia=x.entero-igual,ancho=Math.max(0,Math.min(100,x.p));
-    const etiqueta=OPT_LABELS[x.k]||nmK(x.k);
-    return '<div class="opt-w-item" title="'+etiqueta+': '+x.entero+'% · Δ vs Igual '+fm(diferencia,0,'%',true)+'">'+
-      '<span class="opt-w-label">'+etiqueta+'</span><b class="opt-w-value">'+x.entero+'%</b>'+
-      '<span class="opt-w-delta">'+fm(diferencia,0,'%',true)+'</span>'+
-      '<span class="opt-w-track"><i style="width:'+ancho.toFixed(2)+'%"></i></span></div>';
-  }).join('');
+  const partes=result.keys.map((k,i)=>({
+    k,label:OPT_LABELS[k]||nmK(k),valor:Math.max(0,Number(result.best.weights[i])*100)
+  })).filter(x=>x.valor>1e-6);
+  if(!partes.length){panel.hidden=true;panel.innerHTML='';return;}
   const universo=result.universe||{};
   const aviso=universo.broad||C.x===TODOS_ETF
     ?'Universo Todos · heurística y sesgo de supervivencia'
-    :'Diferencia frente a una asignación Igual de '+cantidad+' activos';
-  panel.innerHTML='<div class="opt-w-title"><b>Ponderaciones del Óptimo</b><span>Δ vs Igual</span></div>'+
-    '<div class="opt-w-grid">'+lista+'</div>'+
+    :'Asignación estimada para el tramo de ajuste';
+  panel.innerHTML='<div class="opt-w-title"><b>Ponderaciones del Óptimo</b><span>Distribución</span></div>'+
+    '<div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
     '<div class="opt-w-foot">'+aviso+' · '+result.best.plan.label+'</div>';
   panel.hidden=false;
+  const grafico=$('optWeightDonut');
+  const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
+  const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
+  Plotly.react('optWeightDonut',[{
+    type:'pie',hole:.64,sort:false,direction:'clockwise',
+    labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
+    marker:{colors:colores,line:{color:'#100D17',width:2}},
+    domain:{x:[0,.62],y:[0,1]},textinfo:'percent',textposition:'inside',
+    textfont:{family:'Inter, sans-serif',size:10,color:'#FFFFFF'},
+    hovertemplate:'<b>%{label}</b><br>%{percent:.1%} del Óptimo<extra></extra>'
+  }],Object.assign({},L0,{
+    width:grafico.clientWidth||320,height:Math.max(108,grafico.clientHeight||128),
+    margin:{l:0,r:3,t:0,b:0},showlegend:true,hovermode:'closest',
+    legend:{orientation:'v',x:.66,y:.5,xanchor:'left',yanchor:'middle',font:{size:10,color:'#E8E2ED'},itemsizing:'constant'},
+    annotations:[{x:.31,y:.5,text:'Óptimo',showarrow:false,font:{family:'Inter, sans-serif',size:10,color:'#BDB5C8'}}]
+  }),cfg);
 }
 
 
@@ -5332,7 +5364,7 @@ function drawMarkowitz(a,b){
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
   nota.textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra+
-    ' · Arrastrá la línea vertical para cambiar el corte.';
+    ' · Arrastrá la línea vertical para cambiar el corte de ajuste.';
 }
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
@@ -5388,8 +5420,6 @@ function initC(){
   $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
   document.querySelectorAll('.calendar-button').forEach(btn=>btn.onclick=()=>{const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}});
   $('ce').onclick=function(){const estado=Object.assign({},C,{lgx:lgx});delete estado.fee;aviso(this,LS.set('cg_comp_v1',estado));};
-  $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};omitirOptimizacion=true;try{C=Object.assign({chk:{CG:1,OPT:1,EQ:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'OPT'},keep);delete cache.CG;renderSelector();drawC();}finally{omitirOptimizacion=false;}};
-  $('cv').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};C=Object.assign({chk:{CG:0,OPT:0,EQ:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'OPT'},keep);renderSelector();drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   if(!cmpResizeObserver&&typeof ResizeObserver!=='undefined'){
     const area=$('p2').querySelector('.chart-wrap');
@@ -5499,36 +5529,6 @@ function sincronizarOptimo(){
   if(desactivado){if(C.dA==='OPT')C.dA='CG';if(C.dB==='OPT')C.dB='';}
   sincronizarSelectoresDiferencial();
 }
-function renderLegendComparativa(keys){
-  const host=$('chartLegend');if(!host)return;
-  host.replaceChildren();
-  keys.forEach(k=>{
-    if(!Object.prototype.hasOwnProperty.call(chartLegendVisibility,k))chartLegendVisibility[k]=true;
-    const visible=chartLegendVisibility[k]!==false;
-    const button=document.createElement('button');
-    button.type='button';button.className='signal-toggle'+(visible?' is-on':'');
-    button.dataset.seriesKey=k;button.setAttribute('aria-pressed',String(visible));
-    button.setAttribute('aria-label',(visible?'Ocultar ':'Mostrar ')+nmK(k));
-    button.title=(visible?'Ocultar ':'Mostrar ')+nmK(k);
-    const swatch=document.createElement('span');swatch.className='signal-swatch';
-    swatch.style.borderTopColor=chartColor(k);
-    swatch.style.borderTopStyle=k==='EQ'?'dashed':k==='SPY'?'dotted':k==='QQQ'?'dashed':k==='BRK-A'?'double':'solid';
-    const label=document.createElement('span');label.className='signal-label';label.textContent=nmK(k);
-    button.append(swatch,label);
-    button.addEventListener('click',()=>{
-      const next=chartLegendVisibility[k]===false;
-      chartLegendVisibility[k]=next;
-      button.classList.toggle('is-on',next);
-      button.setAttribute('aria-pressed',String(next));
-      button.setAttribute('aria-label',(next?'Ocultar ':'Mostrar ')+nmK(k));
-      button.title=(next?'Ocultar ':'Mostrar ')+nmK(k);
-      const graph=$('cch');
-      const index=graph&&Array.isArray(graph.data)?graph.data.findIndex(trace=>trace.uid===k):-1;
-      if(index>=0){try{Plotly.restyle(graph,{visible:next?true:'legendonly'},[index]);}catch(e){}}
-    });
-    host.append(button);
-  });
-}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
   $('cs').textContent='';
@@ -5567,11 +5567,9 @@ function drawC(){
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);$('lg').checked=lgx;
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
-    renderLegendComparativa([]);
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
-  renderLegendComparativa(keys);
   const usarPeriodoPrueba=!!(mostrarCorte&&resultado&&!resultado.short&&!omitirOptimizacion&&Number(C.trainPct)>0);
   const inicioMetricas=usarPeriodoPrueba?splitIdx:ca;
   const columnasStats=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
@@ -5616,12 +5614,45 @@ function drawC(){
   }
   const tr=keys.map((k,i)=>({
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
-    showlegend:false,visible:chartLegendVisibility[k]===false?'legendonly':true,legendgroup:k,
+    showlegend:false,legendgroup:k,
     customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&Number.isFinite(referenciaSeleccionada[j])?valor-referenciaSeleccionada[j]:null]),
     line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,
       dash:k==='EQ'?'dash':k==='SPY'?'dot':k==='QQQ'?'dashdot':k==='BRK-A'?'longdash':'solid'},
-    hovertemplate:'<b>%{fullData.name}</b>: %{y:,.2f}'+(C.dB?'<br>Dif. vs '+nmK(C.dB)+': %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
+    hovertemplate:'<b>%{fullData.name}</b> %{y:,.2f}'+(C.dB?'<br>'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
   }));
+  let hayDelta=false,rangoDelta=[-1,1];
+  if(mostrarCorte&&C.dA&&C.dB&&C.dA!==C.dB){
+    const serieA=get(C.dA),serieB=get(C.dB);
+    const desdeDelta=serieA&&serieB?Math.max(splitIdx,serieA.s,serieB.s):N;
+    if(serieA&&serieB&&desdeDelta<=cb&&Number.isFinite(serieA.p[desdeDelta])&&serieA.p[desdeDelta]>0&&Number.isFinite(serieB.p[desdeDelta])&&serieB.p[desdeDelta]>0){
+      const baseA=serieA.p[desdeDelta],baseB=serieB.p[desdeDelta],delta=new Array(N).fill(null);
+      let minimo=0,maximo=0,observaciones=0;
+      for(let i=desdeDelta;i<=cb;i++){
+        const a=serieA.p[i],b=serieB.p[i];
+        if(!(Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0))continue;
+        const valor=(a/baseA-b/baseB)*100;
+        delta[i]=valor;minimo=Math.min(minimo,valor);maximo=Math.max(maximo,valor);observaciones++;
+      }
+      if(observaciones>0){
+        const etiquetaDelta=nmK(C.dA)+' vs '+nmK(C.dB);
+        tr.push({
+          x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v>=0?v:null),name:etiquetaDelta,
+          type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
+          line:{color:'#55D6A5',width:1.25},fill:'tozeroy',fillcolor:'rgba(85,214,165,.22)',
+          hovertemplate:'<b>'+etiquetaDelta+'</b> %{y:+,.0f} p.p.<extra></extra>'
+        });
+        tr.push({
+          x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v<0?v:null),name:etiquetaDelta,
+          type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
+          line:{color:'#FF6696',width:1.25},fill:'tozeroy',fillcolor:'rgba(255,102,150,.22)',
+          hovertemplate:'<b>'+etiquetaDelta+'</b> %{y:+,.0f} p.p.<extra></extra>'
+        });
+        const margenDelta=Math.max((maximo-minimo)*.12,Math.max(Math.abs(minimo),Math.abs(maximo))*.08,.5);
+        rangoDelta=[Math.min(0,minimo-margenDelta),Math.max(0,maximo+margenDelta)];
+        hayDelta=true;
+      }
+    }
+  }
   const annotations=[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
@@ -5631,7 +5662,7 @@ function drawC(){
   const margenIzquierdo=Math.max(52,Math.min(68,fuenteGrafico*5.2));
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
-    margin:{l:margenIzquierdo,r:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
+    margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
     uirevision:'comparativa-base100-v3',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
@@ -5639,10 +5670,17 @@ function drawC(){
       tickformat:',.0f',title:{text:'Índice base 100',font:{size:fuenteGrafico,color:'#C9C1D2'}},
       tickfont:{color:'#C9C1D2',size:fuenteGrafico},gridcolor:'#30283E',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
+    yaxis2:hayDelta?{
+      overlaying:'y',side:'right',type:'linear',range:rangoDelta,nticks:5,
+      tickformat:'+,.0f',title:{text:'Brecha acumulada (p.p.)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+      tickfont:{color:'#C9C1D2',size:fuenteGrafico},showgrid:false,zeroline:true,zerolinecolor:'#78658A',
+      fixedrange:true,automargin:true
+    }:undefined,
     shapes:[
       ...(mostrarCorte?[{type:'line',editable:true,xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#BE82FF',width:1.7,dash:'dot'}},
         {type:'rect',editable:false,xref:'x',yref:'paper',x0:PX.f[ca],x1:PX.f[splitIdx],y0:0,y1:1,fillcolor:'rgba(161,0,255,.09)',line:{width:0},layer:'below'}]:[]),
-      {type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8E8799',width:1,dash:'dot'}}
+      {type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8E8799',width:1,dash:'dot'}},
+      ...(hayDelta?[{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:0,y1:0,line:{color:'#8E8799',width:1,dash:'dot'}}]:[])
     ],
     annotations:annotations
   });
