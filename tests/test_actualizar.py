@@ -630,10 +630,7 @@ class PreciosTests(unittest.TestCase):
                 def get(self, url, timeout):
                     return FakeResponse()
 
-            with patch.object(app, "SP500_PRICE_CSV", price_path), \\
-                    patch.object(app, "SP500_FORWARD_PE_CSV", pe_path), \\
-                    patch.object(app, "_yf", return_value=FakeYahoo()), \\
-                    patch.object(app.requests, "Session", FakeSession):
+            with patch.object(app, "SP500_PRICE_CSV", price_path), patch.object(app, "SP500_FORWARD_PE_CSV", pe_path), patch.object(app, "_yf", return_value=FakeYahoo()), patch.object(app.requests, "Session", FakeSession):
                 error = app.actualizar_series_valoracion_sp500()
 
             guardado = pd.read_csv(price_path)
