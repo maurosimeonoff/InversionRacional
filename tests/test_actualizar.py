@@ -2374,7 +2374,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(C.dA&&C.dA===C.dB)C.dB='';", source)
         self.assertIn("op.disabled=!!(C.dB&&op.value===C.dB)", source)
         self.assertIn("op.disabled=!!(C.dA&&op.value===C.dA)", source)
-        self.assertIn("x.entero+'% · Δ vs Igual", source)
+        self.assertIn("EQ:'Igual'", source)
         self.assertIn("fm(valor,0,'%',true)", source)
         self.assertIn('width:clamp(66px,8cqw,92px)!important;min-width:66px!important;flex-basis:66px!important;', source)
         self.assertLess(source.index('id="dateFromText"'), source.index('id="dateToText"'))
