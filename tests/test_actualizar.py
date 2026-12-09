@@ -2074,7 +2074,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function siguientePistaMusica()", source)
         self.assertIn("function fundirMusica(", source)
         self.assertIn("Math.random()", source)
-        self.assertIn("const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=8000", source)
+        self.assertIn("const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=1800", source)
         self.assertIn("function volumenPistaMusica(pista)", source)
         self.assertIn("Math.pow(10,(-18-lufs)/20)", source)
         self.assertIn("Math.min(.035,Math.max(.015", source)
@@ -2100,6 +2100,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Mellow Cafe Vibe", source)
         self.assertIn("if(audio.duration-audio.currentTime<=CRUCE_MUSICA_MS/1000+.5)fundirMusica();", source)
         self.assertIn("iniciarMusicaPreferida();", source)
+        self.assertIn("const entradaSonido=reproducirSonidoInicio();\\n  iniciarMusicaPreferida();\\n  entradaSonido.then(()=>{", source)
+        self.assertNotIn("reproducirSonidoInicio().then(()=>{\\n    iniciarMusicaPreferida();", source)
     def test_bienvenida_sin_scroll_y_ayuda_contextual_cabe_en_una_pantalla(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("body:has(#w.app-preparing)", source)
