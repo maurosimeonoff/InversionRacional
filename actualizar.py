@@ -12,7 +12,11 @@ Otro_activo = globals().get("Otro_activo", "")
 # Objetivo: ponderación económica final de una cartera SPY + QQQ + BRK desarmando cada una en sus empresas (descomposición recursiva).
 # Forma:    una sola celda oculta (formulario) y una sola salida; la salida es una página HTML autosuficiente (datos embebidos, Plotly por CDN).
 # Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Privados BRK", "Resto", "Símbolo"); mayúscula solo inicial.
-# Números:  asignaciones SPY/QQQ/BRK en enteros (60%); todo lo demás con un decimal (x.x%); punto decimal; diferenciales siempre expresados en "%".
+# Números:  miles con coma y decimales con punto (1,234.56); asignaciones SPY/QQQ/BRK en enteros; preservar decimales y cifras significativas
+#           según la fuente y el contexto, sin redondear a enteros cuando se pierde información ni agregar ceros inútiles.
+# Porcentajes: usar siempre el signo "%", incluso para diferencias entre porcentajes/márgenes; no usar "pp" ni "p.p.".
+# Unidades:  declarar unidad, período y base una sola vez en encabezado o eje cuando alcance; evitar sufijos redundantes (por ejemplo, "x" en múltiplos).
+# Fechas:    mostrar dd/mm/aaaa; mantener fechas ISO solo en código, datos y trazabilidad.
 # Valor:    no mostrar lo que no agrega valor ni repetir información (la fecha de consulta aparece una sola vez); sin títulos ni ejes redundantes.
 # Selector: se fija SPY (QQQ y BRK se reparten el resto en su proporción); luego QQQ (solo se ajusta BRK; SPY no se toca); si se mueve BRK se ajustan
 #           SPY y QQQ. Unidad mínima 1%. Siempre suma 100. Todo se recalcula en el navegador, sin volver a consultar las fuentes.
@@ -4745,7 +4749,7 @@ function programarCambioAutomaticoConsolidado(){
     vistaConsolidado='sectores';
     consolidadoFadePendiente=true;
     go();
-  },4200);
+  },8000);
 }
 function renderDetalle(c){
   const tabla=$('tf');
