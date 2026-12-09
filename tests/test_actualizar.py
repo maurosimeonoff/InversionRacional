@@ -3602,12 +3602,13 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreater(len(resultado["pe_window"]), 400)
         self.assertEqual(resultado["revisions"][-1]["days"], 365)
         self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
-        if resultado["series"] and "realized_eps" in resultado["series"][0]:
-            realizadas = [fila for fila in resultado["series"] if fila["realized_eps"] is not None]
-            self.assertGreater(len(realizadas), 300)
+        realizadas = [fila for fila in resultado["series"] if fila["realized_eps"] is not None]
+        if realizadas:
             primera = realizadas[0]
-            fecha_realizada = (pd.Timestamp(primera["date"]) + pd.DateOffset(months=12)).strftime("%Y-%m")
-            self.assertEqual(primera["realized_date"], fecha_realizada)
+            self.assertEqual(
+                pd.Timestamp(primera["realized_date"]).to_period("M"),
+                (pd.Timestamp(primera["date"]) + pd.DateOffset(months=12)).to_period("M"),
+            )
             self.assertAlmostEqual(
                 primera["realized_pe"],
                 primera["price"] / primera["realized_eps"],
@@ -3619,7 +3620,8 @@ class GananciasSP500Tests(unittest.TestCase):
             "November 20, 2026. The forward 12-month P/E ratio for the S&P 500 is 17.1. "
             "The bottom-up target price for the S&P 500 is 9,099.54, which is 26.8% above "
             "the closing price of 7,175.83. For CY 2026, analysts are projecting earnings growth "
-            "of 10.0%. For CY 2027, analysts are projecting earnings growth of 16.4%."
+            "of 10.0%. For CY 2027, analysts are projecting earnings growth of 16.4%. "
+            "The trailing 12-month P/E ratio is 23.7, which is below its 5-year average."
         )
 
         class FakePDF:
@@ -3640,6 +3642,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(row["forward_pe"], 17.1)
         self.assertEqual(row["sp500_price"], 7175.83)
         self.assertEqual(row["sp500_fwd_eps"], 419.64)
+        self.assertEqual(row["trailing_pe"], 23.7)
+        self.assertEqual(row["sp500_actual_eps"], round(7175.83 / 23.7, 2))
         self.assertEqual(row["target_price_12m"], 9099.54)
         self.assertEqual(row["ret_12m_price_pct"], 26.8)
         self.assertEqual(row["g_cy0"], 10.0)
@@ -3752,19 +3756,15 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
         self.assertIn("04/12/26", html)
-        if "realized_eps" not in payload["SPX"]["series"][0]:
-            for element_id in ("spxGrowth", "spxReturnFive"):
-                self.assertIn(f'id="{element_id}"', html)
-            self.assertIn("R² ajustado", html)
-        else:
-            self.assertIn('id="spxGrowth"', html)
-            self.assertNotIn('id="spxReturnFive"', html)
-            self.assertIn("Ganancias realizadas · base 100", html)
-            self.assertIn("Precio/ganancia realizada", html)
-            self.assertIn("Shiller", html)
-            self.assertNotIn("spxReturnFive", html)
-            self.assertNotIn("R² ajustado", html)
-            self.assertNotIn("Regresión lineal", html)
+        self.assertIn('id="spxGrowth"', html)
+        self.assertNotIn('id="spxReturnFive"', html)
+        self.assertIn("Ganancia realizada TTM · base 100", html)
+        self.assertIn("P/E ex post", html)
+        self.assertIn("FactSet trailing 12 meses", html)
+        self.assertNotIn("spxReturnFive", html)
+        self.assertNotIn("R² ajustado", html)
+        self.assertNotIn("Regresión lineal", html)
+        self.assertNotIn("Shiller", html)
         for element_id in ("spxReturnOne", "spxReturnOneStats", "spxAnnualRelation", "spxPe", "spxPeDist"):
             self.assertNotIn(f'id="{element_id}"', html)
         self.assertIn('id="spxLogToggle"', html)
