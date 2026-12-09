@@ -2067,6 +2067,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio = source.index("function renderBrkFinanzas(){")
         fin = source.index("\nconst spxPeriod", inicio)
         funcion = source[inicio:fin]
+        self.assertIn("const variacionPorcentualBrk=", funcion)
+        self.assertNotIn("fmtPct(", funcion)
         self.assertLess(funcion.index("const margenActual"), funcion.index("BF.periodo+"))
         self.assertNotIn("operativoAnterior", funcion)
         datos = json.dumps(app.leer_cache()["BRK_FIN"], ensure_ascii=False)
@@ -2080,14 +2082,14 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const document={createElement(){return {};},createTextNode(text){return text;}};"
             "const cfg={},L0={};"
             "const fmtN=(v)=>Number(v).toFixed(0);"
-            "const fmtPct=(v,p)=>p===0?'s/d':Math.round((v-p)/Math.abs(p)*100)+'%';"
-            "let llamadas=0;const Plotly={purge(){},react(id,trazas){"
+            "let llamadas=0,etiquetas=[];const Plotly={purge(){},react(id,trazas){"
             "if(id!=='brkFlow'||trazas[0].type!=='sankey')throw new Error('Sankey no generado');"
-            "llamadas++;}};"
+            "etiquetas=trazas[0].node.label;llamadas++;}};"
             + funcion
             + "renderBrkFinanzas();"
             "if(llamadas!==1||!elementos.brkFinSub.textContent.includes(BF.periodo))"
             "throw new Error('La vista de Berkshire no se completó');"
+            "if(!etiquetas.some(x=>x.includes('+14%')))throw new Error('No se calcularon las variaciones de los nodos');"
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
 
