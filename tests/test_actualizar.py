@@ -1944,7 +1944,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(r.sector==='No aplica')return;", html)
         self.assertIn("'Otros':token('--gray-mid')", html)
         # La bienvenida debe estar dentro de #w para activar su overlay y animación.
-        self.assertLess(html.index('<div id="w" class="app-preparing">'), html.index('<div class="fin-splash is-loading"'))
+        self.assertLess(html.index('<div id="w" class="app-preparing">'), html.index('<div class="fin-splash"'))
         self.assertIn("#w .fin-splash{position:fixed", html)
         html_cache = app.construir_desde_cache()
         self.assertIn("feriados recurrentes y cierres anticipados de NYSE", html_cache)
@@ -1991,6 +1991,25 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertAlmostEqual(neto.iloc[1], 116.5, places=10)
         self.assertAlmostEqual(neto.iloc[2], 116.5 * 120.0 / 110.0, places=10)
 
+
+    def test_bienvenida_visible_desde_el_primer_pintado_y_cartera_oculta_hasta_ingresar(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        html = app.renderizar_payload(app.leer_cache())
+        self.assertIn('<div class="fin-splash" id="finSplash"', html)
+        self.assertIn("Preparando una idea de Warren Buffett…", html)
+        self.assertIn("#w.app-preparing>.nav,#w.app-preparing>.pages{visibility:hidden}", source)
+        cita_inicio = source.index("const CITA_BUFFETT_ACTUAL=(function(){")
+        cita_fin = source.index("if($('spxNotes'))", cita_inicio)
+        cita = source[cita_inicio:cita_fin]
+        self.assertNotIn("app.classList.remove('app-preparing')", cita)
+        cierre_inicio = source.index("function cerrarBienvenida(){")
+        cierre_fin = source.index("\\nfunction avanzarCuentaInicio", cierre_inicio)
+        cierre = source[cierre_inicio:cierre_fin]
+        self.assertIn("app.classList.remove('app-preparing')", cierre)
+        self.assertLess(
+            cierre.index("app.classList.remove('app-preparing')"),
+            cierre.index("finSplash.classList.add('is-hidden')")
+        )
 
     def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
