@@ -319,6 +319,26 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("baseRows=industryDrill?sectorRows.filter", source)
         self.assertIn("function limpiarFiltrosExploracion()", source)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test decimal filter editing")
+    def test_filtro_qqq_acepta_cero_punto_cinco_sin_perder_el_decimal(self):
+        source = self.source
+        inicio = source.index("$('tf').addEventListener('input'")
+        fin = source.index("\n$('drillBack').onclick", inicio)
+        listeners = source[inicio:fin]
+        script = (
+            "let inputHandler,changeHandler,renderCalls=0;const filtrosDetalle={};"
+            "const tf={addEventListener(type,fn){if(type==='input')inputHandler=fn;if(type==='change')changeHandler=fn;},querySelector(){return null;}};"
+            "const $=id=>id==='tf'?tf:null;const go=()=>renderCalls++;const requestAnimationFrame=fn=>fn();"
+            "const SECTORES_GICS=[];let sectorDrill=null;const entrarSector=()=>{};"
+            + listeners
+            + ";const control={type:'number',value:'0.5',dataset:{filter:'minQ'}};"
+            + "inputHandler({target:{closest:()=>control}});const trasInput=[renderCalls,filtrosDetalle.minQ??null];"
+            + "changeHandler({target:{closest:selector=>selector.includes('input[type=\\\"number\\\"]')?control:null}});"
+            + "console.log(JSON.stringify([trasInput,renderCalls,filtrosDetalle.minQ]));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), [[0, None], 1, "0.5"])
+
     def test_filtros_estan_integrados_en_los_encabezados_y_ordenan_por_final(self):
         source = self.source
         self.assertNotIn('id="tableTools"', source)
@@ -2685,7 +2705,9 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_eje_derecho_ponderacion_muestra_cobertura_acumulada_porcentual(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("tickformat:'.1f',ticksuffix:'%'", source)
+        self.assertIn("tickformat:'.0f',ticksuffix:'%'", source)
+        self.assertIn("const marcasCobertura=Array.from({length:Math.floor(maxAcumulado/25)+1},(_,i)=>i*25)", source)
+        self.assertIn("tickvals:marcasCobertura", source)
         self.assertIn("title:{text:'Cobertura acumulada (%)'", source)
         self.assertIn("hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'", source)
 
