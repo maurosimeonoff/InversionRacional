@@ -1895,6 +1895,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("separators:'.,'", source)
         self.assertIn("%{y:,.2f}", source)
         self.assertIn("tickformat:',.0f'", source)
+        self.assertIn("ticksuffix:'%'", source)
+        self.assertIn("symbol:'cross'", source)
+        self.assertIn("margin:{l:34,r:54,t:14,b:cantidad>80?84:74}", source)
         self.assertIn("valor / 1e9:,.1f", source)
 
     def test_documento_tiene_idioma_y_metadatos_sociales(self):
@@ -1932,7 +1935,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("no constituye asesoramiento financiero", html)
         self.assertIn("const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));", html)
         self.assertNotIn("Activos: '+g.activos.join", html)
-        self.assertIn("clasesSector.push('Otros')", html)
+        self.assertNotIn("clasesSector.push('Otros')", html)
+        self.assertIn("if(r.sector==='No aplica')return;", html)
         self.assertIn("'Otros':token('--gray-mid')", html)
         # La bienvenida debe estar dentro de #w para activar su overlay y animación.
         self.assertLess(html.index('<div id="w" class="app-preparing">'), html.index('<div class="fin-splash is-loading"'))
@@ -1997,9 +2001,46 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("window.addEventListener('keydown',prepararAudioLectura", audio)
         self.assertIn("function reproducirSonidoInicio()", audio)
         self.assertIn("sonidoInicio.currentTime=0", audio)
-        self.assertIn("if(sonidoInicioEmitido)return;", audio)
+        self.assertIn("if(sonidoInicioEmitido)return Promise.resolve();", audio)
+        self.assertIn("return new Promise(resolve=>", audio)
+        self.assertIn("sonidoInicio.addEventListener('ended',finalizar", audio)
+        cierre_inicio = source.index("function cerrarBienvenida(){")
+        cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
+        cierre = source[cierre_inicio:cierre_fin]
+        self.assertIn("reproducirSonidoInicio().then(()=>", cierre)
+        self.assertNotIn("iniciarMusicaPreferida();", cierre.split("reproducirSonidoInicio().then(()=>", 1)[0])
         self.assertNotIn("sonidoInicioPendiente", audio)
         self.assertNotIn("AudioContext", audio)
+
+
+    def test_resultados_brk_renderiza_con_datos_validados_sin_error_de_inicializacion(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function renderBrkFinanzas(){")
+        fin = source.index("\nconst spxPeriod", inicio)
+        funcion = source[inicio:fin]
+        self.assertLess(funcion.index("const margenActual"), funcion.index("$('brkFinSub').textContent"))
+        self.assertNotIn("operativoAnterior", funcion)
+        datos = json.dumps(app.leer_cache()["BRK_FIN"], ensure_ascii=False)
+        script = (
+            "const BF=" + datos + ";"
+            "const elementos={"
+            "brkFinNote:{textContent:'',classList:{remove(){},add(){}},appendChild(){}},"
+            "brkFinSub:{textContent:''},brkFlow:{clientHeight:520,innerHTML:''}};"
+            "const $=id=>elementos[id];"
+            "const window={innerWidth:1280,innerHeight:800};"
+            "const document={createElement(){return {};},createTextNode(text){return text;}};"
+            "const cfg={},L0={};"
+            "const fmtN=(v)=>Number(v).toFixed(0);"
+            "const fmtPct=(v,p)=>p===0?'s/d':Math.round((v-p)/Math.abs(p)*100)+'%';"
+            "let llamadas=0;const Plotly={purge(){},react(id,trazas){"
+            "if(id!=='brkFlow'||trazas[0].type!=='sankey')throw new Error('Sankey no generado');"
+            "llamadas++;}};"
+            + funcion
+            + "renderBrkFinanzas();"
+            "if(llamadas!==1||!elementos.brkFinSub.textContent.includes(BF.periodo))"
+            "throw new Error('La vista de Berkshire no se completó');"
+        )
+        subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
 
     def test_musica_de_fondo_opcional_persistente_y_con_transiciones(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2015,8 +2056,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Math.min(.035,Math.max(.015", source)
         self.assertIn("function prepararMusicaSilenciosa()", source)
         self.assertIn("function activarMusicaPreparada(", source)
+        self.assertIn("boton.setAttribute('aria-pressed',activa?'true':'false');", source)
+        self.assertIn("Math.max(0,Math.min(1,(ahora-inicio)/DURACION_ENTRADA_MUSICA_MS))", source)
+        self.assertIn("Math.max(0,Math.min(1,(ahora-inicio)/duracion))", source)
         self.assertIn("function desbloquearMusicaLectura(event)", source)
-        self.assertIn("preload='none'", source)
+        self.assertIn("preload='auto'", source)
         self.assertIn("audio.volume=0;audio.muted=true;", source)
         self.assertIn("audio.muted=false;", source)
         self.assertIn("audio.loop=true;", source)
@@ -2025,7 +2069,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("window.addEventListener('pointerdown',desbloquearMusicaLectura", source)
         self.assertIn("window.addEventListener('keydown',desbloquearMusicaLectura", source)
         self.assertIn("colaMusica=PISTAS_MUSICA.filter(p=>p.nombre!==ultimaPistaMusica);", source)
-        self.assertIn("if(musicaActiva||musicaPreparando||musicaPreparada||cambioMusica)detenerMusica(true);", source)
+        self.assertIn("if(musicaPreferida)detenerMusica(true);", source)
         self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/HoliznaCC0%20-%20First%20Snow.mp3.mp3", source)
         self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3", source)
         self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3", source)

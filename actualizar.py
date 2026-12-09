@@ -2295,7 +2295,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w{--bg:#08070D;--sf:#15111E;--bd:#30283E;--tx:#FFFFFF;--t2:#D4CCDE;--t3:#A2A2A0;--ac:#A100FF;--active:#A100FF;--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;--gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;grid-template-columns:158px minmax(0,1fr);gap:10px;padding:10px}
 #w .nav{padding:13px 8px}#w .brand{font-size:22px;padding:4px 8px 15px}#w .nav-heading{font-size:10px;line-height:1.25}
 #w .nav-bottom{margin-top:7px;padding-top:0;border:0}#w .nav-bottom button{justify-content:flex-start;text-align:left}
-#w .nav-bottom .music-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;border:1px solid rgba(166,157,180,.2);border-radius:8px;background:#15111E;color:#D4CCDE;padding:9px 10px;font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;transition:background .18s,border-color .18s,color .18s}
+#w .nav-bottom .music-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;border:1px solid rgba(166,157,180,.2);border-radius:8px;background:#15111E;color:#D4CCDE;padding:9px 10px;font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;transition:background .08s,border-color .08s,color .08s}
 #w .nav-bottom .music-toggle .nav-icon{width:16px;height:16px;flex:0 0 16px}
 #w .nav-bottom .music-toggle[aria-pressed="true"]{border-color:rgba(190,130,255,.62);background:#21152D;color:#E9D7FF}
 #w .nav-bottom .music-toggle:focus-visible{outline:2px solid #BE82FF;outline-offset:3px}
@@ -4711,7 +4711,6 @@ function render(){
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
   if(visibleRows.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
-  if(visibleRows.some(r=>r.sector==='No aplica'))clasesSector.push('Otros');
   $('s3').textContent=clasesSector.join(' · ');
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
@@ -4722,13 +4721,13 @@ function render(){
   const tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
     hovertemplate:'<b>%{customdata[0]}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:cantidad<=35?'lines+markers':'lines',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#7500C0',width:2},marker:{color:'#7500C0',size:2},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
+  tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#7500C0',width:2},marker:{symbol:'cross',color:'#7500C0',size:cantidad>100?5:7,line:{color:'#7500C0',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
   if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?10:9},showlegend:false,hoverinfo:'skip',cliponaxis:true});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
   const fuenteEje=cantidad>80?9:10;
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:82,t:14,b:cantidad>80?84:74},
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
     yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Cobertura',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
@@ -4761,11 +4760,12 @@ function render(){
   }else{
     const porSector=new Map();
     visibleRows.forEach(r=>{
-      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros':r.sector||'Sin clasificar';
+      if(r.sector==='No aplica')return;
+      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector||'Sin clasificar';
       if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0});
       const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
-    const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(scopeTotal>0&&Math.round(100*g.T/scopeTotal)>0)).sort((a,b)=>b.T-a.T);
+    const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
     const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
     Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
@@ -5739,6 +5739,10 @@ function renderBrkFinanzas(){
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
     Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
   }
+  const resultadoOperativoActual=BF.actual.ingresos-BF.actual.gastos;
+  const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
+  const margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null;
+  const margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null;
   $('brkFinSub').textContent=BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+' · importes en miles de millones de USD · ';
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
   let nota=BF.puente_completo
@@ -5759,10 +5763,6 @@ function renderBrkFinanzas(){
     box.appendChild(document.createTextNode('.'));
   }
   const compacto=window.innerWidth<900;
-  const resultadoOperativoActual=BF.actual.ingresos-BF.actual.gastos;
-  const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
-  const margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null;
-  const margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null;
   const flow=$('brkFlow');
   const height=Math.max(320,flow.clientHeight||Math.max(320,window.innerHeight-180));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
@@ -5814,8 +5814,8 @@ function renderBrkFinanzas(){
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c96c70',.36,.26);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75);
-    addFlow(revenue,operating,BF.operativo,operativoAnterior);
+    const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.36,.75);
+    addFlow(revenue,operating,BF.operativo,resultadoOperativoAnterior);
     if(BF.puente_completo){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5eaa83',.53,.12);
       const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#69b68a',.53,.50);
@@ -6014,21 +6014,38 @@ function fundirSonidoInicio(){
   sonidoInicioFadeFrame=requestAnimationFrame(avanzar);
 }
 function reproducirSonidoInicio(){
-  if(sonidoInicioEmitido)return;
+  if(sonidoInicioEmitido)return Promise.resolve();
   sonidoInicioEmitido=true;
-  try{
-    sonidoInicio.loop=false;
-    sonidoInicio.currentTime=0;
-    sonidoInicio.volume=0;
-    sonidoInicio.muted=false;
-    if(!sonidoInicio.paused){
-      fundirSonidoInicio();
-      return;
-    }
-    const reproduccion=sonidoInicio.play();
-    if(reproduccion&&typeof reproduccion.then==='function')reproduccion.then(fundirSonidoInicio).catch(()=>{});
-    else fundirSonidoInicio();
-  }catch(e){}
+  return new Promise(resolve=>{
+    let finalizado=false,temporizador=0;
+    const finalizar=()=>{
+      if(finalizado)return;
+      finalizado=true;
+      if(temporizador)window.clearTimeout(temporizador);
+      sonidoInicio.removeEventListener('ended',finalizar);
+      sonidoInicio.removeEventListener('error',finalizar);
+      if(sonidoInicioFadeFrame)cancelAnimationFrame(sonidoInicioFadeFrame);
+      sonidoInicioFadeFrame=0;
+      try{sonidoInicio.pause();sonidoInicio.volume=0;sonidoInicio.muted=true;sonidoInicio.currentTime=0;}catch(e){}
+      resolve();
+    };
+    sonidoInicio.addEventListener('ended',finalizar,{once:true});
+    sonidoInicio.addEventListener('error',finalizar,{once:true});
+    try{
+      sonidoInicio.loop=false;
+      try{sonidoInicio.currentTime=0;}catch(e){}
+      sonidoInicio.volume=0;
+      sonidoInicio.muted=false;
+      const reproduccion=sonidoInicio.paused||sonidoInicio.ended?sonidoInicio.play():Promise.resolve();
+      Promise.resolve(reproduccion).then(()=>{
+        if(finalizado)return;
+        fundirSonidoInicio();
+        const duracion=Number.isFinite(sonidoInicio.duration)&&sonidoInicio.duration>0
+          ?sonidoInicio.duration*1000+350:7000;
+        temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
+      }).catch(finalizar);
+    }catch(e){finalizar();}
+  });
 }
 
 const PISTAS_MUSICA=[
@@ -6043,17 +6060,19 @@ function volumenPistaMusica(pista){
  return Math.min(.035,Math.max(.015,VOLUMEN_MUSICA*Math.pow(10,(-18-lufs)/20)));
 }
 const reproductoresMusica=[new Audio(),new Audio()];
-reproductoresMusica.forEach(a=>{a.preload='none';a.volume=0;a.muted=true;});
+reproductoresMusica.forEach(a=>{a.preload='auto';a.volume=0;a.muted=true;});
 let musicaPreferida=(()=>{try{const valor=localStorage.getItem(CLAVE_MUSICA);return valor===null?true:valor==='on';}catch(e){return true;}})();
 let musicaActiva=false,musicaPreparada=false,musicaPreparando=false,musicaInicioSolicitado=false,musicaIntento=0;
 let indiceMusicaActiva=0,pistaMusicaActual=null,colaMusica=[],ultimaPistaMusica=null;
 let cambioMusica=false,animacionMusica=0,reintentoMusicaDesde=0;
 function pintarControlMusica(){
  const boton=$('musicToggle'),texto=$('musicToggleText');if(!boton)return;
- boton.setAttribute('aria-pressed',musicaActiva?'true':'false');
- boton.setAttribute('aria-label',musicaActiva?'Apagar música de fondo':musicaPreferida?'Reanudar música de fondo':'Activar música de fondo');
- boton.title=musicaActiva?'Apagar música de fondo':musicaPreferida?'Reanudar música de fondo':'Activar música de fondo';
- if(texto)texto.textContent=musicaActiva?'Música activada':musicaPreferida?'Reanudar música':'Música apagada';
+ const activa=musicaPreferida;
+ boton.setAttribute('aria-pressed',activa?'true':'false');
+ boton.setAttribute('aria-label',activa?'Apagar música de fondo':'Activar música de fondo');
+ boton.title=activa?'Apagar música de fondo':'Activar música de fondo';
+ boton.setAttribute('aria-busy',activa&&!musicaActiva?'true':'false');
+ if(texto)texto.textContent=activa?'Música activada':'Música apagada';
 }
 function guardarPreferenciaMusica(estado){
  musicaPreferida=!!estado;
@@ -6076,8 +6095,8 @@ function fundirEntradaMusica(audio){
  const intento=musicaIntento,volumen=volumenPistaMusica(pistaMusicaActual),inicio=performance.now();
  function paso(ahora){
   if(!musicaActiva||intento!==musicaIntento||audio!==reproductoresMusica[indiceMusicaActiva])return;
-  const p=Math.min(1,(ahora-inicio)/DURACION_ENTRADA_MUSICA_MS);
-  audio.volume=volumen*p;
+  const p=Math.max(0,Math.min(1,(ahora-inicio)/DURACION_ENTRADA_MUSICA_MS));
+  audio.volume=Math.max(0,Math.min(1,volumen*p));
   if(p<1)animacionMusica=requestAnimationFrame(paso);
   else animacionMusica=0;
  }
@@ -6143,8 +6162,9 @@ function fundirMusica(duracion=CRUCE_MUSICA_MS,forzado=false){
   function paso(ahora){
    if(intento!==musicaIntento)return;
    if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
-   const p=Math.min(1,(ahora-inicio)/duracion);
-   anterior.volume=volumenAnterior*(1-p);siguiente.volume=volumenSiguiente*p;
+   const p=Math.max(0,Math.min(1,(ahora-inicio)/duracion));
+   anterior.volume=Math.max(0,Math.min(1,volumenAnterior*(1-p)));
+   siguiente.volume=Math.max(0,Math.min(1,volumenSiguiente*p));
    if(p<1){animacionMusica=requestAnimationFrame(paso);return;}
    limpiarReproductorMusica(anterior);
    indiceMusicaActiva=indiceNuevo;pistaMusicaActual=pista;cambioMusica=false;reintentoMusicaDesde=0;pintarControlMusica();
@@ -6177,7 +6197,7 @@ reproductoresMusica.forEach((audio,indice)=>{
 });
 const botonMusica=$('musicToggle');
 if(botonMusica)botonMusica.addEventListener('click',()=>{
- if(musicaActiva||musicaPreparando||musicaPreparada||cambioMusica)detenerMusica(true);
+ if(musicaPreferida)detenerMusica(true);
  else iniciarMusica(true,true);
 });
 function iniciarMusicaPreferida(){if(musicaPreferida)iniciarMusica(false,true);}
@@ -6207,15 +6227,22 @@ function cerrarBienvenida(){
   finSplashPausado=true;
   pintarCuentaInicio();
   retirarPreparadoresAudioInicio();
-  reproducirSonidoInicio();
-  iniciarMusicaPreferida();
-  const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
-  if(nav)nav.removeAttribute('inert');
-  if(paginas)paginas.removeAttribute('inert');
-  const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
-  if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
-  if(finSplash)finSplash.classList.add('is-hidden');
-  window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
+  const estado=document.getElementById('finSplashStatus');
+  if(estado)estado.textContent='Reproduciendo sonido de entrada…';
+  const ingresar=document.getElementById('finSplashEnter');
+  if(ingresar)ingresar.disabled=true;
+  const pausa=document.getElementById('finSplashPause');
+  if(pausa)pausa.disabled=true;
+  reproducirSonidoInicio().then(()=>{
+    iniciarMusicaPreferida();
+    const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
+    if(nav)nav.removeAttribute('inert');
+    if(paginas)paginas.removeAttribute('inert');
+    const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
+    if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
+    if(finSplash)finSplash.classList.add('is-hidden');
+    window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
+  });
 }
 function avanzarCuentaInicio(ahora){
   if(finSplashCerrado||finSplashPausado)return;
