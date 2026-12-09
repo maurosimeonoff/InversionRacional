@@ -5816,6 +5816,12 @@ function renderBrkFinanzas(){
     const cambio=Math.round((c-p)/Math.abs(p)*100);
     return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'% i.a.';
   };
+  const variacionPorcentualBrk=(actual,anterior)=>{
+    const a=Number(actual),p=Number(anterior);
+    if(!Number.isFinite(a)||!Number.isFinite(p)||p===0)return 's/d';
+    const cambio=(a-p)/Math.abs(p)*100;
+    return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'%';
+  };
 
   const escaparHTML=valor=>String(valor??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tablaRespaldo=mensaje=>{
@@ -5848,7 +5854,7 @@ function renderBrkFinanzas(){
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
     const i=labels.length;
-    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+fmtPct(current,prior));
+    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+variacionPorcentualBrk(current,prior));
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -5857,7 +5863,7 @@ function renderBrkFinanzas(){
       sources.push(from);targets.push(to);flows.push(value);
       const rgb=colors[to].match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));
       flowColors.push('rgba(161,0,255,.28)');
-      flowComparisons.push([fmtG(value),fmtG(prior),fmtPct(value,prior)]);
+      flowComparisons.push([fmtG(value),fmtG(prior),variacionPorcentualBrk(value,prior)]);
     }
   };
   const coloresSegmentos=['#3f83ad','#477f9e','#527d99','#598ca4','#648a99','#6b879b','#71889a'];
@@ -5888,7 +5894,7 @@ function renderBrkFinanzas(){
       addFlow(net,attributable,BF.actual.atribuible,BF.anterior.atribuible);
     }
   }
-  const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
+  const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
     dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F7F1FC'},
