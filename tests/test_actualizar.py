@@ -2100,8 +2100,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Mellow Cafe Vibe", source)
         self.assertIn("if(audio.duration-audio.currentTime<=CRUCE_MUSICA_MS/1000+.5)fundirMusica();", source)
         self.assertIn("iniciarMusicaPreferida();", source)
-        self.assertIn("const entradaSonido=reproducirSonidoInicio();\\n  iniciarMusicaPreferida();\\n  entradaSonido.then(()=>{", source)
-        self.assertNotIn("reproducirSonidoInicio().then(()=>{\\n    iniciarMusicaPreferida();", source)
+        self.assertIn("const entradaSonido=reproducirSonidoInicio();\n  iniciarMusicaPreferida();\n  entradaSonido.then(()=>{", source)
+        self.assertNotIn("reproducirSonidoInicio().then(()=>{\n    iniciarMusicaPreferida();", source)
     def test_bienvenida_sin_scroll_y_ayuda_contextual_cabe_en_una_pantalla(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("body:has(#w.app-preparing)", source)
