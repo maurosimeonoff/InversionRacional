@@ -1,1 +1,2 @@
 Ejecución solicitada: backfill FactSet por cada día calendario hacia atrás hasta 01/01/2007; guardar resultados y reanudar desde cursor.
+Reintento 09/12/2026: iniciar la exploración completa si no existe cursor; reanudar desde el cursor versionado si ya existe.
