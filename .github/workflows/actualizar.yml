@@ -77,7 +77,7 @@ jobs:
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git add docs/index.html data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_dias_chequeados.csv
-          for f in data/sp500_forward_pe_lseg.csv data/sp500_total_return.csv data/sp500_shiller_earnings.csv; do
+          for f in data/sp500_forward_pe_lseg.csv data/sp500_total_return.csv; do
             if [ -s "$f" ]; then git add "$f"; fi
           done
           git commit -m "Actualización automática $(date -u +%F)" || echo "Sin cambios"
