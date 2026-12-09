@@ -293,9 +293,9 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_cartera_permite_entrar_a_fuente_y_volver_al_estado_anterior(self):
         source = self.source
         self.assertIn('id="drillBack"', source)
-        self.assertIn("$('spy100').onclick=()=>{limpiarNavegacion();w={S:100,Q:0,B:0}", source)
-        self.assertIn("$('qqq100').onclick=()=>{limpiarNavegacion();w={S:0,Q:100,B:0}", source)
-        self.assertIn("$('brk100').onclick=()=>{limpiarNavegacion();w={S:0,Q:0,B:100}", source)
+        self.assertIn("aplicarPesosPreset({S:100,Q:0,B:0},'spy100')", source)
+        self.assertIn("aplicarPesosPreset({S:0,Q:100,B:0},'qqq100')", source)
+        self.assertIn("aplicarPesosPreset({S:0,Q:0,B:100},'brk100')", source)
         self.assertIn("function volverExploracion()", source)
         self.assertIn("function entrarSector(sector)", source)
         self.assertIn("conectarClick('g3'", source)
@@ -2047,7 +2047,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
-        self.assertIn("P/E forward: %{y:.1f}x", source)
+        self.assertIn("P/G futura EPS: %{y:.1f}", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("ticksuffix:'%'", source)
         self.assertIn("symbol:'cross'", source)
@@ -2109,8 +2109,12 @@ class CacheYRiesgoTests(unittest.TestCase):
             "process.stdin.on('data',chunk=>source+=chunk);"
             "process.stdin.on('end',()=>new Function(source));"
         )
-        subprocess.run(
-            ["node", "-e", runner], input=script, encoding="utf-8", capture_output=True, check=True
+        resultado = subprocess.run(
+            ["node", "-e", runner], input=script, encoding="utf-8", capture_output=True
+        )
+        self.assertEqual(
+            resultado.returncode, 0,
+            "El JavaScript generado no compila en Node.\nSTDERR:\n" + resultado.stderr + "\nSTDOUT:\n" + resultado.stdout
         )
 
 
@@ -3988,7 +3992,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("tickformat:'.1f'", y2)
         self.assertNotIn("ticksuffix:'x'", y2)
         self.assertIn("margin:{l:66,r:78,t:42,b:42}", source)
-        self.assertIn("font:{size:13}", y2)
+        self.assertIn("font:{size:13,color:'#A100FF'}", y2)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
 
 
