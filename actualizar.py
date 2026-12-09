@@ -16,7 +16,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Valor:    no mostrar lo que no agrega valor ni repetir información (la fecha de consulta aparece una sola vez); sin títulos ni ejes redundantes.
 # Selector: se fija SPY (QQQ y BRK se reparten el resto en su proporción); luego QQQ (solo se ajusta BRK; SPY no se toca); si se mueve BRK se ajustan
 #           SPY y QQQ. Unidad mínima 1%. Siempre suma 100. Todo se recalcula en el navegador, sin volver a consultar las fuentes.
-# Gráficos: Cartera (asignación), Ponderación (posiciones principales configurables + resto, barras verticales y acumulado) y Consolidado.
+# Gráficos: Ponderación (posiciones principales configurables + resto, barras verticales y acumulado) y Consolidado.
 #           Ponderación ordena todos los activos por exposición final; el selector permite ajustar cuántas posiciones se muestran. Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
@@ -4494,14 +4494,7 @@ function limpiarNavegacion(){navStack.length=0;sectorDrill=null;industryDrill=nu
 function limpiarFiltrosExploracion(){
   Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});
 }
-function entrarFuente(k){
-  if(!['S','Q','B'].includes(k)||w[k]===100)return;
-  guardarNivel('g1');sectorDrill=null;industryDrill=null;
-  w={S:0,Q:0,B:0};w[k]=100;
-  filtrosDetalle.sector='';filtrosDetalle.industria='';
-  marcarPreset(({S:'spy100',Q:'qqq100',B:'brk100'})[k]);
-  sync();go();
-}
+
 function entrarSector(sector){
   if(sectorDrill||!SECTORES_GICS.includes(sector))return;
   if(!calc().all.some(r=>r.sector===sector))return;
