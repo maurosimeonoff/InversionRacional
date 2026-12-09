@@ -4052,6 +4052,36 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(len(base[(base["fuente"] == "FED / LSEG · control de empalme") & (base["rol"] == "control_solapamiento")]), 113)
         self.assertNotIn("SEC", set(base["fuente"]))
 
+    def test_backfill_se_detiene_y_guarda_cursor_ante_http_429(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_factset_backfill_checks.csv")
+            state_path = os.path.join(directorio, "sp500_factset_backfill_state.json")
+            pd.DataFrame({"fecha": ["2017-06-09"]}).to_csv(csv_path, index=False)
+            llamadas = []
+
+            def get(url, headers, timeout):
+                llamadas.append(url)
+                return types.SimpleNamespace(status_code=429, content=b"")
+
+            with patch.object(app, "SP500_CSV", csv_path), \
+                 patch.object(app, "SP500_BACKFILL_CHECKS", checks_path), \
+                 patch.object(app, "SP500_BACKFILL_STATE", state_path), \
+                 patch.object(app.requests, "get", side_effect=get), \
+                 patch.object(app.time, "sleep"):
+                resultado = app.actualizar_backfill_factset_historico(max_dias=2, workers=1)
+
+            self.assertTrue(resultado["rate_limited"])
+            self.assertEqual(len(llamadas), 1)
+            checks = pd.read_csv(checks_path)
+            self.assertEqual(int(checks.iloc[0]["http_status"]), 429)
+            self.assertEqual(checks.iloc[0]["status"], "error")
+            with open(state_path, encoding="utf-8") as archivo:
+                state = json.load(archivo)
+            self.assertEqual(state["cursor_date"], "2017-06-08")
+            self.assertFalse(state["complete"])
+            self.assertTrue(state["rate_limited_until"])
+
     def test_backfill_consulta_fecha_diaria_y_reanuda_sin_repetir(self):
         with tempfile.TemporaryDirectory() as directorio:
             csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")

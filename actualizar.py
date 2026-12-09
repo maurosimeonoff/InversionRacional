@@ -6877,6 +6877,8 @@ SP500_BACKFILL_CHECKS = os.path.join("data", "sp500_factset_backfill_checks.csv"
 SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
 SP500_BACKFILL_MIN_DATE = "2007-01-01"
 SP500_BACKFILL_PARSER_VERSION = "v1"
+SP500_BACKFILL_REQUEST_DELAY_SECONDS = 1.0
+SP500_BACKFILL_RETRY_COOLDOWN_HOURS = 18
 
 
 def actualizar_series_valoracion_sp500():
@@ -7193,12 +7195,12 @@ def _publicar_checkpoint_backfill_sp500():
         subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
 
 
-def actualizar_backfill_factset_historico(max_dias=None, workers=8):
+def actualizar_backfill_factset_historico(max_dias=None, workers=1):
     """Consulta cada fecha calendario y URL base/A/B hacia atrás hasta 01/01/2007.
 
-    200/parseado, 404 y PDF sin datos son terminales por versión de parser.
-    Los errores de red/HTTP son reintentables. El cursor y los CSV se guardan
-    por bloques para reanudar desde el primer día no comprobado.
+    Respeta la frecuencia de la fuente (una petición por segundo). Si FactSet devuelve
+    HTTP 429, registra el error, guarda el cursor en la fecha afectada y pausa el
+    proceso. Un workflow programado reintenta los errores tras el período de espera.
     """
     from concurrent.futures import ThreadPoolExecutor
 
@@ -7218,6 +7220,30 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
             state = {}
     else:
         state = {}
+
+    ahora = pd.Timestamp(AHORA)
+    if ahora.tzinfo is None:
+        ahora = ahora.tz_localize("America/Argentina/Buenos_Aires")
+    ahora_utc = ahora.tz_convert("UTC")
+    pausa_texto = state.get("rate_limited_until")
+    if pausa_texto:
+        try:
+            pausa = pd.Timestamp(pausa_texto)
+            if pausa.tzinfo is None:
+                pausa = pausa.tz_localize("America/Argentina/Buenos_Aires")
+            if pausa > ahora:
+                return {
+                    "complete": bool(state.get("complete")),
+                    "rate_limited": True,
+                    "deferred_until": pausa.isoformat(),
+                    "cursor_date": state.get("cursor_date"),
+                    "dias_explorados": 0,
+                    "reintentos": 0,
+                    "nuevos_pdf": 0,
+                    "consultas_registradas": 0,
+                }
+        except (TypeError, ValueError):
+            pass
 
     if state.get("parser_v") != SP500_BACKFILL_PARSER_VERSION:
         cursor = fechas.min().date() - timedelta(days=1)
@@ -7257,6 +7283,8 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
     intentadas, reintentos, nuevos_pdf = set(), 0, 0
 
     def consultar(dia, sufijo):
+        if int(workers) <= 1 and SP500_BACKFILL_REQUEST_DELAY_SECONDS > 0:
+            time.sleep(SP500_BACKFILL_REQUEST_DELAY_SECONDS)
         url = SP500_BASE_URL.format(dia.strftime("%m%d%y"))
         if sufijo:
             url = url[:-4] + sufijo + ".pdf"
@@ -7278,6 +7306,8 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
                 return registro, None
             if respuesta.status_code != 200 or not respuesta.content:
                 registro["error"] = f"HTTP {respuesta.status_code}" if respuesta.status_code != 200 else "PDF vacío"
+                if respuesta.status_code == 429:
+                    registro["error"] = "HTTP 429 · límite de solicitudes FactSet"
                 return registro, None
             try:
                 fila = _parsear_informe_sp500(respuesta.content, dia)
@@ -7304,10 +7334,20 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
     def procesar_lote(items):
         nonlocal raw, checks, reintentos, nuevos_pdf
         if not items:
-            return
-        with ThreadPoolExecutor(max_workers=max(1, int(workers))) as executor:
-            resultados = list(executor.map(lambda item: consultar(*item), items))
+            return None
+        resultados = []
+        if int(workers) <= 1:
+            for item in items:
+                resultado = consultar(*item)
+                resultados.append(resultado)
+                if resultado[0]["http_status"] == 429:
+                    break
+        else:
+            with ThreadPoolExecutor(max_workers=max(1, int(workers))) as executor:
+                resultados = list(executor.map(lambda item: consultar(*item), items))
+
         nuevas_filas, nuevos_checks = [], []
+        fecha_limitada = None
         for registro, fila in resultados:
             clave = (registro["dia"], registro["sufijo"])
             intentadas.add(clave)
@@ -7315,8 +7355,11 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
                 reintentos += 1
             mapa[clave] = (registro["status"], SP500_BACKFILL_PARSER_VERSION)
             nuevos_checks.append(registro)
+            if registro["http_status"] == 429:
+                fecha_limitada = datetime.strptime(registro["dia"], "%Y-%m-%d").date()
             if fila is not None:
                 nuevas_filas.append(fila)
+
         if nuevas_filas:
             columnas_raw = list(dict.fromkeys(list(raw.columns) + list(pd.DataFrame(nuevas_filas).columns)))
             raw = raw.reindex(columns=columnas_raw)
@@ -7327,11 +7370,39 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
         checks = pd.concat([checks, pd.DataFrame(nuevos_checks)], ignore_index=True)
         checks = checks.drop_duplicates(["dia", "sufijo"], keep="last")
         _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        return fecha_limitada
 
-    # Los errores técnicos se reintentan; los PDFs ya consultados no se descargan otra vez.
-    errores = checks[checks["status"] == "error"]
+    def detener_por_rate_limit(fecha):
+        espera = timedelta(hours=SP500_BACKFILL_RETRY_COOLDOWN_HOURS)
+        hasta = AHORA + espera
+        state.update({
+            "cursor_date": fecha.isoformat(),
+            "min_date": SP500_BACKFILL_MIN_DATE,
+            "parser_v": SP500_BACKFILL_PARSER_VERSION,
+            "updated_at": AHORA.isoformat(),
+            "rate_limited_until": hasta.isoformat(),
+            "rate_limited_date": fecha.isoformat(),
+            "complete": False,
+        })
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        return {
+            "complete": False, "rate_limited": True,
+            "deferred_until": hasta.isoformat(),
+            "cursor_date": state["cursor_date"],
+            "dias_explorados": 0, "reintentos": reintentos,
+            "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks),
+        }
+
+    # Reintentar primero los errores más antiguos; los intentados recientemente
+    # esperan el período de enfriamiento y no repiten una respuesta 429 en bucle.
+    errores = checks[checks["status"] == "error"].copy()
+    if not errores.empty:
+        errores["_checked_at"] = pd.to_datetime(errores["checked_at"], errors="coerce", utc=True)
+        cutoff = ahora_utc - pd.Timedelta(hours=SP500_BACKFILL_RETRY_COOLDOWN_HOURS)
+        errores = errores[errores["_checked_at"].isna() | (errores["_checked_at"] <= cutoff)]
+        errores = errores.sort_values(["_checked_at", "dia", "sufijo"], na_position="first")
     reintentar_items = []
-    for fila in errores.itertuples(index=False):
+    for fila in errores.head(min(300, max_dias * 3 if max_dias is not None else 300)).itertuples(index=False):
         try:
             dia = datetime.strptime(str(fila.dia), "%Y-%m-%d").date()
         except ValueError:
@@ -7339,18 +7410,23 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
         sufijo = str(fila.sufijo)
         if sufijo in sufijos:
             reintentar_items.append((dia, sufijo))
-    max_reintentos = min(300, max_dias * 3 if max_dias is not None else 300)
-    procesar_lote(reintentar_items[:max_reintentos])
+    fecha_limitada = procesar_lote(reintentar_items)
+    if fecha_limitada is not None:
+        return detener_por_rate_limit(fecha_limitada)
 
     if cursor < minimo:
         state.update({
             "cursor_date": minimo.isoformat(), "min_date": SP500_BACKFILL_MIN_DATE,
             "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
-            "complete": True,
+            "complete": True, "rate_limited_until": "",
         })
         _guardar_checkpoint_backfill_sp500(raw, checks, state)
-        return {"complete": True, "cursor_date": state["cursor_date"], "dias_explorados": 0,
-                "reintentos": reintentos, "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks)}
+        return {
+            "complete": True, "rate_limited": False,
+            "cursor_date": state["cursor_date"], "dias_explorados": 0,
+            "reintentos": reintentos, "nuevos_pdf": nuevos_pdf,
+            "consultas_registradas": len(checks),
+        }
 
     disponibles = max(0, (cursor - minimo).days + 1)
     cantidad = disponibles if max_dias is None else min(disponibles, max(0, int(max_dias)))
@@ -7366,7 +7442,9 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
                 if estado_previo not in terminales or version_previa != SP500_BACKFILL_PARSER_VERSION:
                     if clave not in intentadas:
                         tareas.append((dia, sufijo))
-        procesar_lote(tareas)
+        fecha_limitada = procesar_lote(tareas)
+        if fecha_limitada is not None:
+            return detener_por_rate_limit(fecha_limitada)
         explorados += len(bloque)
         siguiente = bloque[-1] - timedelta(days=1)
         state.update({
@@ -7374,6 +7452,7 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
             "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
             "complete": siguiente < minimo,
             "dias_explorados_total": int(state.get("dias_explorados_total", 0)) + len(bloque),
+            "rate_limited_until": "",
         })
         _guardar_checkpoint_backfill_sp500(raw, checks, state)
         if os.environ.get("SP500_BACKFILL_PUSH_CHECKPOINTS") == "1" and explorados % 90 == 0:
@@ -7384,10 +7463,12 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=8):
         state["cursor_date"], state["complete"] = minimo.isoformat(), True
     _guardar_checkpoint_backfill_sp500(raw, checks, state)
     return {
-        "complete": bool(completo), "cursor_date": state.get("cursor_date"),
+        "complete": bool(completo), "rate_limited": False,
+        "cursor_date": state.get("cursor_date"),
         "dias_explorados": explorados, "reintentos": reintentos,
         "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks),
     }
+
 
 
 def _numero_sp500(value, digits=None):
