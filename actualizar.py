@@ -5528,26 +5528,31 @@ function renderizarGraficoComparativa(trazas,layout,version){
   const id='cch',opciones={displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false,editable:true,edits:{shapePosition:true,axisTitleText:false}};
   return Promise.resolve().then(()=>Plotly.react(id,trazas,layout,opciones)).then(()=>({recuperado:false})).catch(error=>{
     if(version!==chartRenderVersion)return;
-    console.warn('Falló la actualización de Comparativa; se reconstruye el gráfico con una configuración básica.',error);
+    console.warn('Falló Plotly.react en Comparativa; se reconstruye el gráfico completo.',error);
     try{Plotly.purge(id)}catch(_){}
-    const simples=trazas.filter(t=>t.yaxis!=='y2').map(t=>({
-      x:t.x,y:t.y,name:t.name,type:'scatter',mode:t.mode||'lines',
-      connectgaps:false,showlegend:false,line:t.line||{}
-    }));
-    const grafico=$(id),alto=Math.max(260,grafico&&grafico.clientHeight||420);
-    const rangoX=layout&&layout.xaxis&&Array.isArray(layout.xaxis.range)?layout.xaxis.range:undefined;
-    const rangoY=layout&&layout.yaxis&&Array.isArray(layout.yaxis.range)?layout.yaxis.range:undefined;
-    const basico={
-      autosize:true,height:alto,margin:{l:62,r:14,t:10,b:38},
-      paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
-      showlegend:false,hovermode:'x',
-      xaxis:{type:'date',gridcolor:'#30283E',...(rangoX?{range:rangoX}:{})},
-      yaxis:{type:layout&&layout.yaxis&&layout.yaxis.type==='log'?'log':'linear',
-        gridcolor:'#30283E',...(rangoY?{range:rangoY}:{})}
-    };
-    return Promise.resolve().then(()=>Plotly.newPlot(id,simples,basico,{
-      displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false
-    })).then(()=>({recuperado:true}));
+    return Promise.resolve().then(()=>Plotly.newPlot(id,trazas,layout,opciones)).then(()=>({recuperado:true,modo:'completo'})).catch(errorCompleto=>{
+      if(version!==chartRenderVersion)return;
+      console.warn('Falló la reconstrucción completa; se aplica el modo básico.',errorCompleto);
+      try{Plotly.purge(id)}catch(_){}
+      const simples=trazas.filter(t=>t.yaxis!=='y2').map(t=>({
+        x:t.x,y:t.y,name:t.name,type:'scatter',mode:t.mode||'lines',
+        connectgaps:false,showlegend:false,line:t.line||{}
+      }));
+      const grafico=$(id),alto=Math.max(260,grafico&&grafico.clientHeight||420);
+      const rangoX=layout&&layout.xaxis&&Array.isArray(layout.xaxis.range)?layout.xaxis.range:undefined;
+      const rangoY=layout&&layout.yaxis&&Array.isArray(layout.yaxis.range)?layout.yaxis.range:undefined;
+      const basico={
+        autosize:true,height:alto,margin:{l:62,r:14,t:10,b:38},
+        paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+        showlegend:false,hovermode:'x',
+        xaxis:{type:'date',gridcolor:'#30283E',...(rangoX?{range:rangoX}:{})},
+        yaxis:{type:layout&&layout.yaxis&&layout.yaxis.type==='log'?'log':'linear',
+          gridcolor:'#30283E',...(rangoY?{range:rangoY}:{})}
+      };
+      return Promise.resolve().then(()=>Plotly.newPlot(id,simples,basico,{
+        displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false
+      })).then(()=>({recuperado:true,modo:'basico'}));
+    });
   });
 }
 function drawC(){
