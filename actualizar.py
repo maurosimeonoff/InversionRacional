@@ -4022,18 +4022,18 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1>.sc{flex:2 1 0!important;height:0!important;min-height:0;max-height:none;overflow:auto}
 #w .weight-head-side{flex:0 0 224px;width:224px}
 #w .positions-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
-#w .weight-head-side .coverage-control{display:grid;grid-template-columns:max-content 56px minmax(64px,1fr);align-items:center;gap:5px;width:100%;min-width:0}
-#w .positions-control label,#w .weight-head-side .coverage-control label{white-space:nowrap}
-#w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:56px;min-width:56px;padding:3px 4px;text-align:center}
+#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
+#w .positions-control,#w .weight-head-side .coverage-control{height:25px;min-height:25px;box-sizing:border-box}
+#w .positions-control label,#w .weight-head-side .coverage-control label{display:flex;align-items:center;height:25px;white-space:nowrap;line-height:1}
+#w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:56px;min-width:56px;height:25px;box-sizing:border-box;padding:3px 4px;text-align:center}
 #w .positions-control input[type=range],#w .weight-head-side .coverage-control input[type=range]{width:100%;min-width:0;height:13px}
 #w .tf th{font-size:12px!important}
 #w .tf td{font-size:14px!important;padding:8px 9px}
 #w .tf th:first-child{vertical-align:middle!important;text-align:center!important}
 @media(max-width:460px){
   #w .weight-head-side{flex-basis:194px;width:194px}
-  #w .positions-control{grid-template-columns:58px 50px minmax(70px,1fr);gap:5px}
-  #w .weight-head-side .coverage-control{grid-template-columns:max-content 50px minmax(42px,1fr);gap:4px}
-  #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:50px;min-width:50px}
+  #w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:58px 50px minmax(42px,1fr);gap:4px}
+  #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:50px;min-width:50px;height:25px}
 }
 
 /* Comparativa: reglas finales unificadas para lectura y ajuste de pantalla. */
@@ -4694,11 +4694,13 @@ function render(){
   const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
   const maxPosiciones=Math.max(1,visibleRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
-  const concentracion=fmtN(visibles.reduce((a,r)=>a+r.T,0),0)+'%';
+  const pesoSeleccionado=visibles.reduce((a,r)=>a+r.T,0);
+  const concentracion=scopeTotal>0?fmtN(100*pesoSeleccionado/scopeTotal,0)+'%':'0%';
+  const referenciaConcentracion=industryDrill?'de la industria':sectorDrill?'del sector':'de la cartera';
   const porcentajeActivos=visibleRows.length?Math.round(100*cantidad/visibleRows.length):0;
   $('s2').textContent=!visibleRows.length
     ?'No hay activos para la selección actual.'
-    :'El '+porcentajeActivos+'% de los activos concentra el '+concentracion+' de la cartera.';
+    :'El '+porcentajeActivos+'% de los activos concentra el '+concentracion+' '+referenciaConcentracion+'.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
   const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
