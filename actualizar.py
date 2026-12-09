@@ -7415,12 +7415,15 @@ def actualizar_backfill_factset_historico(max_dias=None, workers=1):
         errores = errores[errores["_checked_at"].isna() | (errores["_checked_at"] <= cutoff)]
     # Los cinco PDFs de 2017 ya respondieron 200, pero necesitan probarse de
     # nuevo con el parser de la plantilla antigua; no deben esperar el cooldown HTTP.
+    if not errores.empty:
+        errores["_prioridad"] = 1
     sin_match = checks[checks["status"] == "sin_match"].copy()
     if not sin_match.empty:
         sin_match["_checked_at"] = pd.to_datetime(sin_match["checked_at"], errors="coerce", utc=True)
+        sin_match["_prioridad"] = 0
         errores = pd.concat([sin_match, errores], ignore_index=True)
     if not errores.empty:
-        errores = errores.sort_values(["status", "_checked_at", "dia", "sufijo"],
+        errores = errores.sort_values(["_prioridad", "_checked_at", "dia", "sufijo"],
                                       ascending=[True, True, False, False], na_position="first")
     reintentar_items = []
     for fila in errores.head(min(300, max_dias * 3 if max_dias is not None else 300)).itertuples(index=False):
