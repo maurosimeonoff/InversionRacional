@@ -3679,10 +3679,14 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(conteos[3], 12)
         self.assertEqual(conteos[4], 9)
         self.assertEqual(conteos[5], 7)
-        self.assertIn(resultado["best"]["years"], (2, 3))
+        self.assertEqual(conteos[6], 6)
+        self.assertEqual(resultado["best"]["years"], 5)
+        self.assertEqual(resultado["best"]["n"], 7)
         self.assertGreaterEqual(resultado["best"]["n"], app.SP500_MIN_PARES_HORIZONTE)
-        self.assertFalse(next(x for x in resultado["diagnostics"] if x["years"] == 5)["eligible"])
-        for modelo in (resultado["one_year"], resultado["best"], resultado["five_year"]):
+        self.assertTrue(next(x for x in resultado["diagnostics"] if x["years"] == 5)["eligible"])
+        self.assertFalse(next(x for x in resultado["diagnostics"] if x["years"] == 6)["eligible"])
+        self.assertEqual(app.SP500_MIN_PARES_HORIZONTE, 7)
+        for modelo in resultado["horizons"].values():
             for anterior, siguiente in zip(modelo["points"], modelo["points"][1:]):
                 self.assertLessEqual(anterior["end"], siguiente["start"])
 
@@ -3703,21 +3707,23 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
         self.assertIn("04/12/26", html)
-        for element_id in ("spxGrowth", "spxReturnOne", "spxReturnBest"):
+        for element_id in ("spxGrowth", "spxReturnBest"):
             self.assertIn(f'id="{element_id}"', html)
-        for element_id in ("spxAnnualRelation", "spxPe", "spxPeDist"):
+        for element_id in ("spxReturnOne", "spxReturnOneStats", "spxAnnualRelation", "spxPe", "spxPeDist"):
             self.assertNotIn(f'id="{element_id}"', html)
         self.assertIn('id="spxLogToggle"', html)
-        self.assertIn("Escala log: Sí", html)
+        self.assertIn("Escala logarítmica: Sí", html)
         self.assertIn('data-spx-period="all" class="on"', html)
         self.assertIn("Índice base 100", html)
         self.assertIn("Ventanas no superpuestas", html)
         self.assertIn("retorno total anualizado", html)
         self.assertIn("R² ajustado", html)
-        self.assertIn("Revisión de la GPA esperada a 12 meses", html)
-        self.assertIn("La ganancia por acción a 12 meses", html)
+        self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
+        self.assertIn("Precio/ganancias previstas", html)
         self.assertIn("S&amp;P 500 · FactSet", html)
-        self.assertIn("Óptimo prioriza rendimiento frente a volatilidad negativa", html)
+        self.assertIn("mínimo 7 ventanas", html)
+        self.assertNotIn("P/E esperado", html)
+        self.assertNotIn("P/E inicial", html)
         self.assertNotIn("EPS forward", html)
         self.assertNotIn("P/E forward", html)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
