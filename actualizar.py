@@ -3228,7 +3228,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
 #w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(16px,3vw,34px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
-#w .fin-splash.is-loading{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1080px,100%);margin:auto;display:flex;flex-direction:column;gap:clamp(14px,2.6vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
 #w .fin-splash-content::before{content:"";position:absolute;z-index:-1;inset:-13% -10%;border-radius:48%;background:radial-gradient(ellipse at 68% 45%,rgba(161,0,255,.12),rgba(255,80,160,.055) 42%,transparent 73%);filter:blur(38px);opacity:.72;pointer-events:none;animation:fin-splash-glow 5.2s ease-in-out infinite alternate}
@@ -4247,14 +4246,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 #optWeightDonut{display:block;flex:1 1 0;width:100%;height:100%;min-height:100px}
 </style>
 <div id="w" class="app-preparing">
-<div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
+<div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
  <div class="fin-splash-content">
   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
   <div class="fin-splash-main">
    <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async"></div>
    <div class="fin-splash-copy">
     <div class="fin-splash-kicker">Una idea para empezar <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span></div>
-    <blockquote class="fin-splash-quote" id="finSplashQuote"></blockquote>
+    <blockquote class="fin-splash-quote" id="finSplashQuote">Preparando una idea de Warren Buffett…</blockquote>
     <div class="fin-splash-source" id="finSplashSource"></div>
    </div>
   </div>
@@ -4546,10 +4545,6 @@ const CITA_BUFFETT_ACTUAL=(function(){
     a.title='Abrir la fuente primaria original';
     fuente.replaceChildren(autor,document.createTextNode(' · '),a);
   }
-  const bienvenida=$('finSplash');
-  if(bienvenida)bienvenida.classList.remove('is-loading');
-  const app=$('w');
-  if(app)app.classList.remove('app-preparing');
   return cita;
 })();
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
@@ -6269,6 +6264,8 @@ function cerrarBienvenida(){
     const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
     if(nav)nav.removeAttribute('inert');
     if(paginas)paginas.removeAttribute('inert');
+    const app=document.getElementById('w');
+    if(app)app.classList.remove('app-preparing');
     const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
     if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
     if(finSplash)finSplash.classList.add('is-hidden');
