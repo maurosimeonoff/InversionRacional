@@ -16,7 +16,7 @@ La selección evita percusión marcada y cambios dramáticos: combina dos piezas
 - **Above The Clouds** — piano y capas ambientales livianas; 4:04. [Ficha y licencia](https://sonvela.site/library/above-the-clouds-john-bartmann).
 - **Somewhere Nice** — guitarra acústica y teclas cálidas, con nivel muy parejo; 2:22. [Ficha y licencia](https://sonvela.site/library/somewhere-nice-john-bartmann).
 
-Los enlaces directos a los MP3 se mantienen en \`actualizar.py\`; las pistas se transmiten desde Hugging Face y no se incorporan al HTML generado. El volumen se mantiene bajo y se ajusta de forma aproximada según la sonoridad publicada de cada vista previa. La entrada desde silencio dura 8 segundos y los cambios entre pistas usan fundidos cruzados de 8 segundos.
+Los enlaces directos a los MP3 se mantienen en `actualizar.py`; las pistas se transmiten desde Hugging Face y no se incorporan al HTML generado. El volumen se mantiene bajo y se ajusta de forma aproximada según la sonoridad publicada de cada vista previa. La entrada desde silencio dura 8 segundos y los cambios entre pistas usan fundidos cruzados de 8 segundos.
 
 La pista siguiente se selecciona de una cola aleatoria sin repetición inmediata. Apagar la música detiene y descarga los reproductores; volver a activarla inicia otra pista. Durante la bienvenida, el reproductor se prepara en silencio y recién se vuelve audible al ingresar. El control lateral permite apagarla o reanudarla; la preferencia queda guardada localmente.
 
