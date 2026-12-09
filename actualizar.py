@@ -4443,7 +4443,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución del precio con la expectativa de EPS de consenso a doce meses.',
     para:'<ul><li>Precio y EPS forward se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra la P/G futura EPS. Las líneas punteadas distinguen la proyección futura.</li></ul>',
-    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Yardeni conserva 44 muestras trimestrales aproximadas de Operating EPS forward (1979–1989), con tolerancia visual estimada de ±USD 1.50 y sin interpolación; permanecen separadas.</li><li>Fed/LSEG y FactSet conservan definiciones y frecuencias propias. El gráfico activo todavía utiliza FactSet; los tramos históricos no están integrados.</li></ul>'
+    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Yardeni conserva 44 muestras trimestrales aproximadas de Operating EPS forward (1979–1989), con tolerancia visual estimada de ±USD 1.50 y sin interpolación; junto con Fed/LSEG permanece separado de FactSet. El gráfico activo todavía utiliza únicamente FactSet.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
