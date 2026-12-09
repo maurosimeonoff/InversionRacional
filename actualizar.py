@@ -3538,9 +3538,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-card{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:7px 9px;border:1px solid #342B40;border-radius:9px;background:linear-gradient(145deg,#15111B,#100D15)}
 #w #p6 .spx-evolution{grid-column:auto}
 #w #p6 .spx-card-head{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
-#w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:12px;font-weight:750;letter-spacing:.025em}
-#w #p6 .spx-card-head>span{color:#A69DB4;font-size:10px;white-space:nowrap}
-#w #p6 .spx-statline{flex:0 0 auto;min-height:15px;margin:3px 0 3px;color:#C9C0D3;font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
+#w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:15px;font-weight:750;letter-spacing:.025em}
+#w #p6 .spx-card-head>span{color:#A69DB4;font-size:12px;white-space:nowrap}
+#w #p6 .spx-statline{flex:0 0 auto;min-height:18px;margin:2px 0 3px;color:#C9C0D3;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
 #w #p6 .spx-chart{flex:1 1 auto;width:100%;height:100%;min-height:0}
 #w #p6 .spx-fill{flex:1 1 auto;min-height:0}
 #w #p3 .spx-method-notes{color:#C9C0D3;font-size:11px;line-height:1.5}
@@ -4362,7 +4362,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2>Precio y ganancias previstas a 12 meses</h2><span>Precio y EPS forward · base 100 | P/E forward · eje derecho</span></div>
+  <div class="spx-card-head"><h2>Precio y EPS esperado a 12 meses</h2><span>Precio y EPS · base 100 | P/G futura EPS · eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
   <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y expectativa de ganancias a 12 meses del S&amp;P 500, con P/E forward"></div>
  </article>
@@ -4440,7 +4440,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la expectativa de EPS de consenso a doce meses.',
     para:'<ul><li>Precio y EPS forward se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra el P/E forward. Las líneas punteadas distinguen la proyección futura.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra la P/G futura EPS. Las líneas punteadas distinguen la proyección futura.</li></ul>',
     premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Las series de Yardeni, Fed/LSEG y FactSet conservan sus definiciones, frecuencias y precisiones originales; no se consideran idénticas.</li></ul>'
   }
 };
@@ -6229,7 +6229,7 @@ function renderSPX(){
  $('spxSubtitle').textContent=meta.latest?'Último informe de FactSet: '+meta.latest:'Datos no disponibles';
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · Precio/ganancias previstas: '+spxFmt(m.pe,0)+'x · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · P/G futura EPS: '+spxFmt(m.pe,1) · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
  const revisions=meta.revisions||[],labels={30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
  $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,0)+'</b> ('+r.elapsed_days+' días)').join(' · ');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
@@ -6246,25 +6246,25 @@ function drawSPX(period,scale){
  const xStart=shown[0].date,xEnd=projection.length?projection[projection.length-1].date:rows[rows.length-1].date;
  const basePrice=Number(shown[0].price),baseEps=Number(shown[0].eps),last=shown[shown.length-1];
  const growthPrice=(Number(last.price)/basePrice-1)*100,growthEps=(Number(last.eps)/baseEps-1)*100;
- const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1)+'x';
- $('spxGrowthStats').textContent='Desde '+xStart+' · Precio '+spxSigned(growthPrice,0)+' · EPS forward '+spxSigned(growthEps,0)+' · P/E forward '+fmtPe(peStats.pe);
+ const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1);
+ $('spxGrowthStats').textContent='Desde '+xStart+' · Precio '+spxSigned(growthPrice,0)+' · EPS forward '+spxSigned(growthEps,0)+' · P/G futura EPS '+fmtPe(peStats.pe);
  const priceIndex=shown.map(r=>Number(r.price)/basePrice*100),epsIndex=shown.map(r=>Number(r.eps)/baseEps*100);
  const peHistory=shown.map(r=>Number(r.pe)),peProjection=projection.map(r=>Number(r.pe));
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  Plotly.react('spxGrowth',[
   {x:shown.map(r=>r.date),y:priceIndex,name:'Precio · base 100',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
   {x:shown.map(r=>r.date),y:epsIndex,name:'EPS forward · base 100',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>EPS forward a 12 meses · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'P/E forward',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.9},hovertemplate:'%{x|%d/%m/%Y}<br>P/E forward: %{y:.1f}x<extra></extra>'},
+  {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'P/G futura EPS',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.9},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS: %{y:.1f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEps*100),name:'Proyección de ganancias a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancias previstas proyectadas · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Proyección del P/E · FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/E proyectado: %{y:.1f}x<extra></extra>'}
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEps*100),name:'Proyección de EPS a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancias previstas proyectadas · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Proyección de P/G futura EPS · FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS proyectada: %{y:.1f}<extra></extra>'}
  ],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:11},
-  margin:{l:62,r:72,t:52,b:34},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.2,font:{size:9,color:'#D8CEE1'}},
-  xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:10}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',tickformat:'.0f',ticksuffix:'x',title:{text:'Precio / ganancias · veces',font:{size:10,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:10,color:'#A100FF'},automargin:true},
-  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:11}},uirevision:'spx-growth-'+period+'-'+scale
+  margin:{l:66,r:78,t:42,b:42},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.04,xanchor:'left',yanchor:'bottom',font:{size:11,color:'#D8CEE1'}},
+  xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
+  yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},automargin:true},
+  yaxis2:{type:'linear',tickformat:'.1f',title:{text:'P/G futura EPS',font:{size:13,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:12,color:'#A100FF'},automargin:true},
+  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:13}},uirevision:'spx-growth-'+period+'-'+scale
  },cfg);
 }
 
@@ -7465,7 +7465,7 @@ def procesar_datos_sp500(update_error=None):
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
         + ". La expectativa de EPS forward corresponde al consenso a doce meses y se deriva del precio del índice dividido por el P/E forward informado por FactSet. "
-        + "El gráfico compara únicamente precio y expectativa de ganancias futura; el P/E mostrado es forward. No incluye EPS realizado, trailing ni múltiplos ex post. "
+        + "El gráfico compara únicamente precio y expectativa de ganancias futura; la P/G futura EPS es el múltiplo implícito del consenso forward a doce meses. No incluye EPS realizado, trailing ni múltiplos ex post. "
         + "Las series se indexan en base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
         + "La proyección futura combina el objetivo de precio vigente (hasta 21 días) con la ganancia por acción prevista. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
