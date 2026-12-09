@@ -4670,10 +4670,11 @@ function seleccionarFuenteMacro(etiqueta){
   consolidadoAutoCompletado=true;
   consolidadoFadePendiente=false;
   sectorDrill=null;industryDrill=null;
+  const anteriores={...w};
   w={...seleccion.w};
   marcarPreset(seleccion.preset);
   sync();
-  marcarCarteraDirty();
+  if(w.S!==anteriores.S||w.Q!==anteriores.Q||w.B!==anteriores.B)marcarCarteraDirty();
   go();
 }
 
@@ -4950,7 +4951,7 @@ function marcarPreset(id,guardar=true){
   if(guardar)LS.set(PRESET_KEY,id);
 }
 function aplicarPesosPreset(pesos,preset){
-  const cambio=p['S']!==w.S||pesos.Q!==w.Q||pesos.B!==w.B;
+  const cambio=pesos.S!==w.S||pesos.Q!==w.Q||pesos.B!==w.B;
   w={...pesos};
   marcarPreset(preset);sync();go();
   if(cambio)marcarCarteraDirty();
