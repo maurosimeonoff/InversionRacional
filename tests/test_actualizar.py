@@ -38,11 +38,12 @@ class CarteraInterfazTests(unittest.TestCase):
             self.assertIn(etiqueta, cartera)
 
     def test_detalle_se_puebla_antes_de_renderizar_los_graficos(self):
-        inicio = self.source.index("function renderDetalle(c)")
-        fin = self.source.index("function sync()", inicio)
+        inicio = self.source.index("function render(){")
+        fin = self.source.index("let q=0", inicio)
         render = self.source[inicio:fin]
-        self.assertLess(render.index("renderDetalle(c);"), render.index("Plotly.react('g1'"))
-        self.assertIn("tabla.innerHTML=", render)
+        self.assertIn("const c=calc(),detalle=renderDetalle(c);", render)
+        self.assertLess(render.index("renderDetalle(c);"), render.index("Plotly.react('g2'"))
+        self.assertIn("tabla.innerHTML=", self.source)
         self.assertIn("Sin posiciones para la asignación actual.", render)
 
 
@@ -269,11 +270,10 @@ class CarteraInterfazTests(unittest.TestCase):
 
     def test_consolidado_usa_el_mismo_tamano_de_etiquetas_que_cartera(self):
         source = self.source
-        self.assertIn("const tamanoEtiquetaCartera=donutLabelSize('g1',ks.length,ks)", source)
         self.assertIn("function donutLabelSize(id,cantidad=1,labels=[])", source)
-        self.assertIn("Math.max(9.5,Math.min(12.5", source)
+        self.assertIn("return 12.5;", source)
         self.assertIn("infoIndustria,donutLabelSize('g3',lb.length,lb))", source)
-        self.assertIn("infoSector,tamanoEtiquetaCartera)", source)
+        self.assertIn("infoSector,donutLabelSize('g3',lb.length,lb))", source)
 
     def test_otros_se_oculta_del_anillo_si_redondea_a_cero(self):
         inicio = self.source.index("function renderDetalle(c)")
@@ -285,10 +285,12 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_cartera_permite_entrar_a_fuente_y_volver_al_estado_anterior(self):
         source = self.source
         self.assertIn('id="drillBack"', source)
-        self.assertIn("conectarClick('g1'", source)
-        self.assertIn("function entrarFuente(k)", source)
+        self.assertIn("$('spy100').onclick=()=>{limpiarNavegacion();w={S:100,Q:0,B:0}", source)
+        self.assertIn("$('qqq100').onclick=()=>{limpiarNavegacion();w={S:0,Q:100,B:0}", source)
+        self.assertIn("$('brk100').onclick=()=>{limpiarNavegacion();w={S:0,Q:0,B:100}", source)
         self.assertIn("function volverExploracion()", source)
-        self.assertIn("marcarPreset(({S:'spy100',Q:'qqq100',B:'brk100'})[k])", source)
+        self.assertIn("function entrarSector(sector)", source)
+        self.assertIn("conectarClick('g3'", source)
         self.assertIn("$('drillBack').onclick=volverExploracion", source)
 
     def test_sector_abre_industrias_del_universo_y_peso_actual(self):

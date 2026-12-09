@@ -4480,6 +4480,7 @@ const fmtCache=new Map(),fmtN=(v,d=0)=>{
   return f.format(Math.abs(n)<5e-10?0:n);
 };
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
+const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
 function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;const pull=Array(n).fill(0);pull[p.pointNumber]=.025;Plotly.restyle(el,{pull:[pull]},[0]);}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;Plotly.restyle(el,{pull:[Array(n).fill(0)]},[0]);}else Plotly.restyle(el,{opacity:1});});}
 function conectarClick(id,accion){
   const el=$(id);if(!el)return;
@@ -4701,7 +4702,7 @@ function render(){
     const gruposSector=[...porSector.values()].filter(g=>g.sector!=='Otros'||(scopeTotal>0&&Math.round(100*g.T/scopeTotal)>0)).sort((a,b)=>b.T-a.T);
     const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
     const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
-    Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,tamanoEtiquetaCartera)],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
+    Plotly.react('g3',[pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{
@@ -5880,11 +5881,12 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
-// Un único reproductor. El primer gesto real durante la lectura lo habilita en silencio;
-// el sonido se reproduce recién al cerrar la bienvenida.
+// El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.
+// Al ingresar, se reinicia una sola vez y aumenta suavemente hasta un volumen bajo.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
-sonidoInicio.preload='auto';sonidoInicio.volume=.30;sonidoInicio.load();
-let sonidoInicioEmitido=false,sonidoInicioHabilitado=false,sonidoInicioPreparando=false,sonidoInicioIntento=0;
+sonidoInicio.preload='auto';sonidoInicio.volume=0;sonidoInicio.muted=true;sonidoInicio.load();
+const VOLUMEN_FINAL_SONIDO=.10,DURACION_FADE_SONIDO=1900;
+let sonidoInicioEmitido=false,sonidoInicioHabilitado=false,sonidoInicioPreparando=false,sonidoInicioFadeFrame=0;
 function retirarPreparadoresAudioInicio(){
   window.removeEventListener('pointerdown',prepararAudioLectura,true);
   window.removeEventListener('touchstart',prepararAudioLectura,true);
@@ -5894,54 +5896,61 @@ function prepararAudioLectura(event){
   const bienvenida=document.getElementById('finSplash');
   if(!event.isTrusted||sonidoInicioHabilitado||sonidoInicioPreparando||sonidoInicioEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
   sonidoInicioPreparando=true;
-  const intento=++sonidoInicioIntento;
   try{
-    sonidoInicio.pause();
-    sonidoInicio.currentTime=0;
+    sonidoInicio.volume=0;
     sonidoInicio.muted=true;
+    sonidoInicio.loop=true;
     const preparacion=sonidoInicio.play();
     if(preparacion&&typeof preparacion.then==='function'){
       preparacion.then(()=>{
-        if(intento!==sonidoInicioIntento||sonidoInicioEmitido)return;
-        sonidoInicio.pause();
-        sonidoInicio.currentTime=0;
-        sonidoInicio.muted=false;
         sonidoInicioPreparando=false;
         sonidoInicioHabilitado=true;
-        retirarPreparadoresAudioInicio();
+        if(!sonidoInicioEmitido)retirarPreparadoresAudioInicio();
       }).catch(()=>{
-        if(intento!==sonidoInicioIntento||sonidoInicioEmitido)return;
+        sonidoInicio.loop=false;
         sonidoInicio.pause();
         sonidoInicio.currentTime=0;
-        sonidoInicio.muted=false;
         sonidoInicioPreparando=false;
       });
     }else{
-      sonidoInicio.pause();
-      sonidoInicio.currentTime=0;
-      sonidoInicio.muted=false;
       sonidoInicioPreparando=false;
       sonidoInicioHabilitado=true;
       retirarPreparadoresAudioInicio();
     }
   }catch(e){
-    sonidoInicio.muted=false;
+    sonidoInicio.loop=false;
     sonidoInicioPreparando=false;
   }
 }
 window.addEventListener('pointerdown',prepararAudioLectura,{capture:true,passive:true});
 window.addEventListener('touchstart',prepararAudioLectura,{capture:true,passive:true});
 window.addEventListener('keydown',prepararAudioLectura,true);
+function fundirSonidoInicio(){
+  if(sonidoInicioFadeFrame)cancelAnimationFrame(sonidoInicioFadeFrame);
+  const inicio=performance.now();
+  function avanzar(volver){
+    const progreso=Math.min(1,Math.max(0,(volver-inicio)/DURACION_FADE_SONIDO));
+    sonidoInicio.volume=VOLUMEN_FINAL_SONIDO*progreso;
+    if(progreso<1)sonidoInicioFadeFrame=requestAnimationFrame(avanzar);
+    else sonidoInicioFadeFrame=0;
+  }
+  sonidoInicioFadeFrame=requestAnimationFrame(avanzar);
+}
 function reproducirSonidoInicio(){
   if(sonidoInicioEmitido)return;
   sonidoInicioEmitido=true;
-  sonidoInicioIntento++;
   try{
-    sonidoInicio.pause();
+    sonidoInicio.loop=false;
     sonidoInicio.currentTime=0;
+    sonidoInicio.volume=0;
     sonidoInicio.muted=false;
+    if(!sonidoInicio.paused){
+      fundirSonidoInicio();
+      return;
+    }
     const reproduccion=sonidoInicio.play();
-    if(reproduccion&&typeof reproduccion.catch==='function')reproduccion.catch(()=>{});
+    if(reproduccion&&typeof reproduccion.then==='function')reproduccion.then(fundirSonidoInicio).catch(()=>{});
+    else fundirSonidoInicio();
   }catch(e){}
 }
 
