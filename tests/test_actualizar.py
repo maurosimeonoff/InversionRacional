@@ -465,6 +465,7 @@ class CarteraInterfazTests(unittest.TestCase):
         script = (
             "let vistaConsolidado='macro',consolidadoAutoCompletado=false,consolidadoAutoTimer=0,consolidadoFadePendiente=false;"
             "let tab=1,sectorDrill=null,industryDrill=null,callback=null,delay=0,dibujados=0;"
+            "const $=id=>({classList:{contains:()=>false}});"
             "const window={setTimeout(fn,ms){callback=fn;delay=ms;return 23;}};const go=()=>dibujados++;"
             + funcion
             + ";programarCambioAutomaticoConsolidado();callback();"
@@ -472,6 +473,33 @@ class CarteraInterfazTests(unittest.TestCase):
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), ["sectores", True, True, 4200, 1])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the welcome-to-macro transition")
+    def test_consolidado_inicia_su_transicion_despues_de_la_bienvenida(self):
+        source = self.source
+        inicio = source.index("function programarCambioAutomaticoConsolidado(){")
+        fin = source.index("\nfunction renderDetalle", inicio)
+        funcion = source[inicio:fin]
+        cierre_inicio = source.index("function cerrarBienvenida(){")
+        cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
+        cierre = source[cierre_inicio:cierre_fin]
+        self.assertIn("if(tab===1)programarCambioAutomaticoConsolidado();", cierre)
+        self.assertLess(
+            cierre.index("app.classList.remove('app-preparing')"),
+            cierre.index("if(tab===1)programarCambioAutomaticoConsolidado();")
+        )
+        script = (
+            "let vistaConsolidado='macro',consolidadoAutoCompletado=false,consolidadoAutoTimer=0,consolidadoFadePendiente=false;"
+            "let tab=1,sectorDrill=null,industryDrill=null,preparando=true,callback=null,delay=0,dibujados=0;"
+            "const $=id=>id==='w'?{classList:{contains:()=>preparando}}:null;"
+            "const window={setTimeout(fn,ms){callback=fn;delay=ms;return 23;}};const go=()=>dibujados++;"
+            + funcion
+            + ";programarCambioAutomaticoConsolidado();const bloqueado=callback===null;"
+            + "preparando=false;programarCambioAutomaticoConsolidado();const programado=typeof callback==='function';"
+            + "callback();console.log(JSON.stringify([bloqueado,programado,delay,vistaConsolidado,consolidadoFadePendiente,dibujados]));"
+        )
+        resultado = subprocess.run([ "node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), [True, True, 4200, "sectores", True, 1])
 
     def test_resumen_de_sector_y_categorias_usa_solo_activos_filtrados(self):
         source = self.source
