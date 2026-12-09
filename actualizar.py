@@ -4441,7 +4441,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución del precio con la expectativa de EPS de consenso a doce meses.',
     para:'<ul><li>Precio y EPS forward se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra la P/G futura EPS. Las líneas punteadas distinguen la proyección futura.</li></ul>',
-    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Las series de Yardeni, Fed/LSEG y FactSet conservan sus definiciones, frecuencias y precisiones originales; no se consideran idénticas.</li></ul>'
+    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por la P/G futura EPS de la misma fecha.</li><li>Las series de Yardeni, Fed/LSEG y FactSet conservan sus definiciones, frecuencias y precisiones originales; no se consideran idénticas.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -6259,8 +6259,8 @@ function drawSPX(period,scale){
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEps*100),name:'Proyección de EPS a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancias previstas proyectadas · base 100: %{y:.1f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Proyección de P/G futura EPS · FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS proyectada: %{y:.1f}<extra></extra>'}
  ],{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:11},
-  margin:{l:66,r:78,t:42,b:42},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.04,xanchor:'left',yanchor:'bottom',font:{size:11,color:'#D8CEE1'}},
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
+  margin:{l:66,r:76,t:32,b:28},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},automargin:true},
   yaxis2:{type:'linear',tickformat:'.1f',title:{text:'P/G futura EPS',font:{size:13,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:12,color:'#A100FF'},automargin:true},
@@ -7262,7 +7262,7 @@ def analizar_pares_pe_retorno_precio_sp500(pe_mensual, precio_mensual, anios=5):
 
 
 def cargar_analisis_valoracion_sp500():
-    """Lee el P/E mensual LSEG/IBES y el índice mensual de precio ^GSPC."""
+    """Lee el P/G futura EPS mensual LSEG/IBES y el índice mensual de precio ^GSPC."""
     if not os.path.isfile(SP500_FORWARD_PE_CSV) or not os.path.isfile(SP500_PRICE_CSV):
         return analizar_pares_pe_retorno_precio_sp500(pd.DataFrame(), pd.DataFrame())
     try:
@@ -7464,7 +7464,7 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La expectativa de EPS forward corresponde al consenso a doce meses y se deriva del precio del índice dividido por el P/E forward informado por FactSet. "
+        + ". La expectativa de EPS forward corresponde al consenso a doce meses y se deriva del precio del índice dividido por el P/G futura EPS informada por FactSet. "
         + "El gráfico compara únicamente precio y expectativa de ganancias futura; la P/G futura EPS es el múltiplo implícito del consenso forward a doce meses. No incluye EPS realizado, trailing ni múltiplos ex post. "
         + "Las series se indexan en base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
@@ -7526,7 +7526,7 @@ def actualizar_fila_fecha_sp500(payload):
     chequeo = escape(str(spx.get("updated") or "s/d"))
     payload["fechas"] += (
         f"<tr><td>S&amp;P 500 · FactSet</td><td>{ultima}</td>"
-        f"<td>Precio y EPS de consenso forward a 12 meses; P/E forward, último chequeo {chequeo}</td></tr>"
+        f"<td>Precio y EPS de consenso forward a 12 meses; P/G futura EPS, último chequeo {chequeo}</td></tr>"
     )
     analisis = spx.get("valuation_returns", {})
     desde = escape(str(analisis.get("from") or "s/d"))
@@ -7798,8 +7798,8 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica el P/E forward, se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
-        "<li><b>Valuación:</b> se muestra el P/E forward de la misma fecha. Las fuentes conservan sus definiciones y frecuencias; Yardeni expresa Operating EPS forward y Fed/LSEG utiliza consenso IBES.</li>"
+        "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica la P/G futura EPS, se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
+        "<li><b>Valuación:</b> se muestra la P/G futura EPS de la misma fecha (métrica forward). Las fuentes conservan sus definiciones y frecuencias; Yardeni expresa Operating EPS forward y Fed/LSEG utiliza consenso IBES.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
 
