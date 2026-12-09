@@ -416,7 +416,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("name:'Cobertura'", source)
         self.assertIn("acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0)", source)
         self.assertIn("Cobertura: %{y:.1f}%", source)
-        self.assertIn("title:{text:'Cobertura',font:{size:13,color:'#7500C0'}}", source)
+        self.assertIn("title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#7500C0'}}", source)
         self.assertIn("ticksuffix:'%'", source)
         self.assertIn("cliponaxis:true", source)
         self.assertIn("size:cantidad<=8?10:9", source)
