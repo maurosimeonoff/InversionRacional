@@ -3603,6 +3603,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(resultado["revisions"][-1]["days"], 365)
         self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
         realizadas = [fila for fila in resultado["series"] if fila["realized_eps"] is not None]
+        self.assertGreater(len(realizadas), 100)
         if realizadas:
             primera = realizadas[0]
             self.assertEqual(
@@ -3760,7 +3761,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertNotIn('id="spxReturnFive"', html)
         self.assertIn("Ganancia realizada TTM · base 100", html)
         self.assertIn("P/E ex post", html)
-        self.assertIn("FactSet trailing 12 meses", html)
+        self.assertIn("P/E trailing 12 meses", html)
         self.assertNotIn("spxReturnFive", html)
         self.assertNotIn("R² ajustado", html)
         self.assertNotIn("Regresión lineal", html)
