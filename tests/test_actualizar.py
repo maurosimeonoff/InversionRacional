@@ -2739,7 +2739,10 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_eje_derecho_ponderacion_muestra_cobertura_acumulada_porcentual(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("tickformat:'.1f',ticksuffix:'%'", source)
+        self.assertIn("tickformat:'.0f',ticksuffix:'%'", source)
+        self.assertIn("const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25))", source)
+        self.assertIn("const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje)", source)
+        self.assertIn("tickvals:marcasEje", source)
         self.assertIn("title:{text:'Cobertura acumulada (%)'", source)
         self.assertIn("hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'", source)
 
@@ -3282,7 +3285,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("aplicarPesosPreset({S:0,Q:0,B:100},'brk100')", source)
         self.assertIn("marcarPreset('es')", source)
         self.assertIn('id="equalWeights"', source)
-        self.assertIn("w={S:34,Q:33,B:33}", source)
+        self.assertIn("aplicarPesosPreset({S:34,Q:33,B:33},'equalWeights')", source)
         self.assertLess(source.index('id="nav5"'), source.index('id="nav4"'))
         self.assertIn("turnover=v.reduce", source)
         self.assertIn("animarCartera();", source)
