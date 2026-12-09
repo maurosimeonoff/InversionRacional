@@ -19,6 +19,7 @@ on:
       - docs/media/**
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
+      - .github/workflows/backfill_factset_ttm.yml
   pull_request:
     paths:
       - actualizar.py
@@ -31,6 +32,8 @@ on:
       - data/sp500_forward_pe_lseg.csv
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
+      - .github/workflows/backfill_factset_ttm.yml
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -57,18 +60,6 @@ jobs:
         run: |
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
-      - name: Completar EPS TTM histórico desde los informes PDF de FactSet
-        run: python actualizar.py --backfill-factset-trailing-eps
-      - name: Persistir checkpoint FactSet antes de pruebas
-        if: github.event_name == 'push'
-        run: |
-          git config user.name "actualizador"
-          git config user.email "actions@users.noreply.github.com"
-          git add data/sp500_forward_eps_full.csv
-          if ! git diff --cached --quiet; then
-            git commit -m "Persistir checkpoint FactSet [skip ci]"
-            git push origin HEAD:main
-          fi
       - name: Pruebas
         run: python -m unittest discover -s tests -v
       - name: Completar industrias y enlaces oficiales de IR
@@ -76,7 +67,7 @@ jobs:
       - name: Regenerar interfaz con el último conjunto de datos validado
         run: python actualizar.py --build-from-cache
       - name: Publicar cambios de interfaz
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
