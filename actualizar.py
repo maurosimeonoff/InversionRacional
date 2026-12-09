@@ -3522,24 +3522,24 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .section-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
 #w #p6 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
 #w #p6 .section-head .sub{margin:0;font-size:11px}
-#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:11px;line-height:1.3}
+#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:13px;line-height:1.3}
 #w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums}
 #w #p6 .spx-intro #spxCoverage{color:#A69DB4;white-space:nowrap}
-#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
+#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
 #w #p6 .spx-revision b{color:#F2EAF8}
 #w #p6 .spx-error{flex:0 0 auto;margin:0;padding:5px 8px;border:1px solid #7B3B42;border-radius:7px;color:#FFD2D5;background:#2C1117;font-size:10px}
 #w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:27px;margin:0}
 #w #p6 .spx-period,#w #p6 .spx-scale{display:flex;align-items:center;gap:4px}
-#w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:4px 9px;font:600 10px var(--font-ui),sans-serif;cursor:pointer}
+#w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:5px 10px;font:600 11px var(--font-ui),sans-serif;cursor:pointer}
 #w #p6 .spx-period button.on,#w #p6 .spx-scale button.on{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-period button:focus-visible,#w #p6 .spx-scale button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
 #w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:10px;white-space:nowrap}
-#w #p6 .spx-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
-#w #p6 .spx-card{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:7px 9px;border:1px solid #342B40;border-radius:9px;background:linear-gradient(145deg,#15111B,#100D15)}
+#w #p6 .spx-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px}
+#w #p6 .spx-card{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:5px 7px;border:1px solid #342B40;border-radius:9px;background:linear-gradient(145deg,#15111B,#100D15)}
 #w #p6 .spx-evolution{grid-column:auto}
 #w #p6 .spx-card-head{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
 #w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:15px;font-weight:750;letter-spacing:.025em}
-#w #p6 .spx-card-head>span{color:#A69DB4;font-size:12px;white-space:nowrap}
+#w #p6 .spx-card-head>span{color:#A69DB4;font-size:13px;white-space:nowrap}
 #w #p6 .spx-statline{flex:0 0 auto;min-height:18px;margin:2px 0 3px;color:#C9C0D3;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
 #w #p6 .spx-chart{flex:1 1 auto;width:100%;height:100%;min-height:0}
 #w #p6 .spx-fill{flex:1 1 auto;min-height:0}
@@ -4364,7 +4364,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <article class="spx-card spx-evolution">
   <div class="spx-card-head"><h2>Precio y EPS esperado a 12 meses</h2><span>Precio y EPS · base 100 | P/G futura EPS · eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
-  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y expectativa de ganancias a 12 meses del S&amp;P 500, con P/E forward"></div>
+  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y EPS esperado a 12 meses del S&amp;P 500, con P/G futura EPS"></div>
  </article>
 </div>
 </section>
@@ -4493,7 +4493,7 @@ function ayudaFuentes(n){
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
     '<li><b>FactSet Earnings Insight:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','consenso forward a 12 meses')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir PDF'):'Informe PDF no disponible')+'.</li>'+
-    '<li><b>Fed/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; P/E forward mensual desde 1990. EPS forward derivado como precio/P-E.</li>'+
+    '<li><b>Fed/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; P/G futura EPS mensual desde 1990. EPS forward derivado como precio/múltiplo.</li>'+
     '<li><b>Yardeni:</b> '+ayudaEnlace('https://archive.yardeni.com/pub/fecb.pdf','S&amp;P 500 Forward Earnings &amp; the Economy')+'; referencia histórica de Operating EPS forward desde 1979, con digitalización aproximada en los tramos no tabulares.</li>'+
     '<li>Histórico FactSet: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
@@ -6220,7 +6220,7 @@ function renderBrkFinanzas(){
   });
 }
 const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'all';};
-const spxFmt=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const spxFmt=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const spxSigned=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':(Number(v)>0?'+':'')+spxFmt(v,d)+'%';
 const spxScale=()=>$('spxLogToggle')&&$('spxLogToggle').getAttribute('aria-pressed')==='true'?'log':'linear';
 function renderSPX(){
@@ -6229,7 +6229,7 @@ function renderSPX(){
  $('spxSubtitle').textContent=meta.latest?'Último informe de FactSet: '+meta.latest:'Datos no disponibles';
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · P/G futura EPS: '+spxFmt(m.pe,1) · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: US$ '+spxFmt(m.eps,2)+' · P/G futura EPS: '+spxFmt(m.pe,1)+' · percentil histórico '+(m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0));
  const revisions=meta.revisions||[],labels={30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
  $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,0)+'</b> ('+r.elapsed_days+' días)').join(' · ');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
