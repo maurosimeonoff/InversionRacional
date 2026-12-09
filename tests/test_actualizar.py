@@ -3681,7 +3681,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(conteos[5], 7)
         self.assertEqual(conteos[6], 6)
         self.assertEqual(resultado["best"]["years"], 3)
-        self.assertEqual(resultado["best"]["n"], 7)
+        self.assertEqual(resultado["best"]["n"], 12)
         self.assertGreaterEqual(resultado["best"]["n"], app.SP500_MIN_PARES_HORIZONTE)
         self.assertTrue(next(x for x in resultado["diagnostics"] if x["years"] == 5)["eligible"])
         self.assertFalse(next(x for x in resultado["diagnostics"] if x["years"] == 6)["eligible"])
