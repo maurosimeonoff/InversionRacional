@@ -4021,10 +4021,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .table-index-head button:disabled{opacity:.38;cursor:not-allowed}
 #w #p1>.sc{flex:2 1 0!important;height:0!important;min-height:0;max-height:none;overflow:auto}
 #w .weight-head-side{flex:0 0 224px;width:224px}
-#w .positions-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
-#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
+#w .positions-control{display:grid;grid-template-columns:72px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
+#w .weight-head-side .coverage-control{display:grid;grid-template-columns:72px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
 #w .positions-control,#w .weight-head-side .coverage-control{height:25px;min-height:25px;box-sizing:border-box}
-#w .positions-control label,#w .weight-head-side .coverage-control label{display:flex;align-items:center;height:25px;white-space:nowrap;line-height:1}
+#w .positions-control label,#w .weight-head-side .coverage-control label{display:flex;align-items:center;justify-content:flex-end;height:25px;min-width:0;box-sizing:border-box;padding-right:2px;text-align:right;white-space:nowrap;line-height:1}
 #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:56px;min-width:56px;height:25px;box-sizing:border-box;padding:3px 4px;text-align:center}
 #w .positions-control input[type=range],#w .weight-head-side .coverage-control input[type=range]{width:100%;min-width:0;height:13px}
 #w .tf th{font-size:12px!important}
@@ -4032,7 +4032,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .tf th:first-child{vertical-align:middle!important;text-align:center!important}
 @media(max-width:460px){
   #w .weight-head-side{flex-basis:194px;width:194px}
-  #w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:58px 50px minmax(42px,1fr);gap:4px}
+  #w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:72px 50px minmax(42px,1fr);gap:4px}
   #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:50px;min-width:50px;height:25px}
 }
 
