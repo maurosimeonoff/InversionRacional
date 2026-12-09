@@ -47,7 +47,7 @@ jobs:
         if: always()
         run: |
           git rm -q --ignore-unmatch .github/backfill-factset-now
-          git add docs/index.html data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          git add -A
           git commit -m "Completar backfill FactSet forward" || echo "Sin cambios"
           publicado=0
           for i in 1 2 3; do
