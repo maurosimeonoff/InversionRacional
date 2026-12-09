@@ -3523,16 +3523,16 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 3px;gap:5px}
 #w #p6 .section-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
 #w #p6 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p6 .section-head .sub{margin:0;font-size:11px}
-#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:11px;line-height:1.3}
+#w #p6 .section-head .sub{margin:0;font-size:12px}
+#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:12px;line-height:1.3}
 #w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums}
 #w #p6 .spx-intro #spxCoverage{color:#A69DB4;white-space:nowrap}
-#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
+#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
 #w #p6 .spx-revision b{color:#F2EAF8}
 #w #p6 .spx-error{flex:0 0 auto;margin:0;padding:5px 8px;border:1px solid #7B3B42;border-radius:7px;color:#FFD2D5;background:#2C1117;font-size:10px}
 #w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:27px;margin:0}
 #w #p6 .spx-period,#w #p6 .spx-scale{display:flex;align-items:center;gap:4px}
-#w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:4px 9px;font:600 10px var(--font-ui),sans-serif;cursor:pointer}
+#w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:5px 10px;font:600 11px var(--font-ui),sans-serif;cursor:pointer}
 #w #p6 .spx-period button.on,#w #p6 .spx-scale button.on{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-period button:focus-visible,#w #p6 .spx-scale button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
 #w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:10px;white-space:nowrap}
@@ -4443,7 +4443,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución del precio con la expectativa de EPS de consenso a doce meses.',
     para:'<ul><li>Precio y EPS forward se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra la P/G futura EPS. Las líneas punteadas distinguen la proyección futura.</li></ul>',
-    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Las series de Yardeni, Fed/LSEG y FactSet conservan sus definiciones, frecuencias y precisiones originales; no se consideran idénticas.</li></ul>'
+    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Yardeni conserva 44 muestras trimestrales aproximadas de Operating EPS forward (1979–1989), con tolerancia visual estimada de ±USD 1.50 y sin interpolación; permanecen separadas.</li><li>Fed/LSEG y FactSet conservan definiciones y frecuencias propias. El gráfico activo todavía utiliza FactSet; los tramos históricos no están integrados.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -4495,8 +4495,8 @@ function ayudaFuentes(n){
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
     '<li><b>FactSet Earnings Insight:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','consenso forward a 12 meses')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir PDF'):'Informe PDF no disponible')+'.</li>'+
-    '<li><b>Fed/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; P/E forward mensual desde 1990. EPS forward derivado como precio/P-E.</li>'+
-    '<li><b>Yardeni:</b> '+ayudaEnlace('https://archive.yardeni.com/pub/fecb.pdf','S&amp;P 500 Forward Earnings &amp; the Economy')+'; referencia histórica de Operating EPS forward desde 1979, con digitalización aproximada en los tramos no tabulares.</li>'+
+    '<li><b>Fed/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; serie mensual derivada por precio/P-E desde 1988 hasta 2017 y continuación LSEG hasta octubre de 2026.</li>'+
+    '<li><b>Yardeni:</b> '+ayudaEnlace('https://archive.yardeni.com/pub/ts85cc.pdf','Topical Study #85 · Figura 2 (11/03/2022)')+'; 44 muestras trimestrales 1979–1989 de Operating EPS forward, lectura visual aproximada (±USD 1.50 estimados), no serie mensual y aún fuera del gráfico activo.</li>'+
     '<li>Histórico FactSet: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
@@ -6262,7 +6262,7 @@ function drawSPX(period,scale){
   {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Proyección de P/G futura EPS · FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS proyectada: %{y:.1f}<extra></extra>'}
  ],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:66,r:78,t:42,b:42},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.04,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'}},
+  margin:{l:66,r:78,t:42,b:30},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.06,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},automargin:true},
   yaxis2:{type:'linear',tickformat:'.1f',title:{text:'P/G futura EPS',font:{size:13,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:12,color:'#A100FF'},automargin:true},
@@ -7801,7 +7801,7 @@ def datos_fuentes_ayuda(fragmento):
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica el P/E forward, se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
-        "<li><b>Valuación:</b> se muestra el P/E forward de la misma fecha. Las fuentes conservan sus definiciones y frecuencias; Yardeni expresa Operating EPS forward y Fed/LSEG utiliza consenso IBES.</li>"
+        "<li><b>Valuación:</b> se muestra el P/E forward de la misma fecha. Yardeni expresa Operating EPS forward; Fed/LSEG y FactSet utilizan sus propios consensos forward. Las 44 muestras Yardeni están digitalizadas por trimestre, con tolerancia visual estimada ±USD 1.50; no se interpolan ni se empalman automáticamente y todavía no forman parte del gráfico activo.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
 

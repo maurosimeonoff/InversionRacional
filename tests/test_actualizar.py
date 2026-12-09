@@ -4001,10 +4001,19 @@ class GananciasSP500Tests(unittest.TestCase):
         y2 = source[source.index("yaxis2:{type:'linear'", source.index("function drawSPX")):source.index("hoverlabel:", source.index("function drawSPX"))]
         self.assertIn("tickformat:'.1f'", y2)
         self.assertNotIn("ticksuffix:'x'", y2)
-        self.assertIn("margin:{l:66,r:78,t:42,b:42}", source)
+        self.assertIn("margin:{l:66,r:78,t:42,b:30}", source)
+        self.assertIn("legend:{orientation:'h',x:0,y:1.06", source)
+        self.assertIn("#w #p6 .section-head .sub{margin:0;font-size:12px}", source)
+        self.assertIn("#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:12px", source)
+        self.assertIn("#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:12px", source)
+        self.assertIn("padding:5px 10px;font:600 11px var(--font-ui)", source)
         self.assertIn("font:{size:13,color:'#A100FF'}", y2)
         self.assertIn("font:{family:font,color:'#D8CEE1',size:12}", source)
         self.assertIn("font:{size:12,color:'#D8CEE1'}", source)
+        self.assertIn("44 muestras trimestrales", source)
+        self.assertIn("±USD 1.50", source)
+        self.assertIn("ts85cc.pdf", source)
+        self.assertIn("todavía no forman parte del gráfico activo", source)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
 
 
