@@ -4420,8 +4420,8 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará crecimiento, múltiplo y retornos posteriores.',
     para:'<ul><li>Elegí el período de precio y ganancias.</li><li>Compará el P/E inicial con retornos futuros en ventanas no superpuestas.</li></ul>',
-    lectura:'<ul><li>El gráfico superior indexa precio y ganancias con base 100; el eje derecho muestra el P/E.</li><li>Los diagramas separan ventanas para evitar que los retornos se pisen.</li><li>R² ajustado resume el ajuste; no demuestra causalidad ni predice resultados.</li></ul>',
-    premisas:'<ul><li>La valuación histórica usa P/E forward LSEG/IBES.</li><li>El retorno total incluye dividendos reinvertidos.</li><li>Solo se eligen horizontes de 2 a 5 años con al menos 12 pares; no solapamiento no equivale a independencia serial.</li></ul>'
+    lectura:'<ul><li>El gráfico superior indexa precio y ganancia por acción a 12 meses con base 100; el P/E usa el eje derecho.</li><li>Los diagramas comparan P/E inicial con retornos totales anualizados en ventanas no superpuestas; R² ajustado no prueba causalidad.</li></ul>',
+    premisas:'<ul><li>La ganancia por acción a 12 meses es una proyección; la valuación histórica usa P/E forward LSEG/IBES.</li><li>El retorno total incluye dividendos reinvertidos; se exigen 12 pares y el no solapamiento no garantiza independencia serial.</li></ul>'
 
   }
 };
