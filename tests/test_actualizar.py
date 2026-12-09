@@ -2011,6 +2011,29 @@ class CacheYRiesgoTests(unittest.TestCase):
             cierre.index("finSplash.classList.add('is-hidden')")
         )
 
+    def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("ir:'/InversionRacional/privados'", source)
+        self.assertIn("const entradaDirectaPrivados=rutaNumero()===4;", source)
+
+        splash_inicio = source.index("const finSplashEnter=")
+        omision_inicio = source.index("if(entradaDirectaPrivados){", splash_inicio)
+        omision_fin = source.index("\\nfunction actualizarAntiguedad", omision_inicio)
+        omision = source[omision_inicio:omision_fin]
+        self.assertIn("finSplashCerrado=true;", omision)
+        self.assertIn("retirarPreparadoresAudioInicio();", omision)
+        self.assertIn("finSplash.remove()", omision)
+        self.assertNotIn("reproducirSonidoInicio()", omision)
+
+        inicio = source.index("actualizarAntiguedad();")
+        fin = source.index("\\n})();", inicio)
+        arranque = source[inicio:fin]
+        self.assertLess(
+            arranque.index("show(rutaNumero(),false);"),
+            arranque.index("app.classList.remove('app-preparing')")
+        )
+        self.assertIn("iniciarMusicaPreferida();", arranque)
+
     def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("// El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.")
