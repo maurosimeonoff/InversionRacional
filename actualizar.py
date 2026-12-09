@@ -4000,9 +4000,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 
 /* Cartera: dos gráficos, sin el anillo redundante de asignaciones. */
-#w #p1>.gr{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)!important;gap:14px}
+#w #p1>.gr{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;gap:14px}
 #w #p1>.gr>div{min-width:0;overflow:visible}
-#w #p1 #g2,#w #p1 #g3{width:100%;min-width:0;overflow:visible}
+#w #p1>.gr>div:nth-child(2){overflow:hidden}
+#w #p1 #g2{width:100%;min-width:0;max-width:100%;overflow:visible}
+#w #p1 #g3{width:100%;min-width:0;max-width:100%;overflow:hidden}
 @media(max-width:760px){#w #p1>.gr{grid-template-columns:1fr!important}#w #p1>.gr>div{min-height:340px}}
 
 /* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
@@ -4019,19 +4021,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .table-index-head button:disabled{opacity:.38;cursor:not-allowed}
 #w #p1>.sc{flex:2 1 0!important;height:0!important;min-height:0;max-height:none;overflow:auto}
 #w .weight-head-side{flex:0 0 224px;width:224px}
-#w .positions-control,#w .weight-head-side .coverage-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
-#w .positions-control label,#w .weight-head-side .coverage-control>span{white-space:nowrap}
-#w .positions-control input[type=number]{width:56px;min-width:56px;padding:3px 4px;text-align:center}
-#w .weight-head-side .coverage-control output{width:56px;min-width:56px;text-align:center}
+#w .positions-control{display:grid;grid-template-columns:64px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
+#w .weight-head-side .coverage-control{display:grid;grid-template-columns:68px 56px minmax(78px,1fr);align-items:center;gap:6px;width:100%;min-width:0}
+#w .positions-control label,#w .weight-head-side .coverage-control label{white-space:nowrap}
+#w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:56px;min-width:56px;padding:3px 4px;text-align:center}
 #w .positions-control input[type=range],#w .weight-head-side .coverage-control input[type=range]{width:100%;min-width:0;height:13px}
 #w .tf th{font-size:12px!important}
 #w .tf td{font-size:14px!important;padding:8px 9px}
 #w .tf th:first-child{vertical-align:middle!important;text-align:center!important}
 @media(max-width:460px){
   #w .weight-head-side{flex-basis:194px;width:194px}
-  #w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:58px 50px minmax(70px,1fr);gap:5px}
-  #w .positions-control input[type=number]{width:50px;min-width:50px}
-  #w .weight-head-side .coverage-control output{width:50px;min-width:50px}
+  #w .positions-control{grid-template-columns:58px 50px minmax(70px,1fr);gap:5px}
+  #w .weight-head-side .coverage-control{grid-template-columns:64px 50px minmax(65px,1fr);gap:5px}
+  #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:50px;min-width:50px}
 }
 
 /* Comparativa: reglas finales unificadas para lectura y ajuste de pantalla. */
@@ -4199,7 +4201,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
  <div class="gr">
- <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura</label><output id="topCoverageValue">—</output><div class="coverage-adjust"><button id="coverageDown" type="button" aria-label="Reducir cobertura un punto porcentual" title="Reducir 1%">−</button><input id="topCoverage" type="range" min="1" max="100" step="1" value="44" aria-label="Porcentaje de posiciones que debe explicar Ponderación"><button id="coverageUp" type="button" aria-label="Aumentar cobertura un punto porcentual" title="Aumentar 1%">+</button></div></div></div></div><div id="g2"></div></div>
+ <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2"></div></div>
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
 <div class="sc"><table class="tf" id="tf"></table></div>
@@ -4530,16 +4532,16 @@ function calc(){
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id){
-  // Reserva espacio para etiquetas externas sin reducir su tipografía.
+  // Reduce el diámetro para reservar espacio lateral a las etiquetas externas.
   const actual=$(id),margen=64;
-  const w=Math.max(1,(actual?.clientWidth||640)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
-  const diametro=Math.min(w*.78,h*.78);
-  const dx=Math.min(.82,diametro/w),dy=Math.min(.82,diametro/h);
+  const w=Math.max(1,(actual?.clientWidth||320)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
+  const diametro=Math.min(w*.58,h*.68);
+  const dx=Math.min(.62,diametro/w),dy=Math.min(.74,diametro/h);
   return {x:[(1-dx)/2,(1+dx)/2],y:[(1-dy)/2,(1+dy)/2]};
 }
 function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
-  return 12.5;
+  return Math.max(9.5,Math.min(11.5,ancho/48));
 }
 function envolverEtiquetas(etiquetas,maxCaracteres=17){
   return etiquetas.map(etiqueta=>{
@@ -4552,7 +4554,7 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
     return lineas.join('<br>');
   });
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   textfont:{size:labelSize},texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function renderDetalle(c){
   const tabla=$('tf');
@@ -4632,7 +4634,9 @@ function render(){
     :'El '+porcentajeActivos+'% de los activos concentra el '+concentracion+' de la cartera.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
-  $('topCoverage').value=String(Math.max(1,Math.min(100,Math.round(cobertura))));$('topCoverageValue').textContent=fmtN(cobertura,0)+'%';$('topCoverageValue').title='Cobertura real: '+fmtN(cobertura,2)+'%';
+  const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
+  $('topCoverage').value=String(coberturaEntera);$('topCoverageRange').value=String(coberturaEntera);
+  $('topCoverage').title='Cobertura real: '+fmtN(cobertura,2)+'%';
   const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
@@ -4662,12 +4666,12 @@ function render(){
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
-    const totalIndustria=acciones.reduce((a,r)=>a+r.T,0),cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length);
+    const totalIndustria=acciones.reduce((a,r)=>a+r.T,0),cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length,8);
     const principales=acciones.slice(0,cantidadConsolidado),restantes=acciones.slice(cantidadConsolidado);
     const filasPie=principales.map(r=>({l:r.t,v:totalIndustria>0?100*r.T/totalIndustria:0,info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
     if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasPie.push({l:'Resto',v:totalIndustria>0?100*pesoResto/totalIndustria:0,info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
     const etiquetasAcciones=filasPie.map(r=>r.l),pesosIndustria=filasPie.map(r=>r.v),infoAcciones=filasPie.map(r=>r.info);
-    $('s3').textContent=principales.length+' empresas visibles'+(restantes.length?' · '+restantes.length+' en Resto':'')+' · '+industryDrill;
+    $('s3').textContent=principales.length+' empresas destacadas'+(restantes.length?' · '+restantes.length+' agrupadas en Resto':'')+' · '+industryDrill;
     const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',filasPie.length,etiquetasAcciones));
     Plotly.react('g3',[trazaAcciones],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}),cfg);
   }else if(sectorDrill){
@@ -4748,28 +4752,10 @@ function aplicarCobertura(objetivo){
  let suma=0,n=0;
  for(const r of filas){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
  posiciones=Math.max(1,n);LS.set(TOP_N_KEY,posiciones);
- $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);$('topCoverageValue').textContent=fmtN(objetivo,0)+'%';go();
+ $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);$('topCoverage').value=String(objetivo);$('topCoverageRange').value=String(objetivo);go();
 }
 $('topCoverage').oninput=e=>aplicarCobertura(e.target.value);
-let repeticionCobertura=null;
-function detenerRepeticionCobertura(){if(repeticionCobertura!==null){clearInterval(repeticionCobertura);repeticionCobertura=null;}}
-function moverCobertura(delta){
- const actual=Math.max(1,Math.min(100,Math.round(Number($('topCoverage').value)||1)));
- aplicarCobertura(actual+delta);
-}
-function enlazarFlechaCobertura(id,delta){
- const boton=$(id);if(!boton)return;
- boton.addEventListener('click',()=>moverCobertura(delta));
- boton.addEventListener('pointerdown',e=>{
-   if(e.button!==0)return;
-   detenerRepeticionCobertura();
-   repeticionCobertura=setInterval(()=>moverCobertura(delta),180);
- });
- ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>boton.addEventListener(ev,detenerRepeticionCobertura));
-}
-enlazarFlechaCobertura('coverageDown',-1);enlazarFlechaCobertura('coverageUp',1);
-window.addEventListener('pointerup',detenerRepeticionCobertura);
-window.addEventListener('blur',detenerRepeticionCobertura);
+$('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);
 $('tf').addEventListener('input',e=>{const control=e.target.closest('input[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.type==='search'?control.selectionStart:null;filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"]');if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}});});
 $('tf').addEventListener('change',e=>{const control=e.target.closest('select[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value;if(clave==='sector'&&valor&&SECTORES_GICS.includes(valor)&&!sectorDrill){entrarSector(valor);return;}filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('select[data-filter="'+clave+'"]');if(nuevo)nuevo.focus();});});
 
