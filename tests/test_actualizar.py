@@ -452,7 +452,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B]", render)
         self.assertIn("vistaConsolidado==='macro'", render)
         self.assertIn("programarCambioAutomaticoConsolidado();", source)
-        self.assertIn("},4200);", source)
+        self.assertIn("},8000);", source)
         self.assertIn("consolidadoFadePendiente=true;", source)
         self.assertIn("consolidado-fade-out", source)
         self.assertIn("dibujarConsolidado([anilloMacro]", render)
@@ -492,7 +492,7 @@ class CarteraInterfazTests(unittest.TestCase):
             + "console.log(JSON.stringify([vistaConsolidado,consolidadoAutoCompletado,consolidadoFadePendiente,delay,dibujados]));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout), ["sectores", True, True, 4200, 1])
+        self.assertEqual(json.loads(resultado.stdout), ["sectores", True, True, 8000, 1])
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the welcome-to-macro transition")
     def test_consolidado_inicia_su_transicion_despues_de_la_bienvenida(self):
@@ -519,7 +519,7 @@ class CarteraInterfazTests(unittest.TestCase):
             + "callback();console.log(JSON.stringify([bloqueado,programado,delay,vistaConsolidado,consolidadoFadePendiente,dibujados]));"
         )
         resultado = subprocess.run([ "node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout), [True, True, 4200, "sectores", True, 1])
+        self.assertEqual(json.loads(resultado.stdout), [True, True, 8000, "sectores", True, 1])
 
     def test_resumen_de_sector_y_categorias_usa_solo_activos_filtrados(self):
         source = self.source
@@ -2239,7 +2239,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const window={innerWidth:1280,innerHeight:800};"
             "const document={createElement(){return {};},createTextNode(text){return text;}};"
             "const cfg={},L0={};"
-            "const fmtN=(v)=>Number(v).toFixed(0);"
+            "const fmtN=(v,d=0)=>Number(v).toFixed(d);"
             "let llamadas=0,etiquetas=[];const Plotly={purge(){},react(id,trazas){"
             "if(id!=='brkFlow'||trazas[0].type!=='sankey')throw new Error('Sankey no generado');"
             "etiquetas=trazas[0].node.label;llamadas++;}};"
@@ -2249,9 +2249,9 @@ class CacheYRiesgoTests(unittest.TestCase):
             "throw new Error('La vista de Berkshire no se completó');"
             "if(!etiquetas.some(x=>x.includes('+14%')))throw new Error('No se calcularon las variaciones de los nodos');"
             "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
-            "const variacion=Math.round((BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100)-Math.round((BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100);"
+            "const variacion=(BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100-(BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100;"
             "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
-            "if(!delta.textContent.endsWith(' pp)')||delta.textContent.endsWith('%'))throw new Error('El delta del margen debe expresarse en puntos porcentuales');"
+            "if(!delta.textContent.endsWith('%)')||delta.textContent.includes('pp'))throw new Error('El delta del margen debe expresarse como porcentaje con precisión decimal');"
             "if(!elementos.brkFinNote.textContent.startsWith('Variación porcentual interanual.'))throw new Error('Falta aclarar la base interanual');"
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
@@ -2667,6 +2667,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2>', source)
         self.assertNotIn("' pp'", source)
+        self.assertNotIn(" p.p.", source)
+        self.assertNotIn(" pp)", source)
         self.assertIn("fm(valor,0,'%',true)", source)
         self.assertIn('id="optWeightDonut"', source)
         self.assertIn("label:OPT_LABELS[k]||nmK(k),valor:Math.max(0,Number(result.best.weights[i])*100)", source)
@@ -3050,7 +3052,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("size:compacto?10:12", source)
         self.assertIn("textContent='Según el informe oficial'", source)
         self.assertIn("box.textContent='Variación porcentual interanual. '+nota;", source)
-        self.assertIn("delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+' pp)'", source)
+        self.assertIn("delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),1)+'%)'", source)
         self.assertNotIn("Ingresos segmentados y resultado consolidado, conciliados con el", source)
         self.assertNotIn("detalleMargen", source)
         self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+variacionPorcentualBrk(current,prior))", source)
@@ -3131,7 +3133,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const renderSelector=()=>", source)
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
-        self.assertIn("Brecha acumulada (p.p.)", draw)
+        self.assertIn("Brecha acumulada (%)", draw)
         self.assertIn("const valor=(a/baseA-b/baseB)*100;", draw)
         self.assertIn("Base 100 · arrastrar", draw)
         self.assertNotIn("Ventaja relativa", draw)
@@ -3396,7 +3398,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(len(normalizados), len(set(normalizados)))
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn('id="finSplashQuoteCount"', source)
-        self.assertIn("total.toLocaleString('es-AR')", source)
+        self.assertIn("total.toLocaleString('en-US')", source)
         self.assertIn("una nueva por visita", source)
 
     def test_control_de_avance_buffett_registra_el_lote_y_las_cartas_pendientes(self):
@@ -3810,6 +3812,8 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(anterior["to"], siguiente["from"])
         self.assertTrue(all(350 <= fila["days"] <= 380 for fila in resultado["annual_pairs"]))
         self.assertGreater(len(resultado["pe_window"]), 400)
+        self.assertEqual(resultado["revisions"][0]["days"], 7)
+        self.assertGreaterEqual(resultado["revisions"][0]["elapsed_days"], 7)
         self.assertEqual(resultado["revisions"][-1]["days"], 365)
         self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
         self.assertTrue(all({"date", "price", "eps", "pe"}.issubset(fila) for fila in resultado["series"]))
@@ -3988,6 +3992,9 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("EPS forward · base 100", html)
         self.assertIn("Precio y EPS · base 100 | P/G futura EPS · eje derecho", html)
         self.assertIn("const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1)", open(app.__file__, encoding="utf-8").read())
+        self.assertIn("toLocaleString('en-US'", open(app.__file__, encoding="utf-8").read())
+        self.assertIn("labels={7:'1 semana'", open(app.__file__, encoding="utf-8").read())
+        self.assertIn("spxSigned(r.change_pct,1)", open(app.__file__, encoding="utf-8").read())
         self.assertIn("P/G futura EPS: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
         self.assertIn("P/G futura EPS proyectada: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
         source = open(app.__file__, encoding="utf-8").read()
@@ -3996,6 +4003,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertNotIn("ticksuffix:'x'", y2)
         self.assertIn("margin:{l:66,r:78,t:42,b:42}", source)
         self.assertIn("font:{size:13,color:'#A100FF'}", y2)
+        self.assertIn("font:{family:font,color:'#D8CEE1',size:12}", source)
+        self.assertIn("font:{size:12,color:'#D8CEE1'}", source)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
 
 

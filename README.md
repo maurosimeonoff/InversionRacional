@@ -10,10 +10,20 @@ Hay dos procesos independientes de GitHub Actions:
 - **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:30 (Buenos Aires), después del cierre de EE. UU. Consulta FactSet a diario; sus informes suelen publicarse semanalmente, por lo que un chequeo sin informe conserva la última observación válida. Hay un segundo intento a las 20:30. Se registra la hora real de cada ejecución; si falla el segundo intento programado, el error queda registrado en los registros de GitHub Actions. Los errores de FactSet se muestran en la pestaña sin borrar el histórico disponible.
 - **Publicar interfaz:** al cambiar `actualizar.py` o sus pruebas, regenera `docs/index.html` con el último caché validado, sin consultar a los proveedores de datos. Así los cambios visuales y de cálculo pueden publicarse aunque una fuente externa esté temporalmente caída.
 
-La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El histórico FactSet se reprocesa desde los CSV versionados en cada generación y la serie analítica `SPX` queda persistida en `data/ultima_publicacion.json`. El gráfico compara precio, EPS previsto a doce meses y EPS TTM realizado, todos en base 100. El EPS realizado se obtiene del mismo informe semanal de FactSet: precio del S&P 500 dividido por el P/E trailing de doce meses informado en el PDF. Como FactSet publica ese P/E redondeado a una décima, el EPS implícito es aproximado. Para comparar una previsión formulada en t con el resultado posterior, el EPS TTM del informe t+12 se desplaza doce meses hacia atrás y se alinea en t. El múltiplo ex post es el precio de t dividido por ese EPS TTM posterior; no era una medida conocida por el inversor en la fecha inicial. No se extrapolan datos realizados y la serie termina en el último informe FactSet que permite completar el horizonte.
+La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El gráfico activo de `Ganancias` es estrictamente forward-only: compara el índice de precio S&P 500, el EPS de consenso previsto a doce meses y el P/G futura EPS (precio dividido por EPS forward), con proyecciones de precio y EPS cuando FactSet publica un objetivo vigente. No incorpora EPS realizado/TTM, P/E trailing ni múltiplos ex post. Para FactSet, el EPS forward se calcula con el precio del índice y el P/E forward del mismo informe; es una medida implícita del consenso, no EPS GAAP publicado directamente.
+
+Los datasets históricos están versionados por separado y no se mezclan aún con la curva semanal/bi-semanal de FactSet: `data/sp500_forward_eps_pre1990.csv` contiene 24 cierres mensuales tabulares de Fed para 1988–1989 (EPS derivado como precio/P/E); `data/sp500_forward_eps_lseg_1990_2026.csv` contiene 442 meses de Fed/LSEG/IBES desde enero de 1990 hasta octubre de 2026, de los cuales 329 son tramo principal hasta mayo de 2017 y 113 son solapamiento de control con FactSet; `data/sp500_price_monthly.csv` contiene precios mensuales de ^GSPC desde enero de 1979. El tramo 1979–1987/88 de Yardeni sigue pendiente de digitalización trazable. No se interpolan meses faltantes ni se presentan como equivalentes las definiciones de Operating EPS de Yardeni, consenso IBES y consenso FactSet.
 
 ## Interfaz
 La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografía libre Inter. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
+
+### Criterios numéricos transversales
+
+- Separador de miles: coma. Separador decimal: punto (`1,234.56`).
+- Conservar los decimales y las cifras significativas que aportan información; no redondear antes del cálculo ni mostrar precisión que la fuente no respalda.
+- Toda diferencia entre porcentajes o márgenes se expresa con `%`; no usar abreviaturas de puntos porcentuales en textos, gráficos, ejes, tooltips o ayudas.
+- Declarar las unidades y la base de comparación una sola vez. Evitar sufijos redundantes, como `x` en múltiplos.
+- Fechas visibles en `dd/mm/aaaa`; los formatos ISO quedan para archivos, datos y trazabilidad.
 
 La bienvenida selecciona la entrada aleatoria antes de hacerse visible: no muestra un texto de respaldo ni permite acceder a la navegación lateral mientras está abierta. El banco distingue las traducciones textuales de las lecciones editoriales no literales y enlaza cada entrada con su fuente primaria. El contador junto al título se calcula directamente sobre el catálogo: al cambiar la página se presenta una idea que todavía no apareció en el ciclo local; una vez recorridas todas, el ciclo vuelve a empezar.
 
@@ -36,9 +46,11 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
 | `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
 | `data/ultima_publicacion.json` | Último conjunto de datos validado |
-| `data/sp500_forward_eps_full.csv` | Informes históricos FactSet, incluido P/E trailing 12 meses y EPS TTM implícito para la comparación ex post |
+| `data/sp500_forward_eps_full.csv` | Informes FactSet; la pantalla usa solo precio, EPS forward y P/E forward. Las columnas trailing heredadas no se utilizan |
 | `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
-| `data/sp500_forward_pe_lseg.csv` | P/E esperado mensual del S&P 500, LSEG/IBES publicado por la Reserva Federal |
+| `data/sp500_forward_pe_lseg.csv` | P/E forward mensual del S&P 500, LSEG/IBES publicado por la Reserva Federal |
+| `data/sp500_forward_eps_lseg_1990_2026.csv` | EPS forward mensual derivado de precio/P/E Fed–LSEG/IBES (1990–2026), con tramo principal y control de solapamiento |
+| `data/sp500_forward_eps_pre1990.csv` | EPS forward mensual derivado de precio/P/E Fed (1988–1989); Yardeni 1979–1987/88 pendiente de digitalización |
 | `data/sp500_price_monthly.csv` | Índice mensual de precio S&P 500 (^GSPC), sin dividendos |
 | `docs/index.html` | Página publicada (se genera sola) |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida; procedencia y licencia documentadas en `docs/media/README.md` |
