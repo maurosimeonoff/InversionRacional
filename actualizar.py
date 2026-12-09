@@ -6503,7 +6503,7 @@ SP500_NUM = r"[\d,]+(?:\.\d+)?"
 
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_TOTAL_RETURN_CSV = os.path.join("data", "sp500_total_return.csv")
-SP500_MIN_PARES_HORIZONTE = 12
+SP500_MIN_PARES_HORIZONTE = 12  # Umbral mínimo de observaciones para elegir un horizonte; no se premian ajustes con pocas ventanas.
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 
