@@ -3523,11 +3523,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 3px;gap:5px}
 #w #p6 .section-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
 #w #p6 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p6 .section-head .sub{margin:0;font-size:12px}
-#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:12px;line-height:1.3}
+#w #p6 .section-head .sub{margin:0;font-size:13px}
+#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:13px;line-height:1.3}
 #w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums}
 #w #p6 .spx-intro #spxCoverage{color:#A69DB4;white-space:nowrap}
-#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
+#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
 #w #p6 .spx-revision b{color:#F2EAF8}
 #w #p6 .spx-error{flex:0 0 auto;margin:0;padding:5px 8px;border:1px solid #7B3B42;border-radius:7px;color:#FFD2D5;background:#2C1117;font-size:10px}
 #w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:27px;margin:0}
@@ -3535,13 +3535,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:5px 10px;font:600 11px var(--font-ui),sans-serif;cursor:pointer}
 #w #p6 .spx-period button.on,#w #p6 .spx-scale button.on{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-period button:focus-visible,#w #p6 .spx-scale button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
-#w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:10px;white-space:nowrap}
+#w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:11px;white-space:nowrap}
 #w #p6 .spx-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
 #w #p6 .spx-card{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:7px 9px;border:1px solid #342B40;border-radius:9px;background:linear-gradient(145deg,#15111B,#100D15)}
 #w #p6 .spx-evolution{grid-column:auto}
 #w #p6 .spx-card-head{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
 #w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:15px;font-weight:750;letter-spacing:.025em}
-#w #p6 .spx-card-head>span{color:#A69DB4;font-size:12px;white-space:nowrap}
+#w #p6 .spx-card-head>span{color:#A69DB4;font-size:13px;white-space:nowrap}
 #w #p6 .spx-statline{flex:0 0 auto;min-height:18px;margin:2px 0 3px;color:#C9C0D3;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
 #w #p6 .spx-chart{flex:1 1 auto;width:100%;height:100%;min-height:0}
 #w #p6 .spx-fill{flex:1 1 auto;min-height:0}
@@ -4442,8 +4442,8 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio; las líneas rosas muestran la ganancia esperada a doce meses de Yardeni, FED/LSEG y FactSet.</li><li>El eje derecho muestra la P/G futura. Los estilos de línea distinguen proveedores y proyecciones.</li></ul>',
-    premisas:'<ul><li>Yardeni aporta 36 muestras trimestrales aproximadas de ganancia operativa esperada (1979–1987); FED/LSEG aporta consenso mensual desde 1988 y FactSet conserva cada informe en su fecha efectiva.</li><li>Las líneas conectan observaciones mediante interpolación lineal solo visual. No se crean puntos sintéticos ni se calibra un proveedor contra otro. El percentil histórico usa P/G mensual FED/LSEG y FactSet desde 1988; Yardeni queda excluido por su definición operativa aproximada.</li></ul>'
+    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>La línea violeta representa la P/G futura EPS en el eje derecho.</li><li>El gráfico presenta un recorrido único y cronológico, sin separar la curva por proveedor.</li></ul>',
+    premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -4492,13 +4492,9 @@ function ayudaFuentes(n){
       '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '</ul>';
   }
-  const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
-    '<li><b>FactSet Earnings Insight:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','consenso forward a 12 meses')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir PDF'):'Informe PDF no disponible')+'.</li>'+
-    '<li><b>FED/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; 353 observaciones mensuales tabulares entre enero de 1988 y mayo de 2017.</li>'+
-    '<li><b>Yardeni:</b> '+ayudaEnlace('https://archive.yardeni.com/pub/ts85cc.pdf','Topical Study #85 · Figura 2 (11/03/2022)')+'; 36 muestras trimestrales de ganancia operativa esperada (1979–1987), lectura aproximada con incertidumbre estimada de ±USD 1.50; ocho muestras posteriores quedan como controles.</li>'+
-    '<li><b>FactSet:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','informes Earnings Insight')+'; observaciones por fecha efectiva. El backfill consulta cada día calendario hacia atrás hasta 01/01/2007.</li>'+
-    '<li>Histórico integrado: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
+    '<li>Histórico consolidado: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'. Última observación: '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'.</li>'+
+    '<li>La procedencia, definición, frecuencia, calidad, tipo de dato, rol y documento de respaldo se conservan por observación en los registros internos de auditoría.</li>'+
     '</ul>';
   }
 
@@ -6229,10 +6225,10 @@ const spxScale=()=>$('spxLogToggle')&&$('spxLogToggle').getAttribute('aria-press
 function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
  err.hidden=!meta.error;err.textContent=meta.error||'';
- $('spxSubtitle').textContent=meta.latest?'Último informe de FactSet: '+meta.latest:'Datos no disponibles';
+ $('spxSubtitle').textContent=meta.latest?'Última observación disponible: '+meta.latest:'Datos no disponibles';
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: '+spxFmt(m.eps,0)+' · P/G futura: '+spxFmt(m.pe,0)+' · Percentil histórico: '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: '+spxFmt(m.eps,0)+' · P/G futura EPS: '+spxFmt(m.pe,1)+' · Percentil histórico: '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
  const revisions=meta.revisions||[],labels={7:'1 semana',30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
  $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,1)+'</b> ('+r.elapsed_days+' días)').join(' · ');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
@@ -6240,7 +6236,10 @@ function renderSPX(){
 }
 function drawSPX(period,scale){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
- const rows=SPX.series,prices=SPX.price_series||[];
+ const rows=SPX.series.filter(r=>r&&r.date&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0)
+   .slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const prices=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
+   .slice().sort((a,b)=>a.date.localeCompare(b.date));
  const latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
  const cutoff=period==='all'?null:new Date(latest);
  if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
@@ -6250,51 +6249,53 @@ function drawSPX(period,scale){
  if(!shown.length||!priceShown.length)return;
  const firstDate=shown[0].date<priceShown[0].date?shown[0].date:priceShown[0].date;
  const lastDate=shown[shown.length-1].date>priceShown[priceShown.length-1].date?shown[shown.length-1].date:priceShown[priceShown.length-1].date;
- const xStart=firstDate,xEnd=projection.length?projection[projection.length-1].date:lastDate;
+ const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const basePrice=Number(priceShown[0].price),baseGain=Number(shown[0].eps);
  const lastPrice=Number(priceShown[priceShown.length-1].price),lastGain=Number(shown[shown.length-1].eps);
  const growthPrice=(lastPrice/basePrice-1)*100,growthGain=(lastGain/baseGain-1)*100;
  const dateLabel=s=>{const p=String(s).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s;};
- $('spxGrowthStats').textContent='Desde '+dateLabel(xStart)+' · Precio '+spxSigned(growthPrice,0)+' · Ganancia esperada a 12 meses '+spxSigned(growthGain,0);
- const sources=[...new Set(shown.map(r=>r.source||'Fuente histórica'))];
- const priceIndex=priceShown.map(r=>Number(r.price)/basePrice*100);
+ $('spxGrowthStats').textContent='Desde '+dateLabel(firstDate)+' · Precio '+spxSigned(growthPrice,0)+' · Ganancia esperada a 12 meses '+spxSigned(growthGain,0);
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
- const earnings=sources.map(source=>{
-   const points=shown.filter(r=>(r.source||'Fuente histórica')===source);
-   const dash=source==='Yardeni'?'dot':source==='FactSet'?'solid':'dash';
-   return {
-     x:points.map(r=>r.date),y:points.map(r=>Number(r.eps)/baseGain*100),
-     customdata:points.map(r=>[r.definition||'',r.frequency||'',r.quality||'']),
-     name:'Ganancia esperada · '+source,type:'scatter',mode:'lines',
-     line:{color:'#FF50A0',width:2.3,dash},
-     hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada a 12 meses · base 100: %{y:.1f}<br>%{customdata[0]}<br>Frecuencia: %{customdata[1]}<br>Calidad: %{customdata[2]}<extra></extra>'
-   };
- });
- const valuations=sources.map(source=>{
-   const points=shown.filter(r=>(r.source||'Fuente histórica')===source&&r.pe!=null);
-   const dash=source==='Yardeni'?'dot':source==='FactSet'?'solid':'dash';
-   return {
-     x:points.map(r=>r.date),y:points.map(r=>Number(r.pe)),
-     customdata:points.map(r=>[r.definition||'',r.frequency||'',r.quality||'']),
-     yaxis:'y2',name:'P/G futura · '+source,type:'scatter',mode:'lines',
-     line:{color:'#A100FF',width:1.7,dash},
-     hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura: %{y:.0f}<br>%{customdata[0]}<br>Frecuencia: %{customdata[1]}<br>Calidad: %{customdata[2]}<extra></extra>'
-   };
- });
+ const earningsTrace={
+   x:shown.map(r=>r.date),y:shown.map(r=>Number(r.eps)/baseGain*100),
+   name:'Ganancia esperada a 12 meses · base 100',type:'scatter',mode:'lines',
+   connectgaps:true,line:{color:'#FF50A0',width:2.6},
+   hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada · base 100: %{y:.1f}<extra></extra>'
+ };
+ const valuationRows=shown.filter(r=>r.pe!=null&&Number(r.pe)>0);
+ const valuationTrace={
+   x:valuationRows.map(r=>r.date),y:valuationRows.map(r=>Number(r.pe)),
+   yaxis:'y2',name:'P/G futura EPS',type:'scatter',mode:'lines',connectgaps:true,
+   line:{color:'#A100FF',width:2.1},
+   hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS: %{y:.1f}<extra></extra>'
+ };
  const traces=[
-  {x:priceShown.map(r=>r.date),y:priceIndex,name:'Precio · base 100',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
-  ...earnings,...valuations,
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseGain*100),name:'Proyección de ganancia esperada · 12 meses',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada proyectada · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),yaxis:'y2',name:'Proyección de P/G futura',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura proyectada: %{y:.0f}<extra></extra>'}
+  {x:priceShown.map(r=>r.date),y:priceShown.map(r=>Number(r.price)/basePrice*100),
+   name:'Precio · base 100',type:'scatter',mode:'lines',connectgaps:true,
+   line:{color:'#FFFFFF',width:2.5},
+   hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
+  earningsTrace,valuationTrace,
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),
+   name:'Precio proyectado',type:'scatter',mode:'lines',showlegend:false,
+   line:{color:'#FFFFFF',width:2,dash:'dot'},
+   hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseGain*100),
+   name:'Ganancia esperada proyectada',type:'scatter',mode:'lines',showlegend:false,
+   line:{color:'#FF50A0',width:2,dash:'dot'},
+   hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada proyectada · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),yaxis:'y2',
+   name:'P/G futura EPS proyectada',type:'scatter',mode:'lines',showlegend:false,
+   line:{color:'#A100FF',width:2,dash:'dot'},
+   hovertemplate:'%{x|%d/%m/%Y}<br>P/G futura EPS proyectada: %{y:.1f}<extra></extra>'}
  ];
  Plotly.react('spxGrowth',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:66,r:78,t:42,b:30},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.06,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'}},
-  xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:12},automargin:true},
-  yaxis2:{type:'linear',tickformat:'.0f',title:{text:'P/G futura',font:{size:13,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:12,color:'#A100FF'},automargin:true},
-  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:13}},uirevision:'spx-growth-'+period+'-'+scale
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},
+  margin:{l:66,r:78,t:28,b:30},showlegend:true,hovermode:'x unified',
+  legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:13,color:'#D8CEE1'}},
+  xaxis:{type:'date',range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:13},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
+  yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:14}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:13},automargin:true},
+  yaxis2:{type:'linear',tickformat:'.1f',title:{text:'P/G futura EPS',font:{size:14,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:13,color:'#A100FF'},automargin:true},
+  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:14}},uirevision:'spx-growth-'+period+'-'+scale
  },cfg);
 }
 document.querySelectorAll('[data-spx-period]').forEach(b=>b.addEventListener('click',()=>{
@@ -8421,8 +8422,8 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia prevista:</b> consenso de la ganancia por acción prevista a doce meses. Cuando la fuente publica la P/G futura, se obtiene como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
-        "<li><b>Valuación:</b> se muestra la P/G futura de la misma fecha. Yardeni expresa ganancia operativa esperada; FED/LSEG y FactSet utilizan sus propios consensos. Las líneas interpolan visualmente entre observaciones originales, sin crear datos estadísticos ni calibrar niveles entre proveedores.</li>"
+        "<li><b>Ganancia prevista:</b> expectativa de ganancia por acción a doce meses; se expresa en nivel y en índice base 100 para comparar su evolución con el precio.</li>"
+        "<li><b>Valuación:</b> P/G futura EPS, calculada con precio y ganancia esperada de la misma fecha cuando corresponde. La unión visual de observaciones no crea datos ni modifica las estadísticas.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
 
