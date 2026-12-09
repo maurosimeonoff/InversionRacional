@@ -6234,7 +6234,7 @@ function renderSPX(){
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
  $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: '+spxFmt(m.eps,0)+' · P/G futura: '+spxFmt(m.pe,0)+' · Percentil histórico: '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
  const revisions=meta.revisions||[],labels={7:'1 semana',30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
- $('spxRevision').innerHTML='Actualización de la ganancia esperada a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,1)+'</b> ('+r.elapsed_days+' días)').join(' · ');
+ $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,1)+'</b> ('+r.elapsed_days+' días)').join(' · ');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
  if(meta.series&&meta.series.length)drawSPX(spxPeriod(),spxScale());
 }
@@ -8267,7 +8267,7 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia prevista:</b> consenso de ganancia por acción esperado a doce meses. Cuando la fuente publica la P/G futura, se obtiene como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
+        "<li><b>Ganancia prevista:</b> consenso de la ganancia por acción prevista a doce meses. Cuando la fuente publica la P/G futura, se obtiene como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
         "<li><b>Valuación:</b> se muestra la P/G futura de la misma fecha. Yardeni expresa ganancia operativa esperada; FED/LSEG y FactSet utilizan sus propios consensos. Las líneas interpolan visualmente entre observaciones originales, sin crear datos estadísticos ni calibrar niveles entre proveedores.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
