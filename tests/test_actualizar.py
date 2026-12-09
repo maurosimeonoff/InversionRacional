@@ -443,7 +443,7 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_flecha_consolidado_alterna_macro_y_sectores_repetidamente(self):
         source = self.source
         inicio = source.index("function alternarVistaConsolidado(){")
-        fin = source.index("\\nfunction volverExploracion", inicio)
+        fin = source.index("\nfunction volverExploracion", inicio)
         funcion = source[inicio:fin]
         script = (
             "let vistaConsolidado='macro',consolidadoAutoTimer=7,consolidadoAutoCompletado=false,consolidadoFadePendiente=false;"
@@ -460,7 +460,7 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_consolidado_cambia_automaticamente_solo_con_cartera_visible(self):
         source = self.source
         inicio = source.index("function programarCambioAutomaticoConsolidado(){")
-        fin = source.index("\\nfunction renderDetalle", inicio)
+        fin = source.index("\nfunction renderDetalle", inicio)
         funcion = source[inicio:fin]
         script = (
             "let vistaConsolidado='macro',consolidadoAutoCompletado=false,consolidadoAutoTimer=0,consolidadoFadePendiente=false;"
