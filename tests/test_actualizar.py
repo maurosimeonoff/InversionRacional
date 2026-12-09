@@ -2018,7 +2018,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         splash_inicio = source.index("const finSplashEnter=")
         omision_inicio = source.index("if(entradaDirectaPrivados){", splash_inicio)
-        omision_fin = source.index("\\nfunction actualizarAntiguedad", omision_inicio)
+        omision_fin = source.index("function actualizarAntiguedad", omision_inicio)
         omision = source[omision_inicio:omision_fin]
         self.assertIn("finSplashCerrado=true;", omision)
         self.assertIn("retirarPreparadoresAudioInicio();", omision)
@@ -2026,7 +2026,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("reproducirSonidoInicio()", omision)
 
         inicio = source.index("actualizarAntiguedad();")
-        fin = source.index("\\n})();", inicio)
+        fin = source.index("})();", inicio)
         arranque = source[inicio:fin]
         self.assertLess(
             arranque.index("show(rutaNumero(),false);"),
