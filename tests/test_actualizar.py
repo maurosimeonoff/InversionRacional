@@ -2047,7 +2047,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
-        self.assertIn("P/G futura: %{y:.0f}", source)
+        self.assertIn("P/G futura EPS: %{y:.1f}", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("ticksuffix:'%'", source)
         self.assertIn("symbol:'cross'", source)

@@ -4442,7 +4442,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>La línea violeta representa la P/G futura EPS en el eje derecho.</li><li>El gráfico presenta un recorrido único y cronológico, sin separar la curva por proveedor.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>La línea violeta representa la P/G futura EPS en el eje derecho; las tres curvas recorren el histórico cronológicamente, sin separar proveedores.</li></ul>',
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   }
 };
@@ -6276,11 +6276,11 @@ function drawSPX(period,scale){
    hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
   earningsTrace,valuationTrace,
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),
-   name:'Precio proyectado',type:'scatter',mode:'lines',showlegend:false,
+   name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,
    line:{color:'#FFFFFF',width:2,dash:'dot'},
    hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseGain*100),
-   name:'Ganancia esperada proyectada',type:'scatter',mode:'lines',showlegend:false,
+   name:'Proyección de ganancia esperada · 12 meses',type:'scatter',mode:'lines',showlegend:false,
    line:{color:'#FF50A0',width:2,dash:'dot'},
    hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada proyectada · base 100: %{y:.1f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),yaxis:'y2',
