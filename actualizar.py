@@ -4574,7 +4574,11 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.max(1,Math.round(Number(LS.get(TOP_N_KEY))||10));
+const TOP_N_KEY='cg_ponderacion_posiciones_v1';
+const CARTERA_CONFIG_KEY='cg_cartera_config_v1';
+const carteraConfigGuardada=LS.get(CARTERA_CONFIG_KEY);
+const pesosGuardadosCartera=carteraConfigGuardada?.pesos||LS.get('cg_pesos_v1');
+let posiciones=Math.max(1,Math.round(Number(carteraConfigGuardada?.posiciones??LS.get(TOP_N_KEY))||10));
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
 let sectorDrill=null,industryDrill=null;
 const navStack=[];
@@ -4583,7 +4587,7 @@ const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
   COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
-let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
+let w=(()=>{const s=pesosGuardadosCartera;return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const SECTORES_GICS=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
 const COLORES_SECTOR=['#A100FF','#7500C0','#460073','#B455AA','#A055F5','#BE82FF','#DCAFFF','#E6DCFF','#FF50A0','#0041F0','#A2A2A0']; // Violetas y rosas principales; acentos secundarios y grises neutros para distinguir los 11 sectores.
 SECTORES_GICS.forEach((s,i)=>{COL[s]=COLORES_SECTOR[i];});
@@ -4604,7 +4608,13 @@ function conectarClick(id,accion){
   el.__finClick=e=>{const p=e&&e.points&&e.points[0];if(p&&el.__finClickAction)el.__finClickAction(p);};
   el.on('plotly_click',el.__finClick);
 }
-function guardarNivel(panel){navStack.push({w:{...w},preset:presetActivo,sectorDrill,industryDrill,filtrosDetalle:{...filtrosDetalle},posiciones,panel});}
+function guardarNivel(panel){
+  navStack.push({
+    w:{...w},preset:presetActivo,sectorDrill,industryDrill,
+    filtrosDetalle:{...filtrosDetalle},posiciones,vistaConsolidado,
+    carteraDirty,panel
+  });
+}
 function limpiarNavegacion(){navStack.length=0;sectorDrill=null;industryDrill=null;}
 function limpiarFiltrosExploracion(){
   Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});
@@ -4633,12 +4643,39 @@ function alternarVistaConsolidado(){
 function volverExploracion(){
   if(!navStack.length){alternarVistaConsolidado();return;}
   const anterior=navStack.pop();
-  w=anterior.w;sectorDrill=anterior.sectorDrill;industryDrill=anterior.industryDrill;
-  Object.assign(filtrosDetalle,anterior.filtrosDetalle||{});posiciones=anterior.posiciones||posiciones;
-  marcarPreset(anterior.preset,false);
+  w={...anterior.w};
+  sectorDrill=anterior.sectorDrill;industryDrill=anterior.industryDrill;
+  vistaConsolidado=anterior.vistaConsolidado||vistaConsolidado;
+  Object.assign(filtrosDetalle,anterior.filtrosDetalle||{});
+  posiciones=anterior.posiciones||posiciones;
+  // La selección temporal cancela la transición automática; volver no debe reprogramarla.
+  if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
+  consolidadoAutoCompletado=true;
+  marcarPreset(anterior.preset||'restore',false);
+  if(anterior.carteraDirty)marcarCarteraDirty();else limpiarCarteraDirty();
   sync();go();
 }
 
+
+function seleccionarFuenteMacro(etiqueta){
+  const seleccion={
+    SPY:{w:{S:100,Q:0,B:0},preset:'spy100'},
+    QQQ:{w:{S:0,Q:100,B:0},preset:'qqq100'},
+    BRK:{w:{S:0,Q:0,B:100},preset:'brk100'}
+  }[etiqueta];
+  if(!seleccion||navStack.length)return;
+  guardarNivel('g3');
+  if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
+  if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
+  consolidadoAutoCompletado=true;
+  consolidadoFadePendiente=false;
+  sectorDrill=null;industryDrill=null;
+  w={...seleccion.w};
+  marcarPreset(seleccion.preset);
+  sync();
+  marcarCarteraDirty();
+  go();
+}
 
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
@@ -4777,6 +4814,7 @@ function render(){
   botonConsolidado.hidden=false;
   if(industryDrill){botonConsolidado.textContent='←';botonConsolidado.title='Volver al sector';botonConsolidado.setAttribute('aria-label','Volver al sector');}
   else if(sectorDrill){botonConsolidado.textContent='←';botonConsolidado.title='Volver a la vista por sectores';botonConsolidado.setAttribute('aria-label','Volver a la vista por sectores');}
+  else if(navStack.length){botonConsolidado.textContent='←';botonConsolidado.title='Volver a la cartera anterior';botonConsolidado.setAttribute('aria-label','Volver a la cartera anterior');}
   else if(vistaConsolidado==='macro'){botonConsolidado.textContent='→';botonConsolidado.title='Ver distribución por sectores, efectivo y privados';botonConsolidado.setAttribute('aria-label','Ver distribución por sectores, efectivo y privados');}
   else{botonConsolidado.textContent='←';botonConsolidado.title='Volver a macrocartera SPY, QQQ y BRK';botonConsolidado.setAttribute('aria-label','Volver a macrocartera SPY, QQQ y BRK');}
   $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
@@ -4858,7 +4896,11 @@ function render(){
     const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
     if(vistaConsolidado==='macro'){
       const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B];
-      const macroInfo=['SPY · '+w.S+'% de la cartera','QQQ · '+w.Q+'% de la cartera','BRK · '+w.B+'% de la cartera'];
+      const macroInfo=[
+        'SPDR S&P 500 ETF Trust · State Street Global Advisors · Peso efectivo en la cartera: '+w.S+'%',
+        'Invesco QQQ Trust · Invesco · Peso efectivo en la cartera: '+w.Q+'%',
+        'Berkshire Hathaway Inc. · Peso efectivo en la cartera: '+w.B+'%'
+      ];
       const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
       $('s3').textContent='Macrocartera · distribución SPY / QQQ / BRK';
       const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3'),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
@@ -4872,7 +4914,8 @@ function render(){
   conectarHover('g3','pie');
   conectarClick('g3',p=>{
     const etiqueta=String(p.label||'');
-    if(industryDrill||vistaConsolidado==='macro')return;
+    if(vistaConsolidado==='macro'){seleccionarFuenteMacro(etiqueta);return;}
+    if(industryDrill)return;
     if(sectorDrill){entrarIndustria(etiqueta);return;}
     if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);
   });
@@ -4886,8 +4929,16 @@ let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render);};
 function sync(){for(const k of ['S','Q','B']){$('r'+k).value=w[k];$('n'+k).value=w[k];}}
 const PRESET_IDS=['applyOpt','restore','equalWeights','spy100','qqq100','brk100','es'];
 const PRESET_KEY='cg_preset_activo_v1';
-const presetGuardado=LS.get(PRESET_KEY);
-let presetActivo=PRESET_IDS.includes(presetGuardado)?presetGuardado:'restore';
+// La cartera guardada es la vista inicial; el estado visual antiguo no se reutiliza.
+let presetActivo='restore',carteraDirty=false;
+function actualizarEstadoEstablecer(){
+  const boton=$('es');
+  if(!boton)return;
+  boton.disabled=!carteraDirty;
+  boton.setAttribute('aria-disabled',carteraDirty?'false':'true');
+}
+function marcarCarteraDirty(){carteraDirty=true;actualizarEstadoEstablecer();}
+function limpiarCarteraDirty(){carteraDirty=false;actualizarEstadoEstablecer();}
 function marcarPreset(id,guardar=true){
   if(!PRESET_IDS.includes(id))return;
   presetActivo=id;
@@ -4898,19 +4949,29 @@ function marcarPreset(id,guardar=true){
   });
   if(guardar)LS.set(PRESET_KEY,id);
 }
+function aplicarPesosPreset(pesos,preset){
+  const cambio=p['S']!==w.S||pesos.Q!==w.Q||pesos.B!==w.B;
+  w={...pesos};
+  marcarPreset(preset);sync();go();
+  if(cambio)marcarCarteraDirty();
+}
+limpiarCarteraDirty();
 function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BRK; QQQ solo mueve a BRK; BRK reparte entre SPY y QQQ
   limpiarNavegacion();
+  const anterior={...w};
   v=Math.max(0,Math.min(100,Math.round(+v||0)));
   if(k==='Q'){v=Math.min(v,100-w.S);w.Q=v;w.B=100-w.S-v;}
   else{const o=k==='S'?['Q','B']:['S','Q'],r=100-v,so=w[o[0]]+w[o[1]],a=so<1?Math.round(r/2):Math.round(r*w[o[0]]/so);w[o[0]]=a;w[o[1]]=r-a;w[k]=v;}
+  if(w.S!==anterior.S||w.Q!==anterior.Q||w.B!==anterior.B)marcarCarteraDirty();
   sync();go();
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
 function aplicarPosiciones(valor){
  const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
- const max=Math.max(1,filas.length);
+ const max=Math.max(1,filas.length),anterior=posiciones;
  posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||10)));
- LS.set(TOP_N_KEY,posiciones);$('topN').value=String(posiciones);$('topNRange').value=String(posiciones);go();
+ if(posiciones!==anterior)marcarCarteraDirty();
+ $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);go();
 }
 $('topN').oninput=e=>aplicarPosiciones(e.target.value);
 $('topNRange').oninput=e=>aplicarPosiciones(e.target.value);
@@ -4919,7 +4980,9 @@ function aplicarCobertura(objetivo){
  const total=filas.reduce((a,r)=>a+r.T,0);objetivo=Math.max(1,Math.min(100,Math.round(Number(objetivo)||1)));
  let suma=0,n=0;
  for(const r of filas){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
- posiciones=Math.max(1,n);LS.set(TOP_N_KEY,posiciones);
+ const anterior=posiciones;
+ posiciones=Math.max(1,n);
+ if(posiciones!==anterior)marcarCarteraDirty();
  $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);$('topCoverage').value=String(objetivo);$('topCoverageRange').value=String(objetivo);go();
 }
 $('topCoverage').oninput=e=>aplicarCobertura(e.target.value);
@@ -4929,12 +4992,28 @@ $('tf').addEventListener('change',e=>{const control=e.target.closest('select[dat
 
 $('drillBack').onclick=volverExploracion;
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
-$('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};
-$('restore').onclick=()=>{limpiarNavegacion();const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};marcarPreset('restore');sync();go();};
-$('spy100').onclick=()=>{limpiarNavegacion();w={S:100,Q:0,B:0};marcarPreset('spy100');sync();go();};
-$('qqq100').onclick=()=>{limpiarNavegacion();w={S:0,Q:100,B:0};marcarPreset('qqq100');sync();go();};
-$('brk100').onclick=()=>{limpiarNavegacion();w={S:0,Q:0,B:100};marcarPreset('brk100');sync();go();};
-$('equalWeights').onclick=()=>{limpiarNavegacion();w={S:34,Q:33,B:33};marcarPreset('equalWeights');sync();go();};
+$('es').onclick=function(){
+  const ok=LS.set(CARTERA_CONFIG_KEY,{pesos:{...w},posiciones});
+  if(ok){
+    LS.set('cg_pesos_v1',w);LS.set(TOP_N_KEY,posiciones);
+    marcarPreset('es');limpiarCarteraDirty();
+  }
+  aviso(this,ok);
+};
+$('restore').onclick=()=>{
+  limpiarNavegacion();
+  const config=LS.get(CARTERA_CONFIG_KEY);
+  const saved=config?.pesos||LS.get('cg_pesos_v1');
+  w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100
+    ?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};
+  const cantidad=config?.posiciones??LS.get(TOP_N_KEY);
+  if(Number.isFinite(Number(cantidad))&&Number(cantidad)>0)posiciones=Math.round(Number(cantidad));
+  marcarPreset('restore');limpiarCarteraDirty();sync();go();
+};
+$('spy100').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:100,Q:0,B:0},'spy100');};
+$('qqq100').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:0,Q:100,B:0},'qqq100');};
+$('brk100').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:0,Q:0,B:100},'brk100');};
+$('equalWeights').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:34,Q:33,B:33},'equalWeights');};
 $('applyOpt').onclick=()=>{
   if(Number(C.trainPct)===0||!PX||!PX.f)return;
   if(!cmpOK)initC();
@@ -4947,8 +5026,10 @@ $('applyOpt').onclick=()=>{
   if(!resultado||resultado.short||!resultado.best)return;
   const pesos=repartirPorcentaje(resultado.best.weights);
   limpiarNavegacion();
+  const anteriores={...w};
   w={S:pesos[resultado.keys.indexOf('SPY')],Q:pesos[resultado.keys.indexOf('QQQ')],B:pesos[resultado.keys.indexOf('BRK-A')]};
   marcarPreset('applyOpt');
+  if(w.S!==anteriores.S||w.Q!==anteriores.Q||w.B!==anteriores.B)marcarCarteraDirty();
   sync();
   delete cache.CG;delete cache.OPT;delete cache.markowitz;
   drawC();go();
