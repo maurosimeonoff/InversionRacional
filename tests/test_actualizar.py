@@ -269,10 +269,12 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(llamadas, ["MSFT"])
 
 
-    def test_consolidado_usa_el_mismo_tamano_de_etiquetas_que_cartera(self):
+    def test_consolidado_adapta_anillo_y_etiquetas_al_panel_angosto(self):
         source = self.source
         self.assertIn("function donutLabelSize(id,cantidad=1,labels=[])", source)
-        self.assertIn("return 12.5;", source)
+        self.assertIn("const diametro=Math.min(w*.58,h*.68);", source)
+        self.assertIn("return Math.max(9.5,Math.min(11.5,ancho/48));", source)
+        self.assertIn("automargin:true", source)
         self.assertIn("infoIndustria,donutLabelSize('g3',lb.length,lb))", source)
         self.assertIn("infoSector,donutLabelSize('g3',lb.length,lb))", source)
 
@@ -331,10 +333,20 @@ class CarteraInterfazTests(unittest.TestCase):
         cartera = source[source.index('<section id="p1"'):source.index('<section id="p2"')]
         self.assertIn('class="weight-head-side"', cartera)
         self.assertIn('class="coverage-control"', cartera)
+        self.assertIn('id="topCoverage" type="number" min="1" max="100" step="1"', cartera)
+        self.assertIn('id="topCoverageRange" type="range" min="1" max="100" step="1"', cartera)
         self.assertLess(cartera.index('id="topCoverage"'), cartera.index('<div id="g2">'))
+        self.assertIn("$('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);", source)
         self.assertNotIn('id="tableTools"', cartera)
-        self.assertIn("#w #p1>.gr{flex:3 1 0!important", source)
+        self.assertIn("#w #p1>.gr{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important", source)
+        self.assertIn("#w #p1>.gr>div:nth-child(2){overflow:hidden}", source)
         self.assertIn("#w #p1>.sc{flex:2 1 0!important", source)
+
+    def test_anillo_de_empresa_agrupa_excedente_para_evitar_desborde(self):
+        source = self.source
+        self.assertIn("Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length,8)", source)
+        self.assertIn("empresas destacadas", source)
+        self.assertIn("agrupadas en Resto", source)
 
     def test_posiciones_permite_todo_el_universo_y_el_grafico_reduce_etiquetas(self):
         source = self.source
