@@ -597,7 +597,7 @@ class CierreMercadoTests(unittest.TestCase):
 
 
 class PreciosTests(unittest.TestCase):
-    def test_precio_mensual_sp500_se_extiende_hasta_1979_y_se_persiste(self):
+    def test_precio_mensual_sp500_se_extiende_hasta_1979_desde_cierres_diarios(self):
         with tempfile.TemporaryDirectory() as directorio:
             price_path = os.path.join(directorio, "sp500_price_monthly.csv")
             pe_path = os.path.join(directorio, "sp500_forward_pe_lseg.csv")
@@ -606,7 +606,7 @@ class PreciosTests(unittest.TestCase):
                 "forward_pe": [11.3],
                 "fuente": ["fixture"],
             }).to_csv(pe_path, index=False)
-            fechas = pd.date_range("1979-01-01", "2026-11-01", freq="MS")
+            fechas = pd.date_range("1979-01-02", "2026-11-30", freq="B")
             historico = pd.DataFrame({"Close": np.arange(100.0, 100.0 + len(fechas))}, index=fechas)
             llamadas = {}
 
@@ -634,15 +634,20 @@ class PreciosTests(unittest.TestCase):
                 error = app.actualizar_series_valoracion_sp500()
 
             guardado = pd.read_csv(price_path)
+            esperado = historico.groupby(historico.index.to_period("M")).tail(1)
+            esperado = esperado.loc[esperado.index.to_period("M") <= pd.Period(app.AHORA.date(), freq="M") - 1]
+            esperado = esperado.loc[esperado.index >= pd.Timestamp("1979-01-01")]
             self.assertIsNone(error)
             self.assertEqual(llamadas["ticker"], "^GSPC")
             self.assertEqual(llamadas["period"], "max")
-            self.assertEqual(llamadas["interval"], "1mo")
+            self.assertEqual(llamadas["interval"], "1d")
             self.assertFalse(llamadas["auto_adjust"])
             self.assertFalse(llamadas["actions"])
             self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
-            self.assertEqual(guardado.iloc[-1]["fecha"], "2026-11-01")
-            self.assertEqual(len(guardado), len(fechas))
+            self.assertEqual(guardado.iloc[-1]["fecha"], (pd.Period(app.AHORA.date(), freq="M") - 1).to_timestamp().strftime("%Y-%m-%d"))
+            self.assertEqual(len(guardado), len(esperado))
+            self.assertAlmostEqual(guardado.iloc[0]["precio"], float(esperado.iloc[0]["Close"]))
+            self.assertAlmostEqual(guardado.iloc[-1]["precio"], float(esperado.iloc[-1]["Close"]))
             self.assertTrue((guardado["precio"] > 0).all())
 
     def test_volumen_brk_suma_el_valor_negociado_de_las_clases_a_y_b(self):

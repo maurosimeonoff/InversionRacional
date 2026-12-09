@@ -6778,25 +6778,32 @@ def actualizar_series_valoracion_sp500():
     try:
         yf = _yf()
         historico = yf.Ticker("^GSPC").history(
-            period="max", interval="1mo", auto_adjust=False, actions=False
+            period="max", interval="1d", auto_adjust=False, actions=False
         )
         if historico.empty or "Close" not in historico:
-            raise RuntimeError("Yahoo no devolvió cierres mensuales de ^GSPC.")
+            raise RuntimeError("Yahoo no devolvió cierres diarios de ^GSPC.")
         fechas = pd.to_datetime(historico.index)
         if getattr(fechas, "tz", None) is not None:
             fechas = fechas.tz_localize(None)
-        precio = pd.DataFrame({
-            "fecha": fechas.to_period("M").to_timestamp(),
+        # El endpoint mensual de Yahoo empieza en 1990; reconstruimos el cierre
+        # mensual tomando el último cierre negociado real de cada mes desde el daily.
+        diario = pd.DataFrame({
+            "fecha": fechas,
             "precio": pd.to_numeric(historico["Close"], errors="coerce").to_numpy(),
         }).dropna()
+        diario = diario[(diario["precio"] > 0) & (diario["fecha"] >= pd.Timestamp(SP500_PRICE_MIN_DATE))]
+        diario = diario.sort_values("fecha")
+        diario["mes"] = diario["fecha"].dt.to_period("M")
+        precio = diario.groupby("mes", sort=True, as_index=False).tail(1).copy()
+        precio["fecha"] = precio["mes"].dt.to_timestamp()
         ultimo_mes_completo = pd.Timestamp(AHORA.date()).to_period("M") - 1
-        precio = precio[precio["fecha"].dt.to_period("M") <= ultimo_mes_completo]
-        precio = precio[(precio["precio"] > 0) & (precio["fecha"] >= pd.Timestamp(SP500_PRICE_MIN_DATE))]
+        precio = precio[precio["mes"] <= ultimo_mes_completo]
+        precio = precio[["fecha", "precio"]].sort_values("fecha").reset_index(drop=True)
         precio["fecha"] = precio["fecha"].dt.strftime("%Y-%m-%d")
         precio["fuente"] = "S&P 500 Price Index · Yahoo Finance (^GSPC)"
         precio = precio.drop_duplicates("fecha", keep="last").sort_values("fecha")
         if len(precio) < 560 or pd.to_datetime(precio["fecha"]).min() > pd.Timestamp(SP500_PRICE_MIN_DATE):
-            raise RuntimeError("El histórico de ^GSPC no cubre desde enero de 1979 con al menos 560 meses.")
+            raise RuntimeError("El histórico diario de ^GSPC no permite construir cierres mensuales desde enero de 1979 (mínimo 560 meses).")
         temporal = SP500_PRICE_CSV + ".tmp"
         precio.to_csv(temporal, index=False)
         os.replace(temporal, SP500_PRICE_CSV)
