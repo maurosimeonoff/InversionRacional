@@ -3663,43 +3663,44 @@ class GananciasSP500Tests(unittest.TestCase):
                 self.assertEqual(app.ultimo_dia_chequeado_sp500(), "04/12/26")
 
 
-    def test_pares_valuacion_usan_ventanas_no_superpuestas_y_minimo_de_muestra(self):
+    def test_pares_valuacion_usan_cinco_anos_fijos_no_superpuestos_y_anclan_al_ultimo_mes(self):
         meses = pd.period_range("1990-01", "2026-01", freq="M")
         fechas = meses.to_timestamp()
         t = np.arange(len(meses), dtype=float)
         pe = 17.0 + 3.5 * np.sin(t / 27.0) + 0.4 * np.cos(t / 7.0)
-        niveles = [100.0]
+        precios = [100.0]
         for i in range(1, len(meses)):
             tasa = 0.004 + 0.00012 * (pe[i - 1] - 17.0) + 0.0015 * np.sin(i / 19.0)
-            niveles.append(niveles[-1] * (1 + tasa))
+            precios.append(precios[-1] * (1 + tasa))
         pe_frame = pd.DataFrame({"fecha": fechas, "forward_pe": pe})
-        tr_frame = pd.DataFrame({"fecha": fechas, "retorno_total": niveles})
-        resultado = app.analizar_pares_pe_retorno_total_sp500(pe_frame, tr_frame)
-        conteos = {x["years"]: x["n"] for x in resultado["diagnostics"]}
-        self.assertEqual(conteos[1], 36)
-        self.assertEqual(conteos[2], 18)
-        self.assertEqual(conteos[3], 12)
-        self.assertEqual(conteos[4], 9)
-        self.assertEqual(conteos[5], 7)
-        self.assertEqual(conteos[6], 6)
-        self.assertEqual(resultado["best"]["years"], 3)
-        self.assertEqual(resultado["best"]["n"], 12)
-        self.assertGreaterEqual(resultado["best"]["n"], app.SP500_MIN_PARES_HORIZONTE)
-        self.assertTrue(next(x for x in resultado["diagnostics"] if x["years"] == 5)["eligible"])
-        self.assertFalse(next(x for x in resultado["diagnostics"] if x["years"] == 6)["eligible"])
-        self.assertEqual(app.SP500_MIN_PARES_HORIZONTE, 7)
-        for modelo in resultado["horizons"].values():
-            for anterior, siguiente in zip(modelo["points"], modelo["points"][1:]):
-                self.assertLessEqual(anterior["end"], siguiente["start"])
+        precio_frame = pd.DataFrame({"fecha": fechas, "precio": precios})
+        resultado = app.analizar_pares_pe_retorno_precio_sp500(pe_frame, precio_frame)
+        modelo = resultado["five_year"]
 
-    def test_pares_valuacion_anualizan_retorno_total_correctamente(self):
-        meses = pd.period_range("2000-01", "2004-01", freq="M")
+        self.assertEqual(modelo["n"], 7)
+        self.assertEqual(modelo["years"], 5)
+        self.assertEqual(modelo["points"][0]["start"], "1991-01")
+        self.assertEqual(modelo["points"][-1]["end"], "2026-01")
+        self.assertEqual(resultado["window_to"], "2026-01")
+        for anterior, siguiente in zip(modelo["points"], modelo["points"][1:]):
+            self.assertEqual(anterior["end"], siguiente["start"])
+            self.assertEqual(
+                (pd.Period(siguiente["end"], freq="M") - pd.Period(siguiente["start"], freq="M")).n,
+                60,
+            )
+
+    def test_pares_valuacion_anualizan_el_retorno_de_precio_en_cinco_anos(self):
+        meses = pd.period_range("2000-01", "2015-01", freq="M")
         fechas = meses.to_timestamp()
         pe = pd.DataFrame({"fecha": fechas, "forward_pe": np.linspace(10, 20, len(fechas))})
-        tr = pd.DataFrame({"fecha": fechas, "retorno_total": [100 * (1.10 ** (i / 12)) for i in range(len(fechas))]})
-        resultado = app.analizar_pares_pe_retorno_total_sp500(pe, tr, min_n=2, max_anios=2)
-        self.assertEqual(resultado["one_year"]["n"], 4)
-        self.assertAlmostEqual(resultado["one_year"]["points"][0]["annualized_pct"], 10.0, places=2)
+        precio = pd.DataFrame({
+            "fecha": fechas,
+            "precio": [100 * (1.10 ** (i / 12)) for i in range(len(fechas))],
+        })
+        resultado = app.analizar_pares_pe_retorno_precio_sp500(pe, precio)
+        modelo = resultado["five_year"]
+        self.assertEqual(modelo["n"], 3)
+        self.assertAlmostEqual(modelo["points"][0]["annualized_pct"], 10.0, places=2)
 
     def test_panel_ganancias_compara_crecimiento_anual_no_superpuesto_y_usa_escala_log_alternable(self):
         payload = app.leer_cache()
@@ -3709,7 +3710,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
         self.assertIn("04/12/26", html)
-        for element_id in ("spxGrowth", "spxReturnBest"):
+        for element_id in ("spxGrowth", "spxReturnFive"):
             self.assertIn(f'id="{element_id}"', html)
         for element_id in ("spxReturnOne", "spxReturnOneStats", "spxAnnualRelation", "spxPe", "spxPeDist"):
             self.assertNotIn(f'id="{element_id}"', html)
@@ -3717,13 +3718,17 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Escala logarítmica: Sí", html)
         self.assertIn('data-spx-period="all" class="on"', html)
         self.assertIn("Índice base 100", html)
-        self.assertIn("Ventanas no superpuestas", html)
-        self.assertIn("retorno total anualizado", html)
+        self.assertIn("ventanas consecutivas no superpuestas", html)
+        self.assertIn("retorno anualizado del precio", html)
+        self.assertIn("5 años fijos", html)
+        self.assertNotIn("Selección entre 3 y 6 años", html)
+        self.assertIn("Proyección de precio a 12 meses", html)
+        self.assertIn("Proyección de ganancias a 12 meses", html)
         self.assertIn("R² ajustado", html)
         self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
         self.assertIn("Precio/ganancias previstas", html)
         self.assertIn("S&amp;P 500 · FactSet", html)
-        self.assertIn("mínimo 7 ventanas", html)
+        self.assertNotIn("mínimo 7 ventanas", html)
         self.assertNotIn("P/E esperado", html)
         self.assertNotIn("P/E inicial", html)
         self.assertNotIn("EPS forward", html)

@@ -4332,14 +4332,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2>Precio, ganancias previstas y múltiplo</h2><span>Índices base 100 · Precio/ganancias previstas a la derecha</span></div>
+  <div class="spx-card-head"><h2>Precio, ganancias previstas y múltiplo</h2><span>Precio y ganancias · base 100 | P/E previsto · eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
   <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y ganancias por acción previstas, junto con el múltiplo precio/ganancias observado y proyectado"></div>
  </article>
  <article class="spx-card spx-return-best">
-  <div class="spx-card-head"><h2>Precio/ganancias previstas al inicio vs. retorno total anualizado · <span id="spxBestLabel">mejor plazo</span></h2><span>Selección entre 3 y 6 años · mínimo 7 ventanas</span></div>
-  <p id="spxReturnBestStats" class="spx-statline"></p>
-  <div id="spxReturnBest" class="spx-chart spx-fill" role="img" aria-label="Relación entre precio/ganancias previstas iniciales y retorno total anualizado posterior, para el plazo con mejor ajuste"></div>
+  <div class="spx-card-head"><h2>Precio/ganancias previstas a 12 meses hace 5 años vs. retorno anualizado del precio a 5 años</h2><span>5 años fijos · ventanas consecutivas no superpuestas</span></div>
+  <p id="spxReturnFiveStats" class="spx-statline"></p>
+  <div id="spxReturnFive" class="spx-chart spx-fill" role="img" aria-label="Relación entre el múltiplo previsto a 12 meses al inicio y el retorno anualizado del índice de precio del S&P 500 durante los cinco años siguientes"></div>
  </article>
 </div>
 </section>
@@ -4414,9 +4414,9 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
 bajada:'Compará la evolución del precio y de las ganancias previstas, y su relación con retornos futuros.',
-para:'<ul><li>Elegí el período de evolución que querés observar.</li><li>La regresión compara el múltiplo precio/ganancias previstas inicial con el retorno total anualizado posterior.</li></ul>',
-lectura:'<ul><li>El gráfico izquierdo muestra precio y ganancias por acción previstas con base 100; el múltiplo usa el eje derecho.</li><li>El gráfico derecho presenta una sola regresión: el horizonte de 3 a 6 años con mayor R² ajustado.</li></ul>',
-premisas:'<ul><li>La ganancia por acción a 12 meses es una previsión, no un resultado realizado.</li><li>Se exigen al menos 7 ventanas no superpuestas. Esto reduce el solapamiento mecánico, pero no garantiza independencia estadística ni causalidad.</li></ul>'
+para:'<ul><li>Elegí el período de evolución que querés observar.</li><li>La regresión compara el P/E previsto a 12 meses de hace cinco años con el retorno anualizado del índice de precio durante los cinco años siguientes.</li></ul>',
+lectura:'<ul><li>El gráfico izquierdo muestra precio y ganancias previstas con base 100; el P/E previsto usa el eje derecho.</li><li>El gráfico derecho mantiene fijo el plazo en cinco años y utiliza tramos consecutivos no superpuestos.</li></ul>',
+premisas:'<ul><li>La ganancia por acción a 12 meses es una previsión, no un resultado realizado.</li><li>El histórico mensual desde 1990 permite hasta siete ventanas no superpuestas de cinco años. Evitar el solapamiento mejora la independencia de lectura, pero no elimina toda dependencia serial ni implica causalidad.</li></ul>'
 
   }
 };
@@ -4470,7 +4470,7 @@ function ayudaFuentes(n){
   const valoracion=(SPX&&SPX.valuation_returns)||{};
   return '<ul>'+
     '<li><b>S&amp;P 500 · FactSet:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','Earnings Insight')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir informe PDF'):'Informe PDF no disponible')+'.</li>'+
-    '<li>Múltiplo precio/ganancias previstas: LSEG/IBES, publicado por la '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','Reserva Federal')+'. Rendimiento total: '+ayudaEnlace('https://finance.yahoo.com/quote/%5ESP500TR/','S&amp;P 500 con dividendos reinvertidos')+'.</li>'+
+    '<li>Múltiplo precio/ganancias previstas: LSEG/IBES, publicado por la '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','Reserva Federal')+'. Índice de precio: '+ayudaEnlace('https://finance.yahoo.com/quote/%5EGSPC/','S&amp;P 500 sin dividendos')+'.</li>'+
     '<li>Histórico FactSet: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'; serie mensual común para regresiones: '+ayudaEsc(valoracion.from||'s/d')+' a '+ayudaEsc(valoracion.to||'s/d')+'. Verificado '+ayudaEsc((SPX&&SPX.updated)||'s/d')+'.</li>'+
     '</ul>';
   }
@@ -5946,53 +5946,55 @@ function drawSPX(period,scale){
  const peHistory=shown.map(r=>Number(r.pe)),peProjection=projection.map(r=>Number(r.pe));
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  Plotly.react('spxGrowth',[
-  {x:shown.map(r=>r.date),y:priceIndex,name:'Precio S&P 500',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.0f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:epsIndex,name:'Ganancia por acción prevista a 12 meses',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia por acción prevista · base 100: %{y:.0f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'Precio/ganancias previstas',type:'scatter',mode:'lines',line:{color:'#F2EAF7',width:1.8},hovertemplate:'%{x|%d/%m/%Y}<br>Precio/ganancias previstas: %{y:.0f}x<extra></extra>'},
-  {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Precio/ganancias futuras proyectadas a 12 meses',type:'scatter',mode:'lines',line:{color:'#F6BBD4',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio/ganancias futuras: %{y:.0f}x<extra></extra>'}
+  {x:shown.map(r=>r.date),y:priceIndex,name:'Precio S&P 500 · base 100',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
+  {x:shown.map(r=>r.date),y:epsIndex,name:'Ganancias previstas a 12 meses · base 100',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancias previstas · base 100: %{y:.1f}<extra></extra>'},
+  {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'Precio/ganancias previstas',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.9},hovertemplate:'%{x|%d/%m/%Y}<br>Precio/ganancias previstas: %{y:.1f}x<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEps*100),name:'Proyección de ganancias a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancias previstas proyectadas · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Proyección del P/E a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/E proyectado: %{y:.1f}x<extra></extra>'}
  ],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:11},
   margin:{l:62,r:66,t:30,b:34},showlegend:true,hovermode:'x unified',legend:{orientation:'h',x:0,y:1.13,font:{size:10,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[xStart,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:10}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',tickformat:'.0f',ticksuffix:'x',title:{text:'Precio/ganancias previstas',font:{size:10}},overlaying:'y',side:'right',showgrid:false,linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
+  yaxis2:{type:'linear',tickformat:'.0f',ticksuffix:'x',title:{text:'Precio/ganancias previstas',font:{size:10,color:'#A100FF'}},overlaying:'y',side:'right',showgrid:false,linecolor:'#A100FF',tickfont:{size:10,color:'#A100FF'},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:11}},uirevision:'spx-growth-'+period+'-'+scale
  },cfg);
- const valuation=SPX.valuation_returns||{},best=valuation.best||null;
- const minN=Number(valuation.min_n||7),currentPE=Number(valuation.current_pe||peStats.pe);
- const horizonDetails=(valuation.diagnostics||[]).filter(d=>d.years>=3&&d.years<=6).map(d=>d.years+' años: '+d.n+' ventanas, R² ajustado '+(d.adjusted_r2==null?'s/d':spxFmt(d.adjusted_r2*100,0)+'%')).join(' · ');
- // El gráfico presenta solo el horizonte de 3 a 6 años con mejor R² ajustado.
+ const valuation=SPX.valuation_returns||{},model=valuation.five_year||null;
+ const currentPE=Number(valuation.current_pe||peStats.pe);
+ // Plazo fijo de cinco años; ventanas consecutivas de retornos no superpuestos.
  function drawReturn(id,model){
   const points=model&&model.points||[],st=model||{},xs=points.map(p=>Number(p.pe)),ys=points.map(p=>Number(p.annualized_pct));
   const n=Number(st.n||points.length),valid=Number.isFinite(Number(st.slope))&&Number.isFinite(Number(st.intercept))&&n>=3;
   const minX=xs.length?Math.min(...xs):0,maxX=xs.length?Math.max(...xs):1;
   const fitX=valid&&maxX>minX?[minX,maxX]:[],fitY=fitX.map(x=>Number(st.intercept)+Number(st.slope)*x);
   const traces=[
-   {x:xs,y:ys,text:points.map(p=>p.start+' → '+p.end),name:'Ventanas no superpuestas',type:'scatter',mode:'markers',marker:{color:'#C9C3D0',size:8,symbol:'diamond',opacity:.86,line:{color:'#F8E9FF',width:.7}},hovertemplate:'Período: %{text}<br>Precio/ganancias previstas: %{x:.0f}x<br>Retorno total anualizado: %{y:.0f}%<extra></extra>'},
+   {x:xs,y:ys,text:points.map(p=>p.start+' → '+p.end),name:'Ventanas de cinco años no superpuestas',type:'scatter',mode:'markers',marker:{color:'#C9C3D0',size:8,symbol:'diamond',opacity:.86,line:{color:'#F8E9FF',width:.7}},hovertemplate:'Período: %{text}<br>P/E previsto a 12 meses al inicio: %{x:.1f}x<br>Retorno anualizado del precio: %{y:.2f}%<extra></extra>'},
    {x:fitX,y:fitY,name:'Regresión lineal',type:'scatter',mode:'lines',line:{color:'#FF9B45',width:2},hoverinfo:'skip'}
   ];
   if(valid&&Number.isFinite(currentPE)){
    const estimacion=Number(st.intercept)+Number(st.slope)*currentPE;
-   traces.push({x:[currentPE],y:[estimacion],name:'Valuación vigente · estimación',type:'scatter',mode:'markers',marker:{color:'#F05A78',size:12,symbol:'diamond',line:{color:'#FFFFFF',width:1}},hovertemplate:'Precio/ganancias vigentes: %{x:.0f}x<br>Retorno estimado por regresión: %{y:.0f}%<br><i>No es un retorno observado.</i><extra></extra>'});
+   traces.push({x:[currentPE],y:[estimacion],name:'P/E vigente · referencia estadística',type:'scatter',mode:'markers',marker:{color:'#A100FF',size:11,symbol:'diamond',line:{color:'#FFFFFF',width:1}},hovertemplate:'P/E previsto vigente: %{x:.1f}x<br>Referencia de regresión: %{y:.2f}%<br><i>No es un retorno observado ni una proyección de FactSet.</i><extra></extra>'});
   }
-  const shapes=Number.isFinite(currentPE)?[{type:'line',xref:'x',yref:'paper',x0:currentPE,x1:currentPE,y0:0,y1:1,line:{color:'#F05A78',width:1,dash:'dot'}}]:[];
+  const shapes=Number.isFinite(currentPE)?[{type:'line',xref:'x',yref:'paper',x0:currentPE,x1:currentPE,y0:0,y1:1,line:{color:'#A100FF',width:1,dash:'dot'}}]:[];
   Plotly.react(id,traces,{
    paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:10},
    margin:{l:58,r:12,t:6,b:48},showlegend:false,hovermode:'closest',
-  xaxis:{title:{text:'Precio/ganancias previstas al inicio (veces)',font:{size:10}},tickformat:'.0f',ticksuffix:'x',gridcolor:'#342B40',zeroline:false,tickfont:{size:10},automargin:true},
-  yaxis:{title:{text:'Retorno total anualizado posterior (%)',font:{size:10}},tickformat:'.0f',ticksuffix:'%',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',tickfont:{size:10},automargin:true},
-   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:10}}
+   xaxis:{title:{text:'P/E previsto a 12 meses al inicio (veces)',font:{size:10}},tickformat:'.1f',ticksuffix:'x',gridcolor:'#342B40',zeroline:false,tickfont:{size:10},automargin:true},
+   yaxis:{title:{text:'Retorno anualizado del precio en los cinco años siguientes (%)',font:{size:10}},tickformat:'.0f',ticksuffix:'%',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',tickfont:{size:10},automargin:true},
+   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'#A100FF',font:{color:'#FFF',size:10}}
   },cfg);
  }
  const fmtR2=v=>v==null?'s/d':spxFmt(Number(v)*100,0)+'%';
- const statsText=model=>!model||!model.points||!model.points.length?'No hay suficientes ventanas para estimar la regresión.':Number(model.n||model.points.length)+' ventanas · R² ajustado '+fmtR2(model.adjusted_r2);
- $('spxBestLabel').textContent=best?best.years+' años':'sin plazo elegible';
- $('spxReturnBestStats').textContent=statsText(best)+(best&&horizonDetails?' · '+horizonDetails:'');
- if(best)drawReturn('spxReturnBest',best);
- else Plotly.react('spxReturnBest',[],{
+ const statsText=!model||!model.points||!model.points.length
+   ?'No hay ventanas completas de cinco años para estimar la regresión.'
+   :Number(model.n||model.points.length)+' ventanas no superpuestas · R² ajustado '+fmtR2(model.adjusted_r2);
+ $('spxReturnFiveStats').textContent=statsText+(model&&model.points&&model.points.length?' · '+model.points[0].start+'—'+model.points[model.points.length-1].end:'');
+ if(model&&model.points&&model.points.length)drawReturn('spxReturnFive',model);
+ else Plotly.react('spxReturnFive',[],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:11},
   margin:{l:28,r:15,t:8,b:28},xaxis:{visible:false},yaxis:{visible:false},
-  annotations:[{text:'No hay un horizonte de 3 a 6 años con al menos '+minN+' ventanas válidas.',showarrow:false,font:{color:'#C9C0D3',size:11}}]
+  annotations:[{text:'No hay períodos completos de cinco años con datos comunes de P/E y precio.',showarrow:false,font:{color:'#C9C0D3',size:11}}]
  },cfg);
  }
 
@@ -6005,7 +6007,7 @@ $('spxLogToggle').addEventListener('click',()=>{
  b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);b.textContent='Escala log: '+(on?'Sí':'No');
  if(tab===6)drawSPX(spxPeriod(),spxScale());
 });
-function resizeSPX(){['spxGrowth','spxReturnBest'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
+function resizeSPX(){['spxGrowth','spxReturnFive'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
 let resizeFrame=0;
@@ -6549,13 +6551,12 @@ SP500_MESES = "January|February|March|April|May|June|July|August|September|Octob
 SP500_NUM = r"[\d,]+(?:\.\d+)?"
 
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
-SP500_TOTAL_RETURN_CSV = os.path.join("data", "sp500_total_return.csv")
-SP500_MIN_PARES_HORIZONTE = 7  # Mínimo de ventanas para comparar horizontes de 3 a 6 años.
+SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 
 def actualizar_series_valoracion_sp500():
-    """Actualiza múltiplo esperado a 12 meses de LSEG/IBES e índice mensual S&P 500 Total Return."""
+    """Actualiza el P/E previsto LSEG/IBES y el índice de precio mensual S&P 500 (^GSPC)."""
     errores = []
     os.makedirs("data", exist_ok=True)
     candidatos = sorted(
@@ -6574,7 +6575,7 @@ def actualizar_series_valoracion_sp500():
                 continue
             for tabla in pd.read_html(io.StringIO(respuesta.text)):
                 if isinstance(tabla.columns, pd.MultiIndex):
-                    tabla.columns = [" ".join(str(p) for p in c if str(p) != "nan") for c in tabla.columns]
+                    tabla.columns = [" ".join(str(p) for p in c if str(p) != "nan") for p in c] if False else [" ".join(str(p) for p in c if str(p) != "nan") for c in tabla.columns]
                 columnas = list(tabla.columns)
                 fecha_col = next((c for c in columnas if nk(c).startswith("date")), None)
                 pe_col = next((c for c in columnas if "forwardpricetoearningsratio" in nk(c)), None)
@@ -6602,35 +6603,36 @@ def actualizar_series_valoracion_sp500():
     if not actualizada_pe and not os.path.isfile(SP500_FORWARD_PE_CSV):
         errores.append("No se pudo actualizar la serie mensual LSEG/IBES de la Fed.")
 
-    # ^SP500TR incorpora dividendos reinvertidos; no se reconstruye desde el índice de precio.
+    # ^GSPC mide el índice de precio: excluye dividendos y reinversión de distribuciones.
     try:
         yf = _yf()
-        historico = yf.Ticker("^SP500TR").history(
+        historico = yf.Ticker("^GSPC").history(
             period="max", interval="1mo", auto_adjust=False, actions=False
         )
         if historico.empty or "Close" not in historico:
-            raise RuntimeError("Yahoo no devolvió cierres mensuales de ^SP500TR.")
+            raise RuntimeError("Yahoo no devolvió cierres mensuales de ^GSPC.")
         fechas = pd.to_datetime(historico.index)
         if getattr(fechas, "tz", None) is not None:
             fechas = fechas.tz_localize(None)
-        total = pd.DataFrame({
+        precio = pd.DataFrame({
             "fecha": fechas.to_period("M").to_timestamp(),
-            "retorno_total": pd.to_numeric(historico["Close"], errors="coerce").to_numpy(),
+            "precio": pd.to_numeric(historico["Close"], errors="coerce").to_numpy(),
         }).dropna()
         ultimo_mes_completo = pd.Timestamp(AHORA.date()).to_period("M") - 1
-        total = total[total["fecha"].dt.to_period("M") <= ultimo_mes_completo]
-        total = total[(total["retorno_total"] > 0) & (total["fecha"] >= pd.Timestamp("1988-01-01"))]
-        total["fecha"] = total["fecha"].dt.strftime("%Y-%m-%d")
-        total["fuente"] = "S&P 500 Total Return · Yahoo Finance (^SP500TR)"
-        total = total.drop_duplicates("fecha", keep="last").sort_values("fecha")
-        if len(total) < 300 or pd.to_datetime(total["fecha"]).min() > pd.Timestamp("1990-01-01"):
-            raise RuntimeError("El histórico total no cubre desde 1990 con al menos 300 meses.")
-        temporal = SP500_TOTAL_RETURN_CSV + ".tmp"
-        total.to_csv(temporal, index=False)
-        os.replace(temporal, SP500_TOTAL_RETURN_CSV)
+        precio = precio[precio["fecha"].dt.to_period("M") <= ultimo_mes_completo]
+        precio = precio[(precio["precio"] > 0) & (precio["fecha"] >= pd.Timestamp("1990-01-01"))]
+        precio["fecha"] = precio["fecha"].dt.strftime("%Y-%m-%d")
+        precio["fuente"] = "S&P 500 Price Index · Yahoo Finance (^GSPC)"
+        precio = precio.drop_duplicates("fecha", keep="last").sort_values("fecha")
+        if len(precio) < 300 or pd.to_datetime(precio["fecha"]).min() > pd.Timestamp("1991-01-01"):
+            raise RuntimeError("El histórico de ^GSPC no cubre desde 1990 con al menos 300 meses.")
+        temporal = SP500_PRICE_CSV + ".tmp"
+        precio.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_PRICE_CSV)
     except Exception as exc:
-        if not os.path.isfile(SP500_TOTAL_RETURN_CSV):
-            errores.append(f"Yahoo ^SP500TR: {type(exc).__name__}: {str(exc)[:140]}")
+        errores.append(f"Yahoo ^GSPC: {type(exc).__name__}: {str(exc)[:140]}")
+        if not os.path.isfile(SP500_PRICE_CSV):
+            errores.append("No se pudo obtener el histórico mensual de precio del S&P 500 (^GSPC).")
     return "; ".join(errores) or None
 
 
@@ -6900,8 +6902,13 @@ def estadistica_correlacion_sp500(x, y):
 
 
 
-def analizar_pares_pe_retorno_total_sp500(pe_mensual, retorno_total, min_n=SP500_MIN_PARES_HORIZONTE, max_anios=6):
-    """Múltiplo precio/ganancias inicial frente a retornos anualizados en ventanas no superpuestas."""
+def analizar_pares_pe_retorno_precio_sp500(pe_mensual, precio_mensual, anios=5):
+    """P/E previsto a 12 meses al inicio frente al retorno anualizado del precio en cinco años.
+
+    Usa ventanas consecutivas de 60 meses, no superpuestas y ancladas al último
+    mes común. No solapamiento evita compartir períodos de retorno, pero no
+    garantiza independencia serial completa entre observaciones.
+    """
     def mapa_mensual(frame, columna):
         if frame is None or frame.empty or not {"fecha", columna}.issubset(frame.columns):
             return {}
@@ -6910,56 +6917,70 @@ def analizar_pares_pe_retorno_total_sp500(pe_mensual, retorno_total, min_n=SP500
         base = pd.DataFrame({"periodo": fechas.dt.to_period("M"), "valor": valores}).dropna()
         base = base[base["valor"] > 0].drop_duplicates("periodo", keep="last")
         return dict(zip(base["periodo"], base["valor"].astype(float)))
-    pe_map, tr_map = mapa_mensual(pe_mensual, "forward_pe"), mapa_mensual(retorno_total, "retorno_total")
-    comunes = sorted(set(pe_map).intersection(tr_map))
-    vacio = {"n": 0, "r": None, "r2": None, "adjusted_r2": None, "slope": None,
-             "intercept": None, "points": [], "years": None}
-    if len(comunes) < 24:
-        return {"one_year": dict(vacio, years=1), "best": None, "five_year": dict(vacio, years=5),
-                "six_year": dict(vacio, years=6), "horizons": {}, "diagnostics": [],
-                "min_n": int(min_n), "from": None, "to": None}
-    primero, ultimo = comunes[0], comunes[-1]
-    resultados, diagnosticos = {}, []
-    for anios in range(1, int(max_anios) + 1):
-        puntos, inicio, paso = [], primero, 12 * anios
-        while inicio + paso <= ultimo:
-            fin = inicio + paso
-            if inicio in pe_map and inicio in tr_map and fin in tr_map:
-                inicial, final = tr_map[inicio], tr_map[fin]
-                if inicial > 0 and final > 0:
-                    puntos.append({
-                        "start": inicio.strftime("%Y-%m"), "end": fin.strftime("%Y-%m"),
-                        "pe": round(float(pe_map[inicio]), 4),
-                        "annualized_pct": round(float(((final / inicial) ** (1 / anios) - 1) * 100), 4),
-                    })
-            # Cada ventana empieza donde terminó la anterior; así no comparte meses de retorno.
-            inicio += paso
-        stats = estadistica_correlacion_sp500([p["pe"] for p in puntos], [p["annualized_pct"] for p in puntos])
-        n = stats["n"]
-        adjusted = 1 - (1 - stats["r2"]) * (n - 1) / (n - 2) if n >= 3 and stats["r2"] is not None else None
-        resultados[anios] = dict(stats, adjusted_r2=adjusted, years=anios, points=puntos)
-        diagnosticos.append({"years": anios, "n": n, "r2": stats["r2"], "adjusted_r2": adjusted,
-                             "eligible": bool(3 <= anios <= 6 and n >= min_n and adjusted is not None)})
-    # Se elige entre 3 y 6 años; 1 y 2 años se calculan solo como diagnóstico.
-    candidatos = [resultados[a] for a in range(3, min(6, int(max_anios)) + 1)
-                  if resultados[a]["n"] >= min_n and resultados[a]["adjusted_r2"] is not None]
-    mejor = max(candidatos, key=lambda r: (r["adjusted_r2"], -r["years"])) if candidatos else None
-    return {"one_year": resultados.get(1, dict(vacio, years=1)), "best": mejor,
-            "five_year": resultados.get(5, dict(vacio, years=5)),
-            "six_year": resultados.get(6, dict(vacio, years=6)),
-            "horizons": resultados, "diagnostics": diagnosticos,
-            "min_n": int(min_n), "from": primero.strftime("%Y-%m"), "to": ultimo.strftime("%Y-%m")}
 
+    pe_map = mapa_mensual(pe_mensual, "forward_pe")
+    precio_map = mapa_mensual(precio_mensual, "precio")
+    comunes = sorted(set(pe_map).intersection(precio_map))
+    vacio = {
+        "n": 0, "r": None, "r2": None, "adjusted_r2": None,
+        "slope": None, "intercept": None, "points": [], "years": int(anios),
+    }
+    paso = 12 * int(anios)
+    if len(comunes) <= paso:
+        return {
+            "five_year": dict(vacio), "years": int(anios),
+            "from": comunes[0].strftime("%Y-%m") if comunes else None,
+            "to": comunes[-1].strftime("%Y-%m") if comunes else None,
+            "window_from": None, "window_to": None, "max_windows": 0,
+        }
+
+    primero, ultimo = comunes[0], comunes[-1]
+    puntos, fin = [], ultimo
+    while fin - paso >= primero:
+        inicio = fin - paso
+        if inicio in pe_map and inicio in precio_map and fin in precio_map:
+            inicial, final = precio_map[inicio], precio_map[fin]
+            if inicial > 0 and final > 0:
+                puntos.append({
+                    "start": inicio.strftime("%Y-%m"),
+                    "end": fin.strftime("%Y-%m"),
+                    "pe": round(float(pe_map[inicio]), 4),
+                    "annualized_pct": round(float(((final / inicial) ** (1 / anios) - 1) * 100), 4),
+                })
+        # El siguiente tramo termina donde empieza el anterior: no comparte meses de retorno.
+        fin = inicio
+    puntos.reverse()
+
+    stats = estadistica_correlacion_sp500(
+        [p["pe"] for p in puntos], [p["annualized_pct"] for p in puntos]
+    )
+    n = stats["n"]
+    adjusted = (
+        1 - (1 - stats["r2"]) * (n - 1) / (n - 2)
+        if n >= 3 and stats["r2"] is not None else None
+    )
+    modelo = dict(stats, adjusted_r2=adjusted, years=int(anios), points=puntos)
+    return {
+        "five_year": modelo, "years": int(anios),
+        "from": primero.strftime("%Y-%m"), "to": ultimo.strftime("%Y-%m"),
+        "window_from": puntos[0]["start"] if puntos else None,
+        "window_to": puntos[-1]["end"] if puntos else None,
+        "max_windows": int((ultimo.ordinal - primero.ordinal) // paso),
+    }
 
 
 def cargar_analisis_valoracion_sp500():
-    """Lee las series mensuales persistidas y calcula pares no superpuestos."""
-    if not os.path.isfile(SP500_FORWARD_PE_CSV) or not os.path.isfile(SP500_TOTAL_RETURN_CSV):
-        return analizar_pares_pe_retorno_total_sp500(pd.DataFrame(), pd.DataFrame())
+    """Lee el P/E mensual LSEG/IBES y el índice mensual de precio ^GSPC."""
+    if not os.path.isfile(SP500_FORWARD_PE_CSV) or not os.path.isfile(SP500_PRICE_CSV):
+        return analizar_pares_pe_retorno_precio_sp500(pd.DataFrame(), pd.DataFrame())
     try:
-        return analizar_pares_pe_retorno_total_sp500(pd.read_csv(SP500_FORWARD_PE_CSV), pd.read_csv(SP500_TOTAL_RETURN_CSV))
+        return analizar_pares_pe_retorno_precio_sp500(
+            pd.read_csv(SP500_FORWARD_PE_CSV), pd.read_csv(SP500_PRICE_CSV)
+        )
     except (OSError, ValueError, KeyError, pd.errors.ParserError):
-        return analizar_pares_pe_retorno_total_sp500(pd.DataFrame(), pd.DataFrame())
+        return analizar_pares_pe_retorno_precio_sp500(pd.DataFrame(), pd.DataFrame())
+
+
 
 
 def pares_anuales_no_superpuestos_sp500(weekly, tolerancia_dias=14):
@@ -7154,10 +7175,9 @@ def procesar_datos_sp500(update_error=None):
         + ". La ganancia por acción prevista a doce meses se obtiene al dividir el nivel del índice por el múltiplo precio/ganancias informado; refleja expectativas del consenso y no resultados realizados. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
         + "El gráfico principal expresa ambas series como índices de crecimiento relativo con base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales y no se usa para inferir correlación. "
-        + "La relación entre múltiplo inicial y retorno posterior usa la serie mensual de precio/ganancias previstas a doce meses de LSEG/IBES, publicada por la Reserva Federal, y el índice de rendimiento total del S&P 500 de Yahoo Finance (^SP500TR), con dividendos reinvertidos. "
-        + "Para cada horizonte de 1 a 6 años se construyen ventanas calendario consecutivas, separadas por el plazo completo; el retorno total se anualiza como (índice final / índice inicial)^(1/años) − 1. No se solapan ventanas ni se interpolan meses faltantes. "
-        + "La única regresión mostrada selecciona entre 3 y 6 años el mayor R² ajustado, siempre que cuente con al menos " + str(SP500_MIN_PARES_HORIZONTE) + " ventanas. Se informa el tamaño de la muestra. "
-        + "El no solapamiento elimina la superposición mecánica, pero no garantiza independencia serial, capacidad predictiva ni causalidad; además, seleccionar el mejor ajuste entre varios horizontes puede sesgar al alza el ajuste observado. "
+        + "La relación compara el P/E previsto a 12 meses de LSEG/IBES al inicio con el retorno anualizado del índice de precio S&P 500 (^GSPC), sin dividendos, durante los cinco años siguientes. "
+        + "Se utilizan ventanas fijas de 60 meses, consecutivas y no superpuestas, ancladas hacia atrás desde el último mes común entre ambas series. El retorno anualizado es (precio final / precio inicial)^(1/5) − 1; no se interpolan meses faltantes. "
+        + "El histórico mensual desde 1990 permite como máximo siete ventanas completas de cinco años. Evitar el solapamiento impide compartir períodos de retorno, pero no garantiza independencia serial entre observaciones ni implica capacidad predictiva o causalidad. No se selecciona el horizonte según el R². "
         + "El punto de valuación vigente sobre la recta es una estimación de regresión, no un retorno observado. "
         + "El múltiplo futuro combina el objetivo de precio vigente (hasta 21 días) con la ganancia por acción prevista. "
         + "Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
@@ -7199,7 +7219,7 @@ def preparar_datos_sp500(refrescar=False):
                 errores.append(error_factset)
         except requests.RequestException as exc:
             errores.append(f"No se pudo consultar FactSet: {type(exc).__name__}: {exc}")
-    if refrescar or not (os.path.isfile(SP500_FORWARD_PE_CSV) and os.path.isfile(SP500_TOTAL_RETURN_CSV)):
+    if refrescar or not (os.path.isfile(SP500_FORWARD_PE_CSV) and os.path.isfile(SP500_PRICE_CSV)):
         error_series = actualizar_series_valoracion_sp500()
         if error_series:
             errores.append(error_series)
@@ -7224,8 +7244,8 @@ def actualizar_fila_fecha_sp500(payload):
     desde = escape(str(analisis.get("from") or "s/d"))
     hasta = escape(str(analisis.get("to") or "s/d"))
     payload["fechas"] += (
-        f"<tr><td>S&amp;P 500 · valuación y retorno total</td><td>{desde}—{hasta}</td>"
-        "<td>P/E mensual LSEG/IBES · retorno total ^SP500TR de Yahoo Finance</td></tr>"
+        f"<tr><td>S&amp;P 500 · valuación y retorno del precio</td><td>{desde}—{hasta}</td>"
+        "<td>P/E mensual LSEG/IBES · índice de precio ^GSPC de Yahoo Finance, sin dividendos</td></tr>"
     )
 
 
@@ -7491,11 +7511,10 @@ def datos_fuentes_ayuda(fragmento):
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia por acción prevista:</b> nivel del S&amp;P 500 dividido por el múltiplo precio/ganancias de consenso de FactSet; es una estimación, no un resultado realizado.</li>"
-        "<li><b>Relación valuación-retorno:</b> múltiplo mensual previsto a 12 meses de LSEG/IBES frente al índice de rendimiento total del S&amp;P 500 (^SP500TR), con dividendos reinvertidos.</li>"
-        "<li><b>Horizontes:</b> ventanas calendario no superpuestas; el mejor plazo de 3 a 6 años maximiza R² ajustado y exige al menos 7 ventanas.</li>"
-        "<li><b>Alcance:</b> evitar ventanas solapadas no elimina toda dependencia temporal ni convierte correlación en causalidad o pronóstico.</li>"
+        "<li><b>Relación valuación-retorno:</b> P/E previsto a 12 meses de LSEG/IBES frente al retorno anualizado del índice de precio S&amp;P 500 (^GSPC), sin dividendos.</li>"
+        "<li><b>Horizonte:</b> cinco años fijos; ventanas consecutivas de 60 meses, no superpuestas y ancladas al último mes común. Hasta siete tramos completos con el histórico desde 1990.</li>"
+        "<li><b>Alcance:</b> no solapar mejora la independencia de lectura, pero no garantiza independencia estadística completa, capacidad predictiva ni causalidad.</li>"
         "</ul>")
-
 
 def metodologia_salvedades():
     return ("<ul>"
