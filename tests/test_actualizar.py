@@ -425,6 +425,26 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn("text:'Acumulado'", source)
         self.assertNotIn("orden descendente", source)
 
+    def test_eje_cobertura_usa_marcas_enteras_en_pasos_de_25(self):
+        source = self.source
+        self.assertIn("const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25))", source)
+        self.assertIn("const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje)", source)
+        self.assertIn("tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%'", source)
+        self.assertNotIn("tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado)", source)
+        self.assertNotIn("tickformat:'.1f'", source[source.index("yaxis2:{overlaying:'y'"):source.index("const detalleOrigen")])
+
+    def test_filtro_numerico_se_aplica_al_confirmar_y_preserva_decimales(self):
+        source = self.source
+        inicio = source.index("$('tf').addEventListener('input'")
+        fin = source.index("$('drillBack').onclick", inicio)
+        eventos = source[inicio:fin]
+        self.assertIn("if(!control||control.type!=='search')return;", eventos)
+        self.assertIn("e.target.matches('input[type=\\"number\\"][data-filter]')", eventos)
+        self.assertIn("e.target.blur()", eventos)
+        self.assertIn("input[data-filter],select[data-filter]", eventos)
+        self.assertIn("const minimo=clave=>filtrosDetalle['min'+clave]===''?null:Number(filtrosDetalle['min'+clave])", source)
+        self.assertNotIn("if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.type==='search'?", eventos)
+
     def test_consolidado_inicia_en_macrocartera_y_funde_a_sectores(self):
         source = self.source
         render = source[source.index("function render(){"):source.index("let q=0")]
