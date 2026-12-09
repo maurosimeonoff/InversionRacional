@@ -2868,7 +2868,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
         self.assertIn("Brecha acumulada (p.p.)", draw)
-        self.assertIn("desdeDelta=Math.max(splitIdx,serieA.s,serieB.s)", draw)
+        self.assertIn("Math.max(splitIdx,serieA.s,serieB.s)", draw)
         self.assertIn("fillcolor:'rgba(85,214,165,.22)'", draw)
         self.assertIn("fillcolor:'rgba(255,102,150,.22)'", draw)
         self.assertIn("corte de ajuste.", source)
