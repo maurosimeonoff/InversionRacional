@@ -3918,7 +3918,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   font-size:clamp(9px,.34vw,13px)!important;letter-spacing:.015em;text-align:right;
   white-space:nowrap;
 }
-#w #p2 .stats-overlay #ct th:first-child{width:25%;text-align:left}
+#w #p2 .stats-overlay #ct th:first-child{width:34%;text-align:left}
 #w #p2 .stats-overlay #ct td{
   padding:4px 2px!important;color:#E8E2ED;border-bottom:1px solid rgba(197,138,255,.10);
   font-size:clamp(10px,.43vw,17px)!important;line-height:1.15!important;
@@ -3933,7 +3933,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   border-top:1px solid rgba(197,138,255,.36);padding-top:7px!important;
   color:#FFFFFF;font-weight:750;
 }
-#w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:normal;overflow:visible}
+#w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:clamp(8.5px,.34vw,13px)!important;letter-spacing:-.015em}
 #w #p2 .opt-weights-overlay{
   position:relative!important;inset:auto!important;z-index:auto!important;
   display:flex;flex-direction:column;gap:5px;width:100%;max-height:none;overflow:hidden;
