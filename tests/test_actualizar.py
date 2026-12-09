@@ -2229,11 +2229,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = (
             "const BF=" + datos + ";"
             "const elementos={"
-            "brkFinNote:{textContent:'',classList:{remove(){},add(){}},appendChild(){}},"
+            "brkFinNote:{textContent:'',children:[],classList:{remove(){},add(){}},appendChild(n){this.children.push(n);this.textContent+=n&&n.textContent!==undefined?n.textContent:'';}},"
             "brkFinSub:{textContent:'',children:[],appendChild(n){this.children.push(n);this.textContent+=typeof n==='string'?n:(n.textContent||'');}},brkFlow:{clientHeight:520,innerHTML:''}};"
             "const $=id=>elementos[id];"
             "const window={innerWidth:1280,innerHeight:800};"
-            "const document={createElement(){return {};},createTextNode(text){return text;}};"
+            "const document={createElement(){return {textContent:'',href:'',target:'',rel:''};},createTextNode(text){return {textContent:text};}};"
             "const cfg={},L0={};"
             "const fmtN=(v)=>Number(v).toFixed(0);"
             "let llamadas=0,etiquetas=[];const Plotly={purge(){},react(id,trazas){"
@@ -2246,11 +2246,27 @@ class CacheYRiesgoTests(unittest.TestCase):
             "if(!etiquetas.some(x=>x.includes('+14%')))throw new Error('No se calcularon las variaciones de los nodos');"
             "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
             "const variacion=Math.round((BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100)-Math.round((BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100);"
-            "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
+            "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');
+            if(!delta.textContent.endsWith('%)'))throw new Error('El delta del margen debe seguir el formato porcentual global');
+            if(delta.textContent.includes('pp'))throw new Error('No se debe usar pp en la interfaz');
+            if(!elementos.brkFinNote.textContent.includes('Variación porcentual interanual'))throw new Error('Falta aclarar la base interanual');
+            if(!elementos.brkFinNote.children.some(x=>x&&x.textContent==='Según el informe oficial'&&x.href===BF.fuente))throw new Error('Falta el enlace al informe oficial');
+            if(elementos.brkFinNote.textContent.includes('Ingresos segmentados y resultado consolidado'))throw new Error('Quedó el subtítulo redundante');"
             "if(!delta.textContent.endsWith(' pp)')||delta.textContent.endsWith('%'))throw new Error('El delta del margen debe expresarse en puntos porcentuales');"
             "if(!elementos.brkFinNote.textContent.startsWith('Variación porcentual interanual.'))throw new Error('Falta aclarar la base interanual');"
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+
+    def test_resultados_brk_resumen_usa_porcentaje_y_no_pp(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function renderBrkFinanzas(){")
+        fin = source.index("\nconst spxPeriod", inicio)
+        funcion = source[inicio:fin]
+        self.assertIn("' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)'", funcion)
+        self.assertNotIn(" pp)", funcion)
+        self.assertIn("Variación porcentual interanual.", funcion)
+        self.assertIn("link.textContent='Según el informe oficial'", funcion)
+        self.assertNotIn("Ingresos segmentados y resultado consolidado", funcion)
 
     def test_musica_de_fondo_opcional_persistente_y_con_transiciones(self):
         source = open(app.__file__, encoding="utf-8").read()
