@@ -4355,9 +4355,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2>Precio, ganancias previstas y realizadas</h2><span>Precio y EPS · base 100 | P/E forward y ex post · eje derecho</span></div>
+  <div class="spx-card-head"><h2>Precio y ganancias previstas a 12 meses</h2><span>Precio y EPS forward · base 100 | P/E forward · eje derecho</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
-  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y ganancias previstas y realizadas del S&amp;P 500, junto con los múltiplos forward y ex post"></div>
+  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Precio y expectativa de ganancias a 12 meses del S&amp;P 500, con P/E forward"></div>
  </article>
 </div>
 </section>
@@ -4431,10 +4431,10 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Compará el precio, las ganancias previstas y las que efectivamente se realizaron.',
-    para:'<ul><li>Elegí el período y la escala para observar las variaciones desde una base 100 común a cada serie.</li><li>La ganancia realizada se desplaza doce meses hacia atrás para alinearla con la previsión formulada en ese momento.</li></ul>',
-    lectura:'<ul><li>El gráfico muestra precio, EPS previsto y EPS TTM realizado en base 100.</li><li>En el eje derecho, el P/E forward se contrasta con el múltiplo ex post: precio inicial dividido por el EPS TTM observado doce meses después.</li></ul>',
-    premisas:'<ul><li>FactSet publica el P/E trailing 12 meses redondeado a una décima; el EPS TTM se deriva del precio y ese múltiplo.</li><li>El P/E ex post utiliza información conocida doce meses después de la fecha inicial. No equivale al P/E trailing que el mercado conocía entonces.</li></ul>'
+    bajada:'Compará la evolución del precio con la expectativa de EPS de consenso a doce meses.',
+    para:'<ul><li>Precio y EPS forward se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio del S&P 500; la rosa, el EPS forward a 12 meses.</li><li>El eje derecho muestra el P/E forward. Las líneas punteadas distinguen la proyección futura.</li></ul>',
+    premisas:'<ul><li>EPS forward se calcula como precio del índice dividido por el P/E forward de la misma fecha.</li><li>Las series de Yardeni, Fed/LSEG y FactSet conservan sus definiciones, frecuencias y precisiones originales; no se consideran idénticas.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -4485,9 +4485,10 @@ function ayudaFuentes(n){
   }
   const pdf=(SPX&&SPX.notes||'').match(/href=["'](https:\/\/[^"']+\.pdf[^"']*)["']/i);
   return '<ul>'+
-    '<li><b>FactSet Earnings Insight:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','informe semanal')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir PDF'):'Informe PDF no disponible')+'.</li>'+
-    '<li>EPS previsto: precio del índice / P/E forward. EPS realizado TTM: precio del índice / P/E trailing 12 meses, ambos del mismo informe FactSet.</li>'+
-    '<li>Histórico FactSet: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'; última observación realizada alineada con el origen '+ayudaEsc((SPX&&SPX.realized_origin_to)||'s/d')+' y EPS reportado doce meses después '+ayudaEsc((SPX&&SPX.realized_to)||'s/d')+'.</li>'+
+    '<li><b>FactSet Earnings Insight:</b> '+ayudaEnlace('https://www.factset.com/earningsinsight','consenso forward a 12 meses')+'; último dato '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'. '+(pdf?ayudaEnlace(pdf[1],'Abrir PDF'):'Informe PDF no disponible')+'.</li>'+
+    '<li><b>Fed/LSEG-I/B/E/S:</b> '+ayudaEnlace('https://www.federalreserve.gov/publications/financial-stability-report.htm','tablas de la Reserva Federal')+'; P/E forward mensual desde 1990. EPS forward derivado como precio/P-E.</li>'+
+    '<li><b>Yardeni:</b> '+ayudaEnlace('https://archive.yardeni.com/pub/fecb.pdf','S&amp;P 500 Forward Earnings &amp; the Economy')+'; referencia histórica de Operating EPS forward desde 1979, con digitalización aproximada en los tramos no tabulares.</li>'+
+    '<li>Histórico FactSet: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
 
@@ -6070,25 +6071,14 @@ function drawSPX(period,scale){
  const basePrice=Number(shown[0].price),baseEps=Number(shown[0].eps),last=shown[shown.length-1];
  const growthPrice=(Number(last.price)/basePrice-1)*100,growthEps=(Number(last.eps)/baseEps-1)*100;
  const peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1)+'x';
- const firstRealized=shown.find(r=>r.realized_eps!=null&&Number(r.realized_eps)>0);
- const realizedBase=firstRealized?Number(firstRealized.realized_eps):null;
- const realizedIndex=shown.map(r=>realizedBase&&r.realized_eps!=null&&Number(r.realized_eps)>0?Number(r.realized_eps)/realizedBase*100:null);
- const realizedPe=shown.map(r=>r.realized_pe==null?null:Number(r.realized_pe));
- const realizedLast=shown.filter(r=>r.realized_eps!=null).slice(-1)[0];
- const realizedStatus=realizedLast
-   ?' · Realizado hasta '+realizedLast.realized_date+' (origen '+realizedLast.date+')'
-   :' · Sin observaciones realizadas emparejadas en este período';
- $('spxGrowthStats').textContent='Desde '+xStart+' · Precio '+spxSigned(growthPrice,0)+' · Ganancias previstas '+spxSigned(growthEps,0)+' · P/E forward '+fmtPe(peStats.pe)+realizedStatus;
+ $('spxGrowthStats').textContent='Desde '+xStart+' · Precio '+spxSigned(growthPrice,0)+' · EPS forward '+spxSigned(growthEps,0)+' · P/E forward '+fmtPe(peStats.pe);
  const priceIndex=shown.map(r=>Number(r.price)/basePrice*100),epsIndex=shown.map(r=>Number(r.eps)/baseEps*100);
  const peHistory=shown.map(r=>Number(r.pe)),peProjection=projection.map(r=>Number(r.pe));
- const realizedCustom=shown.map(r=>[r.realized_date||'s/d',r.realized_eps==null?null:Number(r.realized_eps)]);
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  Plotly.react('spxGrowth',[
   {x:shown.map(r=>r.date),y:priceIndex,name:'Precio · base 100',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2.4},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:epsIndex,name:'Ganancia prevista · base 100',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>EPS previsto · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:realizedIndex,name:'Ganancia realizada TTM · base 100 (rezago 12m)',type:'scatter',mode:'lines',line:{color:'#55D6BE',width:2.3},customdata:realizedCustom,hovertemplate:'Fecha de origen: %{x|%d/%m/%Y}<br>EPS realizado · base 100: %{y:.1f}<br>EPS TTM FactSet: %{customdata[1]:.2f}<br>Informe de resultado: %{customdata[0]}<extra></extra>'},
+  {x:shown.map(r=>r.date),y:epsIndex,name:'EPS forward · base 100',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2.3},hovertemplate:'%{x|%d/%m/%Y}<br>EPS forward a 12 meses · base 100: %{y:.1f}<extra></extra>'},
   {x:shown.map(r=>r.date),y:peHistory,yaxis:'y2',name:'P/E forward',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.9},hovertemplate:'%{x|%d/%m/%Y}<br>P/E forward: %{y:.1f}x<extra></extra>'},
-  {x:shown.map(r=>r.date),y:realizedPe,yaxis:'y2',name:'P/E ex post · EPS realizado a 12m',type:'scatter',mode:'lines',line:{color:'#FFB454',width:2.0},customdata:realizedCustom,hovertemplate:'Precio inicial: %{x|%d/%m/%Y}<br>P/E ex post: %{y:.1f}x<br>EPS TTM realizado: %{customdata[1]:.2f}<br>Informe de resultado: %{customdata[0]}<extra></extra>'},
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEps*100),name:'Proyección de ganancias a 12 meses · FactSet',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Ganancias previstas proyectadas · base 100: %{y:.1f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:peProjection,yaxis:'y2',name:'Proyección del P/E · FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/E proyectado: %{y:.1f}x<extra></extra>'}
@@ -6660,9 +6650,9 @@ SP500_CSV = os.path.join("data", "sp500_forward_eps_full.csv")
 SP500_CHECKS = os.path.join("data", "sp500_dias_chequeados.csv")
 SP500_BASE_URL = "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_{}.pdf"
 SP500_COLUMNS = [
-    "fecha", "sp500_price", "forward_pe", "sp500_fwd_eps", "trailing_pe",
-    "sp500_actual_eps", "target_price_12m", "ret_12m_price_pct", "g_cy0", "g_cy1",
-    "price_source", "target_source", "target_return_gap_pp", "deep_parse", "url",
+    "fecha", "sp500_price", "forward_pe", "sp500_fwd_eps", "target_price_12m",
+    "ret_12m_price_pct", "g_cy0", "g_cy1", "price_source", "target_source",
+    "target_return_gap_pp", "deep_parse", "url",
 ]
 SP500_MESES = "January|February|March|April|May|June|July|August|September|October|November|December"
 SP500_NUM = r"[\d,]+(?:\.\d+)?"
@@ -6761,10 +6751,6 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         rf"forward\s*12[\s-]*month\s*P/E\s*ratio\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*({SP500_NUM})",
         re.I,
     )
-    trailing_pe_rx = re.compile(
-        rf"trailing\s*12[\s-]*month\s*P/E\s*ratio(?:\s*for\s*the\s*S&P\s*500(?:\s*index)?)?\s*(?:is|of)\s*({SP500_NUM})",
-        re.I,
-    )
     target_rx = re.compile(
         rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*\$?({SP500_NUM})"
         rf"\s*,?\s*([\d,]+(?:\.\d+)?)%\s*(above|below)\s*(?:the\s*)?(?:closing\s*)?price\s*of\s*\$?({SP500_NUM})",
@@ -6802,10 +6788,6 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
     pe = float(match_pe.group(1).replace(",", ""))
     if not np.isfinite(pe) or pe <= 0:
         return None
-    match_trailing_pe = trailing_pe_rx.search(text)
-    trailing_pe = float(match_trailing_pe.group(1).replace(",", "")) if match_trailing_pe else None
-    if trailing_pe is not None and (not np.isfinite(trailing_pe) or trailing_pe <= 0):
-        trailing_pe = None
     price = target = stated_return = None
     price_source = target_source = ""
     match_target = target_rx.search(text)
@@ -6867,8 +6849,6 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         "sp500_price": price,
         "forward_pe": pe,
         "sp500_fwd_eps": round(price / pe, 2),
-        "trailing_pe": trailing_pe,
-        "sp500_actual_eps": round(price / trailing_pe, 2) if trailing_pe else None,
         "target_price_12m": target,
         "ret_12m_price_pct": round(stated_return, 1) if stated_return is not None else None,
         "g_cy0": growth.get(report_date.year),
@@ -6877,82 +6857,6 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         "target_source": target_source,
         "target_return_gap_pp": round(calc_return - stated_return, 2) if calc_return is not None and stated_return is not None else None,
         "deep_parse": True,
-    }
-
-def completar_historico_eps_ttm_factset():
-    """Completa P/E trailing y persiste cada resultado válido de forma atómica."""
-    from concurrent.futures import ThreadPoolExecutor, as_completed
-
-    if not os.path.isfile(SP500_CSV):
-        raise RuntimeError("No se encontró el histórico versionado de FactSet.")
-    raw = pd.read_csv(SP500_CSV)
-    for column in ("trailing_pe", "sp500_actual_eps"):
-        if column not in raw:
-            raw[column] = np.nan
-    fechas = pd.to_datetime(raw.get("fecha"), errors="coerce")
-    trailing = pd.to_numeric(raw["trailing_pe"], errors="coerce")
-    urls = raw.get("url", pd.Series(index=raw.index, dtype="object"))
-    pendientes = raw.index[trailing.isna() & urls.notna()]
-    if not len(pendientes):
-        return {"actualizados": 0, "pendientes": 0, "sin_dato": 0, "errores": []}
-
-    prefijo = "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/"
-
-    def guardar_checkpoint():
-        # Cada escritura reemplaza el CSV completo; nunca deja un archivo parcial.
-        os.makedirs(os.path.dirname(SP500_CSV), exist_ok=True)
-        temporal = SP500_CSV + ".tmp"
-        raw.to_csv(temporal, index=False)
-        os.replace(temporal, SP500_CSV)
-
-    def leer_pdf(index):
-        fecha = fechas.iloc[index]
-        url = str(raw.at[index, "url"] or "").strip()
-        if pd.isna(fecha) or not url.startswith(prefijo):
-            return index, None, None, "URL o fecha inválida"
-        try:
-            respuesta = requests.get(
-                url,
-                headers={"User-Agent": UA, "Referer": "https://www.factset.com/earningsinsight"},
-                timeout=(8, 30),
-            )
-            if respuesta.status_code != 200 or not respuesta.content:
-                return index, None, None, f"HTTP {respuesta.status_code}"
-            fila = _parsear_informe_sp500(respuesta.content, fecha.date())
-            pe = (fila or {}).get("trailing_pe")
-            precio = (fila or {}).get("sp500_price")
-            if pe is None or precio is None or pe <= 0 or precio <= 0:
-                return index, None, None, "P/E trailing ausente o no interpretable"
-            return index, float(pe), float(precio) / float(pe), None
-        except Exception as exc:
-            return index, None, None, f"{type(exc).__name__}: {str(exc)[:100]}"
-
-    errores, actualizados, sin_dato = [], 0, 0
-    procesados = 0
-    # Los workers descargan en paralelo, pero cada resultado se aplica y guarda
-    # inmediatamente. Una cancelación o un fallo posterior no borra avances.
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        tareas = [pool.submit(leer_pdf, int(index)) for index in pendientes]
-        for tarea in as_completed(tareas):
-            index, pe, eps, error = tarea.result()
-            procesados += 1
-            if error:
-                sin_dato += 1
-                if len(errores) < 12:
-                    fecha = fechas.iloc[index]
-                    errores.append(f"{fecha:%Y-%m-%d}: {error}" if pd.notna(fecha) else error)
-            else:
-                raw.at[index, "trailing_pe"] = pe
-                raw.at[index, "sp500_actual_eps"] = eps
-                actualizados += 1
-            guardar_checkpoint()
-
-    return {
-        "actualizados": actualizados,
-        "pendientes": len(pendientes),
-        "sin_dato": sin_dato,
-        "procesados": procesados,
-        "errores": errores,
     }
 
 def actualizar_informes_sp500():
@@ -7222,14 +7126,11 @@ def procesar_datos_sp500(update_error=None):
     if not os.path.isfile(SP500_CSV):
         return {"error": "No se encontró data/sp500_forward_eps_full.csv.", "metrics": {}, "series": []}
     df = pd.read_csv(SP500_CSV)
-    for column in ("trailing_pe", "sp500_actual_eps"):
-        if column not in df:
-            df[column] = np.nan
     missing = set(SP500_COLUMNS).difference(df.columns)
     if missing:
         raise RuntimeError("El histórico de FactSet no contiene las columnas: " + ", ".join(sorted(missing)))
     df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce").dt.normalize()
-    numeric = ["sp500_price", "forward_pe", "trailing_pe", "sp500_actual_eps", "target_price_12m", "ret_12m_price_pct", "g_cy0", "g_cy1", "target_return_gap_pp"]
+    numeric = ["sp500_price", "forward_pe", "target_price_12m", "ret_12m_price_pct", "g_cy0", "g_cy1", "target_return_gap_pp"]
     for column in numeric:
         df[column] = pd.to_numeric(df[column], errors="coerce")
     df = df.dropna(subset=["fecha"]).copy()
@@ -7270,9 +7171,6 @@ def procesar_datos_sp500(update_error=None):
     df.loc[df["price_clean"].isna(), ["eps", "ret_clean"]] = np.nan
     df = df.replace([np.inf, -np.inf], np.nan)
     df.loc[(df["sp500_price"] <= 0) | (df["price_clean"] <= 0), ["sp500_price", "price_clean"]] = np.nan
-    # FactSet informa el trailing P/E a una décima; EPS TTM se deriva con el precio del mismo informe.
-    df["sp500_actual_eps"] = df["price_clean"] / df["trailing_pe"]
-    df.loc[(df["trailing_pe"] <= 0) | ~np.isfinite(df["sp500_actual_eps"]), "sp500_actual_eps"] = np.nan
     df["wk_end"] = df["fecha"].dt.to_period("W-FRI").dt.end_time.dt.normalize()
     weekly = (
         df.dropna(subset=["price_clean", "forward_pe"])
@@ -7289,13 +7187,6 @@ def procesar_datos_sp500(update_error=None):
     pes = weekly["forward_pe"].to_numpy(dtype=float)
     forecast = weekly["ret_clean"].to_numpy(dtype=float)
     target = weekly["target_price_12m"].to_numpy(dtype=float)
-    realized_eps_ttm = pd.to_numeric(weekly["sp500_actual_eps"], errors="coerce").to_numpy(dtype=float)
-    # Para cada fecha inicial t, usa el EPS TTM que FactSet informó en t + 12 meses.
-    forward_realized = dates.get_indexer(
-        dates + pd.DateOffset(months=12),
-        method="nearest",
-        tolerance=pd.Timedelta(days=7),
-    )
     back = dates.get_indexer(dates - pd.DateOffset(months=12), method="nearest", tolerance=pd.Timedelta(days=7))
     pairs = []
     for index, base in enumerate(back):
@@ -7313,30 +7204,15 @@ def procesar_datos_sp500(update_error=None):
         p10 = float(np.quantile(sample, 0.10)) if len(sample) >= 52 else None
         p50 = float(np.quantile(sample, 0.50)) if len(sample) >= 52 else None
         p90 = float(np.quantile(sample, 0.90)) if len(sample) >= 52 else None
-        future_index = int(forward_realized[index])
-        realized_eps = realized_eps_ttm[future_index] if future_index >= 0 else np.nan
-        if not np.isfinite(realized_eps) or realized_eps <= 0:
-            realized_eps = None
-            realized_date = None
-            realized_pe = None
-        else:
-            realized_date = dates[future_index].strftime("%Y-%m-%d")
-            realized_pe = prices[index] / realized_eps
         series.append({
             "date": dates[index].strftime("%Y-%m-%d"),
             "price": _numero_sp500(prices[index], 2),
             "eps": _numero_sp500(eps[index], 2),
             "pe": _numero_sp500(pes[index], 2),
-            "realized_eps": _numero_sp500(realized_eps, 2),
-            "realized_pe": _numero_sp500(realized_pe, 2),
-            "realized_date": realized_date,
             "p10": _numero_sp500(p10, 2),
             "p50": _numero_sp500(p50, 2),
             "p90": _numero_sp500(p90, 2),
         })
-    realized_observations = [row for row in series if row["realized_eps"] is not None]
-    realized_origin_to = realized_observations[-1]["date"] if realized_observations else None
-    realized_to = realized_observations[-1]["realized_date"] if realized_observations else None
     latest_date = dates[-1]
     latest_row = weekly.iloc[-1]
     current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
@@ -7403,10 +7279,9 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La ganancia por acción prevista es el EPS de consenso a doce meses, derivado del precio del índice y del P/E forward informado por FactSet. "
-        + "La ganancia realizada es el EPS TTM implícito del mismo informe: precio del S&P 500 dividido por el P/E trailing 12 meses que FactSet publica en su sección de valuación. El P/E trailing está redondeado a una décima en el PDF, por lo que el EPS implícito es aproximado. "
-        + "Para comparar una previsión emitida en t con el resultado posterior, el EPS TTM del informe t+12 se desplaza doce meses hacia atrás y se alinea en t. El múltiplo ex post es el precio observado en t dividido por ese EPS TTM realizado en t+12; no era un dato conocido por el inversor en t. "
-        + "No se extrapolan ganancias realizadas: la serie termina en la última observación que puede emparejarse con un informe FactSet doce meses posterior. Las tres series de crecimiento se indexan en base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales. "
+        + ". La expectativa de EPS forward corresponde al consenso a doce meses y se deriva del precio del índice dividido por el P/E forward informado por FactSet. "
+        + "El gráfico compara únicamente precio y expectativa de ganancias futura; el P/E mostrado es forward. No incluye EPS realizado, trailing ni múltiplos ex post. "
+        + "Las series se indexan en base 100 al inicio del período seleccionado; la escala logarítmica facilita comparar variaciones proporcionales. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
         + "La proyección futura combina el objetivo de precio vigente (hasta 21 días) con la ganancia por acción prevista. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
@@ -7433,8 +7308,6 @@ def procesar_datos_sp500(update_error=None):
         "series": series, "projection": projection, "pairs": pairs,
         "annual_pairs": annual_pairs, "annual_stats": annual_stats,
         "annual_lag_stats": annual_lag_stats, "valuation_returns": valuation_returns,
-        "realized_origin_to": realized_origin_to, "realized_to": realized_to,
-        "realized_count": len(realized_observations),
         "revisions": revisions,
         "pe_window": [_numero_sp500(value, 3) for value in pe_window],
         "notes": notes,
@@ -7468,7 +7341,7 @@ def actualizar_fila_fecha_sp500(payload):
     chequeo = escape(str(spx.get("updated") or "s/d"))
     payload["fechas"] += (
         f"<tr><td>S&amp;P 500 · FactSet</td><td>{ultima}</td>"
-        f"<td>EPS previsto y EPS TTM realizado; P/E forward y trailing, último chequeo {chequeo}</td></tr>"
+        f"<td>Precio y EPS de consenso forward a 12 meses; P/E forward, último chequeo {chequeo}</td></tr>"
     )
     analisis = spx.get("valuation_returns", {})
     desde = escape(str(analisis.get("from") or "s/d"))
@@ -7740,10 +7613,9 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia prevista:</b> EPS de consenso a doce meses, derivado del precio del índice y del P/E forward publicado por FactSet.</li>"
-        "<li><b>Ganancia realizada:</b> EPS TTM implícito del mismo informe, calculado como precio del S&amp;P 500 dividido por el P/E trailing 12 meses.</li>"
-        "<li><b>Alineación:</b> el EPS realizado del informe t+12 se desplaza doce meses hacia atrás y se compara con la previsión de t.</li>"
-        "<li><b>P/E ex post:</b> precio de t dividido por el EPS TTM realizado en t+12; es una lectura retrospectiva, no el múltiplo conocido en t.</li>"
+        "<li><b>Ganancia prevista:</b> EPS de consenso forward a doce meses. Cuando la fuente publica el P/E forward, se calcula como precio del S&amp;P 500 dividido por ese múltiplo.</li>"
+        "<li><b>Valuación:</b> se muestra el P/E forward de la misma fecha. Las fuentes conservan sus definiciones y frecuencias; Yardeni expresa Operating EPS forward y Fed/LSEG utiliza consenso IBES.</li>"
+        "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
 
 def metodologia_salvedades():
@@ -7917,16 +7789,6 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         if "--refresh-industries-cache" in sys.argv:
             cantidad = enriquecer_cache_industrias()
             print(f"Industrias completadas: {cantidad} activos.")
-            return
-        if "--backfill-factset-trailing-eps" in sys.argv:
-            resultado = completar_historico_eps_ttm_factset()
-            print(
-                "Backfill FactSet TTM: "
-                f"{resultado['actualizados']} informes completados / "
-                f"{resultado['pendientes']} pendientes / {resultado['sin_dato']} sin dato."
-            )
-            if resultado.get("errores"):
-                print("Errores:", " | ".join(resultado["errores"]))
             return
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
         os.makedirs("docs", exist_ok=True)

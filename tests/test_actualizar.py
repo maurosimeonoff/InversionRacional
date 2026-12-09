@@ -1898,7 +1898,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
-        self.assertIn("EPS TTM FactSet: %{customdata[1]:.2f}", source)
+        self.assertIn("P/E forward: %{y:.1f}x", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("ticksuffix:'%'", source)
         self.assertIn("symbol:'cross'", source)
@@ -3633,19 +3633,11 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreater(len(resultado["pe_window"]), 400)
         self.assertEqual(resultado["revisions"][-1]["days"], 365)
         self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
-        realizadas = [fila for fila in resultado["series"] if fila["realized_eps"] is not None]
-        self.assertGreater(len(realizadas), 100)
-        if realizadas:
-            primera = realizadas[0]
-            self.assertEqual(
-                pd.Timestamp(primera["realized_date"]).to_period("M"),
-                (pd.Timestamp(primera["date"]) + pd.DateOffset(months=12)).to_period("M"),
-            )
-            self.assertAlmostEqual(
-                primera["realized_pe"],
-                primera["price"] / primera["realized_eps"],
-                places=1,
-            )
+        self.assertTrue(all({"date", "price", "eps", "pe"}.issubset(fila) for fila in resultado["series"]))
+        self.assertTrue(all(not ({"realized_eps", "realized_pe", "realized_date"} & set(fila)) for fila in resultado["series"]))
+        self.assertNotIn("realized_count", resultado)
+        self.assertNotIn("P/E ex post", resultado["notes"])
+        self.assertNotIn("EPS TTM", resultado["notes"])
 
     def test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno(self):
         text = (
@@ -3674,8 +3666,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(row["forward_pe"], 17.1)
         self.assertEqual(row["sp500_price"], 7175.83)
         self.assertEqual(row["sp500_fwd_eps"], 419.64)
-        self.assertEqual(row["trailing_pe"], 23.7)
-        self.assertEqual(row["sp500_actual_eps"], round(7175.83 / 23.7, 2))
+        self.assertNotIn("trailing_pe", row)
+        self.assertNotIn("sp500_actual_eps", row)
         self.assertEqual(row["target_price_12m"], 9099.54)
         self.assertEqual(row["ret_12m_price_pct"], 26.8)
         self.assertEqual(row["g_cy0"], 10.0)
@@ -3790,9 +3782,10 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("04/12/26", html)
         self.assertIn('id="spxGrowth"', html)
         self.assertNotIn('id="spxReturnFive"', html)
-        self.assertIn("Ganancia realizada TTM · base 100", html)
-        self.assertIn("P/E ex post", html)
-        self.assertIn("P/E trailing 12 meses", html)
+        self.assertNotIn("Ganancia realizada TTM", html)
+        self.assertNotIn("P/E ex post", html)
+        self.assertNotIn("P/E trailing 12 meses", html)
+        self.assertNotIn("EPS TTM FactSet", html)
         self.assertNotIn("spxReturnFive", html)
         self.assertNotIn("R² ajustado", html)
         self.assertNotIn("Regresión lineal", html)
@@ -3807,12 +3800,13 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Proyección de ganancias a 12 meses", html)
         self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
         self.assertIn("Precio/ganancias previstas", html)
-        self.assertIn("EPS TTM FactSet", html)
+        self.assertNotIn("trailing_pe", html)
+        self.assertNotIn("realized_eps", html)
         self.assertNotIn("mínimo 7 ventanas", html)
         self.assertNotIn("P/E esperado", html)
         self.assertNotIn("P/E inicial", html)
         self.assertNotIn("EPS forward", html)
-        self.assertIn("P/E forward y ex post · eje derecho", html)
+        self.assertIn("Precio y EPS forward · base 100 | P/E forward · eje derecho", html)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
 
 
