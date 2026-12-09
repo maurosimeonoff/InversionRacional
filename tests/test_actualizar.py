@@ -396,8 +396,15 @@ class CarteraInterfazTests(unittest.TestCase):
         source = self.source
         self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
         self.assertIn("range:[0,maxTotal/0.90]", source)
-        self.assertIn("text:'Acumulado'", source)
+        self.assertIn("name:'Cobertura'", source)
+        self.assertIn("Cobertura: %{y:.1f}%", source)
+        self.assertIn("title:{text:'Cobertura',font:{size:13,color:'#7500C0'}}", source)
+        self.assertIn("ticksuffix:'%'", source)
+        self.assertIn("cliponaxis:true", source)
+        self.assertIn("size:cantidad<=8?10:9", source)
         self.assertIn("tickfont:{size:13,color:'#7500C0'}", source)
+        self.assertNotIn("name:'Acumulado'", source)
+        self.assertNotIn("text:'Acumulado'", source)
         self.assertNotIn("orden descendente", source)
 
     def test_resumen_de_sector_y_categorias_usa_solo_activos_filtrados(self):
