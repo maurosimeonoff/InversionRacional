@@ -3535,6 +3535,37 @@ class CacheComparativaTests(unittest.TestCase):
         self.assertIn("Ninguno", valores["otro"]["title"])
 
 
+
+class GraficoComparativaRenderTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test chart recovery")
+    def test_reconstruye_el_grafico_si_plotly_react_falla(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function renderizarGraficoComparativa(")
+        fin = source.index("\\nfunction drawC(){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "let calls={react:0,purge:0,newPlot:0},nombres=[];"
+            "let chartRenderVersion=1;"
+            "const $=()=>({clientHeight:320});"
+            "const Plotly={"
+            "react:()=>{calls.react++;return Promise.reject(new Error('fallo simulado'));},"
+            "purge:()=>{calls.purge++;},"
+            "newPlot:(_id,traces)=>{calls.newPlot++;nombres=traces.map(t=>t.name);return Promise.resolve();}"
+            "};"
+            + funcion
+            + "\\nrenderizarGraficoComparativa(["
+            + "{x:['2026-01-01'],y:[100],name:'SPY',line:{color:'#A100FF'}},"
+            + "{x:['2026-01-01'],y:[2],name:'Delta',yaxis:'y2'}"
+            + "],{xaxis:{range:['2026-01-01','2026-12-01']},yaxis:{type:'log',range:[1,2]}},1)"
+            + ".then(estado=>console.log(JSON.stringify({calls,nombres,estado})));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["calls"], {"react": 1, "purge": 1, "newPlot": 1})
+        self.assertEqual(valores["nombres"], ["SPY"])
+        self.assertTrue(valores["estado"]["recuperado"])
+
+
 class GananciasSP500Tests(unittest.TestCase):
     def test_variaciones_semanales_usan_t_menos_1_y_omiten_semanas_sin_informe(self):
         weekly = pd.DataFrame({
