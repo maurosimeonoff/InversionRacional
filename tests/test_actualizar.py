@@ -3876,6 +3876,34 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(row["g_cy1"], 16.4)
         self.assertLessEqual(abs(row["target_return_gap_pp"]), 0.35)
 
+    def test_parser_factset_reconoce_plantilla_antigua_2017_y_cierre_de_periodo(self):
+        text = (
+            "June 2, 2017. Valuation: The forward 12-month P/E ratio for the S&P 500 is 17.7. "
+            "From March 31 through May 31, the value of the S&P 500 increased by 2.1% "
+            "(to 2411.80 from 2362.72)."
+        )
+
+        class FakePDF:
+            pages = [types.SimpleNamespace(extract_text=lambda: text)]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        pdfplumber = types.ModuleType("pdfplumber")
+        pdfplumber.open = lambda _content: FakePDF()
+        with patch.dict(sys.modules, {"pdfplumber": pdfplumber}):
+            row = app._parsear_informe_sp500(b"%PDF-test", app.date(2017, 6, 2))
+
+        self.assertEqual(row["fecha"], "2017-06-02")
+        self.assertEqual(row["forward_pe"], 17.7)
+        self.assertEqual(row["sp500_price"], 2411.80)
+        self.assertEqual(row["price_source"], "period_end_close")
+        self.assertEqual(row["sp500_fwd_eps"], 136.26)
+        self.assertIsNone(row["target_price_12m"])
+
     def test_refresco_diario_registra_un_404_sin_alterar_el_historico(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         with tempfile.TemporaryDirectory() as directorio:
