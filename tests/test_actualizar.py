@@ -2838,7 +2838,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.36,.75)", source)
         self.assertIn("'Resultado antes de participadas':'Resultado antes de<br>participadas'", source)
         self.assertIn("'Resultado antes de impuestos':'Resultado antes de<br>impuestos'", source)
-        self.assertIn("flow.clientHeight||Math.max(320,window.innerHeight-180)", source)
+        self.assertIn("const height=Math.max(360,flow.clientHeight||Math.max(360,window.innerHeight-180));", source)
         self.assertIn("pad:compacto?10:14", source)
         self.assertIn("size:compacto?10:12", source)
         self.assertIn("textContent='informe oficial'", source)
