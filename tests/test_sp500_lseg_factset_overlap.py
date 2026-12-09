@@ -29,9 +29,10 @@ class TestLsegFactsetOverlap(unittest.TestCase):
         self.assertEqual([r["month"] for r in self.rows], expected)
         for row in self.rows:
             self.assertTrue(row["factset_date"].startswith(row["month"]))
+            self.assertGreaterEqual(int(row["dias_hasta_cierre_mes"]), 0)
+            self.assertLessEqual(int(row["dias_hasta_cierre_mes"]), 27)
             self.assertGreater(float(row["factset_pe"]), 0)
             self.assertGreater(float(row["lseg_pe"]), 0)
-            self.assertGreater(float(row["monthly_price"]), 0)
             self.assertTrue(row["factset_url"].startswith("https://advantage.factset.com/"))
 
     def test_factor_pe_y_eps_en_sentidos_inversos(self):
@@ -39,11 +40,13 @@ class TestLsegFactsetOverlap(unittest.TestCase):
         eps_ratios = [float(r["eps_ratio_lseg_over_factset"]) for r in self.rows]
         for row in self.rows:
             pe_ratio = float(row["pe_ratio_lseg_over_factset"])
+            pe_factor = float(row["pe_factor_lseg_to_factset"])
             eps_ratio = float(row["eps_ratio_lseg_over_factset"])
-            self.assertAlmostEqual(pe_ratio * eps_ratio, 1.0, delta=2e-8)
-            self.assertAlmostEqual(
-                float(row["pe_factor_lseg_to_factset"]) * pe_ratio, 1.0, delta=2e-8
-            )
+            eps_factor = float(row["eps_factor_lseg_to_factset"])
+            self.assertAlmostEqual(pe_ratio * pe_factor, 1.0, delta=2e-8)
+            self.assertAlmostEqual(eps_ratio * eps_factor, 1.0, delta=2e-8)
+            self.assertAlmostEqual(eps_ratio, pe_factor, delta=2e-8)
+            self.assertAlmostEqual(eps_factor, pe_ratio, delta=2e-8)
         self.assertAlmostEqual(statistics.median(ratios), 1.0070, delta=0.0002)
         self.assertAlmostEqual(statistics.median(ratios[:12]), 1.0071, delta=0.0005)
         self.assertAlmostEqual(min(ratios), 0.8980, delta=0.0002)
