@@ -33,4 +33,11 @@ No calcularlo con un precio de otro mes, no interpolar datos faltantes y no usar
 
 ## Límites
 
-Este conjunto no contiene todavía el precio mensual pre-1990 ni el EPS forward implícito. El tramo de precio se está reconstruyendo por separado desde cierres diarios de ^GSPC. La comparación con Yardeni 1979–1995 y el empalme con Fed/LSEG a partir de 1990 deben validarse antes de integrar al CSV principal o al gráfico de Ganancias.
+## Dataset derivado 1988–1989
+
+- `data/sp500_price_monthly.csv` ya contiene 575 cierres mensuales desde 1979-01 hasta 2026-11, sin meses faltantes ni duplicados en la auditoría del 09/12/2026. El valor mensual se obtiene del último cierre diario negociado de ^GSPC, sin dividendos, con `auto_adjust=False`.
+- Se creó `data/sp500_forward_eps_pre1990.csv` con las 24 observaciones de 1988–1989, alineando el cierre mensual con el forward P/E del mismo mes y calculando `forward_eps = precio_indice / forward_pe`.
+- El precio y el EPS derivado se expresan a dos decimales para no aparentar una precisión que no aporta el índice ni, en 1988, el P/E de dos decimales. El P/E original se conserva como fue publicado: dos decimales para 1988 y precisión completa de la tabla de mayo de 2025 para 1989.
+- El CSV diferencia fuente y tipo de dato de P/E (`tabular`) y EPS (`derivado`). La serie no es un EPS GAAP reportado directamente por la Fed.
+
+La digitalización de Yardeni 1979–1987 y el empalme Fed/LSEG a partir de 1990 siguen pendientes de validación antes de integrar al CSV principal o al gráfico de Ganancias.
