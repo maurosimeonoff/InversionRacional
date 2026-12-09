@@ -4856,12 +4856,14 @@ function render(){
   if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?10:9},showlegend:false,hoverinfo:'skip',cliponaxis:true});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
+  const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25));
+  const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
   const fuenteEje=cantidad>80?9:10;
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
-    yaxis2:{overlaying:'y',side:'right',range:[0,maxAcumulado],tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado),tickformat:'.1f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
+    yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
@@ -4990,8 +4992,35 @@ function aplicarCobertura(objetivo){
 }
 $('topCoverage').oninput=e=>aplicarCobertura(e.target.value);
 $('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);
-$('tf').addEventListener('input',e=>{const control=e.target.closest('input[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.type==='search'?control.selectionStart:null;filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"]');if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}});});
-$('tf').addEventListener('change',e=>{const control=e.target.closest('select[data-filter]');if(!control)return;const clave=control.dataset.filter,valor=control.value;if(clave==='sector'&&valor&&SECTORES_GICS.includes(valor)&&!sectorDrill){entrarSector(valor);return;}filtrosDetalle[clave]=valor;go();requestAnimationFrame(()=>{const nuevo=$('tf').querySelector('select[data-filter="'+clave+'"]');if(nuevo)nuevo.focus();});});
+$('tf').addEventListener('input',e=>{
+  const control=e.target.closest('input[data-filter]');
+  // Los campos numéricos se aplican al confirmar; renderizar en cada tecla
+  // destruye el estado intermedio del decimal (por ejemplo, "0.5").
+  if(!control||control.type!=='search')return;
+  const clave=control.dataset.filter,valor=control.value,pos=control.selectionStart;
+  filtrosDetalle[clave]=valor;go();
+  requestAnimationFrame(()=>{
+    const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"]');
+    if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}
+  });
+});
+$('tf').addEventListener('change',e=>{
+  const control=e.target.closest('input[data-filter],select[data-filter]');
+  if(!control)return;
+  const clave=control.dataset.filter,valor=control.value;
+  if(control.tagName==='SELECT'&&clave==='sector'&&valor&&SECTORES_GICS.includes(valor)&&!sectorDrill){entrarSector(valor);return;}
+  filtrosDetalle[clave]=valor;go();
+  requestAnimationFrame(()=>{
+    const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"],select[data-filter="'+clave+'"]');
+    if(nuevo)nuevo.focus();
+  });
+});
+$('tf').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('input[type="number"][data-filter]')){
+    e.preventDefault();
+    e.target.blur();
+  }
+});
 
 $('drillBack').onclick=volverExploracion;
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
