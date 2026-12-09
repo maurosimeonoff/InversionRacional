@@ -5980,7 +5980,6 @@ function drawSPX(period,scale){
  }
  const fmtR2=v=>v==null?'s/d':spxFmt(Number(v)*100,0)+'%';
  const statsText=model=>!model||!model.points||!model.points.length?'No hay suficientes ventanas para estimar la regresión.':Number(model.n||model.points.length)+' ventanas · R² ajustado '+fmtR2(model.adjusted_r2);
-  'n = '+Number(model.n||model.points.length)+' ventanas · r = '+fmtR(model.r)+' · R² = '+fmtR2(model.r2)+' · R² ajustado = '+fmtR2(model.adjusted_r2);
  $('spxBestLabel').textContent=best?best.years+' años':'sin plazo elegible';
  $('spxReturnBestStats').textContent=statsText(best)+(best&&horizonDetails?' · '+horizonDetails:'');
  if(best)drawReturn('spxReturnBest',best);
