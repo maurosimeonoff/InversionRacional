@@ -6091,25 +6091,25 @@ function renderBrkFinanzas(){
     const delta=document.createElement('span');
     delta.className=deltaMargen<0?'brk-delta-neg':deltaMargen>0?'brk-delta-pos':'brk-delta-neutral';
     const signo=deltaMargen<0?'-':deltaMargen>0?'+':'';
-    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)';
+    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+' pp)';
     brkSub.appendChild(delta);
   }
   brkSub.appendChild(document.createTextNode(' · importes en miles de millones de USD · '));
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
   let nota=BF.puente_completo
-    ?'Ingresos segmentados y resultado consolidado, conciliados con el '
+    ?''
     :!BF.segmentos_no_negativos
-      ?'Hay ingresos segmentados negativos; no se representan como flujos positivos. Se conserva el detalle en una tabla. Consulte el '
+      ?'Hay ingresos segmentados negativos; se conserva el detalle en una tabla sin representarlos como flujos positivos. '
       :!puedeMostrarOperacion
-        ?'El resultado operativo no admite un puente positivo completo; se muestran solo los flujos conciliables. Consulte el '
-        :'Hay partidas negativas fuera del tramo operativo; el Sankey se limita a ingresos y resultado operativo, sin flujos inventados. Consulte el ';
+        ?'El resultado operativo no admite un puente positivo completo; se muestran solo los flujos conciliables. '
+        :'Hay partidas negativas fuera del tramo operativo; el Sankey se limita a ingresos y resultado operativo, sin flujos inventados. ';
   if(BF.actualizacion_error){
     nota='No se pudo actualizar el informe: '+BF.actualizacion_error+'. Se conserva el último trimestre validado. '+nota;
     box.classList.add('brk-stale');
   }
-  box.textContent=nota;
+  box.textContent='Variación porcentual interanual. '+nota;
   if(/^https:\/\/www\.berkshirehathaway\.com\/[^?#]+\.pdf(?:\?[^#]*)?$/i.test(BF.fuente)){
-    const link=document.createElement('a');link.href=BF.fuente;link.target='_blank';link.rel='noopener';link.textContent='informe oficial';
+    const link=document.createElement('a');link.href=BF.fuente;link.target='_blank';link.rel='noopener';link.textContent='Según el informe oficial';
     box.appendChild(link);
     box.appendChild(document.createTextNode('.'));
   }
