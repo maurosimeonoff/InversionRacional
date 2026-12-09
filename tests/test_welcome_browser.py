@@ -111,7 +111,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         marks = page.evaluate("() => document.getElementById('g2').layout.yaxis2.tickvals")
         self.assertTrue(marks)
-        self.assertTrue(all(Number.isInteger(value) for value in marks))
+        self.assertTrue(all(isinstance(value, (int, float)) and float(value).is_integer() for value in marks))
         self.assertEqual(marks[0], 0)
         self.assertEqual(marks[-1] % 25, 0)
 
@@ -165,6 +165,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator("#spy100").get_attribute("aria-pressed"), "true")
         self.assertFalse(page.locator("#es").is_disabled())
+        page.wait_for_function("() => document.getElementById('drillBack').title === 'Volver a la cartera anterior'", timeout=5000)
         self.assertIn("Volver a la cartera anterior", page.locator("#drillBack").get_attribute("title"))
 
         page.locator("#drillBack").click()
