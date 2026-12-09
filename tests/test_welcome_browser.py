@@ -2,6 +2,8 @@ import functools
 import json
 import importlib.util
 import threading
+import subprocess
+import sys
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,6 +26,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
 class TestWelcomeBrowser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        # Browser tests must use HTML rendered from the current actualizar.py,
+        # not the last committed docs/index.html (which may be stale before CI build).
+        build = subprocess.run(
+            [sys.executable, str(ROOT / "actualizar.py"), "--build-from-cache"],
+            cwd=str(ROOT), capture_output=True, text=True,
+        )
+        if build.returncode:
+            raise RuntimeError("Could not generate current browser-test page: " + build.stdout + build.stderr)
         if not HTML_PATH.is_file():
             raise RuntimeError(f"Missing generated page: {HTML_PATH}")
         handler = functools.partial(QuietHandler, directory=str(ROOT))
@@ -90,6 +100,31 @@ class TestWelcomeBrowser(unittest.TestCase):
             "() => !document.getElementById('w').classList.contains('app-preparing')",
             timeout=6000,
         )
+
+    def test_filtro_qqq_conserva_0_5_y_eje_cobertura_solo_muestra_enteros(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function(
+            "() => document.getElementById('g2')?.layout?.yaxis2?.tickvals?.length > 0",
+            timeout=15000,
+        )
+        marks = page.evaluate("() => document.getElementById('g2').layout.yaxis2.tickvals")
+        self.assertTrue(marks)
+        self.assertTrue(all(Number.isInteger(value) for value in marks))
+        self.assertEqual(marks[0], 0)
+        self.assertEqual(marks[-1] % 25, 0)
+
+        field = page.locator('input[data-filter="minQ"]')
+        field.fill("0.5")
+        self.assertEqual(field.input_value(), "0.5")
+        # Applying on Enter/blur must not rebuild on the intermediate decimal keystroke.
+        field.press("Enter")
+        page.wait_for_function(
+            "() => document.querySelector('input[data-filter=\"minQ\"]')?.value === '0.5'",
+            timeout=5000,
+        )
+        self.assertEqual(page.locator('input[data-filter="minQ"]').input_value(), "0.5")
 
     def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
         context, page = self.new_page(
