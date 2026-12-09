@@ -2,25 +2,35 @@
 
 ## Fuente y alcance
 
-- Fuente primaria: Federal Reserve Board, speech del presidente Jerome Powell del 28 de noviembre de 2018, versión accesible, figura 8.
-- URL: https://www.federalreserve.gov/newsevents/speech/powell20181128a1.htm
-- La versión accesible publica una tabla mensual explícita con P/E forward desde enero de 1988. Este archivo conserva 24 observaciones entre enero de 1988 y diciembre de 1989.
-- Definición: ratio agregado precio/ganancias esperadas a 12 meses para empresas del S&P 500, calculado por el staff de la Reserva Federal a partir de datos Refinitiv/IBES.
-- Unidad: múltiplo P/E (veces). Frecuencia: mensual. Los valores se mantienen con los dos decimales publicados.
-- Tipo de dato: `tabular`. No requiere digitalización de píxeles.
+Este archivo conserva 24 observaciones mensuales tabulares del P/E forward agregado del S&P 500, con el múltiplo original y trazabilidad por tramo:
+
+- **1988-01 a 1988-12:** Federal Reserve Board, intervención de Jerome Powell del 28/11/2018, Figura 8, versión accesible. La tabla publica dos decimales.
+  - URL: https://www.federalreserve.gov/newsevents/speech/powell20181128a1.htm
+- **1989-01 a 1989-12:** Federal Reserve Board, Financial Stability Report, edición de mayo de 2025, Figura 1.4, versión accesible. Se conserva la precisión decimal publicada en la tabla.
+  - URL: https://www.federalreserve.gov/publications/2025-financial-stability-report-accessibility-tables.htm
+
+Ambas fuentes definen el indicador como el P/E forward agregado de las empresas del S&P 500 basado en ganancias esperadas para los próximos 12 meses. La nota de la Figura 1.4 de mayo de 2025 identifica como fuente a LSEG/IBES, North American Summary & Detail Estimates, Level 2, Current & History Data, Adjusted and Unadjusted. En Powell, la nota atribuye el cálculo al staff de la Fed con datos Refinitiv/IBES.
+
+## Clasificación y precisión
+
+- Unidad: múltiplo P/E (veces).
+- Frecuencia: mensual; valores reportados al cierre de mes.
+- Tipo de dato: `tabular` en las 24 observaciones. No se digitalizó ningún punto de las figuras.
+- Los valores de 1988 mantienen los dos decimales publicados por Powell; los de 1989 conservan los decimales de la tabla de 2025.
+- Las fuentes coinciden en el orden de magnitud y en la definición general, pero son ediciones/proveedores históricos distintos. No se deben redondear los datos de 1989 a dos decimales ni sustituirlos silenciosamente por la versión de Powell.
 
 ## Convención de fechas
 
-`fecha` representa el primer día del mes para mantener el esquema mensual usado en `data/sp500_forward_pe_lseg.csv` y `data/sp500_price_monthly.csv`. No significa que la observación corresponda al precio de apertura de ese día: la frecuencia y fecha nominal son mensuales, según la tabla de la Fed.
+`fecha` representa el primer día de cada mes para conservar el esquema de `data/sp500_forward_pe_lseg.csv` y `data/sp500_price_monthly.csv`. Es una etiqueta mensual; la fuente define el valor como reportado a fin de mes, no como precio de apertura del primer día.
 
 ## Uso
 
-El EPS forward implícito se podrá calcular solo después de disponer del precio mensual S&P 500 compatible para el mismo mes:
+El EPS forward implícito se calcula únicamente cuando exista el precio mensual del índice compatible para el mismo mes:
 
 `forward_eps = precio_mensual / forward_pe`
 
-No se calcula en este archivo porque el CSV de precio actualmente versionado comienza en enero de 1990. No se debe rellenar ese precio faltante con datos interpolados ni con un índice de retorno total.
+No calcularlo con un precio de otro mes, no interpolar datos faltantes y no usar un índice de retorno total. El múltiplo es una relación sobre consenso de ganancias esperado a 12 meses; el EPS resultante es **derivado**, no un valor de EPS tabular publicado directamente por la Fed. No denominarlo GAAP EPS ni Operating EPS.
 
-## Trazabilidad y límites
+## Límites
 
-La fuente tabular es preferible a una lectura visual de la figura 8. No obstante, el múltiplo corresponde a consenso de ganancias esperado a 12 meses y no debe denominarse GAAP EPS ni Operating EPS. El dato no se empalma automáticamente con Yardeni o FactSet sin comparar definiciones y solapamientos.
+Este conjunto no contiene todavía el precio mensual pre-1990 ni el EPS forward implícito. El tramo de precio se está reconstruyendo por separado desde cierres diarios de ^GSPC. La comparación con Yardeni 1979–1995 y el empalme con Fed/LSEG a partir de 1990 deben validarse antes de integrar al CSV principal o al gráfico de Ganancias.
