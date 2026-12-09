@@ -1,4 +1,5 @@
 import functools
+import json
 import importlib.util
 import threading
 import unittest
@@ -45,34 +46,127 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self):
+    def new_page(self, storage=None, freeze_auto=False):
         context = self.browser.new_context(viewport={"width": 1280, "height": 680}, device_scale_factor=1)
         page = context.new_page()
-        # Simulate a browser that rejects autoplay. The entry flow must still finish,
-        # and the manual minimum-visible state must be enforced independently of audio.
-        page.add_init_script("""
+        # Seed localStorage before app code runs and simulate a browser that rejects autoplay.
+        seed = json.dumps(storage or {}, ensure_ascii=False)
+        freeze = "true" if freeze_auto else "false"
+        page.add_init_script(f"""
+            const seed = {seed};
+            for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
+            if ({freeze}) {{
+                const nativeSetTimeout = window.setTimeout.bind(window);
+                window.setTimeout = (fn, delay, ...args) =>
+                    nativeSetTimeout(fn, delay === 4200 ? 60000 : delay, ...args);
+            }}
             window.__welcomeTexts = [];
             window.__entryClicks = 0;
-            document.addEventListener('click', event => {
+            document.addEventListener('click', event => {{
                 if (event.target && event.target.id === 'finSplashEnter') window.__entryClicks++;
-            }, true);
-            const observeWelcome = () => {
+            }}, true);
+            const observeWelcome = () => {{
                 const button = document.getElementById('finSplashEnter');
                 if (button) window.__welcomeTexts.push(button.textContent.trim());
                 const root = document.documentElement;
-                new MutationObserver(() => {
+                new MutationObserver(() => {{
                     const current = document.getElementById('finSplashEnter');
                     if (current) window.__welcomeTexts.push(current.textContent.trim());
-                }).observe(root, {subtree: true, childList: true, characterData: true});
-            };
-            document.addEventListener('DOMContentLoaded', observeWelcome, {once: true});
-            HTMLMediaElement.prototype.play = function() {
+                }}).observe(root, {{subtree: true, childList: true, characterData: true}});
+            }};
+            document.addEventListener('DOMContentLoaded', observeWelcome, {{once: true}});
+            HTMLMediaElement.prototype.play = function() {{
                 return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
-            };
+            }};
         """)
         page.goto(f"{self.base_url}/docs/index.html", wait_until="domcontentloaded")
         page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
         return context, page
+
+
+    def enter_app(self, page):
+        page.locator("#finSplashEnter").click()
+        page.wait_for_function(
+            "() => !document.getElementById('w').classList.contains('app-preparing')",
+            timeout=6000,
+        )
+
+    def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
+        context, page = self.new_page(
+            storage={
+                "cg_pesos_v1": {"S": 37, "Q": 33, "B": 30},
+                "cg_preset_activo_v1": "spy100",
+                "cg_ponderacion_posiciones_v1": 12,
+            },
+            freeze_auto=True,
+        )
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        self.assertEqual(page.locator("#restore").get_attribute("aria-pressed"), "true")
+        self.assertEqual(page.locator("#spy100").get_attribute("aria-pressed"), "false")
+        page.wait_for_function(
+            "() => document.getElementById('g3')?.data?.[0]?.type === 'pie'",
+            timeout=15000,
+        )
+        descriptions = page.evaluate("() => document.getElementById('g3').data[0].customdata")
+        self.assertTrue(any("SPDR S&P 500 ETF Trust" in item for item in descriptions))
+        self.assertTrue(any("Invesco QQQ Trust" in item for item in descriptions))
+        self.assertTrue(any("Berkshire Hathaway Inc." in item for item in descriptions))
+        self.assertTrue(any("37%" in item for item in descriptions))
+        self.assertTrue(any("33%" in item for item in descriptions))
+        self.assertTrue(any("30%" in item for item in descriptions))
+        self.assertTrue(page.locator("#es").is_disabled())
+
+        page.evaluate("""() => {
+            const graph = document.getElementById('g3');
+            if (typeof graph.emit !== 'function') throw new Error('Plotly event emitter is not available');
+            graph.emit('plotly_click', {points: [{label: 'SPY', pointNumber: 0}]});
+        }""")
+        page.wait_for_function(
+            "() => document.getElementById('nS').value === '100' && "
+            "document.getElementById('nQ').value === '0' && document.getElementById('nB').value === '0'",
+            timeout=5000,
+        )
+        self.assertEqual(page.locator("#spy100").get_attribute("aria-pressed"), "true")
+        self.assertFalse(page.locator("#es").is_disabled())
+        self.assertIn("Volver a la cartera anterior", page.locator("#drillBack").get_attribute("title"))
+
+        page.locator("#drillBack").click()
+        page.wait_for_function(
+            "() => document.getElementById('nS').value === '37' && "
+            "document.getElementById('nQ').value === '33' && document.getElementById('nB').value === '30'",
+            timeout=5000,
+        )
+        self.assertEqual(page.locator("#restore").get_attribute("aria-pressed"), "true")
+        self.assertFalse(page.locator("#spy100").get_attribute("aria-pressed") == "true")
+        self.assertTrue(page.locator("#es").is_disabled())
+
+    def test_establecer_guarda_pesos_y_posiciones_y_vuelve_a_deshabilitarse(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        save = page.locator("#es")
+        self.assertTrue(save.is_disabled())
+
+        page.locator("#equalWeights").click()
+        page.wait_for_function(
+            "() => document.getElementById('nS').value === '34' && "
+            "document.getElementById('nQ').value === '33' && document.getElementById('nB').value === '33'"
+        )
+        self.assertFalse(save.is_disabled())
+        save.click()
+        page.wait_for_function("() => document.getElementById('es').disabled")
+        saved = page.evaluate("() => JSON.parse(localStorage.getItem('cg_cartera_config_v1'))")
+        self.assertEqual(saved["pesos"], {"S": 34, "Q": 33, "B": 33})
+
+        page.locator("#topN").fill("15")
+        page.wait_for_function("() => !document.getElementById('es').disabled")
+        save.click()
+        page.wait_for_function("() => document.getElementById('es').disabled")
+        saved = page.evaluate("() => JSON.parse(localStorage.getItem('cg_cartera_config_v1'))")
+        self.assertEqual(saved["posiciones"], 15)
+        self.assertEqual(saved["pesos"], {"S": 34, "Q": 33, "B": 33})
 
     def test_clic_manual_muestra_ingresando_500ms_y_evitar_doble_ingreso(self):
         context, page = self.new_page()
