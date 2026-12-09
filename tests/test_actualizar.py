@@ -278,11 +278,13 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("infoIndustria,donutLabelSize('g3',lb.length,lb))", source)
         self.assertIn("infoSector,donutLabelSize('g3',lb.length,lb))", source)
 
-    def test_otros_se_oculta_del_anillo_si_redondea_a_cero(self):
-        inicio = self.source.index("function renderDetalle(c)")
-        fin = self.source.index("function sync()", inicio)
+    def test_no_aplica_no_se_muestra_en_consolidado(self):
+        inicio = self.source.index("function render(){")
+        fin = self.source.index("let q=0", inicio)
         render = self.source[inicio:fin]
-        self.assertIn("Math.round(100*g.T/scopeTotal)>0", render)
+        self.assertIn("if(r.sector==='No aplica')return;", render)
+        self.assertNotIn("r.sector==='No aplica'?'Otros'", render)
+        self.assertNotIn("clasesSector.push('Otros')", render)
 
 
     def test_cartera_permite_entrar_a_fuente_y_volver_al_estado_anterior(self):
@@ -2018,7 +2020,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio = source.index("function renderBrkFinanzas(){")
         fin = source.index("\nconst spxPeriod", inicio)
         funcion = source[inicio:fin]
-        self.assertLess(funcion.index("const margenActual"), funcion.index("BF.periodo+' vs.'"))
+        self.assertLess(funcion.index("const margenActual"), funcion.index("BF.periodo+"))
         self.assertNotIn("operativoAnterior", funcion)
         datos = json.dumps(app.leer_cache()["BRK_FIN"], ensure_ascii=False)
         script = (
@@ -2771,7 +2773,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;", source)
         self.assertIn("margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null", source)
         self.assertIn("margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null", source)
-        self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75)", source)
+        self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.36,.75)", source)
         self.assertIn("'Resultado antes de participadas':'Resultado antes de<br>participadas'", source)
         self.assertIn("'Resultado antes de impuestos':'Resultado antes de<br>impuestos'", source)
         self.assertIn("flow.clientHeight||Math.max(320,window.innerHeight-180)", source)
