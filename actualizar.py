@@ -6819,7 +6819,7 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
     }
 
 def completar_historico_eps_ttm_factset():
-    """Relee PDFs históricos de FactSet en paralelo para completar P/E trailing y EPS TTM."""
+    """Completa P/E trailing y persiste cada resultado válido de forma atómica."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     if not os.path.isfile(SP500_CSV):
@@ -6833,9 +6833,16 @@ def completar_historico_eps_ttm_factset():
     urls = raw.get("url", pd.Series(index=raw.index, dtype="object"))
     pendientes = raw.index[trailing.isna() & urls.notna()]
     if not len(pendientes):
-        return {"actualizados": 0, "pendientes": 0, "sin_dato": 0}
+        return {"actualizados": 0, "pendientes": 0, "sin_dato": 0, "errores": []}
 
     prefijo = "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/"
+
+    def guardar_checkpoint():
+        # Cada escritura reemplaza el CSV completo; nunca deja un archivo parcial.
+        os.makedirs(os.path.dirname(SP500_CSV), exist_ok=True)
+        temporal = SP500_CSV + ".tmp"
+        raw.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_CSV)
 
     def leer_pdf(index):
         fecha = fechas.iloc[index]
@@ -6854,39 +6861,38 @@ def completar_historico_eps_ttm_factset():
             pe = (fila or {}).get("trailing_pe")
             precio = (fila or {}).get("sp500_price")
             if pe is None or precio is None or pe <= 0 or precio <= 0:
-                return index, None, None, "El PDF no publica P/E trailing interpretable"
+                return index, None, None, "P/E trailing ausente o no interpretable"
             return index, float(pe), float(precio) / float(pe), None
         except Exception as exc:
             return index, None, None, f"{type(exc).__name__}: {str(exc)[:100]}"
 
-    resultados = []
+    errores, actualizados, sin_dato = [], 0, 0
+    procesados = 0
+    # Los workers descargan en paralelo, pero cada resultado se aplica y guarda
+    # inmediatamente. Una cancelación o un fallo posterior no borra avances.
     with ThreadPoolExecutor(max_workers=8) as pool:
         tareas = [pool.submit(leer_pdf, int(index)) for index in pendientes]
         for tarea in as_completed(tareas):
-            resultados.append(tarea.result())
+            index, pe, eps, error = tarea.result()
+            procesados += 1
+            if error:
+                sin_dato += 1
+                if len(errores) < 12:
+                    fecha = fechas.iloc[index]
+                    errores.append(f"{fecha:%Y-%m-%d}: {error}" if pd.notna(fecha) else error)
+            else:
+                raw.at[index, "trailing_pe"] = pe
+                raw.at[index, "sp500_actual_eps"] = eps
+                actualizados += 1
+            guardar_checkpoint()
 
-    errores, actualizados, sin_dato = [], 0, 0
-    for index, pe, eps, error in resultados:
-        if error:
-            sin_dato += 1
-            if len(errores) < 8:
-                fecha = fechas.iloc[index]
-                errores.append(f"{fecha:%Y-%m-%d}: {error}" if pd.notna(fecha) else error)
-            continue
-        raw.at[index, "trailing_pe"] = pe
-        raw.at[index, "sp500_actual_eps"] = eps
-        actualizados += 1
-
-    temporal = SP500_CSV + ".tmp"
-    raw.to_csv(temporal, index=False)
-    os.replace(temporal, SP500_CSV)
     return {
         "actualizados": actualizados,
         "pendientes": len(pendientes),
         "sin_dato": sin_dato,
+        "procesados": procesados,
         "errores": errores,
     }
-
 
 def actualizar_informes_sp500():
     if not os.path.isfile(SP500_CSV):
