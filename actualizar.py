@@ -5948,15 +5948,16 @@ function reproducirSonidoInicio(){
 }
 
 const PISTAS_MUSICA=[
- {nombre:'Rain Window Notes',url:'https://wsos.app/media/music/rain-window-notes.m4a'},
- {nombre:'Dusty Piano Daydream',url:'https://wsos.app/media/music/dusty-piano-daydream.m4a'},
- {nombre:'Library Hush',url:'https://wsos.app/media/music/library-hush.m4a'},
- {nombre:'Tea Gone Cold',url:'https://wsos.app/media/music/tea-gone-cold.m4a'},
- {nombre:'Window Seat Study',url:'https://wsos.app/media/music/window-seat-study.m4a'},
- {nombre:'Overcast Café',url:'https://wsos.app/media/music/overcast-cafe.m4a'},
- {nombre:'Sunday Crossword',url:'https://wsos.app/media/music/sunday-crossword.m4a'}
-]; // Biblioteca lo-fi publicada bajo CC0 1.0; procedencia documentada en docs/sounds/README.md.
-const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.05,CRUCE_MUSICA_MS=2300;
+ {nombre:'Mellow Cafe Vibe',lufs:-12.4,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Mellow%20Cafe%20Vibe.mp3'},
+ {nombre:'Somewhere Nice',lufs:-20.7,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3'},
+ {nombre:'Above The Clouds',lufs:-17.5,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3'}
+]; // Grabaciones originales CC0: jazz acústico, guitarra, piano y ambiente.
+const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.045,CRUCE_MUSICA_MS=5200,DURACION_ENTRADA_MUSICA_MS=5600;
+function volumenPistaMusica(pista){
+ const lufs=Number(pista?.lufs);
+ if(!Number.isFinite(lufs))return VOLUMEN_MUSICA;
+ return Math.min(.075,Math.max(.025,VOLUMEN_MUSICA*Math.pow(10,(-18-lufs)/20)));
+}
 const reproductoresMusica=[new Audio(),new Audio()];
 reproductoresMusica.forEach(a=>{a.preload='none';a.volume=0;});
 let musicaPreferida=(()=>{try{const valor=localStorage.getItem(CLAVE_MUSICA);return valor===null?true:valor==='on';}catch(e){return true;}})();
@@ -5987,11 +5988,11 @@ function limpiarReproductorMusica(audio){
  audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;audio.muted=false;
 }
 function fundirEntradaMusica(audio){
- const inicio=performance.now();
+ const inicio=performance.now(),volumen=volumenPistaMusica(pistaMusicaActual);
  function paso(ahora){
   if(!musicaActiva||audio!==reproductoresMusica[indiceMusicaActiva])return;
-  const p=Math.min(1,(ahora-inicio)/3200);
-  audio.volume=VOLUMEN_MUSICA*p;
+  const p=Math.min(1,(ahora-inicio)/DURACION_ENTRADA_MUSICA_MS);
+  audio.volume=volumen*p;
   if(p<1)animacionMusica=requestAnimationFrame(paso);
  }
  animacionMusica=requestAnimationFrame(paso);
@@ -6010,7 +6011,7 @@ function iniciarMusica(guardar=true,entradaSuave=true){
   if(!musicaPreferida){limpiarReproductorMusica(audio);return;}
   audio.muted=false;
   musicaActiva=true;pintarControlMusica();
-  if(entradaSuave)fundirEntradaMusica(audio);else audio.volume=VOLUMEN_MUSICA;
+  if(entradaSuave)fundirEntradaMusica(audio);else audio.volume=volumenPistaMusica(pista);
  }).catch(()=>{
   musicaActiva=false;limpiarReproductorMusica(audio);pintarControlMusica();
  });
@@ -6019,6 +6020,7 @@ function fundirMusica(duracion=CRUCE_MUSICA_MS,forzado=false){
  if(!musicaActiva||cambioMusica||(!forzado&&Date.now()<reintentoMusicaDesde))return;
  cambioMusica=true;
  const indiceNuevo=1-indiceMusicaActiva,anterior=reproductoresMusica[indiceMusicaActiva],siguiente=reproductoresMusica[indiceNuevo],pista=siguientePistaMusica();
+ const volumenAnterior=volumenPistaMusica(pistaMusicaActual),volumenSiguiente=volumenPistaMusica(pista);
  limpiarReproductorMusica(siguiente);
  siguiente.preload='auto';siguiente.src=pista.url;siguiente.volume=0;siguiente.load();
  let promesa;
@@ -6029,7 +6031,7 @@ function fundirMusica(duracion=CRUCE_MUSICA_MS,forzado=false){
   function paso(ahora){
    if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
    const p=Math.min(1,(ahora-inicio)/duracion);
-   anterior.volume=VOLUMEN_MUSICA*(1-p);siguiente.volume=VOLUMEN_MUSICA*p;
+   anterior.volume=volumenAnterior*(1-p);siguiente.volume=volumenSiguiente*p;
    if(p<1){animacionMusica=requestAnimationFrame(paso);return;}
    limpiarReproductorMusica(anterior);
    indiceMusicaActiva=indiceNuevo;pistaMusicaActual=pista;cambioMusica=false;reintentoMusicaDesde=0;pintarControlMusica();
@@ -6050,7 +6052,7 @@ function detenerMusica(guardar=true){
 reproductoresMusica.forEach((audio,indice)=>{
  audio.addEventListener('timeupdate',()=>{
   if(indice!==indiceMusicaActiva||!musicaActiva||cambioMusica||!Number.isFinite(audio.duration))return;
-  if(audio.duration-audio.currentTime<=4)fundirMusica();
+  if(audio.duration-audio.currentTime<=CRUCE_MUSICA_MS/1000+.5)fundirMusica();
  });
  audio.addEventListener('ended',()=>{
   if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)fundirMusica(650,true);

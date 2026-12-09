@@ -8,12 +8,14 @@
 
 Grabación real de una caja registradora antigua: golpe de tecla, campanilla y cierre del cajón. La atribución no es obligatoria bajo CC0; se conserva este registro de procedencia.
 
-# Música de fondo lo-fi
+# Música de fondo
 
-- Biblioteca: [WSOS · Lo-Fi Music](https://wsos.app/music/lofi).
-- Licencia declarada por la biblioteca: **Creative Commons CC0 1.0 Universal**; uso comercial y modificaciones permitidos, sin atribución obligatoria.
-- Al cerrar la bienvenida, el reproductor intenta iniciar música automáticamente con volumen fijo del 5% y entrada gradual de 3,2 segundos. El visitante puede apagarla desde el control lateral.
-- Los navegadores pueden bloquear la reproducción automática; en ese caso, el control permite iniciarla manualmente.
-- Selección rotativa: Rain Window Notes, Dusty Piano Daydream, Library Hush, Tea Gone Cold, Window Seat Study, Overcast Café y Sunday Crossword.
-- Los enlaces de audio M4A se mantienen en `actualizar.py`; no se descargan ni se incorporan al HTML generado.
-- La preferencia de reproducción se guarda localmente en el navegador. El volumen es fijo y las pistas se alternan con transición gradual.
+La selección utiliza grabaciones instrumentales de John Bartmann, publicadas en la colección [SoundSafari / Public-Domain-Music](https://huggingface.co/datasets/SoundSafari/Public-Domain-Music), cuyo registro declara licencia **CC0 1.0**. Las fichas individuales también informan CC0.
+
+- **Mellow Cafe Vibe** — jazz relajado con guitarra, contrabajo y escobillas; 1:40. [Ficha y licencia](https://sonvela.site/library/mellow-cafe-vibe-john-bartmann).
+- **Somewhere Nice** — guitarra y teclas, acústica cálida y dinámica pareja; 2:22. [Ficha y licencia](https://sonvela.site/library/somewhere-nice-john-bartmann).
+- **Above The Clouds** — piano y colchón ambiental, textura espaciosa; 4:04. [Ficha y licencia](https://sonvela.site/library/above-the-clouds-john-bartmann).
+
+Los enlaces directos a los MP3 se mantienen en `actualizar.py`; los archivos se transmiten desde Hugging Face y no se incorporan al HTML generado. La música entra gradualmente en 5,6 segundos, mantiene un nivel bajo y ajustado de forma aproximada según la sonoridad publicada de cada pista, y cambia con fundidos cruzados de 5,2 segundos. El control lateral permite apagarla o reanudarla; la preferencia queda guardada localmente.
+
+La atribución no es obligatoria bajo CC0; se conserva el registro de procedencia de cada grabación.
