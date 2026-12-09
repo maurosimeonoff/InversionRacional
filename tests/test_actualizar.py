@@ -2367,7 +2367,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="chartLegend"', source)
         self.assertIn("const renderSelector=()=>", source)
         self.assertIn('id="chips"', source)
-        self.assertIn("Dif. vs '+nmK(C.dB)+':", source)
+        self.assertIn("'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%", source)
         self.assertIn("const serieReferencia=C.dB?get(C.dB):null", source)
         self.assertNotIn("const serieSpy=ser('SPY')", source)
         self.assertIn("OB=['CG','EQ','SPY','QQQ','BRK-A']", source)
