@@ -4688,17 +4688,31 @@ document.addEventListener('keydown',e=>{
 });
 
 const CITA_BUFFETT_ACTUAL=(function(){
-  const clave='ir_buffett_citas_v1',total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
+  const clave='ir_buffett_citas_v1',claveDiaria='ir_buffett_cita_diaria_v1';
+  const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por visita';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por día';
   if(!total)return null;
-  let vistos=[];
-  try{const guardado=JSON.parse(localStorage.getItem(clave)||'[]');if(Array.isArray(guardado))vistos=guardado.filter(i=>Number.isInteger(i)&&i>=0&&i<total);}catch(e){}
-  let disponibles=Array.from({length:total},(_,i)=>i).filter(i=>!vistos.includes(i));
-  if(!disponibles.length){vistos=[];disponibles=Array.from({length:total},(_,i)=>i);}
-  const indice=disponibles[Math.floor(Math.random()*disponibles.length)];
-  vistos.push(indice);
-  try{localStorage.setItem(clave,JSON.stringify(vistos));}catch(e){}
+  const ahora=new Date(),dos=n=>String(n).padStart(2,'0');
+  const hoy=ahora.getFullYear()+'-'+dos(ahora.getMonth()+1)+'-'+dos(ahora.getDate());
+  let vistos=[],diaria=null;
+  try{
+    const guardado=JSON.parse(localStorage.getItem(clave)||'[]');
+    if(Array.isArray(guardado))vistos=guardado.filter(i=>Number.isInteger(i)&&i>=0&&i<total);
+    diaria=JSON.parse(localStorage.getItem(claveDiaria)||'null');
+  }catch(e){}
+  let indice=diaria&&diaria.fecha===hoy&&Number.isInteger(diaria.indice)&&diaria.indice>=0&&diaria.indice<total
+    ?diaria.indice:-1;
+  if(indice<0){
+    let disponibles=Array.from({length:total},(_,i)=>i).filter(i=>!vistos.includes(i));
+    if(!disponibles.length){vistos=[];disponibles=Array.from({length:total},(_,i)=>i);}
+    indice=disponibles[Math.floor(Math.random()*disponibles.length)];
+  }
+  if(!vistos.includes(indice))vistos.push(indice);
+  try{
+    localStorage.setItem(clave,JSON.stringify(vistos));
+    localStorage.setItem(claveDiaria,JSON.stringify({fecha:hoy,indice}));
+  }catch(e){}
   const cita=CITAS_BUFFETT[indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
@@ -6636,7 +6650,7 @@ function volumenPistaMusica(pista){
 }
 const reproductoresMusica=[new Audio(),new Audio()];
 reproductoresMusica.forEach(a=>{a.preload='auto';a.volume=0;a.muted=true;});
-let musicaPreferida=(()=>{try{const valor=localStorage.getItem(CLAVE_MUSICA);return valor===null?true:valor==='on';}catch(e){return true;}})();
+let musicaPreferida=(()=>{try{const valor=localStorage.getItem(CLAVE_MUSICA);return valor===null?false:valor==='on';}catch(e){return false;}})();
 let musicaActiva=false,musicaPreparada=false,musicaPreparando=false,musicaInicioSolicitado=false,musicaIntento=0;
 let indiceMusicaActiva=0,pistaMusicaActual=null,colaMusica=[],ultimaPistaMusica=null;
 let cambioMusica=false,animacionMusica=0,reintentoMusicaDesde=0;

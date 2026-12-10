@@ -2288,6 +2288,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("window.addEventListener('keydown',desbloquearMusicaLectura", source)
         self.assertIn("colaMusica=PISTAS_MUSICA.filter(p=>p.nombre!==ultimaPistaMusica);", source)
         self.assertIn("if(musicaPreferida)detenerMusica(true);", source)
+        self.assertIn("return valor===null?false:valor==='on';", source)
+        self.assertIn("catch(e){return false;}})();", source)
         self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/HoliznaCC0%20-%20First%20Snow.mp3.mp3", source)
         self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3", source)
         self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3", source)
@@ -3462,7 +3464,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn('id="finSplashQuoteCount"', source)
         self.assertIn("total.toLocaleString('en-US')", source)
-        self.assertIn("una nueva por visita", source)
+        self.assertIn("una nueva por día", source)
+        self.assertIn("ir_buffett_cita_diaria_v1", source)
+        self.assertIn("diaria.fecha===hoy", source)
+        self.assertNotIn("una nueva por visita", source)
 
     def test_control_de_avance_buffett_registra_el_lote_y_las_cartas_pendientes(self):
         ruta = os.path.join(os.path.dirname(app.__file__), "data", "buffett_pendientes.json")

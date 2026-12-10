@@ -239,6 +239,52 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
 
+    def test_cita_buffett_se_mantiene_por_dia_y_musica_arranca_apagada(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+
+        def estado():
+            return page.evaluate("""() => {
+                const ahora = new Date(), dos = n => String(n).padStart(2, '0');
+                const hoy = ahora.getFullYear() + '-' + dos(ahora.getMonth() + 1) + '-' + dos(ahora.getDate());
+                return {
+                    hoy,
+                    diaria: JSON.parse(localStorage.getItem('ir_buffett_cita_diaria_v1') || 'null'),
+                    vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
+                    cita: document.getElementById('finSplashQuote').textContent,
+                    fuente: document.querySelector('#finSplashSource a')?.getAttribute('href')
+                };
+            }""")
+
+        primera = estado()
+        self.assertEqual(primera["diaria"]["fecha"], primera["hoy"])
+        self.assertIn(primera["diaria"]["indice"], primera["vistos"])
+        self.assertTrue(primera["cita"].strip())
+        self.assertTrue(primera["fuente"])
+        self.assertEqual(page.locator("#musicToggle").get_attribute("aria-pressed"), "false")
+
+        page.reload(wait_until="domcontentloaded")
+        page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
+        segunda = estado()
+        self.assertEqual(segunda["diaria"], primera["diaria"])
+        self.assertEqual(segunda["cita"], primera["cita"])
+        self.assertEqual(segunda["fuente"], primera["fuente"])
+        self.assertEqual(page.locator("#musicToggle").get_attribute("aria-pressed"), "false")
+
+        page.evaluate("""() => {
+            const clave = 'ir_buffett_cita_diaria_v1';
+            const diaria = JSON.parse(localStorage.getItem(clave));
+            diaria.fecha = '1900-01-01';
+            localStorage.setItem(clave, JSON.stringify(diaria));
+        }""")
+        page.reload(wait_until="domcontentloaded")
+        page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
+        tercera = estado()
+        self.assertEqual(tercera["diaria"]["fecha"], tercera["hoy"])
+        self.assertNotEqual(tercera["diaria"]["indice"], primera["diaria"]["indice"])
+        self.assertNotEqual(tercera["cita"], primera["cita"])
+
+
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
         context, page = self.new_page(
             freeze_auto=True, viewport={"width": 390, "height": 844}
