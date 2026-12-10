@@ -11,6 +11,8 @@
 
 Yardeni tiene una definición operativa y una digitalización aproximada; FED/LSEG y FactSet reflejan consenso agregado forward. No se aplican factores de calibración entre fuentes.
 
+La presentación pública no divide ni rotula las curvas por proveedor. La serie principal se representa como una trayectoria cronológica única por variable. Esta continuidad visual no homogeneiza las definiciones: la procedencia, definición, frecuencia, calidad, tipo de dato, rol y URL permanecen almacenados por observación en el CSV. La política completa está en `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md`.
+
 ## Exploración diaria de FactSet
 
 El backfill comienza el día calendario anterior al informe más antiguo ya guardado y consulta hacia atrás hasta 01/01/2007. Para cada fecha consulta la URL base y las variantes A y B. Cada combinación día/sufijo queda guardada en `data/sp500_factset_backfill_checks.csv`, con URL, HTTP, estado de extracción, fecha del informe y valores detectados.

@@ -12,7 +12,7 @@ Hay dos procesos independientes de GitHub Actions:
 
 La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El gráfico activo de `Ganancias` es estrictamente forward-only: compara el índice de precio S&P 500, el EPS de consenso previsto a doce meses y el P/G futura EPS (precio dividido por EPS forward), con proyecciones de precio y EPS cuando FactSet publica un objetivo vigente. No incorpora EPS realizado/TTM, P/E trailing ni múltiplos ex post. Para FactSet, el EPS forward se calcula con el precio del índice y el P/E forward del mismo informe; es una medida implícita del consenso, no EPS GAAP publicado directamente.
 
-La solapa **Ganancias** consume una base histórica integrada y auditable, generada por `actualizar.py` en `data/sp500_forward_eps_integrado.csv`. Conserva observaciones, fecha efectiva, proveedor, definición, frecuencia, calidad, URL y rol (principal o control). El gráfico muestra cada fuente por separado y conecta linealmente sus observaciones originales solo a efectos visuales.
+La solapa **Ganancias** consume una base histórica integrada y auditable, generada por `actualizar.py` en `data/sp500_forward_eps_integrado.csv`. Conserva observaciones, fecha efectiva, proveedor, definición, frecuencia, calidad, tipo de dato, URL y rol (principal o control). De cara al usuario, el gráfico presenta una sola trayectoria cronológica continua por variable, sin separar trazas, leyendas, estilos o tooltips por proveedor. La unión de observaciones originales es exclusivamente visual: no agrega datos ni supone equivalencia entre definiciones.
 
 - **Yardeni, 1979–1987:** 36 muestras trimestrales de ganancia operativa esperada a doce meses, digitalizadas de la Figura 2 de *Topical Study #85*. Valores aproximados, redondeados a USD entero, con incertidumbre estimada de trabajo ±USD 1.50. Los ocho puntos de 1988–1989 quedan como controles, sin duplicar FED.
 - **FED/LSEG-I/B/E/S, 1988–mayo de 2017:** 353 observaciones mensuales tabulares; ganancia esperada derivada como precio mensual dividido por P/G forward.
@@ -36,6 +36,7 @@ La presentación utiliza una identidad editorial independiente inspirada en el l
 ### Archivos históricos y calidad de datos
 
 - `data/FUENTES_SP500_EPS_YARDENI_1979_1989.md`: fuente, figura, método, error estimado y límites de la digitalización visual.
+- `data/FUENTES_SP500_FORWARD_INTEGRADO.md` y `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md`: criterios de integración, presentación visual continua y preservación de metadatos para auditoría.
 - `data/FUENTES_SP500_EPS_PRE_FACTSET_1988_2017.md` y `data/FUENTES_SP500_EPS_LSEG_1990_2026.md`: fuentes tabulares Fed/LSEG y derivación del EPS implícito.
 - `data/AUDITORIA_EMPAlME_LSEG_FACTSET.md`: regla de emparejamiento y diferencias observadas entre proveedores.
 - Las pruebas de cobertura y consistencia están en `tests/test_sp500_*.py`.
@@ -62,10 +63,13 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
 | `data/ultima_publicacion.json` | Último conjunto de datos validado |
 | `data/sp500_forward_eps_full.csv` | Informes FactSet; la pantalla usa solo precio, EPS forward y P/E forward. Las columnas trailing heredadas no se utilizan |
+| `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md` | Regla visual continua y metadatos obligatorios de auditoría |
 | `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
 | `data/sp500_forward_pe_lseg.csv` | P/E forward mensual del S&P 500, LSEG/IBES publicado por la Reserva Federal |
 | `data/sp500_forward_eps_lseg_1990_2026.csv` | EPS forward mensual derivado de precio/P/E Fed–LSEG/IBES (1990–2026), con tramo principal y control de solapamiento |
-| `data/sp500_forward_eps_pre1990.csv` | EPS forward mensual derivado de precio/P/E Fed (1988–1989); Yardeni 1979–1987/88 pendiente de digitalización |
+| `data/sp500_forward_eps_pre1990.csv` | EPS forward implícito mensual derivado de precio/P/G Fed (1988–1989) |
+| `data/sp500_forward_eps_yardeni_1979_1989_samples.csv` | 36 muestras trimestrales Yardeni 1979–1987 y 8 controles 1988–1989; digitalización aproximada |
+| `data/sp500_forward_eps_integrado.csv` | Histórico principal integrado con metadatos y controles de solapamiento |
 | `data/sp500_price_monthly.csv` | Índice mensual de precio S&P 500 (^GSPC), sin dividendos |
 | `docs/index.html` | Página publicada (se genera sola) |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida; procedencia y licencia documentadas en `docs/media/README.md` |
