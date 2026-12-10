@@ -4578,7 +4578,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 const $=id=>document.getElementById(id);
 const PAYLOAD_SHA256='__PAYLOAD_SHA256__';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v='+PAYLOAD_SHA256;
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=__PAYLOAD_SHA256__';
 let payload;
 try{
  const respuesta=await fetch(PAYLOAD_URL,{cache:'no-store',credentials:'same-origin'});

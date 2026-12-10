@@ -94,6 +94,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                 return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
             }};
         """)
+        # La URL pública usa la ruta del sitio GitHub Pages; mapearla al payload local del build.
+        payload_path = ROOT / "docs" / "ultima_publicacion.json"
+        page.route(
+            "**/InversionRacional/ultima_publicacion.json*",
+            lambda route: route.fulfill(path=str(payload_path), content_type="application/json"),
+        )
         page.goto(f"{self.base_url}/docs/index.html", wait_until="domcontentloaded")
         page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
         return context, page

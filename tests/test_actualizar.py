@@ -3352,7 +3352,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("sonidoInicioPendiente", source)
         self.assertNotIn("gestionarGestoSonidoInicio", source)
         self.assertIn("iniciarCuentaInicio();", source)
-        self.assertIn("CITAS_BUFFETT=__BUFFETT_QUOTES__", source)
+        self.assertIn("CITAS_BUFFETT=payload.CITAS_BUFFETT", source)
         self.assertIn("ir_buffett_citas_v1", source)
         self.assertNotIn("AudioContext", source)
         self.assertNotIn("reproducirClink", source)
@@ -3578,7 +3578,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         html = app.renderizar_payload(payload)
         self.assertIn('id="screenHelpButton"', html)
         self.assertNotIn("__AYUDA_FUENTES__", html)
-        self.assertIn("FactSet Earnings Insight", html)
+        self.assertIn("FactSet Earnings Insight", source)
         self.assertNotIn('<section id="p3"', html)
 
     def test_metodologia_resume_fuentes_enlaza_una_vez_y_actualiza_antiguedad(self):
@@ -4238,7 +4238,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
-        self.assertIn("04/12/2026", html)
+        self.assertIn("04/12/2026", json.dumps(payload["SPX"]))
         self.assertIn('id="spxGrowth"', html)
         self.assertIn('id="spxValuation"', html)
         self.assertIn('id="spxDecompTable"', html)
