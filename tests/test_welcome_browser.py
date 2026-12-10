@@ -239,6 +239,32 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
 
+    def test_bienvenida_permite_ingresar_con_enter_y_espacio(self):
+        for tecla in ("Enter", "Space"):
+            with self.subTest(tecla=tecla):
+                context, page = self.new_page(freeze_auto=True)
+                try:
+                    boton = page.locator("#finSplashEnter")
+                    boton.focus()
+                    self.assertEqual(
+                        page.evaluate("document.activeElement.id"),
+                        "finSplashEnter",
+                    )
+
+                    page.keyboard.press(tecla)
+                    self.assertEqual(boton.inner_text().strip(), "Ingresando")
+                    self.assertTrue(boton.is_disabled())
+                    self.assertEqual(page.evaluate("window.__entryClicks"), 1)
+                    page.wait_for_function(
+                        "() => !document.getElementById('w').classList.contains('app-preparing')",
+                        timeout=5000,
+                    )
+                    self.assertFalse(page.locator(".nav").get_attribute("inert"))
+                    self.assertFalse(page.locator(".pages").get_attribute("inert"))
+                finally:
+                    context.close()
+
+
     def test_cita_buffett_se_mantiene_por_dia_y_musica_arranca_apagada(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
