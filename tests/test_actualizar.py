@@ -2576,7 +2576,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('class="cmp-toolbar-row cmp-toolbar-settings"', source)
         self.assertNotIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
         self.assertIn('grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;', source)
-        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
+        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div>', source)
         self.assertIn('<div class="stats-overlay">', source)
         self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
         self.assertIn('<div id="opt" hidden aria-hidden="true"></div>', source)
