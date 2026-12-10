@@ -63,7 +63,6 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
 | `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
 | `.github/workflows/backfill-factset.yml` | Backfill histórico manual en tandas pequeñas; se detiene ante HTTP 429 |
-| `docs/ultima_publicacion.json` | Payload público y caché canónico, verificado por SHA-256 |
 | `data/sp500_forward_eps_full.csv` | Informes FactSet; la pantalla usa solo precio, EPS forward y P/E forward. Las columnas trailing heredadas no se utilizan |
 | `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md` | Regla visual continua y metadatos obligatorios de auditoría |
 | `docs/ganancias_sp500_auditoria.csv` | Exportación descargable con todas las observaciones de Ganancias, unidades explícitas y metadatos de auditoría |
@@ -75,8 +74,8 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `data/sp500_forward_eps_yardeni_1979_1989_samples.csv` | 36 muestras trimestrales Yardeni 1979–1987 y 8 controles 1988–1989; digitalización aproximada |
 | `data/sp500_forward_eps_integrado.csv` | Histórico principal integrado con metadatos y controles de solapamiento |
 | `data/sp500_price_monthly.csv` | Índice mensual de precio S&P 500 (^GSPC), sin dividendos |
-| `docs/index.html` | Página publicada (se genera sola; actualmente ~8.6 MB por datos embebidos) |
-| `docs/ultima_publicacion.json` | Payload completo versionado (~8.3 MB); se carga desde el shell y se verifica por SHA-256 |
+| `docs/index.html` | Shell visual publicado (se genera solo; 317.543 bytes sin comprimir / 77.823 bytes gzip) |
+| `docs/ultima_publicacion.json` | Payload canónico versionado (8.384.480 bytes / 2.147.081 bytes gzip); URL con SHA-256, carga verificada y compartida por Pages y el generador |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida; procedencia y licencia documentadas en `docs/media/README.md` |
 | `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
 | `data/buffett_citas.json` | Banco editorial de citas traducidas y lecciones no literales, vinculadas a las fuentes originales (1977–2026) |
