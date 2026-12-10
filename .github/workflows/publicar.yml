@@ -18,6 +18,7 @@ on:
       - data/sp500_forward_eps_pre_factset_1988_2017.csv
       - data/sp500_forward_eps_lseg_1990_2026.csv
       - data/sp500_price_monthly.csv
+      - data/sp500_total_return.csv
       - data/sp500_dias_chequeados.csv
       - data/sp500_forward_pe_lseg.csv
       - docs/index.html
@@ -44,6 +45,7 @@ on:
       - data/sp500_forward_eps_pre_factset_1988_2017.csv
       - data/sp500_forward_eps_lseg_1990_2026.csv
       - data/sp500_price_monthly.csv
+      - data/sp500_total_return.csv
       - data/sp500_dias_chequeados.csv
       - data/sp500_forward_pe_lseg.csv
       - .github/workflows/publicar.yml

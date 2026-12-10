@@ -3902,6 +3902,8 @@ class GananciasSP500Tests(unittest.TestCase):
 
     def test_csv_auditoria_se_incluye_en_workflows_de_build_y_actualizacion(self):
         root = os.path.dirname(app.__file__)
+        publicar = open(os.path.join(root, ".github", "workflows", "publicar.yml"), encoding="utf-8").read()
+        self.assertIn("data/sp500_total_return.csv", publicar)
         for nombre in ("publicar.yml", "actualizar.yml"):
             with open(os.path.join(root, ".github", "workflows", nombre), encoding="utf-8") as archivo:
                 self.assertIn("docs/ganancias_sp500_auditoria.csv", archivo.read())
@@ -4197,6 +4199,31 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(modelo["n"], 3)
         self.assertAlmostEqual(modelo["points"][0]["annualized_pct"], 10.0, places=2)
 
+    def test_retorno_total_mensual_se_valida_y_se_alinea_con_precio(self):
+        datos = app.cargar_serie_retorno_total_sp500()
+        serie = datos["series"]
+        self.assertGreater(len(serie), 400)
+        self.assertEqual(datos["from"], "1988-01-01")
+        self.assertEqual(serie[0]["date"], "1988-01-01")
+        self.assertEqual(serie[-1]["date"], datos["to"])
+        self.assertIn("^SP500TR", datos["source"])
+        self.assertTrue(all(np.isfinite(fila["value"]) and fila["value"] > 0 for fila in serie))
+        precios = pd.read_csv(app.SP500_PRICE_CSV)
+        fechas_precio = set(pd.to_datetime(precios["fecha"]).dt.strftime("%Y-%m-%d"))
+        self.assertTrue(all(fila["date"] in fechas_precio for fila in serie))
+        self.assertEqual(len({fila["date"] for fila in serie}), len(serie))
+
+    def test_retorno_total_rechaza_meses_duplicados(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = os.path.join(directorio, "retorno.csv")
+            pd.DataFrame([
+                ["1988-01-01", 100.0, "Yahoo Finance ^SP500TR"],
+                ["1988-01-01", 101.0, "Yahoo Finance ^SP500TR"],
+            ], columns=["fecha", "retorno_total", "fuente"]).to_csv(ruta, index=False)
+            with patch.object(app, "SP500_TOTAL_RETURN_CSV", ruta):
+                with self.assertRaisesRegex(RuntimeError, "duplicados"):
+                    app.cargar_serie_retorno_total_sp500()
+
     def test_panel_ganancias_separa_precio_eps_banda_y_descomposicion(self):
         payload = app.leer_cache()
         payload["SPX"] = app.procesar_datos_sp500()
@@ -4224,6 +4251,13 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('data-spx-period="all" class="on"', html)
         self.assertIn("Índice base 100", html)
         self.assertIn("Precio y EPS forward · ambos base 100", html)
+        self.assertIn('data-spx-mode="forward"', html)
+        self.assertIn('data-spx-mode="total-return"', html)
+        self.assertIn('id="spxGrowthModeMeta"', html)
+        self.assertIn('"date":"1988-01-01"', html)
+        self.assertIn("Retorno total bruto · base 100", source)
+        self.assertIn("function drawSPXTotalReturn(period,scale)", source)
+        self.assertIn("no se usa en la P/G forward", source)
         self.assertIn("Proyección de precio · 12 meses", source)
         self.assertIn("Proyección de ganancia esperada · 12 meses", source)
         self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", source)
