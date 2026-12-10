@@ -4338,7 +4338,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 /* Tablas móviles: síntesis inicial sin quitar acceso al detalle completo. */
 #w #p1 .tf-extra-toggle{
-  display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;align-self:flex-start;align-items:center;justify-content:center;
   min-height:32px;margin:5px 0;padding:5px 10px;border:1px solid #6C4B85;
   border-radius:7px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 Inter, sans-serif;
 }
