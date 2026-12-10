@@ -253,6 +253,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
                     cita: document.getElementById('finSplashQuote')?.textContent || '',
                     fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
+                    musica: document.getElementById('musicToggle')?.getAttribute('aria-pressed') || 'false',
                 };
             }""")
 
