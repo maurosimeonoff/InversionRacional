@@ -29,6 +29,9 @@ on:
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
       - .github/workflows/backfill_factset_ttm.yml
+      - '!docs/index.html'
+      - '!docs/ultima_publicacion.json'
+      - '!docs/ganancias_sp500_auditoria.csv'
   pull_request:
     paths:
       - actualizar.py
@@ -50,6 +53,7 @@ on:
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
       - .github/workflows/backfill_factset_ttm.yml
+      - '!docs/ganancias_sp500_auditoria.csv'
   workflow_dispatch:
 
 permissions:
