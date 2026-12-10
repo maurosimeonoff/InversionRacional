@@ -10,6 +10,8 @@ Hay dos procesos independientes de GitHub Actions:
 - **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:30 (Buenos Aires), después del cierre de EE. UU. Consulta FactSet a diario; sus informes suelen publicarse semanalmente, por lo que un chequeo sin informe conserva la última observación válida. Hay un segundo intento a las 20:30. Se registra la hora real de cada ejecución; si falla el segundo intento programado, el error queda registrado en los registros de GitHub Actions. Los errores de FactSet se muestran en la pestaña sin borrar el histórico disponible.
 - **Publicar interfaz:** al cambiar `actualizar.py` o sus pruebas, regenera `docs/index.html` con el último caché validado, sin consultar a los proveedores de datos. Así los cambios visuales y de cálculo pueden publicarse aunque una fuente externa esté temporalmente caída.
 
+<a id="metodologia-y-criterios-de-calculo"></a>
+
 ## Metodología y criterios de cálculo
 
 La interfaz resume modelos retrospectivos y datos observados; no proyecta rendimientos garantizados ni sustituye una decisión de inversión.
