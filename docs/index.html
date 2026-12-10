@@ -772,8 +772,21 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-source{margin-top:22px;color:#B5AABE;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:right}
 #w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
 #w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
-#w .fin-splash-portrait{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-#w .fin-splash img{display:block;width:min(100%,360px);max-width:100%;max-height:61vh;height:auto;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
+#w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:min(100%,360px);aspect-ratio:333/360;flex:0 1 auto}
+#w .fin-splash img{display:block;width:100%;max-width:100%;max-height:61vh;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
+#w .fin-splash-wink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
+#w .fin-splash-wink .fin-wink-lid{fill:url(#finWinkSkin);opacity:0;transform-box:view-box;transform-origin:256px 143px;transform:scaleY(.04)}
+#w .fin-splash-wink .fin-wink-line,#w .fin-splash-wink .fin-wink-smile{fill:none;stroke:#51263B;stroke-linecap:round;opacity:0}
+#w .fin-splash-wink .fin-wink-line{stroke-width:2}
+#w .fin-splash-wink .fin-wink-smile{stroke:#71394D;stroke-width:1.45}
+#w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:1}
+#w .fin-splash-portrait.is-winking .fin-wink-lid{animation:fin-wink-lid 1.4s ease-in-out both}
+#w .fin-splash-portrait.is-winking .fin-wink-line{animation:fin-wink-line 1.4s ease-in-out both}
+#w .fin-splash-portrait.is-winking .fin-wink-smile{animation:fin-wink-smile 1.4s ease-in-out both}
+@keyframes fin-wink-lid{0%,8%,100%{opacity:0;transform:scaleY(.04)}18%{opacity:.94;transform:scaleY(.28)}29%,45%{opacity:.98;transform:scaleY(1)}60%{opacity:.62;transform:scaleY(.48)}70%{opacity:0;transform:scaleY(.04)}}
+@keyframes fin-wink-line{0%,12%,62%,100%{opacity:0}23%,44%{opacity:.96}54%{opacity:.3}}
+@keyframes fin-wink-smile{0%,28%,100%{opacity:0;transform:translateY(1px)}43%,76%{opacity:.52;transform:translateY(-.5px)}}
+@media(prefers-reduced-motion:reduce){#w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:0!important}#w .fin-splash-portrait.is-winking .fin-wink-lid,#w .fin-splash-portrait.is-winking .fin-wink-line,#w .fin-splash-portrait.is-winking .fin-wink-smile{animation:none!important}}
 #w .fin-splash-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 #w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;flex:0 0 188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w #finSplashPauseLabel{display:inline-block;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap}
@@ -1914,16 +1927,15 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .cmp-retry:disabled{opacity:.65;cursor:wait}
 #w #p2 .cmp-retry[hidden]{display:none!important}
 
-/* Acciones de tabla: exportación disponible en escritorio y móvil. */
+/* El control de columnas solo aparece en móvil; escritorio aprovecha toda la altura. */
 #w #p1 .tf-actions{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0}
-#w #p1 .tf-extra-toggle,
-#w #p1 .tf-export{
+#w #p1 .tf-extra-toggle{
   display:inline-flex!important;visibility:visible!important;opacity:1!important;
   pointer-events:auto!important;align-self:flex-start;align-items:center;justify-content:center;
   min-height:32px;margin:0;padding:5px 10px;border:1px solid #6C4B85;
   border-radius:7px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 Inter, sans-serif;
 }
-@media(min-width:761px){#w #p1 .tf-extra-toggle{display:none!important}}
+@media(min-width:761px){#w #p1 .tf-actions{display:none!important}}
 @media(max-width:760px){
   #w #p1 .sc{max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
   #w #p1 .tf:not(.tf-expanded) th:nth-child(1),
@@ -1966,7 +1978,15 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="fin-splash-content">
   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
   <div class="fin-splash-main">
-   <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async"></div>
+   <div class="fin-splash-portrait" id="finSplashPortrait">
+    <img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async">
+    <svg class="fin-splash-wink" viewBox="0 0 333 360" aria-hidden="true" focusable="false">
+     <defs><linearGradient id="finWinkSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C5C8"/><stop offset=".55" stop-color="#EAA1AC"/><stop offset="1" stop-color="#D77F93"/></linearGradient></defs>
+     <path class="fin-wink-lid" d="M246 143 C251 136 262 136 267 143 C262 149 251 150 246 143Z"/>
+     <path class="fin-wink-line" d="M246 143 Q256 151 267 143"/>
+     <path class="fin-wink-smile" d="M279 208 Q284 211 289 205"/>
+    </svg>
+   </div>
    <div class="fin-splash-copy">
     <div class="fin-splash-kicker">Una idea para empezar <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span></div>
     <blockquote class="fin-splash-quote" id="finSplashQuote">Preparando una idea de Warren Buffett…</blockquote>
@@ -2020,7 +2040,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
 <div class="tf-actions">
- <button id="tfExportCSV" class="tf-export" type="button" title="Descarga la tabla completa según los filtros y el orden activos">Exportar CSV</button>
  <button id="tfExtraColumnsToggle" class="tf-extra-toggle" type="button" aria-expanded="false" aria-controls="tf">Más columnas</button>
 </div>
 <div class="sc"><table class="tf" id="tf"></table></div>
@@ -2114,8 +2133,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
-const PAYLOAD_SHA256='9a61a4ab656f96af4416253e20efc3ee3621743e0909d93310031e3e02616f61';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=9a61a4ab656f96af4416253e20efc3ee3621743e0909d93310031e3e02616f61';
+const PAYLOAD_SHA256='473b76b1905c897b2a457abdae04818caee3012594bd4960d5d67b035e094494';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=473b76b1905c897b2a457abdae04818caee3012594bd4960d5d67b035e094494';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2277,32 +2296,37 @@ document.addEventListener('keydown',e=>{
   }
 });
 
+function elegirIndiceCitaBuffett(total,vistos,aleatorio=Math.random){
+  const recorridos=Array.from(new Set((Array.isArray(vistos)?vistos:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<total)));
+  let disponibles=Array.from({length:total},(_,i)=>i).filter(i=>!recorridos.includes(i));
+  if(!disponibles.length){
+    const anterior=recorridos[recorridos.length-1];
+    recorridos.length=0;
+    disponibles=Array.from({length:total},(_,i)=>i);
+    if(disponibles.length>1)disponibles=disponibles.filter(i=>i!==anterior);
+  }
+  if(!disponibles.length)return {indice:-1,vistos:[]};
+  const muestra=Number(aleatorio());
+  const posicion=Math.max(0,Math.min(disponibles.length-1,Math.floor((Number.isFinite(muestra)?muestra:0)*disponibles.length)));
+  const indice=disponibles[posicion];
+  recorridos.push(indice);
+  return {indice,vistos:recorridos};
+}
 const CITA_BUFFETT_ACTUAL=(function(){
-  const clave='ir_buffett_citas_v1',claveDiaria='ir_buffett_cita_diaria_v1';
+  const clave='ir_buffett_citas_v1';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por día';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · aleatoria, sin repetición';
   if(!total)return null;
-  const ahora=new Date(),dos=n=>String(n).padStart(2,'0');
-  const hoy=ahora.getFullYear()+'-'+dos(ahora.getMonth()+1)+'-'+dos(ahora.getDate());
-  let vistos=[],diaria=null;
+  let vistos=[];
   try{
     const guardado=JSON.parse(localStorage.getItem(clave)||'[]');
-    if(Array.isArray(guardado))vistos=guardado.filter(i=>Number.isInteger(i)&&i>=0&&i<total);
-    diaria=JSON.parse(localStorage.getItem(claveDiaria)||'null');
+    if(Array.isArray(guardado))vistos=guardado;
   }catch(e){}
-  let indice=diaria&&diaria.fecha===hoy&&Number.isInteger(diaria.indice)&&diaria.indice>=0&&diaria.indice<total
-    ?diaria.indice:-1;
-  if(indice<0){
-    let disponibles=Array.from({length:total},(_,i)=>i).filter(i=>!vistos.includes(i));
-    if(!disponibles.length){vistos=[];disponibles=Array.from({length:total},(_,i)=>i);}
-    indice=disponibles[Math.floor(Math.random()*disponibles.length)];
-  }
-  if(!vistos.includes(indice))vistos.push(indice);
-  try{
-    localStorage.setItem(clave,JSON.stringify(vistos));
-    localStorage.setItem(claveDiaria,JSON.stringify({fecha:hoy,indice}));
-  }catch(e){}
+  const seleccion=elegirIndiceCitaBuffett(total,vistos);
+  const indice=seleccion.indice;
+  vistos=seleccion.vistos;
+  try{localStorage.setItem(clave,JSON.stringify(vistos));}catch(e){}
   const cita=CITAS_BUFFETT[indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
@@ -2321,7 +2345,7 @@ if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
-if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
+
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const CARTERA_SHARE_PARAM='cartera';
 function decodificarCarteraCompartida(valor){
@@ -2585,39 +2609,6 @@ $('tfExtraColumnsToggle').addEventListener('click',()=>{
   boton.setAttribute('aria-expanded',String(expandida));
   boton.textContent=expandida?'Menos columnas':'Más columnas';
 });
-function exportarCSVTablaCartera(){
-  const tabla=$('tf');
-  if(!tabla)return;
-  const encabezados=[
-    'Fecha de consulta','Hora de consulta','Asignación SPY (%)','Asignación QQQ (%)','Asignación BRK (%)',
-    '#','Símbolo','Empresa','Sector','Industria',
-    'Exposición SPY (%)','Exposición QQQ (%)','Exposición BRK (%)','Exposición final (%)','Fuentes'
-  ];
-  const fechaHora=String(M.consulta||'').match(/^(\d{2})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/);
-  const fecha=fechaHora?('20'+fechaHora[3]+'-'+fechaHora[2]+'-'+fechaHora[1]):'';
-  const hora=fechaHora?(fechaHora[4]+':'+fechaHora[5]):'';
-  const metadatos=[fecha,hora,w.S,w.Q,w.B];
-  const filas=[...tabla.querySelectorAll('tbody tr')]
-    .filter(fila=>fila.cells.length===10&&!fila.querySelector('td[colspan]'))
-    .map(fila=>[
-      ...metadatos,
-      ...Array.from(fila.cells,celda=>celda.textContent.replace(/\s+/g,' ').trim())
-    ]);
-  const escapar=valor=>'"'+String(valor==null?'':valor).replace(/"/g,'""')+'"';
-  const contenido='\uFEFF'+[encabezados,...filas]
-    .map(fila=>fila.map(escapar).join(';')).join('\r\n');
-  const blob=new Blob([contenido],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const enlace=document.createElement('a');
-  enlace.href=url;
-  enlace.download='cartera_'+(fecha||'sin-fecha')+'.csv';
-  enlace.hidden=true;
-  document.body.append(enlace);
-  enlace.click();
-  enlace.remove();
-  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-$('tfExportCSV').addEventListener('click',exportarCSVTablaCartera);
 function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
@@ -4237,12 +4228,12 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===6)resizeSPX();
 });});
 
-document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
+document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
 // El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.
 // Al ingresar, se reinicia una sola vez y aumenta suavemente hasta un volumen bajo.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoInicio.preload='auto';sonidoInicio.volume=0;sonidoInicio.muted=true;sonidoInicio.load();
-const VOLUMEN_FINAL_SONIDO=.10,DURACION_FADE_SONIDO=1900;
+const VOLUMEN_FINAL_SONIDO=.10,DURACION_FADE_SONIDO=180;
 let sonidoInicioEmitido=false,sonidoInicioHabilitado=false,sonidoInicioPreparando=false,sonidoInicioFadeFrame=0;
 function retirarPreparadoresAudioInicio(){
   window.removeEventListener('pointerdown',prepararAudioLectura,true);
@@ -4311,6 +4302,8 @@ function reproducirSonidoInicio(){
     };
     sonidoInicio.addEventListener('ended',finalizar,{once:true});
     sonidoInicio.addEventListener('error',finalizar,{once:true});
+    // El ingreso nunca depende de que el navegador resuelva la promesa de play().
+    temporizador=window.setTimeout(finalizar,7000);
     try{
       sonidoInicio.loop=false;
       try{sonidoInicio.currentTime=0;}catch(e){}
@@ -4322,6 +4315,7 @@ function reproducirSonidoInicio(){
         fundirSonidoInicio();
         const duracion=Number.isFinite(sonidoInicio.duration)&&sonidoInicio.duration>0
           ?sonidoInicio.duration*1000+350:7000;
+        window.clearTimeout(temporizador);
         temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
       }).catch(finalizar);
     }catch(e){finalizar();}
@@ -4485,7 +4479,7 @@ pintarControlMusica();
 prepararMusicaSilenciosa();
 
 let finSplash=document.getElementById('finSplash');
-let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0,finSplashIngresoManualDesde=0;
+let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
 const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
 const finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.3*1000)+6500));
 let finSplashRestante=finSplashDuracion;
@@ -4499,6 +4493,18 @@ function pintarCuentaInicio(){
   if(arco)arco.style.setProperty('--progress',Math.max(0,Math.min(100,finSplashRestante/finSplashDuracion*100))+'%');
   if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
   if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
+}
+const DURACION_GUINO_INGRESO_MS=1400,PAUSA_FIN_GUINO_MS=160;
+function animarRetratoIngreso(){
+  const retrato=document.getElementById('finSplashPortrait');
+  if(!retrato||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  retrato.classList.remove('is-winking');
+  void retrato.offsetWidth;
+  retrato.classList.add('is-winking');
+  return new Promise(resolve=>window.setTimeout(()=>{
+    retrato.classList.remove('is-winking');
+    resolve();
+  },DURACION_GUINO_INGRESO_MS));
 }
 function cerrarBienvenida(){
   if(finSplashCerrado)return;
@@ -4514,7 +4520,8 @@ function cerrarBienvenida(){
   const pausa=document.getElementById('finSplashPause');
   if(pausa)pausa.disabled=true;
   const entradaSonido=reproducirSonidoInicio();
-  entradaSonido.then(()=>{
+  const animacionRetrato=animarRetratoIngreso();
+  Promise.all([entradaSonido,animacionRetrato]).then(()=>{
     window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);
     const completarIngreso=()=>{
       const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
@@ -4528,10 +4535,8 @@ function cerrarBienvenida(){
       if(finSplash)finSplash.classList.add('is-hidden');
       window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
     };
-    const esperaIngreso=finSplashIngresoManualDesde
-      ?Math.max(0,500-(performance.now()-finSplashIngresoManualDesde)):0;
-    if(esperaIngreso>0)window.setTimeout(completarIngreso,esperaIngreso);
-    else completarIngreso();
+    // Misma pausa final para ingreso manual y vencimiento automático; después comienza el fundido del splash.
+    window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);
   });
 }
 function avanzarCuentaInicio(ahora){
@@ -4560,7 +4565,6 @@ if(finSplashPause)finSplashPause.addEventListener('click',()=>{
 const finSplashEnter=document.getElementById('finSplashEnter');
 if(finSplashEnter)finSplashEnter.addEventListener('click',()=>{
   if(finSplashCerrado)return;
-  finSplashIngresoManualDesde=performance.now();
   finSplashEnter.textContent='Ingresando';
   finSplashEnter.disabled=true;
   finSplashEnter.setAttribute('aria-busy','true');
@@ -4589,6 +4593,21 @@ function actualizarAntiguedad(){
   });
 }
 actualizarAntiguedad();
+if(typeof Plotly==='undefined'){
+  const aviso='<div class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly). Los gráficos no están disponibles en esta sesión.</div>';
+  for(const id of ['g2','g3','cch','brkFlow','spxGrowth','spxValuation']){
+    const contenedor=$(id);if(contenedor)contenedor.innerHTML=aviso;
+  }
+  $('st').textContent='Los datos están cargados; falta la biblioteca de gráficos. Recargá la página para reintentar.';
+  sync();marcarPreset(presetActivo,false);
+  if(entradaDirectaPrivados){
+    const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages'),app=document.getElementById('w');
+    if(nav)nav.removeAttribute('inert');
+    if(paginas)paginas.removeAttribute('inert');
+    if(app)app.classList.remove('app-preparing');
+  }
+  return;
+}
 sync();marcarPreset(presetActivo,false);show(rutaNumero(),false);
 if(entradaDirectaPrivados){
   const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages'),app=document.getElementById('w');
