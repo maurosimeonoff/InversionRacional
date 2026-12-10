@@ -343,17 +343,17 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.addCleanup(context.close)
 
         retrato = page.locator("#finSplashPortrait")
-        imagen = page.locator("#finSplashPortrait img")
+        imagen = page.locator("#finSplashPortrait .fin-splash-figure > image")
         self.assertTrue(retrato.is_visible())
         self.assertFalse(retrato.evaluate("el => el.classList.contains('is-winking')"))
-        self.assertEqual(imagen.get_attribute("src"), "media/warren-buffett.webp?v=20261205b")
+        self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
 
         page.locator("#finSplashEnter").click()
         page.wait_for_function(
             "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
             timeout=1500,
         )
-        self.assertEqual(imagen.get_attribute("src"), "media/warren-buffett.webp?v=20261205b")
+        self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
         page.wait_for_function(
             "() => { const e = document.getElementById('finSplashPortrait'); return e && !e.classList.contains('is-winking'); }",
             timeout=3000,
