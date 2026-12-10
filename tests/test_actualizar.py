@@ -2123,6 +2123,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn(f"const PAYLOAD_SHA256='{digest}'", html)
         self.assertIn(f"ultima_publicacion.json?v={digest}", html)
         self.assertIn("crypto.subtle.digest('SHA-256'", html)
+        self.assertNotIn("cache:'no-store'", html)
+        self.assertIn("credentials:'same-origin'", html)
         self.assertIn("new TextDecoder('utf-8')", html)
         self.assertIn("Reintentar carga", html)
         self.assertIn("Ingresando automáticamente al terminar la lectura", html)
@@ -2132,6 +2134,24 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(externo["CITAS_BUFFETT"])
         self.assertLess(len(html.encode("utf-8")), 2_000_000)
         self.assertNotIn("__PAYLOAD_SHA256__", html)
+
+    def test_render_colab_incrusta_payload_y_no_depende_de_pages(self):
+        payload = app.leer_cache()
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = os.path.join(directorio, "ultima_publicacion.json")
+            with patch.object(app, "EN_COLAB", True), patch.object(app, "CACHE_DATOS", ruta):
+                html = app.renderizar_payload(payload, guardar_publico=True)
+
+        self.assertIn("window.__IR_INLINE_PAYLOAD=", html)
+        self.assertIn("const D=payload.D", html)
+        self.assertNotIn("cache:'no-store'", html)
+        self.assertFalse(os.path.exists(ruta))
+        match = re.search(r"<script>window\.__IR_INLINE_PAYLOAD=(\{.*?\});</script>", html, re.S)
+        self.assertIsNotNone(match)
+        inline = json.loads(match.group(1))
+        self.assertEqual(inline["D"], payload["D"])
+        self.assertEqual(inline["PX"], payload["PX"])
+        self.assertEqual(inline["CITAS_BUFFETT"], app.leer_citas_buffett())
 
     def test_javascript_de_la_pagina_generada_compila_completo(self):
         payload = app.leer_cache()

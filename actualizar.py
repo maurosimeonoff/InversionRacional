@@ -4579,16 +4579,18 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 const $=id=>document.getElementById(id);
 const PAYLOAD_SHA256='__PAYLOAD_SHA256__';
 const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=__PAYLOAD_SHA256__';
-let payload;
+let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
- const respuesta=await fetch(PAYLOAD_URL,{cache:'no-store',credentials:'same-origin'});
- if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
- const bytes=await respuesta.arrayBuffer();
- if(!window.crypto||!window.crypto.subtle)throw new Error('El navegador no permite verificar la integridad SHA-256.');
- const huella=await window.crypto.subtle.digest('SHA-256',bytes);
- const hashReal=Array.from(new Uint8Array(huella),b=>b.toString(16).padStart(2,'0')).join('');
- if(hashReal!==PAYLOAD_SHA256)throw new Error('El archivo de datos no coincide con la versión de esta página.');
- payload=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+ if(!payload){
+  const respuesta=await fetch(PAYLOAD_URL,{credentials:'same-origin'});
+  if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+  const bytes=await respuesta.arrayBuffer();
+  if(!window.crypto||!window.crypto.subtle)throw new Error('El navegador no permite verificar la integridad SHA-256.');
+  const huella=await window.crypto.subtle.digest('SHA-256',bytes);
+  const hashReal=Array.from(new Uint8Array(huella),b=>b.toString(16).padStart(2,'0')).join('');
+  if(hashReal!==PAYLOAD_SHA256)throw new Error('El archivo de datos no coincide con la versión de esta página.');
+  payload=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+ }
  if(!payload||payload.schema!==1||!payload.D||!payload.meta||!payload.PX||!payload.BRK_FIN||!payload.SPX||!payload.AYUDA_FUENTES||!Array.isArray(payload.CITAS_BUFFETT))throw new Error('El archivo de datos no cumple el esquema esperado.');
 }catch(error){
  console.error('No se pudieron cargar los datos de Inversión racional:',error);
@@ -8813,18 +8815,26 @@ def renderizar_payload(payload, guardar_publico=False):
     serializado = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False)
     import hashlib
     digest = hashlib.sha256(serializado.encode("utf-8")).hexdigest()
-    if guardar_publico:
+    if guardar_publico and not EN_COLAB:
         os.makedirs(os.path.dirname(CACHE_DATOS), exist_ok=True)
         temporal = CACHE_DATOS + ".tmp"
         with open(temporal, "w", encoding="utf-8", newline="") as archivo:
             archivo.write(serializado)
         os.replace(temporal, CACHE_DATOS)
 
-    return (HTML_T.replace("__PAYLOAD_SHA256__", digest)
+    html = (HTML_T.replace("__PAYLOAD_SHA256__", digest)
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])
              .replace("__OTROS_ETF__", json.dumps(ETFS_EXTRA, ensure_ascii=False, separators=(",", ":"))))
+
+    # En Colab el HTML vive dentro de un iframe y no puede pedir el recurso bajo la ruta de Pages.
+    # Se inyecta el mismo payload en memoria, sin publicar ni depender de una URL externa.
+    if EN_COLAB:
+        literal = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+        marcador = "<script>\\n(async function(){"
+        html = html.replace(marcador, "<script>window.__IR_INLINE_PAYLOAD=" + literal + ";</script>\\n" + marcador, 1)
+    return html
 
 
 def metodologia_fechas(fragmento):
