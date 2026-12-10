@@ -6701,7 +6701,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===6)resizeSPX();
 });});
 
-document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
+document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
 // El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.
 // Al ingresar, se reinicia una sola vez y aumenta suavemente hasta un volumen bajo.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
