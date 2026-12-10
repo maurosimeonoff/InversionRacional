@@ -4362,6 +4362,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p1 .tf th:nth-child(2),#w #p1 .tf td:nth-child(2){width:22%;white-space:nowrap}
   #w #p1 .tf th:nth-child(3),#w #p1 .tf td:nth-child(3){width:39%;text-align:left}
   #w #p1 .tf th:nth-child(9),#w #p1 .tf td:nth-child(9){width:18%;white-space:nowrap}
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(9) .th-filter{display:flex!important;visibility:visible!important;opacity:1!important}
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(9) .table-sort{
+    display:inline-block!important;visibility:visible!important;opacity:1!important;
+    color:#F5F1FA!important;white-space:nowrap!important;
+  }
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(9) .table-filter{display:none!important}
   #w #p1 .tf th:nth-child(10),#w #p1 .tf td:nth-child(10){width:21%;white-space:nowrap}
   #w #p5 #brkFlow .brk-fallback{
     height:100%;min-height:0;padding:7px;overflow:auto;
