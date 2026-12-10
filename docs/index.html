@@ -2114,8 +2114,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
-const PAYLOAD_SHA256='bed077027e7e8a348502f2a58277c0640436736a9708d09bbefc4e0fe5527f44';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=bed077027e7e8a348502f2a58277c0640436736a9708d09bbefc4e0fe5527f44';
+const PAYLOAD_SHA256='838242acc1728b199ed6733350edc75c578767daf0f2a3dc7bbdeb1920aa2423';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=838242acc1728b199ed6733350edc75c578767daf0f2a3dc7bbdeb1920aa2423';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2329,7 +2329,7 @@ function decodificarCarteraCompartida(valor){
   const partes=valor.split(':');
   if(partes.length!==4||partes[0]!=='v1')return {estado:'invalido'};
   const numeros=partes.slice(1);
-  if(!numeros.every(x=>/^(0|[1-9]\\d{0,2})$/.test(x)))return {estado:'invalido'};
+  if(!numeros.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)))return {estado:'invalido'};
   const [S,Q,B]=numeros.map(Number);
   if([S,Q,B].some(x=>!Number.isInteger(x)||x<0||x>100)||S+Q+B!==100)return {estado:'invalido'};
   return {estado:'valido',pesos:{S,Q,B}};
