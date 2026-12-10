@@ -3869,6 +3869,55 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertAlmostEqual(changes[0]["price_pct"], 2.0)
         self.assertAlmostEqual(changes[0]["eps_pct"], 5.0)
 
+
+    def test_banda_pg_forward_usa_meses_comparables_y_prioriza_factset(self):
+        series = [
+            {"date": "1979-01-01", "source": "Yardeni", "price": 100, "eps": 10, "pe": 10},
+            {"date": "1988-01-01", "source": "FED / LSEG", "price": 100, "eps": 10, "pe": 10},
+            {"date": "2017-06-01", "source": "FED / LSEG", "price": 200, "eps": 10, "pe": 20},
+            {"date": "2017-06-30", "source": "FactSet", "price": 300, "eps": 10, "pe": 30},
+            {"date": "2017-07-14", "source": "FactSet", "price": 400, "eps": 10, "pe": 40},
+            {"date": "2017-07-28", "source": "FactSet", "price": 500, "eps": 10, "pe": 50},
+        ]
+
+        banda = app.construir_banda_pg_forward_sp500(series, 100)
+
+        self.assertEqual(banda["count"], 3)
+        self.assertEqual(
+            [fila["date"] for fila in banda["series"]],
+            ["1988-01-01", "2017-06-30", "2017-07-28"],
+        )
+        self.assertEqual([fila["pe"] for fila in banda["series"]], [10, 30, 50])
+        self.assertEqual((banda["p10"], banda["p50"], banda["p90"]), (14.0, 30.0, 46.0))
+        self.assertEqual(
+            (banda["price_p10"], banda["price_p50"], banda["price_p90"]),
+            (1400.0, 3000.0, 4600.0),
+        )
+
+    def test_descomposicion_geométrica_usa_fechas_observadas_y_cagr_multiplicativas(self):
+        series = [
+            {"date": "1979-01-01", "source": "Yardeni", "definition": "Operativo", "price": 100, "eps": 5, "pe": 20},
+            {"date": "2000-01-01", "source": "FED / LSEG", "definition": "Consenso", "price": 200, "eps": 10, "pe": 20},
+            {"date": "2025-11-21", "source": "FactSet", "definition": "Consenso FactSet", "price": 900, "eps": 40, "pe": 22.5},
+            {"date": "2026-12-04", "source": "FactSet", "definition": "Consenso FactSet", "price": 1000, "eps": 50, "pe": 20},
+        ]
+
+        filas = app.descomponer_precio_eps_pg_sp500(series)
+        uno = next(fila for fila in filas if fila["period"] == "1 año")
+        largo = next(fila for fila in filas if fila["period"] == "Desde 1979")
+
+        self.assertEqual(uno["from"], "2025-11-21")
+        self.assertEqual(uno["elapsed_days"], 378)
+        self.assertFalse(uno["crosses_definitions"])
+        self.assertEqual(largo["from"], "1979-01-01")
+        self.assertTrue(largo["crosses_definitions"])
+        for fila in filas:
+            dias = fila["elapsed_days"]
+            precio = (1 + fila["price_cagr_pct"] / 100) ** (dias / 365.2425)
+            eps = (1 + fila["eps_cagr_pct"] / 100) ** (dias / 365.2425)
+            pe = (1 + fila["pe_cagr_pct"] / 100) ** (dias / 365.2425)
+            self.assertAlmostEqual(precio, eps * pe, places=3)
+
     def test_reprocesa_el_historico_y_resuelve_semanas_duplicadas(self):
         resultado = app.procesar_datos_sp500()
 
@@ -3887,6 +3936,30 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(anterior["to"], siguiente["from"])
         self.assertTrue(all(350 <= fila["days"] <= 380 for fila in resultado["annual_pairs"]))
         self.assertGreater(len(resultado["pe_window"]), 400)
+        banda = resultado["valuation_band"]
+        self.assertEqual(banda["count"], 468)
+        self.assertEqual(banda["from"], "1988-01-01")
+        self.assertEqual(banda["to"], "2026-12-04")
+        self.assertAlmostEqual(banda["p10"], 11.91, places=2)
+        self.assertAlmostEqual(banda["p50"], 15.58, places=2)
+        self.assertAlmostEqual(banda["p90"], 21.73, places=2)
+        self.assertAlmostEqual(banda["price_p10"], 5041, places=0)
+        self.assertAlmostEqual(banda["price_p50"], 6595, places=0)
+        self.assertAlmostEqual(banda["price_p90"], 9195, places=0)
+        descomposicion = {fila["period"]: fila for fila in resultado["decomposition"]}
+        self.assertEqual(descomposicion["1 año"]["from"], "2025-11-21")
+        self.assertEqual(descomposicion["1 año"]["elapsed_days"], 378)
+        self.assertEqual(descomposicion["3 años"]["from"], "2023-12-01")
+        self.assertEqual(descomposicion["5 años"]["from"], "2021-12-02")
+        self.assertEqual(descomposicion["10 años"]["from"], "2016-12-01")
+        self.assertEqual(descomposicion["Desde 2000"]["from"], "2000-01-01")
+        self.assertEqual(descomposicion["Desde 1979"]["from"], "1979-01-01")
+        for fila in resultado["decomposition"]:
+            dias = fila["elapsed_days"]
+            precio = (1 + fila["price_cagr_pct"] / 100) ** (dias / 365.2425)
+            eps = (1 + fila["eps_cagr_pct"] / 100) ** (dias / 365.2425)
+            pe = (1 + fila["pe_cagr_pct"] / 100) ** (dias / 365.2425)
+            self.assertAlmostEqual(precio, eps * pe, places=3)
         self.assertEqual(resultado["revisions"][0]["days"], 7)
         self.assertGreaterEqual(resultado["revisions"][0]["elapsed_days"], 7)
         self.assertEqual(resultado["revisions"][-1]["days"], 365)
@@ -4058,34 +4131,39 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(modelo["n"], 3)
         self.assertAlmostEqual(modelo["points"][0]["annualized_pct"], 10.0, places=2)
 
-    def test_panel_ganancias_compara_crecimiento_anual_no_superpuesto_y_usa_escala_log_alternable(self):
+    def test_panel_ganancias_separa_precio_eps_banda_y_descomposicion(self):
         payload = app.leer_cache()
         payload["SPX"] = app.procesar_datos_sp500()
         html = app.renderizar_payload(payload)
+        source = open(app.__file__, encoding="utf-8").read()
 
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
         self.assertIn("04/12/2026", html)
         self.assertIn('id="spxGrowth"', html)
+        self.assertIn('id="spxValuation"', html)
+        self.assertIn('id="spxDecompTable"', html)
         self.assertNotIn('id="spxReturnFive"', html)
         self.assertNotIn("Ganancia realizada TTM", html)
         self.assertNotIn("P/E ex post", html)
         self.assertNotIn("P/E trailing 12 meses", html)
         self.assertNotIn("EPS TTM FactSet", html)
-        self.assertNotIn("spxReturnFive", html)
         self.assertNotIn("R² ajustado", html)
         self.assertNotIn("Regresión lineal", html)
         self.assertNotIn("Shiller", html)
-        for element_id in ("spxReturnOne", "spxReturnOneStats", "spxAnnualRelation", "spxPe", "spxPeDist"):
-            self.assertNotIn(f'id="{element_id}"', html)
         self.assertIn('id="spxLogToggle"', html)
         self.assertIn("Escala logarítmica: Sí", html)
         self.assertIn('data-spx-period="all" class="on"', html)
         self.assertIn("Índice base 100", html)
-        self.assertIn("Proyección de precio · 12 meses", html)
-        self.assertIn("Proyección de ganancia esperada · 12 meses", html)
-        self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", html)
-        self.assertIn("P/G futura", html)
+        self.assertIn("Precio y EPS forward · ambos base 100", html)
+        self.assertIn("Proyección de precio · 12 meses", source)
+        self.assertIn("Proyección de ganancia esperada · 12 meses", source)
+        self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", source)
+        self.assertIn("P/G forward", html)
+        self.assertIn("P10", source)
+        self.assertIn("Mediana", source)
+        self.assertIn("EPS constante", source)
+        self.assertIn("Cruza definiciones", source)
         self.assertNotIn("Precio/ganancias previstas", html)
         self.assertNotIn("trailing_pe", html)
         self.assertNotIn("realized_eps", html)
@@ -4093,28 +4171,32 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertNotIn("P/E esperado", html)
         self.assertNotIn("P/E inicial", html)
         self.assertIn("Ganancia esperada a 12 meses · base 100", html)
-        self.assertIn("Índices base 100 · P/G futura EPS en eje derecho", html)
-        self.assertIn("Percentil histórico:", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("toLocaleString('en-US'", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("vs. informe anterior (", open(app.__file__, encoding="utf-8").read())
-        self.assertIn(":'s/d');", open(app.__file__, encoding="utf-8").read())
-        self.assertNotIn("labels={7:", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("spxSigned(r.change_pct,1)", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("P/G futura EPS: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("P/G futura EPS proyectada: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
-        source = open(app.__file__, encoding="utf-8").read()
-        y2 = source[source.index("yaxis2:{type:'linear'", source.index("function drawSPX")):source.index("hoverlabel:", source.index("function drawSPX"))]
-        self.assertIn("tickformat:'.1f'", y2)
-        self.assertNotIn("ticksuffix:'x'", y2)
-        self.assertIn("margin:{l:66,r:78,t:28,b:30}", source)
+        self.assertIn("Percentil histórico:", source)
+        self.assertIn("toLocaleString('en-US'", source)
+        self.assertIn("vs. informe anterior (", source)
+        self.assertIn("spxSigned(r.change_pct,1)", source)
+        self.assertIn("spxFmt(m.pe,1)", source)
+        self.assertIn("Última observación disponible:", source)
+        draw = source[source.index("function drawSPX(period,scale){"):source.index("function drawSPXValuation", source.index("function drawSPX(period,scale){"))]
+        self.assertIn("connectgaps:true", draw)
+        self.assertIn("name:'Ganancia esperada a 12 meses · base 100'", draw)
+        self.assertNotIn("P/G futura EPS", draw)
+        self.assertNotIn("yaxis2", draw)
+        self.assertNotIn("overlaying:'y'", draw)
+        valuation = source[source.index("function drawSPXValuation"):source.index("document.querySelectorAll('[data-spx-period]'", source.index("function drawSPXValuation"))]
+        self.assertIn("name:'P/G forward'", valuation)
+        self.assertIn("connectgaps:true", valuation)
+        self.assertIn("tickformat:'.1f'", valuation)
+        self.assertNotIn("ticksuffix:'x'", valuation)
+        self.assertIn("margin:{l:55,r:16,t:25,b:27}", source)
         self.assertIn("legend:{orientation:'h',x:0,y:1.02", source)
         self.assertIn("#w #p6 .section-head .sub{margin:0;font-size:13px}", source)
         self.assertIn("#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:13px", source)
         self.assertIn("#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:13px", source)
         self.assertIn("padding:5px 10px;font:600 11px var(--font-ui)", source)
-        self.assertIn("font:{size:14,color:'#A100FF'}", y2)
-        self.assertIn("font:{family:font,color:'#D8CEE1',size:13}", source)
-        self.assertIn("font:{size:13,color:'#D8CEE1'}", source)
+        self.assertIn("font:{size:12,color:'#A100FF'}", source)
+        self.assertIn("font:{family:font,color:'#D8CEE1',size:12}", source)
+        self.assertIn("font:{size:11,color:'#D8CEE1'}", source)
         self.assertIn("36 muestras trimestrales", source)
         metodologia_yardeni = open(os.path.join(os.path.dirname(app.__file__), "data", "FUENTES_SP500_EPS_YARDENI_1979_1989.md"), encoding="utf-8").read()
         self.assertIn("±USD 1.50", metodologia_yardeni)
@@ -4122,18 +4204,9 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("interpolación lineal solo visual", source)
         self.assertNotIn('id="spxNotes" class="spx-notes"', html)
         self.assertIn("Precio y ganancia esperada", html)
-        self.assertNotIn("US$ '+spxFmt(m.eps", open(app.__file__, encoding="utf-8").read())
-        self.assertNotIn("percentil histórico P", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("P/G futura EPS", html)
+        self.assertNotIn("US$ '+spxFmt(m.eps", source)
+        self.assertNotIn("percentil histórico P", source)
         self.assertIn("spxFmt(m.pe,1)", source)
-        self.assertIn("Última observación disponible:", source)
-        draw = source[source.index("function drawSPX(period,scale){"):source.index("document.querySelectorAll('[data-spx-period]')", source.index("function drawSPX(period,scale){"))]
-        self.assertIn("connectgaps:true", draw)
-        self.assertIn("name:'Ganancia esperada a 12 meses · base 100'", draw)
-        self.assertIn("name:'P/G futura EPS'", draw)
-        self.assertNotIn("sources.map", draw)
-        self.assertNotIn("source==='Yardeni'", draw)
-        self.assertNotIn("customdata", draw)
         ayuda = source[source.index("const AYUDA_PANTALLAS="):source.index("const ayudaEsc=")]
         self.assertNotIn("Yardeni", ayuda)
         self.assertNotIn("LSEG", ayuda)
