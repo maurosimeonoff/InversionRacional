@@ -77,9 +77,43 @@ class TestWelcomeBrowser(unittest.TestCase):
             }}
             window.__welcomeTexts = [];
             window.__entryClicks = 0;
+            window.__irTimings = {{
+                welcomeReadyMs: null,
+                entryClickMs: null,
+                appOperationalMs: null
+            }};
             document.addEventListener('click', event => {{
-                if (event.target && event.target.id === 'finSplashEnter') window.__entryClicks++;
+                if (event.target && event.target.id === 'finSplashEnter') {{
+                    window.__entryClicks++;
+                    window.__irTimings.entryClickMs ??= performance.now();
+                }}
             }}, true);
+            const captureAppMetrics = () => {{
+                const status = document.getElementById('finSplashStatus');
+                if (
+                    window.__irTimings.welcomeReadyMs === null &&
+                    status?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura'
+                ) window.__irTimings.welcomeReadyMs = performance.now();
+
+                const root = document.getElementById('w');
+                const nav = document.querySelector('.nav');
+                const pages = document.querySelector('.pages');
+                if (
+                    window.__entryClicks > 0 &&
+                    window.__irTimings.appOperationalMs === null &&
+                    root && !root.classList.contains('app-preparing') &&
+                    nav && !nav.hasAttribute('inert') &&
+                    pages && !pages.hasAttribute('inert')
+                ) window.__irTimings.appOperationalMs = performance.now();
+            }};
+            new MutationObserver(captureAppMetrics).observe(document.documentElement, {{
+                subtree: true,
+                childList: true,
+                characterData: true,
+                attributes: true,
+                attributeFilter: ['class', 'inert', 'hidden']
+            }});
+            document.addEventListener('DOMContentLoaded', captureAppMetrics, {{once: true}});
             const observeWelcome = () => {{
                 const button = document.getElementById('finSplashEnter');
                 if (button) window.__welcomeTexts.push(button.textContent.trim());
@@ -626,25 +660,45 @@ class TestWelcomeBrowser(unittest.TestCase):
     def test_mide_pintado_y_primera_vista_utilizable(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
-        metricas = page.evaluate("""() => {
+        bienvenida = page.evaluate("""() => {
             const navegacion = performance.getEntriesByType('navigation')[0];
             const fcp = performance.getEntriesByName('first-contentful-paint')[0];
             const payload = performance.getEntriesByType('resource').find(
                 x => x.name.includes('ultima_publicacion.json')
             );
+            const timing = window.__irTimings;
             const estado = document.getElementById('finSplashStatus');
             return {
                 first_contentful_paint_ms: fcp ? Math.round(fcp.startTime) : null,
-                payload_ready_ms: Math.round(performance.now()),
-                html_encoded_bytes: navegacion ? navegacion.encodedBodySize : null,
-                payload_encoded_bytes: payload ? payload.encodedBodySize : null,
+                payload_response_end_ms: payload ? Math.round(payload.responseEnd) : null,
+                payload_encoded_body_bytes: payload ? payload.encodedBodySize : null,
+                payload_decoded_body_bytes: payload ? payload.decodedBodySize : null,
                 payload_duration_ms: payload ? Math.round(payload.duration) : null,
-                ready: estado?.textContent === 'Ingresando automáticamente al terminar la lectura'
+                welcome_ready_ms: timing?.welcomeReadyMs === null ? null : Math.round(timing.welcomeReadyMs),
+                html_encoded_body_bytes: navegacion ? navegacion.encodedBodySize : null,
+                ready: estado?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura'
             };
         }""")
+        self.assertTrue(bienvenida["ready"], bienvenida)
+        self.assertIsNotNone(bienvenida["first_contentful_paint_ms"], bienvenida)
+        self.assertIsNotNone(bienvenida["payload_response_end_ms"], bienvenida)
+        self.assertIsNotNone(bienvenida["welcome_ready_ms"], bienvenida)
+
+        page.locator("#finSplashEnter").click()
+        page.wait_for_function(
+            "() => window.__irTimings?.appOperationalMs !== null",
+            timeout=15000,
+        )
+        operativa = page.evaluate("""() => {
+            const timing = window.__irTimings;
+            return {
+                app_operational_from_navigation_ms: Math.round(timing.appOperationalMs),
+                click_to_operational_ms: Math.round(timing.appOperationalMs - timing.entryClickMs)
+            };
+        }""")
+        metricas = {**bienvenida, **operativa}
         print("IR_WELCOME_METRICS " + json.dumps(metricas, sort_keys=True))
-        self.assertTrue(metricas["ready"], metricas)
-        self.assertGreaterEqual(metricas["payload_ready_ms"], 0)
+        self.assertGreaterEqual(metricas["click_to_operational_ms"], 0, metricas)
 
     def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
         context, page = self.new_page()
