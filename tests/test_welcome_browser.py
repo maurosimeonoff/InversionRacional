@@ -452,56 +452,56 @@ class TestWelcomeBrowser(unittest.TestCase):
         ))
 
 
-    def test_cita_buffett_se_mantiene_por_dia_y_musica_arranca_apagada(self):
+    def test_cita_buffett_cambia_en_cada_visita_sin_repetir_y_musica_arranca_apagada(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
 
         def estado(pagina):
-            return pagina.evaluate("""() => {
-                const ahora = new Date(), dos = n => String(n).padStart(2, '0');
-                const hoy = ahora.getFullYear() + '-' + dos(ahora.getMonth() + 1) + '-' + dos(ahora.getDate());
-                return {
-                    hoy,
-                    diaria: JSON.parse(localStorage.getItem('ir_buffett_cita_diaria_v1') || 'null'),
-                    vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
-                    cita: document.getElementById('finSplashQuote')?.textContent || '',
-                    fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
-                    musica: document.getElementById('musicToggle')?.getAttribute('aria-pressed') || 'false'
-                };
-            }""")
+            return pagina.evaluate("""() => ({
+                vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
+                cita: document.getElementById('finSplashQuote')?.textContent || '',
+                fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
+                contador: document.getElementById('finSplashQuoteCount')?.textContent || '',
+                musica: document.getElementById('musicToggle')?.getAttribute('aria-pressed') || 'false'
+            })""")
 
         primera = estado(page)
-        self.assertEqual(primera["diaria"]["fecha"], primera["hoy"])
-        self.assertIn(primera["diaria"]["indice"], primera["vistos"])
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
+        self.assertIn("111 ideas · aleatoria, sin repetición", primera["contador"])
+        self.assertEqual(len(primera["vistos"]), 1)
         self.assertEqual(primera["musica"], "false")
 
-        # La recarga del mismo día debe conservar el índice, sin depender del splash visual.
+        # Cada visita toma una idea distinta; no se conserva una cita fija durante el día.
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function(
-            "() => { const d = JSON.parse(localStorage.getItem('ir_buffett_cita_diaria_v1') || 'null'); return !!d && !!d.fecha && Number.isInteger(d.indice); }",
+            "() => JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]').length >= 2",
             timeout=10000,
         )
         segunda = estado(page)
-        self.assertEqual(segunda["diaria"], primera["diaria"])
+        self.assertNotEqual(segunda["vistos"][-1], primera["vistos"][-1])
+        self.assertNotEqual(segunda["cita"], primera["cita"])
+        self.assertEqual(len(segunda["vistos"]), 2)
+        self.assertTrue(segunda["fuente"])
+        self.assertEqual(segunda["musica"], "false")
 
-        # Una sesión nueva con registro vencido debe elegir una cita no vista y renovar la fecha.
-        vencido_context, vencido_page = self.new_page(
+        # Un registro diario legado no puede forzar de nuevo la primera idea ni bloquear el ciclo.
+        legado_context, legado_page = self.new_page(
             storage={
                 "ir_buffett_citas_v1": [0],
-                "ir_buffett_cita_diaria_v1": {"fecha": "1900-01-01", "indice": 0},
+                "ir_buffett_cita_diaria_v1": {"fecha": "2999-12-31", "indice": 0},
             },
             freeze_auto=True,
         )
-        self.addCleanup(vencido_context.close)
-        vencido = estado(vencido_page)
-        self.assertEqual(vencido["diaria"]["fecha"], primera["hoy"])
-        self.assertIsInstance(vencido["diaria"]["indice"], int)
-        self.assertNotEqual(vencido["diaria"]["indice"], 0)
-        self.assertIn(vencido["diaria"]["indice"], vencido["vistos"])
+        self.addCleanup(legado_context.close)
+        legado = estado(legado_page)
+        self.assertEqual(len(legado["vistos"]), 2)
+        self.assertNotEqual(legado["vistos"][-1], 0)
+        self.assertTrue(legado["cita"].strip())
+        self.assertTrue(legado["fuente"])
+        self.assertEqual(legado["musica"], "false")
 
-        
+
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
         context, page = self.new_page(
             freeze_auto=True, viewport={"width": 390, "height": 844}
