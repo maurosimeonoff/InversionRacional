@@ -59,7 +59,8 @@ concurrency:
 
 jobs:
   publicar:
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Checkpoint backfill FactSet forward')
+    # El commit de salida lo genera este mismo workflow; volver a validarlo no agrega controles ni cambios.
+    if: github.event_name != 'push' || (!startsWith(github.event.head_commit.message, 'Checkpoint backfill FactSet forward') && !startsWith(github.event.head_commit.message, 'Publicar cambios de interfaz'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
