@@ -4511,17 +4511,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="spx-period" role="group" aria-label="Período de análisis">
   <button type="button" data-spx-period="1" aria-pressed="false">1 año</button><button type="button" data-spx-period="3" aria-pressed="false">3 años</button><button type="button" data-spx-period="5" aria-pressed="false">5 años</button><button type="button" data-spx-period="10" aria-pressed="false">10 años</button><button type="button" data-spx-period="all" class="on" aria-pressed="true">Todo</button>
  </div>
- <div class="spx-period spx-view-mode" role="group" aria-label="Vista del gráfico principal">
-  <button type="button" data-spx-mode="forward" class="on" aria-pressed="true">Precio + EPS</button>
-  <button type="button" data-spx-mode="total-return" aria-pressed="false">Retorno total</button>
- </div>
  <div class="spx-scale" role="group" aria-label="Alternar escala logarítmica"><button type="button" id="spxLogToggle" class="on" aria-pressed="true">Escala logarítmica: Sí</button></div>
  <span id="spxUpdated"></span>
  <a id="spxExportCSV" class="spx-export" href="ganancias_sp500_auditoria.csv" download="ganancias_sp500_auditoria.csv" title="Descarga todas las observaciones y sus metadatos de auditoría">Exportar CSV</a>
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2 id="spxGrowthTitle">Precio y ganancia esperada a 12 meses</h2><span id="spxGrowthModeMeta">Precio y EPS forward · ambos base 100</span></div>
+  <div class="spx-card-head"><h2>Precio y ganancia esperada a 12 meses</h2><span>Precio y EPS forward · ambos base 100</span></div>
   <p id="spxGrowthStats" class="spx-statline"></p>
   <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Índice de precio y ganancia esperada a doce meses del S&amp;P 500, ambos en base 100"></div>
  </article>
@@ -4612,10 +4608,10 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Compará precio, ganancia esperada y retorno total del S&P 500 en vistas separadas.',
-    para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>La vista Retorno total compara el índice de precio con el S&P 500 Total Return, ambos desde el mismo mes.</li><li>El selector cambia el horizonte, la vista y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>En Precio + EPS, la línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>En Retorno total, la línea blanca excluye dividendos y la violeta incorpora su reinversión bruta; el índice TR no descuenta retenciones.</li><li>El retorno total no se usa en la P/G forward: ese múltiplo conserva exclusivamente el índice de precio como numerador.</li></ul>',
-    premisas:'<ul><li>El retorno total disponible comienza en enero de 1988; no se extrapola a los años anteriores.</li><li>Las curvas conectan observaciones mensuales originales, sin interpolar datos. La procedencia y clasificación permanecen en los registros internos de auditoría.</li></ul>'
+    bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
+    para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>La línea violeta representa la P/G futura EPS en el eje derecho; las tres curvas recorren el histórico cronológicamente, sin separar proveedores.</li></ul>',
+    premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -6508,10 +6504,6 @@ function renderSPXDecomposition(rows){
 }
 function drawSPX(period,scale){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
- const mode=document.querySelector('[data-spx-mode].on')?.dataset.spxMode||'forward';
- if(mode==='total-return'){drawSPXTotalReturn(period,scale);return;}
- $('spxGrowthTitle').textContent='Precio y ganancia esperada a 12 meses';
- $('spxGrowthModeMeta').textContent='Precio y EPS forward · ambos base 100';
  const rows=SPX.series.filter(r=>r&&r.date&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0)
   .slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
@@ -6560,56 +6552,6 @@ function drawSPX(period,scale){
  },cfg);
  drawSPXValuation(period,firstDate,lastDate,font,cfg);
 }
-
-function drawSPXTotalReturn(period,scale){
- const total=(SPX.total_return&&SPX.total_return.series||[])
-  .filter(r=>r&&r.date&&Number.isFinite(Number(r.value))&&Number(r.value)>0)
-  .slice().sort((a,b)=>a.date.localeCompare(b.date));
- const prices=(SPX.price_series||[])
-  .filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
-  .slice().sort((a,b)=>a.date.localeCompare(b.date));
- if(!total.length||!prices.length)return;
- const priceByDate=new Map(prices.map(r=>[r.date,Number(r.price)]));
- const latest=new Date(total[total.length-1].date+'T00:00:00Z');
- const cutoff=period==='all'?null:new Date(latest);
- if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
- const aligned=total.filter(r=>
-  (!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff)&&priceByDate.has(r.date)
- );
- if(!aligned.length){
-  $('spxGrowthStats').textContent='No hay meses coincidentes entre el índice de precio y el retorno total.';
-  return;
- }
- const first=aligned[0],last=aligned[aligned.length-1];
- const firstDate=first.date,lastDate=last.date;
- const basePrice=priceByDate.get(firstDate),baseTotal=Number(first.value);
- const lastPrice=priceByDate.get(lastDate),lastTotal=Number(last.value);
- if(!(basePrice>0&&baseTotal>0&&lastPrice>0&&lastTotal>0))return;
- const growthPrice=(lastPrice/basePrice-1)*100,growthTotal=(lastTotal/baseTotal-1)*100;
- $('spxGrowthTitle').textContent='Precio y retorno total del S&P 500';
- $('spxGrowthModeMeta').textContent='Dividendo bruto reinvertido · ambos base 100';
- $('spxGrowthStats').textContent='Desde '+dateLabelSPX(firstDate)+' · Precio '+spxSigned(growthPrice,1)+' · Retorno total bruto '+spxSigned(growthTotal,1);
- const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
- const traces=[
-  {x:aligned.map(r=>r.date),y:aligned.map(r=>Number(priceByDate.get(r.date))/basePrice*100),
-   name:'Índice de precio · base 100',type:'scatter',mode:'lines',connectgaps:true,
-   line:{color:'#FFFFFF',width:2.5},
-   hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
-  {x:aligned.map(r=>r.date),y:aligned.map(r=>Number(r.value)/baseTotal*100),
-   name:'Retorno total bruto · base 100',type:'scatter',mode:'lines',connectgaps:true,
-   line:{color:'#A100FF',width:2.6},
-   hovertemplate:'%{x|%d/%m/%Y}<br>Retorno total bruto · dividendos reinvertidos: %{y:.1f}<extra></extra>'}
- ];
- Plotly.react('spxGrowth',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:55,r:16,t:25,b:27},showlegend:true,hovermode:'x unified',
-  legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:11,color:'#D8CEE1'}},
-  xaxis:{type:'date',range:[firstDate,lastDate],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:11},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:12}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:11},automargin:true},
-  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:13}},uirevision:'spx-total-return-'+period+'-'+scale
- },cfg);
- drawSPXValuation(period,firstDate,lastDate,font,cfg);
-}
 function drawSPXValuation(period,firstDate,lastDate,font,cfg){
  const band=SPX&&SPX.valuation_band||{},rows=(band.series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0)
   .slice().sort((a,b)=>a.date.localeCompare(b.date));
@@ -6617,7 +6559,7 @@ function drawSPXValuation(period,firstDate,lastDate,font,cfg){
  const latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
  const cutoff=period==='all'?null:new Date(latest);
  if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
- const shown=rows.filter(r=>(!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff)&&(!firstDate||r.date>=firstDate)&&(!lastDate||r.date<=lastDate));
+ const shown=rows.filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
  if(!shown.length)return;
  const desde=firstDate||shown[0].date,hasta=lastDate||shown[shown.length-1].date;
  const trazas=[{
@@ -6643,12 +6585,6 @@ function drawSPXValuation(period,firstDate,lastDate,font,cfg){
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:13}},uirevision:'spx-valuation-'+period
  },cfg);
 }
-document.querySelectorAll('[data-spx-mode]').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('[data-spx-mode]').forEach(x=>{
-  x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');
- });
- if(tab===6)drawSPX(spxPeriod(),spxScale());
-}));
 document.querySelectorAll('[data-spx-period]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-spx-period]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
  if(tab===6)drawSPX(b.dataset.spxPeriod,spxScale());
@@ -7218,61 +7154,6 @@ SP500_NUM = r"[\d,]+(?:\.\d+)?"
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
-SP500_TOTAL_RETURN_CSV = os.path.join("data", "sp500_total_return.csv")
-
-def cargar_serie_retorno_total_sp500():
-    """Carga el S&P 500 Total Return bruto y valida calendario y alineación con el índice de precio."""
-    if not os.path.isfile(SP500_TOTAL_RETURN_CSV):
-        raise RuntimeError("No existe data/sp500_total_return.csv; no se puede mostrar el retorno total.")
-
-    try:
-        datos = pd.read_csv(SP500_TOTAL_RETURN_CSV)
-        requeridas = {"fecha", "retorno_total", "fuente"}
-        faltantes = requeridas.difference(datos.columns)
-        if faltantes:
-            raise RuntimeError("El CSV de retorno total no contiene: " + ", ".join(sorted(faltantes)))
-        datos["fecha"] = pd.to_datetime(datos["fecha"], errors="coerce")
-        datos["retorno_total"] = pd.to_numeric(datos["retorno_total"], errors="coerce")
-        if datos.empty or datos[["fecha", "retorno_total", "fuente"]].isna().any().any():
-            raise RuntimeError("El CSV de retorno total contiene observaciones vacías o inválidas.")
-        if not np.isfinite(datos["retorno_total"].to_numpy(dtype=float)).all() or (datos["retorno_total"] <= 0).any():
-            raise RuntimeError("El índice de retorno total debe contener valores positivos y finitos.")
-        if not datos["fuente"].astype(str).str.contains(r"\^SP500TR", regex=True).all():
-            raise RuntimeError("La fuente del histórico no identifica al índice ^SP500TR.")
-        if not datos["fecha"].dt.is_month_start.all():
-            raise RuntimeError("El histórico de retorno total debe usar fechas nominales de inicio de mes.")
-
-        datos = datos.sort_values("fecha").reset_index(drop=True)
-        if datos["fecha"].duplicated().any():
-            raise RuntimeError("El histórico de retorno total contiene meses duplicados.")
-        esperado = pd.date_range(datos["fecha"].iloc[0], datos["fecha"].iloc[-1], freq="MS")
-        if not pd.DatetimeIndex(datos["fecha"]).equals(esperado):
-            raise RuntimeError("El histórico de retorno total contiene meses faltantes o fechas fuera de secuencia.")
-
-        if not os.path.isfile(SP500_PRICE_CSV):
-            raise RuntimeError("No existe el histórico mensual de precio ^GSPC para alinear el retorno total.")
-        precios = pd.read_csv(SP500_PRICE_CSV)
-        if not {"fecha", "precio"}.issubset(precios.columns):
-            raise RuntimeError("El histórico mensual de precio no contiene fecha y precio.")
-        fechas_precio = set(pd.to_datetime(precios["fecha"], errors="coerce").dropna().dt.strftime("%Y-%m-%d"))
-        fechas_total = datos["fecha"].dt.strftime("%Y-%m-%d").tolist()
-        if not set(fechas_total).issubset(fechas_precio):
-            raise RuntimeError("El retorno total contiene meses que no están disponibles en el índice de precio.")
-
-        return {
-            "series": [
-                {"date": fecha, "value": float(valor)}
-                for fecha, valor in zip(fechas_total, datos["retorno_total"])
-            ],
-            "from": fechas_total[0],
-            "to": fechas_total[-1],
-            "count": len(fechas_total),
-            "source": str(datos["fuente"].iloc[0]),
-        }
-    except (OSError, ValueError, KeyError, pd.errors.ParserError) as exc:
-        raise RuntimeError(f"No se pudo validar data/sp500_total_return.csv: {type(exc).__name__}: {exc}") from exc
-
-
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 # Base histórica consolidada de Ganancias y backfill diario de FactSet.
@@ -8887,9 +8768,6 @@ def leer_citas_buffett():
 
 def renderizar_payload(payload):
     subs_html = normalizar_directorio_html(payload["subs"])
-    # El histórico de retorno total se incorpora solo al payload visual; no altera el caché ni el cálculo forward.
-    spx_ui = dict(payload.get("SPX") or {})
-    spx_ui["total_return"] = cargar_serie_retorno_total_sp500()
     meta_ui = dict(payload["meta"])
     if meta_ui.get("consulta"):
         meta_ui["consulta"] = re.sub(
@@ -8900,7 +8778,7 @@ def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(meta_ui))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
-            .replace("__SPX__", j(spx_ui)).replace("__AYUDA_FUENTES__", j(datos_fuentes_ayuda(payload.get("fechas", "")))).replace("__BUFFETT_QUOTES__", j(leer_citas_buffett()))
+            .replace("__SPX__", j(payload.get("SPX", {}))).replace("__AYUDA_FUENTES__", j(datos_fuentes_ayuda(payload.get("fechas", "")))).replace("__BUFFETT_QUOTES__", j(leer_citas_buffett()))
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])
