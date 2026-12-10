@@ -5443,7 +5443,7 @@ function renderEstadisticos(result,st){
   const metricas=[
     ['Rend. anual','ann',0,'%','Rendimiento anualizado compuesto',1],
     ['Vol. neg.','dsd',0,'%','Volatilidad negativa anualizada; menor es mejor',-1],
-    ['Eficiencia','rr',0,'%','Cociente entre rendimiento anualizado compuesto y volatilidad negativa anualizada. La diferencia Δ resta ambos cocientes del período completo; no es un promedio diario.',1],
+    ['Eficiencia','rr',2,'','Razón adimensional: rendimiento anualizado dividido por volatilidad negativa anualizada. La diferencia Δ resta ambos cocientes del período completo; no es un promedio diario.',1],
     ['Máx. caída','mdd',0,'%','Máxima caída desde un máximo previo; más cerca de cero es mejor',1]
   ];
   const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
@@ -5452,7 +5452,7 @@ function renderEstadisticos(result,st){
   const visibles=columnas.filter(k=>!!C.chk[k]||k===C.dA||k===C.dB);
   const escalas=metricas.map(m=>{
     const key=m[1],sentido=m[5];
-    const validos=visibles.map(k=>({k,v:st&&st.res&&st.res[k]?(key==='rr'?st.res[k][key]*100:st.res[k][key]):NaN}))
+    const validos=visibles.map(k=>({k,v:st&&st.res&&st.res[k]?st.res[k][key]:NaN}))
       .filter(x=>Number.isFinite(x.v));
     if(!validos.length)return new Map();
     const minimo=Math.min(...validos.map(x=>x.v)),maximo=Math.max(...validos.map(x=>x.v));
@@ -5469,7 +5469,7 @@ function renderEstadisticos(result,st){
     const nombre=nmK(k),color=typeof chartColor==='function'?chartColor(k):colK(k);
     html+='<tr><td class="series-name" title="'+nombre+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
       metricas.map(([label,key,d,u],j)=>{
-        const valor=valores?(key==='rr'?valores[key]*100:valores[key]):NaN;
+        const valor=valores?valores[key]:NaN;
         const clase=(escalas[j].get(k)||'metric-cell')+(key==='rr'?' metric-highlight':'');
         return '<td class="'+clase+'">'+fm(valor,d,u)+'</td>';
       }).join('')+'</tr>';
@@ -5479,10 +5479,10 @@ function renderEstadisticos(result,st){
     const inicio=Math.max(st.a2,serieA?serieA.s:st.a2,serieB?serieB.s:st.a2);
     const ma=serieA?metricasSerie(serieA,inicio,st.end):null;
     const mb=serieB?metricasSerie(serieB,inicio,st.end):null;
-    const diferencias=metricas.map(([label,key])=>{
+    const diferencias=metricas.map(([label,key,d,u])=>{
       const a=ma?ma[key]:NaN,b=mb?mb[key]:NaN;
-      const valor=Number.isFinite(a)&&Number.isFinite(b)?(key==='rr'?(a-b)*100:a-b):NaN;
-      return '<td'+(key==='rr'?' class="metric-highlight"':'')+'>'+fm(valor,0,'%',true)+'</td>';
+      const valor=Number.isFinite(a)&&Number.isFinite(b)?a-b:NaN;
+      return '<td'+(key==='rr'?' class="metric-highlight"':'')+'>'+fm(valor,d,u,true)+'</td>';
     }).join('');
     html+='<tr class="delta-row"><td class="series-name"><b>Δ '+nmK(C.dA)+' − '+nmK(C.dB)+'</b></td>'+diferencias+'</tr>';
   }
@@ -5873,7 +5873,7 @@ function drawC(){
       for(let i=desdeDelta;i<=cb;i++){
         const a=serieA.p[i],b=serieB.p[i];
         if(!(Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0))continue;
-        const valor=(a/baseA-b/baseB)*100;
+        const valor=((a/baseA)/(b/baseB)-1)*100;
         delta[i]=valor;minimo=Math.min(minimo,valor);maximo=Math.max(maximo,valor);observaciones++;
       }
       if(observaciones>0){
@@ -5882,13 +5882,13 @@ function drawC(){
           x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v>=0?v:null),name:etiquetaDelta,
           type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
           line:{color:'#55D6A5',width:1.25},fill:'tozeroy',fillcolor:'rgba(85,214,165,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha acumulada %{y:+,.1f}%<extra></extra>'
+          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha relativa %{y:+,.1f}%<extra></extra>'
         });
         tr.push({
           x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v<0?v:null),name:etiquetaDelta,
           type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
           line:{color:'#FF6696',width:1.25},fill:'tozeroy',fillcolor:'rgba(255,102,150,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha acumulada %{y:+,.1f}%<extra></extra>'
+          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha relativa %{y:+,.1f}%<extra></extra>'
         });
         const margenDelta=Math.max((maximo-minimo)*.12,Math.max(Math.abs(minimo),Math.abs(maximo))*.08,.5);
         rangoDelta=[Math.min(0,minimo-margenDelta),Math.max(0,maximo+margenDelta)];
@@ -5915,7 +5915,7 @@ function drawC(){
     },
     yaxis2:hayDelta?{
       overlaying:'y',side:'right',type:'linear',range:rangoDelta,nticks:5,
-      tickformat:'+,.0f',title:{text:'Brecha acumulada (%)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+      tickformat:'+,.0f',title:{text:'Brecha relativa (%)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
       tickfont:{color:'#C9C1D2',size:fuenteGrafico},ticksuffix:'%',showgrid:false,zeroline:true,zerolinecolor:'#78658A',
       fixedrange:true,automargin:true
     }:undefined,
@@ -6229,8 +6229,8 @@ function renderSPX(){
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
  $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: '+spxFmt(m.eps,0)+' · P/G futura EPS: '+spxFmt(m.pe,1)+' · Percentil histórico: '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
- const revisions=meta.revisions||[],labels={7:'1 semana',30:'1 mes',90:'3 meses',180:'6 meses',365:'12 meses'};
- $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+revisions.map(r=>'<b>'+labels[r.days]+' '+spxSigned(r.change_pct,1)+'</b> ('+r.elapsed_days+' días)').join(' · ');
+ const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
+ $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+(revisions.length?revisions.map(r=>'<b>vs. informe anterior ('+Number(r.elapsed_days)+' días) '+spxSigned(r.change_pct,1)+'</b>').join(' · '):'s/d');
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
  if(meta.series&&meta.series.length)drawSPX(spxPeriod(),spxScale());
 }

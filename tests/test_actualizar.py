@@ -2546,6 +2546,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Correlación vs.", source)
         self.assertNotIn("metric-target", source)
         self.assertIn("Eficiencia", source)
+        self.assertIn("['Eficiencia','rr',2,'',", source)
+        self.assertIn("fm(valor,d,u,true)", source)
+        self.assertNotIn("st.res[k][key]*100", source)
+        self.assertNotIn("valores[key]*100", source)
         self.assertIn("metric-highlight", source)
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertNotIn("Beta vs.", source)
@@ -2947,7 +2951,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat(C.x?[C.x]:[]);"
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
-            + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
+            + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);if(/<td[^>]*metric-highlight[^>]*>[^<]*%/.test(table.innerHTML))throw new Error('Eficiencia expresada en porcentaje');"
             + "if(!table.innerHTML.includes('Eficiencia')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
             + "if(da&&db&&!table.innerHTML.includes('class=\"delta-row\"'))throw new Error('falta fila diferencial');"
             + "if((!da||!db||da===db)&&table.innerHTML.includes('class=\"delta-row\"'))throw new Error('diferencial inválido visible');probadas++;"
@@ -3136,8 +3140,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const renderSelector=()=>", source)
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
-        self.assertIn("Brecha acumulada (%)", draw)
-        self.assertIn("const valor=(a/baseA-b/baseB)*100;", draw)
+        self.assertIn("Brecha relativa (%)", draw)
+        self.assertIn("const valor=((a/baseA)/(b/baseB)-1)*100;", draw)
+        self.assertNotIn("Brecha acumulada", draw)
+        self.assertAlmostEqual(((227.5 / 100) / (268.9 / 100) - 1) * 100, -15.4, places=1)
+        self.assertAlmostEqual(((80 / 100) / (90 / 100) - 1) * 100, -11.11, places=2)
+        self.assertAlmostEqual(((80 / 100) / (80 / 100) - 1) * 100, 0.0, places=8)
         self.assertIn("Base 100 · arrastrar", draw)
         self.assertNotIn("Ventaja relativa", draw)
         self.assertIn("metric-rank-", source)
@@ -4088,7 +4096,9 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Índices base 100 · P/G futura EPS en eje derecho", html)
         self.assertIn("Percentil histórico:", open(app.__file__, encoding="utf-8").read())
         self.assertIn("toLocaleString('en-US'", open(app.__file__, encoding="utf-8").read())
-        self.assertIn("labels={7:'1 semana'", open(app.__file__, encoding="utf-8").read())
+        self.assertIn("vs. informe anterior (", open(app.__file__, encoding="utf-8").read())
+        self.assertIn(":'s/d');", open(app.__file__, encoding="utf-8").read())
+        self.assertNotIn("labels={7:", open(app.__file__, encoding="utf-8").read())
         self.assertIn("spxSigned(r.change_pct,1)", open(app.__file__, encoding="utf-8").read())
         self.assertIn("P/G futura EPS: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
         self.assertIn("P/G futura EPS proyectada: %{y:.1f}", open(app.__file__, encoding="utf-8").read())
