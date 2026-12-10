@@ -81,9 +81,9 @@ jobs:
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
           git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
-          for f in data/sp500_forward_pe_lseg.csv data/sp500_total_return.csv; do
-            if [ -s "$f" ]; then git add "$f"; fi
-          done
+          if [ -s data/sp500_forward_pe_lseg.csv ]; then
+            git add data/sp500_forward_pe_lseg.csv
+          fi
           git commit -m "Actualización automática $(date -u +%F)" || echo "Sin cambios"
           publicado=0
           for i in 1 2 3; do
