@@ -1,4 +1,6 @@
+import csv
 import functools
+import io
 import json
 import importlib.util
 import threading
@@ -128,6 +130,56 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=5000,
         )
         self.assertEqual(page.locator('input[data-filter="minQ"]').input_value(), "0.5")
+
+    def test_exportar_csv_de_cartera_respeta_filtros_y_metadatos(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function(
+            "() => [...document.querySelectorAll('#tf tbody tr')].some(r => r.cells.length === 10)",
+            timeout=15000,
+        )
+
+        simbolo = page.locator("#tf tbody tr").first.locator("td").nth(1).inner_text().strip()
+        filtro = page.locator('#tf input[data-filter="q"]')
+        filtro.fill(simbolo)
+        filtro.press("Enter")
+        page.wait_for_function(
+            """simbolo => {
+                const rows = [...document.querySelectorAll('#tf tbody tr')];
+                return rows.length > 0 && rows.every(row =>
+                    row.cells.length === 10 && row.cells[1].textContent.trim() === simbolo
+                );
+            }""",
+            arg=simbolo,
+            timeout=10000,
+        )
+
+        with page.expect_download(timeout=10000) as descarga:
+            page.locator("#tfExportCSV").click()
+        archivo = descarga.value
+        self.assertRegex(
+            archivo.suggested_filename,
+            r"^cartera_\d{4}-\d{2}-\d{2}\.csv$",
+        )
+        contenido = Path(archivo.path()).read_text(encoding="utf-8-sig")
+        registros = list(csv.reader(io.StringIO(contenido), delimiter=";"))
+        encabezados = [
+            "Fecha de consulta", "Hora de consulta",
+            "Asignación SPY (%)", "Asignación QQQ (%)", "Asignación BRK (%)",
+            "#", "Símbolo", "Empresa", "Sector", "Industria",
+            "Exposición SPY (%)", "Exposición QQQ (%)", "Exposición BRK (%)",
+            "Exposición final (%)", "Fuentes",
+        ]
+        self.assertEqual(registros[0], encabezados)
+        datos = registros[1:]
+        self.assertTrue(datos)
+        self.assertTrue(all(len(fila) == len(encabezados) for fila in datos))
+        self.assertTrue(all(fila[6] == simbolo for fila in datos))
+        self.assertEqual(len(datos), page.locator("#tf tbody tr").count())
+        self.assertRegex(datos[0][0], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertRegex(datos[0][1], r"^\d{2}:\d{2}$")
+        self.assertEqual(sum(float(datos[0][i]) for i in (2, 3, 4)), 100)
 
     def test_cartera_avisa_cambios_sin_guardar_hasta_establecer(self):
         context, page = self.new_page(

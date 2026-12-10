@@ -4374,11 +4374,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .cmp-retry:disabled{opacity:.65;cursor:wait}
 #w #p2 .cmp-retry[hidden]{display:none!important}
 
-/* Tablas móviles: síntesis inicial sin quitar acceso al detalle completo. */
-#w #p1 .tf-extra-toggle{
+/* Acciones de tabla: exportación disponible en escritorio y móvil. */
+#w #p1 .tf-actions{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0}
+#w #p1 .tf-extra-toggle,
+#w #p1 .tf-export{
   display:inline-flex!important;visibility:visible!important;opacity:1!important;
   pointer-events:auto!important;align-self:flex-start;align-items:center;justify-content:center;
-  min-height:32px;margin:5px 0;padding:5px 10px;border:1px solid #6C4B85;
+  min-height:32px;margin:0;padding:5px 10px;border:1px solid #6C4B85;
   border-radius:7px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 Inter, sans-serif;
 }
 @media(min-width:761px){#w #p1 .tf-extra-toggle{display:none!important}}
@@ -4477,7 +4479,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2"></div></div>
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
-<button id="tfExtraColumnsToggle" class="tf-extra-toggle" type="button" aria-expanded="false" aria-controls="tf">Más columnas</button>
+<div class="tf-actions">
+ <button id="tfExportCSV" class="tf-export" type="button" title="Descarga la tabla completa según los filtros y el orden activos">Exportar CSV</button>
+ <button id="tfExtraColumnsToggle" class="tf-extra-toggle" type="button" aria-expanded="false" aria-controls="tf">Más columnas</button>
+</div>
 <div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
@@ -4985,6 +4990,39 @@ $('tfExtraColumnsToggle').addEventListener('click',()=>{
   boton.setAttribute('aria-expanded',String(expandida));
   boton.textContent=expandida?'Menos columnas':'Más columnas';
 });
+function exportarCSVTablaCartera(){
+  const tabla=$('tf');
+  if(!tabla)return;
+  const encabezados=[
+    'Fecha de consulta','Hora de consulta','Asignación SPY (%)','Asignación QQQ (%)','Asignación BRK (%)',
+    '#','Símbolo','Empresa','Sector','Industria',
+    'Exposición SPY (%)','Exposición QQQ (%)','Exposición BRK (%)','Exposición final (%)','Fuentes'
+  ];
+  const fechaHora=String(M.consulta||'').match(/^(\d{2})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/);
+  const fecha=fechaHora?('20'+fechaHora[3]+'-'+fechaHora[2]+'-'+fechaHora[1]):'';
+  const hora=fechaHora?(fechaHora[4]+':'+fechaHora[5]):'';
+  const metadatos=[fecha,hora,w.S,w.Q,w.B];
+  const filas=[...tabla.querySelectorAll('tbody tr')]
+    .filter(fila=>fila.cells.length===10&&!fila.querySelector('td[colspan]'))
+    .map(fila=>[
+      ...metadatos,
+      ...Array.from(fila.cells,celda=>celda.textContent.replace(/\s+/g,' ').trim())
+    ]);
+  const escapar=valor=>'"'+String(valor==null?'':valor).replace(/"/g,'""')+'"';
+  const contenido='\uFEFF'+[encabezados,...filas]
+    .map(fila=>fila.map(escapar).join(';')).join('\r\n');
+  const blob=new Blob([contenido],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const enlace=document.createElement('a');
+  enlace.href=url;
+  enlace.download='cartera_'+(fecha||'sin-fecha')+'.csv';
+  enlace.hidden=true;
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('tfExportCSV').addEventListener('click',exportarCSVTablaCartera);
 function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
