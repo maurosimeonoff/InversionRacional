@@ -7189,7 +7189,7 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
     destino = destino or SP500_AUDITORIA_PUBLICA_CSV
     os.makedirs(os.path.dirname(destino) or ".", exist_ok=True)
     temporal = destino + ".tmp"
-    salida.to_csv(temporal, index=False, sep=";", encoding="utf-8-sig", lineterminator="\\r\\n")
+    salida.to_csv(temporal, index=False, sep=";", encoding="utf-8-sig")
     os.replace(temporal, destino)
     return len(salida)
 
@@ -9070,6 +9070,7 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
         os.makedirs("docs", exist_ok=True)
         filas_auditoria = generar_exportacion_auditoria_ganancias_sp500()
+        print(f"Exportación de auditoría de Ganancias: {filas_auditoria} observaciones.")
         open("docs/index.html", "w", encoding="utf-8").write(pagina(frag))
         open("docs/404.html", "w", encoding="utf-8").write(pagina_404())
         modo = "caché validado" if "--build-from-cache" in sys.argv else "datos actualizados"
