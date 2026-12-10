@@ -2280,6 +2280,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('<div class="fin-splash" id="finSplash"', html)
         self.assertIn('id="finSplashPortrait"', html)
         self.assertIn('class="fin-splash-wink"', html)
+        self.assertIn('class="fin-wink-lid"', html)
+        self.assertIn('class="fin-wink-line"', html)
+        self.assertNotIn('class="fin-wink-smile"', html)
         self.assertIn('media/warren-buffett.webp?v=20261205b', html)
         self.assertIn("Preparando una idea de Warren Buffett…", html)
         self.assertIn("#w.app-preparing>.nav,#w.app-preparing>.pages{visibility:hidden}", source)
@@ -2300,7 +2303,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(source.index("window.setTimeout(iniciarCuentaInicio,180);"), source.index("if(typeof Plotly==='undefined')"))
         self.assertIn("Los gráficos no están disponibles en esta sesión.", source)
         self.assertIn("window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);", cierre)
-        self.assertIn("const DURACION_GUINO_INGRESO_MS=1400,PAUSA_FIN_GUINO_MS=160;", source)
+        self.assertIn("const DURACION_GUINO_INGRESO_MS=560,PAUSA_FIN_GUINO_MS=120;", source)
         self.assertNotIn("finSplashIngresoManualDesde", source)
 
     def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
@@ -2364,8 +2367,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);", cierre)
         self.assertIn("PAUSA_MUSICA_POST_ENTRADA_MS=600", source)
         self.assertIn("DURACION_FADE_SONIDO=180", audio)
-        self.assertIn("DURACION_GUINO_INGRESO_MS=1400", source)
-        self.assertIn("PAUSA_FIN_GUINO_MS=160", source)
+        self.assertIn("DURACION_GUINO_INGRESO_MS=560", source)
+        self.assertIn("PAUSA_FIN_GUINO_MS=120", source)
+        self.assertNotIn("fin-wink-smile", source)
         self.assertNotIn("sonidoInicioPendiente", audio)
         self.assertNotIn("AudioContext", audio)
 
