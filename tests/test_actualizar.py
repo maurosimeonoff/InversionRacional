@@ -64,6 +64,7 @@ class CarteraInterfazTests(unittest.TestCase):
         fin = source.index("\n$('sharePortfolio').addEventListener", inicio)
         self.assertNotIn("LS.set(", source[inicio:fin])
         self.assertIn("Ponderación recibida del enlace; no reemplaza la cartera guardada.", source)
+        self.assertIn("if(w.S!==base.S||w.Q!==base.Q||w.B!==base.B)marcarCarteraDirty();", source)
         self.assertIn("El enlace de cartera no es válido; se mantuvo la cartera guardada.", source)
 
     def test_compartir_cartera_preserva_la_url_y_ofrece_fallback_de_copia(self):
