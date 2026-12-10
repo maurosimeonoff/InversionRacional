@@ -102,6 +102,14 @@ class CarteraInterfazTests(unittest.TestCase):
         for etiqueta in ("Óptimo", "Cartera", "Igual", ">SPY</button>", ">QQQ</button>", ">BRK</button>"):
             self.assertIn(etiqueta, cartera)
 
+    def test_exportacion_csv_de_cartera_eliminada_y_auditoria_de_ganancias_conservada(self):
+        self.assertNotIn('id="tfExportCSV"', self.source)
+        self.assertNotIn("function exportarCSVTablaCartera(", self.source)
+        self.assertNotIn("tf-export", self.source)
+        self.assertIn('id="tfExtraColumnsToggle"', self.source)
+        self.assertIn('id="spxExportCSV"', self.source)
+        self.assertIn("@media(min-width:761px){#w #p1 .tf-actions{display:none!important}}", self.source)
+
     def test_detalle_se_puebla_antes_de_renderizar_los_graficos(self):
         inicio = self.source.index("function render(){")
         fin = self.source.index("let q=0", inicio)
