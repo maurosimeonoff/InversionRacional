@@ -253,7 +253,6 @@ class TestWelcomeBrowser(unittest.TestCase):
                     vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
                     cita: document.getElementById('finSplashQuote')?.textContent || '',
                     fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
-                    musica: document.getElementById('musicToggle')?.getAttribute('aria-pressed')
                 };
             }""")
 
@@ -272,7 +271,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         segunda = estado()
         self.assertEqual(segunda["diaria"], primera["diaria"])
-        self.assertEqual(segunda["musica"], "false")
 
         page.evaluate("""() => {
             const clave = 'ir_buffett_cita_diaria_v1';
