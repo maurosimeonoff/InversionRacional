@@ -3256,9 +3256,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-portrait.is-winking .fin-wink-lid{animation:fin-wink-lid 1.4s ease-in-out both}
 #w .fin-splash-portrait.is-winking .fin-wink-line{animation:fin-wink-line 1.4s ease-in-out both}
 #w .fin-splash-portrait.is-winking .fin-wink-smile{animation:fin-wink-smile 1.4s ease-in-out both}
-@keyframes fin-wink-lid{0%,18%,100%{opacity:0;transform:scaleY(.04)}26%{opacity:.94;transform:scaleY(.28)}37%,55%{opacity:.98;transform:scaleY(1)}70%{opacity:.62;transform:scaleY(.48)}80%{opacity:0;transform:scaleY(.04)}}
-@keyframes fin-wink-line{0%,30%,76%,100%{opacity:0}39%,58%{opacity:.96}68%{opacity:.3}}
-@keyframes fin-wink-smile{0%,36%,100%{opacity:0;transform:translateY(1px)}50%,76%{opacity:.52;transform:translateY(-.5px)}}
+@keyframes fin-wink-lid{0%,8%,100%{opacity:0;transform:scaleY(.04)}18%{opacity:.94;transform:scaleY(.28)}29%,45%{opacity:.98;transform:scaleY(1)}60%{opacity:.62;transform:scaleY(.48)}70%{opacity:0;transform:scaleY(.04)}}
+@keyframes fin-wink-line{0%,12%,62%,100%{opacity:0}23%,44%{opacity:.96}54%{opacity:.3}}
+@keyframes fin-wink-smile{0%,28%,100%{opacity:0;transform:translateY(1px)}43%,76%{opacity:.52;transform:translateY(-.5px)}}
 @media(prefers-reduced-motion:reduce){#w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:0!important}#w .fin-splash-portrait.is-winking .fin-wink-lid,#w .fin-splash-portrait.is-winking .fin-wink-line,#w .fin-splash-portrait.is-winking .fin-wink-smile{animation:none!important}}
 #w .fin-splash-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 #w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;flex:0 0 188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
