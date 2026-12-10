@@ -4802,7 +4802,7 @@ function decodificarCarteraCompartida(valor){
   const partes=valor.split(':');
   if(partes.length!==4||partes[0]!=='v1')return {estado:'invalido'};
   const numeros=partes.slice(1);
-  if(!numeros.every(x=>/^(0|[1-9]\\d{0,2})$/.test(x)))return {estado:'invalido'};
+  if(!numeros.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)))return {estado:'invalido'};
   const [S,Q,B]=numeros.map(Number);
   if([S,Q,B].some(x=>!Number.isInteger(x)||x<0||x>100)||S+Q+B!==100)return {estado:'invalido'};
   return {estado:'valido',pesos:{S,Q,B}};
