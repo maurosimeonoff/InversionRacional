@@ -4575,7 +4575,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <article class="screen-help-card"><h3>Para qué sirve</h3><div id="screenHelpPurpose"></div></article>
    <article class="screen-help-card"><h3>Cómo interpretar la información</h3><div id="screenHelpReading"></div></article>
    <article class="screen-help-card"><h3>Premisas y limitaciones</h3><div id="screenHelpPremises"></div></article>
-   <article class="screen-help-card"><h3>Fuentes y fechas</h3><div id="screenHelpSources"></div></article>
+   <article class="screen-help-card"><h3>Fuentes y fechas</h3><div id="screenHelpSources"></div><p><a id="screenHelpMethodLink" href="https://github.com/maurosimeonoff/InversionRacional/blob/main/README.md#metodologia-y-criterios-de-calculo" target="_blank" rel="noopener noreferrer">Metodología completa · fórmulas, fuentes y limitaciones</a></p></article>
   </div>
  </section>
 </div>
