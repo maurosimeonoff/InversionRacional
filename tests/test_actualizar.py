@@ -3107,7 +3107,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat(C.x?[C.x]:[]);"
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
-            + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);if(!/<td[^>]*metric-highlight[^>]*>[^<]*%<\/td>/.test(table.innerHTML))throw new Error('Eficiencia no expresada en porcentaje');"
+            + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);const celdasEficiencia=[...table.innerHTML.matchAll(/<td([^>]*)>([^<]*)<[/]td>/g)].filter(([,attrs])=>attrs.includes('metric-highlight')).map(([,attrs,value])=>value.trim());if(sel.length&&!celdasEficiencia.some(v=>v.endsWith('%')))throw new Error('Eficiencia no expresada en porcentaje');if(celdasEficiencia.some(v=>v!=='-'&&!v.endsWith('%')))throw new Error('Eficiencia sin unidad porcentual');"
             + "if(!table.innerHTML.includes('Eficiencia')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
             + "if(da&&db&&!table.innerHTML.includes('class=\"delta-row\"'))throw new Error('falta fila diferencial');"
             + "if((!da||!db||da===db)&&table.innerHTML.includes('class=\"delta-row\"'))throw new Error('diferencial inválido visible');probadas++;"
