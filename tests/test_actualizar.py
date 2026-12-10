@@ -2132,7 +2132,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(externo["PX"], payload["PX"])
         self.assertTrue(externo["AYUDA_FUENTES"])
         self.assertTrue(externo["CITAS_BUFFETT"])
-        self.assertLess(len(html.encode("utf-8")), 2_000_000)
+        self.assertLess(len(html.encode("utf-8")), 500_000, "El shell HTML debe conservar el payload fuera del documento.")
         self.assertNotIn("__PAYLOAD_SHA256__", html)
 
     def test_render_colab_incrusta_payload_y_no_depende_de_pages(self):
