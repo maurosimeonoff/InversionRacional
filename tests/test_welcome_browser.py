@@ -430,6 +430,28 @@ class TestWelcomeBrowser(unittest.TestCase):
                     context.close()
 
 
+    def test_marca_y_f5_reinician_bienvenida_con_retrato_estatico(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        page.locator("#finSplashEnter").click()
+        page.wait_for_function(
+            "() => !document.getElementById('w').classList.contains('app-preparing')",
+            timeout=5000,
+        )
+
+        page.locator(".brand").click()
+        page.locator("#finSplash").wait_for(state="visible", timeout=10000)
+        self.assertFalse(page.locator("#finSplashPortrait").evaluate(
+            "el => el.classList.contains('is-winking')"
+        ))
+
+        page.keyboard.press("F5")
+        page.locator("#finSplash").wait_for(state="visible", timeout=10000)
+        self.assertFalse(page.locator("#finSplashPortrait").evaluate(
+            "el => el.classList.contains('is-winking')"
+        ))
+
+
     def test_cita_buffett_se_mantiene_por_dia_y_musica_arranca_apagada(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
