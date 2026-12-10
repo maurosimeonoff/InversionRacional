@@ -7,6 +7,12 @@ on:
     paths:
       - .github/backfill-factset-now
   workflow_dispatch:
+    inputs:
+      max_dias:
+        description: "Días calendario por tanda; el proceso se detiene ante el primer HTTP 429. Máximo 10."
+        required: true
+        type: number
+        default: 3
 
 permissions:
   contents: write
@@ -19,7 +25,7 @@ jobs:
   backfill:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Iniciar backfill FactSet forward')
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -33,9 +39,10 @@ jobs:
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-      - name: Buscar informes por fecha calendario
+      - name: Buscar informes en tanda manual acotada
         env:
           SP500_BACKFILL_PUSH_CHECKPOINTS: "1"
+          SP500_BACKFILL_MAX_DAYS: ${{ inputs.max_dias || '3' }}
         run: python actualizar.py --backfill-factset
       - name: Regenerar solapa Ganancias desde datos validados
         run: |

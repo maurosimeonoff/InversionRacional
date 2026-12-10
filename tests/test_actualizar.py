@@ -7,7 +7,9 @@ import shutil
 import sys
 import subprocess
 import tempfile
+import textwrap
 import types
+from datetime import datetime as DateTime, timedelta
 import unittest
 from unittest.mock import patch
 
@@ -2095,7 +2097,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         # La bienvenida debe estar dentro de #w para activar su overlay y animación.
         self.assertLess(html.index('<div id="w" class="app-preparing">'), html.index('<div class="fin-splash"'))
         self.assertIn("#w .fin-splash{position:fixed", html)
-        html_cache = app.construir_desde_cache()
+        with patch.object(app, "guardar_cache"):  # la prueba no debe sobrescribir archivos versionados
+            html_cache = app.construir_desde_cache()
         self.assertIn("feriados recurrentes y cierres anticipados de NYSE", html_cache)
 
     def test_javascript_de_la_pagina_generada_compila_completo(self):
@@ -3172,8 +3175,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('cron: "30 21 * * *"', workflow)
         self.assertIn('cron: "30 23 * * *"', workflow)
         self.assertIn('EVENT_SCHEDULE: ${{ github.event.schedule || \'\' }}', workflow)
-        self.assertIn('time(18, 30)', workflow)
-        self.assertIn('re.match(r"', workflow)
+        self.assertIn('from datetime import datetime, timedelta', workflow)
+        self.assertIn('re.match(r"(\\d{2}/\\d{2}/\\d{2} \\d{2}:\\d{2})"', workflow)
+        self.assertIn('"%d/%m/%y %H:%M"', workflow)
+        self.assertIn('corte = ahora.replace(hour=18, minute=30', workflow)
+        self.assertIn('saltar = corte <= publicada <= ahora', workflow)
         self.assertIn('salida.write(f"skip=', workflow)
         self.assertIn("steps.gate.outputs.skip != 'true'", workflow)
         self.assertIn("- .github/refresh-now", workflow)
@@ -3185,6 +3191,48 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("issues: write", workflow)
         self.assertNotIn("gh issue", workflow.lower())
         self.assertNotIn("RUN_URL:", workflow)
+
+    def test_gate_segundo_intento_funciona_con_fecha_de_dos_digitos_y_cron_demorado(self):
+        workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
+        script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        script = textwrap.dedent(script)
+
+        def evaluar(consulta, momento):
+            class RelojFijo(DateTime):
+                @classmethod
+                def now(cls, tz=None):
+                    return cls(momento.year, momento.month, momento.day,
+                               momento.hour, momento.minute, momento.second,
+                               tzinfo=tz)
+
+            modulo_datetime = types.ModuleType("datetime")
+            modulo_datetime.datetime = RelojFijo
+            modulo_datetime.timedelta = timedelta
+
+            with tempfile.TemporaryDirectory() as directorio:
+                os.makedirs(os.path.join(directorio, "data"))
+                with open(os.path.join(directorio, "data", "ultima_publicacion.json"), "w", encoding="utf-8") as archivo:
+                    json.dump({"meta": {"consulta": consulta}}, archivo)
+                salida = os.path.join(directorio, "output.txt")
+                anterior = os.getcwd()
+                try:
+                    os.chdir(directorio)
+                    with patch.dict(sys.modules, {"datetime": modulo_datetime}), patch.dict(
+                        os.environ,
+                        {"EVENT_SCHEDULE": "30 23 * * *", "GITHUB_OUTPUT": salida},
+                    ):
+                        exec(script, {})
+                finally:
+                    os.chdir(anterior)
+                with open(salida, encoding="utf-8") as archivo:
+                    return archivo.read().strip()
+
+        # El segundo cron puede llegar después de medianoche: se compara con el último corte 18:30 vencido.
+        ahora = DateTime(2026, 12, 10, 3, 5)
+        self.assertEqual(evaluar("10/12/26 02:55 (hora de Buenos Aires)", ahora), "skip=true")
+        self.assertEqual(evaluar("09/12/26 20:00 (hora de Buenos Aires)", ahora), "skip=true")
+        self.assertEqual(evaluar("09/12/26 17:45 (hora de Buenos Aires)", ahora), "skip=false")
+        self.assertEqual(evaluar("10/12/26 03:10 (hora de Buenos Aires)", ahora), "skip=false")
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.pagina(app.renderizar_payload(app.leer_cache()))
@@ -4095,6 +4143,28 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(len(base[(base["fuente"] == "Yardeni") & (base["rol"] == "control_solapamiento")]), 8)
         self.assertEqual(len(base[(base["fuente"] == "FED / LSEG · control de empalme") & (base["rol"] == "control_solapamiento")]), 113)
         self.assertNotIn("SEC", set(base["fuente"]))
+        factset = [fila for fila in resultado["series"] if fila["source"] == "FactSet"]
+        por_fecha = {fila["date"]: fila for fila in factset}
+        self.assertEqual(len(por_fecha), len(factset))
+        self.assertAlmostEqual(por_fecha["2021-04-23"]["pe"], 22.3, places=2)
+        self.assertAlmostEqual(por_fecha["2021-04-23"]["eps"], 185.43, places=2)
+        self.assertAlmostEqual(por_fecha["2021-12-10"]["price"], 4667.45, places=2)
+        self.assertAlmostEqual(por_fecha["2021-12-10"]["eps"], 221.21, places=2)
+
+
+    def test_backfill_factset_es_manual_y_limitado_a_tandas_pequenas(self):
+        workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/backfill-factset.yml"), encoding="utf-8").read()
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("type: number", workflow)
+        self.assertIn("default: 3", workflow)
+        self.assertIn("SP500_BACKFILL_MAX_DAYS", workflow)
+        self.assertIn("timeout-minutes: 30", workflow)
+        self.assertIn('os.environ.get("SP500_BACKFILL_MAX_DAYS", "3")', source)
+        self.assertIn("max_dias = max(1, min(max_dias, 10))", source)
+        self.assertIn("actualizar_backfill_factset_historico(max_dias=max_dias, workers=1)", source)
+        # El refresco automático no habilita el rastreo histórico.
+        actualizar = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
+        self.assertNotIn("SP500_BACKFILL_ENABLED", actualizar)
 
     def test_backfill_se_detiene_y_guarda_cursor_ante_http_429(self):
         with tempfile.TemporaryDirectory() as directorio:

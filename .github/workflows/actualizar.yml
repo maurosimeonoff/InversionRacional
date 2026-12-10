@@ -32,14 +32,14 @@ jobs:
           echo "Inicio UTC: $(date -u +'%Y-%m-%d %H:%M:%S %Z')"
           echo "Inicio Buenos Aires: $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M:%S %Z')"
           echo "Evento: $GITHUB_EVENT_NAME / ${EVENT_SCHEDULE:-manual o push}"
-      - name: Omitir segundo intento si ya se actualizaron los datos de hoy
+      - name: Omitir segundo intento si ya se actualizaron los datos después del último corte de 18:30
         id: gate
         env:
           EVENT_SCHEDULE: ${{ github.event.schedule || '' }}
         run: |
           python - <<'PY'
           import json, os, re
-          from datetime import datetime, time
+          from datetime import datetime, timedelta
           from zoneinfo import ZoneInfo
 
           saltar = False
@@ -48,12 +48,15 @@ jobs:
                   with open("data/ultima_publicacion.json", encoding="utf-8") as archivo:
                       meta = json.load(archivo).get("meta", {})
                   consulta = str(meta.get("consulta", ""))
-                  coincidencia = re.match(r"(\d{2}/\d{2}/\d{4} \d{2}:\d{2})", consulta)
+                  coincidencia = re.match(r"(\d{2}/\d{2}/\d{2} \d{2}:\d{2})", consulta)
                   if coincidencia:
-                      publicada = datetime.strptime(coincidencia.group(1), "%d/%m/%Y %H:%M")
+                      publicada = datetime.strptime(coincidencia.group(1), "%d/%m/%y %H:%M")
                       publicada = publicada.replace(tzinfo=ZoneInfo("America/Argentina/Buenos_Aires"))
                       ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
-                      saltar = publicada.date() == ahora.date() and publicada.time() >= time(18, 30)
+                      corte = ahora.replace(hour=18, minute=30, second=0, microsecond=0)
+                      if ahora < corte:
+                          corte -= timedelta(days=1)
+                      saltar = corte <= publicada <= ahora
               except (OSError, ValueError, TypeError, json.JSONDecodeError):
                   saltar = False
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as salida:

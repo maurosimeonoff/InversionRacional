@@ -13,11 +13,11 @@ Yardeni tiene una definición operativa y una digitalización aproximada; FED/LS
 
 La presentación pública no divide ni rotula las curvas por proveedor. La serie principal se representa como una trayectoria cronológica única por variable. Esta continuidad visual no homogeneiza las definiciones: la procedencia, definición, frecuencia, calidad, tipo de dato, rol y URL permanecen almacenados por observación en el CSV. La política completa está en `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md`.
 
-## Exploración diaria de FactSet
+## Backfill histórico FactSet (manual e incompleto)
 
-El backfill comienza el día calendario anterior al informe más antiguo ya guardado y consulta hacia atrás hasta 01/01/2007. Para cada fecha consulta la URL base y las variantes A y B. Cada combinación día/sufijo queda guardada en `data/sp500_factset_backfill_checks.csv`, con URL, HTTP, estado de extracción, fecha del informe y valores detectados.
+El barrido de fechas llegó al extremo 01/01/2007, pero **no completó la cobertura documental**. En el corte auditado del 09/12/2026 se registraron 11.436 candidatos de URL: 11.127 HTTP 429, 304 HTTP 404 y 5 PDF con HTTP 200 sin campos forward reconocibles; `pdfs_ok=0`. El estado se conserva como `calendar_sweep_complete=true`, `complete=false`, `pending_errors=11127`, `sin_match=5` y `not_found=304`. Un HTTP 429 no demuestra que el documento no exista.
 
-Los PDF parseados, los 404 y los PDF sin campos reconocibles son estados terminales por versión del parser. Los errores de red/HTTP se reintentan. Cursor y archivos de datos se guardan mediante reemplazo atómico en `data/sp500_factset_backfill_state.json`. El workflow dedicado publica checkpoints versionados y permite retomar tras cortes.
+El backfill se ejecuta solo desde `.github/workflows/backfill-factset.yml`, manualmente y en tandas limitadas (3 días por defecto, máximo 10). Cada día explora URL base/A/B en forma secuencial y el proceso se detiene ante el primer HTTP 429. Los errores transitorios se reintentan después de un cooldown de 18 horas. El workflow diario no define `SP500_BACKFILL_ENABLED` y no retoma este rastreo histórico. Los checks, el cursor y los checkpoints atómicos permanecen en `data/sp500_factset_backfill_checks.csv` y `data/sp500_factset_backfill_state.json`.
 
 ## Gráfico y estadística
 

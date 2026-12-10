@@ -16,7 +16,7 @@ La solapa **Ganancias** consume una base histórica integrada y auditable, gener
 
 - **Yardeni, 1979–1987:** 36 muestras trimestrales de ganancia operativa esperada a doce meses, digitalizadas de la Figura 2 de *Topical Study #85*. Valores aproximados, redondeados a USD entero, con incertidumbre estimada de trabajo ±USD 1.50. Los ocho puntos de 1988–1989 quedan como controles, sin duplicar FED.
 - **FED/LSEG-I/B/E/S, 1988–mayo de 2017:** 353 observaciones mensuales tabulares; ganancia esperada derivada como precio mensual dividido por P/G forward.
-- **FactSet, desde junio de 2017:** informes por fecha efectiva, normalmente semanales o bi-semanales. El backfill consulta cada día calendario hacia atrás hasta 01/01/2007, revisando URL base y variantes A/B. Guarda los informes encontrados, los 404, los PDF sin campos reconocibles y los errores técnicos reintentables. El cursor y los checkpoints permiten reanudar sin repetir fechas ya verificadas. El rastreador consulta secuencialmente a una por segundo; ante HTTP 429 guarda la fecha afectada, pausa 18 horas y retoma con el workflow diario. Los errores técnicos no se confunden con días sin PDF.
+- **FactSet, desde junio de 2017:** la actualización diaria incorpora el último informe disponible. El rastreo histórico hasta 01/01/2007 se ejecuta por separado y solo de forma manual mediante `.github/workflows/backfill-factset.yml`; no se activa desde el workflow diario. El último barrido auditado (09/12/2026) registró 11.436 candidatos: 11.127 HTTP 429, 304 HTTP 404 y 5 PDF con HTTP 200 sin campos forward reconocibles; no incorporó ningún PDF histórico válido. El estado correcto es `calendar_sweep_complete=true`, `complete=false`, con 11.127 errores pendientes: el calendario fue recorrido, pero la cobertura documental no está completa. Las tandas manuales tienen 3 días por defecto (máximo configurable 10), consultan base/A/B secuencialmente y se detienen ante el primer HTTP 429. Los errores transitorios respetan un cooldown de 18 horas; no se reintentan automáticamente a diario. Los HTTP 429 no se consideran informes inexistentes.
 - **Controles de empalme:** 113 meses de solapamiento FED/LSEG–FactSet, conservados como controles y no duplicados en la curva principal.
 - **Precio:** `data/sp500_price_monthly.csv` aporta cierres mensuales de ^GSPC desde enero de 1979; desde el primer informe FactSet se usan sus precios y fechas efectivas.
 - **Percentil histórico:** una observación mensual de P/G FED/LSEG desde 1988; FactSet reemplaza FED/LSEG cuando ambos tienen datos en el mismo mes. Yardeni queda fuera por su definición operativa aproximada.
@@ -61,17 +61,20 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `actualizar.py` | Único programa (se edita solo acá) |
 | `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
 | `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
+| `.github/workflows/backfill-factset.yml` | Backfill histórico manual en tandas pequeñas; se detiene ante HTTP 429 |
 | `data/ultima_publicacion.json` | Último conjunto de datos validado |
 | `data/sp500_forward_eps_full.csv` | Informes FactSet; la pantalla usa solo precio, EPS forward y P/E forward. Las columnas trailing heredadas no se utilizan |
 | `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md` | Regla visual continua y metadatos obligatorios de auditoría |
 | `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
+| `data/sp500_factset_backfill_checks.csv` y `data/sp500_factset_backfill_state.json` | Auditoría del backfill histórico, pendientes HTTP y cursor reanudable |
 | `data/sp500_forward_pe_lseg.csv` | P/E forward mensual del S&P 500, LSEG/IBES publicado por la Reserva Federal |
 | `data/sp500_forward_eps_lseg_1990_2026.csv` | EPS forward mensual derivado de precio/P/E Fed–LSEG/IBES (1990–2026), con tramo principal y control de solapamiento |
 | `data/sp500_forward_eps_pre1990.csv` | EPS forward implícito mensual derivado de precio/P/G Fed (1988–1989) |
 | `data/sp500_forward_eps_yardeni_1979_1989_samples.csv` | 36 muestras trimestrales Yardeni 1979–1987 y 8 controles 1988–1989; digitalización aproximada |
 | `data/sp500_forward_eps_integrado.csv` | Histórico principal integrado con metadatos y controles de solapamiento |
 | `data/sp500_price_monthly.csv` | Índice mensual de precio S&P 500 (^GSPC), sin dividendos |
-| `docs/index.html` | Página publicada (se genera sola) |
+| `docs/index.html` | Página publicada (se genera sola; actualmente ~8.6 MB por datos embebidos) |
+| `data/ultima_publicacion.json` | Caché completo versionado (~8.3 MB); contiene parte sustancial de los datos embebidos en el HTML. La separación de carga queda como mejora de rendimiento pendiente |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida; procedencia y licencia documentadas en `docs/media/README.md` |
 | `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
 | `data/buffett_citas.json` | Banco editorial de citas traducidas y lecciones no literales, vinculadas a las fuentes originales (1977–2026) |

@@ -8596,7 +8596,13 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (se actualiza sola todos los días a las 18:30): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
     else:
         if "--backfill-factset" in sys.argv:
-            resultado = actualizar_backfill_factset_historico(max_dias=None)
+            try:
+                max_dias = int(os.environ.get("SP500_BACKFILL_MAX_DAYS", "3"))
+            except (TypeError, ValueError):
+                max_dias = 3
+            max_dias = max(1, min(max_dias, 10))
+            print(f"Backfill FactSet: tanda de hasta {max_dias} días; workers=1, corte ante HTTP 429.")
+            resultado = actualizar_backfill_factset_historico(max_dias=max_dias, workers=1)
             print("Backfill FactSet:", json.dumps(resultado, ensure_ascii=False))
             return
         if "--refresh-industries-cache" in sys.argv:
