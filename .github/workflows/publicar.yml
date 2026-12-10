@@ -21,6 +21,7 @@ on:
       - data/sp500_dias_chequeados.csv
       - data/sp500_forward_pe_lseg.csv
       - docs/index.html
+      - docs/ganancias_sp500_auditoria.csv
       - docs/404.html
       - docs/sounds/**
       - docs/media/**
@@ -36,6 +37,7 @@ on:
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
       - data/sp500_forward_eps_integrado.csv
+      - docs/ganancias_sp500_auditoria.csv
       - data/sp500_factset_backfill_checks.csv
       - data/sp500_factset_backfill_state.json
       - data/sp500_forward_eps_yardeni_1979_1989_samples.csv
@@ -89,7 +91,7 @@ jobs:
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/index.html docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
+          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
           for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json; do
             if [ -s "$f" ]; then git add "$f"; fi
           done
