@@ -3543,6 +3543,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:14px;font-weight:750;letter-spacing:.025em}
 #w #p6 .spx-card-head>span{color:#A69DB4;font-size:11px;white-space:nowrap}
 #w #p6 .spx-statline{flex:0 0 auto;min-height:16px;margin:1px 0 2px;color:#C9C0D3;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
+#w #p6 .spx-disclaimer{flex:0 0 auto;margin:0 0 2px;color:#A69DB4;font-size:10px;line-height:1.2}
 #w #p6 .spx-chart{flex:1 1 auto;width:100%;height:100%;min-height:0}
 #w #p6 .spx-fill{flex:1 1 auto;min-height:0}
 #w #p6 .spx-decomp-wrap{flex:1 1 auto;min-height:0;overflow:auto}
@@ -4488,6 +4489,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <article class="spx-card spx-valuation">
   <div class="spx-card-head"><h2>P/G forward</h2><span id="spxBandMeta"></span></div>
   <p id="spxBandStats" class="spx-statline"></p>
+  <p class="spx-disclaimer">Niveles condicionales con EPS forward constante; no son pronósticos ni objetivos.</p>
   <div id="spxValuation" class="spx-chart spx-fill" role="img" aria-label="P/G forward mensual del S&amp;P 500 con percentiles históricos"></div>
  </article>
  <article class="spx-card spx-decomposition">
@@ -6374,7 +6376,7 @@ function renderSPX(){
  $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+(revisions.length?revisions.map(r=>'<b>vs. informe anterior ('+Number(r.elapsed_days)+' días) '+spxSigned(r.change_pct,1)+'</b>').join(' · '):'s/d');
  $('spxBandMeta').textContent=band.count?band.count.toLocaleString('en-US')+' meses · '+dateLabelSPX(band.from)+'—'+dateLabelSPX(band.to):'Muestra insuficiente';
  $('spxBandStats').textContent=band.count
-  ?'P10 '+spxFmt(band.p10,2)+' · Mediana '+spxFmt(band.p50,2)+' · P90 '+spxFmt(band.p90,2)+' · EPS constante '+spxFmt(band.eps_constant,2)+' → precios '+spxFmt(band.price_p10,0)+' / '+spxFmt(band.price_p50,0)+' / '+spxFmt(band.price_p90,0)
+  ?'P10 '+spxFmt(band.p10,2)+' · Mediana '+spxFmt(band.p50,2)+' · P90 '+spxFmt(band.p90,2)+' · Niveles: '+spxFmt(band.price_p10,0)+' / '+spxFmt(band.price_p50,0)+' / '+spxFmt(band.price_p90,0)
   :'No hay observaciones mensuales suficientes para estimar la banda.';
  renderSPXDecomposition(meta.decomposition||[]);
  if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
@@ -7806,7 +7808,7 @@ def construir_banda_pg_forward_sp500(series, eps_actual):
 
 
 def descomponer_precio_eps_pg_sp500(series):
-    """CAGR geométricas de precio, EPS forward y P/G sobre las mismas fechas observadas."""
+    """Tasas compuestas geométricas de precio, EPS forward y P/G en las mismas fechas."""
     validas = []
     for fila in series or []:
         fecha = pd.to_datetime(fila.get("date"), errors="coerce")
@@ -7848,7 +7850,7 @@ def descomponer_precio_eps_pg_sp500(series):
         factor_tiempo = 365.2425 / dias
 
         def tasa(fin, inicio):
-            return _numero_sp500(((fin / inicio) ** factor_tiempo - 1) * 100, 2)
+            return _numero_sp500(((fin / inicio) ** factor_tiempo - 1) * 100, 6)
 
         resultado.append({
             "period": etiqueta,
