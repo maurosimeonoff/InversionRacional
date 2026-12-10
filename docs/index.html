@@ -2104,18 +2104,20 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
-const PAYLOAD_SHA256='f9b72a501f3b742e419c921a5c12d0fc37573faf5002dcb0e3a76ffdde35cd19';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=f9b72a501f3b742e419c921a5c12d0fc37573faf5002dcb0e3a76ffdde35cd19';
-let payload;
+const PAYLOAD_SHA256='9f2a61f28b0ff13e24261e004050da5012028c02967301df2a7a0c0cd02a748c';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=9f2a61f28b0ff13e24261e004050da5012028c02967301df2a7a0c0cd02a748c';
+let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
- const respuesta=await fetch(PAYLOAD_URL,{cache:'no-store',credentials:'same-origin'});
- if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
- const bytes=await respuesta.arrayBuffer();
- if(!window.crypto||!window.crypto.subtle)throw new Error('El navegador no permite verificar la integridad SHA-256.');
- const huella=await window.crypto.subtle.digest('SHA-256',bytes);
- const hashReal=Array.from(new Uint8Array(huella),b=>b.toString(16).padStart(2,'0')).join('');
- if(hashReal!==PAYLOAD_SHA256)throw new Error('El archivo de datos no coincide con la versión de esta página.');
- payload=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+ if(!payload){
+  const respuesta=await fetch(PAYLOAD_URL,{credentials:'same-origin'});
+  if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+  const bytes=await respuesta.arrayBuffer();
+  if(!window.crypto||!window.crypto.subtle)throw new Error('El navegador no permite verificar la integridad SHA-256.');
+  const huella=await window.crypto.subtle.digest('SHA-256',bytes);
+  const hashReal=Array.from(new Uint8Array(huella),b=>b.toString(16).padStart(2,'0')).join('');
+  if(hashReal!==PAYLOAD_SHA256)throw new Error('El archivo de datos no coincide con la versión de esta página.');
+  payload=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+ }
  if(!payload||payload.schema!==1||!payload.D||!payload.meta||!payload.PX||!payload.BRK_FIN||!payload.SPX||!payload.AYUDA_FUENTES||!Array.isArray(payload.CITAS_BUFFETT))throw new Error('El archivo de datos no cumple el esquema esperado.');
 }catch(error){
  console.error('No se pudieron cargar los datos de Inversión racional:',error);
