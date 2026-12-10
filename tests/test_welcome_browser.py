@@ -340,7 +340,13 @@ class TestWelcomeBrowser(unittest.TestCase):
             "&& document.getElementById('cs').textContent.includes('Falló el render')",
             timeout=15000,
         )
-        self.assertTrue(retry.is_visible())
+        diagnostico = retry.evaluate("""el => {
+            const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+            return {display:s.display,visibility:s.visibility,width:r.width,height:r.height,
+                x:r.x,y:r.y,viewport:[innerWidth,innerHeight],
+                parent:getComputedStyle(el.parentElement).display};
+        }""")
+        self.assertTrue(retry.is_visible(), f"El botón no es visible: {diagnostico}")
         self.assertFalse(retry.is_disabled())
         self.assertIn("Las métricas se conservaron", page.locator("#cs").inner_text())
 
@@ -352,7 +358,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             };
             Plotly.newPlot = window.__cmpRetryOriginal.newPlot;
         }""")
-        retry.click()
+        retry.click(timeout=5000)
         page.wait_for_function(
             "() => window.__cmpRetrySuccesses >= 1 "
             "&& document.getElementById('cch')?._fullLayout "
