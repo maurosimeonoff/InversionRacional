@@ -2301,7 +2301,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(source.index("window.setTimeout(iniciarCuentaInicio,180);"), source.index("if(typeof Plotly==='undefined')"))
         self.assertIn("Los gráficos no están disponibles en esta sesión.", source)
         self.assertIn("window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);", cierre)
-        self.assertIn("const DURACION_GUINO_INGRESO_MS=560,PAUSA_FIN_GUINO_MS=120;", source)
+        self.assertIn("const DURACION_CUADRO_GUINO_MS=90,PAUSA_FIN_GUINO_MS=120;", source)
         self.assertNotIn("finSplashIngresoManualDesde", source)
 
     def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
@@ -2357,15 +2357,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         manual = source[manual_inicio:manual_fin]
         self.assertIn("cerrarBienvenida();", avance)
         self.assertIn("cerrarBienvenida();", manual)
-        self.assertIn("const entradaSonido=reproducirSonidoInicio();", cierre)
-        self.assertIn("const animacionRetrato=animarRetratoIngreso();", cierre)
+        self.assertIn("const entradaSonido=reproducirSonidoInicio(arrancoSonido);", cierre)
+        self.assertIn("then(animarRetratoIngreso);", cierre)
         self.assertIn("Promise.all([entradaSonido,animacionRetrato]).then(()=>", cierre)
-        self.assertLess(cierre.index("const entradaSonido=reproducirSonidoInicio();"), cierre.index("Promise.all([entradaSonido,animacionRetrato]).then(()=>"))
+        self.assertLess(cierre.index("const entradaSonido=reproducirSonidoInicio(arrancoSonido);"), cierre.index("Promise.all([entradaSonido,animacionRetrato]).then(()=>"))
         self.assertGreater(cierre.index("window.setTimeout(iniciarMusicaPreferida"), cierre.index("Promise.all([entradaSonido,animacionRetrato]).then(()=>"))
         self.assertIn("window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);", cierre)
         self.assertIn("PAUSA_MUSICA_POST_ENTRADA_MS=600", source)
-        self.assertIn("DURACION_FADE_SONIDO=180", audio)
-        self.assertIn("DURACION_GUINO_INGRESO_MS=560", source)
+        self.assertIn("DURACION_CUADRO_GUINO_MS=90", source)
         self.assertIn("PAUSA_FIN_GUINO_MS=120", source)
         self.assertNotIn("fin-wink-smile", source)
         self.assertNotIn("sonidoInicioPendiente", audio)
