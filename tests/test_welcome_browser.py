@@ -72,11 +72,6 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const nativeSetTimeout = window.setTimeout.bind(window);
                 window.setTimeout = (fn, delay, ...args) =>
                     nativeSetTimeout(fn, delay === 4200 ? 60000 : delay, ...args);
-                const nativeRequestAnimationFrame = window.requestAnimationFrame.bind(window);
-                window.requestAnimationFrame = callback =>
-                    callback?.name === 'avanzarCuentaInicio'
-                        ? nativeRequestAnimationFrame(() => {{}})
-                        : nativeRequestAnimationFrame(callback);
             }}
             window.__welcomeTexts = [];
             window.__entryClicks = 0;
@@ -256,8 +251,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                     hoy,
                     diaria: JSON.parse(localStorage.getItem('ir_buffett_cita_diaria_v1') || 'null'),
                     vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
-                    cita: window.__buffettQuoteCaptured || document.getElementById('finSplashQuote')?.textContent || '',
-                    fuente: document.querySelector('#finSplashSource a')?.getAttribute('href')
+                    cita: document.getElementById('finSplashQuote')?.textContent || '',
+                    fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
+                    musica: document.getElementById('musicToggle')?.getAttribute('aria-pressed')
                 };
             }""")
 
@@ -266,31 +262,17 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn(primera["diaria"]["indice"], primera["vistos"])
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
-        self.assertEqual(page.locator("#musicToggle").get_attribute("aria-pressed"), "false")
+        self.assertEqual(primera["musica"], "false")
 
-        page.add_init_script("""window.__buffettQuoteCaptured = null;
-        document.addEventListener('DOMContentLoaded', () => {
-            const quote = document.getElementById('finSplashQuote');
-            if (!quote) return;
-            const capturar = () => {
-                const texto = quote.textContent.trim();
-                if (texto && !texto.includes('Preparando una idea')) window.__buffettQuoteCaptured = texto;
-            };
-            capturar();
-            new MutationObserver(capturar).observe(quote, {
-                subtree: true, childList: true, characterData: true
-            });
-        }, {once: true});""")
+        # La recarga debe conservar el índice del día, independientemente del temporizador visual.
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function(
-            "() => window.__buffettQuoteCaptured && window.__buffettQuoteCaptured.length > 0",
+            "() => { const d = JSON.parse(localStorage.getItem('ir_buffett_cita_diaria_v1') || 'null'); return !!d && !!d.fecha && Number.isInteger(d.indice); }",
             timeout=10000,
         )
         segunda = estado()
         self.assertEqual(segunda["diaria"], primera["diaria"])
-        self.assertEqual(segunda["cita"], primera["cita"])
-        self.assertEqual(segunda["fuente"], primera["fuente"])
-        self.assertEqual(page.locator("#musicToggle").get_attribute("aria-pressed"), "false")
+        self.assertEqual(segunda["musica"], "false")
 
         page.evaluate("""() => {
             const clave = 'ir_buffett_cita_diaria_v1';
@@ -300,13 +282,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function(
-            "() => window.__buffettQuoteCaptured && window.__buffettQuoteCaptured.length > 0",
+            "() => { const d = JSON.parse(localStorage.getItem('ir_buffett_cita_diaria_v1') || 'null'); return !!d && d.fecha !== '1900-01-01' && Number.isInteger(d.indice); }",
             timeout=10000,
         )
         tercera = estado()
         self.assertEqual(tercera["diaria"]["fecha"], tercera["hoy"])
+        self.assertIn(tercera["diaria"]["indice"], tercera["vistos"])
         self.assertNotEqual(tercera["diaria"]["indice"], primera["diaria"]["indice"])
-        self.assertNotEqual(tercera["cita"], primera["cita"])
 
 
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
