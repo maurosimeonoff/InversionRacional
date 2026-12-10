@@ -63,7 +63,7 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
 | `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
 | `.github/workflows/backfill-factset.yml` | Backfill histórico manual en tandas pequeñas; se detiene ante HTTP 429 |
-| `data/ultima_publicacion.json` | Último conjunto de datos validado |
+| `docs/ultima_publicacion.json` | Payload público y caché canónico, verificado por SHA-256 |
 | `data/sp500_forward_eps_full.csv` | Informes FactSet; la pantalla usa solo precio, EPS forward y P/E forward. Las columnas trailing heredadas no se utilizan |
 | `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md` | Regla visual continua y metadatos obligatorios de auditoría |
 | `docs/ganancias_sp500_auditoria.csv` | Exportación descargable con todas las observaciones de Ganancias, unidades explícitas y metadatos de auditoría |
@@ -76,7 +76,7 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `data/sp500_forward_eps_integrado.csv` | Histórico principal integrado con metadatos y controles de solapamiento |
 | `data/sp500_price_monthly.csv` | Índice mensual de precio S&P 500 (^GSPC), sin dividendos |
 | `docs/index.html` | Página publicada (se genera sola; actualmente ~8.6 MB por datos embebidos) |
-| `data/ultima_publicacion.json` | Caché completo versionado (~8.3 MB); contiene parte sustancial de los datos embebidos en el HTML. La separación de carga queda como mejora de rendimiento pendiente |
+| `docs/ultima_publicacion.json` | Payload completo versionado (~8.3 MB); se carga desde el shell y se verifica por SHA-256 |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida; procedencia y licencia documentadas en `docs/media/README.md` |
 | `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
 | `data/buffett_citas.json` | Banco editorial de citas traducidas y lecciones no literales, vinculadas a las fuentes originales (1977–2026) |

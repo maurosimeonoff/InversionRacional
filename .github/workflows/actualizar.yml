@@ -45,7 +45,7 @@ jobs:
           saltar = False
           if os.environ.get("EVENT_SCHEDULE") == "30 23 * * *":
               try:
-                  with open("data/ultima_publicacion.json", encoding="utf-8") as archivo:
+                  with open("docs/ultima_publicacion.json", encoding="utf-8") as archivo:
                       meta = json.load(archivo).get("meta", {})
                   consulta = str(meta.get("consulta", ""))
                   coincidencia = re.match(r"(\d{2}/\d{2}/\d{2} \d{2}:\d{2})", consulta)
@@ -79,7 +79,8 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
-          git add docs/index.html docs/ganancias_sp500_auditoria.csv data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
+          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
           for f in data/sp500_forward_pe_lseg.csv data/sp500_total_return.csv; do
             if [ -s "$f" ]; then git add "$f"; fi
           done

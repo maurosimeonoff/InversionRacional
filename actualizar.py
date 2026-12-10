@@ -4441,7 +4441,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
     <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
     <span id="finSplashPauseLabel">Pausar lectura</span>
    </button>
-   <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Ingresando automáticamente al terminar la lectura</span>
+   <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Cargando datos verificados…</span>
    <button class="fin-splash-enter" id="finSplashEnter" type="button">Ingresar ahora</button>
   </div>
   <p class="fin-splash-legal">Proyecto independiente y sin fines comerciales. Contenido informativo y educativo: no constituye asesoramiento financiero, recomendación personalizada ni oferta de compra o venta de activos. Los datos pueden contener errores o demoras y no se garantiza su integridad o actualidad. Cada usuario es responsable de sus decisiones.</p>
@@ -4574,9 +4574,37 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
-(function(){
+(async function(){
 
-const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,AYUDA_FUENTES=__AYUDA_FUENTES__,CITAS_BUFFETT=__BUFFETT_QUOTES__,$=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);
+const PAYLOAD_SHA256='__PAYLOAD_SHA256__';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v='+PAYLOAD_SHA256;
+let payload;
+try{
+ const respuesta=await fetch(PAYLOAD_URL,{cache:'no-store',credentials:'same-origin'});
+ if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+ const bytes=await respuesta.arrayBuffer();
+ if(!window.crypto||!window.crypto.subtle)throw new Error('El navegador no permite verificar la integridad SHA-256.');
+ const huella=await window.crypto.subtle.digest('SHA-256',bytes);
+ const hashReal=Array.from(new Uint8Array(huella),b=>b.toString(16).padStart(2,'0')).join('');
+ if(hashReal!==PAYLOAD_SHA256)throw new Error('El archivo de datos no coincide con la versión de esta página.');
+ payload=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+ if(!payload||payload.schema!==1||!payload.D||!payload.meta||!payload.PX||!payload.BRK_FIN||!payload.SPX||!payload.AYUDA_FUENTES||!Array.isArray(payload.CITAS_BUFFETT))throw new Error('El archivo de datos no cumple el esquema esperado.');
+}catch(error){
+ console.error('No se pudieron cargar los datos de Inversión racional:',error);
+ const status=$('finSplashStatus');
+ if(status)status.textContent='No se pudieron cargar los datos verificados. Revisá la conexión y reintentá.';
+ const pausa=$('finSplashPause');if(pausa)pausa.disabled=true;
+ const ingresar=$('finSplashEnter');if(ingresar){ingresar.disabled=true;ingresar.hidden=true;}
+ const reintentar=document.createElement('button');
+ reintentar.type='button';reintentar.className='fin-splash-enter';reintentar.textContent='Reintentar carga';
+ reintentar.addEventListener('click',()=>window.location.reload());
+ const controles=document.querySelector('.fin-splash-controls');
+ if(controles)controles.appendChild(reintentar);
+ return;
+}
+const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
+ AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
@@ -6971,7 +6999,7 @@ if(entradaDirectaPrivados){
 '''
 
 
-CACHE_DATOS = os.path.join("data", "ultima_publicacion.json")
+CACHE_DATOS = os.path.join("docs", "ultima_publicacion.json")
 
 def _inner_html(nodo):
     from lxml import etree
@@ -8775,10 +8803,22 @@ def renderizar_payload(payload):
             lambda m: m.group(1) + m.group(2)[-2:],
             str(meta_ui["consulta"])
         )
-    j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(meta_ui))
-            .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
-            .replace("__SPX__", j(payload.get("SPX", {}))).replace("__AYUDA_FUENTES__", j(datos_fuentes_ayuda(payload.get("fechas", "")))).replace("__BUFFETT_QUOTES__", j(leer_citas_buffett()))
+
+    # Un único payload canónico para GitHub Pages y el caché del generador.
+    payload_web = dict(payload)
+    payload_web["meta"] = meta_ui
+    payload_web["AYUDA_FUENTES"] = datos_fuentes_ayuda(payload.get("fechas", ""))
+    payload_web["CITAS_BUFFETT"] = leer_citas_buffett()
+    serializado = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False)
+    import hashlib
+    digest = hashlib.sha256(serializado.encode("utf-8")).hexdigest()
+    os.makedirs(os.path.dirname(CACHE_DATOS), exist_ok=True)
+    temporal = CACHE_DATOS + ".tmp"
+    with open(temporal, "w", encoding="utf-8", newline="") as archivo:
+        archivo.write(serializado)
+    os.replace(temporal, CACHE_DATOS)
+
+    return (HTML_T.replace("__PAYLOAD_SHA256__", digest)
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])

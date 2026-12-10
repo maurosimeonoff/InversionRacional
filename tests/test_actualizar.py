@@ -2081,7 +2081,11 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         self.assertIn("Volatilidad negativa anual", html)
         self.assertNotIn("['Volatilidad anual','vol'", html)
-        self.assertIn("const D=", html)
+        self.assertIn("const D=payload.D", html)
+        self.assertIn("ultima_publicacion.json?v=", html)
+        self.assertNotIn("__DATA__", html)
+        self.assertNotIn("__PX__", html)
+        self.assertIn("Reintentar carga", html)
         self.assertIn('<ol class="sb">', html)
         self.assertIn("<li><a href=", html)
         self.assertNotIn("The Deflated Sharpe Ratio", html)
@@ -2101,6 +2105,30 @@ class CacheYRiesgoTests(unittest.TestCase):
         with patch.object(app, "guardar_cache"):  # la prueba no debe sobrescribir archivos versionados
             html_cache = app.construir_desde_cache()
         self.assertIn("feriados recurrentes y cierres anticipados de NYSE", html_cache)
+
+    def test_payload_externo_se_verifica_y_reemplaza_al_html_embebido(self):
+        payload = app.leer_cache()
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = os.path.join(directorio, "ultima_publicacion.json")
+            with patch.object(app, "CACHE_DATOS", ruta):
+                html = app.renderizar_payload(payload)
+                with open(ruta, encoding="utf-8") as archivo:
+                    raw = archivo.read()
+                import hashlib
+                digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+                externo = json.loads(raw)
+
+        self.assertIn(f"const PAYLOAD_SHA256='{digest}'", html)
+        self.assertIn(f"ultima_publicacion.json?v={digest}", html)
+        self.assertIn("crypto.subtle.digest('SHA-256'", html)
+        self.assertIn("new TextDecoder('utf-8')", html)
+        self.assertIn("Reintentar carga", html)
+        self.assertEqual(externo["D"], payload["D"])
+        self.assertEqual(externo["PX"], payload["PX"])
+        self.assertTrue(externo["AYUDA_FUENTES"])
+        self.assertTrue(externo["CITAS_BUFFETT"])
+        self.assertLess(len(html.encode("utf-8")), 2_000_000)
+        self.assertNotIn("__PAYLOAD_SHA256__", html)
 
     def test_javascript_de_la_pagina_generada_compila_completo(self):
         payload = app.leer_cache()
@@ -3203,7 +3231,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("contains(github.event.head_commit.message, 'Forzar refresco excepcional')", workflow)
         self.assertIn("git rm -q --ignore-unmatch .github/refresh-now", workflow)
         self.assertIn("pdfplumber", workflow)
-        self.assertIn("git add docs/index.html docs/ganancias_sp500_auditoria.csv data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv", workflow)
+        self.assertIn("git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv", workflow)
+        self.assertIn("git rm -q --ignore-unmatch data/ultima_publicacion.json", workflow)
+        self.assertNotIn("data/ultima_publicacion.json", workflow.split("git add", 1)[1].split("git commit", 1)[0])
         self.assertIn("Registrar hora real de inicio", workflow)
         self.assertNotIn("issues: write", workflow)
         self.assertNotIn("gh issue", workflow.lower())
@@ -3227,8 +3257,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             modulo_datetime.timedelta = timedelta
 
             with tempfile.TemporaryDirectory() as directorio:
-                os.makedirs(os.path.join(directorio, "data"))
-                with open(os.path.join(directorio, "data", "ultima_publicacion.json"), "w", encoding="utf-8") as archivo:
+                os.makedirs(os.path.join(directorio, "docs"))
+                with open(os.path.join(directorio, "docs", "ultima_publicacion.json"), "w", encoding="utf-8") as archivo:
                     json.dump({"meta": {"consulta": consulta}}, archivo)
                 salida = os.path.join(directorio, "output.txt")
                 anterior = os.getcwd()
