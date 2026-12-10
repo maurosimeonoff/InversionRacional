@@ -2114,8 +2114,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
-const PAYLOAD_SHA256='838242acc1728b199ed6733350edc75c578767daf0f2a3dc7bbdeb1920aa2423';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=838242acc1728b199ed6733350edc75c578767daf0f2a3dc7bbdeb1920aa2423';
+const PAYLOAD_SHA256='d25481f651067fdef5eb51087557b1a57f7a0cad8c29f67807bf5c76a7c4c6eb';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=d25481f651067fdef5eb51087557b1a57f7a0cad8c29f67807bf5c76a7c4c6eb';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2870,6 +2870,7 @@ async function copiarTextoCompartido(texto){
   return copiado;
 }
 async function compartirCartera(){
+  const campo=$('carteraShareFallback');if(campo)campo.hidden=true;
   const url=new URL(window.location.href);
   url.searchParams.set(CARTERA_SHARE_PARAM,'v1:'+w.S+':'+w.Q+':'+w.B);
   const copiado=await copiarTextoCompartido(url.toString());
@@ -2882,6 +2883,10 @@ if(carteraCompartidaUrl.estado==='invalido'){
   mostrarEstadoCarteraCompartida('El enlace de cartera no es válido; se mantuvo la cartera guardada.');
 }else if(carteraCompartidaUrl.estado==='valido'){
   mostrarEstadoCarteraCompartida('Ponderación recibida del enlace; no reemplaza la cartera guardada.');
+  const guardada=pesosGuardadosCartera;
+  const base=guardada&&[guardada.S,guardada.Q,guardada.B].every(x=>Number.isInteger(x)&&x>=0&&x<=100)&&guardada.S+guardada.Q+guardada.B===100
+    ? guardada : {S:M.w[0],Q:M.w[1],B:M.w[2]};
+  if(w.S!==base.S||w.Q!==base.Q||w.B!==base.B)marcarCarteraDirty();
 }
 $('restore').onclick=()=>{
   limpiarNavegacion();
