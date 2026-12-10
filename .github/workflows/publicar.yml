@@ -87,7 +87,7 @@ jobs:
         run: python actualizar.py --refresh-industries-cache
       - name: Regenerar interfaz con el último conjunto de datos validado
         run: python actualizar.py --build-from-cache
-      - name: Medir transferencia de los artefactos publicados (gzip)
+      - name: Estimar tamaño comprimido de artefactos (gzip nivel 9)
         run: |
           python - <<'PY'
           import gzip, json
@@ -102,13 +102,17 @@ jobs:
               contenido = ruta.read_bytes()
               medidas[nombre] = {
                   "bytes": len(contenido),
-                  "gzip_bytes": len(gzip.compress(contenido, compresslevel=9, mtime=0)),
+                  "gzip_level9_estimate_bytes": len(
+                      gzip.compress(contenido, compresslevel=9, mtime=0)
+                  ),
               }
-          print("IR_TRANSFER_METRICS " + json.dumps({
+          print("IR_ARTIFACT_SIZE_ESTIMATE " + json.dumps({
               "artifacts": medidas,
               "total_bytes": sum(x["bytes"] for x in medidas.values()),
-              "total_gzip_bytes": sum(x["gzip_bytes"] for x in medidas.values()),
-              "compression": "gzip level 9",
+              "total_gzip_level9_estimate_bytes": sum(
+                  x["gzip_level9_estimate_bytes"] for x in medidas.values()
+              ),
+              "method": "local gzip level 9; not measured server transfer",
           }, separators=(",", ":")))
           PY
       - name: Publicar cambios de interfaz
