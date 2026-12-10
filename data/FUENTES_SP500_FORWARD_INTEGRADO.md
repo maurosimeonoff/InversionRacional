@@ -19,6 +19,8 @@ El barrido de fechas llegó al extremo 01/01/2007, pero **no completó la cobert
 
 El backfill se ejecuta solo desde `.github/workflows/backfill-factset.yml`, manualmente y en tandas limitadas (3 días por defecto, máximo 10). Cada día explora URL base/A/B en forma secuencial y el proceso se detiene ante el primer HTTP 429. Los errores transitorios se reintentan después de un cooldown de 18 horas. El workflow diario no define `SP500_BACKFILL_ENABLED` y no retoma este rastreo histórico. Los checks, el cursor y los checkpoints atómicos permanecen en `data/sp500_factset_backfill_checks.csv` y `data/sp500_factset_backfill_state.json`.
 
+La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 68 grupos duplicados, está en `data/AUDITORIA_DUPLICADOS_FACTSET_2017_2026.md`. Distingue los cuatro grupos con diferencias numéricas y explica la regla determinista de selección de revisión.
+
 ## Gráfico y estadística
 
 - Precio: índice S&P 500 ^GSPC, sin dividendos.

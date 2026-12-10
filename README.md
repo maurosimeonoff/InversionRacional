@@ -39,6 +39,7 @@ La presentación utiliza una identidad editorial independiente inspirada en el l
 - `data/FUENTES_SP500_FORWARD_INTEGRADO.md` y `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md`: criterios de integración, presentación visual continua y preservación de metadatos para auditoría.
 - `data/FUENTES_SP500_EPS_PRE_FACTSET_1988_2017.md` y `data/FUENTES_SP500_EPS_LSEG_1990_2026.md`: fuentes tabulares Fed/LSEG y derivación del EPS implícito.
 - `data/AUDITORIA_EMPAlME_LSEG_FACTSET.md`: regla de emparejamiento y diferencias observadas entre proveedores.
+- `data/AUDITORIA_DUPLICADOS_FACTSET_2017_2026.md`: duplicados del CSV crudo, conflictos numéricos por fecha y selección determinista A/B.
 - Las pruebas de cobertura y consistencia están en `tests/test_sp500_*.py`.
 
 La bienvenida selecciona la entrada aleatoria antes de hacerse visible: no muestra un texto de respaldo ni permite acceder a la navegación lateral mientras está abierta. El banco distingue las traducciones textuales de las lecciones editoriales no literales y enlaza cada entrada con su fuente primaria. El contador junto al título se calcula directamente sobre el catálogo: al cambiar la página se presenta una idea que todavía no apareció en el ciclo local; una vez recorridas todas, el ciclo vuelve a empezar.
