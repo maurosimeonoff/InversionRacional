@@ -4348,6 +4348,16 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .chart-panel #cch{height:100%!important;min-height:0!important}
 }
 
+#w #p2 .cmp-retry{
+  grid-column:1/-1;justify-self:end;align-self:center;min-height:27px;padding:4px 10px;
+  border:1px solid #8D5AB0;border-radius:6px;background:#21182B;color:#E9D8FA;
+  font:600 11px Inter,system-ui,sans-serif;cursor:pointer;
+}
+#w #p2 .cmp-retry:hover{border-color:#C58AFF;background:#2B1D39}
+#w #p2 .cmp-retry:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
+#w #p2 .cmp-retry:disabled{opacity:.65;cursor:wait}
+#w #p2 .cmp-retry[hidden]{display:none!important}
+
 /* Tablas móviles: síntesis inicial sin quitar acceso al detalle completo. */
 #w #p1 .tf-extra-toggle{
   display:inline-flex!important;visibility:visible!important;opacity:1!important;
@@ -4465,7 +4475,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <label class="it cmp-log"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
- </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div><button id="cmpRetry" class="cmp-retry" type="button" hidden>Reintentar gráfico</button></div><div class="chart-wrap"><div id="cch"></div></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -5910,8 +5920,18 @@ function renderizarGraficoComparativa(trazas,layout,version){
     });
   });
 }
+function mostrarReintentoComparativa(mensaje){
+  const estado=$('cs'),boton=$('cmpRetry');
+  if(estado)estado.textContent=mensaje;
+  if(boton){boton.hidden=false;boton.disabled=false;boton.textContent='Reintentar gráfico';}
+}
+function ocultarReintentoComparativa(){
+  const boton=$('cmpRetry');
+  if(boton){boton.hidden=true;boton.disabled=false;boton.textContent='Reintentar gráfico';}
+}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
+  ocultarReintentoComparativa();
   $('cs').textContent='';
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>';
   sincronizarOptimo();
@@ -5998,8 +6018,7 @@ function drawC(){
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
     showlegend:false,legendgroup:k,
     customdata:ys[i].map((valor,j)=>[Number.isFinite(valor)&&valor>0&&Number.isFinite(referenciaSeleccionada[j])&&referenciaSeleccionada[j]>0?(valor/referenciaSeleccionada[j]-1)*100:null]),
-    line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,
-      dash:k==='EQ'?'dash':k==='SPY'?'dot':k==='QQQ'?'dashdot':k==='BRK-A'?'longdash':'solid'},
+    line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,dash:'solid'},
     hovertemplate:'<b>%{fullData.name}</b> %{y:,.0f}'+(C.dB?'<br>'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
   }));
   let hayDelta=false,rangoDelta=[-1,1];
@@ -6117,7 +6136,7 @@ function drawC(){
     if(version!==chartRenderVersion)return;
     console.error('No se pudo recuperar el gráfico de Comparativa:',error);
     busy=false;
-    $('cs').innerHTML='<span class="w">No se pudo reconstruir el gráfico. Las métricas se conservaron; probá otro período.</span>';
+    mostrarReintentoComparativa('Falló el render del gráfico. Las métricas se conservaron; podés reintentarlo.');
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
@@ -6127,6 +6146,14 @@ if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.r
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
 const entradaDirectaPrivados=rutaNumero()===4;
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
+const botonReintentoComparativa=$('cmpRetry');
+if(botonReintentoComparativa)botonReintentoComparativa.addEventListener('click',()=>{
+  botonReintentoComparativa.disabled=true;
+  botonReintentoComparativa.textContent='Reintentando…';
+  const estado=$('cs');
+  if(estado)estado.textContent='Reintentando gráfico…';
+  programarComparativaVisible(true);
+});
 let vistaInicializada=false;
 function programarComparativaVisible(redibujar=true){
   const token=++cmpActivationId;
@@ -6142,8 +6169,7 @@ function programarComparativaVisible(redibujar=true){
       return;
     }
     if(caja.width<120||caja.height<160){
-      const estado=$('cs');
-      if(estado)estado.textContent='El panel del gráfico no obtuvo dimensiones suficientes. Volvé a seleccionar Comparativa para reintentar.';
+      mostrarReintentoComparativa('El panel del gráfico no obtuvo dimensiones suficientes. Ajustá la vista o reintentá.');
       return;
     }
     if(!cmpOK)initC();

@@ -303,6 +303,67 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(geometry["plot"]["width"], 320, geometry)
 
 
+    def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        page.locator("#nav2").click()
+        page.wait_for_function(
+            "() => document.getElementById('cch')?._fullLayout",
+            timeout=20000,
+        )
+        retry = page.locator("#cmpRetry")
+        self.assertFalse(retry.is_visible())
+
+        page.evaluate("""() => {
+            window.__cmpRetryOriginal = {react: Plotly.react, newPlot: Plotly.newPlot};
+            window.__cmpRetrySuccesses = 0;
+            window.__cmpRetryFail = true;
+            Plotly.react = function(id, ...args) {
+                if (id === 'cch' && window.__cmpRetryFail) {
+                    return Promise.reject(new Error('Fallo forzado de Plotly.react'));
+                }
+                if (id === 'cch') window.__cmpRetrySuccesses++;
+                return window.__cmpRetryOriginal.react.call(Plotly, id, ...args);
+            };
+            Plotly.newPlot = function(id, ...args) {
+                if (id === 'cch' && window.__cmpRetryFail) {
+                    return Promise.reject(new Error('Fallo forzado de Plotly.newPlot'));
+                }
+                return window.__cmpRetryOriginal.newPlot.call(Plotly, id, ...args);
+            };
+        }""")
+        page.locator('#rangeControls [data-period="1m"]').click()
+        page.wait_for_function(
+            "() => !document.getElementById('cmpRetry').hidden "
+            "&& document.getElementById('cs').textContent.includes('Falló el render')",
+            timeout=15000,
+        )
+        self.assertTrue(retry.is_visible())
+        self.assertFalse(retry.is_disabled())
+        self.assertIn("Las métricas se conservaron", page.locator("#cs").inner_text())
+
+        page.evaluate("""() => {
+            window.__cmpRetryFail = false;
+            Plotly.react = function(id, ...args) {
+                if (id === 'cch') window.__cmpRetrySuccesses++;
+                return window.__cmpRetryOriginal.react.call(Plotly, id, ...args);
+            };
+            Plotly.newPlot = window.__cmpRetryOriginal.newPlot;
+        }""")
+        retry.click()
+        page.wait_for_function(
+            "() => window.__cmpRetrySuccesses >= 1 "
+            "&& document.getElementById('cch')?._fullLayout "
+            "&& document.getElementById('cmpRetry').hidden",
+            timeout=15000,
+        )
+        self.assertGreater(page.locator("#cch .main-svg").count(), 0)
+        self.assertFalse(retry.is_visible())
+        self.assertFalse(retry.is_disabled())
+
+
     def test_cartera_y_resultados_muestran_tablas_utiles_en_movil(self):
         context, page = self.new_page(
             freeze_auto=True, viewport={"width": 390, "height": 844}
