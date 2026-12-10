@@ -382,6 +382,28 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
 
+    def test_retrato_permanece_estatico_durante_lectura_y_guiña_al_ingresar(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+
+        retrato = page.locator("#finSplashPortrait")
+        imagen = page.locator("#finSplashPortrait img")
+        self.assertTrue(retrato.is_visible())
+        self.assertFalse(retrato.evaluate("el => el.classList.contains('is-winking')"))
+        self.assertEqual(imagen.get_attribute("src"), "media/warren-buffett.webp?v=20261205b")
+
+        page.locator("#finSplashEnter").click()
+        page.wait_for_function(
+            "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
+            timeout=1500,
+        )
+        self.assertEqual(imagen.get_attribute("src"), "media/warren-buffett.webp?v=20261205b")
+        page.wait_for_function(
+            "() => { const e = document.getElementById('finSplashPortrait'); return e && !e.classList.contains('is-winking'); }",
+            timeout=3000,
+        )
+
+
     def test_bienvenida_permite_ingresar_con_enter_y_espacio(self):
         for tecla in ("Enter", "Space"):
             with self.subTest(tecla=tecla):
