@@ -3203,7 +3203,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("contains(github.event.head_commit.message, 'Forzar refresco excepcional')", workflow)
         self.assertIn("git rm -q --ignore-unmatch .github/refresh-now", workflow)
         self.assertIn("pdfplumber", workflow)
-        self.assertIn("git add docs/index.html data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv", workflow)
+        self.assertIn("git add docs/index.html docs/ganancias_sp500_auditoria.csv data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv", workflow)
         self.assertIn("Registrar hora real de inicio", workflow)
         self.assertNotIn("issues: write", workflow)
         self.assertNotIn("gh issue", workflow.lower())
