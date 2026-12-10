@@ -775,18 +775,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:min(100%,360px);aspect-ratio:333/360;flex:0 1 auto}
 #w .fin-splash img{display:block;width:100%;max-width:100%;max-height:61vh;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
 #w .fin-splash-wink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
-#w .fin-splash-wink .fin-wink-lid{fill:url(#finWinkSkin);opacity:0;transform-box:view-box;transform-origin:256px 143px;transform:scaleY(.04)}
-#w .fin-splash-wink .fin-wink-line,#w .fin-splash-wink .fin-wink-smile{fill:none;stroke:#51263B;stroke-linecap:round;opacity:0}
-#w .fin-splash-wink .fin-wink-line{stroke-width:2}
-#w .fin-splash-wink .fin-wink-smile{stroke:#71394D;stroke-width:1.45}
+#w .fin-splash-wink .fin-wink-lid{fill:url(#finWinkSkin);stroke:rgba(96,35,57,.18);stroke-width:.8;opacity:0;transform-box:view-box;transform-origin:195px 162px;transform:scaleY(.04)}
+#w .fin-splash-wink .fin-wink-line{fill:none;stroke:#55283D;stroke-width:2.1;stroke-linecap:round;opacity:0}
 #w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:1}
-#w .fin-splash-portrait.is-winking .fin-wink-lid{animation:fin-wink-lid 1.4s ease-in-out both}
-#w .fin-splash-portrait.is-winking .fin-wink-line{animation:fin-wink-line 1.4s ease-in-out both}
-#w .fin-splash-portrait.is-winking .fin-wink-smile{animation:fin-wink-smile 1.4s ease-in-out both}
-@keyframes fin-wink-lid{0%,8%,100%{opacity:0;transform:scaleY(.04)}18%{opacity:.94;transform:scaleY(.28)}29%,45%{opacity:.98;transform:scaleY(1)}60%{opacity:.62;transform:scaleY(.48)}70%{opacity:0;transform:scaleY(.04)}}
-@keyframes fin-wink-line{0%,12%,62%,100%{opacity:0}23%,44%{opacity:.96}54%{opacity:.3}}
-@keyframes fin-wink-smile{0%,28%,100%{opacity:0;transform:translateY(1px)}43%,76%{opacity:.52;transform:translateY(-.5px)}}
-@media(prefers-reduced-motion:reduce){#w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:0!important}#w .fin-splash-portrait.is-winking .fin-wink-lid,#w .fin-splash-portrait.is-winking .fin-wink-line,#w .fin-splash-portrait.is-winking .fin-wink-smile{animation:none!important}}
+#w .fin-splash-portrait.is-winking .fin-wink-lid{animation:fin-wink-lid 560ms cubic-bezier(.22,.7,.28,1) both}
+#w .fin-splash-portrait.is-winking .fin-wink-line{animation:fin-wink-line 560ms ease both}
+@keyframes fin-wink-lid{0%,8%,100%{opacity:0;transform:scaleY(.04)}20%{opacity:.94;transform:scaleY(.42)}34%,52%{opacity:1;transform:scaleY(1)}68%{opacity:.72;transform:scaleY(.68)}84%{opacity:0;transform:scaleY(.04)}}
+@keyframes fin-wink-line{0%,24%,74%,100%{opacity:0}35%,58%{opacity:.92}68%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){#w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:0!important}#w .fin-splash-portrait.is-winking .fin-wink-lid,#w .fin-splash-portrait.is-winking .fin-wink-line{animation:none!important}}
 #w .fin-splash-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 #w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;flex:0 0 188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w #finSplashPauseLabel{display:inline-block;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap}
@@ -1982,9 +1978,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
     <img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async">
     <svg class="fin-splash-wink" viewBox="0 0 333 360" aria-hidden="true" focusable="false">
      <defs><linearGradient id="finWinkSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C5C8"/><stop offset=".55" stop-color="#EAA1AC"/><stop offset="1" stop-color="#D77F93"/></linearGradient></defs>
-     <path class="fin-wink-lid" d="M246 143 C251 136 262 136 267 143 C262 149 251 150 246 143Z"/>
-     <path class="fin-wink-line" d="M246 143 Q256 151 267 143"/>
-     <path class="fin-wink-smile" d="M279 208 Q284 211 289 205"/>
+     <path class="fin-wink-lid" d="M164 174 C177 162 197 158 214 165 C222 169 227 175 226 181 C208 192 182 191 166 182 C163 179 162 176 164 174Z"/>
+     <path class="fin-wink-line" d="M164 179 Q194 192 226 180"/>
     </svg>
    </div>
    <div class="fin-splash-copy">
@@ -2133,8 +2128,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
-const PAYLOAD_SHA256='473b76b1905c897b2a457abdae04818caee3012594bd4960d5d67b035e094494';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=473b76b1905c897b2a457abdae04818caee3012594bd4960d5d67b035e094494';
+const PAYLOAD_SHA256='dec88361d6980dca61e0d21f11f6bdb73d92e3db00387a6b060fc55495955c3b';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=dec88361d6980dca61e0d21f11f6bdb73d92e3db00387a6b060fc55495955c3b';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -4494,7 +4489,7 @@ function pintarCuentaInicio(){
   if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
   if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
 }
-const DURACION_GUINO_INGRESO_MS=1400,PAUSA_FIN_GUINO_MS=160;
+const DURACION_GUINO_INGRESO_MS=560,PAUSA_FIN_GUINO_MS=120;
 function animarRetratoIngreso(){
   const retrato=document.getElementById('finSplashPortrait');
   if(!retrato||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
