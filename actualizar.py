@@ -3245,8 +3245,21 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-source{margin-top:22px;color:#B5AABE;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:right}
 #w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
 #w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
-#w .fin-splash-portrait{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-#w .fin-splash img{display:block;width:min(100%,360px);max-width:100%;max-height:61vh;height:auto;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
+#w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:min(100%,360px);aspect-ratio:333/360;flex:0 1 auto}
+#w .fin-splash img{display:block;width:100%;max-width:100%;max-height:61vh;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
+#w .fin-splash-wink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
+#w .fin-splash-wink .fin-wink-lid{fill:url(#finWinkSkin);opacity:0;transform-box:view-box;transform-origin:256px 143px;transform:scaleY(.04)}
+#w .fin-splash-wink .fin-wink-line,#w .fin-splash-wink .fin-wink-smile{fill:none;stroke:#51263B;stroke-linecap:round;opacity:0}
+#w .fin-splash-wink .fin-wink-line{stroke-width:2}
+#w .fin-splash-wink .fin-wink-smile{stroke:#71394D;stroke-width:1.45}
+#w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:1}
+#w .fin-splash-portrait.is-winking .fin-wink-lid{animation:fin-wink-lid 1.4s ease-in-out both}
+#w .fin-splash-portrait.is-winking .fin-wink-line{animation:fin-wink-line 1.4s ease-in-out both}
+#w .fin-splash-portrait.is-winking .fin-wink-smile{animation:fin-wink-smile 1.4s ease-in-out both}
+@keyframes fin-wink-lid{0%,18%,100%{opacity:0;transform:scaleY(.04)}26%{opacity:.94;transform:scaleY(.28)}37%,55%{opacity:.98;transform:scaleY(1)}70%{opacity:.62;transform:scaleY(.48)}80%{opacity:0;transform:scaleY(.04)}}
+@keyframes fin-wink-line{0%,30%,76%,100%{opacity:0}39%,58%{opacity:.96}68%{opacity:.3}}
+@keyframes fin-wink-smile{0%,36%,100%{opacity:0;transform:translateY(1px)}50%,76%{opacity:.52;transform:translateY(-.5px)}}
+@media(prefers-reduced-motion:reduce){#w .fin-splash-portrait.is-winking .fin-splash-wink{opacity:0!important}#w .fin-splash-portrait.is-winking .fin-wink-lid,#w .fin-splash-portrait.is-winking .fin-wink-line,#w .fin-splash-portrait.is-winking .fin-wink-smile{animation:none!important}}
 #w .fin-splash-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 #w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;flex:0 0 188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w #finSplashPauseLabel{display:inline-block;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap}
@@ -4439,7 +4452,15 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="fin-splash-content">
   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
   <div class="fin-splash-main">
-   <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async"></div>
+   <div class="fin-splash-portrait" id="finSplashPortrait">
+    <img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async">
+    <svg class="fin-splash-wink" viewBox="0 0 333 360" aria-hidden="true" focusable="false">
+     <defs><linearGradient id="finWinkSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C5C8"/><stop offset=".55" stop-color="#EAA1AC"/><stop offset="1" stop-color="#D77F93"/></linearGradient></defs>
+     <path class="fin-wink-lid" d="M246 143 C251 136 262 136 267 143 C262 149 251 150 246 143Z"/>
+     <path class="fin-wink-line" d="M246 143 Q256 151 267 143"/>
+     <path class="fin-wink-smile" d="M279 208 Q284 211 289 205"/>
+    </svg>
+   </div>
    <div class="fin-splash-copy">
     <div class="fin-splash-kicker">Una idea para empezar <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span></div>
     <blockquote class="fin-splash-quote" id="finSplashQuote">Preparando una idea de Warren Buffett…</blockquote>
@@ -6720,7 +6741,7 @@ document.querySelector('.brand').addEventListener('click',()=>{if(location.pathn
 // Al ingresar, se reinicia una sola vez y aumenta suavemente hasta un volumen bajo.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoInicio.preload='auto';sonidoInicio.volume=0;sonidoInicio.muted=true;sonidoInicio.load();
-const VOLUMEN_FINAL_SONIDO=.10,DURACION_FADE_SONIDO=1900;
+const VOLUMEN_FINAL_SONIDO=.10,DURACION_FADE_SONIDO=180;
 let sonidoInicioEmitido=false,sonidoInicioHabilitado=false,sonidoInicioPreparando=false,sonidoInicioFadeFrame=0;
 function retirarPreparadoresAudioInicio(){
   window.removeEventListener('pointerdown',prepararAudioLectura,true);
@@ -6981,6 +7002,18 @@ function pintarCuentaInicio(){
   if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
   if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
 }
+const DURACION_GUINO_INGRESO_MS=1400;
+function animarRetratoIngreso(){
+  const retrato=document.getElementById('finSplashPortrait');
+  if(!retrato||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  retrato.classList.remove('is-winking');
+  void retrato.offsetWidth;
+  retrato.classList.add('is-winking');
+  return new Promise(resolve=>window.setTimeout(()=>{
+    retrato.classList.remove('is-winking');
+    resolve();
+  },DURACION_GUINO_INGRESO_MS));
+}
 function cerrarBienvenida(){
   if(finSplashCerrado)return;
   finSplashCerrado=true;
@@ -6995,7 +7028,8 @@ function cerrarBienvenida(){
   const pausa=document.getElementById('finSplashPause');
   if(pausa)pausa.disabled=true;
   const entradaSonido=reproducirSonidoInicio();
-  entradaSonido.then(()=>{
+  const animacionRetrato=animarRetratoIngreso();
+  Promise.all([entradaSonido,animacionRetrato]).then(()=>{
     window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);
     const completarIngreso=()=>{
       const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
