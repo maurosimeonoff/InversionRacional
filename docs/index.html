@@ -568,7 +568,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .cmp>div:first-child>h2{margin:1px 0 5px;color:#D9D0E5!important}
 #w #ct{flex:0 0 auto;table-layout:fixed;width:100%;background:transparent}
 #w #ct th,#w #ct td{font-size:10.5px;line-height:1.2;padding:3px}
-#w #ct th:first-child,#w #ct td:first-child{width:39%;white-space:nowrap;text-align:left}
+#w #ct th:first-child,#w #ct td:first-child{width:32%;white-space:nowrap;text-align:left}
 #w #ct th:not(:first-child),#w #ct td:not(:first-child){text-align:center}
 #w #ct th{background:#20172A}
 #w #ct tr.metric-first td{border-top:1px solid #594365}
@@ -1675,7 +1675,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   padding:6px 4px!important;
   font-size:clamp(10px,.64cqw,12px)!important;line-height:1.2!important;
 }
-#w #p2 .stats-overlay #ct th:first-child{width:24%!important}
+#w #p2 .stats-overlay #ct th:first-child{width:32%!important}
 #w #p2 .stats-overlay #ct td{
   padding:6px 4px!important;
   font-size:clamp(11px,.72cqw,13px)!important;line-height:1.2!important;
@@ -1841,8 +1841,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @container cmpchart (max-width:560px){
   #w #p2 .chart-panel .date-controls .date-text{width:82px!important;min-width:82px!important;flex-basis:82px!important}
 }
-#w #p2 .stats-overlay #ct th:first-child{width:35%!important}
-#w #p2 .stats-overlay #ct td:first-child{width:35%!important}
+#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:32%!important}
+#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:16%!important}
+#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:16%!important}
+#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:20%!important}
+#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:16%!important}
 #w #p2 .stats-overlay #ct tr.delta-row td:first-child{
   overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
   font-size:clamp(10px,.72cqw,12px)!important;letter-spacing:-.02em!important;
@@ -2136,8 +2139,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
-const PAYLOAD_SHA256='8f75d3540313119dce96588aeeee1fd80058378d31d9fe6d9b890588e202b538';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=8f75d3540313119dce96588aeeee1fd80058378d31d9fe6d9b890588e202b538';
+const PAYLOAD_SHA256='2a78fe13efb82985f35031d590035cc35e6ea0553bbc4a10121800f98374f531';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=2a78fe13efb82985f35031d590035cc35e6ea0553bbc4a10121800f98374f531';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
