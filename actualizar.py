@@ -2632,7 +2632,11 @@ HTML_T = r'''
 .cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 5px!important}
 #ct{flex:0 0 auto;table-layout:fixed;width:100%;border-collapse:collapse}
-#ct th:first-child,#ct td:first-child{width:39%;white-space:nowrap;text-align:left;overflow-wrap:normal}
+#ct th:first-child,#ct td:first-child{width:32%;white-space:nowrap;text-align:left;overflow-wrap:normal}
+#ct th:nth-child(2),#ct td:nth-child(2){width:16%}
+#ct th:nth-child(3),#ct td:nth-child(3){width:16%}
+#ct th:nth-child(4),#ct td:nth-child(4){width:20%}
+#ct th:nth-child(5),#ct td:nth-child(5){width:16%}
 #ct th:not(:first-child),#ct td:not(:first-child){text-align:center;white-space:nowrap}
 #ct th,#ct td{padding:3px 2px!important;font-size:10.3px!important;line-height:1.2}
 #ct tr.metric-first td{border-top:2px solid var(--bd)}
@@ -2716,7 +2720,7 @@ HTML_T = r'''
 .cmp>div{padding:9px 10px;border-radius:12px;border-color:#E5E5E5;background:linear-gradient(150deg,#14232e,#101c26);box-shadow:0 9px 24px rgba(0,0,0,.16)}
 .cmp>div:first-child>h2{font-size:14px;letter-spacing:.07em;color:#d2dde5!important}
 #ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
-#ct th:first-child,#ct td:first-child{width:39%;white-space:nowrap;overflow-wrap:normal}
+#ct th:first-child,#ct td:first-child{width:32%;white-space:nowrap;overflow-wrap:normal}
 #ct th:not(:first-child){text-align:center}
 #w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
 
@@ -3953,7 +3957,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   font-size:clamp(9px,.34vw,13px)!important;letter-spacing:.015em;text-align:right;
   white-space:nowrap;
 }
-#w #p2 .stats-overlay #ct th:first-child{width:34%;text-align:left}
+#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:32%;text-align:left}
+#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:16%}
+#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:16%}
+#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:20%}
+#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:16%}
 #w #p2 .stats-overlay #ct td{
   padding:4px 2px!important;color:#E8E2ED;border-bottom:1px solid rgba(197,138,255,.10);
   font-size:clamp(10px,.43vw,17px)!important;line-height:1.15!important;
@@ -5575,7 +5583,7 @@ function metricasSerie(o,inicio,fin){
     const anios=dias/365.25;
     dsd=Math.sqrt(negativos2/anios)*100;
     const cagrPct=ann*100;
-    rr=Number.isFinite(cagrPct)?(dsd>1e-12?cagrPct/dsd:cagrPct>1e-12?Infinity:cagrPct< -1e-12?-Infinity:NaN):NaN;
+    rr=Number.isFinite(cagrPct)?(dsd>1e-12?(cagrPct/dsd-1)*100:cagrPct>1e-12?Infinity:cagrPct< -1e-12?-Infinity:NaN):NaN;
   }
   let mdd=NaN,dist=NaN;
   if(r.length>=2){
@@ -5757,10 +5765,10 @@ function repartirPorcentajeDecimal(pesos){
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const metricas=[
-    ['Rend. anual','ann',0,'%','Rendimiento anualizado compuesto',1],
-    ['Vol. neg.','dsd',0,'%','Volatilidad negativa anualizada; menor es mejor',-1],
-    ['Eficiencia','rr',2,'','Razón adimensional: rendimiento anualizado dividido por volatilidad negativa anualizada. La diferencia Δ resta ambos cocientes del período completo; no es un promedio diario.',1],
-    ['Máx. caída','mdd',0,'%','Máxima caída desde un máximo previo; más cerca de cero es mejor',1]
+    ['Retorno','ann',0,'%','Rendimiento anualizado compuesto',1],
+    ['Riesgo','dsd',0,'%','Volatilidad negativa anualizada',-1],
+    ['Eficiencia','rr',0,'%','Retorno adicional por cada unidad de riesgo, expresado como porcentaje sobre una relación 1 a 1. Se calcula como (rendimiento anualizado compuesto / volatilidad negativa anualizada − 1) × 100.',1],
+    ['Máx. caída','mdd',0,'%','Máxima caída desde un máximo previo',1]
   ];
   const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));
@@ -6223,7 +6231,7 @@ function drawC(){
   }
   const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
   const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));
-  const annotations=mostrarCorte?[{x:PX.f[splitIdx],y:1,xref:'x',yref:'paper',text:'Base 100 · arrastrar',showarrow:false,xanchor:'center',yanchor:'bottom',yshift:5,bgcolor:'rgba(16,13,23,.88)',bordercolor:'#BE82FF',borderwidth:1,borderpad:3,font:{color:'#D9B8F5',size:fuenteGrafico}}]:[];
+  const annotations=mostrarCorte?[{x:PX.f[splitIdx],y:.96,xref:'x',yref:'paper',text:'Base 100 · arrastrar',showarrow:false,xanchor:'center',yanchor:'top',yshift:0,bgcolor:'rgba(16,13,23,.88)',bordercolor:'#BE82FF',borderwidth:1,borderpad:3,font:{color:'#D9B8F5',size:fuenteGrafico}}]:[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
