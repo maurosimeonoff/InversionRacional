@@ -20,6 +20,63 @@ import actualizar as app
 
 
 class CarteraInterfazTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate shared portfolio URLs")
+    def test_enlace_compartido_valida_version_y_ponderaciones(self):
+        inicio = self.source.index("function decodificarCarteraCompartida(valor){")
+        fin = self.source.index("\\nconst carteraCompartidaUrl", inicio)
+        funcion = self.source[inicio:fin]
+        casos = [
+            "v1:34:33:33",
+            "v1:100:0:0",
+            "v1:0:0:100",
+            "v1:60:25:15",
+            "v1:60:20:15",
+            "v1:101:0:-1",
+            "v1:50.5:25:24.5",
+            "v1:+60:25:15",
+            "v1:060:25:15",
+            "v2:60:25:15",
+            "v1:60:25",
+            "v1:60:25:15:0",
+        ]
+        script = (
+            funcion
+            + "\\nconst casos = "
+            + json.dumps(casos)
+            + "; console.log(JSON.stringify(casos.map(decodificarCarteraCompartida)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        for indice in (0, 1, 2, 3):
+            self.assertEqual(datos[indice]["estado"], "valido")
+        self.assertEqual(datos[0]["pesos"], {"S": 34, "Q": 33, "B": 33})
+        self.assertEqual(datos[3]["pesos"], {"S": 60, "Q": 25, "B": 15})
+        for dato in datos[4:]:
+            self.assertEqual(dato["estado"], "invalido")
+
+    def test_enlace_compartido_no_sobrescribe_la_cartera_guardada(self):
+        source = self.source
+        self.assertIn("const CARTERA_SHARE_PARAM='cartera';", source)
+        self.assertIn("parametros.getAll(CARTERA_SHARE_PARAM)", source)
+        self.assertIn("if(valores.length!==1)return {estado:'invalido'};", source)
+        self.assertIn("if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};", source)
+        inicio = source.index("async function compartirCartera(){")
+        fin = source.index("\\n$('sharePortfolio').addEventListener", inicio)
+        self.assertNotIn("LS.set(", source[inicio:fin])
+        self.assertIn("Ponderación recibida del enlace; no reemplaza la cartera guardada.", source)
+        self.assertIn("El enlace de cartera no es válido; se mantuvo la cartera guardada.", source)
+
+    def test_compartir_cartera_preserva_la_url_y_ofrece_fallback_de_copia(self):
+        source = self.source
+        self.assertIn('id="sharePortfolio"', source)
+        self.assertIn('id="carteraShareStatus"', source)
+        self.assertIn('id="carteraShareFallback"', source)
+        self.assertIn("url.searchParams.set(CARTERA_SHARE_PARAM,'v1:'+w.S+':'+w.Q+':'+w.B)", source)
+        self.assertIn("new URL(window.location.href)", source)
+        self.assertIn("navigator.clipboard.writeText(texto)", source)
+        self.assertIn("document.execCommand('copy')", source)
+        self.assertIn("Copiá el enlace seleccionado.", source)
+
     @classmethod
     def setUpClass(cls):
         with open(app.__file__, encoding="utf-8") as archivo:
