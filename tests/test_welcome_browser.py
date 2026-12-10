@@ -256,7 +256,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     hoy,
                     diaria: JSON.parse(localStorage.getItem('ir_buffett_cita_diaria_v1') || 'null'),
                     vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
-                    cita: document.getElementById('finSplashQuote').textContent,
+                    cita: window.__buffettQuoteCaptured || document.getElementById('finSplashQuote')?.textContent || '',
                     fuente: document.querySelector('#finSplashSource a')?.getAttribute('href')
                 };
             }""")
@@ -268,12 +268,24 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(primera["fuente"])
         self.assertEqual(page.locator("#musicToggle").get_attribute("aria-pressed"), "false")
 
-        page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
-            const boton = document.getElementById('finSplashPause');
-            if (boton) window.setTimeout(() => boton.click(), 0);
+        page.add_init_script("""window.__buffettQuoteCaptured = null;
+        document.addEventListener('DOMContentLoaded', () => {
+            const quote = document.getElementById('finSplashQuote');
+            if (!quote) return;
+            const capturar = () => {
+                const texto = quote.textContent.trim();
+                if (texto && !texto.includes('Preparando una idea')) window.__buffettQuoteCaptured = texto;
+            };
+            capturar();
+            new MutationObserver(capturar).observe(quote, {
+                subtree: true, childList: true, characterData: true
+            });
         }, {once: true});""")
         page.reload(wait_until="domcontentloaded")
-        page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
+        page.wait_for_function(
+            "() => window.__buffettQuoteCaptured && window.__buffettQuoteCaptured.length > 0",
+            timeout=10000,
+        )
         segunda = estado()
         self.assertEqual(segunda["diaria"], primera["diaria"])
         self.assertEqual(segunda["cita"], primera["cita"])
@@ -287,7 +299,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             localStorage.setItem(clave, JSON.stringify(diaria));
         }""")
         page.reload(wait_until="domcontentloaded")
-        page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
+        page.wait_for_function(
+            "() => window.__buffettQuoteCaptured && window.__buffettQuoteCaptured.length > 0",
+            timeout=10000,
+        )
         tercera = estado()
         self.assertEqual(tercera["diaria"]["fecha"], tercera["hoy"])
         self.assertNotEqual(tercera["diaria"]["indice"], primera["diaria"]["indice"])
