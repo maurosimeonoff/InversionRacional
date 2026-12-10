@@ -4614,7 +4614,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará precio, ganancia esperada y retorno total del S&P 500 en vistas separadas.',
     para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>La vista Retorno total compara el índice de precio con el S&P 500 Total Return, ambos desde el mismo mes.</li><li>El selector cambia el horizonte, la vista y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>En Precio + EPS, la línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>En Retorno total, la línea blanca excluye dividendos y la violeta incorpora su reinversión bruta; el índice TR no descuenta retenciones.</li><li>La P/G forward permanece en su gráfico de valuación y usa exclusivamente el índice de precio, nunca el retorno total.</li></ul>',
+    lectura:'<ul><li>En Precio + EPS, la línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>En Retorno total, la línea blanca excluye dividendos y la violeta incorpora su reinversión bruta; el índice TR no descuenta retenciones.</li><li>El retorno total no se usa en la P/G forward: ese múltiplo conserva exclusivamente el índice de precio como numerador.</li></ul>',
     premisas:'<ul><li>El retorno total disponible comienza en enero de 1988; no se extrapola a los años anteriores.</li><li>Las curvas conectan observaciones mensuales originales, sin interpolar datos. La procedencia y clasificación permanecen en los registros internos de auditoría.</li></ul>'
   }
 };
