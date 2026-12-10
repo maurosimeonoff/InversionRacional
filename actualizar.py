@@ -4337,13 +4337,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 
 /* Tablas móviles: síntesis inicial sin quitar acceso al detalle completo. */
-#w #p1 .tf-extra-toggle{display:none}
+#w #p1 .tf-extra-toggle{
+  display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;
+  min-height:32px;margin:5px 0;padding:5px 10px;border:1px solid #6C4B85;
+  border-radius:7px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 Inter, sans-serif;
+}
+@media(min-width:761px){#w #p1 .tf-extra-toggle{display:none!important}}
 @media(max-width:760px){
-  #w #p1 .tf-extra-toggle{
-    display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;
-    min-height:32px;margin:5px 0;padding:5px 10px;border:1px solid #6C4B85;
-    border-radius:7px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 Inter, sans-serif;
-  }
   #w #p1 .sc{max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
   #w #p1 .tf:not(.tf-expanded) th:nth-child(1),
   #w #p1 .tf:not(.tf-expanded) td:nth-child(1),

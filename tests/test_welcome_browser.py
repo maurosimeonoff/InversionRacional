@@ -315,7 +315,20 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=15000,
         )
         toggle = page.locator("#tfExtraColumnsToggle")
-        self.assertTrue(toggle.is_visible())
+        visibility = page.evaluate("""() => {
+            const e = document.getElementById('tfExtraColumnsToggle');
+            const p = document.getElementById('p1');
+            const r = e?.getBoundingClientRect();
+            return {
+                exists: !!e, width: innerWidth, mobile: matchMedia('(max-width:760px)').matches,
+                display: e ? getComputedStyle(e).display : null,
+                visibility: e ? getComputedStyle(e).visibility : null,
+                rect: r ? {x:r.x,y:r.y,width:r.width,height:r.height} : null,
+                p1Display: getComputedStyle(p).display,
+                p1Visibility: getComputedStyle(p).visibility
+            };
+        }""")
+        self.assertTrue(toggle.is_visible(), visibility)
         self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
         visible_headers = [value.strip() for value in page.locator("#tf thead th:visible").all_inner_texts()]
         self.assertEqual(len(visible_headers), 4, visible_headers)
