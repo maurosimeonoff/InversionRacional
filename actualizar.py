@@ -8832,8 +8832,8 @@ def renderizar_payload(payload, guardar_publico=False):
     # Se inyecta el mismo payload en memoria, sin publicar ni depender de una URL externa.
     if EN_COLAB:
         literal = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-        marcador = "<script>\\n(async function(){"
-        html = html.replace(marcador, "<script>window.__IR_INLINE_PAYLOAD=" + literal + ";</script>\\n" + marcador, 1)
+        marcador = "<script>\n(async function(){"
+        html = html.replace(marcador, "<script>window.__IR_INLINE_PAYLOAD=" + literal + ";</script>\n" + marcador, 1)
     return html
 
 
