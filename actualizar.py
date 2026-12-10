@@ -4335,6 +4335,44 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .chart-panel .chart-wrap{flex:1 1 0!important;height:0!important;min-height:0!important}
   #w #p2 .chart-panel #cch{height:100%!important;min-height:0!important}
 }
+
+/* Tablas móviles: síntesis inicial sin quitar acceso al detalle completo. */
+#w #p1 .tf-extra-toggle{display:none}
+@media(max-width:760px){
+  #w #p1 .tf-extra-toggle{
+    display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;
+    min-height:32px;margin:5px 0;padding:5px 10px;border:1px solid #6C4B85;
+    border-radius:7px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 Inter, sans-serif;
+  }
+  #w #p1 .sc{max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(1),
+  #w #p1 .tf:not(.tf-expanded) td:nth-child(1),
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(4),
+  #w #p1 .tf:not(.tf-expanded) td:nth-child(4),
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(5),
+  #w #p1 .tf:not(.tf-expanded) td:nth-child(5),
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(6),
+  #w #p1 .tf:not(.tf-expanded) td:nth-child(6),
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(7),
+  #w #p1 .tf:not(.tf-expanded) td:nth-child(7),
+  #w #p1 .tf:not(.tf-expanded) th:nth-child(8),
+  #w #p1 .tf:not(.tf-expanded) td:nth-child(8){display:none!important}
+  #w #p1 .tf th,#w #p1 .tf td{padding:6px 5px!important;font-size:11px!important}
+  #w #p1 .tf th:nth-child(2),#w #p1 .tf td:nth-child(2){width:22%;white-space:nowrap}
+  #w #p1 .tf th:nth-child(3),#w #p1 .tf td:nth-child(3){width:39%;text-align:left}
+  #w #p1 .tf th:nth-child(9),#w #p1 .tf td:nth-child(9){width:18%;white-space:nowrap}
+  #w #p1 .tf th:nth-child(10),#w #p1 .tf td:nth-child(10){width:21%;white-space:nowrap}
+  #w #p5 #brkFlow .brk-fallback{
+    height:100%;min-height:0;padding:7px;overflow:auto;
+  }
+  #w #p5 #brkFlow .brk-fallback table{table-layout:fixed;font-size:10px}
+  #w #p5 #brkFlow .brk-fallback th,
+  #w #p5 #brkFlow .brk-fallback td{padding:6px 3px!important;font-size:10px!important;line-height:1.25;overflow-wrap:anywhere}
+  #w #p5 #brkFlow .brk-fallback th:first-child,
+  #w #p5 #brkFlow .brk-fallback td:first-child{width:43%}
+  #w #p5 #brkFlow .brk-fallback th:not(:first-child),
+  #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4394,6 +4432,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2"></div></div>
  <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
 </div>
+<button id="tfExtraColumnsToggle" class="tf-extra-toggle" type="button" aria-expanded="false" aria-controls="tf">Más columnas</button>
 <div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
@@ -4865,6 +4904,12 @@ $('tf').addEventListener('click',e=>{
   if(filtrosDetalle.orden===clave)filtrosDetalle.direccion*=-1;
   else{filtrosDetalle.orden=clave;filtrosDetalle.direccion=-1;}
   go();
+});
+$('tfExtraColumnsToggle').addEventListener('click',()=>{
+  const tabla=$('tf'),boton=$('tfExtraColumnsToggle');
+  const expandida=tabla.classList.toggle('tf-expanded');
+  boton.setAttribute('aria-expanded',String(expandida));
+  boton.textContent=expandida?'Menos columnas':'Más columnas';
 });
 function render(){
   const c=calc(),detalle=renderDetalle(c);
@@ -6198,6 +6243,10 @@ function renderBrkFinanzas(){
       '<table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
       filas.map(x=>'<tr><td><strong>'+escaparHTML(x[0])+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
   };
+  if(compacto){
+    tablaRespaldo('Vista tabular para pantallas pequeñas. Importes en miles de millones de USD.');
+    return;
+  }
   if(!BF.segmentos_no_negativos){
     tablaRespaldo('Hay ingresos segmentados negativos; se conserva el detalle sin representar flujos positivos.');
     return;

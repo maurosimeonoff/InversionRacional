@@ -302,6 +302,58 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(geometry["chart"]["height"], 350, geometry)
         self.assertGreaterEqual(geometry["plot"]["width"], 320, geometry)
 
+
+    def test_cartera_y_resultados_muestran_tablas_utiles_en_movil(self):
+        context, page = self.new_page(
+            freeze_auto=True, viewport={"width": 390, "height": 844}
+        )
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        page.wait_for_function(
+            "() => document.querySelectorAll('#tf tbody tr').length > 0",
+            timeout=15000,
+        )
+        toggle = page.locator("#tfExtraColumnsToggle")
+        self.assertTrue(toggle.is_visible())
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        visible_headers = [value.strip() for value in page.locator("#tf thead th:visible").all_inner_texts()]
+        self.assertEqual(len(visible_headers), 4, visible_headers)
+        self.assertTrue(any(value.startswith("Símbolo") for value in visible_headers), visible_headers)
+        self.assertTrue(any(value.startswith("Empresa") for value in visible_headers), visible_headers)
+        self.assertTrue(any(value.startswith("Final") for value in visible_headers), visible_headers)
+        self.assertTrue(any(value.startswith("Fuentes") for value in visible_headers), visible_headers)
+
+        toggle.click()
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        self.assertEqual(toggle.inner_text(), "Menos columnas")
+        self.assertEqual(page.locator("#tf thead th:visible").count(), 10)
+        toggle.click()
+        self.assertEqual(page.locator("#tf thead th:visible").count(), 4)
+
+        page.locator("#nav5").click()
+        page.wait_for_function(
+            "() => document.getElementById('nav5').getAttribute('aria-selected') === 'true' "
+            "&& document.querySelector('#brkFlow .brk-fallback table tbody tr')",
+            timeout=15000,
+        )
+        brk = page.evaluate("""() => {
+            const flow = document.getElementById('brkFlow');
+            const table = flow.querySelector('.brk-fallback table');
+            const rect = flow.getBoundingClientRect();
+            return {
+                width: rect.width, height: rect.height,
+                rows: table.querySelectorAll('tbody tr').length,
+                hasPlotly: !!flow.querySelector('.js-plotly-plot'),
+                documentWidth: document.documentElement.scrollWidth
+            };
+        }""")
+        self.assertGreaterEqual(brk["width"], 340, brk)
+        self.assertGreaterEqual(brk["height"], 350, brk)
+        self.assertGreaterEqual(brk["rows"], 6, brk)
+        self.assertFalse(brk["hasPlotly"], brk)
+        self.assertLessEqual(brk["documentWidth"], 391, brk)
+
     def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
