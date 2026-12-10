@@ -725,13 +725,38 @@ class TestWelcomeBrowser(unittest.TestCase):
     def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
+        page.evaluate("""() => {
+            window.__winkTimeline = {start: null, end: null, hidden: null};
+            const portrait = document.getElementById('finSplashPortrait');
+            const splash = document.getElementById('finSplash');
+            new MutationObserver(() => {
+                const now = performance.now();
+                if (portrait.classList.contains('is-winking') && window.__winkTimeline.start === null) {
+                    window.__winkTimeline.start = now;
+                } else if (!portrait.classList.contains('is-winking') && window.__winkTimeline.start !== null && window.__winkTimeline.end === null) {
+                    window.__winkTimeline.end = now;
+                }
+            }).observe(portrait, {attributes: true, attributeFilter: ['class']});
+            new MutationObserver(() => {
+                if (splash.classList.contains('is-hidden') && window.__winkTimeline.hidden === null) {
+                    window.__winkTimeline.hidden = performance.now();
+                }
+            }).observe(splash, {attributes: true, attributeFilter: ['class']});
+        }""")
         page.wait_for_function(
             "() => !document.getElementById('w').classList.contains('app-preparing')",
             timeout=22000,
         )
         observed = page.evaluate("window.__welcomeTexts")
+        timeline = page.evaluate("window.__winkTimeline")
         self.assertNotIn("Ingresando", observed)
         self.assertEqual(page.evaluate("window.__entryClicks"), 0)
+        self.assertIsNotNone(timeline["start"], timeline)
+        self.assertIsNotNone(timeline["end"], timeline)
+        self.assertIsNotNone(timeline["hidden"], timeline)
+        pausa = timeline["hidden"] - timeline["end"]
+        self.assertGreaterEqual(pausa, 140, timeline)
+        self.assertLessEqual(pausa, 600, timeline)
         self.assertFalse(page.locator(".nav").get_attribute("inert"))
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 

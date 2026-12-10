@@ -6952,7 +6952,7 @@ pintarControlMusica();
 prepararMusicaSilenciosa();
 
 let finSplash=document.getElementById('finSplash');
-let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0,finSplashIngresoManualDesde=0;
+let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
 const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
 const finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.3*1000)+6500));
 let finSplashRestante=finSplashDuracion;
@@ -6967,7 +6967,7 @@ function pintarCuentaInicio(){
   if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
   if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
 }
-const DURACION_GUINO_INGRESO_MS=1400;
+const DURACION_GUINO_INGRESO_MS=1400,PAUSA_FIN_GUINO_MS=160;
 function animarRetratoIngreso(){
   const retrato=document.getElementById('finSplashPortrait');
   if(!retrato||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
@@ -7008,10 +7008,8 @@ function cerrarBienvenida(){
       if(finSplash)finSplash.classList.add('is-hidden');
       window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
     };
-    const esperaIngreso=finSplashIngresoManualDesde
-      ?Math.max(0,500-(performance.now()-finSplashIngresoManualDesde)):0;
-    if(esperaIngreso>0)window.setTimeout(completarIngreso,esperaIngreso);
-    else completarIngreso();
+    // Misma pausa final para ingreso manual y vencimiento automático; después comienza el fundido del splash.
+    window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);
   });
 }
 function avanzarCuentaInicio(ahora){
@@ -7040,7 +7038,6 @@ if(finSplashPause)finSplashPause.addEventListener('click',()=>{
 const finSplashEnter=document.getElementById('finSplashEnter');
 if(finSplashEnter)finSplashEnter.addEventListener('click',()=>{
   if(finSplashCerrado)return;
-  finSplashIngresoManualDesde=performance.now();
   finSplashEnter.textContent='Ingresando';
   finSplashEnter.disabled=true;
   finSplashEnter.setAttribute('aria-busy','true');

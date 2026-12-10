@@ -2299,7 +2299,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("finSplashEnter.setAttribute('aria-busy','true');", source)
         self.assertLess(source.index("window.setTimeout(iniciarCuentaInicio,180);"), source.index("if(typeof Plotly==='undefined')"))
         self.assertIn("Los gráficos no están disponibles en esta sesión.", source)
-        self.assertIn("Math.max(0,500-(performance.now()-finSplashIngresoManualDesde))", cierre)
+        self.assertIn("window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);", cierre)
+        self.assertIn("const DURACION_GUINO_INGRESO_MS=1400,PAUSA_FIN_GUINO_MS=160;", source)
+        self.assertNotIn("finSplashIngresoManualDesde", source)
 
     def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
         source = leer_fuente_actualizar()
@@ -2346,6 +2348,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         cierre_inicio = source.index("function cerrarBienvenida(){")
         cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
+        avance_inicio = source.index("function avanzarCuentaInicio(ahora){")
+        avance_fin = source.index("\nfunction iniciarCuentaInicio", avance_inicio)
+        avance = source[avance_inicio:avance_fin]
+        manual_inicio = source.index("const finSplashEnter=")
+        manual_fin = source.index("if(entradaDirectaPrivados){", manual_inicio)
+        manual = source[manual_inicio:manual_fin]
+        self.assertIn("cerrarBienvenida();", avance)
+        self.assertIn("cerrarBienvenida();", manual)
         self.assertIn("const entradaSonido=reproducirSonidoInicio();", cierre)
         self.assertIn("const animacionRetrato=animarRetratoIngreso();", cierre)
         self.assertIn("Promise.all([entradaSonido,animacionRetrato]).then(()=>", cierre)
