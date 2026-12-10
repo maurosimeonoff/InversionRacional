@@ -72,6 +72,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const nativeSetTimeout = window.setTimeout.bind(window);
                 window.setTimeout = (fn, delay, ...args) =>
                     nativeSetTimeout(fn, delay === 4200 ? 60000 : delay, ...args);
+                const nativeRequestAnimationFrame = window.requestAnimationFrame.bind(window);
+                window.requestAnimationFrame = callback =>
+                    callback?.name === 'avanzarCuentaInicio'
+                        ? nativeRequestAnimationFrame(() => {{}})
+                        : nativeRequestAnimationFrame(callback);
             }}
             window.__welcomeTexts = [];
             window.__entryClicks = 0;
