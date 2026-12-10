@@ -2049,7 +2049,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
-        self.assertIn("P/G futura EPS: %{y:.1f}", source)
+        self.assertIn("P/G forward: %{y:.1f}", source)
+        self.assertIn("Precio · base 100", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("ticksuffix:'%'", source)
         self.assertIn("symbol:'cross'", source)
@@ -3872,26 +3873,40 @@ class GananciasSP500Tests(unittest.TestCase):
 
     def test_banda_pg_forward_usa_meses_comparables_y_prioriza_factset(self):
         series = [
-            {"date": "1979-01-01", "source": "Yardeni", "price": 100, "eps": 10, "pe": 10},
+            {"date": "1979-01-01", "source": "Yardeni", "price": 100, "eps": 10, "pe": 8},
             {"date": "1988-01-01", "source": "FED / LSEG", "price": 100, "eps": 10, "pe": 10},
-            {"date": "2017-06-01", "source": "FED / LSEG", "price": 200, "eps": 10, "pe": 20},
-            {"date": "2017-06-30", "source": "FactSet", "price": 300, "eps": 10, "pe": 30},
-            {"date": "2017-07-14", "source": "FactSet", "price": 400, "eps": 10, "pe": 40},
-            {"date": "2017-07-28", "source": "FactSet", "price": 500, "eps": 10, "pe": 50},
+            {"date": "1988-02-01", "source": "FED / LSEG", "price": 110, "eps": 10, "pe": 11},
+            {"date": "1988-03-01", "source": "FED / LSEG", "price": 120, "eps": 10, "pe": 12},
+            {"date": "1988-04-01", "source": "FED / LSEG", "price": 130, "eps": 10, "pe": 13},
+            {"date": "1988-05-01", "source": "FED / LSEG", "price": 140, "eps": 10, "pe": 14},
+            {"date": "1988-06-01", "source": "FED / LSEG", "price": 150, "eps": 10, "pe": 15},
+            {"date": "1988-06-30", "source": "FactSet", "price": 300, "eps": 10, "pe": 30},
+            {"date": "1988-07-14", "source": "FactSet", "price": 400, "eps": 10, "pe": 40},
+            {"date": "1988-07-28", "source": "FactSet", "price": 500, "eps": 10, "pe": 50},
+            {"date": "1988-08-01", "source": "FED / LSEG", "price": 180, "eps": 10, "pe": 18},
+            {"date": "1988-09-01", "source": "FED / LSEG", "price": 190, "eps": 10, "pe": 19},
+            {"date": "1988-10-01", "source": "FED / LSEG", "price": 200, "eps": 10, "pe": 20},
+            {"date": "1988-11-01", "source": "FED / LSEG", "price": 210, "eps": 10, "pe": 21},
+            {"date": "1988-12-01", "source": "FED / LSEG", "price": 220, "eps": 10, "pe": 22},
         ]
 
         banda = app.construir_banda_pg_forward_sp500(series, 100)
+        esperados = np.quantile([10, 11, 12, 13, 14, 30, 50, 18, 19, 20, 21, 22], [0.10, 0.50, 0.90])
 
-        self.assertEqual(banda["count"], 3)
+        self.assertEqual(banda["count"], 12)
         self.assertEqual(
             [fila["date"] for fila in banda["series"]],
-            ["1988-01-01", "2017-06-30", "2017-07-28"],
+            [
+                "1988-01-01", "1988-02-01", "1988-03-01", "1988-04-01",
+                "1988-05-01", "1988-06-30", "1988-07-28", "1988-08-01",
+                "1988-09-01", "1988-10-01", "1988-11-01", "1988-12-01",
+            ],
         )
-        self.assertEqual([fila["pe"] for fila in banda["series"]], [10, 30, 50])
-        self.assertEqual((banda["p10"], banda["p50"], banda["p90"]), (14.0, 30.0, 46.0))
+        self.assertEqual([fila["pe"] for fila in banda["series"]], [10, 11, 12, 13, 14, 30, 50, 18, 19, 20, 21, 22])
+        self.assertEqual((banda["p10"], banda["p50"], banda["p90"]), tuple(round(x, 2) for x in esperados))
         self.assertEqual(
             (banda["price_p10"], banda["price_p50"], banda["price_p90"]),
-            (1400.0, 3000.0, 4600.0),
+            tuple(round(x * 100, 2) for x in esperados),
         )
 
     def test_descomposicion_geométrica_usa_fechas_observadas_y_cagr_multiplicativas(self):
@@ -4162,6 +4177,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("P/G forward", html)
         self.assertIn("P10", source)
         self.assertIn("Mediana", source)
+        self.assertIn("Niveles condicionales con EPS forward constante; no son pronósticos ni objetivos.", source)
         self.assertIn("EPS constante", source)
         self.assertIn("Cruza definiciones", source)
         self.assertNotIn("Precio/ganancias previstas", html)
