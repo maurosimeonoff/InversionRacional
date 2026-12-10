@@ -4048,6 +4048,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @media(max-width:760px){#w #p1>.gr{grid-template-columns:1fr!important}#w #p1>.gr>div{min-height:340px}}
 
 /* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
+
+/* Aviso textual del estado de la cartera antes de guardar cambios. */
+#w #carteraDirtyStatus{
+  color:#DCC1FF;font-size:clamp(9px,.64vw,10.5px);font-weight:700;
+  line-height:1.2;white-space:normal;max-width:108px;flex:0 1 auto;
+}
+#w #carteraDirtyStatus[hidden]{display:none!important}
+@media(max-width:680px){
+  #w #p1>.ctl>#carteraDirtyStatus{
+    grid-column:1/-1;justify-self:start;max-width:none;padding:2px 3px;
+  }
+}
+
 #w #p1>.section-head,#w #p1>.ctl{flex:0 0 auto}
 #w #p1>.gr{flex:3 1 0!important;height:0!important;min-height:0!important;margin-top:6px}
 #w #p1>.gr>div{display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -4458,7 +4471,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
  <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
  <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
- <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
+ <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><span id="carteraDirtyStatus" class="cartera-dirty-status" role="status" aria-live="polite" hidden>Hay cambios sin guardar</span><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
  <div class="gr">
  <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2"></div></div>
@@ -5106,6 +5119,11 @@ function actualizarEstadoEstablecer(){
   if(!boton)return;
   boton.disabled=!carteraDirty;
   boton.setAttribute('aria-disabled',carteraDirty?'false':'true');
+  const estado=$('carteraDirtyStatus');
+  if(estado){
+    estado.hidden=!carteraDirty;
+    estado.textContent=carteraDirty?'Hay cambios sin guardar':'';
+  }
 }
 function marcarCarteraDirty(){carteraDirty=true;actualizarEstadoEstablecer();}
 function limpiarCarteraDirty(){carteraDirty=false;actualizarEstadoEstablecer();}

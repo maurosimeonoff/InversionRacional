@@ -129,6 +129,54 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator('input[data-filter="minQ"]').input_value(), "0.5")
 
+    def test_cartera_avisa_cambios_sin_guardar_hasta_establecer(self):
+        context, page = self.new_page(
+            storage={"cg_pesos_v1": {"S": 37, "Q": 33, "B": 30}},
+            freeze_auto=True,
+        )
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        estado = page.locator("#carteraDirtyStatus")
+        guardar = page.locator("#es")
+        self.assertTrue(estado.is_hidden())
+        self.assertTrue(guardar.is_disabled())
+
+        page.locator("#spy100").click()
+        page.wait_for_function(
+            "() => !document.getElementById('carteraDirtyStatus').hidden && "
+            "!document.getElementById('es').disabled",
+            timeout=5000,
+        )
+        self.assertEqual(estado.inner_text().strip(), "Hay cambios sin guardar")
+
+        for viewport in ({"width": 1280, "height": 680}, {"width": 390, "height": 844}):
+            page.set_viewport_size(viewport)
+            geometria = page.evaluate("""() => {
+                const barra = document.querySelector('#p1 > .ctl');
+                const estado = document.getElementById('carteraDirtyStatus');
+                return {
+                    anchoVentana: window.innerWidth,
+                    anchoDocumento: document.documentElement.scrollWidth,
+                    anchoBarra: barra.clientWidth,
+                    scrollBarra: barra.scrollWidth,
+                    derechaEstado: estado.getBoundingClientRect().right
+                };
+            }""")
+            self.assertLessEqual(geometria["anchoDocumento"], geometria["anchoVentana"] + 1, geometria)
+            self.assertLessEqual(geometria["scrollBarra"], geometria["anchoBarra"] + 1, geometria)
+            self.assertLessEqual(geometria["derechaEstado"], geometria["anchoVentana"] + 1, geometria)
+
+        guardar.click()
+        page.wait_for_function(
+            "() => document.getElementById('carteraDirtyStatus').hidden && "
+            "document.getElementById('es').disabled",
+            timeout=5000,
+        )
+        self.assertTrue(estado.is_hidden())
+        self.assertTrue(guardar.is_disabled())
+
+
     def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
         context, page = self.new_page(
             storage={
