@@ -82,38 +82,34 @@ class TestWelcomeBrowser(unittest.TestCase):
                 entryClickMs: null,
                 appOperationalMs: null
             }};
-            document.addEventListener('click', event => {{
-                if (event.target && event.target.id === 'finSplashEnter') {{
-                    window.__entryClicks++;
-                    window.__irTimings.entryClickMs ??= performance.now();
-                }}
-            }}, true);
-            const captureAppMetrics = () => {{
+            const sampleWelcome = () => {{
                 const status = document.getElementById('finSplashStatus');
                 if (
                     window.__irTimings.welcomeReadyMs === null &&
                     status?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura'
                 ) window.__irTimings.welcomeReadyMs = performance.now();
-
+                if (window.__irTimings.welcomeReadyMs === null) requestAnimationFrame(sampleWelcome);
+            }};
+            const sampleOperational = () => {{
                 const root = document.getElementById('w');
                 const nav = document.querySelector('.nav');
                 const pages = document.querySelector('.pages');
                 if (
-                    window.__entryClicks > 0 &&
                     window.__irTimings.appOperationalMs === null &&
                     root && !root.classList.contains('app-preparing') &&
                     nav && !nav.hasAttribute('inert') &&
                     pages && !pages.hasAttribute('inert')
                 ) window.__irTimings.appOperationalMs = performance.now();
+                if (window.__irTimings.appOperationalMs === null) requestAnimationFrame(sampleOperational);
             }};
-            new MutationObserver(captureAppMetrics).observe(document.documentElement, {{
-                subtree: true,
-                childList: true,
-                characterData: true,
-                attributes: true,
-                attributeFilter: ['class', 'inert', 'hidden']
-            }});
-            document.addEventListener('DOMContentLoaded', captureAppMetrics, {{once: true}});
+            requestAnimationFrame(sampleWelcome);
+            document.addEventListener('click', event => {{
+                if (event.target && event.target.id === 'finSplashEnter') {{
+                    window.__entryClicks++;
+                    window.__irTimings.entryClickMs ??= performance.now();
+                    requestAnimationFrame(sampleOperational);
+                }}
+            }}, true);
             const observeWelcome = () => {{
                 const button = document.getElementById('finSplashEnter');
                 if (button) window.__welcomeTexts.push(button.textContent.trim());
@@ -660,6 +656,10 @@ class TestWelcomeBrowser(unittest.TestCase):
     def test_mide_pintado_y_primera_vista_utilizable(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
+        page.wait_for_function(
+            "() => window.__irTimings?.welcomeReadyMs !== null",
+            timeout=5000,
+        )
         bienvenida = page.evaluate("""() => {
             const navegacion = performance.getEntriesByType('navigation')[0];
             const fcp = performance.getEntriesByName('first-contentful-paint')[0];
