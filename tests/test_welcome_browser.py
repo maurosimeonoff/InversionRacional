@@ -56,8 +56,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self, storage=None, freeze_auto=False):
-        context = self.browser.new_context(viewport={"width": 1280, "height": 680}, device_scale_factor=1)
+    def new_page(self, storage=None, freeze_auto=False, viewport=None):
+        context = self.browser.new_context(
+            viewport=viewport or {"width": 1280, "height": 680},
+            device_scale_factor=1,
+        )
         page = context.new_page()
         # Seed localStorage before app code runs and simulate a browser that rejects autoplay.
         seed = json.dumps(storage or {}, ensure_ascii=False)
@@ -234,6 +237,70 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(elapsed, 490, f"Welcome state disappeared too early ({elapsed:.1f} ms)")
         self.assertFalse(page.locator(".nav").get_attribute("inert"))
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
+
+
+    def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
+        context, page = self.new_page(
+            freeze_auto=True, viewport={"width": 390, "height": 844}
+        )
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        nav = page.locator(".nav")
+        metrics = page.evaluate("""() => {
+            const nav = document.querySelector('.nav');
+            const ids = ['nav1', 'nav2', 'nav6', 'nav5', 'nav4'];
+            return {
+                clientWidth: nav.clientWidth,
+                scrollWidth: nav.scrollWidth,
+                overflowX: getComputedStyle(nav).overflowX,
+                tabs: ids.map(id => {
+                    const rect = document.getElementById(id).getBoundingClientRect();
+                    return {id, width: rect.width};
+                })
+            };
+        }""")
+        self.assertGreater(metrics["scrollWidth"], metrics["clientWidth"] + 1, metrics)
+        self.assertEqual(len(metrics["tabs"]), 5)
+        self.assertTrue(all(tab["width"] >= 90 for tab in metrics["tabs"]), metrics)
+
+        # The last tab must remain reachable inside the horizontal navigation strip.
+        page.locator("#nav4").click()
+        self.assertEqual(page.locator("#nav4").get_attribute("aria-selected"), "true")
+        nav_scroll = nav.evaluate("(element) => element.scrollLeft")
+        self.assertGreater(nav_scroll, 0, "The last tab was compressed instead of horizontally revealed.")
+
+        page.locator("#nav2").click()
+        page.wait_for_function(
+            "() => document.getElementById('nav2').getAttribute('aria-selected') === 'true' "
+            "&& getComputedStyle(document.getElementById('p2')).display !== 'none'",
+            timeout=5000,
+        )
+        page.wait_for_function(
+            "() => document.getElementById('cch')?._fullLayout "
+            "&& document.getElementById('ct')?.querySelectorAll('tr').length >= 2",
+            timeout=25000,
+        )
+        geometry = page.evaluate("""() => {
+            const rect = selector => {
+                const r = document.querySelector(selector).getBoundingClientRect();
+                return {x: r.x, y: r.y, width: r.width, height: r.height};
+            };
+            return {
+                viewport: {width: innerWidth, height: innerHeight},
+                documentWidth: document.documentElement.scrollWidth,
+                stats: rect('#p2 .stats-overlay'),
+                table: rect('#p2 #ct'),
+                chart: rect('#p2 .chart-panel'),
+                plot: rect('#p2 #cch')
+            };
+        }""")
+        self.assertLessEqual(geometry["documentWidth"], 391, geometry)
+        self.assertGreaterEqual(geometry["stats"]["width"], 340, geometry)
+        self.assertGreaterEqual(geometry["table"]["height"], 50, geometry)
+        self.assertGreaterEqual(geometry["chart"]["width"], 340, geometry)
+        self.assertGreaterEqual(geometry["chart"]["height"], 350, geometry)
+        self.assertGreaterEqual(geometry["plot"]["width"], 320, geometry)
 
     def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
         context, page = self.new_page()

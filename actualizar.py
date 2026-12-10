@@ -4275,6 +4275,66 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}
 #w #p2 .opt-w-layout{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;flex:1 1 0!important;min-height:0!important}
 #w #p2 #optWeightDonut{min-height:0!important}
+
+/* Móvil: navegación horizontal desplazable y Comparativa en flujo vertical medible. */
+@media(max-width:760px){
+  #w .nav{
+    position:sticky!important;top:0;z-index:120;
+    display:flex!important;flex:0 0 auto;flex-direction:row!important;flex-wrap:nowrap!important;
+    align-items:center;width:100%;height:54px;min-height:54px;max-height:54px;
+    gap:6px!important;padding:5px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    overscroll-behavior-x:contain;scrollbar-width:thin;scroll-snap-type:x proximity;
+  }
+  #w .brand{display:none!important}
+  #w .nav-group{display:contents!important}
+  #w .nav-heading{display:none!important}
+  #w .nav button[role="tab"]{
+    display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:94px!important;
+    min-height:40px;justify-content:center!important;padding:8px 11px!important;
+    white-space:nowrap!important;scroll-snap-align:start;
+  }
+  #w .nav button[role="tab"] .nav-icon{flex:0 0 15px;width:15px;height:15px;margin-right:6px}
+  #w .nav-bottom{display:contents!important;flex:0 0 auto!important}
+  #w .nav-bottom button{
+    display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+    min-height:40px;padding:8px 12px!important;white-space:nowrap!important;
+  }
+  #w .pages{
+    container-type:normal!important;height:auto!important;min-height:calc(100vh - 68px);
+    overflow:visible!important;padding:7px 4px!important;
+  }
+  #w .view{height:auto!important;min-height:0!important;overflow:visible!important}
+  #w #p2{
+    display:flex!important;flex-direction:column!important;gap:8px!important;
+    height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
+  }
+  #w #p2>.cmp{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;gap:9px!important;flex:0 0 auto!important;
+    width:100%;height:auto!important;max-height:none!important;min-height:0!important;
+    overflow:visible!important;container-type:normal!important;
+  }
+  #w #p2>.cmp>div{height:auto!important;min-height:0!important;overflow:visible!important}
+  #w #p2 .stats-overlay{
+    order:1;grid-column:1;grid-row:1;height:auto!important;max-height:none!important;
+    min-height:0!important;overflow:visible!important;
+  }
+  #w #p2 .chart-panel{
+    order:2;grid-column:1;grid-row:2;height:390px!important;max-height:390px!important;
+    min-height:390px!important;overflow:hidden!important;
+  }
+  #w #p2 .chart-panel .chart-tools{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    row-gap:5px!important;white-space:normal!important;
+  }
+  #w #p2 .chart-panel .date-controls{flex-wrap:wrap!important;justify-content:flex-start!important}
+  #w #p2 .chart-panel #rangeControls{
+    grid-column:1;justify-content:flex-start!important;flex-wrap:nowrap!important;
+    overflow-x:auto!important;max-width:100%;padding-bottom:2px;
+  }
+  #w #p2 .chart-panel .chart-wrap{flex:1 1 0!important;height:0!important;min-height:0!important}
+  #w #p2 .chart-panel #cch{height:100%!important;min-height:0!important}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
