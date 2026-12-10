@@ -7029,6 +7029,27 @@ def _contenido_despues_del_titulo(nodo):
 def extraer_cache_pagina(ruta="docs/index.html"):
     if not os.path.exists(ruta):
         raise RuntimeError("No existe una página publicada desde la cual iniciar el caché de datos.")
+
+    # La versión externa tiene prioridad; el parser HTML queda como recuperación de páginas legacy.
+    directorio = os.path.dirname(ruta) or "."
+    cache_externo = os.path.join(directorio, "ultima_publicacion.json")
+    if os.path.abspath(cache_externo) != os.path.abspath(ruta) and os.path.isfile(cache_externo):
+        with open(cache_externo, encoding="utf-8") as archivo:
+            payload = json.load(archivo)
+        requeridas = (
+            "D", "meta", "PX", "BRK_FIN", "fechas", "criterios",
+            "salvedades", "comparativa", "subs", "titulo_privados",
+        )
+        if payload.get("schema") != 1 or not all(clave in payload for clave in requeridas):
+            raise RuntimeError("El payload externo publicado no tiene un esquema de caché válido.")
+        if not isinstance(payload["D"], dict) or not all(clave in payload["D"] for clave in ("t", "s", "q", "b")):
+            raise RuntimeError("El payload externo publicado no contiene una cartera válida.")
+        if len(payload["D"]["t"]) != len(payload["D"]["s"]):
+            raise RuntimeError("El payload externo publicado tiene series de cartera desalineadas.")
+        if not isinstance(payload["meta"], dict) or not isinstance(payload["PX"], dict) or not isinstance(payload["BRK_FIN"], dict):
+            raise RuntimeError("El payload externo publicado contiene metadatos incompletos.")
+        return payload
+
     with open(ruta, encoding="utf-8") as archivo:
         fuente = archivo.read()
     decodificador = json.JSONDecoder()

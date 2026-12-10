@@ -2067,6 +2067,9 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_extrae_datos_de_la_pagina_publicada_para_iniciar_el_cache(self):
         payload = app.extraer_cache_pagina()
+        # El payload publicado debe prevalecer sobre cualquier parser de datos embebidos en HTML.
+        self.assertIn("CITAS_BUFFETT", payload)
+        self.assertIn("AYUDA_FUENTES", payload)
 
         self.assertEqual(payload["schema"], 1)
         self.assertIn("consulta", payload["meta"])
