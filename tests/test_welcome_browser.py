@@ -733,8 +733,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIsNotNone(timeline["end"], timeline)
         self.assertIsNotNone(timeline["hidden"], timeline)
         pausa = timeline["hidden"] - timeline["end"]
-        self.assertGreaterEqual(pausa, 140, timeline)
-        self.assertLessEqual(pausa, 600, timeline)
+        self.assertGreaterEqual(pausa, 70, timeline)
+        self.assertLessEqual(pausa, 450, timeline)
         self.assertFalse(page.locator(".nav").get_attribute("inert"))
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
