@@ -2112,6 +2112,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             ruta = os.path.join(directorio, "ultima_publicacion.json")
             with patch.object(app, "CACHE_DATOS", ruta):
                 html = app.renderizar_payload(payload)
+                self.assertFalse(os.path.exists(ruta))  # el render de pruebas no altera el caché canónico
+                html = app.renderizar_payload(payload, guardar_publico=True)
                 with open(ruta, encoding="utf-8") as archivo:
                     raw = archivo.read()
                 import hashlib

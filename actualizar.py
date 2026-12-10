@@ -8794,7 +8794,7 @@ def leer_citas_buffett():
     return citas
 
 
-def renderizar_payload(payload):
+def renderizar_payload(payload, guardar_publico=False):
     subs_html = normalizar_directorio_html(payload["subs"])
     meta_ui = dict(payload["meta"])
     if meta_ui.get("consulta"):
@@ -8812,11 +8812,12 @@ def renderizar_payload(payload):
     serializado = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False)
     import hashlib
     digest = hashlib.sha256(serializado.encode("utf-8")).hexdigest()
-    os.makedirs(os.path.dirname(CACHE_DATOS), exist_ok=True)
-    temporal = CACHE_DATOS + ".tmp"
-    with open(temporal, "w", encoding="utf-8", newline="") as archivo:
-        archivo.write(serializado)
-    os.replace(temporal, CACHE_DATOS)
+    if guardar_publico:
+        os.makedirs(os.path.dirname(CACHE_DATOS), exist_ok=True)
+        temporal = CACHE_DATOS + ".tmp"
+        with open(temporal, "w", encoding="utf-8", newline="") as archivo:
+            archivo.write(serializado)
+        os.replace(temporal, CACHE_DATOS)
 
     return (HTML_T.replace("__PAYLOAD_SHA256__", digest)
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
@@ -8979,7 +8980,7 @@ def construir_desde_cache():
     )
     if nota_calendario not in payload["salvedades"]:
         payload["salvedades"] = payload["salvedades"].replace("</ul>", nota_calendario + "</ul>", 1)
-    return renderizar_payload(payload)
+    return renderizar_payload(payload, guardar_publico=True)
 
 async def construir():
     try:
@@ -9079,7 +9080,7 @@ async def construir():
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
                     subs=subs_h, titulo_privados=titulo_privados)
     guardar_cache(payload)
-    return renderizar_payload(payload)
+    return renderizar_payload(payload, guardar_publico=True)
 
 # ---------- EJECUCIÓN ----------
 EN_COLAB = "google.colab" in sys.modules
