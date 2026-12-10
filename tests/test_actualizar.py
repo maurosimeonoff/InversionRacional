@@ -23,7 +23,7 @@ class CarteraInterfazTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate shared portfolio URLs")
     def test_enlace_compartido_valida_version_y_ponderaciones(self):
         inicio = self.source.index("function decodificarCarteraCompartida(valor){")
-        fin = self.source.index("\\nconst carteraCompartidaUrl", inicio)
+        fin = self.source.index("\nconst carteraCompartidaUrl", inicio)
         funcion = self.source[inicio:fin]
         casos = [
             "v1:34:33:33",
@@ -41,7 +41,7 @@ class CarteraInterfazTests(unittest.TestCase):
         ]
         script = (
             funcion
-            + "\\nconst casos = "
+            + "\nconst casos = "
             + json.dumps(casos)
             + "; console.log(JSON.stringify(casos.map(decodificarCarteraCompartida)));"
         )
@@ -61,7 +61,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("if(valores.length!==1)return {estado:'invalido'};", source)
         self.assertIn("if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};", source)
         inicio = source.index("async function compartirCartera(){")
-        fin = source.index("\\n$('sharePortfolio').addEventListener", inicio)
+        fin = source.index("\n$('sharePortfolio').addEventListener", inicio)
         self.assertNotIn("LS.set(", source[inicio:fin])
         self.assertIn("Ponderación recibida del enlace; no reemplaza la cartera guardada.", source)
         self.assertIn("El enlace de cartera no es válido; se mantuvo la cartera guardada.", source)
