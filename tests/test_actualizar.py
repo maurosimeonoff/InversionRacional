@@ -3901,7 +3901,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(exportado.iloc[1]["url"], "https://archive.yardeni.com/pub/ts85cc.pdf")
 
     def test_csv_auditoria_se_incluye_en_workflows_de_build_y_actualizacion(self):
-        root = os.path.dirname(os.path.dirname(app.__file__))
+        root = os.path.dirname(app.__file__)
         for nombre in ("publicar.yml", "actualizar.yml"):
             with open(os.path.join(root, ".github", "workflows", nombre), encoding="utf-8") as archivo:
                 self.assertIn("docs/ganancias_sp500_auditoria.csv", archivo.read())
