@@ -263,6 +263,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(primera["fuente"])
         self.assertEqual(page.locator("#musicToggle").get_attribute("aria-pressed"), "false")
 
+        page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+            const boton = document.getElementById('finSplashPause');
+            if (boton) window.setTimeout(() => boton.click(), 0);
+        }, {once: true});""")
         page.reload(wait_until="domcontentloaded")
         page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
         segunda = estado()
