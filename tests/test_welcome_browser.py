@@ -102,6 +102,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         page.goto(f"{self.base_url}/docs/index.html", wait_until="domcontentloaded")
         page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
+        # El botón existe en el shell; esperar al mensaje de éxito confirma que el JSON ya fue verificado
+        # y que la cita diaria se inicializó antes de que el test lea localStorage.
+        page.wait_for_function(
+            "() => document.getElementById('finSplashStatus')?.textContent === "
+            "'Ingresando automáticamente al terminar la lectura'",
+            timeout=10000,
+        )
         return context, page
 
 
