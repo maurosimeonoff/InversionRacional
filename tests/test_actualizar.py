@@ -3866,6 +3866,46 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 
 class GananciasSP500Tests(unittest.TestCase):
+    def test_exportacion_auditoria_ganancias_conserva_todas_las_filas_y_metadatos(self):
+        base = pd.DataFrame([
+            {
+                "fecha": "1979-01-01", "precio_indice": 99.93,
+                "ganancia_esperada_12m": 13.0, "pg_futura": 7.6869,
+                "fuente": "Yardeni", "definicion": "Operating EPS forward a 12 meses",
+                "frecuencia": "trimestral",
+                "calidad": "aproximado digitalizado",
+                "tipo_dato": "aproximado_digitalizado", "rol": "principal",
+                "url": "https://archive.yardeni.com/pub/ts85cc.pdf",
+            },
+            {
+                "fecha": "1988-01-01", "precio_indice": 252.0,
+                "ganancia_esperada_12m": 20.0, "pg_futura": 12.6,
+                "fuente": "Yardeni", "definicion": "Operating EPS forward a 12 meses",
+                "frecuencia": "trimestral",
+                "calidad": "aproximado digitalizado",
+                "tipo_dato": "aproximado_digitalizado", "rol": "control_solapamiento",
+                "url": "https://archive.yardeni.com/pub/ts85cc.pdf",
+            },
+        ])
+        with tempfile.TemporaryDirectory() as directorio:
+            destino = os.path.join(directorio, "auditoria.csv")
+            filas = app.exportar_auditoria_ganancias_sp500(base, destino)
+            exportado = pd.read_csv(destino, sep=";", encoding="utf-8-sig", keep_default_na=False)
+        self.assertEqual(filas, 2)
+        self.assertEqual(len(exportado), 2)
+        self.assertEqual(exportado["rol"].tolist(), ["principal", "control_solapamiento"])
+        self.assertEqual(exportado["unidad_precio_indice"].unique().tolist(), ["puntos de índice"])
+        self.assertEqual(exportado["unidad_ganancia_esperada_12m"].unique().tolist(), ["USD por unidad del índice"])
+        self.assertEqual(exportado["unidad_pg_futura"].unique().tolist(), ["razón adimensional"])
+        self.assertTrue({"fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "url"}.issubset(exportado.columns))
+        self.assertEqual(exportado.iloc[1]["url"], "https://archive.yardeni.com/pub/ts85cc.pdf")
+
+    def test_csv_auditoria_se_incluye_en_workflows_de_build_y_actualizacion(self):
+        root = os.path.dirname(os.path.dirname(app.__file__))
+        for nombre in ("publicar.yml", "actualizar.yml"):
+            with open(os.path.join(root, ".github", "workflows", nombre), encoding="utf-8") as archivo:
+                self.assertIn("docs/ganancias_sp500_auditoria.csv", archivo.read())
+
     def test_variaciones_semanales_usan_t_menos_1_y_omiten_semanas_sin_informe(self):
         weekly = pd.DataFrame({
             "fecha": pd.to_datetime(["2026-01-02", "2026-01-09", "2026-01-23"]),
@@ -4169,6 +4209,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('id="spxGrowth"', html)
         self.assertIn('id="spxValuation"', html)
         self.assertIn('id="spxDecompTable"', html)
+        self.assertIn('id="spxExportCSV"', html)
+        self.assertIn('href="ganancias_sp500_auditoria.csv"', html)
         self.assertNotIn('id="spxReturnFive"', html)
         self.assertNotIn("Ganancia realizada TTM", html)
         self.assertNotIn("P/E ex post", html)
