@@ -66,6 +66,7 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `data/ultima_publicacion.json` | Último conjunto de datos validado |
 | `data/sp500_forward_eps_full.csv` | Informes FactSet; la pantalla usa solo precio, EPS forward y P/E forward. Las columnas trailing heredadas no se utilizan |
 | `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md` | Regla visual continua y metadatos obligatorios de auditoría |
+| `docs/ganancias_sp500_auditoria.csv` | Exportación descargable con todas las observaciones de Ganancias, unidades explícitas y metadatos de auditoría |
 | `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
 | `data/sp500_factset_backfill_checks.csv` y `data/sp500_factset_backfill_state.json` | Auditoría del backfill histórico, pendientes HTTP y cursor reanudable |
 | `data/sp500_forward_pe_lseg.csv` | P/E forward mensual del S&P 500, LSEG/IBES publicado por la Reserva Federal |
