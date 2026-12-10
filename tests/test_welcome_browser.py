@@ -623,6 +623,29 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(brk["hasPlotly"], brk)
         self.assertLessEqual(brk["documentWidth"], 391, brk)
 
+    def test_mide_pintado_y_primera_vista_utilizable(self):
+        context, page = self.new_page()
+        self.addCleanup(context.close)
+        metricas = page.evaluate("""() => {
+            const navegacion = performance.getEntriesByType('navigation')[0];
+            const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+            const payload = performance.getEntriesByType('resource').find(
+                x => x.name.includes('ultima_publicacion.json')
+            );
+            const estado = document.getElementById('finSplashStatus');
+            return {
+                first_contentful_paint_ms: fcp ? Math.round(fcp.startTime) : null,
+                payload_ready_ms: Math.round(performance.now()),
+                html_encoded_bytes: navegacion ? navegacion.encodedBodySize : null,
+                payload_encoded_bytes: payload ? payload.encodedBodySize : null,
+                payload_duration_ms: payload ? Math.round(payload.duration) : null,
+                ready: estado?.textContent === 'Ingresando automáticamente al terminar la lectura'
+            };
+        }""")
+        print("IR_WELCOME_METRICS " + json.dumps(metricas, sort_keys=True))
+        self.assertTrue(metricas["ready"], metricas)
+        self.assertGreaterEqual(metricas["payload_ready_ms"], 0)
+
     def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
         context, page = self.new_page()
         self.addCleanup(context.close)

@@ -87,6 +87,30 @@ jobs:
         run: python actualizar.py --refresh-industries-cache
       - name: Regenerar interfaz con el último conjunto de datos validado
         run: python actualizar.py --build-from-cache
+      - name: Medir transferencia de los artefactos publicados (gzip)
+        run: |
+          python - <<'PY'
+          import gzip, json
+          from pathlib import Path
+
+          archivos = {
+              "html": Path("docs/index.html"),
+              "payload": Path("docs/ultima_publicacion.json"),
+          }
+          medidas = {}
+          for nombre, ruta in archivos.items():
+              contenido = ruta.read_bytes()
+              medidas[nombre] = {
+                  "bytes": len(contenido),
+                  "gzip_bytes": len(gzip.compress(contenido, compresslevel=9, mtime=0)),
+              }
+          print("IR_TRANSFER_METRICS " + json.dumps({
+              "artifacts": medidas,
+              "total_bytes": sum(x["bytes"] for x in medidas.values()),
+              "total_gzip_bytes": sum(x["gzip_bytes"] for x in medidas.values()),
+              "compression": "gzip level 9",
+          }, separators=(",", ":")))
+          PY
       - name: Publicar cambios de interfaz
         if: github.event_name != 'pull_request'
         run: |
