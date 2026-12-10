@@ -3531,6 +3531,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-revision b{color:#F2EAF8}
 #w #p6 .spx-error{flex:0 0 auto;margin:0;padding:5px 8px;border:1px solid #7B3B42;border-radius:7px;color:#FFD2D5;background:#2C1117;font-size:10px}
 #w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:27px;margin:0}
+#w #p6 .spx-export{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:4px 9px;border:1px solid #6C4B85;border-radius:6px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 var(--font-ui),sans-serif;text-decoration:none;white-space:nowrap}
+#w #p6 .spx-export:hover{border-color:#C58AFF;background:#2B1D39}
+#w #p6 .spx-export:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
 #w #p6 .spx-period,#w #p6 .spx-scale{display:flex;align-items:center;gap:4px}
 #w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:5px 10px;font:600 11px var(--font-ui),sans-serif;cursor:pointer}
 #w #p6 .spx-period button.on,#w #p6 .spx-scale button.on{border-color:#A100FF;background:#321647;color:#FFF}
@@ -4510,6 +4513,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="spx-scale" role="group" aria-label="Alternar escala logarítmica"><button type="button" id="spxLogToggle" class="on" aria-pressed="true">Escala logarítmica: Sí</button></div>
  <span id="spxUpdated"></span>
+ <a id="spxExportCSV" class="spx-export" href="ganancias_sp500_auditoria.csv" download="ganancias_sp500_auditoria.csv" title="Descarga todas las observaciones y sus metadatos de auditoría">Exportar CSV</a>
 </div>
 <div class="spx-grid">
  <article class="spx-card spx-evolution">
@@ -7157,12 +7161,47 @@ SP500_YARDENI_CSV = os.path.join("data", "sp500_forward_eps_yardeni_1979_1989_sa
 SP500_PRE_FACTSET_CSV = os.path.join("data", "sp500_forward_eps_pre_factset_1988_2017.csv")
 SP500_LSEG_EXTENDIDO_CSV = os.path.join("data", "sp500_forward_eps_lseg_1990_2026.csv")
 SP500_HISTORICO_CSV = os.path.join("data", "sp500_forward_eps_integrado.csv")
+SP500_AUDITORIA_PUBLICA_CSV = os.path.join("docs", "ganancias_sp500_auditoria.csv")
 SP500_BACKFILL_CHECKS = os.path.join("data", "sp500_factset_backfill_checks.csv")
 SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
 SP500_BACKFILL_MIN_DATE = "2007-01-01"
 SP500_BACKFILL_PARSER_VERSION = "v1"
 SP500_BACKFILL_REQUEST_DELAY_SECONDS = 1.0
 SP500_BACKFILL_RETRY_COOLDOWN_HOURS = 18
+
+
+def exportar_auditoria_ganancias_sp500(datos, destino=None):
+    """Publica todas las observaciones auditables con unidades y metadatos explícitos."""
+    columnas = [
+        "fecha", "precio_indice", "ganancia_esperada_12m", "pg_futura",
+        "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
+    ]
+    if datos is None or datos.empty:
+        return 0
+    faltantes = set(columnas).difference(datos.columns)
+    if faltantes:
+        raise ValueError("El histórico de auditoría no contiene las columnas: " + ", ".join(sorted(faltantes)))
+
+    salida = datos.loc[:, columnas].copy()
+    salida.insert(2, "unidad_precio_indice", "puntos de índice")
+    salida.insert(4, "unidad_ganancia_esperada_12m", "USD por unidad del índice")
+    salida.insert(6, "unidad_pg_futura", "razón adimensional")
+    destino = destino or SP500_AUDITORIA_PUBLICA_CSV
+    os.makedirs(os.path.dirname(destino) or ".", exist_ok=True)
+    temporal = destino + ".tmp"
+    salida.to_csv(temporal, index=False, sep=";", encoding="utf-8-sig", lineterminator="\\r\\n")
+    os.replace(temporal, destino)
+    return len(salida)
+
+
+def generar_exportacion_auditoria_ganancias_sp500():
+    if not os.path.isfile(SP500_HISTORICO_CSV):
+        raise RuntimeError("No existe el histórico canónico de Ganancias para publicar su exportación.")
+    datos = pd.read_csv(SP500_HISTORICO_CSV)
+    cantidad = exportar_auditoria_ganancias_sp500(datos)
+    if cantidad <= 0:
+        raise RuntimeError("El histórico canónico de Ganancias está vacío; se canceló la publicación del CSV.")
+    return cantidad
 
 
 def actualizar_series_valoracion_sp500():
@@ -9030,6 +9069,7 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
             return
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
         os.makedirs("docs", exist_ok=True)
+        filas_auditoria = generar_exportacion_auditoria_ganancias_sp500()
         open("docs/index.html", "w", encoding="utf-8").write(pagina(frag))
         open("docs/404.html", "w", encoding="utf-8").write(pagina_404())
         modo = "caché validado" if "--build-from-cache" in sys.argv else "datos actualizados"
