@@ -18,6 +18,14 @@ HTML_PATH = ROOT / "docs" / "index.html"
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        # Simulate GitHub Pages: /InversionRacional/ is served from the local docs/ folder.
+        if path.startswith("/InversionRacional/"):
+            path = "/docs/" + path[len("/InversionRacional/"):]
+        elif path.rstrip("/") == "/InversionRacional":
+            path = "/docs/"
+        return super().translate_path(path)
+
     def log_message(self, format, *args):
         pass
 
