@@ -2286,6 +2286,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         self.assertIn("finSplashEnter.textContent='Ingresando';", source)
         self.assertIn("finSplashEnter.setAttribute('aria-busy','true');", source)
+        self.assertLess(source.index("window.setTimeout(iniciarCuentaInicio,180);"), source.index("if(typeof Plotly==='undefined')"))
+        self.assertIn("Los gráficos no están disponibles en esta sesión.", source)
         self.assertIn("Math.max(0,500-(performance.now()-finSplashIngresoManualDesde))", cierre)
 
     def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
@@ -2305,10 +2307,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio = source.index("actualizarAntiguedad();")
         fin = source.index("})();", inicio)
         arranque = source[inicio:fin]
-        self.assertLess(
-            arranque.index("show(rutaNumero(),false);"),
-            arranque.index("app.classList.remove('app-preparing')")
-        )
+        mostrar = arranque.index("show(rutaNumero(),false);")
+        entrada_directa = arranque.index("if(entradaDirectaPrivados){", mostrar)
+        self.assertLess(mostrar, entrada_directa)
+        self.assertIn("app.classList.remove('app-preparing')", arranque[entrada_directa:])
         self.assertIn("iniciarMusicaPreferida();", arranque)
 
     def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
@@ -2320,6 +2322,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("event.isTrusted", audio)
         self.assertIn("sonidoInicio.muted=true", audio)
         self.assertIn("sonidoInicio.play()", audio)
+        self.assertIn("temporizador=window.setTimeout(finalizar,7000);", audio)
+        self.assertIn("window.clearTimeout(temporizador);", audio)
         self.assertIn("sonidoInicioHabilitado=true", audio)
         self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", audio)
         self.assertIn("window.addEventListener('keydown',prepararAudioLectura", audio)
@@ -3583,10 +3587,30 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn('id="finSplashQuoteCount"', source)
         self.assertIn("total.toLocaleString('en-US')", source)
-        self.assertIn("una nueva por día", source)
-        self.assertIn("ir_buffett_cita_diaria_v1", source)
-        self.assertIn("diaria.fecha===hoy", source)
-        self.assertNotIn("una nueva por visita", source)
+        self.assertIn("ideas · aleatoria, sin repetición", source)
+        self.assertIn("function elegirIndiceCitaBuffett(", source)
+        self.assertNotIn("ir_buffett_cita_diaria_v1", source)
+        self.assertNotIn("diaria.fecha===hoy", source)
+        self.assertNotIn("una nueva por día", source)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test random Buffett welcome selection")
+    def test_bienvenida_elije_ideas_aleatorias_sin_repetir_hasta_agotar_el_catalogo(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function elegirIndiceCitaBuffett(")
+        fin = source.index("const CITA_BUFFETT_ACTUAL=", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + ";const total=4;"
+            + "const a=elegirIndiceCitaBuffett(total,[],()=>0);"
+            + "const b=elegirIndiceCitaBuffett(total,a.vistos,()=>0);"
+            + "const c=elegirIndiceCitaBuffett(total,b.vistos,()=>0);"
+            + "const d=elegirIndiceCitaBuffett(total,c.vistos,()=>0);"
+            + "const e=elegirIndiceCitaBuffett(total,d.vistos,()=>0);"
+            + "console.log(JSON.stringify([a.indice,b.indice,c.indice,d.indice,e.indice,e.vistos]));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), [0, 1, 2, 3, 0, [0]])
 
     def test_control_de_avance_buffett_registra_el_lote_y_las_cartas_pendientes(self):
         ruta = os.path.join(os.path.dirname(app.__file__), "data", "buffett_pendientes.json")
