@@ -19,6 +19,11 @@ import pandas as pd
 import actualizar as app
 
 
+def leer_fuente_actualizar():
+    with open(app.__file__, encoding="utf-8") as archivo:
+        return archivo.read()
+
+
 class CarteraInterfazTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate shared portfolio URLs")
     def test_enlace_compartido_valida_version_y_ponderaciones(self):
@@ -604,7 +609,7 @@ class CarteraInterfazTests(unittest.TestCase):
 
 class SectoresGICSTests(unittest.TestCase):
     def test_color_inmobiliario_respeta_la_paleta_violeta_rosa_y_gris(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("const COLORES_SECTOR=['#A100FF','#7500C0','#460073','#B455AA','#A055F5','#BE82FF','#DCAFFF','#E6DCFF','#FF50A0','#0041F0','#A2A2A0'];", source)
         self.assertNotIn("#00FFFF", source)
 
@@ -1312,7 +1317,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
 
     def test_qqq_web_abre_la_pagina_oficial_y_pulsa_see_all_holdings(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn('LANDINGS = ("https://www.invesco.com/qqq-etf/en/about.html",)', source)
         self.assertIn('pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last', source)
         self.assertIn("await boton.click(timeout=15000)", source)
@@ -2103,7 +2108,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_convencion_numerica_usa_coma_miles_y_punto_decimal_en_todas_las_vistas(self):
         self.assertEqual(f"{1234567.89:,.2f}", "1,234,567.89")
         self.assertEqual(app.fmt_mil_millones(1_234_567_890_000), "US$ 1,234.6 mil millones")
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
@@ -2235,7 +2240,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_comparativa_usa_close_y_reinvierte_dividendos_netos(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function ser(k){")
         fin = source.index("\nfunction cart", inicio)
         funcion = source[inicio:fin]
@@ -2262,7 +2267,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_bienvenida_visible_desde_el_primer_pintado_y_cartera_oculta_hasta_ingresar(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         html = app.renderizar_payload(app.leer_cache())
         self.assertIn('<div class="fin-splash" id="finSplash"', html)
         self.assertIn("Preparando una idea de Warren Buffett…", html)
@@ -2284,7 +2289,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Math.max(0,500-(performance.now()-finSplashIngresoManualDesde))", cierre)
 
     def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("ir:'/InversionRacional/privados'", source)
         self.assertIn("const entradaDirectaPrivados=rutaNumero()===4;", source)
 
@@ -2307,7 +2312,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("iniciarMusicaPreferida();", arranque)
 
     def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("// El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.")
         fin = source.index("let finSplash=document.getElementById", inicio)
         audio = source[inicio:fin]
@@ -2337,7 +2342,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_resultados_brk_renderiza_con_datos_validados_sin_error_de_inicializacion(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function renderBrkFinanzas(){")
         fin = source.index("\nconst spxPeriod", inicio)
         funcion = source[inicio:fin]
@@ -2373,7 +2378,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
 
     def test_musica_de_fondo_opcional_persistente_y_con_transiciones(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn('id="musicToggle"', source)
         self.assertIn('aria-pressed="false"', source)
         self.assertIn("ir_musica_fondo", source)
@@ -2412,7 +2417,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("PAUSA_MUSICA_POST_ENTRADA_MS=600", source)
         self.assertNotIn("const entradaSonido=reproducirSonidoInicio();\n  iniciarMusicaPreferida();", source)
     def test_bienvenida_sin_scroll_y_ayuda_contextual_cabe_en_una_pantalla(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("body:has(#w.app-preparing)", source)
         self.assertIn("html:has(#w .fin-splash:not(.is-hidden))", source)
         self.assertIn("#w .fin-splash{overflow:hidden!important", source)
@@ -2438,7 +2443,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("no constituye asesoramiento financiero", html)
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
@@ -2459,7 +2464,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertGreater(valores["monthly"], valores["daily"])
 
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
@@ -2480,7 +2485,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("vol:", funcion)
 
     def test_friccion_se_aplica_a_compras_y_ventas_y_afecta_el_optimo(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
@@ -2511,7 +2516,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
@@ -2549,7 +2554,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Rebalanceo:", draw)
 
     def test_arrastre_del_corte_ajusta_entrenamiento_en_pasos_de_diez(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function porcentajeEntrenamientoDesdeCorte(")
         fin = source.index("function calcularOptimo", inicio)
         funcion = source[inicio:fin]
@@ -2564,7 +2569,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
 
     def test_optimo_separa_entrenamiento_y_validacion_con_ventanas_adaptativas(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function resultadoOptimizacion(){")
         fin = source.index("\nfunction serieCombinada", inicio)
         funciones = source[inicio:fin]
@@ -2601,7 +2606,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("short:trainDays<2*365.25||testDays<.5*365.25", funciones)
 
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function ventanaOptimizacion(a,b,series){")
         fin = source.index("\nfunction calcularOptimo", inicio)
         funcion = source[inicio:fin]
@@ -2617,7 +2622,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(json.loads(resultado.stdout), [70, 80, 60])
 
     def test_comparativa_cabe_sin_scroll_vertical_interno(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("#w #p2 .stats-overlay{", source)
         self.assertIn("grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;", source)
         self.assertIn("grid-template-rows:minmax(0,1fr)!important;", source)
@@ -2636,7 +2641,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("result.frontier.map", source)
 
     def test_comparativa_inicializa_plotly_con_el_panel_visible_y_recupera_resize(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("function programarComparativaVisible(redibujar=true){", source)
         self.assertIn("panel.getBoundingClientRect()", source)
         self.assertIn("caja.width<120||caja.height<160", source)
@@ -2647,7 +2652,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("El panel del gráfico no obtuvo dimensiones suficientes.", source)
 
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
         self.assertNotIn('class="delta-help"', source)
         self.assertNotIn('id="deltaHint"', source)
@@ -2679,7 +2684,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
     def test_comparativa_muestra_metadatos_junto_a_cada_titulo_y_expande_graficos(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn('<div class="ctl cmp-toolbar" id="cc">', source)
         self.assertIn('<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>', source)
         self.assertIn('grid-template-rows:auto auto!important;', source)
@@ -2744,7 +2749,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test comparison date ranges")
     def test_formato_tramo_comparativa_muestra_fechas_y_anios_sin_ruedas(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function formatoTramoComparativa(desde,hasta){")
         fin = source.index("function fm(", inicio)
         funcion = source[inicio:fin]
@@ -2760,7 +2765,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(resultado.stdout.strip(), "10/03/1999 a 03/08/2018 · 19.4 años")
 
     def test_distancia_hasta_maximo_mide_la_suba_necesaria_para_recuperar_el_pico(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
@@ -2781,7 +2786,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(math.isclose(valores["SPY"]["mdd"], -9.0909090909, abs_tol=1e-8))
 
     def test_composicion_de_carteras_y_redondeo_suman_cien(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertNotIn('<table id="allocTable"></table>', source)
         self.assertIn('<table id="ct"></table>', source)
         self.assertIn("function renderEstadisticos(result,st)", source)
@@ -2819,7 +2824,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(all(sum(v)==100 for v in valores))
 
     def test_serie_sintetica_compone_los_activos_sin_rebalanceo(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function serieCombinada(weights,keys,first,last,plan){")
         fin = source.index("\nfunction obtenerSerieOpt", inicio)
         funcion = source[inicio:fin]
@@ -2838,7 +2843,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(math.isclose(valores[2],110.5,abs_tol=1e-9))
 
     def test_periodo_1d_usa_las_dos_ultimas_ruedas_y_periodos_se_anclan_al_ultimo_cierre(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
         fin = source.index("\nfunction aplicarFechas", inicio)
         funcion = source[inicio:fin]
@@ -2854,7 +2859,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("cache.claveOpt", source)
 
     def test_anillo_optimo_usa_el_espacio_libre_y_se_ajusta_al_panel(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("#w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}", source)
         self.assertIn("grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important", source)
         self.assertIn("autosize:true", source)
@@ -2862,7 +2867,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Plotly.Plots.resize(grafico)", source)
 
     def test_eje_derecho_ponderacion_muestra_cobertura_acumulada_porcentual(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("tickformat:'.0f',ticksuffix:'%'", source)
         self.assertIn("const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25))", source)
         self.assertIn("const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje)", source)
@@ -2871,7 +2876,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'", source)
 
     def test_cambiar_1d_a_1s_refresca_desde_fechas_ancladas_al_ultimo_cierre(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
         fin = source.index("\nfunction aplicarFechas", inicio)
         funcion = source[inicio:fin]
@@ -2906,7 +2911,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("uirevision:'comparativa-base100-v6-rango-'+PX.f[ca]+'-'+PX.f[cb]", draw)
 
     def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
@@ -2951,7 +2956,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("cor", weekly_values["SPY"])
 
     def test_todos_los_rangos_secuencia_completa_y_limites_por_cobertura(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function clavesBaseSeleccionadas(){")
         fin = source.index("\nfunction aplicarPeriodo", inicio)
         cobertura = source[inicio:fin]
@@ -2990,7 +2995,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_comparativa_mide_metricas_en_prueba_y_grafica_dos_bases(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
@@ -3035,7 +3040,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_todas_las_combinaciones_de_activos_y_delta_actualizan_estadisticos(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
@@ -3078,7 +3083,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["probadas"], 32 * ((7 * 7 + 8 * 8) - 6 - 7))
 
     def test_cache_de_comparativa_no_reoptimiza_por_cambios_de_presentacion(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function resultadoOptimizacion(){")
         fin = source.index("\nfunction ventanaOptimizacion", inicio)
         resultado_opt = source[inicio:fin]
@@ -3103,7 +3108,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["llamadasOptimo"], 3)
 
     def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_aaaa(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn('id="dateFromText"', source)
         self.assertIn('id="dateToText"', source)
         self.assertIn('placeholder="dd/mm/aaaa"', source)
@@ -3119,7 +3124,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["display"], "01/12/2026")
 
     def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
             self.assertIn('data-period="'+periodo+'"', source)
         self.assertIn('data-period="ytd">Año', source)
@@ -3146,7 +3151,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("rangeselector:{", source)
 
     def test_resultado_operativo_se_integra_en_sankey_y_margen_en_titulo(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertNotIn('id="brkSummary"', source)
         self.assertIn('id="brkFinTitle">Resultados de Berkshire Hathaway</h1>', source)
         self.assertNotIn('class="brk-ir-link"', source)
@@ -3183,7 +3188,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("segmentos_no_negativos", source)
 
     def test_historial_comparativo_usa_base_100_y_dos_series_de_origen(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function drawC(){")
         fin = source.index("\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
@@ -3230,7 +3235,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_nota_y_corte_muestran_porcentaje_de_entrenamiento_configurable(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("Ajuste '+trainPct+'%'+(tramo?': '+tramo:'')", source)
         self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", source)
         self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", source)
@@ -3246,7 +3251,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_selector_unico_controla_series_y_diferencial_independiente(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function drawC(){")
         fin = source.index("\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
@@ -3279,7 +3284,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(C.dA&&C.dB&&C.dA!==C.dB&&st)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
@@ -3373,7 +3378,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('#w #p2[style*="display: none"]{display:none!important}', html)
 
     def test_diseno_general_mas_legible_en_las_seis_solapas(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("--accent:#A100FF", source)
         self.assertIn("--font-display:\"Source Serif 4\"", source)
         self.assertIn("columns:2", source)
@@ -3575,7 +3580,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(any("sep1826.pdf" in c["url"] for c in citas))
         normalizados = [re.sub(r"\s+", " ", c["text"].strip()).casefold() for c in citas]
         self.assertEqual(len(normalizados), len(set(normalizados)))
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn('id="finSplashQuoteCount"', source)
         self.assertIn("total.toLocaleString('en-US')", source)
         self.assertIn("una nueva por día", source)
@@ -3624,7 +3629,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(len(set(control["completed_years"] + control["pending_years"])), 48)
 
     def test_ayuda_contextual_cubre_cinco_pantallas_sin_scroll_y_sin_tab_metodologia(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertNotIn('id="nav3"', source)
         self.assertNotIn('<section id="p3"', source)
         self.assertNotIn("3:'metodologia'", source)
@@ -3701,7 +3706,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
 
     def test_selector_fechas_acepta_anios_de_dos_y_cuatro_digitos(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function fechaDMYtoISO(")
         fin = source.index("function fechaISOtoDMY(", inicio)
         funcion = source[inicio:fin]
@@ -3713,7 +3718,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
 
 
     def test_botones_portafolio_y_vacio_fueron_retirados(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertNotIn('id="cp"', source)
         self.assertNotIn('id="cv"', source)
         self.assertNotIn("$('cp').onclick", source)
@@ -3727,7 +3732,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the comparison selector")
     def test_portafolio_excluye_optimo_si_no_hay_resultado_en_cache(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function selK(){")
         fin = source.index("function metricasSerie", inicio)
         funcion = source[inicio:fin]
@@ -3745,7 +3750,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         self.assertEqual(valores["con"], ["CG", "OPT", "SPY", "QQQ", "BRK-A"])
 
     def test_diseno_aplica_escala_legible_y_tokens_compartidos(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC", source)
         self.assertIn("--optimal:#BE82FF;--portfolio:#FFFFFF", source)
         self.assertIn("--positive:#8CE1AA;--negative:#FF9A9D", source)
@@ -3759,7 +3764,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the continuous wide-universe optimizer")
 class OptimizadorAmplioTests(unittest.TestCase):
     def test_todos_distribuye_el_capital_en_el_simplex_sin_incrementos_fijos(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("const OPT_BASE=")
         fin = source.index("function drawMarkowitz(", inicio)
         codigo = source[inicio:fin]
@@ -3789,7 +3794,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertLess(valores["evaluations"], 1000)
 
     def test_ratio_es_cagr_sobre_volatilidad_negativa_propia(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
@@ -3809,7 +3814,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertTrue(math.isclose(valores["score"], valores["cagr"] / valores["vol"], rel_tol=1e-12))
 
     def test_otro_no_menciona_la_busqueda_por_haz_ni_el_paso_del_cinco(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
         self.assertIn("searchMethod:'multi-start'", source)
         self.assertNotIn("searchStepPct", source)
@@ -3836,7 +3841,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
 
 
     def test_comparativa_objetivo_original_equiponderada_y_etiquetas(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn('Ajuste <select id="trainPct"', source)
         self.assertIn('<option value="0">0%</option>', source)
         self.assertIn('<option value="">Ninguno</option>', source)
@@ -3863,7 +3868,7 @@ class UniversoComparativaTests(unittest.TestCase):
         self.assertIn("Bitcoin Trust ETF", app.NOMBRES_ETF["GBTC"])
 
     def test_otro_no_puede_agregar_series_individuales_ni_multiples(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';", source)
         self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
         self.assertIn("searchMethod:'multi-start'", source)
@@ -3890,7 +3895,7 @@ class UniversoComparativaTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the browser-side series cache")
 class CacheComparativaTests(unittest.TestCase):
     def test_equiponderada_se_cachea_y_se_invalida_solo_por_insumos(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function obtenerSerieEquiponderada(){")
         fin = source.index("\nfunction get(k){", inicio)
         funcion = source[inicio:fin]
@@ -3917,7 +3922,7 @@ class CacheComparativaTests(unittest.TestCase):
         self.assertEqual(valores["first"], 5)
 
     def test_boton_optimo_se_bloquea_si_la_frontera_incluye_otro_activo(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function sincronizarAplicarOptimo(){")
         fin = source.index("\nfunction initC", inicio)
         funcion = source[inicio:fin]
@@ -3942,7 +3947,7 @@ class CacheComparativaTests(unittest.TestCase):
 class GraficoComparativaRenderTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test chart recovery")
     def test_reconstruye_el_grafico_si_plotly_react_falla(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function renderizarGraficoComparativa(")
         fin = source.index("\nfunction drawC(){", inicio)
         funcion = source[inicio:fin]
@@ -3972,7 +3977,7 @@ class GraficoComparativaRenderTests(unittest.TestCase):
 
 class RegresionesInterfazTests(unittest.TestCase):
     def test_comparativa_define_fuente_grafico_antes_de_la_anotacion_del_corte(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         inicio = source.index("function drawC(){")
         fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
@@ -3980,7 +3985,7 @@ class RegresionesInterfazTests(unittest.TestCase):
         self.assertIn("size:fuenteGrafico", draw)
 
     def test_titulo_de_consolidado_refleja_solo_las_fuentes_activas(self):
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn(
             "$('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');",
             source,
@@ -4324,7 +4329,7 @@ class GananciasSP500Tests(unittest.TestCase):
         payload = app.leer_cache()
         payload["SPX"] = app.procesar_datos_sp500()
         html = app.renderizar_payload(payload)
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
 
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
@@ -4429,7 +4434,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
     def test_backfill_factset_es_manual_y_limitado_a_tandas_pequenas(self):
         workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/backfill-factset.yml"), encoding="utf-8").read()
-        source = open(app.__file__, encoding="utf-8").read()
+        source = leer_fuente_actualizar()
         self.assertIn("type: number", workflow)
         self.assertIn("default: 3", workflow)
         self.assertIn("SP500_BACKFILL_MAX_DAYS", workflow)
