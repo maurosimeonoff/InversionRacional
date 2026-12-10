@@ -3636,6 +3636,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         with open(os.path.join(os.path.dirname(app.__file__), "README.md"), encoding="utf-8") as archivo:
             documentacion = archivo.read()
         self.assertIn("## Metodología y criterios de cálculo", documentacion)
+        self.assertIn('<a id="metodologia-y-criterios-de-calculo"></a>', documentacion)
         for criterio in ("Retorno total:", "Comparativa:", "Ganancias del S&P 500:", "Integridad:"):
             self.assertIn(criterio, documentacion)
         self.assertIn('role="dialog" aria-modal="true"', source)
