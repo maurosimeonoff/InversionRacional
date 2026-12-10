@@ -5343,6 +5343,7 @@ async function copiarTextoCompartido(texto){
   return copiado;
 }
 async function compartirCartera(){
+  const campo=$('carteraShareFallback');if(campo)campo.hidden=true;
   const url=new URL(window.location.href);
   url.searchParams.set(CARTERA_SHARE_PARAM,'v1:'+w.S+':'+w.Q+':'+w.B);
   const copiado=await copiarTextoCompartido(url.toString());
@@ -5355,6 +5356,10 @@ if(carteraCompartidaUrl.estado==='invalido'){
   mostrarEstadoCarteraCompartida('El enlace de cartera no es válido; se mantuvo la cartera guardada.');
 }else if(carteraCompartidaUrl.estado==='valido'){
   mostrarEstadoCarteraCompartida('Ponderación recibida del enlace; no reemplaza la cartera guardada.');
+  const guardada=pesosGuardadosCartera;
+  const base=guardada&&[guardada.S,guardada.Q,guardada.B].every(x=>Number.isInteger(x)&&x>=0&&x<=100)&&guardada.S+guardada.Q+guardada.B===100
+    ? guardada : {S:M.w[0],Q:M.w[1],B:M.w[2]};
+  if(w.S!==base.S||w.Q!==base.Q||w.B!==base.B)marcarCarteraDirty();
 }
 $('restore').onclick=()=>{
   limpiarNavegacion();
