@@ -4750,32 +4750,37 @@ document.addEventListener('keydown',e=>{
   }
 });
 
+function elegirIndiceCitaBuffett(total,vistos,aleatorio=Math.random){
+  const recorridos=Array.from(new Set((Array.isArray(vistos)?vistos:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<total)));
+  let disponibles=Array.from({length:total},(_,i)=>i).filter(i=>!recorridos.includes(i));
+  if(!disponibles.length){
+    const anterior=recorridos[recorridos.length-1];
+    recorridos.length=0;
+    disponibles=Array.from({length:total},(_,i)=>i);
+    if(disponibles.length>1)disponibles=disponibles.filter(i=>i!==anterior);
+  }
+  if(!disponibles.length)return {indice:-1,vistos:[]};
+  const muestra=Number(aleatorio());
+  const posicion=Math.max(0,Math.min(disponibles.length-1,Math.floor((Number.isFinite(muestra)?muestra:0)*disponibles.length)));
+  const indice=disponibles[posicion];
+  recorridos.push(indice);
+  return {indice,vistos:recorridos};
+}
 const CITA_BUFFETT_ACTUAL=(function(){
-  const clave='ir_buffett_citas_v1',claveDiaria='ir_buffett_cita_diaria_v1';
+  const clave='ir_buffett_citas_v1';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por día';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · aleatoria, sin repetición';
   if(!total)return null;
-  const ahora=new Date(),dos=n=>String(n).padStart(2,'0');
-  const hoy=ahora.getFullYear()+'-'+dos(ahora.getMonth()+1)+'-'+dos(ahora.getDate());
-  let vistos=[],diaria=null;
+  let vistos=[];
   try{
     const guardado=JSON.parse(localStorage.getItem(clave)||'[]');
-    if(Array.isArray(guardado))vistos=guardado.filter(i=>Number.isInteger(i)&&i>=0&&i<total);
-    diaria=JSON.parse(localStorage.getItem(claveDiaria)||'null');
+    if(Array.isArray(guardado))vistos=guardado;
   }catch(e){}
-  let indice=diaria&&diaria.fecha===hoy&&Number.isInteger(diaria.indice)&&diaria.indice>=0&&diaria.indice<total
-    ?diaria.indice:-1;
-  if(indice<0){
-    let disponibles=Array.from({length:total},(_,i)=>i).filter(i=>!vistos.includes(i));
-    if(!disponibles.length){vistos=[];disponibles=Array.from({length:total},(_,i)=>i);}
-    indice=disponibles[Math.floor(Math.random()*disponibles.length)];
-  }
-  if(!vistos.includes(indice))vistos.push(indice);
-  try{
-    localStorage.setItem(clave,JSON.stringify(vistos));
-    localStorage.setItem(claveDiaria,JSON.stringify({fecha:hoy,indice}));
-  }catch(e){}
+  const seleccion=elegirIndiceCitaBuffett(total,vistos);
+  const indice=seleccion.indice;
+  vistos=seleccion.vistos;
+  try{localStorage.setItem(clave,JSON.stringify(vistos));}catch(e){}
   const cita=CITAS_BUFFETT[indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
@@ -4794,7 +4799,7 @@ if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
-if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
+
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const CARTERA_SHARE_PARAM='cartera';
 function decodificarCarteraCompartida(valor){
@@ -6784,6 +6789,8 @@ function reproducirSonidoInicio(){
     };
     sonidoInicio.addEventListener('ended',finalizar,{once:true});
     sonidoInicio.addEventListener('error',finalizar,{once:true});
+    // El ingreso nunca depende de que el navegador resuelva la promesa de play().
+    temporizador=window.setTimeout(finalizar,7000);
     try{
       sonidoInicio.loop=false;
       try{sonidoInicio.currentTime=0;}catch(e){}
@@ -6795,6 +6802,7 @@ function reproducirSonidoInicio(){
         fundirSonidoInicio();
         const duracion=Number.isFinite(sonidoInicio.duration)&&sonidoInicio.duration>0
           ?sonidoInicio.duration*1000+350:7000;
+        window.clearTimeout(temporizador);
         temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
       }).catch(finalizar);
     }catch(e){finalizar();}
@@ -7062,6 +7070,21 @@ function actualizarAntiguedad(){
   });
 }
 actualizarAntiguedad();
+if(typeof Plotly==='undefined'){
+  const aviso='<div class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly). Los gráficos no están disponibles en esta sesión.</div>';
+  for(const id of ['g2','g3','cch','brkFlow','spxGrowth','spxValuation']){
+    const contenedor=$(id);if(contenedor)contenedor.innerHTML=aviso;
+  }
+  $('st').textContent='Los datos están cargados; falta la biblioteca de gráficos. Recargá la página para reintentar.';
+  sync();marcarPreset(presetActivo,false);
+  if(entradaDirectaPrivados){
+    const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages'),app=document.getElementById('w');
+    if(nav)nav.removeAttribute('inert');
+    if(paginas)paginas.removeAttribute('inert');
+    if(app)app.classList.remove('app-preparing');
+  }
+  return;
+}
 sync();marcarPreset(presetActivo,false);show(rutaNumero(),false);
 if(entradaDirectaPrivados){
   const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages'),app=document.getElementById('w');
