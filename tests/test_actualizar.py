@@ -2125,6 +2125,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("crypto.subtle.digest('SHA-256'", html)
         self.assertIn("new TextDecoder('utf-8')", html)
         self.assertIn("Reintentar carga", html)
+        self.assertIn("Ingresando automáticamente al terminar la lectura", html)
         self.assertEqual(externo["D"], payload["D"])
         self.assertEqual(externo["PX"], payload["PX"])
         self.assertTrue(externo["AYUDA_FUENTES"])

@@ -4605,6 +4605,7 @@ try{
 }
 const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
  AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
+const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent='Ingresando automáticamente al terminar la lectura';
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
