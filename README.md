@@ -74,8 +74,10 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `data/sp500_forward_eps_yardeni_1979_1989_samples.csv` | 36 muestras trimestrales Yardeni 1979–1987 y 8 controles 1988–1989; digitalización aproximada |
 | `data/sp500_forward_eps_integrado.csv` | Histórico principal integrado con metadatos y controles de solapamiento |
 | `data/sp500_price_monthly.csv` | Índice mensual de precio S&P 500 (^GSPC), sin dividendos |
-| `docs/index.html` | Shell visual publicado (se genera solo; 317.543 bytes sin comprimir / 77.823 bytes gzip) |
-| `docs/ultima_publicacion.json` | Payload canónico versionado (8.384.480 bytes / 2.147.081 bytes gzip); URL con SHA-256, carga verificada y compartida por Pages y el generador |
+| `docs/index.html` | Shell visual publicado (se genera solo; 317.543 bytes; gzip nivel 9 estimado localmente: 77.824 bytes) |
+| `docs/ultima_publicacion.json` | Payload canónico versionado (8.386.514 bytes; gzip nivel 9 estimado localmente: 2.147.121 bytes); URL con SHA-256, carga verificada y compartida por Pages y el generador |
+
+> Los tamaños gzip son estimaciones locales con compresión nivel 9. No equivalen a los bytes realmente transferidos por GitHub Pages, que dependen de compresión HTTP, cabeceras, CDN y caché.
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida; procedencia y licencia documentadas en `docs/media/README.md` |
 | `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
 | `data/buffett_citas.json` | Banco editorial de citas traducidas y lecciones no literales, vinculadas a las fuentes originales (1977–2026) |
