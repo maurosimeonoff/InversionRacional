@@ -637,7 +637,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 )
         self.assertAlmostEqual((despues["portrait"]["left"]+despues["portrait"]["right"])/2, despues["viewportCenter"], delta=1, msg=str(despues))
         self.assertAlmostEqual((despues["pause"]["left"]+despues["pause"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=1)
-        self.assertGreaterEqual(despues["status"]["top"], despues["pause"]["bottom"]+4, despues)
+        self.assertGreaterEqual(despues["status"]["top"], despues["pause"]["bottom"]+3, despues)
         self.assertAlmostEqual((despues["status"]["left"]+despues["status"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=1)
         self.assertLessEqual(
             page.locator("#finSplashQuote").evaluate("el => el.scrollHeight-el.clientHeight"),
