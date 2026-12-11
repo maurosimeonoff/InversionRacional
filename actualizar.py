@@ -9442,6 +9442,9 @@ async def construir():
 EN_COLAB = "google.colab" in sys.modules
 
 def actualizar_narrativa_seguro():
+    if os.environ.get("IR_SKIP_NARRATIVA") == "1":
+        print("Narrativa omitida durante pruebas; se actualiza en el paso de publicación.")
+        return None
     try:
         from narrativa import actualizar_narrativa
         resultado = actualizar_narrativa()
