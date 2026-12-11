@@ -998,6 +998,75 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
 
+    def test_reanudacion_sincroniza_sonido_guino_y_fundido_final(self):
+        context, page = self.new_page(freeze_auto=True, hold_payload=True)
+        self.addCleanup(context.close)
+        page.locator("#finSplashPause").click()
+        self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Reanudar lectura")
+        page.evaluate("window.__irReleasePayload()")
+        page.wait_for_function(
+            "() => document.getElementById('finSplashQuote')?.textContent.trim() "
+            "&& !document.getElementById('finSplashQuote').textContent.includes('Preparando una idea')",
+            timeout=10000,
+        )
+        page.wait_for_function(
+            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Lectura pausada')",
+            timeout=10000,
+        )
+        page.evaluate("""() => {
+            window.__resumeTimeline = {
+                sound: null, winkStart: null, winkEnd: null, hidden: null
+            };
+            const timeline = window.__resumeTimeline;
+            const portrait = document.getElementById('finSplashPortrait');
+            const splash = document.getElementById('finSplash');
+            new MutationObserver(() => {
+                const now = performance.now();
+                if (portrait.classList.contains('is-winking') && timeline.winkStart === null) {
+                    timeline.winkStart = now;
+                } else if (!portrait.classList.contains('is-winking')
+                           && timeline.winkStart !== null && timeline.winkEnd === null) {
+                    timeline.winkEnd = now;
+                }
+            }).observe(portrait, {attributes: true, attributeFilter: ['class']});
+            new MutationObserver(() => {
+                if (splash.classList.contains('is-hidden') && timeline.hidden === null) {
+                    timeline.hidden = performance.now();
+                }
+            }).observe(splash, {attributes: true, attributeFilter: ['class']});
+            HTMLMediaElement.prototype.play = function() {
+                if (String(this.src).includes('cash-register.mp3')
+                    && !this.muted && !this.loop) {
+                    timeline.sound = performance.now();
+                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
+                    return Promise.resolve();
+                }
+                return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
+            };
+        }""")
+        page.locator("#finSplashPause").click()
+        self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Pausar lectura")
+        page.wait_for_function(
+            "() => !document.getElementById('finSplash')",
+            timeout=30000,
+        )
+        timeline = page.evaluate("window.__resumeTimeline")
+        self.assertIsNotNone(timeline["sound"], timeline)
+        self.assertIsNotNone(timeline["winkStart"], timeline)
+        self.assertIsNotNone(timeline["winkEnd"], timeline)
+        self.assertIsNotNone(timeline["hidden"], timeline)
+        inicio_guino = timeline["winkStart"] - timeline["sound"]
+        self.assertGreaterEqual(inicio_guino, 0, timeline)
+        self.assertLessEqual(inicio_guino, 200, timeline)
+        pausa_final = timeline["hidden"] - timeline["winkEnd"]
+        self.assertGreaterEqual(pausa_final, 70, timeline)
+        self.assertLessEqual(pausa_final, 450, timeline)
+        self.assertEqual(page.evaluate("window.__entryClicks"), 0)
+        self.assertEqual(page.locator("#finSplashEnter").count(), 0)
+        self.assertFalse(page.locator(".nav").get_attribute("inert"))
+        self.assertFalse(page.locator(".pages").get_attribute("inert"))
+
+
     def test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato(self):
         context, page = self.new_page(
             freeze_auto=True,
