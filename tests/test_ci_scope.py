@@ -3,7 +3,8 @@ from pathlib import Path
 
 from ci_scope import (_range_fits, css_span, hunks_fit, method_span, method_name_at,
                       relevant_files, workflow_outputs, classify_browser_tier,
-                      without_ci_scope_markers, text_hunks, unit_test_result)
+                      without_ci_scope_markers, text_hunks, unit_test_result,
+                      isolated_unit_test_path)
 
 
 class ScopeTests(unittest.TestCase):
@@ -94,6 +95,24 @@ class ScopeTests(unittest.TestCase):
             "playwright", "argostranslate", "sentence-transformers",
             "transformers<5", "sentencepiece",
         }.isdisjoint(unit))
+
+    def test_unit_module_allows_only_the_publication_cursor_as_extra_file(self):
+        self.assertEqual(
+            isolated_unit_test_path({
+                "tests/test_ci_unit_dependencies.py",
+                ".github/ultima_fuente_publicada.sha",
+            }),
+            "tests/test_ci_unit_dependencies.py",
+        )
+        self.assertIsNone(isolated_unit_test_path({
+            "tests/test_ci_unit_dependencies.py",
+            "tests/ci_scope.py",
+            ".github/ultima_fuente_publicada.sha",
+        }))
+        self.assertIsNone(isolated_unit_test_path({
+            "tests/test_welcome_browser.py",
+            ".github/ultima_fuente_publicada.sha",
+        }))
 
     def test_single_unit_test_module_runs_only_affected_methods(self):
         plan = unit_test_result("tests/test_actualizar.py", ["test_cartera", "test_pesos"])
