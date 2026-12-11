@@ -3238,98 +3238,51 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
 /* CI_SCOPE:WELCOME_CSS_BEGIN */
-#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;padding:clamp(14px,2.4vw,34px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:stretch;justify-items:center;gap:0;overflow:hidden;padding:0 clamp(12px,2.4vw,34px) clamp(2px,.35vh,6px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1400px,100%);height:100%;max-height:920px;min-height:0;margin:auto;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(12px,2.2vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
-#w .fin-splash-main{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:clamp(22px,4vw,68px);min-height:0;width:100%}
-#w .fin-splash-brand-column{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:12px;min-width:0;width:100%;text-align:right}
-#w .fin-splash-brand{color:#FFFFFF;font:700 12px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.24em;text-align:right}
-#w .fin-splash-quote-count{display:block;width:100%;max-width:250px;min-height:2.8em;color:#A89DB5;font:500 10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:0;text-align:right;font-variant-numeric:tabular-nums}
-#w .fin-splash-portrait-column{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;width:auto}
-#w .fin-splash-portrait-column::before{content:"";position:absolute;z-index:-1;left:50%;top:38%;width:clamp(300px,27vw,460px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(161,0,255,.15),rgba(255,80,160,.065) 43%,transparent 72%);filter:blur(28px);pointer-events:none}
-#w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:clamp(210px,min(36vh,26vw),360px);aspect-ratio:346/360;flex:0 1 auto}
-#w .fin-splash-figure{display:block;width:100%;max-width:100%;max-height:none;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
-#w .fin-splash-controls{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;flex-shrink:0;gap:6px;width:min(260px,100%);margin:10px 0 0}
-#w .fin-splash-pause{display:flex;align-items:center;justify-content:center;gap:9px;width:min(176px,100%);min-width:0;height:44px;box-sizing:border-box;padding:7px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
-#w #finSplashPauseLabel{display:inline-block;flex:0 1 auto;min-width:0;text-align:center;white-space:nowrap}
-#w .fin-splash-pause:hover{border-color:#A100FF}
+#w .fin-splash-content{display:contents}
+#w .fin-splash-brand-column{grid-row:1;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;text-align:center}
+#w .fin-splash-brand{color:#FFFFFF;font:700 10px/1.15 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
+#w .fin-splash-main{grid-row:2;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-width:0;min-height:0}
+#w .fin-splash-portrait-column{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:auto}
+#w .fin-splash-portrait{position:relative;isolation:isolate;display:block;flex:0 0 auto;width:clamp(190px,36vh,380px);aspect-ratio:346/360}
+#w .fin-splash-portrait::before{content:"";position:absolute;z-index:-1;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(161,0,255,.25),rgba(255,80,160,.09) 55%,transparent 74%);filter:blur(12px);pointer-events:none}
+#w .fin-splash-portrait::after{content:"";position:absolute;z-index:2;inset:-6% -8%;border:1px solid rgba(197,169,227,.16);border-radius:50%;pointer-events:none}
+#w .fin-splash-figure{display:block;width:100%;height:100%;max-width:100%;max-height:none;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+#w .fin-splash-copy{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(1px,.25vh,6px);width:min(100%,26em);min-width:0;font-size:clamp(22px,min(2.3vw,3.7vh),36px);text-align:center}
+#w .fin-splash-kicker{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;margin:0;color:#C5A9E3;font:600 10px/1.1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+#w .fin-splash-quote-count{display:inline-flex;align-items:center;gap:7px;margin:0;color:#A89DB5;font:500 10px/1.1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+#w .fin-splash-quote-count::before{content:"·";color:#A89DB5}
+#w .fin-splash-quote{position:relative;display:block;width:min(100%,26em);max-width:26em;min-width:0;min-height:max(4lh,calc(144px - 6vw));height:auto;margin:0;color:#FFFFFF;font:italic 500 clamp(22px,min(2.3vw,3.7vh),36px)/1.1 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance;overflow-wrap:normal}
+#w .fin-splash-quote.is-loading{color:transparent}
+#w .fin-splash-skeleton{display:none;position:absolute;inset:0;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,1.2vh,14px);width:100%;height:100%;pointer-events:none}
+#w .fin-splash-quote.is-loading .fin-splash-skeleton{display:flex}
+#w .fin-splash-skeleton i{display:block;flex:0 0 7px;height:7px;width:82%;border-radius:99px;background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%;animation:fin-splash-shimmer 1.5s linear infinite}
+#w .fin-splash-skeleton i:nth-child(2){width:68%;animation-delay:.12s}
+#w .fin-splash-skeleton i:nth-child(3){width:46%;animation-delay:.24s}
+#w .fin-splash-quote-text{display:inline;opacity:0;animation:fin-splash-quote-in .45s ease forwards}
+@keyframes fin-splash-quote-in{to{opacity:1}}
+#w .fin-splash-source{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:min(100%,26em);min-height:1.1em;margin:0;color:#B5AABE;font:500 10.5px/1.1 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center}
+#w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
+#w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
+#w .fin-splash-controls{grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;flex-shrink:0;gap:2px;width:min(320px,100%);margin:0}
+#w .fin-splash-pause{display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;min-width:0;height:44px;min-height:44px;box-sizing:border-box;padding:7px 14px 7px 8px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;transition:border-color .2s ease}
+#w .fin-splash-pause:hover{border-color:#C77DFF}
+#w .fin-splash-pause:focus-visible{outline:2px solid #C77DFF;outline-offset:4px}
+#w #finSplashPauseLabel{display:inline-block;flex:0 1 auto;min-width:0;max-width:190px;text-align:center;white-space:normal}
 #w .fin-splash-count{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:conic-gradient(#C77DFF var(--progress,100%),#40344C 0);color:#FFFFFF;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;position:relative}
 #w .fin-splash-count::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#15111E}
 #w .fin-splash-count span{position:relative;z-index:1;letter-spacing:0;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
-#w .fin-splash-status{display:flex;align-items:center;justify-content:center;width:100%;height:2.6em;min-width:0;color:#B0A8B8;font:500 10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#w .fin-splash-status{display:block;width:min(100%,320px);height:12px;min-height:12px;max-height:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#B5AABE;font:500 11px/12px Inter,ui-sans-serif,system-ui,sans-serif}
 #w .fin-splash-enter{min-width:0;max-width:100%}
-#w .fin-splash-copy{display:grid;grid-template-rows:1.3em auto 2.8em;align-content:center;gap:clamp(8px,1vh,12px);justify-self:start;width:min(100%,36ch);min-width:0}
-#w .fin-splash-kicker{height:1.3em;margin:0;color:#C5A9E3;font:600 11px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:left;white-space:nowrap}
-#w .fin-splash-quote{position:relative;min-width:0;height:auto;min-height:calc(9lh + 4px);margin:0;color:#FFFFFF;font:italic 500 clamp(24px,2.2vw,36px)/1.23 "Source Serif 4",Georgia,serif;text-wrap:balance;overflow-wrap:normal}
-#w .fin-splash-quote.is-loading{color:transparent}
-#w .fin-splash-skeleton{display:none}
-#w .fin-splash-quote.is-loading .fin-splash-skeleton{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.4vh,16px);width:100%;height:100%}
-#w .fin-splash-skeleton i{display:block;height:8px;width:88%;border-radius:8px;background:linear-gradient(100deg,#211B2A 20%,#4A3A58 45%,#211B2A 70%);background-size:220% 100%;animation:fin-splash-shimmer 2.2s ease-in-out infinite}
-#w .fin-splash-skeleton i:nth-child(2){width:100%;animation-delay:.12s}
-#w .fin-splash-skeleton i:nth-child(3){width:64%;animation-delay:.24s}
-#w .fin-splash-source{display:flex;align-items:center;justify-content:flex-start;width:100%;height:2.8em;margin:0;color:#B5AABE;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:left;overflow:hidden}
-#w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
-#w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
-#w .fin-splash-brand-column,#w .fin-splash-copy,#w .fin-splash-legal,#w .fin-splash-controls{transition:opacity .7s ease,visibility 0s linear .7s}
-#w .fin-splash.is-finishing .fin-splash-brand-column,#w .fin-splash.is-finishing .fin-splash-copy,#w .fin-splash.is-finishing .fin-splash-legal,#w .fin-splash.is-finishing .fin-splash-controls{opacity:0;visibility:hidden;pointer-events:none}
+#w .fin-splash-legal{grid-row:4;max-width:760px;margin:clamp(4px,.8vh,10px) auto 0;padding:0 5px;color:#9A90A6;font:10.5px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
+#w .fin-splash.is-finishing .fin-splash-brand-column,#w .fin-splash.is-finishing .fin-splash-copy,#w .fin-splash.is-finishing .fin-splash-status,#w .fin-splash.is-finishing .fin-splash-legal,#w .fin-splash.is-entering .fin-splash-brand-column,#w .fin-splash.is-entering .fin-splash-copy,#w .fin-splash.is-entering .fin-splash-status,#w .fin-splash.is-entering .fin-splash-legal{opacity:0;pointer-events:none}
 #w .fin-splash.is-entering .fin-splash-count{display:none}
 #w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
-#w .fin-splash.is-entering #finSplashPauseLabel{width:100%;flex:1 1 100%;text-align:center}
-#w .fin-splash-legal{max-width:880px;margin:0 auto;padding:0 5px;color:#A89FB3;font:10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
-@keyframes fin-splash-shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
-@media(max-width:960px){
-  #w .fin-splash{padding:clamp(12px,2.5vw,22px)}
-  #w .fin-splash-content{width:min(760px,100%);max-height:100%;gap:clamp(8px,1.3vh,14px)}
-  #w .fin-splash-main{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:center;justify-items:center;row-gap:clamp(8px,1.4vh,14px)}
-  #w .fin-splash-brand-column{align-items:center;gap:5px;text-align:center}
-  #w .fin-splash-brand{font-size:11px;text-align:center}
-  #w .fin-splash-quote-count{max-width:100%;min-height:1.4em;text-align:center;font-size:9.5px}
-  #w .fin-splash-portrait-column{width:100%}
-  #w .fin-splash-portrait{width:min(100%,clamp(180px,28vh,270px))}
-  #w .fin-splash-copy{justify-self:center;width:min(100%,460px);grid-template-rows:1.3em 6.5lh 2.8em;gap:8px;text-align:center}
-  #w .fin-splash-kicker{text-align:center;font-size:10px}
-  #w .fin-splash-quote{height:6.5lh;font-size:clamp(20px,3.4vw,28px);line-height:1.23;text-align:center}
-  #w .fin-splash-quote.is-loading .fin-splash-skeleton{align-items:center}
-  #w .fin-splash-skeleton i{height:7px}
-  #w .fin-splash-source{justify-content:center;height:2.8em;font-size:10px;text-align:center}
-  #w .fin-splash-controls{width:min(260px,100%);gap:6px;margin:8px 0 0}
-  #w .fin-splash-pause{width:min(176px,100%);height:42px;padding:7px 8px}
-  #w .fin-splash-status{font-size:9.5px}
-  #w .fin-splash-legal{max-width:760px;font-size:9px;line-height:1.3}
-}
-@media(max-width:420px){
-  #w .fin-splash{padding:10px 12px}
-  #w .fin-splash-content{gap:8px}
-  #w .fin-splash-portrait{width:min(100%,clamp(180px,27vh,230px))}
-  #w .fin-splash-kicker{font-size:9.5px;letter-spacing:.16em}
-  #w .fin-splash-quote{font-size:clamp(19px,5vw,21px)}
-  #w .fin-splash-source{font-size:9.5px}
-  #w .fin-splash-status{font-size:9px}
-  #w .fin-splash-legal{font-size:8.4px;line-height:1.3}
-}
-@media(min-width:700px) and (max-width:960px) and (max-height:520px){
-  #w .fin-splash{padding:6px 12px}
-  #w .fin-splash-content{width:min(920px,100%);gap:8px}
-  #w .fin-splash-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-content:center;column-gap:clamp(10px,2.2vw,22px);row-gap:0}
-  #w .fin-splash-brand-column{align-items:flex-end;gap:7px;text-align:right}
-  #w .fin-splash-brand{font-size:9px;text-align:right}
-  #w .fin-splash-quote-count{max-width:100%;font-size:8px;text-align:right}
-  #w .fin-splash-portrait{width:min(40vh,210px)}
-  #w .fin-splash-controls{width:min(230px,100%);gap:4px;margin-top:6px}
-  #w .fin-splash-pause{width:min(160px,100%);height:38px;padding:6px 8px}
-  #w .fin-splash-status{height:2.6em;font-size:8.5px;line-height:1.25}
-  #w .fin-splash-copy{width:100%;grid-template-rows:1.2em 7lh 2.6em;gap:6px}
-  #w .fin-splash-kicker{font-size:9px;text-align:left}
-  #w .fin-splash-quote{height:7lh;font-size:clamp(19px,2.4vw,22px);line-height:1.18;text-align:left}
-  #w .fin-splash-source{height:2.6em;font-size:9px;text-align:left}
-  #w .fin-splash-legal{max-width:920px;font-size:8px;line-height:1.2}
-}
-@media(prefers-reduced-motion:reduce){
-  #w .fin-splash-content{animation:none}
-  #w .fin-splash-skeleton i{animation:none;background:#393044}
-  #w .fin-splash-portrait-column::before{filter:none}
-  #w .fin-splash{transition:none}
-}
+#w .fin-splash.is-entering #finSplashPauseLabel{flex:0 1 auto;text-align:center}
+@keyframes fin-splash-shimmer{to{background-position:-200% 0}}
+@media(max-height:620px){#w .fin-splash-legal{display:none}}
+@media(prefers-reduced-motion:reduce){#w .fin-splash-skeleton i{animation:none;background:#393044}#w .fin-splash-portrait::before{filter:none;background:none}#w .fin-splash-quote-text{animation:none;opacity:1}#w .fin-splash-pause,#w .fin-splash-quote,#w .fin-splash{transition:none}}
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -4521,13 +4474,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <!-- CI_SCOPE:WELCOME_HTML_BEGIN -->
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
  <div class="fin-splash-content">
+  <div class="fin-splash-brand-column">
+   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
+  </div>
   <div class="fin-splash-main">
-   <div class="fin-splash-brand-column">
-    <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
-    <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span>
-   </div>
    <div class="fin-splash-portrait-column">
-   <div class="fin-splash-portrait" id="finSplashPortrait">
+<div class="fin-splash-portrait" id="finSplashPortrait">
     <svg class="fin-splash-figure" viewBox="0 0 346 360" role="img" aria-label="Ilustración de Warren Buffett">
      <image href="media/warren-buffett.webp?v=20261205b" width="346" height="360"/>
      <svg id="finGuino" x="214" y="106" width="48" height="84" viewBox="0 0 48 84" visibility="hidden">
@@ -4535,20 +4487,20 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
      </svg>
     </svg>
    </div>
-   <div class="fin-splash-controls">
-    <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva" onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||{paused:false,onToggle:null};const s=window.__IR_WELCOME_EARLY;if(typeof s.onToggle==='function'){s.onToggle();}else{s.paused=!s.paused;this.setAttribute('aria-label',s.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');document.getElementById('finSplashPauseLabel').textContent=s.paused?'Reanudar lectura':'Pausar lectura';document.getElementById('finSplashStatus').textContent=s.paused?'Lectura pausada. Reanudá cuando quieras.':'La lectura comenzará cuando termine la carga.';}">
-     <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
-     <span id="finSplashPauseLabel">Pausar lectura</span>
-    </button>
-    <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Cargando datos verificados…</span>
    </div>
-  </div>
-   <div class="fin-splash-copy">
-    <div class="fin-splash-kicker">Una idea para empezar</div>
-    <blockquote class="fin-splash-quote is-loading" id="finSplashQuote" aria-busy="true"><span class="fin-splash-skeleton" aria-hidden="true"><i></i><i></i><i></i></span>Preparando una idea de Warren Buffett…</blockquote>
+<div class="fin-splash-copy">
+    <div class="fin-splash-kicker">Una idea para empezar <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span></div>
+    <blockquote class="fin-splash-quote is-loading" id="finSplashQuote" aria-busy="true"><span class="fin-splash-skeleton" aria-hidden="true"><i></i><i></i><i></i></span></blockquote>
     <div class="fin-splash-source" id="finSplashSource"></div>
    </div>
   </div>
+<div class="fin-splash-controls">
+    <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva" onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||{paused:false,onToggle:null};const s=window.__IR_WELCOME_EARLY;if(typeof s.onToggle==='function'){s.onToggle();}else{s.paused=!s.paused;this.setAttribute('aria-label',s.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');document.getElementById('finSplashPauseLabel').textContent=s.paused?'Reanudar lectura':'Pausar lectura';document.getElementById('finSplashStatus').textContent=s.paused?'Lectura pausada':'Ingresás en unos segundos';}">
+     <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
+     <span id="finSplashPauseLabel">Pausar lectura</span>
+    </button>
+    <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Cargando…</span>
+   </div>
   <p class="fin-splash-legal">Proyecto independiente y sin fines comerciales. Contenido informativo y educativo: no constituye asesoramiento financiero, recomendación personalizada ni oferta de compra o venta de activos. Los datos pueden contener errores o demoras y no se garantiza su integridad o actualidad. Cada usuario es responsable de sus decisiones.</p>
  </div>
 </div>
@@ -4720,7 +4672,7 @@ finSplashEstadoTemprano.onToggle=()=>{
  finSplashUltimoTick=0;
  pintarCuentaInicio();
  const estado=$('finSplashStatus');
- if(estado)estado.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':(finSplashListo?'Ingresando automáticamente al terminar la lectura.':'La lectura continuará cuando termine la carga.');
+ if(estado)estado.textContent=finSplashPausado?'Lectura pausada':(finSplashListo?'Ingresás en unos segundos':'Cargando…');
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
@@ -4742,7 +4694,7 @@ try{
 }catch(error){
  console.error('No se pudieron cargar los datos de Inversión racional:',error);
  const status=$('finSplashStatus');
- if(status)status.textContent='No se pudieron cargar los datos verificados. Revisá la conexión y reintentá.';
+ if(status)status.textContent='No se pudo cargar';
  const pausa=$('finSplashPause');if(pausa)pausa.disabled=true;
  const reintentar=document.createElement('button');
  reintentar.type='button';reintentar.className='fin-splash-enter';reintentar.textContent='Reintentar carga';
@@ -4766,7 +4718,7 @@ async function cargarNarrativa(){
  }
 }
 const NARRATIVA=await cargarNarrativa();
-const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':'Ingresando automáticamente al terminar la lectura.';
+const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada':'Ingresás en unos segundos';
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
@@ -4968,7 +4920,7 @@ const CITA_BUFFETT_ACTUAL=await (async function(){
   const prefijoAntiguo='ir_buffett_citas_v1_ip_';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por cada inicio';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas';
   if(!total)return null;
   let vistos=[];
   try{
@@ -4993,7 +4945,7 @@ const CITA_BUFFETT_ACTUAL=await (async function(){
   }catch(e){}
   const cita=CITAS_BUFFETT[seleccion.indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
-  if(texto){texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;texto.classList.remove('is-loading');texto.removeAttribute('aria-busy');}
+  if(texto){const frase=document.createElement('span');frase.className='fin-splash-quote-text';frase.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;texto.replaceChildren(frase);texto.classList.remove('is-loading');texto.removeAttribute('aria-busy');}
   if(fuente){
     const autor=document.createElement('span');
     autor.textContent='Warren Buffett';
@@ -7195,10 +7147,6 @@ function cerrarBienvenida(){
   finSplashPausado=true;
   pintarCuentaInicio();
   if(finSplash){
-    const contenido=finSplash.querySelector('.fin-splash-content');
-    const principal=finSplash.querySelector('.fin-splash-main');
-    if(contenido)contenido.style.height=contenido.getBoundingClientRect().height+'px';
-    if(principal)principal.style.height=principal.getBoundingClientRect().height+'px';
     finSplash.classList.add('is-finishing');
     finSplash.classList.add('is-entering');
   }
