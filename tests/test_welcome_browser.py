@@ -519,7 +519,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 portrait:rect('finSplashPortrait'),
                 pause:rect('finSplashPause'),
-                controls:rect('finSplashControls'),
+                controls:(()=>{const r=document.querySelector('.fin-splash-controls').getBoundingClientRect();return {left:r.left,right:r.right};})(),
                 status:rect('finSplashStatus'),
                 verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
             };
@@ -549,7 +549,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 portrait:rect('finSplashPortrait'),
                 pause:rect('finSplashPause'),
-                controls:rect('finSplashControls'),
+                controls:(()=>{const r=document.querySelector('.fin-splash-controls').getBoundingClientRect();return {left:r.left,right:r.right};})(),
                 status:rect('finSplashStatus'),
                 verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
             };
