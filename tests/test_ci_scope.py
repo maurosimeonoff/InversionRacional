@@ -85,16 +85,16 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(manual["publish"])
         self.assertTrue(manual["refresh_industries"])
 
-    def test_logica_de_aplicacion_usa_suite_unitaria_y_smoke_sin_refresh(self):
-        base_source = "def calcular():\n    return 1\n"
-        head_source = "def calcular():\n    return 2\n"
+    def test_narrativa_usa_suite_unitaria_y_smoke_sin_refresh(self):
+        base_source = "def cluster():\n    return 1\n"
+        head_source = "def cluster():\n    return 2\n"
 
         def fake_git_text(*args):
             if args[:2] == ("diff", "--name-only"):
-                return "actualizar.py\n"
-            if args[0] == "show" and args[1] == "base:actualizar.py":
+                return "narrativa.py\n"
+            if args[0] == "show" and args[1] == "base:narrativa.py":
                 return base_source
-            if args[0] == "show" and args[1] == "head:actualizar.py":
+            if args[0] == "show" and args[1] == "head:narrativa.py":
                 return head_source
             raise AssertionError(f"Comando Git inesperado: {args!r}")
 

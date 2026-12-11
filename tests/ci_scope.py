@@ -390,7 +390,7 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
                 ),
             }
 
-        logic_files = APP_SOURCE_FILES | UNIT_TEST_FILES
+        logic_files = {"narrativa.py"} | UNIT_TEST_FILES
         if files <= logic_files and files & logic_files:
             return {
                 "tier": "logic",
