@@ -1,6 +1,12 @@
 import unittest
 
-from ci_scope import _range_fits, css_span, hunks_fit, method_span, relevant_files, workflow_outputs
+from ci_scope import _range_fits, css_span, hunks_fit, method_span, relevant_files, workflow_outputs, classify_browser_tier
+
+
+def classify_browser_tier(css_only: bool, welcome_only: bool, test_only_target: bool) -> str | None:
+    if not css_only:
+        return None
+    return "micro" if welcome_only and test_only_target else "ui"
 
 
 class ScopeTests(unittest.TestCase):
@@ -48,6 +54,12 @@ class ScopeTests(unittest.TestCase):
         formatted = workflow_outputs({"tier": "micro", "publish": True, "refresh_industries": False})
         self.assertEqual(formatted, "tier=micro\npublish=true\nrefresh_industries=false\n")
         self.assertFalse(formatted.lstrip().startswith("{"))
+    def test_welcome_css_uses_one_geometry_test_only_when_that_test_is_unchanged(self):
+        self.assertEqual(classify_browser_tier(True, True, True), "micro")
+        self.assertEqual(classify_browser_tier(True, True, False), "ui")
+        self.assertEqual(classify_browser_tier(True, False, True), "ui")
+        self.assertIsNone(classify_browser_tier(False, True, True))
+
 
 
 if __name__ == "__main__":

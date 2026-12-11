@@ -189,18 +189,25 @@ def classify(base: str, head: str) -> dict[str, object]:
                 method_span(head_test, WELCOME_TEST),
             )
 
-        if css_only and test_only_target:
+        if css_only:
+            micro = welcome_only and test_only_target
             return {
-                "tier": "micro" if welcome_only else "ui",
+                "tier": "micro" if micro else "ui",
                 "publish": publish,
                 "refresh_industries": False,
-                "reason": "CSS de bienvenida: prueba geométrica puntual." if welcome_only
-                    else "Presentación sin cambios de lógica: suite de navegador.",
+                "reason": "CSS de bienvenida: prueba geométrica puntual." if micro
+                    else "Presentación y/o pruebas de navegador: suite de 17 pruebas UI.",
             }
 
-        if "actualizar.py" not in files and "tests/test_welcome_browser.py" in files and test_only_target:
-            return {"tier": "micro", "publish": False, "refresh_industries": False,
-                    "reason": "Solo cambió la prueba geométrica de bienvenida."}
+        if "actualizar.py" not in files and "tests/test_welcome_browser.py" in files:
+            micro = test_only_target
+            return {
+                "tier": "micro" if micro else "ui",
+                "publish": False,
+                "refresh_industries": False,
+                "reason": "Prueba de navegador puntual." if micro
+                    else "Cambios en el módulo de navegador: suite de 17 pruebas UI.",
+            }
 
     return {
         "tier": "full",
