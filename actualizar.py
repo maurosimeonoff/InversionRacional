@@ -3278,7 +3278,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
     align-items:center;
     gap:clamp(22px,3.4vw,44px);
   }
-  #w .fin-splash-copy{padding:0;transform:translateY(clamp(-40px,-4.5vh,-30px))}
+  #w .fin-splash-copy{padding:0;transform:translateY(clamp(-28px,-3.1vh,-21px))}
   #w .fin-splash-kicker{margin-bottom:clamp(7px,1vh,10px)}
   #w .fin-splash-quote{font-size:clamp(24px,2.35vw,36px);line-height:1.23}
   #w .fin-splash-portrait{width:min(100%,clamp(248px,36vh,326px))}
