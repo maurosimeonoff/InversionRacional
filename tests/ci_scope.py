@@ -47,10 +47,12 @@ GENERATED_FILES = {
     "data/sp500_price_monthly.csv",
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
-WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"
+WELCOME_TEST = "test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje"
 WELCOME_SCREEN_SMOKE_TESTS = [
-    "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato",
-    "test_bienvenida_movil_centra_contenido_y_mantiene_mensaje_a_la_derecha",
+    "test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje",
+    "test_bienvenida_movil_sigue_eje_editorial_y_no_desborda",
+    "test_bienvenida_mantiene_proporciones_en_portatil_tablet_y_pantallas_grandes",
+    "test_bienvenida_mantiene_control_unico_estado_accesible_y_kicker_en_una_linea",
     "test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven",
     "test_cita_buffett_cambia_en_cada_visita_sin_repetir_y_musica_arranca_apagada",
 ]
@@ -64,7 +66,7 @@ CI_SCOPE_MARKER = re.compile(
     r"(?m)^[ \t]*/\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \*/[ \t]*\n?"
     r"|/\* CI_SCOPE:CHART_LABEL_STYLE_(?:BEGIN|END) \*/"
     r"|<!-- CI_SCOPE:WELCOME_HTML_(?:BEGIN|END) -->[ \t]*\n?"
-    r"|/\* CI_SCOPE:WELCOME_JS_(?:BEGIN|END) \*/[ \t]*\n?"
+    r"|/\* CI_SCOPE:WELCOME_JS(?:_[A-Z]+)?_(?:BEGIN|END) \*/[ \t]*\n?"
 )
 
 
@@ -167,7 +169,7 @@ def welcome_css_span(text: str) -> tuple[int, int] | None:
     return _line_span(
         text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
         fallback_begin="#w .fin-splash{position:fixed",
-        fallback_end="@media(max-width:1450px),(max-height:850px)",
+        fallback_end="@media(prefers-reduced-motion:reduce)",
     )
 
 
@@ -183,17 +185,33 @@ def welcome_js_span(text: str) -> tuple[int, int] | None:
     return _line_span(
         text, "CI_SCOPE:WELCOME_JS_BEGIN", "CI_SCOPE:WELCOME_JS_END",
         fallback_begin="const CITA_BUFFETT_ACTUAL=await (async function(){",
-        fallback_end="pintarCuentaInicio();",
+        fallback_end="if($('spxNotes'))",
     )
 
 
-def welcome_source_spans(text: str) -> list[tuple[int, int] | None]:
-    """Return the independent CSS, HTML and JavaScript regions of the welcome screen."""
-    return [
+def welcome_source_spans(text: str) -> list[tuple[int, int]]:
+    """Return each isolated CSS, HTML and JavaScript block belonging to the welcome screen."""
+    spans = [
         welcome_css_span(text),
         welcome_html_span(text),
         welcome_js_span(text),
+        _line_span(
+            text, "CI_SCOPE:WELCOME_JS_EARLY_BEGIN", "CI_SCOPE:WELCOME_JS_EARLY_END",
+            fallback_begin="function pintarCuentaInicio(){",
+            fallback_end="async function cargarNarrativa(){",
+        ),
+        _line_span(
+            text, "CI_SCOPE:WELCOME_JS_INIT_BEGIN", "CI_SCOPE:WELCOME_JS_INIT_END",
+            fallback_begin="const estadoInicial=$('finSplashStatus');",
+            fallback_end="const AYUDA_PANTALLAS={",
+        ),
+        _line_span(
+            text, "CI_SCOPE:WELCOME_JS_CLOSE_BEGIN", "CI_SCOPE:WELCOME_JS_CLOSE_END",
+            fallback_begin="function cerrarBienvenida(){",
+            fallback_end="function avanzarCuentaInicio(ahora){",
+        ),
     ]
+    return [span for span in spans if span is not None]
 
 
 def chart_label_span(text: str) -> tuple[int, int] | None:
@@ -409,7 +427,7 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
                 source_hunks, welcome_source_spans(base_source), welcome_source_spans(head_source)
             )
 
-        presentation_only = css_only or chart_labels_only
+        presentation_only = css_only or chart_labels_only or welcome_only
 
         test_only_target = True
         test_methods = []
