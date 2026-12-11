@@ -87,6 +87,7 @@ jobs:
           PY
       - name: Dependencias de generación
         if: steps.gate.outputs.skip != 'true'
+        # Incluye pypdf y pdfplumber; Selenium y Playwright se reservan para pruebas de navegador.
         run: pip install -q -r requirements-runtime.txt
       - name: Generar página
         if: steps.gate.outputs.skip != 'true'
