@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Selecciona validaciones de CI por alcance; ante cualquier duda, usa el nivel integral."""
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+
+SUPPORT_FILES = {
+    ".github/workflows/publicar.yml",
+    "requirements-ci.txt",
+    "requirements-ci-fast.txt",
+    "tests/ci_scope.py",
+    "tests/test_ci_scope.py",
+    "README.md",
+}
+PUBLISH_PREFIXES = ("data/", "docs/")
+WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"
+
+
+def git_text(*args: str) -> str:
+    return subprocess.run(["git", *args], check=True, text=True, capture_output=True).stdout
+
+
+def changed_files(base: str, head: str) -> set[str]:
+    return {x for x in git_text("diff", "--name-only", base, head).splitlines() if x}
+
+
+def diff_hunks(base: str, head: str, path: str) -> list[tuple[int, int, int, int]]:
+    diff = git_text("diff", "--unified=0", base, head, "--", path)
+    hunks = []
+    pattern = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+    for line in diff.splitlines():
+        match = pattern.match(line)
+        if match:
+            old_start, old_count, new_start, new_count = match.groups()
+            hunks.append((
+                int(old_start), int(old_count or 1),
+                int(new_start), int(new_count or 1),
+            ))
+    return hunks
+
+
+def _line_span(text: str, begin_marker: str, end_marker: str,
+               fallback_begin: str | None = None,
+               fallback_end: str | None = None) -> tuple[int, int] | None:
+    lines = text.splitlines()
+    begin = next((i + 1 for i, line in enumerate(lines) if begin_marker in line), None)
+    end = next((i + 1 for i, line in enumerate(lines) if end_marker in line), None)
+    if begin is None and fallback_begin:
+        begin = next((i + 1 for i, line in enumerate(lines) if fallback_begin in line), None)
+    if end is None and fallback_end:
+        end = next((i + 1 for i, line in enumerate(lines) if fallback_end in line), None)
+    if begin is None or end is None or begin > end:
+        return None
+    return begin, end
+
+
+def css_span(text: str) -> tuple[int, int] | None:
+    return _line_span(text, "CI_SCOPE:CSS_BEGIN", "CI_SCOPE:CSS_END",
+                      fallback_begin="<style>", fallback_end="</style>")
+
+
+def welcome_css_span(text: str) -> tuple[int, int] | None:
+    return _line_span(
+        text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
+        fallback_begin="#w .fin-splash{position:fixed",
+        fallback_end="@media(prefers-reduced-motion:reduce){#w .fin-splash-content",
+    )
+
+
+def method_span(text: str, method_name: str) -> tuple[int, int] | None:
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines)
+                  if re.match(rf"\s*def {re.escape(method_name)}\(", line)), None)
+    if start is None:
+        return None
+    end = len(lines)
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    for i in range(start + 1, len(lines)):
+        if re.match(r"\s*def ", lines[i]):
+            next_indent = len(lines[i]) - len(lines[i].lstrip())
+            if next_indent <= indent:
+                end = i
+                break
+    return start + 1, end
+
+
+def _range_fits(start: int, count: int, span: tuple[int, int] | None) -> bool:
+    if span is None:
+        return False
+    low, high = span
+    if count == 0:
+        position = start - 1
+        return low - 1 <= position <= high
+    return start >= low and start + count - 1 <= high
+
+
+def hunks_fit(hunks: list[tuple[int, int, int, int]],
+              old_span: tuple[int, int] | None,
+              new_span: tuple[int, int] | None) -> bool:
+    if not hunks:
+        return False
+    return all(
+        _range_fits(old_start, old_count, old_span)
+        and _range_fits(new_start, new_count, new_span)
+        for old_start, old_count, new_start, new_count in hunks
+    )
+
+
+def _show(ref: str, path: str) -> str:
+    return git_text("show", f"{ref}:{path}")
+
+
+def classify(base: str, head: str) -> dict[str, object]:
+    files = changed_files(base, head)
+    if not files:
+        return {"tier": "full", "publish": True, "refresh_industries": True,
+                "reason": "Ejecución manual sin diff; se valida y publica el estado completo."}
+
+    publish = any(
+        path in {"actualizar.py", "narrativa.py"} or path.startswith(PUBLISH_PREFIXES)
+        for path in files
+    )
+    if files <= SUPPORT_FILES:
+        return {"tier": "meta", "publish": False, "refresh_industries": False,
+                "reason": "Solo cambió configuración, documentación o el selector de CI."}
+
+    allowed = SUPPORT_FILES | {"actualizar.py", "tests/test_welcome_browser.py"}
+    if files <= allowed:
+        source_hunks = []
+        css_only = False
+        welcome_only = False
+        if "actualizar.py" in files:
+            base_source = _show(base, "actualizar.py")
+            head_source = _show(head, "actualizar.py")
+            source_hunks = diff_hunks(base, head, "actualizar.py")
+            css_only = bool(source_hunks) and hunks_fit(
+                source_hunks, css_span(base_source), css_span(head_source)
+            )
+            welcome_only = css_only and hunks_fit(
+                source_hunks, welcome_css_span(base_source), welcome_css_span(head_source)
+            )
+
+        test_only_target = True
+        if "tests/test_welcome_browser.py" in files:
+            base_test = _show(base, "tests/test_welcome_browser.py")
+            head_test = _show(head, "tests/test_welcome_browser.py")
+            test_only_target = hunks_fit(
+                diff_hunks(base, head, "tests/test_welcome_browser.py"),
+                method_span(base_test, WELCOME_TEST),
+                method_span(head_test, WELCOME_TEST),
+            )
+
+        if css_only and test_only_target:
+            return {
+                "tier": "micro" if welcome_only else "ui",
+                "publish": publish,
+                "refresh_industries": False,
+                "reason": "CSS de bienvenida: prueba geométrica puntual." if welcome_only
+                    else "Presentación sin cambios de lógica: suite de navegador.",
+            }
+
+        if "actualizar.py" not in files and "tests/test_welcome_browser.py" in files and test_only_target:
+            return {"tier": "micro", "publish": False, "refresh_industries": False,
+                    "reason": "Solo cambió la prueba geométrica de bienvenida."}
+
+    return {
+        "tier": "full",
+        "publish": publish,
+        "refresh_industries": bool(publish and ("actualizar.py" in files or any(x.startswith("data/") for x in files))),
+        "reason": "Cambio de lógica, datos o alcance no clasificable como presentación.",
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", required=True)
+    args = parser.parse_args()
+    result = classify(args.base, args.head)
+    import json
+    print(json.dumps(result, ensure_ascii=False))
+    for key, value in result.items():
+        print(f"{key}={str(value).lower() if isinstance(value, bool) else value}")
+
+
+if __name__ == "__main__":
+    main()

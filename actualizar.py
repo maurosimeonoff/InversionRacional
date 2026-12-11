@@ -2578,6 +2578,7 @@ def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribu
 # ---------- salida ----------
 HTML_T = r'''
 <style>
+/* CI_SCOPE:CSS_BEGIN */
 #w{--bg:#FFFFFF;--sf:#FFFFFF;--bd:#E5E5E5;--tx:#f3f7f8;--t2:#202020;--t3:#666666;--ac:#A100FF;--active:#80e28e;color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--tx);background:var(--bg);padding:8px;box-sizing:border-box;width:100%;height:100vh;min-height:0;overflow:hidden;margin:0;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px}
 #w *{box-sizing:border-box}
 #w .nav{position:sticky;top:8px;align-self:start;height:calc(100vh - 16px);display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--sf);border:1px solid var(--bd);border-radius:12px}
@@ -3236,6 +3237,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div,#w .gr>div:hover{transform:none;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.13)}
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
+/* CI_SCOPE:WELCOME_CSS_BEGIN */
 #w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(10px,2vw,28px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1120px,100%);margin:auto;align-self:center;justify-self:center;transform:translateY(clamp(5px,.9vh,8px));display:flex;flex-direction:column;gap:clamp(10px,1.7vh,18px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
@@ -3342,6 +3344,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w .fin-splash-legal{max-width:900px;font-size:9px;line-height:1.3}
 }
 @media(prefers-reduced-motion:reduce){#w .fin-splash-content,#w .fin-splash-content::before{animation:none}#w .fin-splash{transition:none}}
+/* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
   #w #p3 .mt{padding:9px 11px;font-size:13px;line-height:1.3}
@@ -4535,6 +4538,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w .narrativa-thermo td:first-child{min-width:120px}
  #w .narrativa-spark{min-width:55px}
 }
+/* CI_SCOPE:CSS_END */
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">

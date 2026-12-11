@@ -9,6 +9,7 @@ on:
       - narrativa.py
       - tests/**
       - README.md
+      - requirements-ci*.txt
       - data/buffett_citas.json
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
@@ -36,8 +37,10 @@ on:
   pull_request:
     paths:
       - actualizar.py
+      - narrativa.py
       - tests/**
       - README.md
+      - requirements-ci*.txt
       - data/buffett_citas.json
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
@@ -61,13 +64,12 @@ permissions:
   contents: write
 
 concurrency:
-  # Los pushes a main se serializan con la actualización diaria; los PR validan por separado.
-  group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'actualizar-v3' }}
+  # Las escrituras sobre main se serializan con la actualización de datos para evitar sobrescribir HTML o payloads.
+  group: actualizar-v3
   cancel-in-progress: false
 
 jobs:
   publicar:
-    # El commit de salida lo genera este mismo workflow; volver a validarlo no agrega controles ni cambios.
     if: github.event_name != 'push' || (!startsWith(github.event.head_commit.message, 'Checkpoint backfill FactSet forward') && !startsWith(github.event.head_commit.message, 'Publicar cambios de interfaz'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -75,51 +77,93 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event_name == 'push' && 'main' || github.sha }}
+          fetch-depth: 1
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
-      - name: Cache del modelo local inglés-español
+          cache: pip
+          cache-dependency-path: |
+            requirements-ci.txt
+            requirements-ci-fast.txt
+      - name: Clasificar alcance del cambio
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before || '' }}
+        run: |
+          base="$BASE_SHA"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="$(git rev-parse HEAD)"
+          fi
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$base"
+          fi
+          python tests/ci_scope.py --base "$base" --head "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Resumir alcance
+        run: |
+          echo "Nivel: ${{ steps.scope.outputs.tier }}"
+          echo "Publica interfaz: ${{ steps.scope.outputs.publish }}"
+          echo "Actualiza cache de industrias: ${{ steps.scope.outputs.refresh_industries }}"
+      - name: Cache de Chromium
+        if: steps.scope.outputs.tier != 'meta'
+        id: chromium-cache
         uses: actions/cache@v4
         with:
-          path: ~/.local/share/argos-translate
-          key: argos-en-es-opus-v1
-      - name: Cache de modelos semántico y de traducción
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/huggingface/hub
-          key: narrativa-hf-models-v1
-          restore-keys: |
-            narrativa-hf-models-
-      - name: Cache del histórico móvil de Narrativa
-        uses: actions/cache@v4
-        with:
-          path: .cache/narrativa
-          key: narrativa-history-${{ github.run_id }}
-          restore-keys: |
-            narrativa-history-
-      - name: Dependencias de generación y pruebas
-        run: pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber yfinance playwright argostranslate sentence-transformers 'transformers<5' sentencepiece
-      - name: Instalar Chromium para pruebas de navegador
-        run: python -m playwright install --with-deps chromium
-      - name: Medir rendimiento real de GitHub Pages (control puntual)
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[pages-control]')
-        continue-on-error: true
-        run: python tests/medir_pages_publicada.py
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('requirements-ci-fast.txt') }}
+      - name: Dependencias acotadas por alcance
+        if: steps.scope.outputs.tier != 'meta'
+        run: |
+          if [ "${{ steps.scope.outputs.tier }}" = "full" ]; then
+            pip install -q -r requirements-ci.txt
+          else
+            pip install -q -r requirements-ci-fast.txt
+          fi
+      - name: Instalar librerías del sistema para Chromium
+        if: steps.scope.outputs.tier != 'meta'
+        run: python -m playwright install-deps chromium
+      - name: Instalar Chromium si no está cacheado
+        if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true'
+        run: python -m playwright install chromium
       - name: Verificar sonido versionado
+        if: steps.scope.outputs.tier != 'meta'
         run: |
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
-      - name: Pruebas
+      - name: Completar industrias y enlaces oficiales de IR
+        if: steps.scope.outputs.refresh_industries == 'true'
+        run: python actualizar.py --refresh-industries-cache
+      - name: Pruebas de clasificación CI
+        run: python tests/test_ci_scope.py
+      - name: Pruebas según alcance
         env:
           IR_SKIP_NARRATIVA: "1"
-        run: python -m unittest discover -s tests -v
-      - name: Completar industrias y enlaces oficiales de IR
-        run: python actualizar.py --refresh-industries-cache
-      - name: Regenerar interfaz con el último conjunto de datos validado
-        env:
-          NARRATIVA_HISTORY_PATH: ${{ github.workspace }}/.cache/narrativa/narrativa_historico.json
-        run: python actualizar.py --build-from-cache
-      - name: Estimar tamaño comprimido de artefactos (gzip nivel 9)
+        run: |
+          case "${{ steps.scope.outputs.tier }}" in
+            micro)
+              python -m unittest discover -s tests -p 'test_welcome_browser.py' -k 'test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato' -v
+              ;;
+            ui)
+              python -m unittest discover -s tests -p 'test_welcome_browser.py' -v
+              ;;
+            full)
+              python -m unittest discover -s tests -v
+              ;;
+            meta)
+              echo "Cambios de infraestructura: la clasificación CI y la compilación Python son suficientes."
+              python -m py_compile tests/ci_scope.py
+              ;;
+            *)
+              echo "Nivel de validación desconocido: se falla de forma conservadora."
+              exit 1
+              ;;
+          esac
+      - name: Verificar artefactos generados
+        if: steps.scope.outputs.publish == 'true'
+        run: |
+          test -s docs/index.html
+          test -s docs/ultima_publicacion.json
+      - name: Estimar tamaño comprimido de artefactos
+        if: steps.scope.outputs.publish == 'true'
         run: |
           python - <<'PY'
           import gzip, json
@@ -134,25 +178,21 @@ jobs:
               contenido = ruta.read_bytes()
               medidas[nombre] = {
                   "bytes": len(contenido),
-                  "gzip_level9_estimate_bytes": len(
-                      gzip.compress(contenido, compresslevel=9, mtime=0)
-                  ),
+                  "gzip_level9_estimate_bytes": len(gzip.compress(contenido, compresslevel=9, mtime=0)),
               }
           print("IR_ARTIFACT_SIZE_ESTIMATE " + json.dumps({
               "artifacts": medidas,
               "total_bytes": sum(x["bytes"] for x in medidas.values()),
-              "total_gzip_level9_estimate_bytes": sum(
-                  x["gzip_level9_estimate_bytes"] for x in medidas.values()
-              ),
+              "total_gzip_level9_estimate_bytes": sum(x["gzip_level9_estimate_bytes"] for x in medidas.values()),
               "method": "local gzip level 9; not measured server transfer",
           }, separators=(",", ":")))
           PY
       - name: Publicar cambios de interfaz
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.scope.outputs.publish == 'true'
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git rm -q --ignore-unmatch data/ultima_publicacion.json  # se elimina la copia interna duplicada
+          git rm -q --ignore-unmatch data/ultima_publicacion.json  # la única copia pública vive en docs/
           git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/404.html docs/sounds/cash-register.mp3 docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
           if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
           for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json; do
