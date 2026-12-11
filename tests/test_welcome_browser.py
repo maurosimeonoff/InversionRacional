@@ -205,6 +205,42 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator('input[data-filter="minQ"]').input_value(), "0.5")
 
+    def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function(
+            "() => document.getElementById('g2')?.data?.some(t => t.name === 'Cobertura') "
+            "&& document.getElementById('g3')?.data?.[0]?.type === 'pie'",
+            timeout=15000,
+        )
+
+        colores = page.evaluate("""() => {
+            const cobertura = document.getElementById('g2');
+            const dona = document.getElementById('g3');
+            const traza = cobertura.data.find(t => t.name === 'Cobertura');
+            return {
+                linea: traza?.line?.color,
+                marcador: traza?.marker?.color,
+                eje: cobertura.layout.yaxis2?.tickfont?.color,
+                titulo: cobertura.layout.yaxis2?.title?.font?.color,
+                macro: dona.data[0]?.textfont?.color
+            };
+        }""")
+        for elemento, color in colores.items():
+            self.assertEqual(color, "#D7B8FF", {**colores, "elemento": elemento})
+
+        # La misma etiqueta lavanda se conserva al alternar a la vista sectorial.
+        page.locator("#drillBack").click()
+        page.wait_for_function(
+            "() => document.getElementById('g3')?.data?.[0]?.labels?.[0] !== 'SPY'",
+            timeout=5000,
+        )
+        sector_color = page.evaluate(
+            "() => document.getElementById('g3').data[0].textfont.color"
+        )
+        self.assertEqual(sector_color, "#D7B8FF")
+
     def test_establecer_solo_se_habilita_por_diferencias_reales_persistibles(self):
         context, page = self.new_page(
             storage={
