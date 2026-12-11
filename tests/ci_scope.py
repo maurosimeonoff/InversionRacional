@@ -15,7 +15,6 @@ UNIT_TEST_FILES = {
     "tests/test_sp500_lseg_factset_overlap.py",
     "tests/test_sp500_pre1990_data.py",
     "tests/test_sp500_yardeni_visual_samples.py",
-    "tests/test_ci_unit_dependencies.py",
 }
 APP_SOURCE_FILES = {"actualizar.py", "narrativa.py"}
 
@@ -29,6 +28,7 @@ SUPPORT_FILES = {
     "requirements-runtime.txt",
     "tests/ci_scope.py",
     "tests/test_ci_scope.py",
+    "tests/test_ci_unit_dependencies.py",
     "tests/run_unit_suite.py",
     "tests/test_unit_suite.py",
     "README.md",

@@ -10,7 +10,13 @@ class UnitDependenciesTests(unittest.TestCase):
             for line in (root / "requirements-ci-unit.txt").read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         }
-        self.assertTrue({"numpy", "pandas", "requests", "openpyxl", "lxml"}.issubset(requirements))
+        self.assertTrue({"numpy", "pandas", "requests", "openpyxl", "lxml", "pypdf"}.issubset(requirements))
+        fast_requirements = {
+            line.strip().lower()
+            for line in (root / "requirements-ci-fast.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        self.assertTrue({"playwright", "pypdf"}.issubset(fast_requirements))
         self.assertTrue({
             "playwright", "argostranslate", "sentence-transformers",
             "transformers<5", "sentencepiece",
