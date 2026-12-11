@@ -3452,7 +3452,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("INVERSIÓN RACIONAL", source)
         self.assertLess(source.index('<section id="p4"'), source.index('<section id="p5"'))
         self.assertNotIn("Sin afiliación con Accenture", source)
-        self.assertIn("grid-template-columns:176px minmax(0,1fr)", source)
+        self.assertIn("#w .fin-splash-main{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)", source)
         self.assertIn("background:#09080F", source)
         inicio_css = source.index("/* Bloquear cualquier desplazamiento mientras se muestra la bienvenida. */")
         fin_css = source.index("@media(max-height:850px)", inicio_css)
