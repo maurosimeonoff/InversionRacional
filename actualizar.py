@@ -3238,7 +3238,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .range-controls button:hover{transform:none}
 #w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(10px,2vw,28px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1120px,100%);margin:auto;align-self:center;justify-self:center;top:clamp(5px,.9vh,8px);display:flex;flex-direction:column;gap:clamp(10px,1.7vh,18px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
+#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1120px,100%);margin:auto;align-self:center;justify-self:center;transform:translateY(clamp(5px,.9vh,8px));display:flex;flex-direction:column;gap:clamp(10px,1.7vh,18px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
 #w .fin-splash-content::before{content:"";position:absolute;z-index:-1;inset:-13% -10%;border-radius:48%;background:radial-gradient(ellipse at 68% 45%,rgba(161,0,255,.12),rgba(255,80,160,.055) 42%,transparent 73%);filter:blur(38px);opacity:.72;pointer-events:none;animation:fin-splash-glow 5.2s ease-in-out infinite alternate}
 #w .fin-splash-brand{color:#FFFFFF;font:700 13px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
 #w .fin-splash-main{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);align-items:start;gap:clamp(24px,4vw,56px);min-height:0}
@@ -3269,7 +3269,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-legal{max-width:920px;margin:0 auto;padding:0 5px;color:#847B90;font:10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
 @media(max-width:960px){
   #w .fin-splash{padding:clamp(10px,2.5vw,22px)}
-  #w .fin-splash-content{width:min(760px,100%);gap:clamp(8px,1.3vh,14px);top:8px}
+  #w .fin-splash-content{width:min(760px,100%);gap:clamp(8px,1.3vh,14px)}
   #w .fin-splash-brand{font-size:12px}
   #w .fin-splash-main{grid-template-columns:1fr;gap:clamp(8px,1.4vh,14px)}
   #w .fin-splash-portrait-column{width:100%}
@@ -3297,8 +3297,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 @media(min-width:560px) and (max-width:960px) and (max-height:520px){
   #w .fin-splash{padding:6px 12px}
   #w .fin-splash-content{width:min(920px,100%);gap:6px}
-  #w .fin-splash-controls{grid-template-columns:176px minmax(0,1fr);align-self:flex-start;flex-shrink:0;width:min(440px,100%);gap:10px;margin:12px 0 0 calc(50% - 88px)}
-  #w .fin-splash-status{text-align:left;white-space:nowrap;overflow-wrap:normal}
   #w .fin-splash-brand{font-size:10px}
   #w .fin-splash-main{grid-template-columns:minmax(150px,.44fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2.5vw,24px)}
   #w .fin-splash-portrait{width:min(100%,clamp(145px,40vh,210px))}
