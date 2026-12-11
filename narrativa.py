@@ -174,17 +174,37 @@ def cluster(articles, embeddings=None):
         embeddings = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
 
     import numpy as np
-    from sklearn.cluster import AgglomerativeClustering
 
     vectors = np.asarray(embeddings, dtype=float)
     if vectors.shape[0] != len(notes):
         raise ValueError("La matriz semántica no coincide con la cantidad de titulares.")
-    if len(notes) == 1:
-        labels = np.zeros(1, dtype=int)
-    else:
-        labels = AgglomerativeClustering(
-            n_clusters=None, metric="cosine", linkage="average", distance_threshold=0.42
-        ).fit_predict(vectors)
+    if not np.all(np.isfinite(vectors)):
+        raise ValueError("La matriz semántica contiene valores no finitos.")
+    norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+    vectors = vectors / np.maximum(norms, 1e-12)
+
+    # Enlace promedio por distancia coseno; sin dependencia adicional de scikit-learn.
+    similitudes = np.clip(vectors @ vectors.T, -1.0, 1.0)
+    clusters = [[i] for i in range(len(notes))]
+    while len(clusters) > 1:
+        mejor_distancia, mejor_par = float("inf"), None
+        for i in range(len(clusters) - 1):
+            izquierda = clusters[i]
+            for j in range(i + 1, len(clusters)):
+                derecha = clusters[j]
+                similitud_media = float(similitudes[np.ix_(izquierda, derecha)].mean())
+                distancia = 1.0 - similitud_media
+                if distancia < mejor_distancia:
+                    mejor_distancia, mejor_par = distancia, (i, j)
+        if mejor_par is None or mejor_distancia > 0.42:
+            break
+        i, j = mejor_par
+        clusters[i] = sorted(clusters[i] + clusters[j])
+        del clusters[j]
+
+    labels = np.empty(len(notes), dtype=int)
+    for label, members in enumerate(clusters):
+        labels[members] = label
 
     themes = []
     for label in sorted(set(int(x) for x in labels)):
