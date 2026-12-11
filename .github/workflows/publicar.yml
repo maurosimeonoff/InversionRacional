@@ -98,7 +98,7 @@ jobs:
           restore-keys: |
             narrativa-history-
       - name: Dependencias de generación y pruebas
-        run: pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber yfinance playwright argostranslate sentence-transformers scikit-learn 'transformers<5' sentencepiece
+        run: pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber yfinance playwright argostranslate sentence-transformers 'transformers<5' sentencepiece
       - name: Instalar Chromium para pruebas de navegador
         run: python -m playwright install --with-deps chromium
       - name: Medir rendimiento real de GitHub Pages (control puntual)
