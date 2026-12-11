@@ -2257,8 +2257,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='46144a6b98210b96204442e8298af1cc2130d78ba0bd63ff2a5fc69849e21da5';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=46144a6b98210b96204442e8298af1cc2130d78ba0bd63ff2a5fc69849e21da5';
+const PAYLOAD_SHA256='46160a94df80d69850349a6cb72f37e261fb7478b6c6719260e94f6036e86176';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=46160a94df80d69850349a6cb72f37e261fb7478b6c6719260e94f6036e86176';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2399,7 +2399,7 @@ function ayudaFuentes(n){
   }
   if(n===7||n===8){
     return '<ul>'+
-      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.marketwatch.com/marketwatch/topstories','MarketWatch')+'.</li>'+
+      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/mw_bulletins','MarketWatch')+'.</li>'+
       '<li>'+ayudaEnlace('https://www.ft.com/markets','Financial Times Markets')+'; '+ayudaEnlace('https://www.nasdaq.com/','Nasdaq Markets')+'. WSJ y MarketWatch cuentan como un solo grupo editorial.</li>'+
       '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' prohíbe la recopilación automatizada directa. Se usa un canal de Google News limitado a la ruta reuters.com/markets.</li>'+
       '<li>Actualización: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires). Histórico móvil: 30 días, sin cuerpos ni resúmenes.</li>'+
