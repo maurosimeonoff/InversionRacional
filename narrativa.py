@@ -32,7 +32,6 @@ SOURCES = {
     "WSJ": ("Dow Jones", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"),
     "MarketWatch": ("Dow Jones", "https://feeds.marketwatch.com/marketwatch/topstories"),
     "Financial Times": ("Financial Times", "https://www.ft.com/markets?format=rss"),
-    "CNBC": ("CNBC", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20409666"),
     "Nasdaq": ("Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?category=Markets"),
 }
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; InversionRacional/1.0; +https://maurosimeonoff.github.io/InversionRacional/)"}
