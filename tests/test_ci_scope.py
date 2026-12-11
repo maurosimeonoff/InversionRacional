@@ -37,12 +37,12 @@ class ScopeTests(unittest.TestCase):
     def test_welcome_test_span_stops_before_next_method(self):
         source = (
             "class T:\n"
-            "    def test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato(self):\n"
+            "    def test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje(self):\n"
             "        self.assertTrue(True)\n"
             "    def test_otro(self):\n"
             "        pass\n"
         )
-        self.assertEqual(method_span(source, "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"), (2, 3))
+        self.assertEqual(method_span(source, "test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje"), (2, 3))
 
     def test_hunks_require_both_old_and_new_ranges_inside(self):
         self.assertTrue(hunks_fit([(12, 1, 12, 1)], (10, 20), (10, 20)))
@@ -310,14 +310,14 @@ class ScopeTests(unittest.TestCase):
         before = (
             "<style>\n"
             "#w .fin-splash{position:fixed;opacity:1}\n"
-            "@media(max-width:1450px),(max-height:850px){\n"
+            "@media(prefers-reduced-motion:reduce){\n"
             "</style>\n"
             '<div class="fin-splash" id="finSplash">\n'
             "<p>Texto anterior</p>\n"
             '<a class="skip-link" href="#p1">Saltar</a>\n'
             "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
             "const quote = 'anterior';\n"
-            "pintarCuentaInicio();\n"
+            "pintarCuentaInicio();\nif($('spxNotes'))$('spxNotes').innerHTML='';\n"
         )
         after = before.replace("opacity:1", "opacity:.95").replace(
             "Texto anterior", "Texto nuevo"
@@ -348,18 +348,51 @@ class ScopeTests(unittest.TestCase):
             text_hunks(old, outside), welcome_source_spans(old), welcome_source_spans(outside)
         ))
 
+    def test_bienvenida_js_fragmentos_distribuidos_se_acotan(self):
+        before = (
+            "#w .fin-splash{position:fixed}\n"
+            "@media(prefers-reduced-motion:reduce){\n"
+            '<div class="fin-splash" id="finSplash">\n'
+            '<a class="skip-link" href="#p1">Saltar</a>\n'
+            "function pintarCuentaInicio(){return 'anterior';}\n"
+            "async function cargarNarrativa(){}\n"
+            "const estadoInicial=$('finSplashStatus');estadoInicial.textContent='anterior';\n"
+            "const AYUDA_PANTALLAS={};\n"
+            "const CITA_BUFFETT_ACTUAL=await obtenerCita();\n"
+            "if($('spxNotes'))$('spxNotes').innerHTML='';\n"
+            "function cerrarBienvenida(){return 'anterior';}\n"
+            "function avanzarCuentaInicio(ahora){}\n"
+        )
+        after = (
+            before.replace("return 'anterior';", "return 'nueva';", 1)
+            .replace("estadoInicial.textContent='anterior'", "estadoInicial.textContent='nueva'")
+            .replace("obtenerCita()", "obtenerCitaVerificada()")
+            .replace("function cerrarBienvenida(){return 'anterior';}",
+                     "function cerrarBienvenida(){return 'nueva';}")
+        )
+        old, new = without_ci_scope_markers(before), without_ci_scope_markers(after)
+        self.assertEqual(len(welcome_source_spans(old)), 6)
+        self.assertEqual(len(welcome_source_spans(new)), 6)
+        self.assertTrue(hunks_fit_regions(
+            text_hunks(old, new), welcome_source_spans(old), welcome_source_spans(new)
+        ))
+        outside = new + "function calcular_cartera(){return 1;}\n"
+        self.assertFalse(hunks_fit_regions(
+            text_hunks(old, outside), welcome_source_spans(old), welcome_source_spans(outside)
+        ))
+
     def test_cambio_de_bienvenida_ejecuta_solo_las_pruebas_de_esa_pantalla(self):
         source_before = (
             "<style>\n"
             "#w .fin-splash{position:fixed;opacity:1}\n"
-            "@media(max-width:1450px),(max-height:850px){\n"
+            "@media(prefers-reduced-motion:reduce){\n"
             "</style>\n"
             '<div class="fin-splash" id="finSplash">\n'
             "<p>Texto anterior</p>\n"
             '<a class="skip-link" href="#p1">Saltar</a>\n'
             "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
             "const quote = 'anterior';\n"
-            "pintarCuentaInicio();\n"
+            "pintarCuentaInicio();\nif($('spxNotes'))$('spxNotes').innerHTML='';\n"
         )
         source_after = source_before.replace("opacity:1", "opacity:.95").replace(
             "Texto anterior", "Texto nuevo"
@@ -396,12 +429,12 @@ class ScopeTests(unittest.TestCase):
     def test_cambio_de_bienvenida_sin_pruebas_modificadas_usa_smoke_de_esa_pantalla(self):
         before = (
             "<style>\n#w .fin-splash{position:fixed;opacity:1}\n"
-            "@media(max-width:1450px),(max-height:850px){\n</style>\n"
+            "@media(prefers-reduced-motion:reduce){\n</style>\n"
             '<div class="fin-splash" id="finSplash">\n'
             "<p>Texto anterior</p>\n"
             '<a class="skip-link" href="#p1">Saltar</a>\n'
             "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
-            "const quote = 'anterior';\npintarCuentaInicio();\n"
+            "const quote = 'anterior';\npintarCuentaInicio();\nif($('spxNotes'))$('spxNotes').innerHTML='';\n"
         )
         after = before.replace("Texto anterior", "Texto nuevo")
 
@@ -422,13 +455,13 @@ class ScopeTests(unittest.TestCase):
     def test_cambios_fuera_de_la_bienvenida_no_se_acotan_a_esa_pantalla(self):
         before = (
             "<style>\n#w .fin-splash{position:fixed;opacity:1}\n"
-            "@media(max-width:1450px),(max-height:850px){\n</style>\n"
+            "@media(prefers-reduced-motion:reduce){\n</style>\n"
             '<div class="fin-splash" id="finSplash">\n'
             "<p>Texto anterior</p>\n"
             '<a class="skip-link" href="#p1">Saltar</a>\n'
             "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
             "const quote = 'anterior';\n"
-            "pintarCuentaInicio();\n"
+            "pintarCuentaInicio();\nif($('spxNotes'))$('spxNotes').innerHTML='';\n"
             "def calcular_cartera(): return 1\n"
         )
         after = before.replace("calcular_cartera(): return 1", "calcular_cartera(): return 2")
