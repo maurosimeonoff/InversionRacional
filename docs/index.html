@@ -2269,8 +2269,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='c028a73c379593bee24a3818534c7907784356fde98cf0846e4a89db8f101934';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=c028a73c379593bee24a3818534c7907784356fde98cf0846e4a89db8f101934';
+const PAYLOAD_SHA256='f904a731beaa1e3dc75f2d6aea9d25cb8f43e0a075d1d237c27c9ac745fe57b0';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=f904a731beaa1e3dc75f2d6aea9d25cb8f43e0a075d1d237c27c9ac745fe57b0';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2921,9 +2921,9 @@ function render(){
     if(vistaConsolidado==='macro'){
       const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B];
       const macroInfo=[
-        'SPDR S&P 500 ETF Trust · State Street Global Advisors · Peso efectivo en la cartera: '+w.S+'%',
-        'Invesco QQQ Trust · Invesco · Peso efectivo en la cartera: '+w.Q+'%',
-        'Berkshire Hathaway Inc. · Peso efectivo en la cartera: '+w.B+'%'
+        'SPDR S&P 500 ETF Trust',
+        'Invesco QQQ Trust',
+        'Berkshire Hathaway Inc.'
       ];
       const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
       $('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');
