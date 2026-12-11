@@ -4814,21 +4814,53 @@ function elegirIndiceCitaBuffett(total,vistos,aleatorio=Math.random){
   recorridos.push(indice);
   return {indice,vistos:recorridos};
 }
-const CITA_BUFFETT_ACTUAL=(function(){
-  const clave='ir_buffett_citas_v1';
+async function obtenerClaveHistorialBuffett(){
+  const claveLocal='ir_buffett_citas_v1_local';
+  try{
+    const controlador=new AbortController();
+    const timeout=window.setTimeout(()=>controlador.abort(),3500);
+    let ip='';
+    try{
+      const respuesta=await fetch('https://api64.ipify.org?format=json',{cache:'no-store',signal:controlador.signal});
+      if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+      const datos=await respuesta.json();
+      ip=String(datos?.ip||'').trim().toLowerCase();
+    }finally{window.clearTimeout(timeout);}
+    const partes=ip.split('.');
+    const ipv4=partes.length===4&&partes.every(p=>/^\\d{1,3}$/.test(p)&&Number(p)<=255);
+    const ipv6=ip.includes(':')&&/^[0-9a-f:]+$/i.test(ip)&&ip.length<=45;
+    if(!ipv4&&!ipv6)throw new Error('La respuesta no contiene una IP pública válida.');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip));
+    const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    return {clave:'ir_buffett_citas_v1_ip_'+hash,identificada:true};
+  }catch(error){
+    console.warn('No se pudo identificar la IP pública; se usará el historial local de este navegador.',error);
+    return {clave:claveLocal,identificada:false};
+  }
+}
+const CITA_BUFFETT_ACTUAL=await (async function(){
+  const {clave}=await obtenerClaveHistorialBuffett();
+  const claveAnterior='ir_buffett_citas_v1';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por cada inicio';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · aleatorias, sin repetir';
   if(!total)return null;
   let vistos=[];
   try{
-    const guardado=JSON.parse(localStorage.getItem(clave)||'[]');
+    const guardado=JSON.parse(localStorage.getItem(clave)||'null');
     if(Array.isArray(guardado))vistos=guardado;
+    else{
+      const legado=JSON.parse(localStorage.getItem(claveAnterior)||'null');
+      if(Array.isArray(legado))vistos=legado;
+    }
   }catch(e){}
   const seleccion=elegirIndiceCitaBuffett(total,vistos);
   const indice=seleccion.indice;
   vistos=seleccion.vistos;
-  try{localStorage.setItem(clave,JSON.stringify(vistos));}catch(e){}
+  try{
+    localStorage.setItem(clave,JSON.stringify(vistos));
+    localStorage.removeItem(claveAnterior);
+  }catch(e){}
   const cita=CITAS_BUFFETT[indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
