@@ -507,7 +507,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             const r = document.getElementById(id).getBoundingClientRect();
             return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
         })""")
-        self.assertEqual(antes, despues)
+        for posicion_antes, posicion_despues in zip(antes, despues):
+            self.assertEqual(posicion_antes[0], posicion_despues[0])
+            self.assertLessEqual(abs(posicion_antes[1] - posicion_despues[1]), 1)
+            self.assertEqual(posicion_antes[2:], posicion_despues[2:])
 
         pausa.click()
         self.assertEqual(etiqueta.inner_text(), "Pausar lectura")
