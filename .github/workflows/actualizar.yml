@@ -123,7 +123,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
           source_sha="$(git rev-parse HEAD)"
-          printf '%s\\n' "$source_sha" > .github/ultima_fuente_publicada.sha
+          printf '%s\n' "$source_sha" > .github/ultima_fuente_publicada.sha
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
