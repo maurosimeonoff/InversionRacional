@@ -7,12 +7,21 @@ import re
 import subprocess
 
 SUPPORT_FILES = {
+    ".github/workflows/actualizar.yml",
     ".github/workflows/publicar.yml",
+    ".github/ultima_fuente_publicada.sha",
     "requirements-ci.txt",
     "requirements-ci-fast.txt",
+    "requirements-runtime.txt",
     "tests/ci_scope.py",
     "tests/test_ci_scope.py",
     "README.md",
+}
+GENERATED_FILES = {
+    "docs/index.html",
+    "docs/ultima_publicacion.json",
+    "docs/ganancias_sp500_auditoria.csv",
+    "docs/narrativa.json",
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
 WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"
@@ -24,6 +33,22 @@ def git_text(*args: str) -> str:
 
 def changed_files(base: str, head: str) -> set[str]:
     return {x for x in git_text("diff", "--name-only", base, head).splitlines() if x}
+
+
+def relevant_files(files: set[str]) -> set[str]:
+    """Remove generated outputs; they do not represent unbuilt source changes."""
+    return set(files) - GENERATED_FILES
+
+
+def workflow_outputs(result: dict[str, object]) -> str:
+    """Format GitHub Actions outputs as key=value lines, never raw JSON."""
+    lines = []
+    for key, value in result.items():
+        normalized = str(value).lower() if isinstance(value, bool) else str(value)
+        if "\n" in normalized or "\r" in normalized:
+            raise ValueError(f"El valor de salida {key!r} contiene saltos de línea.")
+        lines.append(f"{key}={normalized}")
+    return "\n".join(lines) + "\n"
 
 
 def diff_hunks(base: str, head: str, path: str) -> list[tuple[int, int, int, int]]:
@@ -113,10 +138,15 @@ def _show(ref: str, path: str) -> str:
 
 
 def classify(base: str, head: str) -> dict[str, object]:
-    files = changed_files(base, head)
-    if not files:
+    all_files = changed_files(base, head)
+    if not all_files:
         return {"tier": "full", "publish": True, "refresh_industries": True,
                 "reason": "Ejecución manual sin diff; se valida y publica el estado completo."}
+
+    files = relevant_files(all_files)
+    if not files:
+        return {"tier": "meta", "publish": False, "refresh_industries": False,
+                "reason": "Solo cambiaron artefactos generados; no hay fuente nueva para validar."}
 
     publish = any(
         path in {"actualizar.py", "narrativa.py"} or path.startswith(PUBLISH_PREFIXES)
@@ -179,12 +209,7 @@ def main() -> None:
     parser.add_argument("--head", required=True)
     args = parser.parse_args()
     result = classify(args.base, args.head)
-    # GITHUB_OUTPUT acepta pares clave=valor, no líneas JSON sin escapar.
-    for key, value in result.items():
-        normalized = str(value).lower() if isinstance(value, bool) else str(value)
-        if "\n" in normalized or "\r" in normalized:
-            raise ValueError(f"El valor de salida {key!r} contiene saltos de línea.")
-        print(f"{key}={normalized}")
+    print(workflow_outputs(result), end="")
 
 
 if __name__ == "__main__":

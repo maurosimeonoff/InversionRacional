@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-runtime.txt
       - name: Cache del modelo local inglés-español
         uses: actions/cache@v4
         with:
@@ -83,11 +85,9 @@ jobs:
           print("Segunda ejecución: datos del día ya publicados; se omite." if saltar
                 else "No hay actualización posterior al cierre de hoy; se ejecutará la descarga.")
           PY
-      - name: Dependencias
+      - name: Dependencias de generación
         if: steps.gate.outputs.skip != 'true'
-        run: |
-          pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber selenium playwright yfinance argostranslate sentence-transformers 'transformers<5' sentencepiece
-          python -m playwright install --with-deps chromium
+        run: pip install -q -r requirements-runtime.txt
       - name: Generar página
         if: steps.gate.outputs.skip != 'true'
         env:

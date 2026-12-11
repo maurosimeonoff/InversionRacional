@@ -10,6 +10,7 @@ on:
       - tests/**
       - README.md
       - requirements-ci*.txt
+      - requirements-runtime.txt
       - data/buffett_citas.json
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
@@ -41,6 +42,7 @@ on:
       - tests/**
       - README.md
       - requirements-ci*.txt
+      - requirements-runtime.txt
       - data/buffett_citas.json
       - data/buffett_pendientes.json
       - data/sp500_forward_eps_full.csv
@@ -64,9 +66,9 @@ permissions:
   contents: write
 
 concurrency:
-  # Las escrituras sobre main se serializan con la actualización de datos para evitar sobrescribir HTML o payloads.
-  group: actualizar-v3
-  cancel-in-progress: false
+  # Los PR no escriben en main: se validan en paralelo con la actualización diaria.
+  group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'actualizar-v3' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   publicar:
@@ -91,6 +93,11 @@ jobs:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before || '' }}
         run: |
           base="$BASE_SHA"
+          # En main se compara contra el último código que realmente generó la web.
+          # Así no se pierden commits intermedios si GitHub cancela ejecuciones pendientes.
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ -s .github/ultima_fuente_publicada.sha ]; then
+            base="$(tr -d '[:space:]' < .github/ultima_fuente_publicada.sha)"
+          fi
           if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
             base="$(git rev-parse HEAD)"
           fi
@@ -103,13 +110,6 @@ jobs:
           echo "Nivel: ${{ steps.scope.outputs.tier }}"
           echo "Publica interfaz: ${{ steps.scope.outputs.publish }}"
           echo "Actualiza cache de industrias: ${{ steps.scope.outputs.refresh_industries }}"
-      - name: Cache de Chromium
-        if: steps.scope.outputs.tier != 'meta'
-        id: chromium-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: chromium-${{ runner.os }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Dependencias acotadas por alcance
         if: steps.scope.outputs.tier != 'meta'
         run: |
@@ -118,12 +118,33 @@ jobs:
           else
             pip install -q -r requirements-ci-fast.txt
           fi
+      - name: Identificar versión de Playwright
+        if: steps.scope.outputs.tier != 'meta'
+        id: playwright-version
+        run: |
+          version="$(python -m playwright --version)"
+          version="${version##* }"
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+      - name: Restaurar caché de Chromium
+        if: steps.scope.outputs.tier != 'meta'
+        id: chromium-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Instalar librerías del sistema para Chromium
         if: steps.scope.outputs.tier != 'meta'
         run: python -m playwright install-deps chromium
       - name: Instalar Chromium si no está cacheado
         if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true'
+        id: install-chromium
         run: python -m playwright install chromium
+      - name: Guardar caché de Chromium antes de ejecutar las pruebas
+        if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true' && steps.install-chromium.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Verificar sonido versionado
         if: steps.scope.outputs.tier != 'meta'
         run: |
@@ -192,8 +213,10 @@ jobs:
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
+          source_sha="$(git rev-parse HEAD)"
+          printf '%s\n' "$source_sha" > .github/ultima_fuente_publicada.sha
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # la única copia pública vive en docs/
-          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/404.html docs/sounds/cash-register.mp3 docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
+          git add .github/ultima_fuente_publicada.sha docs/index.html docs/ganancias_sp500_auditoria.csv docs/404.html docs/sounds/cash-register.mp3 docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
           if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
           for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json; do
             if [ -s "$f" ]; then git add "$f"; fi

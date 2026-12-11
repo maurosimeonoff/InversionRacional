@@ -1,6 +1,6 @@
 import unittest
 
-from ci_scope import _range_fits, css_span, hunks_fit, method_span
+from ci_scope import _range_fits, css_span, hunks_fit, method_span, relevant_files, workflow_outputs
 
 
 class ScopeTests(unittest.TestCase):
@@ -30,6 +30,15 @@ class ScopeTests(unittest.TestCase):
     def test_hunks_require_both_old_and_new_ranges_inside(self):
         self.assertTrue(hunks_fit([(12, 1, 12, 1)], (10, 20), (10, 20)))
         self.assertFalse(hunks_fit([(12, 1, 30, 1)], (10, 20), (10, 20)))
+
+    def test_generated_outputs_do_not_hide_real_asset_changes(self):
+        changed = {"docs/index.html", "docs/ultima_publicacion.json", "docs/media/wink.webp"}
+        self.assertEqual(relevant_files(changed), {"docs/media/wink.webp"})
+
+    def test_actions_outputs_are_key_value_lines_not_json(self):
+        formatted = workflow_outputs({"tier": "micro", "publish": True, "refresh_industries": False})
+        self.assertEqual(formatted, "tier=micro\npublish=true\nrefresh_industries=false\n")
+        self.assertFalse(formatted.lstrip().startswith("{"))
 
 
 if __name__ == "__main__":
