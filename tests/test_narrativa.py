@@ -44,10 +44,11 @@ class NarrativeTests(unittest.TestCase):
             {"source":"MarketWatch","group":"Dow Jones","ts":110,"link":"https://mw.com/1","title":"Crude slides as traders see lower risk","summary":"","tokens":["crude","slides","traders"]},
             {"source":"Bloomberg","group":"Bloomberg","ts":120,"link":"https://bloomberg.com/1","title":"Gold rises as dollar weakens","summary":"","tokens":["gold","rises","dollar"]},
         ]
+        # cluster ordena por fecha descendente: Bloomberg, MarketWatch, WSJ.
         themes = narrativa.cluster(articles, embeddings=[
+            [0.00, 1.00, 0.00],
             [1.00, 0.00, 0.00],
             [0.99, 0.01, 0.00],
-            [0.00, 1.00, 0.00],
         ])
         self.assertEqual(len(themes), 2)
         oil = next(x for x in themes if x["sources"] == ["MarketWatch", "WSJ"])
