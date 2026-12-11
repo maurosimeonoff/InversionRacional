@@ -2197,7 +2197,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn(f"const PAYLOAD_SHA256='{digest}'", html)
         self.assertIn(f"ultima_publicacion.json?v={digest}", html)
         self.assertIn("crypto.subtle.digest('SHA-256'", html)
-        self.assertNotIn("cache:'no-store'", html)
+        self.assertIn("fetch(PAYLOAD_URL,{credentials:'same-origin'})", html)
         self.assertIn("credentials:'same-origin'", html)
         self.assertIn("new TextDecoder('utf-8')", html)
         self.assertIn("Reintentar carga", html)
@@ -2218,7 +2218,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         self.assertIn("window.__IR_INLINE_PAYLOAD=", html)
         self.assertIn("const D=payload.D", html)
-        self.assertNotIn("cache:'no-store'", html)
+        self.assertIn("fetch(PAYLOAD_URL,{credentials:'same-origin'})", html)
         self.assertFalse(os.path.exists(ruta))
         match = re.search(r"<script>window\.__IR_INLINE_PAYLOAD=(\{.*?\});</script>", html, re.S)
         self.assertIsNotNone(match)
