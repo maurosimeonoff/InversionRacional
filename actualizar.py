@@ -7030,7 +7030,14 @@ function cerrarBienvenida(){
   if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
   finSplashPausado=true;
   pintarCuentaInicio();
-  if(finSplash){finSplash.classList.add('is-finishing');finSplash.classList.add('is-entering');}
+  if(finSplash){
+    const contenido=finSplash.querySelector('.fin-splash-content');
+    const principal=finSplash.querySelector('.fin-splash-main');
+    if(contenido)contenido.style.height=contenido.getBoundingClientRect().height+'px';
+    if(principal)principal.style.height=principal.getBoundingClientRect().height+'px';
+    finSplash.classList.add('is-finishing');
+    finSplash.classList.add('is-entering');
+  }
   retirarPreparadoresAudioInicio();
   const estado=document.getElementById('finSplashStatus');
   if(estado)estado.textContent='Reproduciendo sonido de entrada…';
