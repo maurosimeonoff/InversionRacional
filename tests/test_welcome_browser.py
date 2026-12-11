@@ -64,7 +64,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False):
+    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, public_ip="203.0.113.42"):
         context = self.browser.new_context(
             viewport=viewport or {"width": 1280, "height": 680},
             device_scale_factor=1,
@@ -142,6 +142,15 @@ class TestWelcomeBrowser(unittest.TestCase):
                 return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
             }};
         """)
+        # Simular el resolvedor de IP pública para que las pruebas sean determinísticas.
+        page.route(
+            "**api64.ipify.org**",
+            lambda route: route.fulfill(
+                status=200,
+                body=json.dumps({"ip": public_ip}),
+                content_type="application/json",
+            ),
+        )
         # La URL pública usa la ruta del sitio GitHub Pages; mapearla al payload local del build.
         payload_path = ROOT / "docs" / "ultima_publicacion.json"
         page.route(
@@ -427,24 +436,31 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.addCleanup(context.close)
 
         def estado(pagina):
-            return pagina.evaluate("""() => ({
-                vistos: JSON.parse(localStorage.getItem('ir_buffett_citas_v1') || '[]'),
-                cita: document.getElementById('finSplashQuote')?.textContent || '',
-                fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
-                contador: document.getElementById('finSplashQuoteCount')?.textContent || '',
-                musica: document.getElementById('musicToggle')?.getAttribute('aria-pressed') || 'false'
-            })""")
+            return pagina.evaluate("""() => {
+                const clave = Object.keys(localStorage).find(
+                    key => key.startsWith('ir_buffett_citas_v1_ip_')
+                ) || 'ir_buffett_citas_v1_local';
+                return {
+                    clave,
+                    vistos: JSON.parse(localStorage.getItem(clave) || '[]'),
+                    cita: document.getElementById('finSplashQuote')?.textContent || '',
+                    fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
+                    contador: document.getElementById('finSplashQuoteCount')?.textContent || '',
+                    musica: document.getElementById('musicToggle')?.getAttribute('aria-pressed') || 'false'
+                };
+            }""")
 
         primera = estado(page)
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
-        self.assertIn("111 ideas · una nueva por cada inicio", primera["contador"])
+        self.assertIn("111 ideas · aleatorias, sin repetir", primera["contador"])
+        self.assertTrue(primera["clave"].startswith("ir_buffett_citas_v1_ip_"))
         self.assertEqual(len(primera["vistos"]), 1)
         self.assertEqual(primera["musica"], "false")
 
         # Una visita nueva restaura el historial persistido y elige una idea aún no vista.
         segunda_context, segunda_page = self.new_page(
-            storage={"ir_buffett_citas_v1": primera["vistos"]},
+            storage={primera["clave"]: primera["vistos"]},
             freeze_auto=True,
         )
         self.addCleanup(segunda_context.close)
@@ -454,6 +470,17 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(len(segunda["vistos"]), 2)
         self.assertTrue(segunda["fuente"])
         self.assertEqual(segunda["musica"], "false")
+
+        # La misma IP vuelve a reconocer el historial; una IP distinta comienza su propio ciclo.
+        otra_ip_context, otra_ip_page = self.new_page(
+            storage={primera["clave"]: primera["vistos"]},
+            freeze_auto=True,
+            public_ip="203.0.113.43",
+        )
+        self.addCleanup(otra_ip_context.close)
+        otra_ip = estado(otra_ip_page)
+        self.assertNotEqual(otra_ip["clave"], primera["clave"])
+        self.assertEqual(len(otra_ip["vistos"]), 1)
 
         # Un registro diario legado no puede forzar de nuevo la primera idea ni bloquear el ciclo.
         legado_context, legado_page = self.new_page(
@@ -467,6 +494,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         legado = estado(legado_page)
         self.assertEqual(len(legado["vistos"]), 2)
         self.assertNotEqual(legado["vistos"][-1], 0)
+        self.assertNotIn("ir_buffett_citas_v1", legado_context.cookies()[0]["name"] if legado_context.cookies() else "")
         self.assertTrue(legado["cita"].strip())
         self.assertTrue(legado["fuente"])
         self.assertEqual(legado["musica"], "false")
