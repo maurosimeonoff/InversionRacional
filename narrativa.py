@@ -24,20 +24,40 @@ WINDOW_DAYS = 30
 MAX_DAILY = 10
 MAX_OBSERVATIONS = 300
 MAX_BYTES = 180_000
-MAX_AGE_HOURS = 72
+MAX_AGE_HOURS = 48
 MIN_ACTIVE = 4
 SOURCES = {
     "Bloomberg": ("Bloomberg", "https://www.bloomberg.com/feeds/markets/news.rss"),
     "Reuters": ("Reuters", "https://news.google.com/rss/search?q=when:7d+site:reuters.com/markets+-site:reuters.com/markets/companies+-site:reuters.com/markets/quote&ceid=US:en&hl=en-US&gl=US"),
     "WSJ": ("Dow Jones", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"),
-    "MarketWatch": ("Dow Jones", "https://feeds.marketwatch.com/marketwatch/topstories"),
+    "MarketWatch": ("Dow Jones", "https://feeds.content.dowjones.io/public/rss/mw_bulletins"),
     "Financial Times": ("Financial Times", "https://www.ft.com/markets?format=rss"),
     "Nasdaq": ("Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?category=Markets"),
 }
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; InversionRacional/1.0; +https://maurosimeonoff.github.io/InversionRacional/)"}
 STOP = set("""a an the and or but of for to in on at by with from as after before amid over under into across against its their his her they them it this that these those is are was were be been being have has had will would could should can may might says said say according new latest today live update updates more less than about between while during ahead back down up higher lower market markets stock stocks investor investors wall street global daily week year years""".split())
 MARKET = set("""share shares stock stocks equity equities bond bonds treasury treasuries yield yields index indices futures options trading exchange sp500 nasdaq dow russell ftse dax nikkei currency currencies forex dollar euro yen pound commodities commodity oil crude brent wti gold silver copper naturalgas bitcoin etf fund funds rate rates fed federalreserve ecb bank banks inflation earnings profit profits revenue dividends ipo acquisition merger buyback valuation chip chips nvidia apple microsoft amazon company companies corporate deal deals ceo semiconductor listing takeover technology""".split())
-NOISE = re.compile(r"\b(personal finance|retirement|wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|giveaway|sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|video:|watch:)\b", re.I)
+NOISE = re.compile(
+    r"\b(personal finance|retirement|retire|retirement account|401k|ira|tax.?loss harvesting|"
+    r"mutual funds|my financial adviser|my financial advisor|my portfolio|how should i|should i "
+    r"sell|wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|"
+    r"giveaway|sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
+    r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|watch|"
+    r"market talk|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
+    r"president|prime minister|parliament|rise to power|shareholders? vote|political|"
+    r"politician|minister|voters)\b",
+    re.I,
+)
+MARKET_TITLE = re.compile(
+    r"\b(markets?|stock market|stocks?|shares?|shareholders?|equities|equity|bonds?|"
+    r"treasur(?:y|ies)|yields?|indices|indexes|index|futures?|options|forex|currenc(?:y|ies)|"
+    r"oil|crude|brent|wti|gold|silver|copper|commodit(?:y|ies)|bitcoin|crypto|etf|"
+    r"federal reserve|the fed|fed|interest rates?|rate cuts?|rate hikes?|inflation|"
+    r"wall street|s\s*&\s*p 500|nasdaq|dow jones|russell 2000|earnings|revenue|"
+    r"profits?|dividends?|valuation|valuations|sell.?off|rally|credit spreads?|"
+    r"market cap|initial public offering|ipo|buybacks?)\b",
+    re.I,
+)
 
 
 def clean(value):
@@ -65,6 +85,12 @@ def parse_date(entry):
 
 
 def parse_link(entry):
+    # Google News publica el enlace original en el atributo url de <source>.
+    for node in entry.iter():
+        if node.tag.rsplit("}", 1)[-1] == "source":
+            source_url = str(node.attrib.get("url") or "").strip()
+            if source_url.startswith("https://") and "reuters.com/markets/" in source_url:
+                return source_url
     for node in entry:
         if node.tag.rsplit("}", 1)[-1] == "link":
             value = (node.text or node.attrib.get("href") or "").strip()
@@ -77,18 +103,20 @@ def tokens(text):
     return [w for w in re.findall(r"[a-z][a-z0-9]{2,}", (text or "").lower()) if w not in STOP]
 
 
-def relevant(source, title, summary):
-    text = f"{title} {summary}".lower()
-    if not title or NOISE.search(text):
+def relevant(source, title, summary, link=""):
+    # El tema debe estar en el titular; una palabra financiera en el resumen no alcanza.
+    headline = clean(title)
+    if not headline or NOISE.search(headline):
         return False
-    words = set(re.findall(r"[a-z][a-z0-9]{1,}", text))
-    return bool(words & MARKET)
+    if re.search(r"/(?:video|videos)/|\.(?:mp4|m3u8)(?:\?|$)", str(link), re.I):
+        return False
+    return bool(MARKET_TITLE.search(headline))
 
 
 def fetch_one(item, now):
     name, (group, url) = item
     try:
-        response = requests.get(url, headers=HEADERS, timeout=(7, 18))
+        response = requests.get(url, headers=HEADERS, timeout=(7, 28))
         response.raise_for_status()
         root = ET.fromstring(response.content)
         entries = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] in {"item", "entry"}]
@@ -102,8 +130,14 @@ def fetch_one(item, now):
                 continue
             summary_node = next((n for n in entry if n.tag.rsplit("}", 1)[-1] in {"description", "summary", "content"}), None)
             summary = clean("".join(summary_node.itertext()) if summary_node is not None else "")[:220]
-            if relevant(name, title, summary):
-                out.append({"source": name, "group": group, "ts": int(ts), "link": link, "title": title, "tokens": tokens(title)})
+            if relevant(name, title, summary, link):
+                if name == "Reuters" and "/markets/" not in re.sub(r"^https?://[^/]+", "", link).lower():
+                    continue
+                out.append({
+                    "source": name, "group": group, "ts": int(ts), "link": link,
+                    "title": title, "summary": summary,
+                    "tokens": tokens(title + " " + summary),
+                })
         return name, out, "ok"
     except Exception as exc:
         return name, [], type(exc).__name__
@@ -124,78 +158,119 @@ def similarity(a, b):
     return max(cosine, overlap * 0.78)
 
 
-def cluster(articles):
+def cluster(articles, embeddings=None):
     unique = {}
     for article in sorted(articles, key=lambda x: x["ts"], reverse=True):
         key = (article["link"], re.sub(r"\W+", "", article["title"].casefold()))
         unique.setdefault(key, article)
-    groups = []
-    for article in unique.values():
-        best, score = None, 0.0
-        for candidate in groups:
-            value = max(similarity(article["tokens"], x["tokens"]) for x in candidate[:5])
-            if value > score:
-                best, score = candidate, value
-        if best is not None and score >= 0.40:
-            best.append(article)
-        else:
-            groups.append([article])
+    notes = list(unique.values())
+    if not notes:
+        return []
+
+    if embeddings is None:
+        from sentence_transformers import SentenceTransformer
+        texts = [f'{x["title"]}. {x.get("summary", "")}' for x in notes]
+        model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")
+        embeddings = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+
+    import numpy as np
+    from sklearn.cluster import AgglomerativeClustering
+
+    vectors = np.asarray(embeddings, dtype=float)
+    if vectors.shape[0] != len(notes):
+        raise ValueError("La matriz semántica no coincide con la cantidad de titulares.")
+    if len(notes) == 1:
+        labels = np.zeros(1, dtype=int)
+    else:
+        labels = AgglomerativeClustering(
+            n_clusters=None, metric="cosine", linkage="average", distance_threshold=0.42
+        ).fit_predict(vectors)
+
     themes = []
-    for members in groups:
+    for label in sorted(set(int(x) for x in labels)):
+        idx = [i for i, value in enumerate(labels) if int(value) == label]
+        members = [notes[i] for i in idx]
+        center = vectors[idx].mean(axis=0)
+        rep_idx = max(idx, key=lambda i: float(vectors[i] @ center))
+        rep = notes[rep_idx]
         sources = sorted({x["source"] for x in members})
         editorial = sorted({x["group"] for x in members})
-        def rep_score(candidate):
-            centrality = sum(similarity(candidate["tokens"], x["tokens"]) for x in members) / len(members)
-            penalty = 0.18 if re.search(r"\b(opinion|column|commentary|analyst|price target)\b", candidate["title"], re.I) else 0
-            return centrality - penalty, len(candidate["title"]), candidate["ts"]
-        rep = max(members, key=rep_score)
-        themes.append({"rep": rep, "sources": sources, "votes": len(editorial),
-                       "count": len(members), "tokens": sorted({w for x in members for w in x["tokens"]})[:16]})
-    themes.sort(key=lambda x: (x["votes"], x["count"], x["rep"]["ts"]), reverse=True)
+        themes.append({
+            "rep": rep,
+            "sources": sources,
+            "votes": len(editorial),
+            "count": len(members),
+            "tokens": sorted({w for x in members for w in x["tokens"]})[:16],
+        })
+    themes.sort(key=lambda x: (x["votes"], x["rep"]["ts"]), reverse=True)
     return themes[:MAX_DAILY]
+
+def corregir_castellano(value):
+    value = clean(value).replace(" & ", " y ")
+    corrections = [
+        (r"\bexistencias\b", "acciones"),
+        (r"\bdiapositivas?\b", "caídas"),
+        (r"\brecuperadores? de oro\b", "el oro se recupera"),
+        (r"\bventa masiva\b", "ola de ventas"),
+        (r"\bventa brusca\b", "fuerte caída"),
+        (r"\bacciones de tecnología\b", "acciones tecnológicas"),
+        (r"\bbonos del tesoro\b", "bonos del Tesoro"),
+        (r"\bla Fed\b", "la Reserva Federal"),
+        (r"\bobjetivo de precio\b", "precio objetivo"),
+        (r"\bwall street\b", "Wall Street"),
+    ]
+    for pattern, replacement in corrections:
+        value = re.sub(pattern, replacement, value, flags=re.I)
+    value = re.sub(r"\s+([,.;:!?])", r"\1", value)
+    value = re.sub(r"\s{2,}", " ", value).strip(" \t\r\n\"'“”‘’.-;:")
+    if value:
+        value = value[0].upper() + value[1:]
+        if value[-1] not in ".!?":
+            value += "."
+    return value
 
 
 def translator():
+    # MarianMT es el traductor principal; Argos queda como respaldo local.
     try:
+        import torch
+        from transformers import MarianMTModel, MarianTokenizer
+        torch.set_num_threads(2)
+        model_name = "Helsinki-NLP/opus-mt-en-es"
+        tokenizer = MarianTokenizer.from_pretrained(model_name)
+        model = MarianMTModel.from_pretrained(model_name).cpu()
+        model.eval()
+
+        def convert_marian(text):
+            batch = tokenizer([text], return_tensors="pt", truncation=True, max_length=128)
+            with torch.inference_mode():
+                generated = model.generate(**batch, num_beams=4, max_new_tokens=96)
+            translated = tokenizer.batch_decode(generated, skip_special_tokens=True)[0]
+            return corregir_castellano(translated)
+
+        return convert_marian
+    except Exception as error:
+        print("MarianMT no disponible; se utiliza traducción local de respaldo:", type(error).__name__)
         import argostranslate.package as package
         import argostranslate.translate as translate
-    except ImportError as exc:
-        raise RuntimeError("No está instalada la traducción local Argos.") from exc
-    def get():
         installed = translate.get_installed_languages()
         en = next((x for x in installed if x.code == "en"), None)
         es = next((x for x in installed if x.code == "es"), None)
-        return en.get_translation(es) if en and es else None
-    engine = get()
-    if engine is None:
-        package.update_package_index()
-        model = next((x for x in package.get_available_packages() if x.from_code == "en" and x.to_code == "es"), None)
-        if model is None:
-            raise RuntimeError("No se encontró el modelo local inglés-español.")
-        package.install_from_path(model.download())
-        engine = get()
-    if engine is None:
-        raise RuntimeError("No se pudo activar el modelo local inglés-español.")
-    glossary = [
-        (r"\bFederal Reserve\b", "Reserva Federal"), (r"\bthe Fed\b|\bFed\b", "la Reserva Federal"),
-        (r"\bTreasuries\b", "bonos del Tesoro"), (r"\bselloff\b", "ventas generalizadas"),
-        (r"\brally\b", "repunte"), (r"\bshares\b|\bstocks\b|\bequities\b", "acciones"),
-        (r"\bbonds\b", "bonos"), (r"\byields\b", "rendimientos"), (r"\bfutures\b", "futuros"),
-        (r"\brate cuts\b", "recortes de tasas"), (r"\brate hikes\b", "subas de tasas"),
-        (r"\bearnings\b", "ganancias"), (r"\bprice target\b", "precio objetivo"),
-    ]
-    def convert(text):
-        value = clean(engine.translate(text))
-        for pattern, replacement in glossary:
-            value = re.sub(pattern, replacement, value, flags=re.I)
-        value = value.strip(" \t\r\n\"'“”‘’.-;:")
-        if value:
-            value = value[0].upper() + value[1:]
-            if value[-1] not in ".!?":
-                value += "."
-        return value
-    return convert
-
+        fallback = en.get_translation(es) if en and es else None
+        if fallback is None:
+            package.update_package_index()
+            package_model = next((x for x in package.get_available_packages()
+                                  if x.from_code == "en" and x.to_code == "es"), None)
+            if package_model is None:
+                raise RuntimeError("No se encontró el modelo Argos inglés-español.") from error
+            package.install_from_path(package_model.download())
+            installed = translate.get_installed_languages()
+            en = next((x for x in installed if x.code == "en"), None)
+            es = next((x for x in installed if x.code == "es"), None)
+            fallback = en.get_translation(es) if en and es else None
+        if fallback is None:
+            raise RuntimeError("No se pudo activar la traducción local.") from error
+        return lambda text: corregir_castellano(fallback.translate(text))
 
 def read_history():
     try:
@@ -335,7 +410,7 @@ def actualizar_narrativa():
         return keep_last_good(f"Solo respondieron {active} de {len(SOURCES)} fuentes.", now)
     themes = cluster(articles)
     if not themes:
-        return keep_last_good("No hubo titulares de mercado válidos en las últimas 72 horas.", now)
+        return keep_last_good("No hubo titulares de mercado válidos en las últimas 48 horas.", now)
     try:
         convert = translator()
         history = trim_history(read_history(), day)
@@ -353,7 +428,8 @@ def actualizar_narrativa():
                           "tokens": theme["tokens"][:16], "votes": theme["votes"],
                           "sources": theme["sources"][:7]})
         snapshots = [x for x in history["snapshots"] if x["date"] != day]
-        snapshots.append({"date": day, "active_groups": len({x["group"] for x in articles}), "topics": daily})
+        active_groups = len({SOURCES[name][0] for name, info in feeds.items() if info["status"] == "ok"})
+        snapshots.append({"date": day, "active_groups": max(1, active_groups), "topics": daily})
         history = trim_history({"schema": SCHEMA, "snapshots": snapshots}, day)
         result = {"schema": SCHEMA, "status": "ok" if active == len(SOURCES) else "degraded",
                   "updated": now.strftime("%d/%m/%y %H:%M"), "timezone": "America/Argentina/Buenos_Aires",
