@@ -2163,8 +2163,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='93aab4c5918370263a907b314b0bdf3859f994680e6d40212fcc8bb7063acb58';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=93aab4c5918370263a907b314b0bdf3859f994680e6d40212fcc8bb7063acb58';
+const PAYLOAD_SHA256='bc71387ac8f87ed29cc1bad09a21d218a55d1be83214c7dc0108b44dd55e22d3';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=bc71387ac8f87ed29cc1bad09a21d218a55d1be83214c7dc0108b44dd55e22d3';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -4557,7 +4557,14 @@ function cerrarBienvenida(){
   if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
   finSplashPausado=true;
   pintarCuentaInicio();
-  if(finSplash){finSplash.classList.add('is-finishing');finSplash.classList.add('is-entering');}
+  if(finSplash){
+    const contenido=finSplash.querySelector('.fin-splash-content');
+    const principal=finSplash.querySelector('.fin-splash-main');
+    if(contenido)contenido.style.height=contenido.getBoundingClientRect().height+'px';
+    if(principal)principal.style.height=principal.getBoundingClientRect().height+'px';
+    finSplash.classList.add('is-finishing');
+    finSplash.classList.add('is-entering');
+  }
   retirarPreparadoresAudioInicio();
   const estado=document.getElementById('finSplashStatus');
   if(estado)estado.textContent='Reproduciendo sonido de entrada…';
