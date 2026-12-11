@@ -96,17 +96,34 @@ class ScopeTests(unittest.TestCase):
             "  texttemplate:'%{text}',\n"
             "})"
         )
-        changes = text_hunks(without_ci_scope_markers(before),
-                             without_ci_scope_markers(after))
-        self.assertEqual(chart_label_span(before), (2, 2))
-        self.assertEqual(chart_label_span(after), (2, 2))
-        self.assertTrue(hunks_fit(changes, chart_label_span(before), chart_label_span(after)))
+        normalized_before = without_ci_scope_markers(before)
+        normalized_after = without_ci_scope_markers(after)
+        changes = text_hunks(normalized_before, normalized_after)
+        self.assertEqual(chart_label_span(normalized_before), (2, 2))
+        self.assertEqual(chart_label_span(normalized_after), (2, 2))
+        self.assertTrue(hunks_fit(
+            changes, chart_label_span(normalized_before), chart_label_span(normalized_after)
+        ))
+
+        # Earlier CSS markers are stripped too; both the diff and its safe span
+        # must use the same normalized line coordinates.
+        prefixed_before = "/* CI_SCOPE:CSS_BEGIN */\na{}\n/* CI_SCOPE:CSS_END */\n" + before
+        prefixed_after = "/* CI_SCOPE:CSS_BEGIN */\na{}\n/* CI_SCOPE:CSS_END */\n" + after
+        normalized_prefixed_before = without_ci_scope_markers(prefixed_before)
+        normalized_prefixed_after = without_ci_scope_markers(prefixed_after)
+        prefixed_changes = text_hunks(normalized_prefixed_before, normalized_prefixed_after)
+        self.assertTrue(hunks_fit(
+            prefixed_changes,
+            chart_label_span(normalized_prefixed_before),
+            chart_label_span(normalized_prefixed_after),
+        ))
 
         outside = after.replace("texttemplate:'%{text}'", "texttemplate:'%{value}'")
-        outside_changes = text_hunks(without_ci_scope_markers(after),
-                                     without_ci_scope_markers(outside))
+        outside_before = without_ci_scope_markers(after)
+        outside_after = without_ci_scope_markers(outside)
+        outside_changes = text_hunks(outside_before, outside_after)
         self.assertFalse(hunks_fit(
-            outside_changes, chart_label_span(after), chart_label_span(outside)
+            outside_changes, chart_label_span(outside_before), chart_label_span(outside_after)
         ))
 
     def test_ci_scope_markers_do_not_create_product_diff(self):

@@ -325,7 +325,7 @@ def classify(base: str, head: str) -> dict[str, object]:
                 source_hunks, css_span(base_source), css_span(head_source)
             )
             chart_labels_only = bool(source_hunks) and hunks_fit(
-                source_hunks, chart_label_span(base_source_raw), chart_label_span(head_source_raw)
+                source_hunks, chart_label_span(base_source), chart_label_span(head_source)
             )
             welcome_only = css_only and hunks_fit(
                 source_hunks, welcome_css_span(base_source), welcome_css_span(head_source)
