@@ -230,8 +230,10 @@ jobs:
               python -m unittest discover -s tests -v
               ;;
             meta)
-              echo "Cambios de infraestructura: la clasificación CI y la compilación Python son suficientes."
-              python -m py_compile tests/ci_scope.py
+              echo "Cambios de infraestructura: clasificación CI y selección del runner unitario."
+              python -m py_compile tests/ci_scope.py tests/run_unit_suite.py
+              python tests/test_ci_scope.py
+              python -m unittest discover -s tests -p 'test_unit_suite.py' -v
               ;;
             *)
               echo "Nivel de validación desconocido: se falla de forma conservadora."
