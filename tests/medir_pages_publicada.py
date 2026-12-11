@@ -36,12 +36,6 @@ INIT_SCRIPT = r"""
       requestAnimationFrame(sample);
     }
   };
-  document.addEventListener('click', event => {
-    if (event.target?.closest?.('#finSplashEnter')) {
-      window.__irControl.entryClickMs ??= performance.now();
-      requestAnimationFrame(sample);
-    }
-  }, true);
   new MutationObserver(sample).observe(document, {
     subtree: true, childList: true, characterData: true, attributes: true
   });
@@ -130,12 +124,11 @@ def main():
                 raise RuntimeError(f"{cycle_name}: el documento principal devolvió HTTP {status}")
 
             page.wait_for_function(
-                "() => document.getElementById('finSplashEnter') && "
+                "() => document.getElementById('finSplashPause') && "
                 "document.getElementById('finSplashStatus')?.textContent.trim() === "
                 "'Ingresando automáticamente al terminar la lectura'",
                 timeout=120000
             )
-            page.locator("#finSplashEnter").click(timeout=15000)
             page.wait_for_function(
                 "() => window.__irControl?.appOperationalMs !== null",
                 timeout=60000
@@ -156,10 +149,9 @@ def main():
                 dom_content_loaded_ms: nav ? ms(nav.domContentLoadedEventEnd) : null,
                 load_event_ms: nav ? ms(nav.loadEventEnd) : null,
                 welcome_ready_ms: ms(state.welcomeReadyMs),
-                entry_click_ms: ms(state.entryClickMs),
                 app_operational_ms: ms(state.appOperationalMs),
-                click_to_operational_ms: state.entryClickMs !== null && state.appOperationalMs !== null
-                  ? ms(state.appOperationalMs - state.entryClickMs) : null,
+                welcome_to_operational_ms: state.welcomeReadyMs !== null && state.appOperationalMs !== null
+                  ? ms(state.appOperationalMs - state.welcomeReadyMs) : null,
                 document_bytes: nav ? {
                   transfer_size: nav.transferSize,
                   encoded_body_size: nav.encodedBodySize,
