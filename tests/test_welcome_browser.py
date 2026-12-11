@@ -82,17 +82,22 @@ class TestWelcomeBrowser(unittest.TestCase):
                 window.setTimeout = (fn, delay, ...args) =>
                     nativeSetTimeout(fn, delay === 4200 ? 60000 : delay, ...args);
             }}
-            if ({hold}) {{
-                const nativeFetch = window.fetch.bind(window);
-                window.fetch = (url, ...args) => {{
-                    if (String(url).includes('ultima_publicacion.json')) {{
-                        return new Promise((resolve, reject) => {{
-                            window.__irReleasePayload = () => nativeFetch(url, ...args).then(resolve, reject);
-                        }});
-                    }}
-                    return nativeFetch(url, ...args);
-                }};
-            }}
+            const nativeFetch = window.fetch.bind(window);
+            const publicIp = {json.dumps(public_ip)};
+            window.fetch = (url, ...args) => {{
+                const target = String(url);
+                if (target.includes('api64.ipify.org')) {{
+                    return Promise.resolve(new Response(JSON.stringify({{ip: publicIp}}), {{
+                        status: 200, headers: {{'Content-Type': 'application/json'}}
+                    }}));
+                }}
+                if ({hold} && target.includes('ultima_publicacion.json')) {{
+                    return new Promise((resolve, reject) => {{
+                        window.__irReleasePayload = () => nativeFetch(url, ...args).then(resolve, reject);
+                    }});
+                }}
+                return nativeFetch(url, ...args);
+            }};
             window.__welcomeTexts = [];
             window.__entryClicks = 0;
             window.__irTimings = {{
@@ -142,16 +147,6 @@ class TestWelcomeBrowser(unittest.TestCase):
                 return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
             }};
         """)
-        # Simular el resolvedor de IP pública para que las pruebas sean determinísticas.
-        page.route(
-            "**api64.ipify.org**",
-            lambda route: route.fulfill(
-                status=200,
-                body=json.dumps({"ip": public_ip}),
-                content_type="application/json",
-                headers={"Access-Control-Allow-Origin": "*"},
-            ),
-        )
         # La URL pública usa la ruta del sitio GitHub Pages; mapearla al payload local del build.
         payload_path = ROOT / "docs" / "ultima_publicacion.json"
         page.route(
