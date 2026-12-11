@@ -4872,7 +4872,7 @@ function ayudaFuentes(n){
   }
   if(n===7||n===8){
     return '<ul>'+
-      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.marketwatch.com/marketwatch/topstories','MarketWatch')+'.</li>'+
+      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/mw_bulletins','MarketWatch')+'.</li>'+
       '<li>'+ayudaEnlace('https://www.ft.com/markets','Financial Times Markets')+'; '+ayudaEnlace('https://www.nasdaq.com/','Nasdaq Markets')+'. WSJ y MarketWatch cuentan como un solo grupo editorial.</li>'+
       '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' prohíbe la recopilación automatizada directa. Se usa un canal de Google News limitado a la ruta reuters.com/markets.</li>'+
       '<li>Actualización: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires). Histórico móvil: 30 días, sin cuerpos ni resúmenes.</li>'+
