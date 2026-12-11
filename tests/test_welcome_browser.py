@@ -963,7 +963,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         context, page = self.new_page()
         self.addCleanup(context.close)
         page.evaluate("""() => {
-            window.__winkTimeline = {start: null, end: null, hidden: null};
+            window.__winkTimeline = {sound: null, start: null, end: null, hidden: null};
+            const timeline = window.__winkTimeline;
             const portrait = document.getElementById('finSplashPortrait');
             const splash = document.getElementById('finSplash');
             new MutationObserver(() => {
@@ -979,6 +980,15 @@ class TestWelcomeBrowser(unittest.TestCase):
                     window.__winkTimeline.hidden = performance.now();
                 }
             }).observe(splash, {attributes: true, attributeFilter: ['class']});
+            HTMLMediaElement.prototype.play = function() {
+                if (String(this.src).includes('cash-register.mp3')
+                    && !this.muted && !this.loop) {
+                    timeline.sound = performance.now();
+                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
+                    return Promise.resolve();
+                }
+                return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
+            };
         }""")
         page.wait_for_function(
             "() => !document.getElementById('w').classList.contains('app-preparing')",
@@ -988,9 +998,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         timeline = page.evaluate("window.__winkTimeline")
         self.assertIn("Ingresando", observed)
         self.assertEqual(page.evaluate("window.__entryClicks"), 0)
+        self.assertIsNotNone(timeline["sound"], timeline)
         self.assertIsNotNone(timeline["start"], timeline)
         self.assertIsNotNone(timeline["end"], timeline)
         self.assertIsNotNone(timeline["hidden"], timeline)
+        inicio_guino = timeline["start"] - timeline["sound"]
+        self.assertGreaterEqual(inicio_guino, 0, timeline)
+        self.assertLessEqual(inicio_guino, 200, timeline)
         pausa = timeline["hidden"] - timeline["end"]
         self.assertGreaterEqual(pausa, 70, timeline)
         self.assertLessEqual(pausa, 450, timeline)
