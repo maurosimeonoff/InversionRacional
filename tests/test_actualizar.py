@@ -3471,7 +3471,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Ingresar ahora", source)
         self.assertNotIn("finSplashEnter", source)
         self.assertIn("fin-splash-portrait-column", source)
-        self.assertIn("#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1120px,100%);margin:auto;align-self:center;justify-self:center;top:0", source)
+        self.assertIn("#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1120px,100%);margin:auto;align-self:center;justify-self:center;top:clamp(5px,.9vh,8px)", source)
         self.assertIn("#w .fin-splash-controls{display:grid;grid-template-columns:176px minmax(0,1fr)", source)
         self.assertIn("width:min(440px,100%);margin:10px 0 0 calc(50% - 88px)", source)
         self.assertIn("#w .fin-splash-status{display:block;width:100%;max-width:none", source)
