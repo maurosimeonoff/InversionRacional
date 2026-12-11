@@ -149,6 +149,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 status=200,
                 body=json.dumps({"ip": public_ip}),
                 content_type="application/json",
+                headers={"Access-Control-Allow-Origin": "*"},
             ),
         )
         # La URL pública usa la ruta del sitio GitHub Pages; mapearla al payload local del build.
