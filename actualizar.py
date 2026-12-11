@@ -4722,7 +4722,7 @@ async function cargarNarrativa(){
   return datos;
  }catch(error){
   console.warn('Narrativa no disponible:',error);
-  return {schema:1,status:'unavailable',updated:null,cables:[],thermometer:[],feeds:{active:0,total:7,details:[]},history:{window_days:30}};
+  return {schema:1,status:'unavailable',updated:null,cables:[],thermometer:[],feeds:{active:0,total:6,editorial_groups:5,details:[]},history:{window_days:30}};
  }
 }
 const NARRATIVA=await cargarNarrativa();
@@ -4827,7 +4827,7 @@ function ayudaFuentes(n){
   if(n===7||n===8){
     return '<ul>'+
       '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.marketwatch.com/marketwatch/topstories','MarketWatch')+'.</li>'+
-      '<li>'+ayudaEnlace('https://www.ft.com/markets','Financial Times Markets')+'; '+ayudaEnlace('https://www.cnbc.com/markets/','CNBC Market Insider')+'; '+ayudaEnlace('https://www.nasdaq.com/','Nasdaq Markets')+'. WSJ y MarketWatch cuentan como un solo grupo editorial.</li>'+
+      '<li>'+ayudaEnlace('https://www.ft.com/markets','Financial Times Markets')+'; '+ayudaEnlace('https://www.nasdaq.com/','Nasdaq Markets')+'. WSJ y MarketWatch cuentan como un solo grupo editorial.</li>'+
       '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' prohíbe la recopilación automatizada directa. Se usa un canal de Google News limitado a la ruta reuters.com/markets.</li>'+
       '<li>Actualización: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires). Histórico móvil: 30 días, sin cuerpos ni resúmenes.</li>'+
       '</ul>';
@@ -6557,13 +6557,13 @@ function estadoNarrativa(){
  const feeds=NARRATIVA.feeds||{};
  if(NARRATIVA.status==='unavailable')return 'La lectura de mercados todavía no está disponible.';
  if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva la última lectura válida.';
- if(NARRATIVA.status==='degraded')return 'Actualización parcial: '+(feeds.active||0)+' de '+(feeds.total||7)+' fuentes respondieron.';
+ if(NARRATIVA.status==='degraded')return 'Actualización parcial: '+(feeds.active||0)+' de '+(feeds.total||6)+' fuentes respondieron.';
  return '';
 }
 function pieNarrativa(){
  const feeds=NARRATIVA.feeds||{},history=NARRATIVA.history||{};
  const updated=NARRATIVA.updated||'s/d';
- return 'Actualizado '+escaparNarrativa(updated)+' (Buenos Aires) · '+Number(feeds.active||0)+' de '+Number(feeds.total||7)+' fuentes activas · Histórico móvil: '+Number(history.window_days||30)+' días.';
+ return 'Actualizado '+escaparNarrativa(updated)+' (Buenos Aires) · '+Number(feeds.active||0)+' de '+Number(feeds.total||6)+' fuentes activas · Histórico móvil: '+Number(history.window_days||30)+' días.';
 }
 function renderCablesNarrativa(){
  const body=$('narrativaCablesRows'),state=$('narrativaCablesState'),foot=$('narrativaCablesFoot');
