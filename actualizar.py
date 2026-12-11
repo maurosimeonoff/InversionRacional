@@ -4841,7 +4841,7 @@ const CITA_BUFFETT_ACTUAL=await (async function(){
   const claveAnterior='ir_buffett_citas_v1';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por inicio';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por cada inicio';
   if(!total)return null;
   let vistos=[];
   try{
