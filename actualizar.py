@@ -3414,10 +3414,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .positions-control{display:grid;grid-template-columns:auto 43px minmax(58px,1fr);align-items:center;gap:5px;min-width:0;color:#A69DB4;font:600 10.5px var(--font-ui),sans-serif}
 #w .positions-control label{white-space:nowrap}
 #w .positions-control input[type=number]{width:43px;min-width:0;padding:3px 4px;text-align:center}
-#w .positions-control input[type=range]{width:100%;min-width:0;height:12px;accent-color:#BE82FF;cursor:pointer}
+#w .positions-control input[type=range]{width:100%;min-width:0;height:12px;accent-color:#D7B8FF;cursor:pointer}
 #w .weight-head-side .coverage-control{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px;min-width:0}
 #w .coverage-adjust{display:flex;align-items:center;gap:4px;grid-column:1/-1;min-width:0}
-#w .coverage-adjust input[type=range]{flex:1 1 auto;min-width:36px;width:100%;height:12px;accent-color:#BE82FF;cursor:pointer}
+#w .coverage-adjust input[type=range]{flex:1 1 auto;min-width:36px;width:100%;height:12px;accent-color:#D7B8FF;cursor:pointer}
 #w .coverage-adjust button{flex:0 0 22px;width:22px;height:22px;padding:0;border:1px solid #59416A;border-radius:6px;background:#171320;color:#E8DDF2;font:700 15px/1 var(--font-ui),sans-serif;cursor:pointer;touch-action: none}
 #w .coverage-adjust button:hover{border-color:#C58AFF;color:#FFFFFF}
 #w .coverage-adjust button:active{background:#382247;transform:scale(.96)}
@@ -5328,7 +5328,7 @@ function render(){
   const tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
     hovertemplate:'<b>%{customdata[0]}</b><br>'+{S:'SPY',Q:'QQQ',B:'BRK'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#BE82FF',width:2},marker:{symbol:'cross',color:'#BE82FF',size:cantidad>100?5:7,line:{color:'#BE82FF',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
+  tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#D7B8FF',width:2},marker:{symbol:'cross',color:'#D7B8FF',size:cantidad>100?5:7,line:{color:'#D7B8FF',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
   if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?10:9},showlegend:false,hoverinfo:'skip',cliponaxis:true});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
@@ -5339,7 +5339,7 @@ function render(){
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
-    yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#BE82FF'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#BE82FF'}}}}),cfg);conectarHover('g2','bar');
+    yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#D7B8FF'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#D7B8FF'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' + ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
