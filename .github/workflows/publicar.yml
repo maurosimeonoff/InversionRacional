@@ -143,7 +143,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Instalar librerías del sistema para Chromium
-        if: steps.scope.outputs.tier != 'meta'
+        if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true'
         run: python -m playwright install-deps chromium
       - name: Instalar Chromium si no está cacheado
         if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true'
