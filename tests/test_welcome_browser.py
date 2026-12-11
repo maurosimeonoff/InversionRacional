@@ -126,19 +126,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                 if (window.__irTimings.appOperationalMs === null) requestAnimationFrame(sampleOperational);
             }};
             requestAnimationFrame(sampleWelcome);
-            document.addEventListener('click', event => {{
-                if (event.target && event.target.id === 'finSplashEnter') {{
-                    window.__entryClicks++;
-                    window.__irTimings.entryClickMs ??= performance.now();
-                    requestAnimationFrame(sampleOperational);
-                }}
-            }}, true);
             const observeWelcome = () => {{
-                const button = document.getElementById('finSplashEnter');
-                if (button) window.__welcomeTexts.push(button.textContent.trim());
+                const label = document.getElementById('finSplashPauseLabel');
+                if (label) window.__welcomeTexts.push(label.textContent.trim());
                 const root = document.documentElement;
                 new MutationObserver(() => {{
-                    const current = document.getElementById('finSplashEnter');
+                    const current = document.getElementById('finSplashPauseLabel');
                     if (current) window.__welcomeTexts.push(current.textContent.trim());
                 }}).observe(root, {{subtree: true, childList: true, characterData: true}});
             }};
@@ -154,7 +147,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             lambda route: route.fulfill(path=str(payload_path), content_type="application/json"),
         )
         page.goto(f"{self.base_url}/docs/index.html", wait_until="domcontentloaded")
-        page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
+        page.locator("#finSplashPause").wait_for(state="visible", timeout=10000)
         if hold_payload:
             page.wait_for_function("() => typeof window.__irReleasePayload === 'function'", timeout=10000)
         else:
@@ -168,10 +161,9 @@ class TestWelcomeBrowser(unittest.TestCase):
 
 
     def enter_app(self, page):
-        page.locator("#finSplashEnter").click()
         page.wait_for_function(
             "() => !document.getElementById('w').classList.contains('app-preparing')",
-            timeout=6000,
+            timeout=30000,
         )
 
     def test_filtro_qqq_conserva_0_5_y_eje_cobertura_solo_muestra_enteros(self):
@@ -367,11 +359,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(retrato.evaluate("el => el.classList.contains('is-winking')"))
         self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
 
-        page.locator("#finSplashEnter").click()
+        posicion_retrato = retrato.bounding_box()
         page.wait_for_function(
             "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
-            timeout=1500,
+            timeout=30000,
         )
+        posicion_durante_ingreso = retrato.bounding_box()
+        for clave in ("x", "y", "width", "height"):
+            self.assertAlmostEqual(posicion_retrato[clave], posicion_durante_ingreso[clave], delta=1)
         self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
         page.wait_for_function(
             "() => { const e = document.getElementById('finSplashPortrait'); return e && !e.classList.contains('is-winking'); }",
@@ -379,28 +374,22 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
 
-    def test_bienvenida_permite_ingresar_con_enter_y_espacio(self):
+    def test_bienvenida_permite_pausar_y_reanudar_con_enter_y_espacio(self):
         for tecla in ("Enter", "Space"):
             with self.subTest(tecla=tecla):
                 context, page = self.new_page(freeze_auto=True)
                 try:
-                    boton = page.locator("#finSplashEnter")
+                    boton = page.locator("#finSplashPause")
                     boton.focus()
                     self.assertEqual(
                         page.evaluate("document.activeElement.id"),
-                        "finSplashEnter",
+                        "finSplashPause",
                     )
-
                     page.keyboard.press(tecla)
-                    self.assertEqual(boton.inner_text().strip(), "Ingresando")
-                    self.assertTrue(boton.is_disabled())
-                    self.assertEqual(page.evaluate("window.__entryClicks"), 1)
-                    page.wait_for_function(
-                        "() => !document.getElementById('w').classList.contains('app-preparing')",
-                        timeout=5000,
-                    )
-                    self.assertFalse(page.locator(".nav").get_attribute("inert"))
-                    self.assertFalse(page.locator(".pages").get_attribute("inert"))
+                    self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Reanudar lectura")
+                    page.keyboard.press(tecla)
+                    self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Pausar lectura")
+                    self.assertEqual(page.locator("#finSplashEnter").count(), 0)
                 finally:
                     context.close()
 
@@ -408,10 +397,9 @@ class TestWelcomeBrowser(unittest.TestCase):
     def test_marca_y_f5_reinician_bienvenida_con_retrato_estatico(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
-        page.locator("#finSplashEnter").click()
         page.wait_for_function(
             "() => !document.getElementById('w').classList.contains('app-preparing')",
-            timeout=5000,
+            timeout=30000,
         )
 
         page.locator(".brand").click()
@@ -508,7 +496,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
         self.assertIn("Preparando una idea", page.locator("#finSplashQuote").inner_text())
 
-        antes = page.evaluate("""() => ["finSplashPause", "finSplashEnter"].map(id => {
+        antes = page.evaluate("""() => ["finSplashPortrait", "finSplashPause"].map(id => {
             const r = document.getElementById(id).getBoundingClientRect();
             return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
         })""")
@@ -527,7 +515,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#finSplashSeconds").inner_text(), cuenta_pausada)
         self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
 
-        despues = page.evaluate("""() => ["finSplashPause", "finSplashEnter"].map(id => {
+        despues = page.evaluate("""() => ["finSplashPortrait", "finSplashPause"].map(id => {
             const r = document.getElementById(id).getBoundingClientRect();
             return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
         })""")
@@ -771,21 +759,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIsNotNone(bienvenida["payload_response_end_ms"], bienvenida)
         self.assertIsNotNone(bienvenida["welcome_ready_ms"], bienvenida)
 
-        page.locator("#finSplashEnter").click()
         page.wait_for_function(
             "() => window.__irTimings?.appOperationalMs !== null",
-            timeout=15000,
+            timeout=30000,
         )
         operativa = page.evaluate("""() => {
             const timing = window.__irTimings;
             return {
                 app_operational_from_navigation_ms: Math.round(timing.appOperationalMs),
-                click_to_operational_ms: Math.round(timing.appOperationalMs - timing.entryClickMs)
+                welcome_to_operational_ms: Math.round(timing.appOperationalMs - timing.welcomeReadyMs)
             };
         }""")
         metricas = {**bienvenida, **operativa}
         print("IR_WELCOME_METRICS " + json.dumps(metricas, sort_keys=True))
-        self.assertGreaterEqual(metricas["click_to_operational_ms"], 0, metricas)
+        self.assertGreaterEqual(metricas["welcome_to_operational_ms"], 0, metricas)
 
     def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
         context, page = self.new_page()
@@ -810,11 +797,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         page.wait_for_function(
             "() => !document.getElementById('w').classList.contains('app-preparing')",
-            timeout=22000,
+            timeout=30000,
         )
         observed = page.evaluate("window.__welcomeTexts")
         timeline = page.evaluate("window.__winkTimeline")
-        self.assertNotIn("Ingresando", observed)
+        self.assertIn("Ingresando", observed)
         self.assertEqual(page.evaluate("window.__entryClicks"), 0)
         self.assertIsNotNone(timeline["start"], timeline)
         self.assertIsNotNone(timeline["end"], timeline)
