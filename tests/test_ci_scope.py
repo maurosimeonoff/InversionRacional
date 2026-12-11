@@ -86,6 +86,15 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(optional.isdisjoint(ci))
         self.assertTrue(optional.issubset(runtime))
 
+    def test_unit_requirements_exclude_browser_and_model_stacks(self):
+        root = Path(__file__).resolve().parents[1]
+        unit = set((root / "requirements-ci-unit.txt").read_text().splitlines())
+        self.assertTrue({"numpy", "pandas", "requests"}.issubset(unit))
+        self.assertTrue({
+            "playwright", "argostranslate", "sentence-transformers",
+            "transformers<5", "sentencepiece",
+        }.isdisjoint(unit))
+
     def test_single_unit_test_module_runs_only_affected_methods(self):
         plan = unit_test_result("tests/test_actualizar.py", ["test_cartera", "test_pesos"])
         self.assertEqual(plan["tier"], "unit_targeted")
