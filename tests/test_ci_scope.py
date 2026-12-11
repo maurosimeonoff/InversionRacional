@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from ci_scope import (_range_fits, css_span, hunks_fit, method_span, method_name_at,
                       relevant_files, workflow_outputs, classify_browser_tier,
@@ -77,6 +78,13 @@ class ScopeTests(unittest.TestCase):
     def test_normalized_text_hunks_keep_insertions_and_replacements(self):
         self.assertEqual(text_hunks("a\nb\nc", "a\nx\nc"), [(2, 1, 2, 1)])
         self.assertEqual(text_hunks("a\nc", "a\nb\nc"), [(2, 0, 2, 1)])
+
+    def test_ci_omits_optional_models_kept_in_runtime(self):
+        ci = set((Path(__file__).resolve().parents[1] / "requirements-ci.txt").read_text().splitlines())
+        runtime = set((Path(__file__).resolve().parents[1] / "requirements-runtime.txt").read_text().splitlines())
+        optional = {"argostranslate", "sentence-transformers", "transformers<5", "sentencepiece"}
+        self.assertTrue(optional.isdisjoint(ci))
+        self.assertTrue(optional.issubset(runtime))
 
     def test_single_unit_test_module_runs_only_affected_methods(self):
         plan = unit_test_result("tests/test_actualizar.py", ["test_cartera", "test_pesos"])

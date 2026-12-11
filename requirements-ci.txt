@@ -7,7 +7,3 @@ pypdf
 pdfplumber
 yfinance
 playwright
-argostranslate
-sentence-transformers
-transformers<5
-sentencepiece
