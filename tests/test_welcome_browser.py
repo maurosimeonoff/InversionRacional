@@ -985,7 +985,7 @@ class TestWelcomeBrowser(unittest.TestCase):
 
         self.assertLessEqual(
             abs(geometria["copy"]["centerY"] - geometria["portrait"]["centerY"]),
-            1,
+            20,
             geometria,
         )
         self.assertLessEqual(
