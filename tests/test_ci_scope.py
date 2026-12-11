@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from ci_scope import (_range_fits, css_span, hunks_fit, method_span, method_name_at,
+from ci_scope import (_range_fits, css_span, chart_label_span, hunks_fit, method_span, method_name_at,
                       relevant_files, workflow_outputs, classify_browser_tier,
                       without_ci_scope_markers, text_hunks, unit_test_result,
                       isolated_unit_test_path)
@@ -69,6 +69,33 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(classify_browser_tier(True, False, True), "smoke")
         self.assertEqual(classify_browser_tier(True, False, False), "ui")
         self.assertIsNone(classify_browser_tier(False, True, True))
+
+    def test_chart_label_style_scope_is_limited_to_its_single_property(self):
+        before = (
+            "const pie=()=>({\n"
+            "  textfont:{size:labelSize},\n"
+            "  texttemplate:'%{text}',\n"
+            "})"
+        )
+        after = (
+            "const pie=()=>({\n"
+            "  /* CI_SCOPE:CHART_LABEL_STYLE_BEGIN */ textfont:{size:labelSize,color:'#D7B8FF'}, "
+            "/* CI_SCOPE:CHART_LABEL_STYLE_END */\n"
+            "  texttemplate:'%{text}',\n"
+            "})"
+        )
+        changes = text_hunks(without_ci_scope_markers(before),
+                             without_ci_scope_markers(after))
+        self.assertEqual(chart_label_span(before), (2, 2))
+        self.assertEqual(chart_label_span(after), (2, 2))
+        self.assertTrue(hunks_fit(changes, chart_label_span(before), chart_label_span(after)))
+
+        outside = after.replace("texttemplate:'%{text}'", "texttemplate:'%{value}'")
+        outside_changes = text_hunks(without_ci_scope_markers(after),
+                                     without_ci_scope_markers(outside))
+        self.assertFalse(hunks_fit(
+            outside_changes, chart_label_span(after), chart_label_span(outside)
+        ))
 
     def test_ci_scope_markers_do_not_create_product_diff(self):
         before = "<style>\n#w{}\n</style>"

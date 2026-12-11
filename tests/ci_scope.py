@@ -34,7 +34,10 @@ GENERATED_FILES = {
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
 WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"
-CI_SCOPE_MARKER = re.compile(r"(?m)^\s*/\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \*/[ \t]*\n?")
+CI_SCOPE_MARKER = re.compile(
+    r"(?m)^[ \t]*/\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \*/[ \t]*\n?"
+    r"|/\* CI_SCOPE:CHART_LABEL_STYLE_(?:BEGIN|END) \*/"
+)
 
 
 def without_ci_scope_markers(text: str) -> str:
@@ -137,6 +140,17 @@ def welcome_css_span(text: str) -> tuple[int, int] | None:
         text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
         fallback_begin="#w .fin-splash{position:fixed",
         fallback_end="@media(prefers-reduced-motion:reduce){#w .fin-splash-content",
+    )
+
+
+def chart_label_span(text: str) -> tuple[int, int] | None:
+    """Limit fast visual classification to the pie-label style property only."""
+    return _line_span(
+        text,
+        "CI_SCOPE:CHART_LABEL_STYLE_BEGIN",
+        "CI_SCOPE:CHART_LABEL_STYLE_END",
+        fallback_begin="textfont:{size:labelSize",
+        fallback_end="textfont:{size:labelSize",
     )
 
 
@@ -291,16 +305,24 @@ def classify(base: str, head: str) -> dict[str, object]:
         source_hunks = []
         css_only = False
         welcome_only = False
+        chart_labels_only = False
         if "actualizar.py" in files:
-            base_source = without_ci_scope_markers(_show(base, "actualizar.py"))
-            head_source = without_ci_scope_markers(_show(head, "actualizar.py"))
+            base_source_raw = _show(base, "actualizar.py")
+            head_source_raw = _show(head, "actualizar.py")
+            base_source = without_ci_scope_markers(base_source_raw)
+            head_source = without_ci_scope_markers(head_source_raw)
             source_hunks = text_hunks(base_source, head_source)
             css_only = bool(source_hunks) and hunks_fit(
                 source_hunks, css_span(base_source), css_span(head_source)
             )
+            chart_labels_only = bool(source_hunks) and hunks_fit(
+                source_hunks, chart_label_span(base_source_raw), chart_label_span(head_source_raw)
+            )
             welcome_only = css_only and hunks_fit(
                 source_hunks, welcome_css_span(base_source), welcome_css_span(head_source)
             )
+
+        presentation_only = css_only or chart_labels_only
 
         test_only_target = True
         test_methods = []
@@ -314,7 +336,7 @@ def classify(base: str, head: str) -> dict[str, object]:
             )
             test_methods = changed_test_methods(base, head, "tests/test_welcome_browser.py")
 
-        if css_only:
+        if presentation_only:
             if test_methods:
                 if welcome_only and WELCOME_TEST not in test_methods:
                     test_methods.insert(0, WELCOME_TEST)
@@ -323,16 +345,16 @@ def classify(base: str, head: str) -> dict[str, object]:
                     "test_methods": ",".join(test_methods),
                     "publish": publish,
                     "refresh_industries": False,
-                    "reason": "CSS y pruebas de los métodos afectados.",
+                    "reason": "Presentación acotada y pruebas de navegador de los métodos afectados.",
                 }
-            tier = classify_browser_tier(css_only, welcome_only, test_only_target)
+            tier = classify_browser_tier(presentation_only, welcome_only, test_only_target)
             return {
                 "tier": tier,
                 "publish": publish,
                 "refresh_industries": False,
                 "reason": (
                     "CSS de bienvenida: prueba geométrica puntual." if tier == "micro"
-                    else "CSS visual: prueba smoke de carga y operación." if tier == "smoke"
+                    else "Presentación acotada: prueba smoke de carga y operación." if tier == "smoke"
                     else "El módulo de pruebas cambió fuera de métodos aislables: suite completa de navegador."
                 ),
             }
