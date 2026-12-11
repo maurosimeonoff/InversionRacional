@@ -319,12 +319,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=15000,
         )
         descriptions = page.evaluate("() => document.getElementById('g3').data[0].customdata")
-        self.assertTrue(any("SPDR S&P 500 ETF Trust" in item for item in descriptions))
-        self.assertTrue(any("Invesco QQQ Trust" in item for item in descriptions))
-        self.assertTrue(any("Berkshire Hathaway Inc." in item for item in descriptions))
-        self.assertTrue(any("37%" in item for item in descriptions))
-        self.assertTrue(any("33%" in item for item in descriptions))
-        self.assertTrue(any("30%" in item for item in descriptions))
+        self.assertEqual(
+            descriptions,
+            ["SPDR S&P 500 ETF Trust", "Invesco QQQ Trust", "Berkshire Hathaway Inc."],
+        )
         self.assertTrue(page.locator("#es").is_disabled())
 
         page.evaluate("""() => {

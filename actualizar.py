@@ -5394,9 +5394,9 @@ function render(){
     if(vistaConsolidado==='macro'){
       const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B];
       const macroInfo=[
-        'SPDR S&P 500 ETF Trust · State Street Global Advisors · Peso efectivo en la cartera: '+w.S+'%',
-        'Invesco QQQ Trust · Invesco · Peso efectivo en la cartera: '+w.Q+'%',
-        'Berkshire Hathaway Inc. · Peso efectivo en la cartera: '+w.B+'%'
+        'SPDR S&P 500 ETF Trust',
+        'Invesco QQQ Trust',
+        'Berkshire Hathaway Inc.'
       ];
       const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
       $('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');
