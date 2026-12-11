@@ -83,10 +83,6 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
-          cache: pip
-          cache-dependency-path: |
-            requirements-ci.txt
-            requirements-ci-fast.txt
       - name: Clasificar alcance del cambio
         id: scope
         env:
@@ -110,6 +106,13 @@ jobs:
           echo "Nivel: ${{ steps.scope.outputs.tier }}"
           echo "Publica interfaz: ${{ steps.scope.outputs.publish }}"
           echo "Actualiza cache de industrias: ${{ steps.scope.outputs.refresh_industries }}"
+      - name: Cache de dependencias Python
+        if: steps.scope.outputs.tier != 'meta'
+        id: pip-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-3.11-${{ hashFiles('requirements-ci-fast.txt', 'requirements-ci.txt') }}
       - name: Dependencias acotadas por alcance
         if: steps.scope.outputs.tier != 'meta'
         run: |
@@ -118,6 +121,12 @@ jobs:
           else
             pip install -q -r requirements-ci-fast.txt
           fi
+      - name: Guardar caché Python antes de ejecutar pruebas
+        if: steps.scope.outputs.tier != 'meta' && steps.pip-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-3.11-${{ hashFiles('requirements-ci-fast.txt', 'requirements-ci.txt') }}
       - name: Identificar versión de Playwright
         if: steps.scope.outputs.tier != 'meta'
         id: playwright-version
