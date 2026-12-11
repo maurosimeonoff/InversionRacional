@@ -617,6 +617,65 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLessEqual(estado_largo["x"]+estado_largo["width"], metrics["content"]["right"]+1, metrics)
 
 
+
+    def test_bienvenida_mantiene_proporciones_en_portatil_tablet_y_pantallas_grandes(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        page.wait_for_function(
+            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Ingresando automáticamente')",
+            timeout=10000,
+        )
+
+        viewports = (
+            (1266, 596, "portátil 14 pulgadas"),
+            (1366, 768, "notebook estándar"),
+            (1920, 1080, "monitor grande"),
+            (820, 1180, "tablet vertical"),
+            (390, 844, "móvil vertical"),
+            (360, 740, "móvil compacto"),
+            (844, 390, "móvil apaisado"),
+        )
+        for ancho, alto, nombre in viewports:
+            with self.subTest(pantalla=nombre, viewport=(ancho, alto)):
+                page.set_viewport_size({"width": ancho, "height": alto})
+                page.wait_for_timeout(40)
+                metrics = page.evaluate("""() => {
+                    const rect = element => {
+                        const r = element.getBoundingClientRect();
+                        return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
+                    };
+                    const splash = rect(document.getElementById('finSplash'));
+                    const content = rect(document.querySelector('.fin-splash-content'));
+                    const portrait = rect(document.getElementById('finSplashPortrait'));
+                    const figure = rect(document.querySelector('.fin-splash-figure'));
+                    const pause = rect(document.getElementById('finSplashPause'));
+                    const status = rect(document.getElementById('finSplashStatus'));
+                    return {
+                        splash,content,portrait,figure,pause,status,
+                        portraitCenter:(portrait.left+portrait.right)/2,
+                        pauseCenter:(pause.left+pause.right)/2,
+                        statusCenter:(status.left+status.right)/2,
+                        documentWidth:document.documentElement.scrollWidth,
+                        viewportWidth:window.innerWidth,
+                        contentFits:content.top>=splash.top-1 && content.bottom<=splash.bottom+1,
+                        imageFrameDelta:Math.abs(figure.height-portrait.height),
+                        portraitToButton:pause.top-portrait.bottom
+                    };
+                }""")
+                self.assertLessEqual(metrics["documentWidth"], metrics["viewportWidth"]+1, metrics)
+                self.assertAlmostEqual(metrics["pauseCenter"], metrics["portraitCenter"], delta=2, msg=f"{nombre}: {metrics}")
+                self.assertLessEqual(metrics["imageFrameDelta"], 2, metrics)
+                self.assertGreaterEqual(metrics["portraitToButton"], 5, metrics)
+                self.assertLessEqual(metrics["portraitToButton"], 16, metrics)
+                self.assertTrue(metrics["contentFits"], f"{nombre}: el contenido no entra en el viewport: {metrics}")
+
+                if ancho > 960:
+                    self.assertGreaterEqual(metrics["status"]["left"], metrics["pause"]["right"]+6, metrics)
+                    self.assertLessEqual(metrics["status"]["height"], 16, metrics)
+                else:
+                    self.assertGreaterEqual(metrics["status"]["top"], metrics["pause"]["bottom"]+4, metrics)
+                    self.assertAlmostEqual(metrics["statusCenter"], metrics["portraitCenter"], delta=3, msg=f"{nombre}: {metrics}")
+
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
         context, page = self.new_page(
             freeze_auto=True, viewport={"width": 390, "height": 844}
