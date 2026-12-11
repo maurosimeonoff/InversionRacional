@@ -433,13 +433,12 @@ class TestWelcomeBrowser(unittest.TestCase):
 
         def estado(pagina):
             return pagina.evaluate("""() => {
-                const claves = Object.keys(localStorage).filter(
-                    key => key.startsWith('ir_buffett_citas_v1_ip_')
-                );
-                const clave = claves.at(-1) || 'ir_buffett_citas_v1_local';
+                const clave = 'ir_buffett_citas_v2';
+                const registro = JSON.parse(localStorage.getItem(clave) || 'null');
                 return {
                     clave,
-                    vistos: JSON.parse(localStorage.getItem(clave) || '[]'),
+                    registro,
+                    vistos: Array.isArray(registro?.vistos) ? registro.vistos : [],
                     cita: document.getElementById('finSplashQuote')?.textContent || '',
                     fuente: document.querySelector('#finSplashSource a')?.getAttribute('href') || null,
                     contador: document.getElementById('finSplashQuoteCount')?.textContent || '',
@@ -451,13 +450,15 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
         self.assertIn("111 ideas · una nueva por cada inicio", primera["contador"])
-        self.assertTrue(primera["clave"].startswith("ir_buffett_citas_v1_ip_"))
+        self.assertEqual(primera["clave"], "ir_buffett_citas_v2")
+        self.assertTrue(primera["registro"]["ip_hash"])
+        self.assertEqual(primera["registro"]["vistos"], primera["vistos"])
         self.assertEqual(len(primera["vistos"]), 1)
         self.assertEqual(primera["musica"], "false")
 
         # Una visita nueva restaura el historial persistido y elige una idea aún no vista.
         segunda_context, segunda_page = self.new_page(
-            storage={primera["clave"]: primera["vistos"]},
+            storage={primera["clave"]: primera["registro"]},
             freeze_auto=True,
         )
         self.addCleanup(segunda_context.close)
@@ -476,7 +477,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.addCleanup(otra_ip_context.close)
         otra_ip = estado(otra_ip_page)
-        self.assertNotEqual(otra_ip["clave"], primera["clave"])
+        self.assertEqual(otra_ip["clave"], primera["clave"])
+        self.assertNotEqual(otra_ip["registro"]["ip_hash"], primera["registro"]["ip_hash"])
         self.assertEqual(len(otra_ip["vistos"]), 1)
 
         # Un registro diario legado no puede forzar de nuevo la primera idea ni bloquear el ciclo.
