@@ -48,10 +48,23 @@ GENERATED_FILES = {
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
 WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"
+WELCOME_SCREEN_SMOKE_TESTS = [
+    "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato",
+    "test_bienvenida_movil_centra_contenido_y_mantiene_mensaje_a_la_derecha",
+    "test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven",
+    "test_cita_buffett_cambia_en_cada_visita_sin_repetir_y_musica_arranca_apagada",
+]
+WELCOME_BROWSER_PREFIXES = (
+    "test_bienvenida_", "test_marca_y_f5_", "test_cita_buffett_",
+    "test_pausa_responde_", "test_cuenta_regresiva_",
+    "test_reanudacion_sincroniza_", "test_mide_pintado_",
+)
 CHART_LABEL_TEST = "test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente"
 CI_SCOPE_MARKER = re.compile(
-    r"(?m)^[ \t]*/\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \*/[ \t]*\n?"
-    r"|/\* CI_SCOPE:CHART_LABEL_STYLE_(?:BEGIN|END) \*/"
+    r"(?m)^[ \\t]*/\\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \\*/[ \\t]*\\n?"
+    r"|/\\* CI_SCOPE:CHART_LABEL_STYLE_(?:BEGIN|END) \\*/"
+    r"|<!-- CI_SCOPE:WELCOME_HTML_(?:BEGIN|END) -->[ \\t]*\\n?"
+    r"|/\\* CI_SCOPE:WELCOME_JS_(?:BEGIN|END) \\*/[ \\t]*\\n?"
 )
 
 
@@ -154,8 +167,33 @@ def welcome_css_span(text: str) -> tuple[int, int] | None:
     return _line_span(
         text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
         fallback_begin="#w .fin-splash{position:fixed",
-        fallback_end="@media(prefers-reduced-motion:reduce){#w .fin-splash-content",
+        fallback_end="@media(max-width:1450px),(max-height:850px)",
     )
+
+
+def welcome_html_span(text: str) -> tuple[int, int] | None:
+    return _line_span(
+        text, "CI_SCOPE:WELCOME_HTML_BEGIN", "CI_SCOPE:WELCOME_HTML_END",
+        fallback_begin='<div class="fin-splash" id="finSplash"',
+        fallback_end='<a class="skip-link"',
+    )
+
+
+def welcome_js_span(text: str) -> tuple[int, int] | None:
+    return _line_span(
+        text, "CI_SCOPE:WELCOME_JS_BEGIN", "CI_SCOPE:WELCOME_JS_END",
+        fallback_begin="const CITA_BUFFETT_ACTUAL=await (async function(){",
+        fallback_end="pintarCuentaInicio();",
+    )
+
+
+def welcome_source_spans(text: str) -> list[tuple[int, int] | None]:
+    """Return the independent CSS, HTML and JavaScript regions of the welcome screen."""
+    return [
+        welcome_css_span(text),
+        welcome_html_span(text),
+        welcome_js_span(text),
+    ]
 
 
 def chart_label_span(text: str) -> tuple[int, int] | None:
@@ -206,6 +244,29 @@ def hunks_fit(hunks: list[tuple[int, int, int, int]],
         and _range_fits(new_start, new_count, new_span)
         for old_start, old_count, new_start, new_count in hunks
     )
+
+
+def hunks_fit_regions(hunks: list[tuple[int, int, int, int]],
+                      old_spans: list[tuple[int, int] | None],
+                      new_spans: list[tuple[int, int] | None]) -> bool:
+    """Require every changed hunk to remain inside the same named screen region."""
+    if not hunks or len(old_spans) != len(new_spans):
+        return False
+    regions = [(old, new) for old, new in zip(old_spans, new_spans)
+               if old is not None and new is not None]
+    if not regions:
+        return False
+    return all(
+        any(_range_fits(old_start, old_count, old)
+            and _range_fits(new_start, new_count, new)
+            for old, new in regions)
+        for old_start, old_count, new_start, new_count in hunks
+    )
+
+
+def is_welcome_browser_method(method: str) -> bool:
+    """Identify browser tests owned by the welcome screen, not by other tabs."""
+    return method.startswith(WELCOME_BROWSER_PREFIXES)
 
 
 def _show(ref: str, path: str) -> str:
@@ -344,8 +405,8 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
             chart_labels_only = bool(source_hunks) and hunks_fit(
                 source_hunks, chart_label_span(base_source), chart_label_span(head_source)
             )
-            welcome_only = css_only and hunks_fit(
-                source_hunks, welcome_css_span(base_source), welcome_css_span(head_source)
+            welcome_only = bool(source_hunks) and hunks_fit_regions(
+                source_hunks, welcome_source_spans(base_source), welcome_source_spans(head_source)
             )
 
         presentation_only = css_only or chart_labels_only
@@ -366,6 +427,32 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
         test_methods = chart_label_test_methods(
             chart_labels_only, browser_tests_changed, test_methods
         )
+
+        # Una modificación confinada a la bienvenida valida esa pantalla, no el resto de la aplicación.
+        screen_scope_files = {
+            "actualizar.py", "tests/test_welcome_browser.py",
+            ".github/ultima_fuente_publicada.sha",
+        }
+        if welcome_only and files <= screen_scope_files:
+            if browser_tests_changed:
+                if not test_methods or not all(is_welcome_browser_method(x) for x in test_methods):
+                    test_methods = []
+                else:
+                    return {
+                        "tier": "targeted",
+                        "test_methods": ",".join(test_methods),
+                        "publish": publish,
+                        "refresh_industries": False,
+                        "reason": "Solo cambió la bienvenida: ejecutar las pruebas de esa pantalla que cambiaron.",
+                    }
+            else:
+                return {
+                    "tier": "targeted",
+                    "test_methods": ",".join(WELCOME_SCREEN_SMOKE_TESTS),
+                    "publish": publish,
+                    "refresh_industries": False,
+                    "reason": "Solo cambió la bienvenida: ejecutar cuatro controles representativos de esa pantalla.",
+                }
 
         if presentation_only:
             if test_methods:

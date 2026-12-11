@@ -4518,6 +4518,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 /* CI_SCOPE:CSS_END */
 </style>
 <div id="w" class="app-preparing">
+<!-- CI_SCOPE:WELCOME_HTML_BEGIN -->
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
  <div class="fin-splash-content">
   <div class="fin-splash-main">
@@ -4551,6 +4552,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <p class="fin-splash-legal">Proyecto independiente y sin fines comerciales. Contenido informativo y educativo: no constituye asesoramiento financiero, recomendación personalizada ni oferta de compra o venta de activos. Los datos pueden contener errores o demoras y no se garantiza su integridad o actualidad. Cada usuario es responsable de sus decisiones.</p>
  </div>
 </div>
+<!-- CI_SCOPE:WELCOME_HTML_END -->
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de Inversión Racional" inert>
  <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio"><img src="favicon.svg?v=20261205" alt="" aria-hidden="true"><span>Inversión racional</span></button>
@@ -4958,6 +4960,7 @@ async function obtenerClaveHistorialBuffett(){
     return {hash:'local',identificada:false};
   }
 }
+/* CI_SCOPE:WELCOME_JS_BEGIN */
 const CITA_BUFFETT_ACTUAL=await (async function(){
   const {hash:ipHash}=await obtenerClaveHistorialBuffett();
   const clave='ir_buffett_citas_v2';
@@ -5007,6 +5010,7 @@ finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.
 finSplashRestante=finSplashDuracion;
 finSplashListo=true;
 pintarCuentaInicio();
+/* CI_SCOPE:WELCOME_JS_END */
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
