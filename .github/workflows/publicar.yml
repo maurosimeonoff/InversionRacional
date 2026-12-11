@@ -100,7 +100,7 @@ jobs:
           if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             git fetch --no-tags --depth=1 origin "$base"
           fi
-          python tests/ci_scope.py --base "$base" --head "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python tests/ci_scope.py --base "$base" --head "$(git rev-parse HEAD)" --event "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
       - name: Resumir alcance
         run: |
           echo "Nivel: ${{ steps.scope.outputs.tier }}"

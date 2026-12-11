@@ -275,11 +275,14 @@ def chart_label_test_methods(chart_labels_only: bool, browser_tests_changed: boo
     return methods
 
 
-def classify(base: str, head: str) -> dict[str, object]:
+def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dict[str, object]:
     all_files = changed_files(base, head)
     if not all_files:
-        return {"tier": "full", "publish": True, "refresh_industries": True,
-                "reason": "Ejecución manual sin diff; se valida y publica el estado completo."}
+        if event_name == "workflow_dispatch":
+            return {"tier": "full", "publish": True, "refresh_industries": True,
+                    "reason": "Ejecución manual sin diff; se valida y publica el estado completo."}
+        return {"tier": "meta", "publish": False, "refresh_industries": False,
+                "reason": "Sin cambios nuevos: otra ejecución ya publicó el estado actual."}
 
     files = relevant_files(all_files)
     # CI_SCOPE comments only delimit source ranges; adding them must not trigger
@@ -401,8 +404,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", required=True)
     parser.add_argument("--head", required=True)
+    parser.add_argument("--event", choices=("push", "pull_request", "workflow_dispatch"),
+                        default="workflow_dispatch")
     args = parser.parse_args()
-    result = classify(args.base, args.head)
+    result = classify(args.base, args.head, event_name=args.event)
     print(workflow_outputs(result), end="")
 
 

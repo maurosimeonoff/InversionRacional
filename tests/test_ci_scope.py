@@ -71,6 +71,20 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(classify_browser_tier(True, False, False), "ui")
         self.assertIsNone(classify_browser_tier(False, True, True))
 
+    def test_push_sin_cambios_nuevos_no_repite_la_validacion_integral(self):
+        with patch("ci_scope.git_text", return_value=""):
+            plan = classify("same", "same", event_name="push")
+        self.assertEqual(plan["tier"], "meta")
+        self.assertFalse(plan["publish"])
+        self.assertFalse(plan["refresh_industries"])
+
+        # Una ejecución manual sin diff conserva el comportamiento integral.
+        with patch("ci_scope.git_text", return_value=""):
+            manual = classify("same", "same", event_name="workflow_dispatch")
+        self.assertEqual(manual["tier"], "full")
+        self.assertTrue(manual["publish"])
+        self.assertTrue(manual["refresh_industries"])
+
     def test_clasificador_envia_cambio_de_etiquetas_a_regresion_puntual(self):
         base_source = (
             "/* CI_SCOPE:CSS_BEGIN */\n"
