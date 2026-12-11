@@ -17,6 +17,17 @@ class ScopeTests(unittest.TestCase):
         source = "<style>\n/* CI_SCOPE:CSS_BEGIN */\na{}\n/* CI_SCOPE:CSS_END */\n</style>"
         self.assertEqual(css_span(source), (2, 4))
 
+    def test_css_span_uses_page_template_not_earlier_preview_style(self):
+        source = (
+            "<style>preview</style>\n"
+            "HTML_T = r'''\n"
+            "<style>\n"
+            "a{}\n"
+            "</style>\n"
+            "'''"
+        )
+        self.assertEqual(css_span(source), (3, 5))
+
     def test_welcome_test_span_stops_before_next_method(self):
         source = (
             "class T:\n"

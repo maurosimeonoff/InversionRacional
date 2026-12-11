@@ -89,8 +89,26 @@ def _line_span(text: str, begin_marker: str, end_marker: str,
 
 
 def css_span(text: str) -> tuple[int, int] | None:
-    return _line_span(text, "CI_SCOPE:CSS_BEGIN", "CI_SCOPE:CSS_END",
-                      fallback_begin="<style>", fallback_end="</style>")
+    # Prefer explicit markers. Before marker adoption, anchor to the page template,
+    # not the smaller standalone HTML preview that appears earlier in the source.
+    marked = _line_span(text, "CI_SCOPE:CSS_BEGIN", "CI_SCOPE:CSS_END")
+    if marked is not None:
+        return marked
+
+    lines = text.splitlines()
+    template = next((i for i, line in enumerate(lines) if "HTML_T = r'''" in line), None)
+    if template is None:
+        return _line_span(text, "CI_SCOPE:CSS_BEGIN", "CI_SCOPE:CSS_END",
+                          fallback_begin="<style>", fallback_end="</style>")
+    begin = next((i + 1 for i in range(template + 1, len(lines))
+                  if "<style>" in lines[i]), None)
+    if begin is None:
+        return None
+    end = next((i + 1 for i in range(begin, len(lines))
+                if "</style>" in lines[i]), None)
+    if end is None or begin > end:
+        return None
+    return begin, end
 
 
 def welcome_css_span(text: str) -> tuple[int, int] | None:
