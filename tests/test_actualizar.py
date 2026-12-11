@@ -3623,7 +3623,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn('id="finSplashQuoteCount"', source)
         self.assertIn("total.toLocaleString('en-US')", source)
-        self.assertIn("ideas · una nueva por inicio", source)
+        self.assertIn("ideas · una nueva por cada inicio", source)
         self.assertIn("function elegirIndiceCitaBuffett(", source)
         self.assertIn("async function obtenerClaveHistorialBuffett()", source)
         self.assertIn("https://api64.ipify.org?format=json", source)
