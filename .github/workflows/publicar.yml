@@ -62,7 +62,7 @@ permissions:
 
 concurrency:
   # Los pushes a main se serializan con la actualización diaria; los PR validan por separado.
-  group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'actualizar' }}
+  group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'actualizar-v2' }}
   cancel-in-progress: false
 
 jobs:
