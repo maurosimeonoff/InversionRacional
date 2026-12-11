@@ -958,5 +958,50 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
 
+    def test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato(self):
+        context, page = self.new_page(
+            freeze_auto=True,
+            viewport={"width": 1894, "height": 894},
+        )
+        self.addCleanup(context.close)
+
+        geometria = page.evaluate("""() => {
+            const rect = selector => {
+                const box = document.querySelector(selector).getBoundingClientRect();
+                return {x: box.x, y: box.y, width: box.width, height: box.height,
+                        right: box.right, bottom: box.bottom,
+                        centerX: box.x + box.width / 2,
+                        centerY: box.y + box.height / 2};
+            };
+            return {
+                portrait: rect('.fin-splash-portrait'),
+                copy: rect('.fin-splash-copy'),
+                source: rect('.fin-splash-source'),
+                pause: rect('#finSplashPause'),
+                documentWidth: document.documentElement.scrollWidth,
+                documentHeight: document.documentElement.scrollHeight
+            };
+        }""")
+
+        self.assertLessEqual(
+            abs(geometria["copy"]["centerY"] - geometria["portrait"]["centerY"]),
+            1,
+            geometria,
+        )
+        self.assertLessEqual(
+            abs(geometria["pause"]["centerX"] - geometria["portrait"]["centerX"]),
+            1,
+            geometria,
+        )
+        self.assertGreaterEqual(geometria["pause"]["y"], geometria["portrait"]["bottom"] - 1, geometria)
+        self.assertLessEqual(
+            geometria["pause"]["y"] - geometria["source"]["bottom"],
+            105,
+            geometria,
+        )
+        self.assertLessEqual(geometria["documentWidth"], 1895, geometria)
+        self.assertLessEqual(geometria["documentHeight"], 895, geometria)
+
+
 if __name__ == "__main__":
     unittest.main()
