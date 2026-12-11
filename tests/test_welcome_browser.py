@@ -510,15 +510,21 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(legado["musica"], "false")
 
         # Al agotar las 111 ideas, comienza un ciclo nuevo y no repite la última.
-        ciclo = page.evaluate("""() => {
+        # Extraer la función real de actualizar.py: vive dentro de la IIFE de bienvenida.
+        codigo = (ROOT / "actualizar.py").read_text(encoding="utf-8")
+        inicio = codigo.index("function elegirIndiceCitaBuffett(")
+        fin = codigo.index("\\n}\\n", inicio) + 2
+        selector = codigo[inicio:fin]
+        ciclo = page.evaluate("""(source) => {
+            const elegir = new Function('return (' + source + ')')();
             let vistos = [];
             const emitidos = [];
             for (let i = 0; i < 111; i++) {
-                const seleccion = elegirIndiceCitaBuffett(111, vistos, () => 0.5);
+                const seleccion = elegir(111, vistos, () => 0.5);
                 emitidos.push(seleccion.indice);
                 vistos = seleccion.vistos;
             }
-            const siguiente = elegirIndiceCitaBuffett(111, vistos, () => 0.5);
+            const siguiente = elegir(111, vistos, () => 0.5);
             return {
                 cantidad: emitidos.length,
                 distintos: new Set(emitidos).size,
@@ -526,7 +532,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 siguiente: siguiente.indice,
                 vistosNuevoCiclo: siguiente.vistos
             };
-        }""")
+        }""", selector)
         self.assertEqual(ciclo["cantidad"], 111)
         self.assertEqual(ciclo["distintos"], 111)
         self.assertNotEqual(ciclo["siguiente"], ciclo["ultima"])
