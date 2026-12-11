@@ -317,10 +317,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(saved["posiciones"], 15)
         self.assertEqual(saved["pesos"], {"S": 34, "Q": 33, "B": 33})
 
-    def test_clic_manual_muestra_ingresando_500ms_y_evitar_doble_ingreso(self):
+    def test_bienvenida_no_ofrece_ingreso_manual_y_finaliza_automaticamente(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
         self.assertEqual(page.evaluate("window.devicePixelRatio"), 1)
+        self.assertEqual(page.locator("#finSplashEnter").count(), 0)
+        self.assertTrue(page.locator("#finSplashPause").is_visible())
         overflow = page.evaluate("""() => ({
             width: document.documentElement.scrollWidth - window.innerWidth,
             height: document.documentElement.scrollHeight - window.innerHeight
@@ -328,23 +330,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLessEqual(overflow["width"], 1, f"Horizontal overflow at 100% zoom: {overflow}")
         self.assertLessEqual(overflow["height"], 1, f"Vertical overflow at 100% zoom: {overflow}")
 
-        button = page.locator("#finSplashEnter")
-        started = page.evaluate("performance.now()")
-        button.click()
-        self.assertEqual(button.inner_text().strip(), "Ingresando")
-        self.assertTrue(button.is_disabled())
-        self.assertEqual(button.get_attribute("aria-busy"), "true")
-
-        # A disabled DOM button must not accept a second activation.
-        button.evaluate("(element) => element.click()")
-        self.assertEqual(page.evaluate("window.__entryClicks"), 1)
-
         page.wait_for_function(
             "() => !document.getElementById('w').classList.contains('app-preparing')",
-            timeout=5000,
+            timeout=30000,
         )
-        elapsed = page.evaluate("(started) => performance.now() - started", started)
-        self.assertGreaterEqual(elapsed, 490, f"Welcome state disappeared too early ({elapsed:.1f} ms)")
+        self.assertIn("Ingresando", page.evaluate("window.__welcomeTexts"))
+        self.assertEqual(page.evaluate("window.__entryClicks"), 0)
         self.assertFalse(page.locator(".nav").get_attribute("inert"))
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
@@ -437,7 +428,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         primera = estado(page)
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
-        self.assertIn("111 ideas · aleatorias, sin repetir", primera["contador"])
+        self.assertIn("111 ideas · una nueva por inicio", primera["contador"])
         self.assertTrue(primera["clave"].startswith("ir_buffett_citas_v1_ip_"))
         self.assertEqual(len(primera["vistos"]), 1)
         self.assertEqual(primera["musica"], "false")
