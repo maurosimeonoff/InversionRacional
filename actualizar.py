@@ -3267,13 +3267,24 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{width:100%;flex:1 1 100%;text-align:center}
 #w .fin-splash-legal{max-width:920px;margin:0 auto;padding:0 5px;color:#847B90;font:10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
-/* Escritorio: equilibrar la cita con la altura del retrato y acercar la atribución a los controles. */
+/* Escritorio: una composición central única, con densidad proporcional a la ventana disponible. */
 @media(min-width:961px) and (min-height:681px){
-  #w .fin-splash-main{align-items:center;gap:clamp(24px,3.5vw,48px)}
-  #w .fin-splash-copy{padding:0}
-  #w .fin-splash-portrait{width:min(100%,clamp(250px,38vh,340px))}
-  #w .fin-splash-source{margin-top:12px}
-  #w .fin-splash-controls{margin-top:8px}
+  #w .fin-splash-content{
+    width:min(1120px,calc(100vw - clamp(48px,8vw,144px)));
+    gap:clamp(8px,1.25vh,12px);
+  }
+  #w .fin-splash-main{
+    grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);
+    align-items:center;
+    gap:clamp(22px,3.4vw,44px);
+  }
+  #w .fin-splash-copy{padding:0;transform:translateY(clamp(7px,1.35vh,13px))}
+  #w .fin-splash-kicker{margin-bottom:clamp(7px,1vh,10px)}
+  #w .fin-splash-quote{font-size:clamp(24px,2.35vw,36px);line-height:1.23}
+  #w .fin-splash-portrait{width:min(100%,clamp(248px,36vh,326px))}
+  #w .fin-splash-source{margin-top:clamp(8px,1.05vh,10px)}
+  #w .fin-splash-controls{margin-top:clamp(5px,.8vh,7px)}
+  #w .fin-splash-legal{max-width:920px;font-size:9.5px;line-height:1.32}
 }
 @media(max-width:960px){
   #w .fin-splash{padding:clamp(10px,2.5vw,22px)}
