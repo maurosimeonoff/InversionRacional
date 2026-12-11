@@ -225,6 +225,18 @@ def classify_browser_tier(css_only: bool, welcome_only: bool, test_only_target: 
     return "micro" if welcome_only else "smoke"
 
 
+def isolated_unit_test_path(files: set[str]) -> str | None:
+    """Allow the publication cursor beside one test module; reject mixed source changes."""
+    candidates = set(files) - {".github/ultima_fuente_publicada.sha"}
+    if len(candidates) != 1:
+        return None
+    path = next(iter(candidates))
+    if (path.startswith("tests/test_") and path.endswith(".py")
+            and path != "tests/test_welcome_browser.py"):
+        return path
+    return None
+
+
 def unit_test_result(path: str, methods: list[str]) -> dict[str, object]:
     """Return an isolated unit-test plan for one changed test module."""
     return {
@@ -258,15 +270,13 @@ def classify(base: str, head: str) -> dict[str, object]:
         return {"tier": "meta", "publish": False, "refresh_industries": False,
                 "reason": "Solo cambiaron artefactos generados; no hay fuente nueva para validar."}
 
-    if len(files) == 1:
-        path = next(iter(files))
-        if (path.startswith("tests/test_") and path.endswith(".py")
-                and path != "tests/test_welcome_browser.py"):
-            try:
-                methods = changed_test_methods(base, head, path)
-            except subprocess.CalledProcessError:
-                methods = []
-            return unit_test_result(path, methods)
+    path = isolated_unit_test_path(files)
+    if path:
+        try:
+            methods = changed_test_methods(base, head, path)
+        except subprocess.CalledProcessError:
+            methods = []
+        return unit_test_result(path, methods)
 
     publish = any(
         path in {"actualizar.py", "narrativa.py"} or path.startswith(PUBLISH_PREFIXES)
