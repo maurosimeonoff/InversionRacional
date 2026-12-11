@@ -56,13 +56,13 @@ class ScopeTests(unittest.TestCase):
 
     def test_method_name_at_maps_changed_lines_and_ignores_nested_helpers(self):
         source = (
-            "class T:\\n"
-            "    def test_first(self):\\n"
-            "        def helper():\\n"
-            "            return True\\n"
-            "        self.assertTrue(helper())\\n"
-            "    def test_second(self):\\n"
-            "        self.assertTrue(True)\\n"
+            "class T:\n"
+            "    def test_first(self):\n"
+            "        def helper():\n"
+            "            return True\n"
+            "        self.assertTrue(helper())\n"
+            "    def test_second(self):\n"
+            "        self.assertTrue(True)\n"
         )
         self.assertEqual(method_name_at(source, 4), "test_first")
         self.assertEqual(method_name_at(source, 7), "test_second")
