@@ -85,6 +85,39 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(manual["publish"])
         self.assertTrue(manual["refresh_industries"])
 
+    def test_logica_de_aplicacion_usa_suite_unitaria_y_smoke_sin_refresh(self):
+        base_source = "def calcular():\n    return 1\n"
+        head_source = "def calcular():\n    return 2\n"
+
+        def fake_git_text(*args):
+            if args[:2] == ("diff", "--name-only"):
+                return "actualizar.py\n"
+            if args[0] == "show" and args[1] == "base:actualizar.py":
+                return base_source
+            if args[0] == "show" and args[1] == "head:actualizar.py":
+                return head_source
+            raise AssertionError(f"Comando Git inesperado: {args!r}")
+
+        with patch("ci_scope.git_text", side_effect=fake_git_text):
+            plan = classify("base", "head")
+
+        self.assertEqual(plan["tier"], "logic")
+        self.assertTrue(plan["publish"])
+        self.assertFalse(plan["refresh_industries"])
+
+    def test_cambios_en_varios_modulos_unitarios_no_escalan_a_suite_de_navegador(self):
+        def fake_git_text(*args):
+            if args[:2] == ("diff", "--name-only"):
+                return "tests/test_actualizar.py\ntests/test_narrativa.py\n"
+            raise AssertionError(f"Comando Git inesperado: {args!r}")
+
+        with patch("ci_scope.git_text", side_effect=fake_git_text):
+            plan = classify("base", "head")
+
+        self.assertEqual(plan["tier"], "logic")
+        self.assertFalse(plan["publish"])
+        self.assertFalse(plan["refresh_industries"])
+
     def test_clasificador_envia_cambio_de_etiquetas_a_regresion_puntual(self):
         base_source = (
             "/* CI_SCOPE:CSS_BEGIN */\n"

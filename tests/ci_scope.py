@@ -7,6 +7,19 @@ import difflib
 import re
 import subprocess
 
+UNIT_TEST_FILES = {
+    "tests/test_actualizar.py",
+    "tests/test_narrativa.py",
+    "tests/test_sp500_forward_eps_lseg.py",
+    "tests/test_sp500_forward_eps_pre_factset.py",
+    "tests/test_sp500_lseg_factset_overlap.py",
+    "tests/test_sp500_pre1990_data.py",
+    "tests/test_sp500_yardeni_visual_samples.py",
+    "tests/test_ci_unit_dependencies.py",
+    "tests/test_unit_suite.py",
+}
+APP_SOURCE_FILES = {"actualizar.py", "narrativa.py"}
+
 SUPPORT_FILES = {
     ".github/workflows/actualizar.yml",
     ".github/workflows/publicar.yml",
@@ -312,7 +325,7 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
         return {"tier": "meta", "publish": False, "refresh_industries": False,
                 "reason": "Solo cambió configuración, documentación o el selector de CI."}
 
-    allowed = SUPPORT_FILES | {"actualizar.py", "tests/test_welcome_browser.py"}
+    allowed = SUPPORT_FILES | APP_SOURCE_FILES | UNIT_TEST_FILES | {"tests/test_welcome_browser.py"}
     if files <= allowed:
         source_hunks = []
         css_only = False
@@ -373,6 +386,18 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
                     "CSS de bienvenida: prueba geométrica puntual." if tier == "micro"
                     else "Presentación acotada: prueba smoke de carga y operación." if tier == "smoke"
                     else "El módulo de pruebas cambió fuera de métodos aislables: suite completa de navegador."
+                ),
+            }
+
+        logic_files = APP_SOURCE_FILES | UNIT_TEST_FILES
+        if files <= logic_files and files & logic_files:
+            return {
+                "tier": "logic",
+                "publish": publish,
+                "refresh_industries": False,
+                "reason": (
+                    "Cambios de lógica: suite unitaria completa sin repetir los navegadores, "
+                    "más una prueba smoke de arranque."
                 ),
             }
 

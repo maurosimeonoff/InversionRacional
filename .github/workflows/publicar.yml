@@ -221,6 +221,11 @@ jobs:
             ui)
               python -m unittest discover -s tests -p 'test_welcome_browser.py' -v
               ;;
+            logic)
+              # Conserva todas las pruebas unitarias y sustituye la suite visual completa por un smoke.
+              python tests/run_unit_suite.py
+              python -m unittest discover -s tests -p 'test_welcome_browser.py' -k 'test_mide_pintado_y_primera_vista_utilizable' -v
+              ;;
             full)
               python -m unittest discover -s tests -v
               ;;
