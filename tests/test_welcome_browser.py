@@ -1001,6 +1001,8 @@ class TestWelcomeBrowser(unittest.TestCase):
     def test_reanudacion_sincroniza_sonido_guino_y_fundido_final(self):
         context, page = self.new_page(freeze_auto=True, hold_payload=True)
         self.addCleanup(context.close)
+        capturas = ROOT / "artifacts"
+        capturas.mkdir(parents=True, exist_ok=True)
         page.locator("#finSplashPause").click()
         self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Reanudar lectura")
         page.evaluate("window.__irReleasePayload()")
@@ -1047,6 +1049,18 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#finSplashPause").click()
         self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Pausar lectura")
         page.wait_for_function(
+            "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
+            timeout=30000,
+        )
+        for frame in range(5):
+            view_box = f"{frame * 48} 0 48 84"
+            page.wait_for_function(
+                "(value) => document.getElementById('finGuino')?.getAttribute('viewBox') === value",
+                arg=view_box,
+                timeout=3000,
+            )
+            page.screenshot(path=str(capturas / f"welcome_wink_{frame + 1}.png"))
+        page.wait_for_function(
             "() => !document.getElementById('finSplash')",
             timeout=30000,
         )
@@ -1073,6 +1087,8 @@ class TestWelcomeBrowser(unittest.TestCase):
             viewport={"width": 1762, "height": 768},
         )
         self.addCleanup(context.close)
+        capturas = ROOT / "artifacts"
+        capturas.mkdir(parents=True, exist_ok=True)
 
         for viewport in (
             {"width": 1762, "height": 768},
@@ -1080,6 +1096,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             {"width": 900, "height": 480},
         ):
             page.set_viewport_size(viewport)
+            page.screenshot(
+                path=str(capturas / f"welcome_{viewport['width']}x{viewport['height']}.png")
+            )
             geometria = page.evaluate("""() => {
                 const rect = selector => {
                     const box = document.querySelector(selector).getBoundingClientRect();
