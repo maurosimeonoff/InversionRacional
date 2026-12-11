@@ -4450,6 +4450,37 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p5 #brkFlow .brk-fallback th:not(:first-child),
   #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
 }
+
+/* Narrativa: dos paneles editoriales de una sola pantalla. */
+#w .narrativa-view{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;padding:3px 2px}
+#w .narrativa-head{flex:0 0 auto}
+#w .narrativa-head h1{margin:0 12px 5px 0}
+#w .narrativa-head .sub{margin:0 0 8px;color:#A2A2A0}
+#w .narrativa-state{flex:0 0 auto;min-height:17px;color:#A2A2A0;font-size:11.5px;line-height:1.35;margin:0 0 4px}
+#w .narrativa-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;border-top:1px solid rgba(166,157,180,.2)}
+#w .narrativa-table{width:100%;border-collapse:collapse;table-layout:auto}
+#w .narrativa-table th{text-align:left!important;position:sticky;top:0;z-index:1;padding:7px 9px;background:#15111E;color:#D4CCDE;border-bottom:1px solid #A100FF;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+#w .narrativa-table td{text-align:left!important;padding:8px 9px;border-bottom:1px solid rgba(166,157,180,.16);font-size:13px;line-height:1.35;vertical-align:middle}
+#w .narrativa-table td:first-child{width:112px;white-space:nowrap;color:#A2A2A0;font-variant-numeric:tabular-nums;font-size:12px}
+#w .narrativa-table a{color:#F5F1FA;text-decoration:none}
+#w .narrativa-table a:hover,#w .narrativa-table a:focus-visible{color:#D5A9FF;text-decoration:underline}
+#w .narrativa-foot{flex:0 0 auto;padding-top:7px;color:#777080;font-size:10.5px;line-height:1.35}
+#w .narrativa-empty{padding:18px 10px!important;color:#A2A2A0!important;text-align:center!important}
+#w .narrativa-thermo td:first-child{width:auto;min-width:170px;white-space:normal;color:#F5F1FA}
+#w .narrativa-thermo td:nth-child(2),#w .narrativa-thermo td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums;color:#D4CCDE}
+#w .narrativa-thermo td:nth-child(4){white-space:nowrap;font-size:12px}
+#w .narrativa-topic-meta{display:block;margin-top:3px;color:#8F8799;font-size:10.5px}
+#w .narrativa-trend-up{color:#8AAE9A!important}
+#w .narrativa-trend-down{color:#C58D82!important}
+#w .narrativa-trend-flat{color:#A2A2A0!important}
+#w .narrativa-spark{height:23px;display:flex;align-items:flex-end;gap:2px;min-width:88px}
+#w .narrativa-spark i{display:block;flex:1 1 0;min-width:3px;border-radius:2px 2px 0 0;background:#8C75A5;opacity:.85}
+@media(max-width:760px){
+ #w .narrativa-table td{padding:7px 6px;font-size:12px}
+ #w .narrativa-table td:first-child{width:90px;font-size:11px}
+ #w .narrativa-thermo td:first-child{min-width:120px}
+ #w .narrativa-spark{min-width:55px}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4495,6 +4526,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="nav-group"><a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway">Berkshire<br>Hathaway</a>
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
+ </div>
+ <div class="nav-group"><div class="nav-heading">Narrativa</div>
+  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="leer titulares de mercados agrupados por historia y cobertura editorial."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Cables</span></button>
+  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="seguir la persistencia y la evolución de la cobertura de los temas de mercado."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7h8M8 17h8"/><circle cx="12" cy="12" r="3.2"/></svg><span>Termómetro</span></button>
  </div>
  <div class="nav-bottom" aria-label="Preferencias">
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
@@ -4583,6 +4618,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div id="brkFlow"></div>
 
 </section>
+<section id="p7" class="view narrativa-view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
+ <div class="narrativa-head"><h1>Cables</h1><div class="sub">Historias de mercados, agrupadas por cobertura editorial.</div></div>
+ <div id="narrativaCablesState" class="narrativa-state" role="status" aria-live="polite"></div>
+ <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Fecha</th><th>Descripción</th></tr></thead><tbody id="narrativaCablesRows"></tbody></table></div>
+ <footer id="narrativaCablesFoot" class="narrativa-foot"></footer>
+</section>
+<section id="p8" class="view narrativa-view" role="tabpanel" aria-labelledby="nav8" tabindex="-1" style="display:none">
+ <div class="narrativa-head"><h1>Termómetro</h1><div class="sub">Persistencia y cambios en la cobertura de los temas.</div></div>
+ <div id="narrativaThermoState" class="narrativa-state" role="status" aria-live="polite"></div>
+ <div class="narrativa-table-wrap"><table class="narrativa-table narrativa-thermo"><thead><tr><th>Tema</th><th>Presencia</th><th>Cobertura</th><th>Tendencia</th><th>14 jornadas</th></tr></thead><tbody id="narrativaThermoRows"></tbody></table></div>
+ <footer id="narrativaThermoFoot" class="narrativa-foot"></footer>
+</section>
+
 </main>
 
 <div id="screenHelpBackdrop" class="screen-help-backdrop" hidden aria-hidden="true">
@@ -4665,6 +4713,19 @@ try{
 }
 const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
  AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
+async function cargarNarrativa(){
+ try{
+  const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256),{credentials:'same-origin',cache:'no-store'});
+  if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+  const datos=await respuesta.json();
+  if(!datos||datos.schema!==1||!Array.isArray(datos.cables)||!Array.isArray(datos.thermometer))throw new Error('Estructura no válida');
+  return datos;
+ }catch(error){
+  console.warn('Narrativa no disponible:',error);
+  return {schema:1,status:'unavailable',updated:null,cables:[],thermometer:[],feeds:{active:0,total:7,details:[]},history:{window_days:30}};
+ }
+}
+const NARRATIVA=await cargarNarrativa();
 const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':'Ingresando automáticamente al terminar la lectura.';
 const AYUDA_PANTALLAS={
   1:{
@@ -4701,6 +4762,20 @@ const AYUDA_PANTALLAS={
     para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>La línea violeta representa la P/G futura EPS en el eje derecho; las tres curvas recorren el histórico cronológicamente, sin separar proveedores.</li></ul>',
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
+  },
+  7:{
+    titulo:'Cables',
+    bajada:'Un vistazo a las historias que están circulando en los mercados.',
+    para:'<ul><li>Una fila representa una historia agrupada; el enlace abre el titular elegido como referencia.</li><li>Pasá el cursor por el titular para ver las fuentes que cubren el mismo asunto.</li></ul>',
+    lectura:'<ul><li>El orden prioriza la cantidad de grupos editoriales independientes y, después, la actualidad.</li><li>Una noticia de una sola fuente puede aparecer: no se exige consenso para mostrar un hecho nuevo.</li></ul>',
+    premisas:'<ul><li>Se muestran titulares, no artículos ni resúmenes completos.</li><li>Los textos se traducen localmente al castellano y se corrigen términos financieros frecuentes.</li><li>La selección se limita a secciones de mercados; no es un monitor de política, economía general ni redes sociales.</li></ul>'
+  },
+  8:{
+    titulo:'Termómetro',
+    bajada:'Seguí qué temas persisten y cómo cambia su cobertura editorial.',
+    para:'<ul><li>Presencia cuenta las jornadas en que un tema apareció entre las historias destacadas.</li><li>Racha cuenta las jornadas observadas consecutivas; Cobertura promedia la proporción de grupos editoriales que lo mencionaron.</li></ul>',
+    lectura:'<ul><li>Tendencia compara las últimas tres jornadas con las once anteriores, cuando hay observaciones suficientes.</li><li>Las barras muestran la cantidad de voces editoriales por jornada, no el rendimiento de un activo.</li></ul>',
+    premisas:'<ul><li>El histórico es móvil: conserva como máximo 30 días, 10 temas por jornada y 300 observaciones (180 KB).</li><li>Solo guarda titulares breves, palabras clave y fuentes; no almacena cuerpos, resúmenes ni artículos.</li><li>Las observaciones antiguas se eliminan automáticamente al superar la ventana.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -4747,6 +4822,14 @@ function ayudaFuentes(n){
     return '<ul>'+
       '<li>Informe utilizado: '+ayudaEnlace(url,(BF&&BF.periodo)||'último informe trimestral')+'; comparación: '+ayudaEsc((BF&&BF.comparacion)||'período interanual')+'.</li>'+
       '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+      '</ul>';
+  }
+  if(n===7||n===8){
+    return '<ul>'+
+      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.marketwatch.com/marketwatch/topstories','MarketWatch')+'.</li>'+
+      '<li>'+ayudaEnlace('https://www.ft.com/markets','Financial Times Markets')+'; '+ayudaEnlace('https://www.cnbc.com/markets/','CNBC Market Insider')+'; '+ayudaEnlace('https://www.nasdaq.com/','Nasdaq Markets')+'. WSJ y MarketWatch cuentan como un solo grupo editorial.</li>'+
+      '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' prohíbe la recopilación automatizada directa. Se usa un canal de Google News limitado a la ruta reuters.com/markets.</li>'+
+      '<li>Actualización: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires). Histórico móvil: 30 días, sin cuerpos ni resúmenes.</li>'+
       '</ul>';
   }
   return '<ul>'+
@@ -4815,7 +4898,6 @@ function elegirIndiceCitaBuffett(total,vistos,aleatorio=Math.random){
   return {indice,vistos:recorridos};
 }
 async function obtenerClaveHistorialBuffett(){
-  const claveLocal='ir_buffett_citas_v1_local';
   try{
     const controlador=new AbortController();
     const timeout=window.setTimeout(()=>controlador.abort(),3500);
@@ -4829,18 +4911,20 @@ async function obtenerClaveHistorialBuffett(){
     const partes=ip.split('.');
     const ipv4=partes.length===4&&partes.every(p=>/^\d{1,3}$/.test(p)&&Number(p)<=255);
     const ipv6=ip.includes(':')&&/^[0-9a-f:]+$/i.test(ip)&&ip.length<=45;
-    if(!ipv4&&!ipv6)throw new Error('La respuesta no contiene una IP pública válida.');
+    if(!ipv4&&!ipv6)throw new Error('IP pública no válida');
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip));
     const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    return {clave:'ir_buffett_citas_v1_ip_'+hash,identificada:true};
+    return {hash:hash,identificada:true};
   }catch(error){
-    console.warn('No se pudo identificar la IP pública; se usará el historial local de este navegador.',error);
-    return {clave:claveLocal,identificada:false};
+    console.warn('No se pudo identificar la IP pública; se usará el historial local del navegador.',error);
+    return {hash:'local',identificada:false};
   }
 }
 const CITA_BUFFETT_ACTUAL=await (async function(){
-  const {clave}=await obtenerClaveHistorialBuffett();
+  const {hash:ipHash}=await obtenerClaveHistorialBuffett();
+  const clave='ir_buffett_citas_v2';
   const claveAnterior='ir_buffett_citas_v1';
+  const prefijoAntiguo='ir_buffett_citas_v1_ip_';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
   if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por cada inicio';
@@ -4848,20 +4932,25 @@ const CITA_BUFFETT_ACTUAL=await (async function(){
   let vistos=[];
   try{
     const guardado=JSON.parse(localStorage.getItem(clave)||'null');
-    if(Array.isArray(guardado))vistos=guardado;
+    if(guardado&&guardado.ip_hash===ipHash&&Array.isArray(guardado.vistos))vistos=guardado.vistos;
     else{
+      const legadoIp=JSON.parse(localStorage.getItem(prefijoAntiguo+ipHash)||'null');
       const legado=JSON.parse(localStorage.getItem(claveAnterior)||'null');
-      if(Array.isArray(legado))vistos=legado;
+      if(Array.isArray(legadoIp))vistos=legadoIp;
+      else if(Array.isArray(legado))vistos=legado;
     }
   }catch(e){}
   const seleccion=elegirIndiceCitaBuffett(total,vistos);
-  const indice=seleccion.indice;
-  vistos=seleccion.vistos;
+  vistos=seleccion.vistos.slice(-total);
   try{
-    localStorage.setItem(clave,JSON.stringify(vistos));
+    localStorage.setItem(clave,JSON.stringify({ip_hash:ipHash,vistos:vistos}));
     localStorage.removeItem(claveAnterior);
+    for(let i=localStorage.length-1;i>=0;i--){
+      const key=localStorage.key(i);
+      if(key&&key.startsWith(prefijoAntiguo))localStorage.removeItem(key);
+    }
   }catch(e){}
-  const cita=CITAS_BUFFETT[indice];
+  const cita=CITAS_BUFFETT[seleccion.indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
   if(fuente){
@@ -6378,7 +6467,7 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'cables',8:'termometro'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
@@ -6425,7 +6514,7 @@ function programarComparativaVisible(redibujar=true){
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,4,5,6]){
+  for(const i of [1,2,4,5,6,7,8]){
     const activo=i===n,boton=$('nav'+i);
     $('p'+i).style.display=activo?(i===5?'flex':''):'none';
     boton.className=activo?'on':'';
@@ -6458,6 +6547,67 @@ function show(n,actualizarUrl=true){
     }
   }));
   else if(n===6)renderSPX();
+  else if(n===7)renderNarrativa('cables');
+  else if(n===8)renderNarrativa('termometro');
+}
+function escaparNarrativa(value){
+ return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function estadoNarrativa(){
+ const feeds=NARRATIVA.feeds||{};
+ if(NARRATIVA.status==='unavailable')return 'La lectura de mercados todavía no está disponible.';
+ if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva la última lectura válida.';
+ if(NARRATIVA.status==='degraded')return 'Actualización parcial: '+(feeds.active||0)+' de '+(feeds.total||7)+' fuentes respondieron.';
+ return '';
+}
+function pieNarrativa(){
+ const feeds=NARRATIVA.feeds||{},history=NARRATIVA.history||{};
+ const updated=NARRATIVA.updated||'s/d';
+ return 'Actualizado '+escaparNarrativa(updated)+' (Buenos Aires) · '+Number(feeds.active||0)+' de '+Number(feeds.total||7)+' fuentes activas · Histórico móvil: '+Number(history.window_days||30)+' días.';
+}
+function renderCablesNarrativa(){
+ const body=$('narrativaCablesRows'),state=$('narrativaCablesState'),foot=$('narrativaCablesFoot');
+ const rows=Array.isArray(NARRATIVA.cables)?NARRATIVA.cables:[];
+ const estado=estadoNarrativa();
+ if(state)state.textContent=estado;
+ if(body){
+  body.innerHTML=rows.length?rows.map(item=>{
+   const url=/^https?:\/\//i.test(String(item.url||''))?String(item.url):'';
+   const sources=Array.isArray(item.sources)?item.sources:[];
+   const tooltip='Fuentes: '+sources.join(', ')+' · Titular original: '+String(item.original||'');
+   const title=escaparNarrativa(item.title||'');
+   return '<tr><td>'+escaparNarrativa(item.date||'s/d')+'</td><td>'+(url?'<a href="'+escaparNarrativa(url)+'" target="_blank" rel="noopener noreferrer" title="'+escaparNarrativa(tooltip)+'">'+title+'</a>':title)+'</td></tr>';
+  }).join(''):'<tr><td colspan="2" class="narrativa-empty">No hay cables disponibles para este corte.</td></tr>';
+ }
+ if(foot)foot.textContent=pieNarrativa();
+}
+function renderTermometroNarrativa(){
+ const body=$('narrativaThermoRows'),state=$('narrativaThermoState'),foot=$('narrativaThermoFoot');
+ const rows=Array.isArray(NARRATIVA.thermometer)?NARRATIVA.thermometer:[];
+ const estado=estadoNarrativa();
+ if(state)state.textContent=estado;
+ const labels={'sube':'Más cobertura','estable':'Estable','baja':'Menos cobertura','sin base':'Sin base suficiente'};
+ const classes={'sube':'narrativa-trend-up','estable':'narrativa-trend-flat','baja':'narrativa-trend-down','sin base':'narrativa-trend-flat'};
+ if(body){
+  body.innerHTML=rows.length?rows.map(item=>{
+   const values=Array.isArray(item.history)?item.history.slice(-14):[];
+   const peak=Math.max(1,...values);
+   const spark=values.map((value,index)=>'<i title="Jornada '+(index+1)+': '+Number(value)+' voces" style="height:'+Math.max(3,Number(value)/peak*21).toFixed(0)+'px"></i>').join('');
+   const sources=Array.isArray(item.sources)?item.sources.join(', '):'';
+   const trend=String(item.trend||'sin base');
+   const coverage=Number(item.coverage||0).toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:1})+'%';
+   return '<tr><td><b title="Fuentes: '+escaparNarrativa(sources)+'">'+escaparNarrativa(item.title||'')+'</b><span class="narrativa-topic-meta">Última aparición: '+escaparNarrativa(item.last_seen||'s/d')+'</span></td>'+
+    '<td>'+Number(item.days_present||0)+' / 30 jornadas<span class="narrativa-topic-meta">Racha: '+Number(item.streak||0)+'</span></td>'+
+    '<td>'+coverage+'</td>'+
+    '<td class="'+(classes[trend]||classes['sin base'])+'">'+(labels[trend]||labels['sin base'])+'</td>'+
+    '<td><span class="narrativa-spark" aria-label="Voces editoriales por jornada">'+spark+'</span></td></tr>';
+  }).join(''):'<tr><td colspan="5" class="narrativa-empty">Todavía no hay suficiente histórico para identificar temas persistentes.</td></tr>';
+ }
+ if(foot)foot.textContent=pieNarrativa()+' Presencia y cobertura son métricas editoriales, no señales de inversión.';
+}
+function renderNarrativa(panel){
+ if(panel==='cables')renderCablesNarrativa();
+ else renderTermometroNarrativa();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
 const botonesPestana=Array.from(document.querySelectorAll('.nav [role="tab"]'));
@@ -9245,6 +9395,23 @@ async def construir():
 # ---------- EJECUCIÓN ----------
 EN_COLAB = "google.colab" in sys.modules
 
+def actualizar_narrativa_seguro():
+    try:
+        from narrativa import actualizar_narrativa
+        resultado = actualizar_narrativa()
+        print(
+            "Narrativa:",
+            resultado.get("status"),
+            "| cables:", len(resultado.get("cables", [])),
+            "| temas:", len(resultado.get("thermometer", [])),
+            "| histórico:", resultado.get("history", {}).get("observations", 0), "observaciones"
+        )
+        return resultado
+    except Exception as error:
+        print("Narrativa no actualizada; se conserva el último corte disponible:", type(error).__name__)
+        return None
+
+
 async def principal():  # en Colab muestra la página; en GitHub Actions escribe docs/index.html
     if EN_COLAB:
         display(HTML('<div style="font-family:sans-serif;padding:10px;color:#374151">Consultando SPY (State Street), QQQ (Invesco), BRK (CNBC) y precios (Yahoo Finance)… tarda entre 1 y 2 minutos la primera vez.</div>'))
@@ -9269,6 +9436,7 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
             print(f"Industrias completadas: {cantidad} activos.")
             return
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
+        actualizar_narrativa_seguro()
         os.makedirs("docs", exist_ok=True)
         filas_auditoria = generar_exportacion_auditoria_ganancias_sp500()
         print(f"Exportación de auditoría de Ganancias: {filas_auditoria} observaciones.")
