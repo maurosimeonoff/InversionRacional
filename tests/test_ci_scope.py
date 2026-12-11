@@ -358,7 +358,7 @@ class ScopeTests(unittest.TestCase):
             "async function cargarNarrativa(){}\n"
             "const estadoInicial=$('finSplashStatus');estadoInicial.textContent='anterior';\n"
             "const AYUDA_PANTALLAS={};\n"
-            "const CITA_BUFFETT_ACTUAL=await obtenerCita();\n"
+            "const CITA_BUFFETT_ACTUAL=await (async function(){return obtenerCita();})();\n"
             "if($('spxNotes'))$('spxNotes').innerHTML='';\n"
             "function cerrarBienvenida(){return 'anterior';}\n"
             "function avanzarCuentaInicio(ahora){}\n"
