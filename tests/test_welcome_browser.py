@@ -1022,6 +1022,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 return {
                     portrait: rect('.fin-splash-portrait'),
                     copy: rect('.fin-splash-copy'),
+                    copyTransform: getComputedStyle(document.querySelector('.fin-splash-copy')).transform,
                     source: rect('.fin-splash-source'),
                     pause: rect('#finSplashPause'),
                     status: rect('#finSplashStatus'),
