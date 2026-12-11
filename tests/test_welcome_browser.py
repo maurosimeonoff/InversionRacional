@@ -494,7 +494,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         legado = estado(legado_page)
         self.assertEqual(len(legado["vistos"]), 2)
         self.assertNotEqual(legado["vistos"][-1], 0)
-        self.assertNotIn("ir_buffett_citas_v1", legado_context.cookies()[0]["name"] if legado_context.cookies() else "")
+        self.assertFalse(legado_page.evaluate("() => localStorage.getItem('ir_buffett_citas_v1')"))
         self.assertTrue(legado["cita"].strip())
         self.assertTrue(legado["fuente"])
         self.assertEqual(legado["musica"], "false")
