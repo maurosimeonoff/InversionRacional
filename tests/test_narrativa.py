@@ -16,7 +16,11 @@ class NarrativeTests(unittest.TestCase):
             {"source":"MarketWatch","group":"Dow Jones","ts":110,"link":"https://marketwatch.com/a","title":"Nvidia stock falls on new chip export restrictions","tokens":["nvidia","stock","fall","chip","export","restrictions"]},
             {"source":"Bloomberg","group":"Bloomberg","ts":120,"link":"https://bloomberg.com/a","title":"Nvidia shares slide as chip export curbs tighten","tokens":["nvidia","shares","slide","chip","export","curbs","tighten"]},
         ]
-        themes = narrativa.cluster(articles)
+        themes = narrativa.cluster(articles, embeddings=[
+            [1.00, 0.00, 0.00],
+            [0.98, 0.02, 0.00],
+            [0.96, 0.04, 0.00],
+        ])
         self.assertEqual(len(themes), 1)
         self.assertEqual(themes[0]["votes"], 2)
         self.assertEqual(set(themes[0]["sources"]), {"WSJ", "MarketWatch", "Bloomberg"})
@@ -24,6 +28,30 @@ class NarrativeTests(unittest.TestCase):
     def test_market_filter_omits_personal_finance(self):
         self.assertTrue(narrativa.relevant("Bloomberg", "Oil prices fall as futures rise", "Brent crude"))
         self.assertFalse(narrativa.relevant("MarketWatch", "How to retire by the ocean", "Personal finance guide"))
+        self.assertFalse(narrativa.relevant("MarketWatch", "Should I start tax-loss harvesting and sell my mutual funds?", "My financial adviser says yes."))
+        self.assertFalse(narrativa.relevant("Bloomberg", "Brazil Backs Lula Plan to Curb Spending, Tax Banks and Big Techs", ""))
+        self.assertFalse(narrativa.relevant("MarketWatch", "Trump Media shareholders are about to vote on their merger", ""))
+        self.assertTrue(narrativa.relevant("Financial Times", "Tech stocks stabilise after sharp sell-off", ""))
+
+    def test_market_filter_requires_market_relevance_in_the_headline(self):
+        self.assertFalse(narrativa.relevant("Bloomberg", "Nissan to invest $1.4 billion in U.S. plants", "Shares and earnings may benefit."))
+        self.assertTrue(narrativa.relevant("Reuters", "Oil prices fall as Brent crude slides", ""))
+        self.assertFalse(narrativa.relevant("Financial Times", "Gadi Eisenkot's rise to power in Israel sends oil prices lower", ""))
+
+    def test_embedding_clustering_groups_similar_market_stories(self):
+        articles = [
+            {"source":"WSJ","group":"Dow Jones","ts":100,"link":"https://wsj.com/1","title":"Oil prices fall as supply fears ease","summary":"","tokens":["oil","prices","fall"]},
+            {"source":"MarketWatch","group":"Dow Jones","ts":110,"link":"https://mw.com/1","title":"Crude slides as traders see lower risk","summary":"","tokens":["crude","slides","traders"]},
+            {"source":"Bloomberg","group":"Bloomberg","ts":120,"link":"https://bloomberg.com/1","title":"Gold rises as dollar weakens","summary":"","tokens":["gold","rises","dollar"]},
+        ]
+        themes = narrativa.cluster(articles, embeddings=[
+            [1.00, 0.00, 0.00],
+            [0.99, 0.01, 0.00],
+            [0.00, 1.00, 0.00],
+        ])
+        self.assertEqual(len(themes), 2)
+        oil = next(x for x in themes if x["sources"] == ["MarketWatch", "WSJ"])
+        self.assertEqual(oil["votes"], 1)
 
     def test_history_has_a_hard_retention_limit(self):
         today = date(2026, 12, 11)
