@@ -83,6 +83,13 @@ jobs:
         with:
           path: ~/.local/share/argos-translate
           key: argos-en-es-opus-v1
+      - name: Cache del histórico móvil de Narrativa
+        uses: actions/cache@v4
+        with:
+          path: .cache/narrativa
+          key: narrativa-history-${{ github.run_id }}
+          restore-keys: |
+            narrativa-history-
       - name: Dependencias de generación y pruebas
         run: pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber yfinance playwright argostranslate
       - name: Instalar Chromium para pruebas de navegador
@@ -100,6 +107,8 @@ jobs:
       - name: Completar industrias y enlaces oficiales de IR
         run: python actualizar.py --refresh-industries-cache
       - name: Regenerar interfaz con el último conjunto de datos validado
+        env:
+          NARRATIVA_HISTORY_PATH: ${{ github.workspace }}/.cache/narrativa/narrativa_historico.json
         run: python actualizar.py --build-from-cache
       - name: Estimar tamaño comprimido de artefactos (gzip nivel 9)
         run: |
@@ -136,9 +145,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # se elimina la copia interna duplicada
           git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/404.html docs/sounds/cash-register.mp3 docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
-          for f in docs/narrativa.json data/narrativa_historico.json; do
-            if [ -s "$f" ]; then git add "$f"; fi
-          done
+          if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
           for f in data/sp500_forward_pe_lseg.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json; do
             if [ -s "$f" ]; then git add "$f"; fi
           done
