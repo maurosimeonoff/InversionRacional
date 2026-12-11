@@ -1,7 +1,8 @@
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from ci_scope import (_range_fits, css_span, chart_label_span, chart_label_test_methods, CHART_LABEL_TEST, hunks_fit, method_span, method_name_at,
+from ci_scope import (_range_fits, css_span, chart_label_span, chart_label_test_methods, CHART_LABEL_TEST, classify, hunks_fit, method_span, method_name_at,
                       relevant_files, workflow_outputs, classify_browser_tier,
                       without_ci_scope_markers, text_hunks, unit_test_result,
                       isolated_unit_test_path)
@@ -69,6 +70,65 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(classify_browser_tier(True, False, True), "smoke")
         self.assertEqual(classify_browser_tier(True, False, False), "ui")
         self.assertIsNone(classify_browser_tier(False, True, True))
+
+    def test_clasificador_envia_cambio_de_etiquetas_a_regresion_puntual(self):
+        base_source = (
+            "/* CI_SCOPE:CSS_BEGIN */\n"
+            "a{}\n"
+            "/* CI_SCOPE:CSS_END */\n"
+            "const pie=()=>({\n"
+            "  /* CI_SCOPE:CHART_LABEL_STYLE_BEGIN */ textfont:{size:labelSize}, /* CI_SCOPE:CHART_LABEL_STYLE_END */\n"
+            "  texttemplate:'%{text}',\n"
+            "})"
+        )
+        head_source = base_source.replace(
+            "textfont:{size:labelSize}",
+            "textfont:{size:labelSize,color:'#D7B8FF'}",
+        )
+
+        def fake_git_text(*args):
+            if args[:2] == ("diff", "--name-only"):
+                return "actualizar.py\n"
+            if args[0] == "show" and args[1] == "base:actualizar.py":
+                return base_source
+            if args[0] == "show" and args[1] == "head:actualizar.py":
+                return head_source
+            raise AssertionError(f"Comando Git inesperado: {args!r}")
+
+        with patch("ci_scope.git_text", side_effect=fake_git_text):
+            plan = classify("base", "head")
+
+        self.assertEqual(plan["tier"], "targeted")
+        self.assertEqual(plan["test_methods"], CHART_LABEL_TEST)
+        self.assertTrue(plan["publish"])
+        self.assertFalse(plan["refresh_industries"])
+
+    def test_clasificador_no_acota_cambios_fuera_del_estilo_de_etiquetas(self):
+        base_source = (
+            "/* CI_SCOPE:CSS_BEGIN */\n"
+            "a{}\n"
+            "/* CI_SCOPE:CSS_END */\n"
+            "const pie=()=>({\n"
+            "  /* CI_SCOPE:CHART_LABEL_STYLE_BEGIN */ textfont:{size:labelSize}, /* CI_SCOPE:CHART_LABEL_STYLE_END */\n"
+            "  texttemplate:'%{text}',\n"
+            "})"
+        )
+        head_source = base_source.replace("texttemplate:'%{text}'", "texttemplate:'%{value}'")
+
+        def fake_git_text(*args):
+            if args[:2] == ("diff", "--name-only"):
+                return "actualizar.py\n"
+            if args[0] == "show" and args[1] == "base:actualizar.py":
+                return base_source
+            if args[0] == "show" and args[1] == "head:actualizar.py":
+                return head_source
+            raise AssertionError(f"Comando Git inesperado: {args!r}")
+
+        with patch("ci_scope.git_text", side_effect=fake_git_text):
+            plan = classify("base", "head")
+
+        self.assertEqual(plan["tier"], "full")
+        self.assertTrue(plan["refresh_industries"])
 
     def test_chart_label_style_automatically_selects_its_browser_regression(self):
         self.assertEqual(
