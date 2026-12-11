@@ -361,6 +361,14 @@ class TestWelcomeBrowser(unittest.TestCase):
             self.assertAlmostEqual(posicion_retrato[clave], posicion_durante_ingreso[clave], delta=1)
         self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Ingresando")
         self.assertTrue(page.locator("#finSplashPause").is_visible())
+        boton_ingreso = page.locator("#finSplashPause").bounding_box()
+        etiqueta_ingreso = page.locator("#finSplashPauseLabel").bounding_box()
+        self.assertAlmostEqual(
+            boton_ingreso["x"] + boton_ingreso["width"] / 2,
+            etiqueta_ingreso["x"] + etiqueta_ingreso["width"] / 2,
+            delta=1,
+        )
+        self.assertEqual(page.locator("#finSplashCount").evaluate("el => getComputedStyle(el).display"), "none")
         fin = page.evaluate("""() => ({
             copyOpacity: getComputedStyle(document.querySelector('.fin-splash-copy')).opacity,
             copyVisibility: getComputedStyle(document.querySelector('.fin-splash-copy')).visibility,
@@ -501,10 +509,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
         self.assertIn("Preparando una idea", page.locator("#finSplashQuote").inner_text())
 
-        antes = page.evaluate("""() => ["finSplashPortrait", "finSplashPause"].map(id => {
-            const r = document.getElementById(id).getBoundingClientRect();
-            return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
-        })""")
+        antes = page.evaluate("""() => {
+            const rect = id => {
+                const r = document.getElementById(id).getBoundingClientRect();
+                return {x:r.x,y:r.y,width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+            };
+            const content = document.querySelector('.fin-splash-content').getBoundingClientRect();
+            const splash = document.getElementById('finSplash').getBoundingClientRect();
+            return {
+                portrait:rect('finSplashPortrait'),
+                pause:rect('finSplashPause'),
+                status:rect('finSplashStatus'),
+                verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
+            };
+        }""")
         page.evaluate("window.__irReleasePayload()")
         page.wait_for_function(
             "() => document.getElementById('finSplashQuote')?.textContent.trim() "
@@ -520,14 +538,29 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#finSplashSeconds").inner_text(), cuenta_pausada)
         self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
 
-        despues = page.evaluate("""() => ["finSplashPortrait", "finSplashPause"].map(id => {
-            const r = document.getElementById(id).getBoundingClientRect();
-            return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
-        })""")
-        for posicion_antes, posicion_despues in zip(antes, despues):
-            self.assertEqual(posicion_antes[0], posicion_despues[0])
-            self.assertLessEqual(abs(posicion_antes[1] - posicion_despues[1]), 1)
-            self.assertEqual(posicion_antes[2:], posicion_despues[2:])
+        despues = page.evaluate("""() => {
+            const rect = id => {
+                const r = document.getElementById(id).getBoundingClientRect();
+                return {x:r.x,y:r.y,width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+            };
+            const content = document.querySelector('.fin-splash-content').getBoundingClientRect();
+            const splash = document.getElementById('finSplash').getBoundingClientRect();
+            return {
+                portrait:rect('finSplashPortrait'),
+                pause:rect('finSplashPause'),
+                status:rect('finSplashStatus'),
+                verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
+            };
+        }""")
+        self.assertAlmostEqual(antes["portrait"]["x"], despues["portrait"]["x"], delta=1)
+        self.assertAlmostEqual(antes["portrait"]["y"], despues["portrait"]["y"], delta=1)
+        self.assertAlmostEqual(antes["pause"]["x"], despues["pause"]["x"], delta=1)
+        self.assertAlmostEqual(antes["pause"]["y"], despues["pause"]["y"], delta=1)
+        self.assertGreaterEqual(despues["status"]["left"], despues["pause"]["right"] + 8)
+        self.assertLessEqual(despues["status"]["height"], 34)
+        self.assertGreaterEqual(despues["status"]["height"], 24)
+        self.assertGreaterEqual(despues["verticalOffset"], 5)
+        self.assertLessEqual(despues["verticalOffset"], 12)
 
         pausa.click()
         self.assertEqual(etiqueta.inner_text(), "Pausar lectura")
