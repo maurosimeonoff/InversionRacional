@@ -3262,7 +3262,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-enter{grid-column:3;justify-self:end;min-width:150px}
 #w .fin-splash-brand,#w .fin-splash-copy,#w .fin-splash-controls,#w .fin-splash-legal{transition:opacity .7s ease,visibility 0s linear .7s}
 #w .fin-splash.is-finishing .fin-splash-content{gap:0}
-#w .fin-splash.is-finishing .fin-splash-brand,#w .fin-splash.is-finishing .fin-splash-controls,#w .fin-splash.is-finishing .fin-splash-legal{position:absolute;width:0;height:0;margin:0;padding:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none}
+#w .fin-splash.is-finishing .fin-splash-brand,#w .fin-splash.is-finishing .fin-splash-controls,#w .fin-splash.is-finishing .fin-splash-legal{position:absolute;left:0;right:0;width:auto;height:auto;margin:0;padding:0;opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash.is-finishing .fin-splash-main{display:flex;justify-content:center;align-items:center;width:100%;min-height:0}
 #w .fin-splash.is-finishing .fin-splash-copy{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash.is-finishing .fin-splash-portrait{width:min(65vw,420px);max-width:420px;max-height:76vh}
