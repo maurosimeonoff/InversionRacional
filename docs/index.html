@@ -778,16 +778,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
 #w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:min(100%,360px);aspect-ratio:333/360;flex:0 1 auto}
 #w .fin-splash-figure{display:block;width:100%;max-width:100%;max-height:61vh;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
-#w .fin-splash-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
-#w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;flex:0 0 188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-controls{display:grid;grid-template-columns:188px minmax(0,1fr) 150px;align-items:center;gap:12px;width:100%}
+#w .fin-splash-pause{grid-column:1;display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w #finSplashPauseLabel{display:inline-block;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap}
 #w .fin-splash-pause:hover{border-color:#A100FF}
 #w .fin-splash-count{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:conic-gradient(#C77DFF var(--progress,100%),#40344C 0);color:#FFFFFF;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;position:relative}
 #w .fin-splash-count::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#15111E}
 #w .fin-splash-count span{position:relative;z-index:1;letter-spacing:0;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
-#w .fin-splash-status{color:#A2A2A0;font:12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-status{grid-column:2;min-width:0;color:#A2A2A0;font:12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+#w .fin-splash-enter{grid-column:3;justify-self:end;min-width:150px}
+#w .fin-splash-brand,#w .fin-splash-copy,#w .fin-splash-controls,#w .fin-splash-legal{transition:opacity .7s ease,visibility 0s linear .7s}
+#w .fin-splash.is-finishing .fin-splash-content{gap:0}
+#w .fin-splash.is-finishing .fin-splash-brand,#w .fin-splash.is-finishing .fin-splash-controls,#w .fin-splash.is-finishing .fin-splash-legal{position:absolute;left:0;right:0;width:auto;height:auto;margin:0;padding:0;opacity:0;visibility:hidden;pointer-events:none}
+#w .fin-splash.is-finishing .fin-splash-main{display:flex;justify-content:center;align-items:center;width:100%;min-height:0}
+#w .fin-splash.is-finishing .fin-splash-copy{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none}
+#w .fin-splash.is-finishing .fin-splash-portrait{width:min(65vw,420px);max-width:420px;max-height:76vh}
 #w .fin-splash-legal{max-width:920px;margin:-4px auto 0;padding:0 5px;color:#847B90;font:10px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
-@media(max-width:760px){#w .fin-splash-legal{font-size:9px;line-height:1.35;max-width:100%}}
+@media(max-width:760px){#w .fin-splash-legal{font-size:9px;line-height:1.35;max-width:100%}#w .fin-splash-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pause enter" "status status";gap:8px}#w .fin-splash-pause{grid-area:pause;width:100%;min-width:0}#w .fin-splash-enter{grid-area:enter;justify-self:stretch;min-width:0;width:100%}#w .fin-splash-status{grid-area:status;text-align:center}}
 @media(max-height:640px) and (min-width:761px){#w .fin-splash-legal{font-size:8.8px;line-height:1.3}}
 #w .fin-splash-enter{border:1px solid #A100FF;border-radius:999px;background:#A100FF;color:#FFFFFF;padding:11px 18px;cursor:pointer;font:600 12px/1 Inter,ui-sans-serif,system-ui,sans-serif;transition:background .15s ease,border-color .15s ease}
 #w .fin-splash-enter:hover{background:#8700D6;border-color:#8700D6}
@@ -1991,7 +1998,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    </div>
   </div>
   <div class="fin-splash-controls">
-   <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva">
+   <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva" onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||{paused:false,onToggle:null};const s=window.__IR_WELCOME_EARLY;if(typeof s.onToggle==='function'){s.onToggle();}else{s.paused=!s.paused;this.setAttribute('aria-label',s.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');document.getElementById('finSplashPauseLabel').textContent=s.paused?'Reanudar lectura':'Pausar lectura';document.getElementById('finSplashStatus').textContent=s.paused?'Lectura pausada. Reanudá cuando quieras.':'La lectura comenzará cuando termine la carga.';}">
     <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
     <span id="finSplashPauseLabel">Pausar lectura</span>
    </button>
@@ -2130,8 +2137,33 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
-const PAYLOAD_SHA256='b0e7d8c2155b13c37e60ef5f38ecdcf93cfce3d68af033546885392fd8c396c9';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=b0e7d8c2155b13c37e60ef5f38ecdcf93cfce3d68af033546885392fd8c396c9';
+const finSplashEstadoTemprano=window.__IR_WELCOME_EARLY||(window.__IR_WELCOME_EARLY={paused:false,onToggle:null});
+let finSplash=$('finSplash');
+let finSplashPausado=!!finSplashEstadoTemprano.paused,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
+let finSplashDuracion=12000,finSplashRestante=finSplashDuracion;
+const FIN_SPLASH_FADE_MS=3500;
+function pintarCuentaInicio(){
+ const segundos=Math.ceil(finSplashRestante/1000);
+ const numero=$('finSplashSeconds'),arco=$('finSplashCount'),pausa=$('finSplashPause'),etiqueta=$('finSplashPauseLabel');
+ if(numero)numero.textContent=String(Math.max(0,segundos));
+ if(arco)arco.style.setProperty('--progress',Math.max(0,Math.min(100,finSplashRestante/finSplashDuracion*100))+'%');
+ if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
+ if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
+ if(finSplash)finSplash.classList.toggle('is-finishing',finSplashCerrado||(!finSplashPausado&&finSplashRestante<=FIN_SPLASH_FADE_MS));
+}
+finSplashEstadoTemprano.onToggle=()=>{
+ if(finSplashCerrado)return;
+ finSplashPausado=!finSplashPausado;
+ finSplashEstadoTemprano.paused=finSplashPausado;
+ finSplashUltimoTick=0;
+ pintarCuentaInicio();
+ const estado=$('finSplashStatus');
+ if(estado)estado.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':(finSplashListo?'Ingresando automáticamente al terminar la lectura':'La lectura continuará cuando termine la carga.');
+ if(!finSplashPausado)iniciarCuentaInicio();
+ else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
+};
+const PAYLOAD_SHA256='d87328862940c268368857ced0d6578720f92e6470aaae9b0d2b64c81406f6f0';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=d87328862940c268368857ced0d6578720f92e6470aaae9b0d2b64c81406f6f0';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2160,7 +2192,7 @@ try{
 }
 const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
  AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
-const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent='Ingresando automáticamente al terminar la lectura';
+const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':'Ingresando automáticamente al terminar la lectura';
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
@@ -2313,7 +2345,7 @@ const CITA_BUFFETT_ACTUAL=(function(){
   const clave='ir_buffett_citas_v1';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · aleatoria, sin repetición';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por cada inicio';
   if(!total)return null;
   let vistos=[];
   try{
@@ -2338,6 +2370,11 @@ const CITA_BUFFETT_ACTUAL=(function(){
   }
   return cita;
 })();
+const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
+finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.3*1000)+6500));
+finSplashRestante=finSplashDuracion;
+finSplashListo=true;
+pintarCuentaInicio();
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
@@ -4465,22 +4502,6 @@ function iniciarMusicaPreferida(){if(musicaPreferida)iniciarMusica(false,true);}
 pintarControlMusica();
 prepararMusicaSilenciosa();
 
-let finSplash=document.getElementById('finSplash');
-let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
-const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
-const finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.3*1000)+6500));
-let finSplashRestante=finSplashDuracion;
-function pintarCuentaInicio(){
-  const segundos=Math.ceil(finSplashRestante/1000);
-  const numero=document.getElementById('finSplashSeconds');
-  const arco=document.getElementById('finSplashCount');
-  const pausa=document.getElementById('finSplashPause');
-  const etiqueta=document.getElementById('finSplashPauseLabel');
-  if(numero)numero.textContent=String(Math.max(0,segundos));
-  if(arco)arco.style.setProperty('--progress',Math.max(0,Math.min(100,finSplashRestante/finSplashDuracion*100))+'%');
-  if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
-  if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
-}
 const DURACION_CUADRO_GUINO_MS=90,PAUSA_FIN_GUINO_MS=120;
 function animarRetratoIngreso(){
   const guino=document.getElementById('finGuino');
@@ -4504,6 +4525,7 @@ function cerrarBienvenida(){
   if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
   finSplashPausado=true;
   pintarCuentaInicio();
+  if(finSplash)finSplash.classList.add('is-finishing');
   retirarPreparadoresAudioInicio();
   const estado=document.getElementById('finSplashStatus');
   if(estado)estado.textContent='Reproduciendo sonido de entrada…';
@@ -4534,28 +4556,19 @@ function cerrarBienvenida(){
   });
 }
 function avanzarCuentaInicio(ahora){
-  if(finSplashCerrado||finSplashPausado)return;
-  if(finSplashUltimoTick)finSplashRestante-=Math.min(250,ahora-finSplashUltimoTick);
-  finSplashUltimoTick=ahora;
-  if(finSplashRestante<=0){finSplashRestante=0;pintarCuentaInicio();cerrarBienvenida();return;}
-  pintarCuentaInicio();
-  finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
+ if(finSplashCerrado||finSplashPausado||!finSplashListo)return;
+ if(finSplashUltimoTick)finSplashRestante-=Math.min(250,ahora-finSplashUltimoTick);
+ finSplashUltimoTick=ahora;
+ if(finSplashRestante<=0){finSplashRestante=0;pintarCuentaInicio();cerrarBienvenida();return;}
+ pintarCuentaInicio();
+ finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
 }
 function iniciarCuentaInicio(){
-  finSplashUltimoTick=0;
-  finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
+ if(!finSplashListo||finSplashPausado||finSplashCerrado)return;
+ if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
+ finSplashUltimoTick=0;
+ finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
 }
-const finSplashPause=document.getElementById('finSplashPause');
-if(finSplashPause)finSplashPause.addEventListener('click',()=>{
-  if(finSplashCerrado)return;
-  finSplashPausado=!finSplashPausado;
-  finSplashUltimoTick=0;
-  pintarCuentaInicio();
-  const estado=document.getElementById('finSplashStatus');
-  if(estado)estado.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':'La página ingresará automáticamente al terminar la cuenta regresiva.';
-  if(!finSplashPausado)iniciarCuentaInicio();
-  else if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
-});
 const finSplashEnter=document.getElementById('finSplashEnter');
 if(finSplashEnter)finSplashEnter.addEventListener('click',()=>{
   if(finSplashCerrado)return;
@@ -4572,7 +4585,7 @@ if(entradaDirectaPrivados){
   finSplash=null;
 }else{
   pintarCuentaInicio();
-  window.setTimeout(iniciarCuentaInicio,180);
+  if(!finSplashPausado)window.setTimeout(iniciarCuentaInicio,180);
 }
 function actualizarAntiguedad(){
   const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
