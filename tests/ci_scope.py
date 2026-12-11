@@ -22,6 +22,13 @@ GENERATED_FILES = {
     "docs/ultima_publicacion.json",
     "docs/ganancias_sp500_auditoria.csv",
     "docs/narrativa.json",
+    "data/sp500_dias_chequeados.csv",
+    "data/sp500_factset_backfill_checks.csv",
+    "data/sp500_factset_backfill_state.json",
+    "data/sp500_forward_eps_full.csv",
+    "data/sp500_forward_eps_integrado.csv",
+    "data/sp500_forward_pe_lseg.csv",
+    "data/sp500_price_monthly.csv",
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
 WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"

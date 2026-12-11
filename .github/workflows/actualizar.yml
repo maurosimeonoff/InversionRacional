@@ -93,15 +93,40 @@ jobs:
         env:
           NARRATIVA_HISTORY_PATH: ${{ github.workspace }}/.cache/narrativa/narrativa_historico.json
         run: python actualizar.py --refresh
+      - name: Validar artefactos generados
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          html = Path("docs/index.html")
+          payload = Path("docs/ultima_publicacion.json")
+          ganancias = Path("docs/ganancias_sp500_auditoria.csv")
+          assert html.is_file() and html.stat().st_size > 1000, "HTML ausente o incompleto"
+          assert payload.is_file() and payload.stat().st_size > 100, "Payload ausente o incompleto"
+          datos = json.loads(payload.read_text(encoding="utf-8"))
+          assert datos.get("schema") == 1 and isinstance(datos.get("D"), dict), "Payload inválido"
+          assert ganancias.is_file() and ganancias.stat().st_size > 10, "Auditoría de Ganancias ausente"
+          with ganancias.open(encoding="utf-8-sig", newline="") as archivo:
+              assert next(csv.reader(archivo), []), "Auditoría de Ganancias sin encabezado"
+          narrativa = Path("docs/narrativa.json")
+          if narrativa.is_file():
+              json.loads(narrativa.read_text(encoding="utf-8"))
+          print("Artefactos generados: HTML, payload, auditoría y narrativa validados.")
+          PY
       - name: Publicar cambios
         if: steps.gate.outputs.skip != 'true'
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
+          source_sha="$(git rev-parse HEAD)"
+          printf '%s\\n' "$source_sha" > .github/ultima_fuente_publicada.sha
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
-          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          git add .github/ultima_fuente_publicada.sha docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
           if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
           if [ -s data/sp500_forward_pe_lseg.csv ]; then
             git add data/sp500_forward_pe_lseg.csv

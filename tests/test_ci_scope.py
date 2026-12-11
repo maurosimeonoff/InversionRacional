@@ -31,9 +31,18 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(hunks_fit([(12, 1, 12, 1)], (10, 20), (10, 20)))
         self.assertFalse(hunks_fit([(12, 1, 30, 1)], (10, 20), (10, 20)))
 
-    def test_generated_outputs_do_not_hide_real_asset_changes(self):
-        changed = {"docs/index.html", "docs/ultima_publicacion.json", "docs/media/wink.webp"}
-        self.assertEqual(relevant_files(changed), {"docs/media/wink.webp"})
+    def test_generated_outputs_do_not_hide_real_source_changes(self):
+        changed = {
+            "docs/index.html",
+            "docs/ultima_publicacion.json",
+            "data/sp500_forward_eps_full.csv",
+            "data/buffett_citas.json",
+            "docs/media/wink.webp",
+        }
+        self.assertEqual(
+            relevant_files(changed),
+            {"data/buffett_citas.json", "docs/media/wink.webp"},
+        )
 
     def test_actions_outputs_are_key_value_lines_not_json(self):
         formatted = workflow_outputs({"tier": "micro", "publish": True, "refresh_industries": False})

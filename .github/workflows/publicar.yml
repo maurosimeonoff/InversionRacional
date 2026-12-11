@@ -72,7 +72,7 @@ concurrency:
 
 jobs:
   publicar:
-    if: github.event_name != 'push' || (!startsWith(github.event.head_commit.message, 'Checkpoint backfill FactSet forward') && !startsWith(github.event.head_commit.message, 'Publicar cambios de interfaz'))
+    if: github.event_name != 'push' || (!startsWith(github.event.head_commit.message, 'Checkpoint backfill FactSet forward') && !startsWith(github.event.head_commit.message, 'Publicar cambios de interfaz') && !startsWith(github.event.head_commit.message, 'Actualización automática'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
