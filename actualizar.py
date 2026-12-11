@@ -4605,13 +4605,30 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 </div>
 
+<script>
+window.__IR_WELCOME_EARLY={paused:false,onToggle:null};
+(()=>{
+ const state=window.__IR_WELCOME_EARLY,button=document.getElementById('finSplashPause');
+ if(!button)return;
+ button.addEventListener('click',()=>{
+  if(typeof state.onToggle==='function'){state.onToggle();return;}
+  state.paused=!state.paused;
+  const label=document.getElementById('finSplashPauseLabel');
+  const status=document.getElementById('finSplashStatus');
+  button.setAttribute('aria-label',state.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
+  if(label)label.textContent=state.paused?'Reanudar lectura':'Pausar lectura';
+  if(status)status.textContent=state.paused?'Lectura pausada. Reanudá cuando quieras.':'La lectura comenzará cuando termine la carga.';
+ });
+})();
+</script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
 (async function(){
 
 const $=id=>document.getElementById(id);
+const finSplashEstadoTemprano=window.__IR_WELCOME_EARLY||(window.__IR_WELCOME_EARLY={paused:false,onToggle:null});
 let finSplash=$('finSplash');
-let finSplashPausado=false,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
+let finSplashPausado=!!finSplashEstadoTemprano.paused,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
 let finSplashDuracion=12000,finSplashRestante=finSplashDuracion;
 const FIN_SPLASH_FADE_MS=3500;
 function pintarCuentaInicio(){
@@ -4637,17 +4654,17 @@ function iniciarCuentaInicio(){
  finSplashUltimoTick=0;
  finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
 }
-const finSplashPause=$('finSplashPause');
-if(finSplashPause)finSplashPause.addEventListener('click',()=>{
+finSplashEstadoTemprano.onToggle=()=>{
  if(finSplashCerrado)return;
  finSplashPausado=!finSplashPausado;
+ finSplashEstadoTemprano.paused=finSplashPausado;
  finSplashUltimoTick=0;
  pintarCuentaInicio();
  const estado=$('finSplashStatus');
  if(estado)estado.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':(finSplashListo?'Ingresando automáticamente al terminar la lectura':'La lectura continuará cuando termine la carga.');
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
-});
+};
 const PAYLOAD_SHA256='__PAYLOAD_SHA256__';
 const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=__PAYLOAD_SHA256__';
 let payload=window.__IR_INLINE_PAYLOAD||null;
