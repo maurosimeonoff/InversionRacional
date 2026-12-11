@@ -4135,16 +4135,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 /* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
 
-#w #carteraShareStatus{
-  color:#DCC1FF;font-size:clamp(9px,.64vw,10.5px);font-weight:650;
-  line-height:1.2;white-space:normal;max-width:230px;flex:0 1 auto;
-}
-#w #carteraShareStatus[hidden],#w #carteraShareFallback[hidden]{display:none!important}
-#w #carteraShareFallback{
-  width:min(330px,100%);min-width:190px;max-width:100%;box-sizing:border-box;
-  padding:4px 6px;border:1px solid #62447C;border-radius:6px;
-  background:#100D16;color:#F5F1FA;font:10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;
-}
+
 
 #w #p1>.section-head,#w #p1>.ctl{flex:0 0 auto}
 #w #p1>.gr{flex:3 1 0!important;height:0!important;min-height:0!important;margin-top:6px}
@@ -4604,7 +4595,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
  <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
  <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
- <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button><button id="sharePortfolio" type="button" title="Copia un enlace con las ponderaciones actuales">Compartir</button><span id="carteraShareStatus" role="status" aria-live="polite" hidden></span><input id="carteraShareFallback" type="text" readonly aria-label="Enlace de cartera para copiar" hidden>
+ <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
  <div class="gr">
  <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2"></div></div>
@@ -5530,41 +5521,7 @@ $('es').onclick=function(){
   }
   aviso(this,ok);
 };
-function mostrarEstadoCarteraCompartida(mensaje){
-  const estado=$('carteraShareStatus');
-  if(!estado)return;
-  estado.textContent=mensaje||'';
-  estado.hidden=!mensaje;
-}
-async function copiarTextoCompartido(texto){
-  try{
-    if(navigator.clipboard&&window.isSecureContext){
-      await navigator.clipboard.writeText(texto);
-      return true;
-    }
-  }catch(e){}
-  const campo=$('carteraShareFallback');
-  if(!campo)return false;
-  campo.value=texto;campo.hidden=false;campo.focus();campo.select();
-  let copiado=false;
-  try{copiado=document.execCommand('copy');}catch(e){}
-  if(copiado){campo.hidden=true;$('sharePortfolio').focus();}
-  return copiado;
-}
-async function compartirCartera(){
-  const campo=$('carteraShareFallback');if(campo)campo.hidden=true;
-  const url=new URL(window.location.href);
-  url.searchParams.set(CARTERA_SHARE_PARAM,'v1:'+w.S+':'+w.Q+':'+w.B);
-  const copiado=await copiarTextoCompartido(url.toString());
-  mostrarEstadoCarteraCompartida(copiado?'Enlace copiado.':'Copiá el enlace seleccionado.');
-}
-$('sharePortfolio').addEventListener('click',()=>{
-  compartirCartera().catch(()=>mostrarEstadoCarteraCompartida('No se pudo preparar el enlace.'));
-});
-if(carteraCompartidaUrl.estado==='invalido'){
-  mostrarEstadoCarteraCompartida('El enlace de cartera no es válido; se mantuvo la cartera guardada.');
-}else if(carteraCompartidaUrl.estado==='valido'){
-  mostrarEstadoCarteraCompartida('Ponderación recibida del enlace; no reemplaza la cartera guardada.');
+if(carteraCompartidaUrl.estado==='valido'){
   const guardada=pesosGuardadosCartera;
   const base=guardada&&[guardada.S,guardada.Q,guardada.B].every(x=>Number.isInteger(x)&&x>=0&&x<=100)&&guardada.S+guardada.Q+guardada.B===100
     ? guardada : {S:M.w[0],Q:M.w[1],B:M.w[2]};

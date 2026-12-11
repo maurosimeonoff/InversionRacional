@@ -65,23 +65,17 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("parametros.getAll(CARTERA_SHARE_PARAM)", source)
         self.assertIn("if(valores.length!==1)return {estado:'invalido'};", source)
         self.assertIn("if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};", source)
-        inicio = source.index("async function compartirCartera(){")
-        fin = source.index("\n$('sharePortfolio').addEventListener", inicio)
-        self.assertNotIn("LS.set(", source[inicio:fin])
-        self.assertIn("Ponderación recibida del enlace; no reemplaza la cartera guardada.", source)
         self.assertIn("if(w.S!==base.S||w.Q!==base.Q||w.B!==base.B)marcarCarteraDirty();", source)
-        self.assertIn("El enlace de cartera no es válido; se mantuvo la cartera guardada.", source)
+        self.assertNotIn("mostrarEstadoCarteraCompartida", source)
 
-    def test_compartir_cartera_preserva_la_url_y_ofrece_fallback_de_copia(self):
+    def test_interfaz_no_ofrece_compartir_cartera_ni_mensaje_de_copia(self):
         source = self.source
-        self.assertIn('id="sharePortfolio"', source)
-        self.assertIn('id="carteraShareStatus"', source)
-        self.assertIn('id="carteraShareFallback"', source)
-        self.assertIn("url.searchParams.set(CARTERA_SHARE_PARAM,'v1:'+w.S+':'+w.Q+':'+w.B)", source)
-        self.assertIn("new URL(window.location.href)", source)
-        self.assertIn("navigator.clipboard.writeText(texto)", source)
-        self.assertIn("document.execCommand('copy')", source)
-        self.assertIn("Copiá el enlace seleccionado.", source)
+        for elemento in ('id="sharePortfolio"', 'id="carteraShareStatus"', 'id="carteraShareFallback"'):
+            self.assertNotIn(elemento, source)
+        for funcion in ("compartirCartera", "copiarTextoCompartido", "mostrarEstadoCarteraCompartida"):
+            self.assertNotIn(funcion, source)
+        self.assertNotIn("Enlace copiado.", source)
+        self.assertNotIn("#w #carteraShareStatus", source)
 
     @classmethod
     def setUpClass(cls):
