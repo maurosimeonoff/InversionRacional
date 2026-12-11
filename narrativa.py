@@ -24,7 +24,7 @@ WINDOW_DAYS = 30
 MAX_DAILY = 10
 MAX_OBSERVATIONS = 300
 MAX_BYTES = 180_000
-MAX_AGE_HOURS = 36
+MAX_AGE_HOURS = 72
 MIN_ACTIVE = 4
 SOURCES = {
     "Bloomberg": ("Bloomberg", "https://www.bloomberg.com/feeds/markets/news.rss"),
@@ -270,13 +270,21 @@ def thermometer(history, convert):
             streak += 1
             fecha_esperada -= timedelta(days=1)
         coverage = sum(100 * int(t.get("votes", 1)) / max(1, int(s.get("active_groups", 1))) for s, t in observations) / len(observations)
-        recent = [int(t.get("votes", 1)) for s, t in observations if s["date"] >= (latest - timedelta(days=2)).isoformat()]
-        prior = [int(t.get("votes", 1)) for s, t in observations if (latest - timedelta(days=13)).isoformat() <= s["date"] < (latest - timedelta(days=2)).isoformat()]
-        if len(snapshots) < 5 or not recent or not prior:
+        por_fecha = {s["date"]: t for s, t in observations}
+        recientes = snapshots[-3:]
+        anteriores = snapshots[-14:-3]
+        if len(recientes) < 3 or len(anteriores) < 11:
             trend = "sin base"
         else:
-            a, b = sum(recent) / len(recent), sum(prior) / len(prior)
-            ratio = a / b if b else (2 if a else 1)
+            promedio_reciente = sum(
+                int(por_fecha[s["date"]].get("votes", 1)) if s["date"] in por_fecha else 0
+                for s in recientes
+            ) / 3
+            promedio_anterior = sum(
+                int(por_fecha[s["date"]].get("votes", 1)) if s["date"] in por_fecha else 0
+                for s in anteriores
+            ) / 11
+            ratio = promedio_reciente / promedio_anterior if promedio_anterior else (2 if promedio_reciente else 1)
             trend = "sube" if ratio > 1.15 else "baja" if ratio < 0.85 else "estable"
         daily = []
         for snap in snapshots[-14:]:
@@ -286,7 +294,7 @@ def thermometer(history, convert):
                      "coverage": round(coverage, 1), "trend": trend, "history": daily,
                      "sources": sorted({v for _, t in observations for v in t.get("sources", [])}),
                      "last_seen": last_snapshot["date"]})
-    rows.sort(key=lambda x: (x["streak"], x["days_present"], x["coverage"], x["last_seen"]), reverse=True)
+    rows.sort(key=lambda x: (x["days_present"], x["coverage"], x["streak"], x["last_seen"]), reverse=True)
     return rows[:8]
 
 
@@ -298,6 +306,9 @@ def write_json(path, obj):
 
 
 def keep_last_good(message, now):
+    # Incluso cuando no haya novedades, elimina del histórico los días que ya vencieron.
+    history = trim_history(read_history(), now.date().isoformat())
+    write_json(HISTORY, history)
     try:
         obj = json.loads(PUBLIC.read_text(encoding="utf-8"))
     except Exception:
@@ -306,6 +317,9 @@ def keep_last_good(message, now):
     obj["status"] = "stale" if obj.get("updated") else "unavailable"
     obj["checked"] = now.strftime("%d/%m/%y %H:%M")
     obj["error"] = message[:180]
+    obj["history"] = {"window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
+                      "observations": sum(len(x["topics"]) for x in history["snapshots"]),
+                      "max_observations": MAX_OBSERVATIONS}
     write_json(PUBLIC, obj)
     return obj
 
@@ -322,7 +336,7 @@ def actualizar_narrativa():
         return keep_last_good(f"Solo respondieron {active} de {len(SOURCES)} fuentes.", now)
     themes = cluster(articles)
     if not themes:
-        return keep_last_good("No hubo titulares de mercado válidos en las últimas 36 horas.", now)
+        return keep_last_good("No hubo titulares de mercado válidos en las últimas 72 horas.", now)
     try:
         convert = translator()
         history = trim_history(read_history(), day)
