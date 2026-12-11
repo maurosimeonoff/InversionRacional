@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from ci_scope import (_range_fits, css_span, chart_label_span, hunks_fit, method_span, method_name_at,
+from ci_scope import (_range_fits, css_span, chart_label_span, chart_label_test_methods, CHART_LABEL_TEST, hunks_fit, method_span, method_name_at,
                       relevant_files, workflow_outputs, classify_browser_tier,
                       without_ci_scope_markers, text_hunks, unit_test_result,
                       isolated_unit_test_path)
@@ -69,6 +69,18 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(classify_browser_tier(True, False, True), "smoke")
         self.assertEqual(classify_browser_tier(True, False, False), "ui")
         self.assertIsNone(classify_browser_tier(False, True, True))
+
+    def test_chart_label_style_automatically_selects_its_browser_regression(self):
+        self.assertEqual(
+            chart_label_test_methods(True, False, []),
+            [CHART_LABEL_TEST],
+        )
+        self.assertEqual(chart_label_test_methods(True, True, []), [])
+        self.assertEqual(
+            chart_label_test_methods(True, True, ["test_other"]),
+            ["test_other"],
+        )
+        self.assertEqual(chart_label_test_methods(False, False, []), [])
 
     def test_chart_label_style_scope_is_limited_to_its_single_property(self):
         before = (

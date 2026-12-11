@@ -34,6 +34,7 @@ GENERATED_FILES = {
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
 WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"
+CHART_LABEL_TEST = "test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente"
 CI_SCOPE_MARKER = re.compile(
     r"(?m)^[ \t]*/\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \*/[ \t]*\n?"
     r"|/\* CI_SCOPE:CHART_LABEL_STYLE_(?:BEGIN|END) \*/"
@@ -266,6 +267,14 @@ def unit_test_result(path: str, methods: list[str]) -> dict[str, object]:
     }
 
 
+def chart_label_test_methods(chart_labels_only: bool, browser_tests_changed: bool,
+                            methods: list[str]) -> list[str]:
+    """Run the label regression automatically for isolated pie-label style edits."""
+    if chart_labels_only and not browser_tests_changed:
+        return [CHART_LABEL_TEST]
+    return methods
+
+
 def classify(base: str, head: str) -> dict[str, object]:
     all_files = changed_files(base, head)
     if not all_files:
@@ -326,7 +335,8 @@ def classify(base: str, head: str) -> dict[str, object]:
 
         test_only_target = True
         test_methods = []
-        if "tests/test_welcome_browser.py" in files:
+        browser_tests_changed = "tests/test_welcome_browser.py" in files
+        if browser_tests_changed:
             base_test = _show(base, "tests/test_welcome_browser.py")
             head_test = _show(head, "tests/test_welcome_browser.py")
             test_only_target = hunks_fit(
@@ -335,6 +345,10 @@ def classify(base: str, head: str) -> dict[str, object]:
                 method_span(head_test, WELCOME_TEST),
             )
             test_methods = changed_test_methods(base, head, "tests/test_welcome_browser.py")
+
+        test_methods = chart_label_test_methods(
+            chart_labels_only, browser_tests_changed, test_methods
+        )
 
         if presentation_only:
             if test_methods:
