@@ -295,7 +295,7 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
         if event_name == "workflow_dispatch":
             return {"tier": "full", "publish": True, "refresh_industries": True,
                     "reason": "Ejecución manual sin diff; se valida y publica el estado completo."}
-        return {"tier": "meta", "publish": False, "refresh_industries": False,
+        return {"tier": "noop", "publish": False, "refresh_industries": False,
                 "reason": "Sin cambios nuevos: otra ejecución ya publicó el estado actual."}
 
     files = relevant_files(all_files)
@@ -307,8 +307,8 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
         if before == after:
             files.remove("actualizar.py")
     if not files:
-        return {"tier": "meta", "publish": False, "refresh_industries": False,
-                "reason": "Solo cambiaron artefactos generados; no hay fuente nueva para validar."}
+        return {"tier": "noop", "publish": False, "refresh_industries": False,
+                "reason": "Solo cambiaron artefactos generados; la fuente ya fue validada."}
 
     path = isolated_unit_test_path(files)
     if path:

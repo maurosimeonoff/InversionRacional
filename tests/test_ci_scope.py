@@ -74,7 +74,7 @@ class ScopeTests(unittest.TestCase):
     def test_push_sin_cambios_nuevos_no_repite_la_validacion_integral(self):
         with patch("ci_scope.git_text", return_value=""):
             plan = classify("same", "same", event_name="push")
-        self.assertEqual(plan["tier"], "meta")
+        self.assertEqual(plan["tier"], "noop")
         self.assertFalse(plan["publish"])
         self.assertFalse(plan["refresh_industries"])
 

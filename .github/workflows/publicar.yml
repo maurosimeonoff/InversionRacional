@@ -110,29 +110,29 @@ jobs:
           echo "Publica interfaz: ${{ steps.scope.outputs.publish }}"
           echo "Actualiza cache de industrias: ${{ steps.scope.outputs.refresh_industries }}"
       - name: Cache de dependencias Python
-        if: steps.scope.outputs.tier != 'meta'
+        if: steps.scope.outputs.tier != 'noop'
         id: pip-cache
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || (startsWith(steps.scope.outputs.tier, 'unit_') && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || ((steps.scope.outputs.tier == 'meta' || startsWith(steps.scope.outputs.tier, 'unit_')) && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
       - name: Dependencias acotadas por alcance
-        if: steps.scope.outputs.tier != 'meta'
+        if: steps.scope.outputs.tier != 'noop'
         run: |
           tier="${{ steps.scope.outputs.tier }}"
           if [ "$tier" = "full" ]; then
             pip install -q -r requirements-ci.txt
-          elif [[ "$tier" == unit_* ]]; then
+          elif [ "$tier" = "meta" ] || [[ "$tier" == unit_* ]]; then
             pip install -q -r requirements-ci-unit.txt
           else
             pip install -q -r requirements-ci-fast.txt
           fi
       - name: Guardar caché Python antes de ejecutar pruebas
-        if: steps.scope.outputs.tier != 'meta' && steps.pip-cache.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.tier != 'noop' && steps.pip-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || (startsWith(steps.scope.outputs.tier, 'unit_') && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || ((steps.scope.outputs.tier == 'meta' || startsWith(steps.scope.outputs.tier, 'unit_')) && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
       - name: Identificar versión de Playwright
         if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
         id: playwright-version
@@ -180,6 +180,7 @@ jobs:
         if: steps.scope.outputs.refresh_industries == 'true'
         run: python actualizar.py --refresh-industries-cache
       - name: Pruebas de clasificación CI
+        if: steps.scope.outputs.tier != 'noop'
         run: python tests/test_ci_scope.py
       - name: Pruebas según alcance
         env:
@@ -230,10 +231,11 @@ jobs:
               python -m unittest discover -s tests -v
               ;;
             meta)
-              echo "Cambios de infraestructura: clasificación CI y selección del runner unitario."
-              python -m py_compile tests/ci_scope.py tests/run_unit_suite.py
-              python tests/test_ci_scope.py
-              python -m unittest discover -s tests -p 'test_unit_suite.py' -v
+              echo "Cambios de infraestructura: suite unitaria completa sin navegadores."
+              python tests/run_unit_suite.py
+              ;;
+            noop)
+              echo "Sin cambios nuevos: no se instalan dependencias ni se ejecutan pruebas."
               ;;
             *)
               echo "Nivel de validación desconocido: se falla de forma conservadora."
