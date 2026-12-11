@@ -13,6 +13,7 @@ SUPPORT_FILES = {
     ".github/ultima_fuente_publicada.sha",
     "requirements-ci.txt",
     "requirements-ci-fast.txt",
+    "requirements-ci-unit.txt",
     "requirements-runtime.txt",
     "tests/ci_scope.py",
     "tests/test_ci_scope.py",
@@ -224,6 +225,21 @@ def classify_browser_tier(css_only: bool, welcome_only: bool, test_only_target: 
     return "micro" if welcome_only else "smoke"
 
 
+def unit_test_result(path: str, methods: list[str]) -> dict[str, object]:
+    """Return an isolated unit-test plan for one changed test module."""
+    return {
+        "tier": "unit_targeted" if methods else "unit_file",
+        "test_file": path.rsplit("/", 1)[-1],
+        "test_methods": ",".join(methods),
+        "publish": False,
+        "refresh_industries": False,
+        "reason": (
+            f"Solo cambió {path}: ejecutar {len(methods)} prueba(s) afectada(s)."
+            if methods else f"Solo cambió {path}: ejecutar ese módulo completo."
+        ),
+    }
+
+
 def classify(base: str, head: str) -> dict[str, object]:
     all_files = changed_files(base, head)
     if not all_files:
@@ -241,6 +257,16 @@ def classify(base: str, head: str) -> dict[str, object]:
     if not files:
         return {"tier": "meta", "publish": False, "refresh_industries": False,
                 "reason": "Solo cambiaron artefactos generados; no hay fuente nueva para validar."}
+
+    if len(files) == 1:
+        path = next(iter(files))
+        if (path.startswith("tests/test_") and path.endswith(".py")
+                and path != "tests/test_welcome_browser.py"):
+            try:
+                methods = changed_test_methods(base, head, path)
+            except subprocess.CalledProcessError:
+                methods = []
+            return unit_test_result(path, methods)
 
     publish = any(
         path in {"actualizar.py", "narrativa.py"} or path.startswith(PUBLISH_PREFIXES)

@@ -105,6 +105,8 @@ jobs:
         run: |
           echo "Nivel: ${{ steps.scope.outputs.tier }}"
           echo "Motivo: ${{ steps.scope.outputs.reason }}"
+          echo "Módulo de pruebas: ${{ steps.scope.outputs.test_file }}"
+          echo "Pruebas puntuales: ${{ steps.scope.outputs.test_methods }}"
           echo "Publica interfaz: ${{ steps.scope.outputs.publish }}"
           echo "Actualiza cache de industrias: ${{ steps.scope.outputs.refresh_industries }}"
       - name: Cache de dependencias Python
@@ -113,12 +115,15 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || hashFiles('requirements-ci-fast.txt') }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || (startsWith(steps.scope.outputs.tier, 'unit_') && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
       - name: Dependencias acotadas por alcance
         if: steps.scope.outputs.tier != 'meta'
         run: |
-          if [ "${{ steps.scope.outputs.tier }}" = "full" ]; then
+          tier="${{ steps.scope.outputs.tier }}"
+          if [ "$tier" = "full" ]; then
             pip install -q -r requirements-ci.txt
+          elif [[ "$tier" == unit_* ]]; then
+            pip install -q -r requirements-ci-unit.txt
           else
             pip install -q -r requirements-ci-fast.txt
           fi
@@ -127,36 +132,36 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || hashFiles('requirements-ci-fast.txt') }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || (startsWith(steps.scope.outputs.tier, 'unit_') && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
       - name: Identificar versión de Playwright
-        if: steps.scope.outputs.tier != 'meta'
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
         id: playwright-version
         run: |
           version="$(python -m playwright --version)"
           version="${version##* }"
           echo "value=$version" >> "$GITHUB_OUTPUT"
       - name: Restaurar caché de Chromium
-        if: steps.scope.outputs.tier != 'meta'
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
         id: chromium-cache
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Instalar librerías del sistema para Chromium
-        if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
         run: python -m playwright install-deps chromium
       - name: Instalar Chromium si no está cacheado
-        if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
         id: install-chromium
         run: python -m playwright install chromium
       - name: Guardar caché de Chromium antes de ejecutar las pruebas
-        if: steps.scope.outputs.tier != 'meta' && steps.chromium-cache.outputs.cache-hit != 'true' && steps.install-chromium.outcome == 'success'
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Verificar sonido versionado
-        if: steps.scope.outputs.tier != 'meta'
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
         run: |
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
@@ -169,8 +174,23 @@ jobs:
         env:
           IR_SKIP_NARRATIVA: "1"
           TEST_METHODS: ${{ steps.scope.outputs.test_methods }}
+          TEST_FILE: ${{ steps.scope.outputs.test_file }}
         run: |
           case "${{ steps.scope.outputs.tier }}" in
+            unit_targeted)
+              args=()
+              IFS=',' read -ra methods <<< "$TEST_METHODS"
+              for method in "${methods[@]}"; do
+                [[ "$method" =~ ^test_[A-Za-z0-9_]+$ ]] || { echo "Nombre de prueba inválido: $method"; exit 1; }
+                args+=(-k "$method")
+              done
+              test -n "$TEST_FILE" && test "${#args[@]}" -gt 0
+              python -m unittest discover -s tests -p "$TEST_FILE" "${args[@]}" -v
+              ;;
+            unit_file)
+              test -n "$TEST_FILE"
+              python -m unittest discover -s tests -p "$TEST_FILE" -v
+              ;;
             micro)
               python -m unittest discover -s tests -p 'test_welcome_browser.py' -k 'test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato' -v
               ;;

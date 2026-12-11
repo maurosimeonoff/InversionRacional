@@ -2,7 +2,7 @@ import unittest
 
 from ci_scope import (_range_fits, css_span, hunks_fit, method_span, method_name_at,
                       relevant_files, workflow_outputs, classify_browser_tier,
-                      without_ci_scope_markers, text_hunks)
+                      without_ci_scope_markers, text_hunks, unit_test_result)
 
 
 class ScopeTests(unittest.TestCase):
@@ -77,6 +77,19 @@ class ScopeTests(unittest.TestCase):
     def test_normalized_text_hunks_keep_insertions_and_replacements(self):
         self.assertEqual(text_hunks("a\nb\nc", "a\nx\nc"), [(2, 1, 2, 1)])
         self.assertEqual(text_hunks("a\nc", "a\nb\nc"), [(2, 0, 2, 1)])
+
+    def test_single_unit_test_module_runs_only_affected_methods(self):
+        plan = unit_test_result("tests/test_actualizar.py", ["test_cartera", "test_pesos"])
+        self.assertEqual(plan["tier"], "unit_targeted")
+        self.assertEqual(plan["test_file"], "test_actualizar.py")
+        self.assertEqual(plan["test_methods"], "test_cartera,test_pesos")
+        self.assertFalse(plan["publish"])
+
+    def test_single_unit_test_module_without_method_mapping_runs_that_file(self):
+        plan = unit_test_result("tests/test_narrativa.py", [])
+        self.assertEqual(plan["tier"], "unit_file")
+        self.assertEqual(plan["test_file"], "test_narrativa.py")
+        self.assertEqual(plan["test_methods"], "")
 
     def test_method_name_at_maps_changed_lines_and_ignores_nested_helpers(self):
         source = (
