@@ -763,23 +763,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div,#w .gr>div:hover{transform:none;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.13)}
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
-#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(16px,3vw,34px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(10px,2vw,28px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1080px,100%);margin:auto;align-self:center;justify-self:center;top:clamp(6px,1.2vh,10px);display:flex;flex-direction:column;gap:clamp(14px,2.6vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
+#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1120px,100%);margin:auto;align-self:center;justify-self:center;transform:translateY(clamp(5px,.9vh,8px));display:flex;flex-direction:column;gap:clamp(10px,1.7vh,18px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
 #w .fin-splash-content::before{content:"";position:absolute;z-index:-1;inset:-13% -10%;border-radius:48%;background:radial-gradient(ellipse at 68% 45%,rgba(161,0,255,.12),rgba(255,80,160,.055) 42%,transparent 73%);filter:blur(38px);opacity:.72;pointer-events:none;animation:fin-splash-glow 5.2s ease-in-out infinite alternate}
 #w .fin-splash-brand{color:#FFFFFF;font:700 13px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
-#w .fin-splash-main{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1fr);align-items:start;gap:clamp(16px,4vw,58px);min-height:0}
+#w .fin-splash-main{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);align-items:start;gap:clamp(24px,4vw,56px);min-height:0}
 #w .fin-splash-portrait-column{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%}
-#w .fin-splash-copy{min-width:0;padding:clamp(24px,3.8vw,44px) 0 0}
-#w .fin-splash-kicker{margin-bottom:14px;color:#C5A9E3;font:600 10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+#w .fin-splash-copy{min-width:0;padding:clamp(8px,1.2vh,16px) 0 0}
+#w .fin-splash-kicker{margin-bottom:11px;color:#C5A9E3;font:600 11px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
 #w .fin-splash-quote-count{margin-left:5px;color:#A89BB7;font-size:10px;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap}
-#w .fin-splash-quote{margin:0;color:#FFFFFF;font:italic 500 clamp(23px,3.35vw,38px)/1.3 "Source Serif 4",Georgia,serif;text-wrap:balance}
-#w .fin-splash-source{margin-top:22px;color:#B5AABE;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:right}
+#w .fin-splash-quote{margin:0;color:#FFFFFF;font:italic 500 clamp(24px,2.5vw,38px)/1.28 "Source Serif 4",Georgia,serif;text-wrap:balance}
+#w .fin-splash-source{margin-top:18px;color:#B5AABE;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:right}
 #w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
 #w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
-#w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:min(100%,360px);aspect-ratio:333/360;flex:0 1 auto}
-#w .fin-splash-figure{display:block;width:100%;max-width:100%;max-height:61vh;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
-#w .fin-splash-controls{display:grid;grid-template-columns:176px minmax(0,1fr);align-items:center;align-self:flex-start;flex-shrink:0;gap:10px;width:min(440px,100%);margin:12px 0 0 calc(50% - 88px)}
+#w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:min(100%,clamp(240px,42vh,360px));aspect-ratio:346/360;flex:0 1 auto}
+#w .fin-splash-figure{display:block;width:100%;max-width:100%;max-height:none;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
+#w .fin-splash-controls{display:grid;grid-template-columns:176px minmax(0,1fr);align-items:center;align-self:flex-start;flex-shrink:0;gap:10px;width:min(440px,100%);margin:10px 0 0 calc(50% - 88px)}
 #w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w #finSplashPauseLabel{display:inline-block;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap}
 #w .fin-splash-pause:hover{border-color:#A100FF}
@@ -793,16 +793,62 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-entering .fin-splash-count{display:none}
 #w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{width:100%;flex:1 1 100%;text-align:center}
-#w .fin-splash-legal{max-width:920px;margin:-4px auto 0;padding:0 5px;color:#847B90;font:10px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
-@media(max-width:760px){#w .fin-splash-main{grid-template-columns:1fr;gap:8px}#w .fin-splash-portrait-column{width:100%}#w .fin-splash-portrait{width:min(100%,300px)}#w .fin-splash-figure{max-height:38vh}#w .fin-splash-copy{padding:4px 0}#w .fin-splash-quote{font-size:clamp(19px,5vw,27px)}#w .fin-splash-source{font-size:10px;margin-top:12px}#w .fin-splash-brand{font-size:11px}#w .fin-splash-controls{grid-template-columns:1fr;align-self:center;flex-shrink:1;width:min(360px,100%);gap:7px;margin:9px auto 0}#w .fin-splash-pause{width:min(176px,100%);min-width:0;justify-self:center;padding:7px 8px;gap:6px}#w .fin-splash-status{font-size:9.2px;line-height:1.2;text-align:center;white-space:nowrap}#w .fin-splash-legal{font-size:9px;line-height:1.35;max-width:100%}}
-@media(max-height:640px) and (min-width:761px){#w .fin-splash-legal{font-size:8.8px;line-height:1.3}}
-#w .fin-splash-enter{border:1px solid #A100FF;border-radius:999px;background:#A100FF;color:#FFFFFF;padding:11px 18px;cursor:pointer;font:600 12px/1 Inter,ui-sans-serif,system-ui,sans-serif;transition:background .15s ease,border-color .15s ease}
-#w .fin-splash-enter:hover{background:#8700D6;border-color:#8700D6}
-@keyframes fin-splash-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes fin-splash-glow{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
-@media(max-width:760px){#w .fin-splash-main{grid-template-columns:minmax(135px,.56fr) minmax(0,1fr);gap:8px}#w .fin-splash-figure{width:100%;max-height:46vh}#w .fin-splash-copy{padding:5px 0}#w .fin-splash-quote{font-size:clamp(19px,5vw,27px)}#w .fin-splash-source{font-size:10px;margin-top:12px}#w .fin-splash-brand{font-size:11px}}
-@media(max-width:420px){#w .fin-splash-main{grid-template-columns:1fr}#w .fin-splash-figure{max-height:34vh}#w .fin-splash-quote{font-size:19px}}
-@media(max-height:640px) and (min-width:761px){#w .fin-splash-content{gap:8px;top:4px}#w .fin-splash-figure{max-height:48vh}#w .fin-splash-copy{padding:4px 0}#w .fin-splash-quote{font-size:24px}}
+#w .fin-splash-legal{max-width:920px;margin:0 auto;padding:0 5px;color:#847B90;font:10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
+@media(max-width:960px){
+  #w .fin-splash{padding:clamp(10px,2.5vw,22px)}
+  #w .fin-splash-content{width:min(760px,100%);gap:clamp(8px,1.3vh,14px)}
+  #w .fin-splash-brand{font-size:12px}
+  #w .fin-splash-main{grid-template-columns:1fr;gap:clamp(8px,1.4vh,14px)}
+  #w .fin-splash-portrait-column{width:100%}
+  #w .fin-splash-portrait{width:min(100%,clamp(200px,32vh,300px))}
+  #w .fin-splash-figure{max-height:none}
+  #w .fin-splash-copy{padding:0}
+  #w .fin-splash-kicker{margin-bottom:9px}
+  #w .fin-splash-quote{font-size:clamp(21px,3.4vw,29px);line-height:1.25}
+  #w .fin-splash-source{font-size:10.5px;margin-top:12px}
+  #w .fin-splash-controls{grid-template-columns:1fr;align-self:center;flex-shrink:1;width:min(360px,100%);gap:6px;margin:8px auto 0}
+  #w .fin-splash-pause{width:min(176px,100%);min-width:0;justify-self:center;padding:7px 8px;gap:6px}
+  #w .fin-splash-status{font-size:9.5px;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  #w .fin-splash-legal{max-width:760px;font-size:9.2px;line-height:1.35}
+}
+@media(max-width:420px){
+  #w .fin-splash{padding:10px 12px}
+  #w .fin-splash-content{gap:8px}
+  #w .fin-splash-portrait{width:min(100%,clamp(180px,29vh,230px))}
+  #w .fin-splash-kicker{font-size:9.5px;letter-spacing:.16em}
+  #w .fin-splash-quote{font-size:clamp(19px,5vw,21px)}
+  #w .fin-splash-source{font-size:9.5px;margin-top:10px}
+  #w .fin-splash-status{font-size:9px}
+  #w .fin-splash-legal{font-size:8.4px;line-height:1.3}
+}
+@media(min-width:560px) and (max-width:960px) and (max-height:520px){
+  #w .fin-splash{padding:6px 12px}
+  #w .fin-splash-content{width:min(920px,100%);gap:6px}
+  #w .fin-splash-brand{font-size:10px}
+  #w .fin-splash-main{grid-template-columns:minmax(150px,.44fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2.5vw,24px)}
+  #w .fin-splash-portrait{width:min(100%,clamp(145px,40vh,210px))}
+  #w .fin-splash-copy{padding:0}
+  #w .fin-splash-kicker{font-size:9px;margin-bottom:7px}
+  #w .fin-splash-quote{font-size:clamp(19px,2.7vw,23px);line-height:1.2}
+  #w .fin-splash-source{font-size:9px;margin-top:9px}
+  #w .fin-splash-controls{width:min(260px,100%);gap:4px;margin-top:6px}
+  #w .fin-splash-pause{width:min(160px,100%);padding:6px 8px;min-height:38px}
+  #w .fin-splash-status{font-size:8.6px;line-height:1.15}
+  #w .fin-splash-legal{max-width:920px;font-size:8px;line-height:1.2}
+}
+@media(max-height:680px) and (min-width:961px){
+  #w .fin-splash{padding:8px 20px}
+  #w .fin-splash-content{gap:clamp(7px,1.2vh,11px)}
+  #w .fin-splash-brand{font-size:12px}
+  #w .fin-splash-main{grid-template-columns:minmax(240px,.78fr) minmax(0,1.22fr);gap:clamp(18px,3vw,38px)}
+  #w .fin-splash-copy{padding:4px 0 0}
+  #w .fin-splash-kicker{font-size:10px;margin-bottom:9px}
+  #w .fin-splash-quote{font-size:clamp(24px,2.35vw,31px);line-height:1.23}
+  #w .fin-splash-source{font-size:11px;margin-top:14px}
+  #w .fin-splash-portrait{width:min(100%,clamp(240px,46vh,320px))}
+  #w .fin-splash-controls{gap:8px;margin-top:8px}
+  #w .fin-splash-legal{max-width:900px;font-size:9px;line-height:1.3}
+}
 @media(prefers-reduced-motion:reduce){#w .fin-splash-content,#w .fin-splash-content::before{animation:none}#w .fin-splash{transition:none}}
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1977,6 +2023,37 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p5 #brkFlow .brk-fallback th:not(:first-child),
   #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
 }
+
+/* Narrativa: dos paneles editoriales de una sola pantalla. */
+#w .narrativa-view{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;padding:3px 2px}
+#w .narrativa-head{flex:0 0 auto}
+#w .narrativa-head h1{margin:0 12px 5px 0}
+#w .narrativa-head .sub{margin:0 0 8px;color:#A2A2A0}
+#w .narrativa-state{flex:0 0 auto;min-height:17px;color:#A2A2A0;font-size:11.5px;line-height:1.35;margin:0 0 4px}
+#w .narrativa-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;border-top:1px solid rgba(166,157,180,.2)}
+#w .narrativa-table{width:100%;border-collapse:collapse;table-layout:auto}
+#w .narrativa-table th{text-align:left!important;position:sticky;top:0;z-index:1;padding:7px 9px;background:#15111E;color:#D4CCDE;border-bottom:1px solid #A100FF;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+#w .narrativa-table td{text-align:left!important;padding:8px 9px;border-bottom:1px solid rgba(166,157,180,.16);font-size:13px;line-height:1.35;vertical-align:middle}
+#w .narrativa-table td:first-child{width:112px;white-space:nowrap;color:#A2A2A0;font-variant-numeric:tabular-nums;font-size:12px}
+#w .narrativa-table a{color:#F5F1FA;text-decoration:none}
+#w .narrativa-table a:hover,#w .narrativa-table a:focus-visible{color:#D5A9FF;text-decoration:underline}
+#w .narrativa-foot{flex:0 0 auto;padding-top:7px;color:#777080;font-size:10.5px;line-height:1.35}
+#w .narrativa-empty{padding:18px 10px!important;color:#A2A2A0!important;text-align:center!important}
+#w .narrativa-thermo td:first-child{width:auto;min-width:170px;white-space:normal;color:#F5F1FA}
+#w .narrativa-thermo td:nth-child(2),#w .narrativa-thermo td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums;color:#D4CCDE}
+#w .narrativa-thermo td:nth-child(4){white-space:nowrap;font-size:12px}
+#w .narrativa-topic-meta{display:block;margin-top:3px;color:#8F8799;font-size:10.5px}
+#w .narrativa-trend-up{color:#8AAE9A!important}
+#w .narrativa-trend-down{color:#C58D82!important}
+#w .narrativa-trend-flat{color:#A2A2A0!important}
+#w .narrativa-spark{height:23px;display:flex;align-items:flex-end;gap:2px;min-width:88px}
+#w .narrativa-spark i{display:block;flex:1 1 0;min-width:3px;border-radius:2px 2px 0 0;background:#8C75A5;opacity:.85}
+@media(max-width:760px){
+ #w .narrativa-table td{padding:7px 6px;font-size:12px}
+ #w .narrativa-table td:first-child{width:90px;font-size:11px}
+ #w .narrativa-thermo td:first-child{min-width:120px}
+ #w .narrativa-spark{min-width:55px}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -2022,6 +2099,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="nav-group"><a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway">Berkshire<br>Hathaway</a>
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
+ </div>
+ <div class="nav-group"><div class="nav-heading">Narrativa</div>
+  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="leer titulares de mercados agrupados por historia y cobertura editorial."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Cables</span></button>
+  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="seguir la persistencia y la evolución de la cobertura de los temas de mercado."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7h8M8 17h8"/><circle cx="12" cy="12" r="3.2"/></svg><span>Termómetro</span></button>
  </div>
  <div class="nav-bottom" aria-label="Preferencias">
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
@@ -2110,6 +2191,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div id="brkFlow"></div>
 
 </section>
+<section id="p7" class="view narrativa-view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
+ <div class="narrativa-head"><h1>Cables</h1><div class="sub">Historias de mercados, agrupadas por cobertura editorial.</div></div>
+ <div id="narrativaCablesState" class="narrativa-state" role="status" aria-live="polite"></div>
+ <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Fecha</th><th>Descripción</th></tr></thead><tbody id="narrativaCablesRows"></tbody></table></div>
+ <footer id="narrativaCablesFoot" class="narrativa-foot"></footer>
+</section>
+<section id="p8" class="view narrativa-view" role="tabpanel" aria-labelledby="nav8" tabindex="-1" style="display:none">
+ <div class="narrativa-head"><h1>Termómetro</h1><div class="sub">Persistencia y cambios en la cobertura de los temas.</div></div>
+ <div id="narrativaThermoState" class="narrativa-state" role="status" aria-live="polite"></div>
+ <div class="narrativa-table-wrap"><table class="narrativa-table narrativa-thermo"><thead><tr><th>Tema</th><th>Presencia</th><th>Cobertura</th><th>Tendencia</th><th>14 jornadas</th></tr></thead><tbody id="narrativaThermoRows"></tbody></table></div>
+ <footer id="narrativaThermoFoot" class="narrativa-foot"></footer>
+</section>
+
 </main>
 
 <div id="screenHelpBackdrop" class="screen-help-backdrop" hidden aria-hidden="true">
@@ -2163,8 +2257,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='a62851b304985d212da484d830b45da1871b40cb6a932ee19784961d5f2bb22e';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=a62851b304985d212da484d830b45da1871b40cb6a932ee19784961d5f2bb22e';
+const PAYLOAD_SHA256='46144a6b98210b96204442e8298af1cc2130d78ba0bd63ff2a5fc69849e21da5';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=46144a6b98210b96204442e8298af1cc2130d78ba0bd63ff2a5fc69849e21da5';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2192,6 +2286,19 @@ try{
 }
 const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
  AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
+async function cargarNarrativa(){
+ try{
+  const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256),{credentials:'same-origin',cache:'no-store'});
+  if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+  const datos=await respuesta.json();
+  if(!datos||datos.schema!==1||!Array.isArray(datos.cables)||!Array.isArray(datos.thermometer))throw new Error('Estructura no válida');
+  return datos;
+ }catch(error){
+  console.warn('Narrativa no disponible:',error);
+  return {schema:1,status:'unavailable',updated:null,cables:[],thermometer:[],feeds:{active:0,total:6,editorial_groups:5,details:[]},history:{window_days:30}};
+ }
+}
+const NARRATIVA=await cargarNarrativa();
 const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':'Ingresando automáticamente al terminar la lectura.';
 const AYUDA_PANTALLAS={
   1:{
@@ -2228,6 +2335,20 @@ const AYUDA_PANTALLAS={
     para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>La línea violeta representa la P/G futura EPS en el eje derecho; las tres curvas recorren el histórico cronológicamente, sin separar proveedores.</li></ul>',
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
+  },
+  7:{
+    titulo:'Cables',
+    bajada:'Un vistazo a las historias que están circulando en los mercados.',
+    para:'<ul><li>Una fila representa una historia agrupada; el enlace abre el titular elegido como referencia.</li><li>Pasá el cursor por el titular para ver las fuentes que cubren el mismo asunto.</li></ul>',
+    lectura:'<ul><li>El orden prioriza la cantidad de grupos editoriales independientes y, después, la actualidad.</li><li>Una noticia de una sola fuente puede aparecer: no se exige consenso para mostrar un hecho nuevo.</li></ul>',
+    premisas:'<ul><li>Se muestran titulares traducidos al castellano, con enlace original; no se publican artículos ni resúmenes.</li><li>La selección se limita a secciones de mercados, sin política general, economía ajena a los mercados ni redes sociales.</li></ul>'
+  },
+  8:{
+    titulo:'Termómetro',
+    bajada:'Seguí qué temas persisten y cómo cambia su cobertura editorial.',
+    para:'<ul><li>Presencia cuenta las jornadas en que un tema apareció entre las historias destacadas.</li><li>Racha cuenta los días calendario consecutivos; Cobertura promedia la proporción de grupos editoriales que lo mencionaron en las jornadas en que apareció.</li></ul>',
+    lectura:'<ul><li>Tendencia compara las últimas tres jornadas con las once anteriores, cuando hay observaciones suficientes.</li><li>Las barras muestran la cantidad de voces editoriales por jornada, no el rendimiento de un activo.</li></ul>',
+    premisas:'<ul><li>Histórico móvil de hasta 30 días, 10 temas por jornada, 300 observaciones y 180 KB; depuración automática al vencer la ventana.</li><li>Solo conserva titulares breves, palabras clave y fuentes; nunca cuerpos, resúmenes ni artículos.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -2274,6 +2395,14 @@ function ayudaFuentes(n){
     return '<ul>'+
       '<li>Informe utilizado: '+ayudaEnlace(url,(BF&&BF.periodo)||'último informe trimestral')+'; comparación: '+ayudaEsc((BF&&BF.comparacion)||'período interanual')+'.</li>'+
       '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
+      '</ul>';
+  }
+  if(n===7||n===8){
+    return '<ul>'+
+      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.marketwatch.com/marketwatch/topstories','MarketWatch')+'.</li>'+
+      '<li>'+ayudaEnlace('https://www.ft.com/markets','Financial Times Markets')+'; '+ayudaEnlace('https://www.nasdaq.com/','Nasdaq Markets')+'. WSJ y MarketWatch cuentan como un solo grupo editorial.</li>'+
+      '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' prohíbe la recopilación automatizada directa. Se usa un canal de Google News limitado a la ruta reuters.com/markets.</li>'+
+      '<li>Actualización: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires). Histórico móvil: 30 días, sin cuerpos ni resúmenes.</li>'+
       '</ul>';
   }
   return '<ul>'+
@@ -2342,7 +2471,6 @@ function elegirIndiceCitaBuffett(total,vistos,aleatorio=Math.random){
   return {indice,vistos:recorridos};
 }
 async function obtenerClaveHistorialBuffett(){
-  const claveLocal='ir_buffett_citas_v1_local';
   try{
     const controlador=new AbortController();
     const timeout=window.setTimeout(()=>controlador.abort(),3500);
@@ -2356,18 +2484,20 @@ async function obtenerClaveHistorialBuffett(){
     const partes=ip.split('.');
     const ipv4=partes.length===4&&partes.every(p=>/^\d{1,3}$/.test(p)&&Number(p)<=255);
     const ipv6=ip.includes(':')&&/^[0-9a-f:]+$/i.test(ip)&&ip.length<=45;
-    if(!ipv4&&!ipv6)throw new Error('La respuesta no contiene una IP pública válida.');
+    if(!ipv4&&!ipv6)throw new Error('IP pública no válida');
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip));
     const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    return {clave:'ir_buffett_citas_v1_ip_'+hash,identificada:true};
+    return {hash:hash,identificada:true};
   }catch(error){
-    console.warn('No se pudo identificar la IP pública; se usará el historial local de este navegador.',error);
-    return {clave:claveLocal,identificada:false};
+    console.warn('No se pudo identificar la IP pública; se usará el historial local del navegador.',error);
+    return {hash:'local',identificada:false};
   }
 }
 const CITA_BUFFETT_ACTUAL=await (async function(){
-  const {clave}=await obtenerClaveHistorialBuffett();
+  const {hash:ipHash}=await obtenerClaveHistorialBuffett();
+  const clave='ir_buffett_citas_v2';
   const claveAnterior='ir_buffett_citas_v1';
+  const prefijoAntiguo='ir_buffett_citas_v1_ip_';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
   if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por cada inicio';
@@ -2375,20 +2505,25 @@ const CITA_BUFFETT_ACTUAL=await (async function(){
   let vistos=[];
   try{
     const guardado=JSON.parse(localStorage.getItem(clave)||'null');
-    if(Array.isArray(guardado))vistos=guardado;
+    if(guardado&&guardado.ip_hash===ipHash&&Array.isArray(guardado.vistos))vistos=guardado.vistos;
     else{
+      const legadoIp=JSON.parse(localStorage.getItem(prefijoAntiguo+ipHash)||'null');
       const legado=JSON.parse(localStorage.getItem(claveAnterior)||'null');
-      if(Array.isArray(legado))vistos=legado;
+      if(Array.isArray(legadoIp))vistos=legadoIp;
+      else if(Array.isArray(legado))vistos=legado;
     }
   }catch(e){}
   const seleccion=elegirIndiceCitaBuffett(total,vistos);
-  const indice=seleccion.indice;
-  vistos=seleccion.vistos;
+  vistos=seleccion.vistos.slice(-total);
   try{
-    localStorage.setItem(clave,JSON.stringify(vistos));
+    localStorage.setItem(clave,JSON.stringify({ip_hash:ipHash,vistos:vistos}));
     localStorage.removeItem(claveAnterior);
+    for(let i=localStorage.length-1;i>=0;i--){
+      const key=localStorage.key(i);
+      if(key&&key.startsWith(prefijoAntiguo))localStorage.removeItem(key);
+    }
   }catch(e){}
-  const cita=CITAS_BUFFETT[indice];
+  const cita=CITAS_BUFFETT[seleccion.indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
   if(fuente){
@@ -2462,7 +2597,7 @@ const fmtCache=new Map(),fmtN=(v,d=0)=>{
 };
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
 const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
-function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;const pull=Array(n).fill(0);pull[p.pointNumber]=.025;Plotly.restyle(el,{pull:[pull]},[0]);}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;Plotly.restyle(el,{pull:[Array(n).fill(0)]},[0]);}else Plotly.restyle(el,{opacity:1});});}
+function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const tr=el.data&&el.data[0],valores=tr?.values||[],total=valores.reduce((a,v)=>a+Number(v||0),0)||1,previo=valores.slice(0,p.pointNumber).reduce((a,v)=>a+Number(v||0),0),angulo=((Number(tr?.rotation)||0)+360*(previo+Number(valores[p.pointNumber]||0)/2)/total-90)*Math.PI/180,dx=(Math.cos(angulo)*5).toFixed(2),dy=(Math.sin(angulo)*5).toFixed(2);el.querySelectorAll('.slice').forEach((slice,i)=>{slice.style.transition='opacity .12s ease, translate .12s ease';slice.style.opacity=i===p.pointNumber?'1':'.22';slice.style.translate=i===p.pointNumber?dx+'px '+dy+'px':'';});}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){el.querySelectorAll('.slice').forEach(slice=>{slice.style.opacity='';slice.style.translate='';});}else Plotly.restyle(el,{opacity:1});});}
 function conectarClick(id,accion){
   const el=$(id);if(!el)return;
   el.__finClickAction=accion;
@@ -2710,7 +2845,7 @@ function render(){
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
   if(visibleRows.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
-  $('s3').textContent=clasesSector.join(' · ');
+  $('s3').textContent=clasesSector.join(' + ');
   const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
   visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0);});
@@ -2719,8 +2854,8 @@ function render(){
   const etiquetasEje=etiquetas.filter((_,i)=>i%pasoEtiquetas===0||i===cantidad-1);
   const tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
-    hovertemplate:'<b>%{customdata[0]}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#7500C0',width:2},marker:{symbol:'cross',color:'#7500C0',size:cantidad>100?5:7,line:{color:'#7500C0',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
+    hovertemplate:'<b>%{customdata[0]}</b><br>'+{S:'SPY',Q:'QQQ',B:'BRK'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
+  tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#BE82FF',width:2},marker:{symbol:'cross',color:'#BE82FF',size:cantidad>100?5:7,line:{color:'#BE82FF',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
   if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?10:9},showlegend:false,hoverinfo:'skip',cliponaxis:true});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
@@ -2731,8 +2866,8 @@ function render(){
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
-    yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#7500C0'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#7500C0'}}}}),cfg);conectarHover('g2','bar');
-  const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
+    yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#BE82FF'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#BE82FF'}}}}),cfg);conectarHover('g2','bar');
+  const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' + ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
     const totalIndustria=acciones.reduce((a,r)=>a+r.T,0),cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length,8);
@@ -2752,10 +2887,10 @@ function render(){
     });
     const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
     const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length),principales=gruposIndustria.slice(0,cantidadConsolidado),restantes=gruposIndustria.slice(cantidadConsolidado);
-    const filasPie=principales.map(g=>({l:g.sector,v:g.T,info:'Industria: '+g.sector+' · Aportes: '+detalleOrigen(g)}));
-    if(restantes.length){const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});filasPie.push({l:'Resto',v:resto.T,info:restantes.length+' industrias agrupadas · Aportes: '+detalleOrigen(resto)});}
+    const filasPie=principales.map(g=>({l:g.sector,v:g.T,info:detalleOrigen(g)}));
+    if(restantes.length){const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});filasPie.push({l:'Resto',v:resto.T,info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});}
     const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
-    $('s3').textContent=principales.length+' industrias visibles'+(restantes.length?' · '+restantes.length+' en Resto':'')+' · '+sectorDrill;
+    $('s3').textContent=sectorDrill+': '+gruposIndustria.length+' '+(gruposIndustria.length===1?'industria':'industrias');
     const trazaIndustria=pie(lb,vl,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb));
     dibujarConsolidado([trazaIndustria],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
   }else{
@@ -2780,7 +2915,7 @@ function render(){
       dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }else{
       const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
-      const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
+      const infoSector=gruposSector.map(g=>detalleOrigen(g));
       dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }
   }
@@ -3905,7 +4040,7 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'cables',8:'termometro'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
@@ -3952,7 +4087,7 @@ function programarComparativaVisible(redibujar=true){
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,4,5,6]){
+  for(const i of [1,2,4,5,6,7,8]){
     const activo=i===n,boton=$('nav'+i);
     $('p'+i).style.display=activo?(i===5?'flex':''):'none';
     boton.className=activo?'on':'';
@@ -3985,6 +4120,67 @@ function show(n,actualizarUrl=true){
     }
   }));
   else if(n===6)renderSPX();
+  else if(n===7)renderNarrativa('cables');
+  else if(n===8)renderNarrativa('termometro');
+}
+function escaparNarrativa(value){
+ return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function estadoNarrativa(){
+ const feeds=NARRATIVA.feeds||{};
+ if(NARRATIVA.status==='unavailable')return 'La lectura de mercados todavía no está disponible.';
+ if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva la última lectura válida.';
+ if(NARRATIVA.status==='degraded')return 'Actualización parcial: '+(feeds.active||0)+' de '+(feeds.total||6)+' fuentes respondieron.';
+ return '';
+}
+function pieNarrativa(){
+ const feeds=NARRATIVA.feeds||{},history=NARRATIVA.history||{};
+ const updated=NARRATIVA.updated||'s/d';
+ return 'Actualizado '+escaparNarrativa(updated)+' (Buenos Aires) · '+Number(feeds.active||0)+' de '+Number(feeds.total||6)+' fuentes activas · Histórico móvil: '+Number(history.window_days||30)+' días.';
+}
+function renderCablesNarrativa(){
+ const body=$('narrativaCablesRows'),state=$('narrativaCablesState'),foot=$('narrativaCablesFoot');
+ const rows=Array.isArray(NARRATIVA.cables)?NARRATIVA.cables:[];
+ const estado=estadoNarrativa();
+ if(state)state.textContent=estado;
+ if(body){
+  body.innerHTML=rows.length?rows.map(item=>{
+   const url=/^https?:\/\//i.test(String(item.url||''))?String(item.url):'';
+   const sources=Array.isArray(item.sources)?item.sources:[];
+   const tooltip='Fuentes: '+sources.join(', ')+' · Titular original: '+String(item.original||'');
+   const title=escaparNarrativa(item.title||'');
+   return '<tr><td>'+escaparNarrativa(item.date||'s/d')+'</td><td>'+(url?'<a href="'+escaparNarrativa(url)+'" target="_blank" rel="noopener noreferrer" title="'+escaparNarrativa(tooltip)+'">'+title+'</a>':title)+'</td></tr>';
+  }).join(''):'<tr><td colspan="2" class="narrativa-empty">No hay cables disponibles para este corte.</td></tr>';
+ }
+ if(foot)foot.textContent=pieNarrativa();
+}
+function renderTermometroNarrativa(){
+ const body=$('narrativaThermoRows'),state=$('narrativaThermoState'),foot=$('narrativaThermoFoot');
+ const rows=Array.isArray(NARRATIVA.thermometer)?NARRATIVA.thermometer:[];
+ const estado=estadoNarrativa();
+ if(state)state.textContent=estado;
+ const labels={'sube':'Más cobertura','estable':'Estable','baja':'Menos cobertura','sin base':'Sin base suficiente'};
+ const classes={'sube':'narrativa-trend-up','estable':'narrativa-trend-flat','baja':'narrativa-trend-down','sin base':'narrativa-trend-flat'};
+ if(body){
+  body.innerHTML=rows.length?rows.map(item=>{
+   const values=Array.isArray(item.history)?item.history.slice(-14):[];
+   const peak=Math.max(1,...values);
+   const spark=values.map((value,index)=>'<i title="Jornada '+(index+1)+': '+Number(value)+' voces" style="height:'+Math.max(3,Number(value)/peak*21).toFixed(0)+'px"></i>').join('');
+   const sources=Array.isArray(item.sources)?item.sources.join(', '):'';
+   const trend=String(item.trend||'sin base');
+   const coverage=Number(item.coverage||0).toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:1})+'%';
+   return '<tr><td><b title="Fuentes: '+escaparNarrativa(sources)+'">'+escaparNarrativa(item.title||'')+'</b><span class="narrativa-topic-meta">Última aparición: '+escaparNarrativa(item.last_seen||'s/d')+'</span></td>'+
+    '<td>'+Number(item.days_present||0)+' / 30 jornadas<span class="narrativa-topic-meta">Racha: '+Number(item.streak||0)+'</span></td>'+
+    '<td>'+coverage+'</td>'+
+    '<td class="'+(classes[trend]||classes['sin base'])+'">'+(labels[trend]||labels['sin base'])+'</td>'+
+    '<td><span class="narrativa-spark" aria-label="Voces editoriales por jornada">'+spark+'</span></td></tr>';
+  }).join(''):'<tr><td colspan="5" class="narrativa-empty">Todavía no hay suficiente histórico para identificar temas persistentes.</td></tr>';
+ }
+ if(foot)foot.textContent=pieNarrativa()+' Presencia y cobertura son métricas editoriales, no señales de inversión.';
+}
+function renderNarrativa(panel){
+ if(panel==='cables')renderCablesNarrativa();
+ else renderTermometroNarrativa();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
 const botonesPestana=Array.from(document.querySelectorAll('.nav [role="tab"]'));
