@@ -509,6 +509,29 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(legado["fuente"])
         self.assertEqual(legado["musica"], "false")
 
+        # Al agotar las 111 ideas, comienza un ciclo nuevo y no repite la última.
+        ciclo = page.evaluate("""() => {
+            let vistos = [];
+            const emitidos = [];
+            for (let i = 0; i < 111; i++) {
+                const seleccion = elegirIndiceCitaBuffett(111, vistos, () => 0.5);
+                emitidos.push(seleccion.indice);
+                vistos = seleccion.vistos;
+            }
+            const siguiente = elegirIndiceCitaBuffett(111, vistos, () => 0.5);
+            return {
+                cantidad: emitidos.length,
+                distintos: new Set(emitidos).size,
+                ultima: emitidos[emitidos.length - 1],
+                siguiente: siguiente.indice,
+                vistosNuevoCiclo: siguiente.vistos
+            };
+        }""")
+        self.assertEqual(ciclo["cantidad"], 111)
+        self.assertEqual(ciclo["distintos"], 111)
+        self.assertNotEqual(ciclo["siguiente"], ciclo["ultima"])
+        self.assertEqual(ciclo["vistosNuevoCiclo"], [ciclo["siguiente"]])
+
 
     def test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven(self):
         context, page = self.new_page(hold_payload=True)
@@ -976,42 +999,55 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.addCleanup(context.close)
 
-        geometria = page.evaluate("""() => {
-            const rect = selector => {
-                const box = document.querySelector(selector).getBoundingClientRect();
-                return {x: box.x, y: box.y, width: box.width, height: box.height,
-                        right: box.right, bottom: box.bottom,
-                        centerX: box.x + box.width / 2,
-                        centerY: box.y + box.height / 2};
-            };
-            return {
-                portrait: rect('.fin-splash-portrait'),
-                copy: rect('.fin-splash-copy'),
-                source: rect('.fin-splash-source'),
-                pause: rect('#finSplashPause'),
-                status: rect('#finSplashStatus'),
-                documentWidth: document.documentElement.scrollWidth,
-                documentHeight: document.documentElement.scrollHeight
-            };
-        }""")
+        for viewport in (
+            {"width": 1762, "height": 768},
+            {"width": 1280, "height": 650},
+            {"width": 900, "height": 480},
+        ):
+            page.set_viewport_size(viewport)
+            geometria = page.evaluate("""() => {
+                const rect = selector => {
+                    const box = document.querySelector(selector).getBoundingClientRect();
+                    return {x: box.x, y: box.y, width: box.width, height: box.height,
+                            right: box.right, bottom: box.bottom,
+                            centerX: box.x + box.width / 2,
+                            centerY: box.y + box.height / 2};
+                };
+                return {
+                    portrait: rect('.fin-splash-portrait'),
+                    copy: rect('.fin-splash-copy'),
+                    source: rect('.fin-splash-source'),
+                    pause: rect('#finSplashPause'),
+                    status: rect('#finSplashStatus'),
+                    documentWidth: document.documentElement.scrollWidth,
+                    documentHeight: document.documentElement.scrollHeight
+                };
+            }""")
 
-        desplazamientoCita = geometria["copy"]["centerY"] - geometria["portrait"]["centerY"]
-        self.assertGreaterEqual(desplazamientoCita, 5, geometria)
-        self.assertLessEqual(desplazamientoCita, 20, geometria)
-        self.assertLessEqual(
-            abs(geometria["pause"]["centerX"] - geometria["portrait"]["centerX"]),
-            1,
-            geometria,
-        )
-        self.assertGreaterEqual(geometria["pause"]["y"], geometria["portrait"]["bottom"] - 1, geometria)
-        self.assertGreaterEqual(geometria["status"]["x"], geometria["pause"]["right"] + 8, geometria)
-        self.assertLessEqual(
-            geometria["pause"]["y"] - geometria["source"]["bottom"],
-            105,
-            geometria,
-        )
-        self.assertLessEqual(geometria["documentWidth"], 1763, geometria)
-        self.assertLessEqual(geometria["documentHeight"], 769, geometria)
+            desplazamientoCita = geometria["copy"]["centerY"] - geometria["portrait"]["centerY"]
+            tolerancia = 6 if viewport["width"] >= 961 else 12
+            self.assertLessEqual(abs(desplazamientoCita), tolerancia, (viewport, geometria))
+            self.assertLessEqual(
+                abs(geometria["pause"]["centerX"] - geometria["portrait"]["centerX"]),
+                1,
+                (viewport, geometria),
+            )
+            self.assertGreaterEqual(
+                geometria["pause"]["y"],
+                geometria["portrait"]["bottom"] - 1,
+                (viewport, geometria),
+            )
+            separacion = geometria["pause"]["y"] - geometria["source"]["bottom"]
+            self.assertGreaterEqual(separacion, 12, (viewport, geometria))
+            self.assertLessEqual(separacion, 60, (viewport, geometria))
+
+            if viewport["width"] >= 961:
+                self.assertGreaterEqual(geometria["status"]["x"], geometria["pause"]["right"] + 8, (viewport, geometria))
+            else:
+                self.assertGreaterEqual(geometria["status"]["y"], geometria["pause"]["bottom"] - 1, (viewport, geometria))
+
+            self.assertLessEqual(geometria["documentWidth"], viewport["width"] + 1, (viewport, geometria))
+            self.assertLessEqual(geometria["documentHeight"], viewport["height"] + 1, (viewport, geometria))
 
 
 
