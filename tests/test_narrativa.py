@@ -1,0 +1,51 @@
+import importlib.util
+import json
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+
+SPEC = importlib.util.spec_from_file_location("narrativa", Path(__file__).resolve().parents[1] / "narrativa.py")
+narrativa = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(narrativa)
+
+
+class NarrativeTests(unittest.TestCase):
+    def test_dow_jones_counts_as_one_editorial_voice(self):
+        articles = [
+            {"source":"WSJ","group":"Dow Jones","ts":100,"link":"https://wsj.com/a","title":"Nvidia shares fall after chip export limits","tokens":["nvidia","shares","fall","chip","export","limits"]},
+            {"source":"MarketWatch","group":"Dow Jones","ts":110,"link":"https://marketwatch.com/a","title":"Nvidia stock falls on new chip export restrictions","tokens":["nvidia","stock","fall","chip","export","restrictions"]},
+            {"source":"Bloomberg","group":"Bloomberg","ts":120,"link":"https://bloomberg.com/a","title":"Nvidia shares slide as chip export curbs tighten","tokens":["nvidia","shares","slide","chip","export","curbs","tighten"]},
+        ]
+        themes = narrativa.cluster(articles)
+        self.assertEqual(len(themes), 1)
+        self.assertEqual(themes[0]["votes"], 2)
+        self.assertEqual(set(themes[0]["sources"]), {"WSJ", "MarketWatch", "Bloomberg"})
+
+    def test_market_filter_omits_personal_finance(self):
+        self.assertTrue(narrativa.relevant("Bloomberg", "Oil prices fall as futures rise", "Brent crude"))
+        self.assertFalse(narrativa.relevant("MarketWatch", "How to retire by the ocean", "Personal finance guide"))
+
+    def test_history_has_a_hard_retention_limit(self):
+        today = date(2026, 12, 11)
+        snapshots = []
+        for age in range(40, -1, -1):
+            day = (today - timedelta(days=age)).isoformat()
+            topics = [{"id":f"{day}-{i}","title":"Oil markets","tokens":["oil","markets"],"votes":2,"sources":["Bloomberg"]} for i in range(10)]
+            snapshots.append({"date":day,"active_groups":6,"topics":topics})
+        bounded = narrativa.trim_history({"schema":1,"snapshots":snapshots}, today.isoformat())
+        self.assertLessEqual(len(bounded["snapshots"]), 30)
+        self.assertLessEqual(sum(len(x["topics"]) for x in bounded["snapshots"]), 300)
+        self.assertEqual(bounded["snapshots"][-1]["date"], today.isoformat())
+        self.assertLessEqual(len(json.dumps(bounded, ensure_ascii=False).encode()), 180000)
+
+    def test_topic_id_reuses_a_sufficiently_similar_story(self):
+        old = [{"date":"2026-12-10","active_groups":5,"topics":[
+            {"id":"stable-topic","title":"Oil prices fall","tokens":["oil","prices","fall"],"votes":2,"sources":["Bloomberg"]}
+        ]}]
+        current = [{"rep":{"title":"Oil prices fall as supply concerns ease","tokens":["oil","prices","fall","supply","concerns","ease"]},
+                    "tokens":["oil","prices","fall","supply","concerns","ease"]}]
+        self.assertEqual(narrativa.identify(current, old, "2026-12-11")[0]["id"], "stable-topic")
+
+
+if __name__ == "__main__":
+    unittest.main()
