@@ -809,6 +809,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreaterEqual(metrics["pause"]["top"],metrics["source"]["bottom"]-1,metrics)
                 self.assertGreaterEqual(metrics["status"]["top"],metrics["pause"]["bottom"]+1,metrics)
                 self.assertLessEqual(metrics["imageFrameDelta"],2,metrics)
+                self.assertLessEqual(metrics["source"]["height"],13,metrics)
                 self.assertLessEqual(metrics["quoteOverflow"],1,(label,metrics))
                 self.assertTrue(metrics["stageFits"],f"{label}: escenario fuera del viewport: {metrics}")
                 if height<=620:
