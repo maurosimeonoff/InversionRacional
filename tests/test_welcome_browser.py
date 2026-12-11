@@ -571,6 +571,41 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
 
+    def test_bienvenida_movil_centra_contenido_y_mantiene_mensaje_a_la_derecha(self):
+        context, page = self.new_page(
+            hold_payload=True, viewport={"width": 390, "height": 844}
+        )
+        self.addCleanup(context.close)
+        page.wait_for_function(
+            "() => typeof window.__irReleasePayload === 'function'",
+            timeout=10000,
+        )
+        metrics = page.evaluate("""() => {
+            const rect = element => {
+                const r = element.getBoundingClientRect();
+                return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
+            };
+            const splash = rect(document.getElementById('finSplash'));
+            const content = rect(document.querySelector('.fin-splash-content'));
+            const portrait = rect(document.getElementById('finSplashPortrait'));
+            const pause = rect(document.getElementById('finSplashPause'));
+            const status = rect(document.getElementById('finSplashStatus'));
+            return {
+                splash,content,portrait,pause,status,
+                verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2,
+                portraitCenter:(portrait.left+portrait.right)/2,
+                contentCenter:(content.left+content.right)/2,
+                documentOverflow:document.documentElement.scrollWidth-window.innerWidth
+            };
+        }""")
+        self.assertGreaterEqual(metrics["verticalOffset"], 5, metrics)
+        self.assertLessEqual(metrics["verticalOffset"], 12, metrics)
+        self.assertAlmostEqual(metrics["portraitCenter"], metrics["contentCenter"], delta=2, msg=str(metrics))
+        self.assertGreaterEqual(metrics["status"]["left"], metrics["pause"]["right"] + 7, metrics)
+        self.assertLessEqual(metrics["status"]["right"], metrics["content"]["right"] + 1, metrics)
+        self.assertLessEqual(metrics["documentOverflow"], 1, metrics)
+
+
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
         context, page = self.new_page(
             freeze_auto=True, viewport={"width": 390, "height": 844}
