@@ -3,12 +3,6 @@ import unittest
 from ci_scope import _range_fits, css_span, hunks_fit, method_span, relevant_files, workflow_outputs, classify_browser_tier
 
 
-def classify_browser_tier(css_only: bool, welcome_only: bool, test_only_target: bool) -> str | None:
-    if not css_only:
-        return None
-    return "micro" if welcome_only and test_only_target else "ui"
-
-
 class ScopeTests(unittest.TestCase):
     def test_insertions_inside_css_range_are_allowed(self):
         self.assertTrue(_range_fits(20, 0, (10, 30)))

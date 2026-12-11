@@ -144,6 +144,12 @@ def _show(ref: str, path: str) -> str:
     return git_text("show", f"{ref}:{path}")
 
 
+def classify_browser_tier(css_only: bool, welcome_only: bool, test_only_target: bool) -> str | None:
+    if not css_only:
+        return None
+    return "micro" if welcome_only and test_only_target else "ui"
+
+
 def classify(base: str, head: str) -> dict[str, object]:
     all_files = changed_files(base, head)
     if not all_files:
