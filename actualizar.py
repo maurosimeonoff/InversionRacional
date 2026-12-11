@@ -3264,7 +3264,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-brand,#w .fin-splash-copy,#w .fin-splash-legal,#w .fin-splash-status{transition:opacity .7s ease,visibility 0s linear .7s}
 #w .fin-splash.is-finishing .fin-splash-brand,#w .fin-splash.is-finishing .fin-splash-copy,#w .fin-splash.is-finishing .fin-splash-legal,#w .fin-splash.is-finishing .fin-splash-status{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash.is-entering .fin-splash-count{display:none}
-#w .fin-splash.is-entering .fin-splash-pause{justify-content:center}
+#w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{width:100%;flex:1 1 100%;text-align:center}
 #w .fin-splash-legal{max-width:920px;margin:-4px auto 0;padding:0 5px;color:#847B90;font:10px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
 @media(max-width:760px){#w .fin-splash-main{grid-template-columns:1fr;gap:8px}#w .fin-splash-portrait-column{width:100%}#w .fin-splash-portrait{width:min(100%,300px)}#w .fin-splash-figure{max-height:38vh}#w .fin-splash-copy{padding:4px 0}#w .fin-splash-controls{width:min(360px,100%);gap:9px;margin-top:9px}#w .fin-splash-pause{width:100%;min-width:0;padding:7px 8px;gap:6px}#w .fin-splash-status{font-size:10px;text-align:left}#w .fin-splash-legal{font-size:9px;line-height:1.35;max-width:100%}}
