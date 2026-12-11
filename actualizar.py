@@ -4773,7 +4773,7 @@ const AYUDA_PANTALLAS={
   8:{
     titulo:'Termómetro',
     bajada:'Seguí qué temas persisten y cómo cambia su cobertura editorial.',
-    para:'<ul><li>Presencia cuenta las jornadas en que un tema apareció entre las historias destacadas.</li><li>Racha cuenta las jornadas observadas consecutivas; Cobertura promedia la proporción de grupos editoriales que lo mencionaron.</li></ul>',
+    para:'<ul><li>Presencia cuenta las jornadas en que un tema apareció entre las historias destacadas.</li><li>Racha cuenta los días calendario consecutivos; Cobertura promedia la proporción de grupos editoriales que lo mencionaron en las jornadas en que apareció.</li></ul>',
     lectura:'<ul><li>Tendencia compara las últimas tres jornadas con las once anteriores, cuando hay observaciones suficientes.</li><li>Las barras muestran la cantidad de voces editoriales por jornada, no el rendimiento de un activo.</li></ul>',
     premisas:'<ul><li>El histórico es móvil: conserva como máximo 30 días, 10 temas por jornada y 300 observaciones (180 KB).</li><li>Solo guarda titulares breves, palabras clave y fuentes; no almacena cuerpos, resúmenes ni artículos.</li><li>Las observaciones antiguas se eliminan automáticamente al superar la ventana.</li></ul>'
   }
