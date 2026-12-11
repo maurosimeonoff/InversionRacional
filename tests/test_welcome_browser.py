@@ -64,7 +64,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self, storage=None, freeze_auto=False, viewport=None):
+    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False):
         context = self.browser.new_context(
             viewport=viewport or {"width": 1280, "height": 680},
             device_scale_factor=1,
@@ -73,6 +73,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         # Seed localStorage before app code runs and simulate a browser that rejects autoplay.
         seed = json.dumps(storage or {}, ensure_ascii=False)
         freeze = "true" if freeze_auto else "false"
+        hold = "true" if hold_payload else "false"
         page.add_init_script(f"""
             const seed = {seed};
             for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
@@ -80,6 +81,17 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const nativeSetTimeout = window.setTimeout.bind(window);
                 window.setTimeout = (fn, delay, ...args) =>
                     nativeSetTimeout(fn, delay === 4200 ? 60000 : delay, ...args);
+            }}
+            if ({hold}) {{
+                const nativeFetch = window.fetch.bind(window);
+                window.fetch = (url, ...args) => {{
+                    if (String(url).includes('ultima_publicacion.json')) {{
+                        return new Promise((resolve, reject) => {{
+                            window.__irReleasePayload = () => nativeFetch(url, ...args).then(resolve, reject);
+                        }});
+                    }}
+                    return nativeFetch(url, ...args);
+                }};
             }}
             window.__welcomeTexts = [];
             window.__entryClicks = 0;
@@ -138,13 +150,15 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         page.goto(f"{self.base_url}/docs/index.html", wait_until="domcontentloaded")
         page.locator("#finSplashEnter").wait_for(state="visible", timeout=10000)
-        # El botón existe en el shell; esperar al mensaje de éxito confirma que el JSON ya fue verificado
-        # y que la cita diaria se inicializó antes de que el test lea localStorage.
-        page.wait_for_function(
-            "() => document.getElementById('finSplashStatus')?.textContent === "
-            "'Ingresando automáticamente al terminar la lectura'",
-            timeout=10000,
-        )
+        if hold_payload:
+            page.wait_for_function("() => typeof window.__irReleasePayload === 'function'", timeout=10000)
+        else:
+            # Esperar a que el JSON se verifique y la cita se inicialice antes de leer el estado.
+            page.wait_for_function(
+                "() => document.getElementById('finSplashStatus')?.textContent === "
+                "'Ingresando automáticamente al terminar la lectura'",
+                timeout=10000,
+            )
         return context, page
 
 
@@ -424,7 +438,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         primera = estado(page)
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
-        self.assertIn("111 ideas · aleatoria, sin repetición", primera["contador"])
+        self.assertIn("111 ideas · una nueva por cada inicio", primera["contador"])
         self.assertEqual(len(primera["vistos"]), 1)
         self.assertEqual(primera["musica"], "false")
 
@@ -456,6 +470,52 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(legado["cita"].strip())
         self.assertTrue(legado["fuente"])
         self.assertEqual(legado["musica"], "false")
+
+
+    def test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven(self):
+        context, page = self.new_page(hold_payload=True)
+        self.addCleanup(context.close)
+        page.wait_for_function("() => typeof window.__irReleasePayload === 'function'", timeout=10000)
+
+        pausa = page.locator("#finSplashPause")
+        etiqueta = page.locator("#finSplashPauseLabel")
+        self.assertEqual(etiqueta.inner_text(), "Pausar lectura")
+        pausa.click()
+        self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
+        self.assertIn("Preparando una idea", page.locator("#finSplashQuote").inner_text())
+
+        antes = page.evaluate("""() => ["finSplashPause", "finSplashEnter"].map(id => {
+            const r = document.getElementById(id).getBoundingClientRect();
+            return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
+        })""")
+        page.evaluate("window.__irReleasePayload()")
+        page.wait_for_function(
+            "() => document.getElementById('finSplashQuote')?.textContent.trim() "
+            "&& !document.getElementById('finSplashQuote').textContent.includes('Preparando una idea')",
+            timeout=10000,
+        )
+        page.wait_for_function(
+            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Lectura pausada')",
+            timeout=10000,
+        )
+        cuenta_pausada = page.locator("#finSplashSeconds").inner_text()
+        page.wait_for_timeout(700)
+        self.assertEqual(page.locator("#finSplashSeconds").inner_text(), cuenta_pausada)
+        self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
+
+        despues = page.evaluate("""() => ["finSplashPause", "finSplashEnter"].map(id => {
+            const r = document.getElementById(id).getBoundingClientRect();
+            return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
+        })""")
+        self.assertEqual(antes, despues)
+
+        pausa.click()
+        self.assertEqual(etiqueta.inner_text(), "Pausar lectura")
+        page.wait_for_function(
+            "() => Number(document.getElementById('finSplashSeconds').textContent) < "
+            + cuenta_pausada,
+            timeout=3000,
+        )
 
 
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
