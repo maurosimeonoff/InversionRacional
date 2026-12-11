@@ -102,8 +102,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             window.__entryClicks = 0;
             window.__irTimings = {{
                 welcomeReadyMs: null,
-                entryClickMs: null,
-                appOperationalMs: null
+                appContentReadyMs: null,
+                firstUsableFrameMs: null,
+                firstUsableBehindSplash: false
             }};
             const sampleWelcome = () => {{
                 const status = document.getElementById('finSplashStatus');
@@ -113,20 +114,32 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ) window.__irTimings.welcomeReadyMs = performance.now();
                 if (window.__irTimings.welcomeReadyMs === null) requestAnimationFrame(sampleWelcome);
             }};
-            const sampleOperational = () => {{
+            const sampleFirstUsableFrame = () => {{
+                const timing = window.__irTimings;
                 const root = document.getElementById('w');
-                const nav = document.querySelector('.nav');
-                const pages = document.querySelector('.pages');
+                const page = document.getElementById('p1');
+                const nav = document.getElementById('nav1');
+                const summary = document.getElementById('st')?.textContent.trim();
+                const tableRows = document.querySelectorAll('#tf tbody tr').length;
+                const controlsReady = ['topN', 'topCoverage', 'es'].every(id => document.getElementById(id));
                 if (
-                    window.__irTimings.appOperationalMs === null &&
-                    root && !root.classList.contains('app-preparing') &&
-                    nav && !nav.hasAttribute('inert') &&
-                    pages && !pages.hasAttribute('inert')
-                ) window.__irTimings.appOperationalMs = performance.now();
-                if (window.__irTimings.appOperationalMs === null) requestAnimationFrame(sampleOperational);
+                    timing.appContentReadyMs === null &&
+                    root?.classList.contains('app-preparing') &&
+                    page && getComputedStyle(page).display !== 'none' &&
+                    nav?.getAttribute('aria-selected') === 'true' &&
+                    summary && tableRows > 0 && controlsReady
+                ) {{
+                    timing.appContentReadyMs = performance.now();
+                    requestAnimationFrame(() => requestAnimationFrame(() => {{
+                        timing.firstUsableFrameMs = performance.now();
+                        timing.firstUsableBehindSplash = root.classList.contains('app-preparing')
+                            && !!document.getElementById('finSplash');
+                    }}));
+                }}
+                if (timing.appContentReadyMs === null) requestAnimationFrame(sampleFirstUsableFrame);
             }};
             requestAnimationFrame(sampleWelcome);
-            requestAnimationFrame(sampleOperational);
+            requestAnimationFrame(sampleFirstUsableFrame);
             const observeWelcome = () => {{
                 const label = document.getElementById('finSplashPauseLabel');
                 if (label) window.__welcomeTexts.push(label.textContent.trim());
@@ -917,10 +930,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         context, page = self.new_page()
         self.addCleanup(context.close)
         page.wait_for_function(
-            "() => window.__irTimings?.welcomeReadyMs !== null",
-            timeout=5000,
+            "() => window.__irTimings?.firstUsableFrameMs !== null",
+            timeout=30000,
         )
-        bienvenida = page.evaluate("""() => {
+        metricas = page.evaluate("""() => {
             const navegacion = performance.getEntriesByType('navigation')[0];
             const fcp = performance.getEntriesByName('first-contentful-paint')[0];
             const payload = performance.getEntriesByType('resource').find(
@@ -935,29 +948,31 @@ class TestWelcomeBrowser(unittest.TestCase):
                 payload_decoded_body_bytes: payload ? payload.decodedBodySize : null,
                 payload_duration_ms: payload ? Math.round(payload.duration) : null,
                 welcome_ready_ms: timing?.welcomeReadyMs === null ? null : Math.round(timing.welcomeReadyMs),
+                app_content_ready_ms: timing?.appContentReadyMs === null ? null : Math.round(timing.appContentReadyMs),
+                first_usable_frame_ms: timing?.firstUsableFrameMs === null ? null : Math.round(timing.firstUsableFrameMs),
+                welcome_to_app_content_ms: timing?.welcomeReadyMs !== null && timing?.appContentReadyMs !== null
+                    ? Math.round(timing.appContentReadyMs - timing.welcomeReadyMs) : null,
                 html_encoded_body_bytes: navegacion ? navegacion.encodedBodySize : null,
-                ready: estado?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura.'
+                table_rows: document.querySelectorAll('#tf tbody tr').length,
+                controls_ready: ['topN', 'topCoverage', 'es'].every(id => !!document.getElementById(id)),
+                behind_splash: timing?.firstUsableBehindSplash === true && !!document.getElementById('finSplash'),
+                welcome_ready: estado?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura.'
             };
         }""")
-        self.assertTrue(bienvenida["ready"], bienvenida)
-        self.assertIsNotNone(bienvenida["first_contentful_paint_ms"], bienvenida)
-        self.assertIsNotNone(bienvenida["payload_response_end_ms"], bienvenida)
-        self.assertIsNotNone(bienvenida["welcome_ready_ms"], bienvenida)
-
-        page.wait_for_function(
-            "() => window.__irTimings?.appOperationalMs !== null",
-            timeout=30000,
-        )
-        operativa = page.evaluate("""() => {
-            const timing = window.__irTimings;
-            return {
-                app_operational_from_navigation_ms: Math.round(timing.appOperationalMs),
-                welcome_to_operational_ms: Math.round(timing.appOperationalMs - timing.welcomeReadyMs)
-            };
-        }""")
-        metricas = {**bienvenida, **operativa}
         print("IR_WELCOME_METRICS " + json.dumps(metricas, sort_keys=True))
-        self.assertGreaterEqual(metricas["welcome_to_operational_ms"], 0, metricas)
+        self.assertTrue(metricas["welcome_ready"], metricas)
+        self.assertIsNotNone(metricas["first_contentful_paint_ms"], metricas)
+        self.assertIsNotNone(metricas["payload_response_end_ms"], metricas)
+        self.assertIsNotNone(metricas["welcome_ready_ms"], metricas)
+        self.assertIsNotNone(metricas["app_content_ready_ms"], metricas)
+        self.assertIsNotNone(metricas["first_usable_frame_ms"], metricas)
+        self.assertGreater(metricas["table_rows"], 0, metricas)
+        self.assertTrue(metricas["controls_ready"], metricas)
+        self.assertTrue(metricas["behind_splash"], metricas)
+        self.assertGreaterEqual(
+            metricas["first_usable_frame_ms"], metricas["app_content_ready_ms"], metricas
+        )
+        self.assertGreaterEqual(metricas["welcome_to_app_content_ms"], 0, metricas)
 
     def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
         context, page = self.new_page()
