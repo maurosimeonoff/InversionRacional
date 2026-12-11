@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write
 concurrency:                   # nunca dos corridas a la vez
-  group: actualizar-v2
+  group: actualizar-v3
   cancel-in-progress: false
 
 jobs:
