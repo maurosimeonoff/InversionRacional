@@ -586,6 +586,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(ciclo["vistosNuevoCiclo"], [ciclo["siguiente"]])
 
 
+
     def test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven(self):
         context, page = self.new_page(hold_payload=True)
         self.addCleanup(context.close)
@@ -598,21 +599,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
         self.assertIn("Preparando una idea", page.locator("#finSplashQuote").inner_text())
 
-        antes = page.evaluate("""() => {
-            const rect = id => {
-                const r = document.getElementById(id).getBoundingClientRect();
+        snapshot = lambda: page.evaluate("""() => {
+            const rect = selector => {
+                const r = document.querySelector(selector).getBoundingClientRect();
                 return {x:r.x,y:r.y,width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom};
             };
-            const content = document.querySelector('.fin-splash-content').getBoundingClientRect();
-            const splash = document.getElementById('finSplash').getBoundingClientRect();
             return {
-                portrait:rect('finSplashPortrait'),
-                pause:rect('finSplashPause'),
-                controls:(()=>{const r=document.querySelector('.fin-splash-controls').getBoundingClientRect();return {left:r.left,right:r.right};})(),
-                status:rect('finSplashStatus'),
-                verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
+                portrait:rect('#finSplashPortrait'), pause:rect('#finSplashPause'),
+                status:rect('#finSplashStatus'), brand:rect('.fin-splash-brand-column'),
+                kicker:rect('.fin-splash-kicker'), quote:rect('#finSplashQuote'),
+                source:rect('#finSplashSource'), viewportCenter:innerWidth/2
             };
         }""")
+        antes = snapshot()
+        self.assertAlmostEqual((antes["portrait"]["left"]+antes["portrait"]["right"])/2, antes["viewportCenter"], delta=1, msg=str(antes))
         page.evaluate("window.__irReleasePayload()")
         page.wait_for_function(
             "() => document.getElementById('finSplashQuote')?.textContent.trim() "
@@ -624,41 +624,31 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=10000,
         )
         cuenta_pausada = page.locator("#finSplashSeconds").inner_text()
+        despues = snapshot()
+        for elemento in ("portrait","pause","status","brand","kicker","quote","source"):
+            for coordenada in ("x","y","width","height"):
+                self.assertAlmostEqual(
+                    antes[elemento][coordenada], despues[elemento][coordenada], delta=1,
+                    msg=f"{elemento}.{coordenada}: {antes[elemento]} vs {despues[elemento]}"
+                )
+        self.assertAlmostEqual((despues["portrait"]["left"]+despues["portrait"]["right"])/2, despues["viewportCenter"], delta=1, msg=str(despues))
+        self.assertAlmostEqual((despues["pause"]["left"]+despues["pause"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=1)
+        self.assertGreaterEqual(despues["status"]["top"], despues["pause"]["bottom"]+4, despues)
+        self.assertAlmostEqual((despues["status"]["left"]+despues["status"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=1)
+        self.assertLessEqual(
+            page.locator("#finSplashQuote").evaluate("el => el.scrollHeight-el.clientHeight"),
+            1,
+            "La cita excede el alto reservado y puede desplazar la atribución."
+        )
+        self.assertFalse(page.locator("#finSplashQuote").get_attribute("aria-busy"))
+
         page.wait_for_timeout(700)
         self.assertEqual(page.locator("#finSplashSeconds").inner_text(), cuenta_pausada)
         self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
-
-        despues = page.evaluate("""() => {
-            const rect = id => {
-                const r = document.getElementById(id).getBoundingClientRect();
-                return {x:r.x,y:r.y,width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom};
-            };
-            const content = document.querySelector('.fin-splash-content').getBoundingClientRect();
-            const splash = document.getElementById('finSplash').getBoundingClientRect();
-            return {
-                portrait:rect('finSplashPortrait'),
-                pause:rect('finSplashPause'),
-                controls:(()=>{const r=document.querySelector('.fin-splash-controls').getBoundingClientRect();return {left:r.left,right:r.right};})(),
-                status:rect('finSplashStatus'),
-                verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
-            };
-        }""")
-        self.assertAlmostEqual(antes["portrait"]["x"], despues["portrait"]["x"], delta=1)
-        self.assertAlmostEqual(antes["portrait"]["y"], despues["portrait"]["y"], delta=1)
-        self.assertAlmostEqual(antes["pause"]["x"], despues["pause"]["x"], delta=1)
-        self.assertAlmostEqual(antes["pause"]["y"], despues["pause"]["y"], delta=1)
-        self.assertGreaterEqual(despues["status"]["left"], despues["pause"]["right"] + 8)
-        self.assertLessEqual(despues["status"]["height"], 16)
-        self.assertGreaterEqual(despues["status"]["height"], 10)
-        self.assertAlmostEqual((despues["pause"]["left"]+despues["pause"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=2)
-        self.assertGreaterEqual(despues["verticalOffset"], 5)
-        self.assertLessEqual(despues["verticalOffset"], 12)
-
         pausa.click()
         self.assertEqual(etiqueta.inner_text(), "Pausar lectura")
         page.wait_for_function(
-            "() => Number(document.getElementById('finSplashSeconds').textContent) < "
-            + cuenta_pausada,
+            "() => Number(document.getElementById('finSplashSeconds').textContent) < " + cuenta_pausada,
             timeout=3000,
         )
 
@@ -672,39 +662,49 @@ class TestWelcomeBrowser(unittest.TestCase):
             "() => typeof window.__irReleasePayload === 'function'",
             timeout=10000,
         )
-        metrics = page.evaluate("""() => {
-            const rect = element => {
-                const r = element.getBoundingClientRect();
+        snapshot = lambda: page.evaluate("""() => {
+            const rect = selector => {
+                const r = document.querySelector(selector).getBoundingClientRect();
                 return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
             };
-            const splash = rect(document.getElementById('finSplash'));
-            const content = rect(document.querySelector('.fin-splash-content'));
-            const portrait = rect(document.getElementById('finSplashPortrait'));
-            const pause = rect(document.getElementById('finSplashPause'));
-            const controls = rect(document.querySelector('.fin-splash-controls'));
-            const status = rect(document.getElementById('finSplashStatus'));
+            const splash = rect('#finSplash'), content = rect('.fin-splash-content');
+            const portrait = rect('#finSplashPortrait'), pause = rect('#finSplashPause');
+            const status = rect('#finSplashStatus');
             return {
-                splash,content,portrait,pause,controls,status,
-                verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2,
-                portraitCenter:(portrait.left+portrait.right)/2,
-                contentCenter:(content.left+content.right)/2,
-                documentOverflow:document.documentElement.scrollWidth-window.innerWidth
+                splash,content,portrait,pause,status,
+                brand:rect('.fin-splash-brand-column'),copy:rect('.fin-splash-copy'),
+                kicker:rect('.fin-splash-kicker'),quote:rect('#finSplashQuote'),
+                source:rect('#finSplashSource'),legal:rect('.fin-splash-legal'),
+                viewportCenter:innerWidth/2,documentWidth:document.documentElement.scrollWidth,
+                documentHeight:document.documentElement.scrollHeight
             };
         }""")
-        self.assertGreaterEqual(metrics["verticalOffset"], 5, metrics)
-        self.assertLessEqual(metrics["verticalOffset"], 12, metrics)
-        self.assertAlmostEqual(metrics["portraitCenter"], metrics["contentCenter"], delta=2, msg=str(metrics))
-        self.assertGreaterEqual(metrics["status"]["top"], metrics["pause"]["bottom"] + 5, metrics)
-        self.assertAlmostEqual((metrics["pause"]["left"]+metrics["pause"]["right"])/2, metrics["portraitCenter"], delta=2, msg=str(metrics))
-        self.assertLessEqual(metrics["status"]["right"], metrics["content"]["right"] + 1, metrics)
-        self.assertLessEqual(metrics["documentOverflow"], 1, metrics)
-        self.assertAlmostEqual((metrics["status"]["left"]+metrics["status"]["right"])/2, metrics["portraitCenter"], delta=2, msg=str(metrics))
-        page.evaluate("window.__irReleasePayload()")
-        page.wait_for_function("() => document.getElementById('finSplashStatus')?.textContent.startsWith('Ingresando automáticamente')", timeout=10000)
-        estado_largo = page.locator("#finSplashStatus").bounding_box()
-        self.assertLessEqual(estado_largo["height"], 13, estado_largo)
-        self.assertLessEqual(estado_largo["x"]+estado_largo["width"], metrics["content"]["right"]+1, metrics)
+        antes = snapshot()
+        self.assertAlmostEqual(antes["viewportCenter"], 195, delta=0.5, msg=str(antes))
+        self.assertAlmostEqual((antes["portrait"]["left"]+antes["portrait"]["right"])/2, antes["viewportCenter"], delta=1, msg=str(antes))
+        self.assertAlmostEqual((antes["pause"]["left"]+antes["pause"]["right"])/2, antes["viewportCenter"], delta=1, msg=str(antes))
+        self.assertGreaterEqual(antes["status"]["top"], antes["pause"]["bottom"]+4, antes)
+        self.assertAlmostEqual((antes["status"]["left"]+antes["status"]["right"])/2, antes["viewportCenter"], delta=1, msg=str(antes))
+        self.assertLess(antes["brand"]["bottom"], antes["portrait"]["top"], antes)
+        self.assertGreater(antes["copy"]["top"], antes["portrait"]["bottom"], antes)
+        self.assertGreater(antes["legal"]["top"], antes["copy"]["bottom"], antes)
+        self.assertLessEqual(antes["documentWidth"], 391, antes)
+        self.assertLessEqual(antes["documentHeight"], 845, antes)
+        self.assertTrue(antes["content"]["top"] >= antes["splash"]["top"]-1)
+        self.assertTrue(antes["content"]["bottom"] <= antes["splash"]["bottom"]+1)
 
+        page.evaluate("window.__irReleasePayload()")
+        page.wait_for_function(
+            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Ingresando automáticamente')",
+            timeout=10000,
+        )
+        despues = snapshot()
+        for elemento in ("kicker","quote","source","pause","status","portrait"):
+            for coordenada in ("left","right","top","bottom","width","height"):
+                self.assertAlmostEqual(
+                    antes[elemento][coordenada], despues[elemento][coordenada], delta=1,
+                    msg=f"{elemento}.{coordenada}: {antes[elemento]} vs {despues[elemento]}"
+                )
 
 
     def test_bienvenida_mantiene_proporciones_en_portatil_tablet_y_pantallas_grandes(self):
@@ -714,11 +714,11 @@ class TestWelcomeBrowser(unittest.TestCase):
             "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Ingresando automáticamente')",
             timeout=10000,
         )
-
         viewports = (
             (1266, 596, "portátil 14 pulgadas"),
             (1366, 768, "notebook estándar"),
             (1920, 1080, "monitor grande"),
+            (2560, 1440, "monitor amplio"),
             (820, 1180, "tablet vertical"),
             (390, 844, "móvil vertical"),
             (360, 740, "móvil compacto"),
@@ -727,7 +727,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         for ancho, alto, nombre in viewports:
             with self.subTest(pantalla=nombre, viewport=(ancho, alto)):
                 page.set_viewport_size({"width": ancho, "height": alto})
-                page.wait_for_timeout(40)
+                page.wait_for_timeout(30)
                 metrics = page.evaluate("""() => {
                     const rect = element => {
                         const r = element.getBoundingClientRect();
@@ -739,31 +739,34 @@ class TestWelcomeBrowser(unittest.TestCase):
                     const figure = rect(document.querySelector('.fin-splash-figure'));
                     const pause = rect(document.getElementById('finSplashPause'));
                     const status = rect(document.getElementById('finSplashStatus'));
+                    const quote = document.getElementById('finSplashQuote');
                     return {
                         splash,content,portrait,figure,pause,status,
                         portraitCenter:(portrait.left+portrait.right)/2,
                         pauseCenter:(pause.left+pause.right)/2,
                         statusCenter:(status.left+status.right)/2,
+                        viewportCenter:innerWidth/2,
                         documentWidth:document.documentElement.scrollWidth,
-                        viewportWidth:window.innerWidth,
+                        documentHeight:document.documentElement.scrollHeight,
+                        viewportWidth:innerWidth,viewportHeight:innerHeight,
                         contentFits:content.top>=splash.top-1 && content.bottom<=splash.bottom+1,
                         imageFrameDelta:Math.abs(figure.height-portrait.height),
-                        portraitToButton:pause.top-portrait.bottom
+                        portraitToButton:pause.top-portrait.bottom,
+                        statusAfterButton:status.top-pause.bottom,
+                        quoteOverflow:quote.scrollHeight-quote.clientHeight
                     };
                 }""")
-                self.assertLessEqual(metrics["documentWidth"], metrics["viewportWidth"]+1, metrics)
-                self.assertAlmostEqual(metrics["pauseCenter"], metrics["portraitCenter"], delta=2, msg=f"{nombre}: {metrics}")
+                self.assertLessEqual(metrics["documentWidth"], metrics["viewportWidth"]+1, (nombre,metrics))
+                self.assertLessEqual(metrics["documentHeight"], metrics["viewportHeight"]+1, (nombre,metrics))
+                self.assertAlmostEqual(metrics["portraitCenter"], metrics["viewportCenter"], delta=1, msg=f"{nombre}: {metrics}")
+                self.assertAlmostEqual(metrics["pauseCenter"], metrics["portraitCenter"], delta=1, msg=f"{nombre}: {metrics}")
+                self.assertAlmostEqual(metrics["statusCenter"], metrics["portraitCenter"], delta=1, msg=f"{nombre}: {metrics}")
                 self.assertLessEqual(metrics["imageFrameDelta"], 2, metrics)
                 self.assertGreaterEqual(metrics["portraitToButton"], 5, metrics)
                 self.assertLessEqual(metrics["portraitToButton"], 16, metrics)
+                self.assertGreaterEqual(metrics["statusAfterButton"], 4, metrics)
+                self.assertLessEqual(metrics["quoteOverflow"], 1, (nombre,metrics))
                 self.assertTrue(metrics["contentFits"], f"{nombre}: el contenido no entra en el viewport: {metrics}")
-
-                if ancho > 960:
-                    self.assertGreaterEqual(metrics["status"]["left"], metrics["pause"]["right"]+6, metrics)
-                    self.assertLessEqual(metrics["status"]["height"], 16, metrics)
-                else:
-                    self.assertGreaterEqual(metrics["status"]["top"], metrics["pause"]["bottom"]+4, metrics)
-                    self.assertAlmostEqual(metrics["statusCenter"], metrics["portraitCenter"], delta=3, msg=f"{nombre}: {metrics}")
 
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
         context, page = self.new_page(
@@ -1156,15 +1159,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
 
+
     def test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato(self):
         context, page = self.new_page(
-            freeze_auto=True,
-            viewport={"width": 1762, "height": 768},
+            freeze_auto=True, viewport={"width": 1762, "height": 768}
         )
         self.addCleanup(context.close)
         capturas = ROOT / "artifacts"
         capturas.mkdir(parents=True, exist_ok=True)
-
         for viewport in (
             {"width": 1762, "height": 768},
             {"width": 1280, "height": 650},
@@ -1177,62 +1179,38 @@ class TestWelcomeBrowser(unittest.TestCase):
             geometria = page.evaluate("""() => {
                 const rect = selector => {
                     const box = document.querySelector(selector).getBoundingClientRect();
-                    return {x: box.x, y: box.y, width: box.width, height: box.height,
-                            right: box.right, bottom: box.bottom,
-                            centerX: box.x + box.width / 2,
-                            centerY: box.y + box.height / 2};
+                    return {x:box.x,y:box.y,width:box.width,height:box.height,
+                            right:box.right,bottom:box.bottom,
+                            centerX:box.x+box.width/2,centerY:box.y+box.height/2};
                 };
+                const quote = document.getElementById('finSplashQuote');
                 return {
-                    portrait: rect('.fin-splash-portrait'),
-                    copy: rect('.fin-splash-copy'),
-                    copyTransform: getComputedStyle(document.querySelector('.fin-splash-copy')).transform,
-                    source: rect('.fin-splash-source'),
-                    pause: rect('#finSplashPause'),
-                    status: rect('#finSplashStatus'),
-                    documentWidth: document.documentElement.scrollWidth,
-                    documentHeight: document.documentElement.scrollHeight
+                    portrait:rect('.fin-splash-portrait'),
+                    portraitColumn:rect('.fin-splash-portrait-column'),
+                    copy:rect('.fin-splash-copy'),
+                    source:rect('.fin-splash-source'),
+                    pause:rect('#finSplashPause'),
+                    status:rect('#finSplashStatus'),
+                    legal:rect('.fin-splash-legal'),
+                    quoteOverflow:quote.scrollHeight-quote.clientHeight,
+                    copyTransform:getComputedStyle(document.querySelector('.fin-splash-copy')).transform,
+                    viewportCenter:innerWidth/2,
+                    documentWidth:document.documentElement.scrollWidth,
+                    documentHeight:document.documentElement.scrollHeight
                 };
             }""")
-
-            desplazamientoCita = geometria["copy"]["centerY"] - geometria["portrait"]["centerY"]
-            tolerancia = 6 if viewport["width"] >= 961 else 12
-            self.assertLessEqual(abs(desplazamientoCita), tolerancia, (viewport, geometria))
-            self.assertLessEqual(
-                abs(geometria["pause"]["centerX"] - geometria["portrait"]["centerX"]),
-                1,
-                (viewport, geometria),
-            )
-            self.assertGreaterEqual(
-                geometria["pause"]["y"],
-                geometria["portrait"]["bottom"] - 1,
-                (viewport, geometria),
-            )
-            separacionX = max(
-                0,
-                geometria["source"]["x"] - geometria["pause"]["right"],
-                geometria["pause"]["x"] - geometria["source"]["right"],
-            )
-            separacionY = max(
-                0,
-                geometria["pause"]["y"] - geometria["source"]["bottom"],
-                geometria["source"]["y"] - geometria["pause"]["bottom"],
-            )
-            # En composición de dos columnas se mide el espacio libre horizontal;
-            # en una sola columna, la separación vertical entre atribución y botón.
-            if separacionX:
-                self.assertGreaterEqual(separacionX, 12, (viewport, geometria))
-            else:
-                self.assertGreaterEqual(separacionY, 12, (viewport, geometria))
-                self.assertLessEqual(separacionY, 60, (viewport, geometria))
-
-            if viewport["width"] >= 961:
-                self.assertGreaterEqual(geometria["status"]["x"], geometria["pause"]["right"] + 8, (viewport, geometria))
-            else:
-                self.assertGreaterEqual(geometria["status"]["y"], geometria["pause"]["bottom"] - 1, (viewport, geometria))
-
-            self.assertLessEqual(geometria["documentWidth"], viewport["width"] + 1, (viewport, geometria))
-            self.assertLessEqual(geometria["documentHeight"], viewport["height"] + 1, (viewport, geometria))
-
+            self.assertAlmostEqual(geometria["portrait"]["centerX"], geometria["viewportCenter"], delta=1, msg=(viewport,geometria))
+            self.assertLessEqual(abs(geometria["copy"]["centerY"]-geometria["portraitColumn"]["centerY"]), 2, (viewport,geometria))
+            self.assertEqual(geometria["copyTransform"], "none", (viewport,geometria))
+            self.assertAlmostEqual(geometria["pause"]["centerX"], geometria["portrait"]["centerX"], delta=1, msg=(viewport,geometria))
+            self.assertGreaterEqual(geometria["pause"]["y"], geometria["portrait"]["bottom"]+5, (viewport,geometria))
+            self.assertGreaterEqual(geometria["status"]["y"], geometria["pause"]["bottom"]+4, (viewport,geometria))
+            self.assertAlmostEqual(geometria["status"]["centerX"], geometria["portrait"]["centerX"], delta=1, msg=(viewport,geometria))
+            self.assertGreaterEqual(geometria["source"]["x"], geometria["pause"]["right"]+10, (viewport,geometria))
+            self.assertLessEqual(geometria["quoteOverflow"], 1, (viewport,geometria))
+            self.assertLessEqual(geometria["documentWidth"], viewport["width"]+1, (viewport,geometria))
+            self.assertLessEqual(geometria["documentHeight"], viewport["height"]+1, (viewport,geometria))
+            self.assertLessEqual(geometria["legal"]["bottom"], viewport["height"]+1, (viewport,geometria))
 
 
 if __name__ == "__main__":
