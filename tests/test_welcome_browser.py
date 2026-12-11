@@ -109,7 +109,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const status = document.getElementById('finSplashStatus');
                 if (
                     window.__irTimings.welcomeReadyMs === null &&
-                    status?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura'
+                    status?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura.'
                 ) window.__irTimings.welcomeReadyMs = performance.now();
                 if (window.__irTimings.welcomeReadyMs === null) requestAnimationFrame(sampleWelcome);
             }};
@@ -155,7 +155,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             # Esperar a que el JSON se verifique y la cita se inicialice antes de leer el estado.
             page.wait_for_function(
                 "() => document.getElementById('finSplashStatus')?.textContent === "
-                "'Ingresando automáticamente al terminar la lectura'",
+                "'Ingresando automáticamente al terminar la lectura.'",
                 timeout=10000,
             )
         return context, page
@@ -519,6 +519,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 portrait:rect('finSplashPortrait'),
                 pause:rect('finSplashPause'),
+                controls:rect('finSplashControls'),
                 status:rect('finSplashStatus'),
                 verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
             };
@@ -548,6 +549,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 portrait:rect('finSplashPortrait'),
                 pause:rect('finSplashPause'),
+                controls:rect('finSplashControls'),
                 status:rect('finSplashStatus'),
                 verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2
             };
@@ -557,8 +559,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertAlmostEqual(antes["pause"]["x"], despues["pause"]["x"], delta=1)
         self.assertAlmostEqual(antes["pause"]["y"], despues["pause"]["y"], delta=1)
         self.assertGreaterEqual(despues["status"]["left"], despues["pause"]["right"] + 8)
-        self.assertLessEqual(despues["status"]["height"], 34)
-        self.assertGreaterEqual(despues["status"]["height"], 24)
+        self.assertLessEqual(despues["status"]["height"], 16)
+        self.assertGreaterEqual(despues["status"]["height"], 10)
+        self.assertAlmostEqual((despues["controls"]["left"]+despues["controls"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=2)
         self.assertGreaterEqual(despues["verticalOffset"], 5)
         self.assertLessEqual(despues["verticalOffset"], 12)
 
@@ -589,9 +592,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             const content = rect(document.querySelector('.fin-splash-content'));
             const portrait = rect(document.getElementById('finSplashPortrait'));
             const pause = rect(document.getElementById('finSplashPause'));
+            const controls = rect(document.querySelector('.fin-splash-controls'));
             const status = rect(document.getElementById('finSplashStatus'));
             return {
-                splash,content,portrait,pause,status,
+                splash,content,portrait,pause,controls,status,
                 verticalOffset:(content.top+content.bottom)/2-(splash.top+splash.bottom)/2,
                 portraitCenter:(portrait.left+portrait.right)/2,
                 contentCenter:(content.left+content.right)/2,
@@ -604,6 +608,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(metrics["status"]["left"], metrics["pause"]["right"] + 7, metrics)
         self.assertLessEqual(metrics["status"]["right"], metrics["content"]["right"] + 1, metrics)
         self.assertLessEqual(metrics["documentOverflow"], 1, metrics)
+        self.assertAlmostEqual((metrics["controls"]["left"]+metrics["controls"]["right"])/2, metrics["portraitCenter"], delta=2, msg=str(metrics))
+        page.evaluate("window.__irReleasePayload()")
+        page.wait_for_function("() => document.getElementById('finSplashStatus')?.textContent.startsWith('Ingresando automáticamente')", timeout=10000)
+        estado_largo = page.locator("#finSplashStatus").bounding_box()
+        self.assertLessEqual(estado_largo["height"], 13, estado_largo)
+        self.assertLessEqual(estado_largo["x"]+estado_largo["width"], metrics["content"]["right"]+1, metrics)
 
 
     def test_navegacion_horizontal_y_comparativa_completa_en_movil(self):
@@ -824,7 +834,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 payload_duration_ms: payload ? Math.round(payload.duration) : null,
                 welcome_ready_ms: timing?.welcomeReadyMs === null ? null : Math.round(timing.welcomeReadyMs),
                 html_encoded_body_bytes: navegacion ? navegacion.encodedBodySize : null,
-                ready: estado?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura'
+                ready: estado?.textContent.trim() === 'Ingresando automáticamente al terminar la lectura.'
             };
         }""")
         self.assertTrue(bienvenida["ready"], bienvenida)
