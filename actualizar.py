@@ -5199,8 +5199,7 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
   });
 }
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
-  /* CI_SCOPE:CHART_LABEL_STYLE_BEGIN */ textfont:{size:labelSize,color:'#D7B8FF'}, /* CI_SCOPE:CHART_LABEL_STYLE_END */
-  texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+  /* CI_SCOPE:CHART_LABEL_STYLE_BEGIN */textfont:{size:labelSize,color:'#D7B8FF'},/* CI_SCOPE:CHART_LABEL_STYLE_END */texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
   if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
