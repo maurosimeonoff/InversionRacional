@@ -147,15 +147,26 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
-      - name: Instalar librerías del sistema para Chromium
+      - name: Comprobar Chromium restaurado
         if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
+        id: chromium-state
+        run: |
+          if find "$HOME/.cache/ms-playwright" -maxdepth 1 -type d -name 'chromium-*' -print -quit 2>/dev/null | grep -q .; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Chromium ya está disponible; se omite su instalación."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No hay Chromium en caché; se instalará."
+          fi
+      - name: Instalar librerías del sistema para Chromium
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true'
         run: python -m playwright install-deps chromium
       - name: Instalar Chromium si no está cacheado
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true'
         id: install-chromium
         run: python -m playwright install chromium
       - name: Guardar caché de Chromium antes de ejecutar las pruebas
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
+        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true' && steps.install-chromium.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/ms-playwright
