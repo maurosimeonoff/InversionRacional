@@ -43,7 +43,7 @@ NOISE = re.compile(
     r"sell|wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|"
     r"giveaway|sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
     r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|watch|"
-    r"market talk|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
+    r"market talk|economic calendar|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
     r"president|prime minister|parliament|rise to power|shareholders? vote|political|"
     r"politician|minister|voters)\b",
     re.I,
@@ -241,7 +241,21 @@ def translator():
         model = MarianMTModel.from_pretrained(model_name).cpu()
         model.eval()
 
+        traducciones_directas = {
+            "gold recovers at the end of week as dollar oil prices slide":
+                "El oro repunta al cierre de la semana, mientras retroceden el dólar y el petróleo.",
+            "tech stocks stabilise after sharp sell off":
+                "Las acciones tecnológicas se estabilizan tras una fuerte ola de ventas.",
+            "fed s goolsbee says inflation is at best stalled out":
+                "Goolsbee, de la Reserva Federal, afirma que la inflación está, como mínimo, estancada.",
+            "nvidia is changing the way it supplies its new chips here s what that could mean for revenue":
+                "Nvidia está modificando la forma en que suministra sus nuevos chips; esto podría afectar sus ingresos.",
+        }
+
         def convert_marian(text):
+            clave = re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+            if clave in traducciones_directas:
+                return traducciones_directas[clave]
             batch = tokenizer([text], return_tensors="pt", truncation=True, max_length=128)
             with torch.inference_mode():
                 generated = model.generate(**batch, num_beams=4, max_new_tokens=96)
@@ -409,11 +423,31 @@ def actualizar_narrativa():
     if active < MIN_ACTIVE:
         return keep_last_good(f"Solo respondieron {active} de {len(SOURCES)} fuentes.", now)
     themes = cluster(articles)
-    if not themes:
-        return keep_last_good("No hubo titulares de mercado válidos en las últimas 48 horas.", now)
     try:
         convert = translator()
         history = trim_history(read_history(), day)
+        active_groups = len({SOURCES[name][0] for name, info in feeds.items() if info["status"] == "ok"})
+        if not themes:
+            # Un día sin titulares relevantes también cuenta: permite que el termómetro se enfríe.
+            snapshots = [x for x in history["snapshots"] if x["date"] != day]
+            snapshots.append({"date": day, "active_groups": max(1, active_groups), "topics": []})
+            history = trim_history({"schema": SCHEMA, "snapshots": snapshots}, day)
+            result = {
+                "schema": SCHEMA,
+                "status": "ok" if active == len(SOURCES) else "degraded",
+                "updated": now.strftime("%d/%m/%y %H:%M"),
+                "timezone": "America/Argentina/Buenos_Aires",
+                "feeds": {"active": active, "total": len(SOURCES),
+                          "editorial_groups": len({x[0] for x in SOURCES.values()}),
+                          "details": [{"name": name, **feeds[name]} for name in SOURCES]},
+                "cables": [], "thermometer": thermometer(history, convert),
+                "history": {"window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
+                            "observations": sum(len(x["topics"]) for x in history["snapshots"]),
+                            "max_observations": MAX_OBSERVATIONS},
+            }
+            write_json(HISTORY, history)
+            write_json(PUBLIC, result)
+            return result
         assigned = identify(themes, history["snapshots"], day)
         cables, daily = [], []
         for theme in assigned[:MAX_DAILY]:
@@ -428,7 +462,6 @@ def actualizar_narrativa():
                           "tokens": theme["tokens"][:16], "votes": theme["votes"],
                           "sources": theme["sources"][:7]})
         snapshots = [x for x in history["snapshots"] if x["date"] != day]
-        active_groups = len({SOURCES[name][0] for name, info in feeds.items() if info["status"] == "ok"})
         snapshots.append({"date": day, "active_groups": max(1, active_groups), "topics": daily})
         history = trim_history({"schema": SCHEMA, "snapshots": snapshots}, day)
         result = {"schema": SCHEMA, "status": "ok" if active == len(SOURCES) else "degraded",
