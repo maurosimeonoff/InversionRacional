@@ -47,7 +47,7 @@ GENERATED_FILES = {
     "data/sp500_price_monthly.csv",
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
-WELCOME_TEST = "test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje"
+WELCOME_TEST = "test_bienvenida_mantiene_proporciones_en_portatil_tablet_y_pantallas_grandes"
 WELCOME_SCREEN_SMOKE_TESTS = [
     "test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje",
     "test_bienvenida_movil_sigue_eje_editorial_y_no_desborda",
