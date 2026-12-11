@@ -144,6 +144,40 @@ def _show(ref: str, path: str) -> str:
     return git_text("show", f"{ref}:{path}")
 
 
+def method_name_at(text: str, line_number: int) -> str | None:
+    """Return the test method containing a 1-based source line."""
+    active_name = None
+    active_indent = None
+    for row in text.splitlines()[:max(0, line_number)]:
+        match = re.match(r"^(\s*)def (test_[A-Za-z0-9_]+)\(", row)
+        if match:
+            active_name = match.group(2)
+            active_indent = len(match.group(1))
+            continue
+        other = re.match(r"^(\s*)def ", row)
+        if other and active_name is not None and len(other.group(1)) <= active_indent:
+            active_name = None
+            active_indent = None
+    return active_name
+
+
+def changed_test_methods(base: str, head: str, path: str) -> list[str]:
+    """Map each changed diff hunk to the test method it belongs to."""
+    old_text = _show(base, path)
+    new_text = _show(head, path)
+    methods = set()
+    for old_start, old_count, new_start, new_count in diff_hunks(base, head, path):
+        if old_count:
+            name = method_name_at(old_text, old_start)
+            if name:
+                methods.add(name)
+        if new_count:
+            name = method_name_at(new_text, new_start)
+            if name:
+                methods.add(name)
+    return sorted(methods)
+
+
 def classify_browser_tier(css_only: bool, welcome_only: bool, test_only_target: bool) -> str | None:
     if not css_only:
         return None
@@ -186,6 +220,7 @@ def classify(base: str, head: str) -> dict[str, object]:
             )
 
         test_only_target = True
+        test_methods = []
         if "tests/test_welcome_browser.py" in files:
             base_test = _show(base, "tests/test_welcome_browser.py")
             head_test = _show(head, "tests/test_welcome_browser.py")
@@ -194,25 +229,42 @@ def classify(base: str, head: str) -> dict[str, object]:
                 method_span(base_test, WELCOME_TEST),
                 method_span(head_test, WELCOME_TEST),
             )
+            test_methods = changed_test_methods(base, head, "tests/test_welcome_browser.py")
 
         if css_only:
+            if welcome_only and test_methods:
+                if WELCOME_TEST not in test_methods:
+                    test_methods.insert(0, WELCOME_TEST)
+                return {
+                    "tier": "targeted",
+                    "test_methods": ",".join(test_methods),
+                    "publish": publish,
+                    "refresh_industries": False,
+                    "reason": "CSS de bienvenida y pruebas de los métodos modificados.",
+                }
             tier = classify_browser_tier(css_only, welcome_only, test_only_target)
             return {
                 "tier": tier,
                 "publish": publish,
                 "refresh_industries": False,
                 "reason": "CSS de bienvenida: prueba geométrica puntual." if tier == "micro"
-                    else "Presentación y/o pruebas de navegador: suite de 17 pruebas UI.",
+                    else "Presentación sin cambios de lógica: suite completa de navegador.",
             }
 
         if "actualizar.py" not in files and "tests/test_welcome_browser.py" in files:
-            micro = test_only_target
+            if test_methods:
+                return {
+                    "tier": "targeted",
+                    "test_methods": ",".join(test_methods),
+                    "publish": False,
+                    "refresh_industries": False,
+                    "reason": "Solo pruebas de navegador modificadas: ejecutar los métodos afectados.",
+                }
             return {
-                "tier": "micro" if micro else "ui",
+                "tier": "ui",
                 "publish": False,
                 "refresh_industries": False,
-                "reason": "Prueba de navegador puntual." if micro
-                    else "Cambios en el módulo de navegador: suite de 17 pruebas UI.",
+                "reason": "Cambios en el módulo de navegador fuera de métodos de prueba.",
             }
 
     return {

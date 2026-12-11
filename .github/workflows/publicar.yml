@@ -167,10 +167,21 @@ jobs:
       - name: Pruebas según alcance
         env:
           IR_SKIP_NARRATIVA: "1"
+          TEST_METHODS: ${{ steps.scope.outputs.test_methods }}
         run: |
           case "${{ steps.scope.outputs.tier }}" in
             micro)
               python -m unittest discover -s tests -p 'test_welcome_browser.py' -k 'test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato' -v
+              ;;
+            targeted)
+              args=()
+              IFS=',' read -ra methods <<< "$TEST_METHODS"
+              for method in "${methods[@]}"; do
+                [[ "$method" =~ ^test_[A-Za-z0-9_]+$ ]] || { echo "Nombre de prueba inválido: $method"; exit 1; }
+                args+=(-k "$method")
+              done
+              test "${#args[@]}" -gt 0
+              python -m unittest discover -s tests -p 'test_welcome_browser.py' "${args[@]}" -v
               ;;
             ui)
               python -m unittest discover -s tests -p 'test_welcome_browser.py' -v

@@ -1,6 +1,6 @@
 import unittest
 
-from ci_scope import _range_fits, css_span, hunks_fit, method_span, relevant_files, workflow_outputs, classify_browser_tier
+from ci_scope import _range_fits, css_span, hunks_fit, method_span, method_name_at, relevant_files, workflow_outputs, classify_browser_tier
 
 
 class ScopeTests(unittest.TestCase):
@@ -53,6 +53,20 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(classify_browser_tier(True, True, False), "ui")
         self.assertEqual(classify_browser_tier(True, False, True), "ui")
         self.assertIsNone(classify_browser_tier(False, True, True))
+
+    def test_method_name_at_maps_changed_lines_and_ignores_nested_helpers(self):
+        source = (
+            "class T:\\n"
+            "    def test_first(self):\\n"
+            "        def helper():\\n"
+            "            return True\\n"
+            "        self.assertTrue(helper())\\n"
+            "    def test_second(self):\\n"
+            "        self.assertTrue(True)\\n"
+        )
+        self.assertEqual(method_name_at(source, 4), "test_first")
+        self.assertEqual(method_name_at(source, 7), "test_second")
+        self.assertIsNone(method_name_at(source, 1))
 
 
 
