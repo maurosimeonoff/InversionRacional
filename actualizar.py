@@ -3242,7 +3242,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash-content{display:contents}
 #w .fin-splash-brand-column{grid-row:1;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;text-align:center}
-#w .fin-splash-brand{color:#FFFFFF;font:700 10px/1.15 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
+#w .fin-splash-brand{position:relative;color:#FFFFFF;font:700 10px/1.15 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
+#w .fin-splash-brand::after{content:"";position:absolute;left:50%;bottom:-8px;width:28px;height:1px;transform:translateX(-50%);background:#C77DFF;opacity:.7;pointer-events:none}
 #w .fin-splash-main{grid-row:2;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-width:0;min-height:0}
 #w .fin-splash-portrait-column{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:auto}
 #w .fin-splash-portrait{position:relative;isolation:isolate;display:block;flex:0 0 auto;width:clamp(190px,36vh,380px);aspect-ratio:346/360}
