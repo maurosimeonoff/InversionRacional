@@ -1044,9 +1044,23 @@ class TestWelcomeBrowser(unittest.TestCase):
                 geometria["portrait"]["bottom"] - 1,
                 (viewport, geometria),
             )
-            separacion = geometria["pause"]["y"] - geometria["source"]["bottom"]
-            self.assertGreaterEqual(separacion, 12, (viewport, geometria))
-            self.assertLessEqual(separacion, 60, (viewport, geometria))
+            separacionX = max(
+                0,
+                geometria["source"]["x"] - geometria["pause"]["right"],
+                geometria["pause"]["x"] - geometria["source"]["right"],
+            )
+            separacionY = max(
+                0,
+                geometria["pause"]["y"] - geometria["source"]["bottom"],
+                geometria["source"]["y"] - geometria["pause"]["bottom"],
+            )
+            # En composición de dos columnas se mide el espacio libre horizontal;
+            # en una sola columna, la separación vertical entre atribución y botón.
+            if separacionX:
+                self.assertGreaterEqual(separacionX, 12, (viewport, geometria))
+            else:
+                self.assertGreaterEqual(separacionY, 12, (viewport, geometria))
+                self.assertLessEqual(separacionY, 60, (viewport, geometria))
 
             if viewport["width"] >= 961:
                 self.assertGreaterEqual(geometria["status"]["x"], geometria["pause"]["right"] + 8, (viewport, geometria))
