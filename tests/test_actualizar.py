@@ -3634,7 +3634,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("ir_buffett_cita_diaria_v1", source)
         self.assertNotIn("diaria.fecha===hoy", source)
         self.assertNotIn("una nueva por día", source)
-        self.assertIn("una nueva por inicio", source)
+        self.assertIn("una nueva por cada inicio", source)
         self.assertIn("['3','En tres'],['2','En dos']", source)
         self.assertIn("const ipv4=partes.length===4&&partes.every(p=>/^\\d{1,3}$/.test(p)&&Number(p)<=255);", source)
 
