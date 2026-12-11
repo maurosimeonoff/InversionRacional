@@ -574,7 +574,7 @@ class CarteraInterfazTests(unittest.TestCase):
         fin = source.index("\nfunction renderDetalle", inicio)
         funcion = source[inicio:fin]
         cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
+        cierre_fin = source.index("\nconst finSplashEnter=", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
         self.assertIn("if(tab===1)programarCambioAutomaticoConsolidado();", cierre)
         self.assertLess(
@@ -2284,12 +2284,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('media/warren-buffett.webp?v=20261205b', html)
         self.assertIn("Preparando una idea de Warren Buffett…", html)
         self.assertIn("#w.app-preparing>.nav,#w.app-preparing>.pages{visibility:hidden}", source)
-        cita_inicio = source.index("const CITA_BUFFETT_ACTUAL=(function(){")
+        cita_inicio = source.index("const CITA_BUFFETT_ACTUAL=await (async function(){")
         cita_fin = source.index("if($('spxNotes'))", cita_inicio)
         cita = source[cita_inicio:cita_fin]
         self.assertNotIn("app.classList.remove('app-preparing')", cita)
         cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
+        cierre_fin = source.index("\nconst finSplashEnter=", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
         self.assertIn("app.classList.remove('app-preparing')", cierre)
         self.assertLess(
@@ -2347,7 +2347,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("return new Promise(resolve=>", audio)
         self.assertIn("sonidoInicio.addEventListener('ended',finalizar", audio)
         cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nfunction avanzarCuentaInicio", cierre_inicio)
+        cierre_fin = source.index("\nconst finSplashEnter=", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
         avance_inicio = source.index("function avanzarCuentaInicio(ahora){")
         avance_fin = source.index("\nfunction iniciarCuentaInicio", avance_inicio)
@@ -3623,8 +3623,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn('id="finSplashQuoteCount"', source)
         self.assertIn("total.toLocaleString('en-US')", source)
-        self.assertIn("ideas · una nueva por cada inicio", source)
+        self.assertIn("ideas · aleatorias, sin repetir", source)
         self.assertIn("function elegirIndiceCitaBuffett(", source)
+        self.assertIn("async function obtenerClaveHistorialBuffett()", source)
+        self.assertIn("https://api64.ipify.org?format=json", source)
+        self.assertIn("crypto.subtle.digest('SHA-256'", source)
+        self.assertIn("ir_buffett_citas_v1_ip_", source)
+        self.assertIn("localStorage.removeItem(claveAnterior)", source)
+        self.assertIn("ir_buffett_citas_v1_local", source)
         self.assertNotIn("ir_buffett_cita_diaria_v1", source)
         self.assertNotIn("diaria.fecha===hoy", source)
         self.assertNotIn("una nueva por día", source)
