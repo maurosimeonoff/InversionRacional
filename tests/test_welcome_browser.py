@@ -1017,7 +1017,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         page.evaluate("""() => {
             window.__resumeTimeline = {
-                sound: null, winkStart: null, winkEnd: null, hidden: null
+                sound: null, winkStart: null, winkEnd: null, hidden: null, frames: []
             };
             const timeline = window.__resumeTimeline;
             const portrait = document.getElementById('finSplashPortrait');
@@ -1036,6 +1036,14 @@ class TestWelcomeBrowser(unittest.TestCase):
                     timeline.hidden = performance.now();
                 }
             }).observe(splash, {attributes: true, attributeFilter: ['class']});
+            const sprite = document.getElementById('finGuino');
+            new MutationObserver(() => {
+                const frame = sprite.getAttribute('viewBox');
+                if (sprite.getAttribute('visibility') === 'visible'
+                    && timeline.frames.at(-1) !== frame) {
+                    timeline.frames.push(frame);
+                }
+            }).observe(sprite, {attributes: true, attributeFilter: ['viewBox', 'visibility']});
             HTMLMediaElement.prototype.play = function() {
                 if (String(this.src).includes('cash-register.mp3')
                     && !this.muted && !this.loop) {
@@ -1052,19 +1060,23 @@ class TestWelcomeBrowser(unittest.TestCase):
             "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
             timeout=30000,
         )
-        for frame in range(5):
-            view_box = f"{frame * 48} 0 48 84"
-            page.wait_for_function(
-                "(value) => document.getElementById('finGuino')?.getAttribute('viewBox') === value",
-                arg=view_box,
-                timeout=3000,
-            )
-            page.screenshot(path=str(capturas / f"welcome_wink_{frame + 1}.png"))
+        page.wait_for_function(
+            "() => document.getElementById('finGuino')?.getAttribute('visibility') === 'visible'",
+            timeout=3000,
+        )
+        # Una captura de evidencia; el resto de los cuadros se registra sin frenar
+        # los temporizadores reales de 90 ms de la animación.
+        page.screenshot(path=str(capturas / "welcome_wink_1.png"))
         page.wait_for_function(
             "() => !document.getElementById('finSplash')",
             timeout=30000,
         )
         timeline = page.evaluate("window.__resumeTimeline")
+        self.assertEqual(
+            timeline["frames"],
+            [f"{frame * 48} 0 48 84" for frame in range(5)],
+            timeline,
+        )
         self.assertIsNotNone(timeline["sound"], timeline)
         self.assertIsNotNone(timeline["winkStart"], timeline)
         self.assertIsNotNone(timeline["winkEnd"], timeline)
