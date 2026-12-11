@@ -729,6 +729,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             (390, 844, "móvil vertical"),
             (844, 390, "móvil apaisado"),
         )
+        self.assertEqual(len(viewports), 5)
         for width, height, label in viewports:
             with self.subTest(pantalla=label, viewport=(width,height)):
                 page.set_viewport_size({"width":width,"height":height})
