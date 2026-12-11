@@ -196,12 +196,12 @@ def classify(base: str, head: str) -> dict[str, object]:
             )
 
         if css_only:
-            micro = welcome_only and test_only_target
+            tier = classify_browser_tier(css_only, welcome_only, test_only_target)
             return {
-                "tier": "micro" if micro else "ui",
+                "tier": tier,
                 "publish": publish,
                 "refresh_industries": False,
-                "reason": "CSS de bienvenida: prueba geométrica puntual." if micro
+                "reason": "CSS de bienvenida: prueba geométrica puntual." if tier == "micro"
                     else "Presentación y/o pruebas de navegador: suite de 17 pruebas UI.",
             }
 
