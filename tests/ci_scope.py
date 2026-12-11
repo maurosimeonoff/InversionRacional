@@ -179,10 +179,12 @@ def main() -> None:
     parser.add_argument("--head", required=True)
     args = parser.parse_args()
     result = classify(args.base, args.head)
-    import json
-    print(json.dumps(result, ensure_ascii=False))
+    # GITHUB_OUTPUT acepta pares clave=valor, no líneas JSON sin escapar.
     for key, value in result.items():
-        print(f"{key}={str(value).lower() if isinstance(value, bool) else value}")
+        normalized = str(value).lower() if isinstance(value, bool) else str(value)
+        if "\n" in normalized or "\r" in normalized:
+            raise ValueError(f"El valor de salida {key!r} contiene saltos de línea.")
+        print(f"{key}={normalized}")
 
 
 if __name__ == "__main__":
