@@ -3659,9 +3659,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("async function obtenerClaveHistorialBuffett()", source)
         self.assertIn("https://api64.ipify.org?format=json", source)
         self.assertIn("crypto.subtle.digest('SHA-256'", source)
-        self.assertIn("ir_buffett_citas_v1_ip_", source)
+        self.assertIn("ir_buffett_citas_v2", source)
+        self.assertIn("ip_hash", source)
+        self.assertIn("vistos.slice(-total)", source)
         self.assertIn("localStorage.removeItem(claveAnterior)", source)
-        self.assertIn("ir_buffett_citas_v1_local", source)
+        self.assertIn("prefijoAntiguo", source)
+        self.assertIn("localStorage.removeItem(key)", source)
         self.assertNotIn("ir_buffett_cita_diaria_v1", source)
         self.assertNotIn("diaria.fecha===hoy", source)
         self.assertNotIn("una nueva por día", source)
@@ -3755,7 +3758,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
         for campo in ("para", "lectura", "premisas"):
             listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
-            self.assertEqual(len(listas), 5)
+            self.assertEqual(len(listas), 7)
             for lista in listas:
                 self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
