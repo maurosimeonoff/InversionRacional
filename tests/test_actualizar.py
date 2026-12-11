@@ -3469,6 +3469,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#w .fin-splash.is-entering .fin-splash-count{display:none}", source)
         self.assertIn("#w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}", source)
         self.assertIn("const VOLUMEN_FINAL_SONIDO=.18", source)
+        self.assertIn("contenido.style.height=contenido.getBoundingClientRect().height+'px'", source)
+        self.assertIn("principal.style.height=principal.getBoundingClientRect().height+'px'", source)
         self.assertIn("@media(max-width:760px){#w .fin-splash-main{grid-template-columns:1fr", source)
         self.assertIn("grid-template-columns:150px minmax(0,1fr)", source)
         self.assertIn("@media(max-width:420px){#w .fin-splash-main{grid-template-columns:1fr}", source)
