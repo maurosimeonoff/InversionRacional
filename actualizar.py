@@ -5051,7 +5051,12 @@ const TOP_N_KEY='cg_ponderacion_posiciones_v1';
 const CARTERA_CONFIG_KEY='cg_cartera_config_v1';
 const carteraConfigGuardada=LS.get(CARTERA_CONFIG_KEY);
 const pesosGuardadosCartera=carteraConfigGuardada?.pesos||LS.get('cg_pesos_v1');
-let posiciones=Math.max(1,Math.round(Number(carteraConfigGuardada?.posiciones??LS.get(TOP_N_KEY))||10));
+const pesosBaseCartera=pesosGuardadosCartera&&[pesosGuardadosCartera.S,pesosGuardadosCartera.Q,pesosGuardadosCartera.B].every(x=>Number.isInteger(x)&&x>=0)&&pesosGuardadosCartera.S+pesosGuardadosCartera.Q+pesosGuardadosCartera.B===100
+  ?{S:pesosGuardadosCartera.S,Q:pesosGuardadosCartera.Q,B:pesosGuardadosCartera.B}
+  :{S:M.w[0],Q:M.w[1],B:M.w[2]};
+const posicionesBaseCartera=Math.max(1,Math.round(Number(carteraConfigGuardada?.posiciones??LS.get(TOP_N_KEY))||10));
+let posiciones=posicionesBaseCartera;
+let carteraParametrosEstablecidos={pesos:{...pesosBaseCartera},posiciones:posicionesBaseCartera};
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
 let sectorDrill=null,industryDrill=null;
 const navStack=[];
@@ -5062,9 +5067,7 @@ const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{
   if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};
-  const s=pesosGuardadosCartera;
-  return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100
-    ?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};
+  return {...pesosBaseCartera};
 })(),cn=0;
 const SECTORES_GICS=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
 const COLORES_SECTOR=['#A100FF','#7500C0','#460073','#B455AA','#A055F5','#BE82FF','#DCAFFF','#E6DCFF','#FF50A0','#0041F0','#A2A2A0']; // Violetas y rosas principales; acentos secundarios y grises neutros para distinguir los 11 sectores.
@@ -5090,7 +5093,7 @@ function guardarNivel(panel){
   navStack.push({
     w:{...w},preset:presetActivo,sectorDrill,industryDrill,
     filtrosDetalle:{...filtrosDetalle},posiciones,vistaConsolidado,
-    carteraDirty,panel
+    panel
   });
 }
 function limpiarNavegacion(){navStack.length=0;sectorDrill=null;industryDrill=null;}
@@ -5130,7 +5133,7 @@ function volverExploracion(){
   if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
   consolidadoAutoCompletado=true;
   marcarPreset(anterior.preset||'restore',false);
-  if(anterior.carteraDirty)marcarCarteraDirty();else limpiarCarteraDirty();
+  actualizarEstadoEstablecer();
   sync();go();
 }
 
@@ -5420,14 +5423,19 @@ const PRESET_IDS=['applyOpt','restore','equalWeights','spy100','qqq100','brk100'
 const PRESET_KEY='cg_preset_activo_v1';
 // La cartera guardada es la vista inicial; el estado visual antiguo no se reutiliza.
 let presetActivo='restore',carteraDirty=false;
+function hayCambiosPersistibles(){
+  const base=carteraParametrosEstablecidos;
+  return w.S!==base.pesos.S||w.Q!==base.pesos.Q||w.B!==base.pesos.B||posiciones!==base.posiciones;
+}
 function actualizarEstadoEstablecer(){
+  carteraDirty=hayCambiosPersistibles();
   const boton=$('es');
   if(!boton)return;
   boton.disabled=!carteraDirty;
   boton.setAttribute('aria-disabled',carteraDirty?'false':'true');
 }
-function marcarCarteraDirty(){carteraDirty=true;actualizarEstadoEstablecer();}
-function limpiarCarteraDirty(){carteraDirty=false;actualizarEstadoEstablecer();}
+function marcarCarteraDirty(){actualizarEstadoEstablecer();}
+function limpiarCarteraDirty(){actualizarEstadoEstablecer();}
 function marcarPreset(id,guardar=true){
   if(!PRESET_IDS.includes(id))return;
   presetActivo=id;
@@ -5512,7 +5520,8 @@ $('es').onclick=function(){
   const ok=LS.set(CARTERA_CONFIG_KEY,{pesos:{...w},posiciones});
   if(ok){
     LS.set('cg_pesos_v1',w);LS.set(TOP_N_KEY,posiciones);
-    marcarPreset('es');limpiarCarteraDirty();
+    carteraParametrosEstablecidos={pesos:{...w},posiciones};
+    marcarPreset('es');actualizarEstadoEstablecer();
   }
   aviso(this,ok);
 };
@@ -5561,10 +5570,11 @@ $('restore').onclick=()=>{
   const config=LS.get(CARTERA_CONFIG_KEY);
   const saved=config?.pesos||LS.get('cg_pesos_v1');
   w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100
-    ?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};
+    ?{S:saved.S,Q:saved.Q,B:saved.B}:{...pesosBaseCartera};
   const cantidad=config?.posiciones??LS.get(TOP_N_KEY);
-  if(Number.isFinite(Number(cantidad))&&Number(cantidad)>0)posiciones=Math.round(Number(cantidad));
-  marcarPreset('restore');limpiarCarteraDirty();sync();go();
+  posiciones=Number.isFinite(Number(cantidad))&&Number(cantidad)>0?Math.max(1,Math.round(Number(cantidad))):carteraParametrosEstablecidos.posiciones;
+  carteraParametrosEstablecidos={pesos:{...w},posiciones};
+  marcarPreset('restore');actualizarEstadoEstablecer();sync();go();
 };
 $('spy100').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:100,Q:0,B:0},'spy100');};
 $('qqq100').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:0,Q:100,B:0},'qqq100');};

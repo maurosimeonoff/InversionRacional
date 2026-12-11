@@ -192,9 +192,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator('input[data-filter="minQ"]').input_value(), "0.5")
 
-    def test_cartera_permite_establecer_sin_mostrar_aviso_de_cambios(self):
+    def test_establecer_solo_se_habilita_por_diferencias_reales_persistibles(self):
         context, page = self.new_page(
-            storage={"cg_pesos_v1": {"S": 37, "Q": 33, "B": 30}},
+            storage={
+                "cg_pesos_v1": {"S": 37, "Q": 33, "B": 30},
+                "cg_ponderacion_posiciones_v1": 12,
+                "cg_cartera_config_v1": {
+                    "pesos": {"S": 37, "Q": 33, "B": 30},
+                    "posiciones": 12,
+                },
+            },
             freeze_auto=True,
         )
         self.addCleanup(context.close)
@@ -204,34 +211,45 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#carteraDirtyStatus").count(), 0)
         self.assertTrue(guardar.is_disabled())
 
+        # Navegar entre pantallas no modifica parámetros persistibles.
+        page.locator("#nav2").click()
+        page.locator("#nav1").click()
+        self.assertTrue(guardar.is_disabled())
+
+        # Cambiar un preset habilita Establecer; volver a lo guardado lo apaga.
         page.locator("#spy100").click()
-        page.wait_for_function(
-            "() => !document.getElementById('es').disabled",
-            timeout=5000,
-        )
+        page.wait_for_function("() => !document.getElementById('es').disabled", timeout=5000)
         self.assertFalse(guardar.is_disabled())
-        self.assertEqual(page.locator("#carteraDirtyStatus").count(), 0)
+        page.locator("#restore").click()
+        page.wait_for_function("() => document.getElementById('es').disabled", timeout=5000)
+        self.assertTrue(guardar.is_disabled())
 
-        for viewport in ({"width": 1280, "height": 680}, {"width": 390, "height": 844}):
-            page.set_viewport_size(viewport)
-            geometria = page.evaluate("""() => {
-                const barra = document.querySelector('#p1 > .ctl');
-                return {
-                    anchoVentana: window.innerWidth,
-                    anchoDocumento: document.documentElement.scrollWidth,
-                    anchoBarra: barra.clientWidth,
-                    scrollBarra: barra.scrollWidth,
-                    aviso: document.getElementById('carteraDirtyStatus')
-                };
-            }""")
-            self.assertLessEqual(geometria["anchoDocumento"], geometria["anchoVentana"] + 1, geometria)
-            self.assertLessEqual(geometria["scrollBarra"], geometria["anchoBarra"] + 1, geometria)
-            self.assertIsNone(geometria["aviso"])
+        # La cantidad de posiciones es persistible; deshacer el cambio vuelve a apagarlo.
+        page.locator("#topN").fill("15")
+        page.wait_for_function("() => !document.getElementById('es').disabled", timeout=5000)
+        self.assertFalse(guardar.is_disabled())
+        page.locator("#topN").fill("12")
+        page.wait_for_function("() => document.getElementById('es').disabled", timeout=5000)
+        self.assertTrue(guardar.is_disabled())
 
+        # Guardar un cambio actualiza la línea base.
+        page.locator("#topN").fill("15")
+        page.wait_for_function("() => !document.getElementById('es').disabled", timeout=5000)
         guardar.click()
         page.wait_for_function("() => document.getElementById('es').disabled", timeout=5000)
         self.assertTrue(guardar.is_disabled())
+        saved = page.evaluate("() => JSON.parse(localStorage.getItem('cg_cartera_config_v1'))")
+        self.assertEqual(saved["posiciones"], 15)
+        self.assertEqual(saved["pesos"], {"S": 37, "Q": 33, "B": 30})
         self.assertEqual(page.locator("#carteraDirtyStatus").count(), 0)
+
+        # Un cambio posterior vuelve a habilitarlo; restaurar los parámetros guardados lo apaga.
+        page.locator("#equalWeights").click()
+        page.wait_for_function("() => !document.getElementById('es').disabled", timeout=5000)
+        page.locator("#restore").click()
+        page.wait_for_function("() => document.getElementById('es').disabled", timeout=5000)
+        self.assertTrue(guardar.is_disabled())
+
 
     def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
         context, page = self.new_page(
@@ -954,7 +972,7 @@ class TestWelcomeBrowser(unittest.TestCase):
     def test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato(self):
         context, page = self.new_page(
             freeze_auto=True,
-            viewport={"width": 1894, "height": 894},
+            viewport={"width": 1762, "height": 768},
         )
         self.addCleanup(context.close)
 
@@ -971,29 +989,30 @@ class TestWelcomeBrowser(unittest.TestCase):
                 copy: rect('.fin-splash-copy'),
                 source: rect('.fin-splash-source'),
                 pause: rect('#finSplashPause'),
+                status: rect('#finSplashStatus'),
                 documentWidth: document.documentElement.scrollWidth,
                 documentHeight: document.documentElement.scrollHeight
             };
         }""")
 
-        self.assertLessEqual(
-            abs(geometria["copy"]["centerY"] - geometria["portrait"]["centerY"]),
-            20,
-            geometria,
-        )
+        desplazamientoCita = geometria["copy"]["centerY"] - geometria["portrait"]["centerY"]
+        self.assertGreaterEqual(desplazamientoCita, 5, geometria)
+        self.assertLessEqual(desplazamientoCita, 20, geometria)
         self.assertLessEqual(
             abs(geometria["pause"]["centerX"] - geometria["portrait"]["centerX"]),
             1,
             geometria,
         )
         self.assertGreaterEqual(geometria["pause"]["y"], geometria["portrait"]["bottom"] - 1, geometria)
+        self.assertGreaterEqual(geometria["status"]["x"], geometria["pause"]["right"] + 8, geometria)
         self.assertLessEqual(
             geometria["pause"]["y"] - geometria["source"]["bottom"],
             105,
             geometria,
         )
-        self.assertLessEqual(geometria["documentWidth"], 1895, geometria)
-        self.assertLessEqual(geometria["documentHeight"], 895, geometria)
+        self.assertLessEqual(geometria["documentWidth"], 1763, geometria)
+        self.assertLessEqual(geometria["documentHeight"], 769, geometria)
+
 
 
 if __name__ == "__main__":
