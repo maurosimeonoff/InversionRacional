@@ -38,6 +38,22 @@ class NarrativeTests(unittest.TestCase):
         self.assertEqual(bounded["snapshots"][-1]["date"], today.isoformat())
         self.assertLessEqual(len(json.dumps(bounded, ensure_ascii=False).encode()), 180000)
 
+    def test_streak_breaks_when_a_calendar_day_is_missing(self):
+        history = {"snapshots": [
+            {"date":"2026-12-09","active_groups":5,"topics":[
+                {"id":"oil","title":"Oil prices","tokens":["oil","prices"],"votes":2,"sources":["Bloomberg"]}
+            ]},
+            {"date":"2026-12-10","active_groups":5,"topics":[]},
+            {"date":"2026-12-11","active_groups":5,"topics":[
+                {"id":"oil","title":"Oil prices","tokens":["oil","prices"],"votes":2,"sources":["Bloomberg"]}
+            ]},
+        ]}
+        rows = narrativa.thermometer(history, lambda title: title + ".")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["days_present"], 2)
+        self.assertEqual(rows[0]["streak"], 1)
+        self.assertEqual(rows[0]["trend"], "sin base")
+
     def test_topic_id_reuses_a_sufficiently_similar_story(self):
         old = [{"date":"2026-12-10","active_groups":5,"topics":[
             {"id":"stable-topic","title":"Oil prices fall","tokens":["oil","prices","fall"],"votes":2,"sources":["Bloomberg"]}
