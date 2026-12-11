@@ -513,7 +513,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         # Extraer la función real de actualizar.py: vive dentro de la IIFE de bienvenida.
         codigo = (ROOT / "actualizar.py").read_text(encoding="utf-8")
         inicio = codigo.index("function elegirIndiceCitaBuffett(")
-        fin = codigo.index("\\n}\\n", inicio) + 2
+        fin = codigo.index(chr(10) + '}' + chr(10), inicio) + 2
         selector = codigo[inicio:fin]
         ciclo = page.evaluate("""(source) => {
             const elegir = new Function('return (' + source + ')')();
