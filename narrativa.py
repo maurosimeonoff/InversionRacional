@@ -42,7 +42,7 @@ NOISE = re.compile(
     r"mutual funds|my financial adviser|my financial advisor|my portfolio|how should i|should i "
     r"sell|wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|"
     r"giveaway|sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
-    r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|watch|"
+    r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|watch live|watch now|"
     r"market talk|economic calendar|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
     r"president|prime minister|parliament|rise to power|shareholders? vote|political|"
     r"politician|minister|voters)\b",
