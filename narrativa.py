@@ -3,6 +3,7 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -15,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 ROOT = Path(__file__).resolve().parent
-HISTORY = ROOT / "data" / "narrativa_historico.json"
+HISTORY = Path(os.environ.get("NARRATIVA_HISTORY_PATH", str(ROOT / "data" / "narrativa_historico.json")))
 PUBLIC = ROOT / "docs" / "narrativa.json"
 ART = ZoneInfo("America/Argentina/Buenos_Aires")
 SCHEMA = 1
@@ -261,11 +262,13 @@ def thermometer(history, convert):
             continue
         present = {s["date"] for s, _ in observations}
         streak = 0
+        fecha_esperada = latest
         for snap in reversed(snapshots):
-            if snap["date"] in present:
-                streak += 1
-            else:
+            fecha_snap = datetime.strptime(snap["date"], "%Y-%m-%d").date()
+            if fecha_snap != fecha_esperada or snap["date"] not in present:
                 break
+            streak += 1
+            fecha_esperada -= timedelta(days=1)
         coverage = sum(100 * int(t.get("votes", 1)) / max(1, int(s.get("active_groups", 1))) for s, t in observations) / len(observations)
         recent = [int(t.get("votes", 1)) for s, t in observations if s["date"] >= (latest - timedelta(days=2)).isoformat()]
         prior = [int(t.get("votes", 1)) for s, t in observations if (latest - timedelta(days=13)).isoformat() <= s["date"] < (latest - timedelta(days=2)).isoformat()]
