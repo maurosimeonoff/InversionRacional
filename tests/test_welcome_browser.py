@@ -1208,6 +1208,44 @@ class TestWelcomeBrowser(unittest.TestCase):
 
 
 
+    def test_bienvenida_mantiene_control_unico_estado_accesible_y_kicker_en_una_linea(self):
+        context, page = self.new_page(hold_payload=True, viewport={"width":1366,"height":768})
+        self.addCleanup(context.close)
+        page.wait_for_function(
+            "() => typeof window.__irReleasePayload === 'function'",
+            timeout=10000,
+        )
+        self.assertTrue(page.locator("#finSplashQuote .fin-splash-skeleton").is_visible())
+        estado = page.locator("#finSplashStatus")
+        self.assertEqual(estado.get_attribute("aria-live"), "polite")
+        self.assertAlmostEqual(estado.bounding_box()["height"], 12, delta=0.5)
+        boton = page.locator("#finSplashPause")
+        self.assertEqual(boton.count(), 1)
+        self.assertAlmostEqual(boton.bounding_box()["height"], 44, delta=0.5)
+
+        page.evaluate("window.__irReleasePayload()")
+        page.wait_for_function(
+            "() => document.getElementById('finSplashQuote')?.textContent.trim() "
+            "&& !document.getElementById('finSplashQuote').classList.contains('is-loading') "
+            "&& document.getElementById('finSplashQuoteCount')?.textContent.trim()",
+            timeout=10000,
+        )
+        geometria = page.evaluate("""() => {
+            const kicker=document.querySelector('.fin-splash-kicker').getBoundingClientRect();
+            const count=document.getElementById('finSplashQuoteCount').getBoundingClientRect();
+            return {
+                kickerHeight:kicker.height,
+                countTop:count.top,
+                kickerTop:kicker.top,
+                countText:document.getElementById('finSplashQuoteCount').textContent.trim(),
+                status:document.getElementById('finSplashStatus').textContent.trim()
+            };
+        }""")
+        self.assertLessEqual(geometria["kickerHeight"], 16, geometria)
+        self.assertAlmostEqual(geometria["countTop"], geometria["kickerTop"], delta=2, msg=str(geometria))
+        self.assertEqual(geometria["countText"], "111 ideas")
+        self.assertEqual(geometria["status"], "Ingresás en unos segundos")
+
     def test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width":1762,"height":768})
         self.addCleanup(context.close)
