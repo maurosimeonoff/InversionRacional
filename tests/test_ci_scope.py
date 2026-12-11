@@ -308,32 +308,32 @@ class ScopeTests(unittest.TestCase):
 
     def test_welcome_regions_cover_only_its_css_html_and_javascript(self):
         before = (
-            "<style>\\n"
-            "#w .fin-splash{position:fixed;opacity:1}\\n"
-            "@media(max-width:1450px),(max-height:850px){\\n"
-            "</style>\\n"
-            '<div class="fin-splash" id="finSplash">\\n'
-            "<p>Texto anterior</p>\\n"
-            '<a class="skip-link" href="#p1">Saltar</a>\\n'
-            "const CITA_BUFFETT_ACTUAL=await (async function(){\\n"
-            "const quote = 'anterior';\\n"
-            "pintarCuentaInicio();\\n"
+            "<style>\n"
+            "#w .fin-splash{position:fixed;opacity:1}\n"
+            "@media(max-width:1450px),(max-height:850px){\n"
+            "</style>\n"
+            '<div class="fin-splash" id="finSplash">\n'
+            "<p>Texto anterior</p>\n"
+            '<a class="skip-link" href="#p1">Saltar</a>\n'
+            "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
+            "const quote = 'anterior';\n"
+            "pintarCuentaInicio();\n"
         )
         after = before.replace("opacity:1", "opacity:.95").replace(
             "Texto anterior", "Texto nuevo"
         ).replace("quote = 'anterior'", "quote = 'nuevo'")
         after = after.replace(
             '<div class="fin-splash" id="finSplash">',
-            '<!-- CI_SCOPE:WELCOME_HTML_BEGIN -->\\n<div class="fin-splash" id="finSplash">',
+            '<!-- CI_SCOPE:WELCOME_HTML_BEGIN -->\n<div class="fin-splash" id="finSplash">',
         ).replace(
             '<a class="skip-link"',
-            '<!-- CI_SCOPE:WELCOME_HTML_END -->\\n<a class="skip-link"',
+            '<!-- CI_SCOPE:WELCOME_HTML_END -->\n<a class="skip-link"',
         ).replace(
             "const CITA_BUFFETT_ACTUAL=await (async function(){",
-            "/* CI_SCOPE:WELCOME_JS_BEGIN */\\nconst CITA_BUFFETT_ACTUAL=await (async function(){",
+            "/* CI_SCOPE:WELCOME_JS_BEGIN */\nconst CITA_BUFFETT_ACTUAL=await (async function(){",
         ).replace(
             "pintarCuentaInicio();",
-            "pintarCuentaInicio();\\n/* CI_SCOPE:WELCOME_JS_END */",
+            "pintarCuentaInicio();\n/* CI_SCOPE:WELCOME_JS_END */",
         )
         old = without_ci_scope_markers(before)
         new = without_ci_scope_markers(after)
@@ -343,38 +343,38 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(hunks_fit_regions(
             hunks, welcome_source_spans(old), welcome_source_spans(new)
         ))
-        outside = new + "def calcular_cartera(): return 2\\n"
+        outside = new + "def calcular_cartera(): return 2\n"
         self.assertFalse(hunks_fit_regions(
             text_hunks(old, outside), welcome_source_spans(old), welcome_source_spans(outside)
         ))
 
     def test_cambio_de_bienvenida_ejecuta_solo_las_pruebas_de_esa_pantalla(self):
         source_before = (
-            "<style>\\n"
-            "#w .fin-splash{position:fixed;opacity:1}\\n"
-            "@media(max-width:1450px),(max-height:850px){\\n"
-            "</style>\\n"
-            '<div class="fin-splash" id="finSplash">\\n'
-            "<p>Texto anterior</p>\\n"
-            '<a class="skip-link" href="#p1">Saltar</a>\\n'
-            "const CITA_BUFFETT_ACTUAL=await (async function(){\\n"
-            "const quote = 'anterior';\\n"
-            "pintarCuentaInicio();\\n"
+            "<style>\n"
+            "#w .fin-splash{position:fixed;opacity:1}\n"
+            "@media(max-width:1450px),(max-height:850px){\n"
+            "</style>\n"
+            '<div class="fin-splash" id="finSplash">\n'
+            "<p>Texto anterior</p>\n"
+            '<a class="skip-link" href="#p1">Saltar</a>\n'
+            "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
+            "const quote = 'anterior';\n"
+            "pintarCuentaInicio();\n"
         )
         source_after = source_before.replace("opacity:1", "opacity:.95").replace(
             "Texto anterior", "Texto nuevo"
         ).replace("quote = 'anterior'", "quote = 'nuevo'")
         browser_before = (
-            "class WelcomeTests:\\n"
-            "    def test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven(self):\\n"
-            "        return 'anterior'\\n"
+            "class WelcomeTests:\n"
+            "    def test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven(self):\n"
+            "        return 'anterior'\n"
         )
         browser_after = browser_before.replace("'anterior'", "'nuevo'")
         browser_method = "test_pausa_responde_durante_la_carga_y_los_controles_no_se_mueven"
 
         def fake_git_text(*args):
             if args[:2] == ("diff", "--name-only"):
-                return "actualizar.py\\ntests/test_welcome_browser.py\\n"
+                return "actualizar.py\ntests/test_welcome_browser.py\n"
             if args[0] == "show":
                 ref, path = args[1].split(":", 1)
                 if path == "actualizar.py":
@@ -382,7 +382,7 @@ class ScopeTests(unittest.TestCase):
                 if path == "tests/test_welcome_browser.py":
                     return browser_before if ref == "base" else browser_after
             if args[0] == "diff" and "--unified=0" in args:
-                return "@@ -3 +3 @@\\n"
+                return "@@ -3 +3 @@\n"
             raise AssertionError(f"Comando Git inesperado: {args!r}")
 
         with patch("ci_scope.git_text", side_effect=fake_git_text):
@@ -395,19 +395,19 @@ class ScopeTests(unittest.TestCase):
 
     def test_cambio_de_bienvenida_sin_pruebas_modificadas_usa_smoke_de_esa_pantalla(self):
         before = (
-            "<style>\\n#w .fin-splash{position:fixed;opacity:1}\\n"
-            "@media(max-width:1450px),(max-height:850px){\\n</style>\\n"
-            '<div class="fin-splash" id="finSplash">\\n'
-            "<p>Texto anterior</p>\\n"
-            '<a class="skip-link" href="#p1">Saltar</a>\\n'
-            "const CITA_BUFFETT_ACTUAL=await (async function(){\\n"
-            "const quote = 'anterior';\\npintarCuentaInicio();\\n"
+            "<style>\n#w .fin-splash{position:fixed;opacity:1}\n"
+            "@media(max-width:1450px),(max-height:850px){\n</style>\n"
+            '<div class="fin-splash" id="finSplash">\n'
+            "<p>Texto anterior</p>\n"
+            '<a class="skip-link" href="#p1">Saltar</a>\n'
+            "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
+            "const quote = 'anterior';\npintarCuentaInicio();\n"
         )
         after = before.replace("Texto anterior", "Texto nuevo")
 
         def fake_git_text(*args):
             if args[:2] == ("diff", "--name-only"):
-                return "actualizar.py\\n"
+                return "actualizar.py\n"
             if args[0] == "show":
                 return before if args[1] == "base:actualizar.py" else after
             raise AssertionError(f"Comando Git inesperado: {args!r}")
@@ -421,21 +421,21 @@ class ScopeTests(unittest.TestCase):
 
     def test_cambios_fuera_de_la_bienvenida_no_se_acotan_a_esa_pantalla(self):
         before = (
-            "<style>\\n#w .fin-splash{position:fixed;opacity:1}\\n"
-            "@media(max-width:1450px),(max-height:850px){\\n</style>\\n"
-            '<div class="fin-splash" id="finSplash">\\n'
-            "<p>Texto anterior</p>\\n"
-            '<a class="skip-link" href="#p1">Saltar</a>\\n'
-            "const CITA_BUFFETT_ACTUAL=await (async function(){\\n"
-            "const quote = 'anterior';\\n"
-            "pintarCuentaInicio();\\n"
-            "def calcular_cartera(): return 1\\n"
+            "<style>\n#w .fin-splash{position:fixed;opacity:1}\n"
+            "@media(max-width:1450px),(max-height:850px){\n</style>\n"
+            '<div class="fin-splash" id="finSplash">\n'
+            "<p>Texto anterior</p>\n"
+            '<a class="skip-link" href="#p1">Saltar</a>\n'
+            "const CITA_BUFFETT_ACTUAL=await (async function(){\n"
+            "const quote = 'anterior';\n"
+            "pintarCuentaInicio();\n"
+            "def calcular_cartera(): return 1\n"
         )
         after = before.replace("calcular_cartera(): return 1", "calcular_cartera(): return 2")
 
         def fake_git_text(*args):
             if args[:2] == ("diff", "--name-only"):
-                return "actualizar.py\\n"
+                return "actualizar.py\n"
             if args[0] == "show":
                 return before if args[1] == "base:actualizar.py" else after
             raise AssertionError(f"Comando Git inesperado: {args!r}")

@@ -61,10 +61,10 @@ WELCOME_BROWSER_PREFIXES = (
 )
 CHART_LABEL_TEST = "test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente"
 CI_SCOPE_MARKER = re.compile(
-    r"(?m)^[ \\t]*/\\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \\*/[ \\t]*\\n?"
-    r"|/\\* CI_SCOPE:CHART_LABEL_STYLE_(?:BEGIN|END) \\*/"
-    r"|<!-- CI_SCOPE:WELCOME_HTML_(?:BEGIN|END) -->[ \\t]*\\n?"
-    r"|/\\* CI_SCOPE:WELCOME_JS_(?:BEGIN|END) \\*/[ \\t]*\\n?"
+    r"(?m)^[ \t]*/\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \*/[ \t]*\n?"
+    r"|/\* CI_SCOPE:CHART_LABEL_STYLE_(?:BEGIN|END) \*/"
+    r"|<!-- CI_SCOPE:WELCOME_HTML_(?:BEGIN|END) -->[ \t]*\n?"
+    r"|/\* CI_SCOPE:WELCOME_JS_(?:BEGIN|END) \*/[ \t]*\n?"
 )
 
 
