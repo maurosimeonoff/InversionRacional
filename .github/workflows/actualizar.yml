@@ -30,6 +30,13 @@ jobs:
         with:
           path: ~/.local/share/argos-translate
           key: argos-en-es-opus-v1
+      - name: Cache de modelos semántico y de traducción
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: narrativa-hf-models-v1
+          restore-keys: |
+            narrativa-hf-models-
       - name: Cache del histórico móvil de Narrativa
         uses: actions/cache@v4
         with:
@@ -79,7 +86,7 @@ jobs:
       - name: Dependencias
         if: steps.gate.outputs.skip != 'true'
         run: |
-          pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber selenium playwright yfinance argostranslate
+          pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber selenium playwright yfinance argostranslate sentence-transformers scikit-learn 'transformers<5' sentencepiece
           python -m playwright install --with-deps chromium
       - name: Generar página
         if: steps.gate.outputs.skip != 'true'
