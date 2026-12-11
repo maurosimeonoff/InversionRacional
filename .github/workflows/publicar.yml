@@ -233,6 +233,14 @@ jobs:
               exit 1
               ;;
           esac
+      - name: Adjuntar capturas de bienvenida para inspección visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bienvenida-visual-${{ github.run_id }}
+          path: artifacts/welcome_*.png
+          if-no-files-found: ignore
+          retention-days: 2
       - name: Verificar artefactos generados
         if: steps.scope.outputs.publish == 'true'
         run: |
