@@ -574,7 +574,7 @@ class CarteraInterfazTests(unittest.TestCase):
         fin = source.index("\nfunction renderDetalle", inicio)
         funcion = source[inicio:fin]
         cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nconst finSplashEnter=", cierre_inicio)
+        cierre_fin = source.index("\nfunction avanzarCuentaInicio(ahora){", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
         self.assertIn("if(tab===1)programarCambioAutomaticoConsolidado();", cierre)
         self.assertLess(
@@ -2289,15 +2289,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         cita = source[cita_inicio:cita_fin]
         self.assertNotIn("app.classList.remove('app-preparing')", cita)
         cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nconst finSplashEnter=", cierre_inicio)
+        cierre_fin = source.index("\nfunction avanzarCuentaInicio(ahora){", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
         self.assertIn("app.classList.remove('app-preparing')", cierre)
         self.assertLess(
             cierre.index("app.classList.remove('app-preparing')"),
             cierre.index("finSplash.classList.add('is-hidden')")
         )
-        self.assertIn("finSplashEnter.textContent='Ingresando';", source)
-        self.assertIn("finSplashEnter.setAttribute('aria-busy','true');", source)
+        self.assertIn("finSplashCerrado?'Ingresando'", source)
+        self.assertNotIn("finSplashEnter", source)
+        self.assertIn("FIN_SPLASH_FADE_MS=1000", source)
         self.assertLess(source.index("window.setTimeout(iniciarCuentaInicio,180);"), source.index("if(typeof Plotly==='undefined')"))
         self.assertIn("Los gráficos no están disponibles en esta sesión.", source)
         self.assertIn("window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);", cierre)
@@ -2309,7 +2310,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("ir:'/InversionRacional/privados'", source)
         self.assertIn("const entradaDirectaPrivados=rutaNumero()===4;", source)
 
-        splash_inicio = source.index("const finSplashEnter=")
+        splash_inicio = source.index("function iniciarCuentaInicio(){")
         omision_inicio = source.index("if(entradaDirectaPrivados){", splash_inicio)
         omision_fin = source.index("function actualizarAntiguedad", omision_inicio)
         omision = source[omision_inicio:omision_fin]
@@ -2347,16 +2348,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("return new Promise(resolve=>", audio)
         self.assertIn("sonidoInicio.addEventListener('ended',finalizar", audio)
         cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nconst finSplashEnter=", cierre_inicio)
+        cierre_fin = source.index("\nfunction avanzarCuentaInicio(ahora){", cierre_inicio)
         cierre = source[cierre_inicio:cierre_fin]
         avance_inicio = source.index("function avanzarCuentaInicio(ahora){")
         avance_fin = source.index("\nfunction iniciarCuentaInicio", avance_inicio)
         avance = source[avance_inicio:avance_fin]
-        manual_inicio = source.index("const finSplashEnter=")
-        manual_fin = source.index("if(entradaDirectaPrivados){", manual_inicio)
-        manual = source[manual_inicio:manual_fin]
         self.assertIn("cerrarBienvenida();", avance)
-        self.assertIn("cerrarBienvenida();", manual)
+        self.assertIn("if(finSplashRestante<=0)", avance)
         self.assertIn("const entradaSonido=reproducirSonidoInicio(arrancoSonido);", cierre)
         self.assertIn("then(animarRetratoIngreso);", cierre)
         self.assertIn("Promise.all([entradaSonido,animacionRetrato]).then(()=>", cierre)
@@ -3463,11 +3461,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("media/warren-buffett.webp?v=20261205", source)
         self.assertIn("finSplash", source)
         self.assertIn("Pausar lectura", source)
-        self.assertIn("Ingresar ahora", source)
-        self.assertIn("grid-template-columns:188px minmax(0,1fr) 150px", source)
-        self.assertIn("FIN_SPLASH_FADE_MS=3500", source)
+        self.assertNotIn("Ingresar ahora", source)
+        self.assertNotIn("finSplashEnter", source)
+        self.assertIn("fin-splash-portrait-column", source)
+        self.assertIn(".fin-splash-controls{display:flex;flex-direction:column", source)
+        self.assertIn("FIN_SPLASH_FADE_MS=1000", source)
         self.assertIn("transition:opacity .7s ease,visibility 0s linear .7s", source)
-        self.assertIn("position:absolute;left:0;right:0;width:auto;height:auto", source)
+        self.assertNotIn("position:absolute;left:0;right:0;width:auto;height:auto", source)
         self.assertNotIn("position:absolute;width:0;height:0;margin:0;padding:0;overflow:hidden;opacity:0", source)
         self.assertIn('onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||', source)
         self.assertLess(source.index('id="finSplashPause"'), source.index("const respuesta=await fetch"))
@@ -3623,7 +3623,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn('id="finSplashQuoteCount"', source)
         self.assertIn("total.toLocaleString('en-US')", source)
-        self.assertIn("ideas · aleatorias, sin repetir", source)
+        self.assertIn("ideas · una nueva por inicio", source)
         self.assertIn("function elegirIndiceCitaBuffett(", source)
         self.assertIn("async function obtenerClaveHistorialBuffett()", source)
         self.assertIn("https://api64.ipify.org?format=json", source)
@@ -3634,6 +3634,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("ir_buffett_cita_diaria_v1", source)
         self.assertNotIn("diaria.fecha===hoy", source)
         self.assertNotIn("una nueva por día", source)
+        self.assertIn("una nueva por inicio", source)
+        self.assertIn("['3','En tres'],['2','En dos']", source)
+        self.assertIn("const ipv4=partes.length===4&&partes.every(p=>/^\\d{1,3}$/.test(p)&&Number(p)<=255);", source)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test random Buffett welcome selection")
     def test_bienvenida_elije_ideas_aleatorias_sin_repetir_hasta_agotar_el_catalogo(self):
