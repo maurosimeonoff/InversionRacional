@@ -3493,7 +3493,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("@media(max-height:680px) and (min-width:961px)", source)
         self.assertIn("width:min(100%,clamp(240px,46vh,320px))", source)
         self.assertIn("@media(min-width:560px) and (max-width:960px) and (max-height:520px)", source)
-        self.assertIn("margin:12px 0 0 calc(50% - 88px)", source)
+        inicio_apaisado = source.index("@media(min-width:560px) and (max-width:960px) and (max-height:520px){")
+        fin_apaisado = source.index("@media(max-height:680px) and (min-width:961px)", inicio_apaisado)
+        css_apaisado = source[inicio_apaisado:fin_apaisado]
+        self.assertNotIn("grid-template-columns:176px minmax(0,1fr)", css_apaisado)
+        self.assertIn("#w .fin-splash-controls{grid-template-columns:1fr", source)
         self.assertIn("grid-template-columns:1fr;align-self:center;flex-shrink:1;width:min(360px,100%);gap:6px;margin:8px auto 0", source)
         self.assertIn("width:min(176px,100%);min-width:0;justify-self:center", source)
         self.assertIn("FIN_SPLASH_FADE_MS=1000", source)
