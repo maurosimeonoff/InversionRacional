@@ -3267,6 +3267,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{width:100%;flex:1 1 100%;text-align:center}
 #w .fin-splash-legal{max-width:920px;margin:0 auto;padding:0 5px;color:#847B90;font:10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
+/* Escritorio: equilibrar la cita con la altura del retrato y acercar la atribución a los controles. */
+@media(min-width:961px) and (min-height:681px){
+  #w .fin-splash-main{align-items:center;gap:clamp(24px,3.5vw,48px)}
+  #w .fin-splash-copy{padding:0}
+  #w .fin-splash-portrait{width:min(100%,clamp(250px,38vh,340px))}
+  #w .fin-splash-source{margin-top:12px}
+  #w .fin-splash-controls{margin-top:8px}
+}
 @media(max-width:960px){
   #w .fin-splash{padding:clamp(10px,2.5vw,22px)}
   #w .fin-splash-content{width:min(760px,100%);gap:clamp(8px,1.3vh,14px)}
