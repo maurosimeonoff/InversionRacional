@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import re
 import subprocess
 
@@ -32,6 +33,25 @@ GENERATED_FILES = {
 }
 PUBLISH_PREFIXES = ("data/", "docs/")
 WELCOME_TEST = "test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato"
+CI_SCOPE_MARKER = re.compile(r"(?m)^\s*/\* CI_SCOPE:(?:CSS|WELCOME_CSS)_(?:BEGIN|END) \*/[ \t]*\n?")
+
+
+def without_ci_scope_markers(text: str) -> str:
+    """Remove classifier-only comments so they never count as product changes."""
+    return CI_SCOPE_MARKER.sub("", text)
+
+
+def text_hunks(old_text: str, new_text: str) -> list[tuple[int, int, int, int]]:
+    """Diff normalized source text, keeping line spans independent of CI markers."""
+    old_lines, new_lines = old_text.splitlines(), new_text.splitlines()
+    hunks = []
+    for tag, old_start, old_end, new_start, new_end in difflib.SequenceMatcher(
+        a=old_lines, b=new_lines, autojunk=False
+    ).get_opcodes():
+        if tag != "equal":
+            hunks.append((old_start + 1, old_end - old_start,
+                          new_start + 1, new_end - new_start))
+    return hunks
 
 
 def git_text(*args: str) -> str:
@@ -199,7 +219,9 @@ def changed_test_methods(base: str, head: str, path: str) -> list[str]:
 def classify_browser_tier(css_only: bool, welcome_only: bool, test_only_target: bool) -> str | None:
     if not css_only:
         return None
-    return "micro" if welcome_only and test_only_target else "ui"
+    if not test_only_target:
+        return "ui"
+    return "micro" if welcome_only else "smoke"
 
 
 def classify(base: str, head: str) -> dict[str, object]:
@@ -209,6 +231,13 @@ def classify(base: str, head: str) -> dict[str, object]:
                 "reason": "Ejecución manual sin diff; se valida y publica el estado completo."}
 
     files = relevant_files(all_files)
+    # CI_SCOPE comments only delimit source ranges; adding them must not trigger
+    # a browser suite or mark the generated page as a product change.
+    if "actualizar.py" in files:
+        before = without_ci_scope_markers(_show(base, "actualizar.py"))
+        after = without_ci_scope_markers(_show(head, "actualizar.py"))
+        if before == after:
+            files.remove("actualizar.py")
     if not files:
         return {"tier": "meta", "publish": False, "refresh_industries": False,
                 "reason": "Solo cambiaron artefactos generados; no hay fuente nueva para validar."}
@@ -227,9 +256,9 @@ def classify(base: str, head: str) -> dict[str, object]:
         css_only = False
         welcome_only = False
         if "actualizar.py" in files:
-            base_source = _show(base, "actualizar.py")
-            head_source = _show(head, "actualizar.py")
-            source_hunks = diff_hunks(base, head, "actualizar.py")
+            base_source = without_ci_scope_markers(_show(base, "actualizar.py"))
+            head_source = without_ci_scope_markers(_show(head, "actualizar.py"))
+            source_hunks = text_hunks(base_source, head_source)
             css_only = bool(source_hunks) and hunks_fit(
                 source_hunks, css_span(base_source), css_span(head_source)
             )
@@ -250,23 +279,26 @@ def classify(base: str, head: str) -> dict[str, object]:
             test_methods = changed_test_methods(base, head, "tests/test_welcome_browser.py")
 
         if css_only:
-            if welcome_only and test_methods:
-                if WELCOME_TEST not in test_methods:
+            if test_methods:
+                if welcome_only and WELCOME_TEST not in test_methods:
                     test_methods.insert(0, WELCOME_TEST)
                 return {
                     "tier": "targeted",
                     "test_methods": ",".join(test_methods),
                     "publish": publish,
                     "refresh_industries": False,
-                    "reason": "CSS de bienvenida y pruebas de los métodos modificados.",
+                    "reason": "CSS y pruebas de los métodos afectados.",
                 }
             tier = classify_browser_tier(css_only, welcome_only, test_only_target)
             return {
                 "tier": tier,
                 "publish": publish,
                 "refresh_industries": False,
-                "reason": "CSS de bienvenida: prueba geométrica puntual." if tier == "micro"
-                    else "Presentación sin cambios de lógica: suite completa de navegador.",
+                "reason": (
+                    "CSS de bienvenida: prueba geométrica puntual." if tier == "micro"
+                    else "CSS visual: prueba smoke de carga y operación." if tier == "smoke"
+                    else "El módulo de pruebas cambió fuera de métodos aislables: suite completa de navegador."
+                ),
             }
 
         if "actualizar.py" not in files and "tests/test_welcome_browser.py" in files:

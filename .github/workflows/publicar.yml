@@ -104,6 +104,7 @@ jobs:
       - name: Resumir alcance
         run: |
           echo "Nivel: ${{ steps.scope.outputs.tier }}"
+          echo "Motivo: ${{ steps.scope.outputs.reason }}"
           echo "Publica interfaz: ${{ steps.scope.outputs.publish }}"
           echo "Actualiza cache de industrias: ${{ steps.scope.outputs.refresh_industries }}"
       - name: Cache de dependencias Python
@@ -112,7 +113,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ hashFiles('requirements-ci-fast.txt', 'requirements-ci.txt') }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || hashFiles('requirements-ci-fast.txt') }}
       - name: Dependencias acotadas por alcance
         if: steps.scope.outputs.tier != 'meta'
         run: |
@@ -126,7 +127,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ hashFiles('requirements-ci-fast.txt', 'requirements-ci.txt') }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || hashFiles('requirements-ci-fast.txt') }}
       - name: Identificar versión de Playwright
         if: steps.scope.outputs.tier != 'meta'
         id: playwright-version
@@ -172,6 +173,9 @@ jobs:
           case "${{ steps.scope.outputs.tier }}" in
             micro)
               python -m unittest discover -s tests -p 'test_welcome_browser.py' -k 'test_bienvenida_escritorio_equilibra_cita_atribucion_y_retrato' -v
+              ;;
+            smoke)
+              python -m unittest discover -s tests -p 'test_welcome_browser.py' -k 'test_mide_pintado_y_primera_vista_utilizable' -v
               ;;
             targeted)
               args=()

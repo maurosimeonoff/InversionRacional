@@ -1,6 +1,8 @@
 import unittest
 
-from ci_scope import _range_fits, css_span, hunks_fit, method_span, method_name_at, relevant_files, workflow_outputs, classify_browser_tier
+from ci_scope import (_range_fits, css_span, hunks_fit, method_span, method_name_at,
+                      relevant_files, workflow_outputs, classify_browser_tier,
+                      without_ci_scope_markers, text_hunks)
 
 
 class ScopeTests(unittest.TestCase):
@@ -59,11 +61,22 @@ class ScopeTests(unittest.TestCase):
         formatted = workflow_outputs({"tier": "micro", "publish": True, "refresh_industries": False})
         self.assertEqual(formatted, "tier=micro\npublish=true\nrefresh_industries=false\n")
         self.assertFalse(formatted.lstrip().startswith("{"))
-    def test_welcome_css_uses_one_geometry_test_only_when_that_test_is_unchanged(self):
+    def test_css_changes_select_the_smallest_safe_browser_tier(self):
         self.assertEqual(classify_browser_tier(True, True, True), "micro")
         self.assertEqual(classify_browser_tier(True, True, False), "ui")
-        self.assertEqual(classify_browser_tier(True, False, True), "ui")
+        self.assertEqual(classify_browser_tier(True, False, True), "smoke")
+        self.assertEqual(classify_browser_tier(True, False, False), "ui")
         self.assertIsNone(classify_browser_tier(False, True, True))
+
+    def test_ci_scope_markers_do_not_create_product_diff(self):
+        before = "<style>\n#w{}\n</style>"
+        after = "<style>\n/* CI_SCOPE:CSS_BEGIN */\n#w{}\n/* CI_SCOPE:CSS_END */\n</style>"
+        self.assertEqual(text_hunks(without_ci_scope_markers(before),
+                                    without_ci_scope_markers(after)), [])
+
+    def test_normalized_text_hunks_keep_insertions_and_replacements(self):
+        self.assertEqual(text_hunks("a\nb\nc", "a\nx\nc"), [(2, 1, 2, 1)])
+        self.assertEqual(text_hunks("a\nc", "a\nb\nc"), [(2, 0, 2, 1)])
 
     def test_method_name_at_maps_changed_lines_and_ignores_nested_helpers(self):
         source = (
