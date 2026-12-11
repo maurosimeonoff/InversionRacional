@@ -126,6 +126,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 if (window.__irTimings.appOperationalMs === null) requestAnimationFrame(sampleOperational);
             }};
             requestAnimationFrame(sampleWelcome);
+            requestAnimationFrame(sampleOperational);
             const observeWelcome = () => {{
                 const label = document.getElementById('finSplashPauseLabel');
                 if (label) window.__welcomeTexts.push(label.textContent.trim());
@@ -424,9 +425,10 @@ class TestWelcomeBrowser(unittest.TestCase):
 
         def estado(pagina):
             return pagina.evaluate("""() => {
-                const clave = Object.keys(localStorage).find(
+                const claves = Object.keys(localStorage).filter(
                     key => key.startsWith('ir_buffett_citas_v1_ip_')
-                ) || 'ir_buffett_citas_v1_local';
+                );
+                const clave = claves.at(-1) || 'ir_buffett_citas_v1_local';
                 return {
                     clave,
                     vistos: JSON.parse(localStorage.getItem(clave) || '[]'),
