@@ -1,4 +1,4 @@
-"""Narrativa: recopilación de titulares de mercados y persistencia acotada."""
+"""Narrativa: filtrado, agrupamiento y persistencia acotada de titulares de mercados."""
 import hashlib
 import html
 import json
