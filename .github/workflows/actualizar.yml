@@ -86,7 +86,7 @@ jobs:
       - name: Dependencias
         if: steps.gate.outputs.skip != 'true'
         run: |
-          pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber selenium playwright yfinance argostranslate sentence-transformers scikit-learn 'transformers<5' sentencepiece
+          pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber selenium playwright yfinance argostranslate sentence-transformers 'transformers<5' sentencepiece
           python -m playwright install --with-deps chromium
       - name: Generar página
         if: steps.gate.outputs.skip != 'true'
