@@ -358,6 +358,18 @@ class TestWelcomeBrowser(unittest.TestCase):
         posicion_durante_ingreso = retrato.bounding_box()
         for clave in ("x", "y", "width", "height"):
             self.assertAlmostEqual(posicion_retrato[clave], posicion_durante_ingreso[clave], delta=1)
+        self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Ingresando")
+        self.assertTrue(page.locator("#finSplashPause").is_visible())
+        fin = page.evaluate("""() => ({
+            copyOpacity: getComputedStyle(document.querySelector('.fin-splash-copy')).opacity,
+            copyVisibility: getComputedStyle(document.querySelector('.fin-splash-copy')).visibility,
+            brandVisibility: getComputedStyle(document.querySelector('.fin-splash-brand')).visibility,
+            legalVisibility: getComputedStyle(document.querySelector('.fin-splash-legal')).visibility
+        })""")
+        self.assertEqual(fin["copyOpacity"], "0")
+        self.assertEqual(fin["copyVisibility"], "hidden")
+        self.assertEqual(fin["brandVisibility"], "hidden")
+        self.assertEqual(fin["legalVisibility"], "hidden")
         self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
         page.wait_for_function(
             "() => { const e = document.getElementById('finSplashPortrait'); return e && !e.classList.contains('is-winking'); }",
@@ -428,7 +440,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         primera = estado(page)
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
-        self.assertIn("111 ideas · una nueva por inicio", primera["contador"])
+        self.assertIn("111 ideas · una nueva por cada inicio", primera["contador"])
         self.assertTrue(primera["clave"].startswith("ir_buffett_citas_v1_ip_"))
         self.assertEqual(len(primera["vistos"]), 1)
         self.assertEqual(primera["musica"], "false")
