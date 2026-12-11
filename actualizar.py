@@ -4814,14 +4814,14 @@ const AYUDA_PANTALLAS={
     bajada:'Un vistazo a las historias que están circulando en los mercados.',
     para:'<ul><li>Una fila representa una historia agrupada; el enlace abre el titular elegido como referencia.</li><li>Pasá el cursor por el titular para ver las fuentes que cubren el mismo asunto.</li></ul>',
     lectura:'<ul><li>El orden prioriza la cantidad de grupos editoriales independientes y, después, la actualidad.</li><li>Una noticia de una sola fuente puede aparecer: no se exige consenso para mostrar un hecho nuevo.</li></ul>',
-    premisas:'<ul><li>Se muestran titulares, no artículos ni resúmenes completos.</li><li>Los textos se traducen localmente al castellano y se corrigen términos financieros frecuentes.</li><li>La selección se limita a secciones de mercados; no es un monitor de política, economía general ni redes sociales.</li></ul>'
+    premisas:'<ul><li>Se muestran titulares traducidos al castellano, con enlace original; no se publican artículos ni resúmenes.</li><li>La selección se limita a secciones de mercados, sin política general, economía ajena a los mercados ni redes sociales.</li></ul>'
   },
   8:{
     titulo:'Termómetro',
     bajada:'Seguí qué temas persisten y cómo cambia su cobertura editorial.',
     para:'<ul><li>Presencia cuenta las jornadas en que un tema apareció entre las historias destacadas.</li><li>Racha cuenta los días calendario consecutivos; Cobertura promedia la proporción de grupos editoriales que lo mencionaron en las jornadas en que apareció.</li></ul>',
     lectura:'<ul><li>Tendencia compara las últimas tres jornadas con las once anteriores, cuando hay observaciones suficientes.</li><li>Las barras muestran la cantidad de voces editoriales por jornada, no el rendimiento de un activo.</li></ul>',
-    premisas:'<ul><li>El histórico es móvil: conserva como máximo 30 días, 10 temas por jornada y 300 observaciones (180 KB).</li><li>Solo guarda titulares breves, palabras clave y fuentes; no almacena cuerpos, resúmenes ni artículos.</li><li>Las observaciones antiguas se eliminan automáticamente al superar la ventana.</li></ul>'
+    premisas:'<ul><li>Histórico móvil de hasta 30 días, 10 temas por jornada, 300 observaciones y 180 KB; depuración automática al vencer la ventana.</li><li>Solo conserva titulares breves, palabras clave y fuentes; nunca cuerpos, resúmenes ni artículos.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
