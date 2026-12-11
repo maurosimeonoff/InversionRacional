@@ -3238,10 +3238,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .range-controls button:hover{transform:none}
 #w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(16px,3vw,34px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1080px,100%);margin:auto;display:flex;flex-direction:column;gap:clamp(14px,2.6vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
+#w .fin-splash-content{position:relative;z-index:1;isolation:isolate;width:min(1080px,100%);margin:0 auto;align-self:start;display:flex;flex-direction:column;gap:clamp(14px,2.6vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
 #w .fin-splash-content::before{content:"";position:absolute;z-index:-1;inset:-13% -10%;border-radius:48%;background:radial-gradient(ellipse at 68% 45%,rgba(161,0,255,.12),rgba(255,80,160,.055) 42%,transparent 73%);filter:blur(38px);opacity:.72;pointer-events:none;animation:fin-splash-glow 5.2s ease-in-out infinite alternate}
 #w .fin-splash-brand{color:#FFFFFF;font:700 13px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
-#w .fin-splash-main{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,58px);min-height:0}
+#w .fin-splash-main{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1fr);align-items:start;gap:clamp(16px,4vw,58px);min-height:0}
+#w .fin-splash-portrait-column{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%}
 #w .fin-splash-copy{min-width:0;padding:clamp(14px,2.7vw,34px) 0}
 #w .fin-splash-kicker{margin-bottom:14px;color:#C5A9E3;font:600 10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
 #w .fin-splash-quote-count{margin-left:5px;color:#A89BB7;font-size:10px;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap}
@@ -3251,30 +3252,27 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
 #w .fin-splash-portrait{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:min(100%,360px);aspect-ratio:333/360;flex:0 1 auto}
 #w .fin-splash-figure{display:block;width:100%;max-width:100%;max-height:61vh;height:100%;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
-#w .fin-splash-controls{display:grid;grid-template-columns:188px minmax(0,1fr) 150px;align-items:center;gap:12px;width:100%}
-#w .fin-splash-pause{grid-column:1;display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-controls{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;width:min(188px,100%);margin:12px auto 0}
+#w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w #finSplashPauseLabel{display:inline-block;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap}
 #w .fin-splash-pause:hover{border-color:#A100FF}
 #w .fin-splash-count{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:conic-gradient(#C77DFF var(--progress,100%),#40344C 0);color:#FFFFFF;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;position:relative}
 #w .fin-splash-count::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#15111E}
 #w .fin-splash-count span{position:relative;z-index:1;letter-spacing:0;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
-#w .fin-splash-status{grid-column:2;min-width:0;color:#A2A2A0;font:12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
-#w .fin-splash-enter{grid-column:3;justify-self:end;min-width:150px}
-#w .fin-splash-brand,#w .fin-splash-copy,#w .fin-splash-controls,#w .fin-splash-legal{transition:opacity .7s ease,visibility 0s linear .7s}
-#w .fin-splash.is-finishing .fin-splash-content{gap:0}
-#w .fin-splash.is-finishing .fin-splash-brand,#w .fin-splash.is-finishing .fin-splash-controls,#w .fin-splash.is-finishing .fin-splash-legal{position:absolute;left:0;right:0;width:auto;height:auto;margin:0;padding:0;opacity:0;visibility:hidden;pointer-events:none}
-#w .fin-splash.is-finishing .fin-splash-main{display:flex;justify-content:center;align-items:center;width:100%;min-height:0}
-#w .fin-splash.is-finishing .fin-splash-copy{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none}
-#w .fin-splash.is-finishing .fin-splash-portrait{width:min(65vw,420px);max-width:420px;max-height:76vh}
+#w .fin-splash-status{display:block;width:100%;min-width:0;color:#A2A2A0;font:11px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+#w .fin-splash-enter{min-width:0;max-width:100%}
+#w .fin-splash-brand,#w .fin-splash-copy,#w .fin-splash-legal,#w .fin-splash-status{transition:opacity .7s ease,visibility 0s linear .7s}
+#w .fin-splash.is-finishing .fin-splash-brand,#w .fin-splash.is-finishing .fin-splash-copy,#w .fin-splash.is-finishing .fin-splash-legal,#w .fin-splash.is-finishing .fin-splash-status{opacity:0;visibility:hidden;pointer-events:none}
+#w .fin-splash.is-entering .fin-splash-count{opacity:0}
 #w .fin-splash-legal{max-width:920px;margin:-4px auto 0;padding:0 5px;color:#847B90;font:10px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
-@media(max-width:760px){#w .fin-splash-legal{font-size:9px;line-height:1.35;max-width:100%}#w .fin-splash-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pause enter" "status status";gap:8px}#w .fin-splash-pause{grid-area:pause;width:100%;min-width:0}#w .fin-splash-enter{grid-area:enter;justify-self:stretch;min-width:0;width:100%}#w .fin-splash-status{grid-area:status;text-align:center}}
+@media(max-width:760px){#w .fin-splash-legal{font-size:9px;line-height:1.35;max-width:100%}#w .fin-splash-controls{gap:7px;margin-top:9px}#w .fin-splash-pause{width:100%;min-width:0;padding:7px 8px;gap:6px}#w .fin-splash-status{font-size:10px;text-align:center}}
 @media(max-height:640px) and (min-width:761px){#w .fin-splash-legal{font-size:8.8px;line-height:1.3}}
 #w .fin-splash-enter{border:1px solid #A100FF;border-radius:999px;background:#A100FF;color:#FFFFFF;padding:11px 18px;cursor:pointer;font:600 12px/1 Inter,ui-sans-serif,system-ui,sans-serif;transition:background .15s ease,border-color .15s ease}
 #w .fin-splash-enter:hover{background:#8700D6;border-color:#8700D6}
 @keyframes fin-splash-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fin-splash-glow{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
-@media(max-width:760px){#w .fin-splash-main{grid-template-columns:minmax(125px,.56fr) minmax(0,1fr);gap:8px}#w .fin-splash-figure{width:100%;max-height:46vh}#w .fin-splash-copy{padding:5px 0}#w .fin-splash-quote{font-size:clamp(19px,5vw,27px)}#w .fin-splash-source{font-size:10px;margin-top:12px}#w .fin-splash-brand{font-size:11px}#w .fin-splash-status{flex-basis:100%;text-align:center;order:3}#w .fin-splash-controls{gap:8px}}
-@media(max-width:420px){#w .fin-splash-main{grid-template-columns:112px minmax(0,1fr)}#w .fin-splash-figure{max-height:40vh}#w .fin-splash-quote{font-size:19px}}
+@media(max-width:760px){#w .fin-splash-main{grid-template-columns:minmax(135px,.56fr) minmax(0,1fr);gap:8px}#w .fin-splash-figure{width:100%;max-height:46vh}#w .fin-splash-copy{padding:5px 0}#w .fin-splash-quote{font-size:clamp(19px,5vw,27px)}#w .fin-splash-source{font-size:10px;margin-top:12px}#w .fin-splash-brand{font-size:11px}}
+@media(max-width:420px){#w .fin-splash-main{grid-template-columns:132px minmax(0,1fr)}#w .fin-splash-figure{max-height:40vh}#w .fin-splash-quote{font-size:19px}}
 @media(max-height:640px) and (min-width:761px){#w .fin-splash-content{gap:8px}#w .fin-splash-figure{max-height:48vh}#w .fin-splash-copy{padding:4px 0}#w .fin-splash-quote{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#w .fin-splash-content,#w .fin-splash-content::before{animation:none}#w .fin-splash{transition:none}}
 @media(max-width:1450px),(max-height:850px){
@@ -4456,6 +4454,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="fin-splash-content">
   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
   <div class="fin-splash-main">
+   <div class="fin-splash-portrait-column">
    <div class="fin-splash-portrait" id="finSplashPortrait">
     <svg class="fin-splash-figure" viewBox="0 0 346 360" role="img" aria-label="Ilustración de Warren Buffett">
      <image href="media/warren-buffett.webp?v=20261205b" width="346" height="360"/>
@@ -4464,19 +4463,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
      </svg>
     </svg>
    </div>
+   <div class="fin-splash-controls">
+    <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva" onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||{paused:false,onToggle:null};const s=window.__IR_WELCOME_EARLY;if(typeof s.onToggle==='function'){s.onToggle();}else{s.paused=!s.paused;this.setAttribute('aria-label',s.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');document.getElementById('finSplashPauseLabel').textContent=s.paused?'Reanudar lectura':'Pausar lectura';document.getElementById('finSplashStatus').textContent=s.paused?'Lectura pausada. Reanudá cuando quieras.':'La lectura comenzará cuando termine la carga.';}">
+     <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
+     <span id="finSplashPauseLabel">Pausar lectura</span>
+    </button>
+    <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Cargando datos verificados…</span>
+   </div>
+  </div>
    <div class="fin-splash-copy">
     <div class="fin-splash-kicker">Una idea para empezar <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span></div>
     <blockquote class="fin-splash-quote" id="finSplashQuote">Preparando una idea de Warren Buffett…</blockquote>
     <div class="fin-splash-source" id="finSplashSource"></div>
    </div>
-  </div>
-  <div class="fin-splash-controls">
-   <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva" onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||{paused:false,onToggle:null};const s=window.__IR_WELCOME_EARLY;if(typeof s.onToggle==='function'){s.onToggle();}else{s.paused=!s.paused;this.setAttribute('aria-label',s.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');document.getElementById('finSplashPauseLabel').textContent=s.paused?'Reanudar lectura':'Pausar lectura';document.getElementById('finSplashStatus').textContent=s.paused?'Lectura pausada. Reanudá cuando quieras.':'La lectura comenzará cuando termine la carga.';}">
-    <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
-    <span id="finSplashPauseLabel">Pausar lectura</span>
-   </button>
-   <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Cargando datos verificados…</span>
-   <button class="fin-splash-enter" id="finSplashEnter" type="button">Ingresar ahora</button>
   </div>
   <p class="fin-splash-legal">Proyecto independiente y sin fines comerciales. Contenido informativo y educativo: no constituye asesoramiento financiero, recomendación personalizada ni oferta de compra o venta de activos. Los datos pueden contener errores o demoras y no se garantiza su integridad o actualidad. Cada usuario es responsable de sus decisiones.</p>
  </div>
@@ -4614,14 +4613,14 @@ const finSplashEstadoTemprano=window.__IR_WELCOME_EARLY||(window.__IR_WELCOME_EA
 let finSplash=$('finSplash');
 let finSplashPausado=!!finSplashEstadoTemprano.paused,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
 let finSplashDuracion=12000,finSplashRestante=finSplashDuracion;
-const FIN_SPLASH_FADE_MS=3500;
+const FIN_SPLASH_FADE_MS=1000;
 function pintarCuentaInicio(){
  const segundos=Math.ceil(finSplashRestante/1000);
  const numero=$('finSplashSeconds'),arco=$('finSplashCount'),pausa=$('finSplashPause'),etiqueta=$('finSplashPauseLabel');
  if(numero)numero.textContent=String(Math.max(0,segundos));
  if(arco)arco.style.setProperty('--progress',Math.max(0,Math.min(100,finSplashRestante/finSplashDuracion*100))+'%');
- if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
- if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
+ if(etiqueta)etiqueta.textContent=finSplashCerrado?'Ingresando':(finSplashPausado?'Reanudar lectura':'Pausar lectura');
+ if(pausa)pausa.setAttribute('aria-label',finSplashCerrado?'Ingresando':(finSplashPausado?'Reanudar lectura':'Pausar lectura'));
  if(finSplash)finSplash.classList.toggle('is-finishing',finSplashCerrado||(!finSplashPausado&&finSplashRestante<=FIN_SPLASH_FADE_MS));
 }
 finSplashEstadoTemprano.onToggle=()=>{
@@ -4655,7 +4654,6 @@ try{
  const status=$('finSplashStatus');
  if(status)status.textContent='No se pudieron cargar los datos verificados. Revisá la conexión y reintentá.';
  const pausa=$('finSplashPause');if(pausa)pausa.disabled=true;
- const ingresar=$('finSplashEnter');if(ingresar){ingresar.disabled=true;ingresar.hidden=true;}
  const reintentar=document.createElement('button');
  reintentar.type='button';reintentar.className='fin-splash-enter';reintentar.textContent='Reintentar carga';
  reintentar.addEventListener('click',()=>window.location.reload());
@@ -4827,7 +4825,7 @@ async function obtenerClaveHistorialBuffett(){
       ip=String(datos?.ip||'').trim().toLowerCase();
     }finally{window.clearTimeout(timeout);}
     const partes=ip.split('.');
-    const ipv4=partes.length===4&&partes.every(p=>/^\\d{1,3}$/.test(p)&&Number(p)<=255);
+    const ipv4=partes.length===4&&partes.every(p=>/^\d{1,3}$/.test(p)&&Number(p)<=255);
     const ipv6=ip.includes(':')&&/^[0-9a-f:]+$/i.test(ip)&&ip.length<=45;
     if(!ipv4&&!ipv6)throw new Error('La respuesta no contiene una IP pública válida.');
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip));
@@ -4843,7 +4841,7 @@ const CITA_BUFFETT_ACTUAL=await (async function(){
   const claveAnterior='ir_buffett_citas_v1';
   const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
   const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · aleatorias, sin repetir';
+  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas · una nueva por inicio';
   if(!total)return null;
   let vistos=[];
   try{
@@ -5117,7 +5115,7 @@ function renderDetalle(c){
   const thSelect=(nombre,opcionesHtml)=>'<th><div class="th-filter"><span>'+nombre+'</span>'+opcionesHtml+'</div></th>';
   const selectSector='<select class="table-filter" data-filter="sector" aria-label="Filtrar por sector"><option value="">Todos</option>'+sectores.map(v=>'<option value="'+escHtml(v)+'"'+(filtrosDetalle.sector===v?' selected':'')+'>'+escHtml(v==='No aplica'?'—':v)+'</option>').join('')+'</select>';
   const selectIndustria='<select class="table-filter" data-filter="industria" aria-label="Filtrar por industria"><option value="">Todas</option>'+industrias.map(v=>'<option value="'+escHtml(v)+'"'+(filtrosDetalle.industria===v?' selected':'')+'>'+escHtml(v)+'</option>').join('')+'</select>';
-  const fuentes=[['all','Todas'],['3','Las tres'],['2','Dos fuentes'],['SQ','SPY + QQQ'],['SB','SPY + BRK'],['QB','QQQ + BRK'],['S','Solo SPY'],['Q','Solo QQQ'],['B','Solo BRK']];
+  const fuentes=[['all','Todas'],['3','En tres'],['2','En dos'],['SQ','SPY + QQQ'],['SB','SPY + BRK'],['QB','QQQ + BRK'],['S','Solo SPY'],['Q','Solo QQQ'],['B','Solo BRK']];
   const selectFuente='<select class="table-filter" data-filter="fuente" aria-label="Filtrar por fuentes">'+fuentes.map(([v,l])=>'<option value="'+v+'"'+(filtrosDetalle.fuente===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   const filasHtml=filas.map((r,i)=>{
     const fuentesFila=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
@@ -7030,12 +7028,10 @@ function cerrarBienvenida(){
   if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
   finSplashPausado=true;
   pintarCuentaInicio();
-  if(finSplash)finSplash.classList.add('is-finishing');
+  if(finSplash){finSplash.classList.add('is-finishing');finSplash.classList.add('is-entering');}
   retirarPreparadoresAudioInicio();
   const estado=document.getElementById('finSplashStatus');
   if(estado)estado.textContent='Reproduciendo sonido de entrada…';
-  const ingresar=document.getElementById('finSplashEnter');
-  if(ingresar)ingresar.disabled=true;
   const pausa=document.getElementById('finSplashPause');
   if(pausa)pausa.disabled=true;
   let arrancoSonido;
@@ -7074,14 +7070,6 @@ function iniciarCuentaInicio(){
  finSplashUltimoTick=0;
  finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
 }
-const finSplashEnter=document.getElementById('finSplashEnter');
-if(finSplashEnter)finSplashEnter.addEventListener('click',()=>{
-  if(finSplashCerrado)return;
-  finSplashEnter.textContent='Ingresando';
-  finSplashEnter.disabled=true;
-  finSplashEnter.setAttribute('aria-busy','true');
-  cerrarBienvenida();
-});
 if(entradaDirectaPrivados){
   finSplashCerrado=true;
   finSplashPausado=true;
