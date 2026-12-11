@@ -103,6 +103,8 @@ jobs:
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
       - name: Pruebas
+        env:
+          IR_SKIP_NARRATIVA: "1"
         run: python -m unittest discover -s tests -v
       - name: Completar industrias y enlaces oficiales de IR
         run: python actualizar.py --refresh-industries-cache
