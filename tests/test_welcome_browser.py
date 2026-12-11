@@ -417,15 +417,22 @@ class TestWelcomeBrowser(unittest.TestCase):
         posicion_durante_ingreso = retrato.bounding_box()
         for clave in ("x", "y", "width", "height"):
             self.assertAlmostEqual(posicion_retrato[clave], posicion_durante_ingreso[clave], delta=1)
-        self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Ingresando")
-        self.assertTrue(page.locator("#finSplashPause").is_visible())
-        boton_ingreso = page.locator("#finSplashPause").bounding_box()
-        etiqueta_ingreso = page.locator("#finSplashPauseLabel").bounding_box()
-        self.assertAlmostEqual(
-            boton_ingreso["x"] + boton_ingreso["width"] / 2,
-            etiqueta_ingreso["x"] + etiqueta_ingreso["width"] / 2,
-            delta=1,
+        page.wait_for_function(
+            "() => getComputedStyle(document.querySelector('.fin-splash-controls')).visibility === 'hidden'",
+            timeout=3000,
         )
+        estado_ingreso = page.evaluate("""() => ({
+            label: document.getElementById('finSplashPauseLabel').textContent.trim(),
+            portrait: getComputedStyle(document.getElementById('finSplashPortrait')).visibility,
+            brand: getComputedStyle(document.querySelector('.fin-splash-brand-column')).visibility,
+            copy: getComputedStyle(document.querySelector('.fin-splash-copy')).visibility,
+            controls: getComputedStyle(document.querySelector('.fin-splash-controls')).visibility,
+            legal: getComputedStyle(document.querySelector('.fin-splash-legal')).visibility
+        })""")
+        self.assertEqual(estado_ingreso["label"], "Ingresando")
+        self.assertEqual(estado_ingreso["portrait"], "visible")
+        for elemento in ("brand", "copy", "controls", "legal"):
+            self.assertEqual(estado_ingreso[elemento], "hidden", estado_ingreso)
         self.assertEqual(page.locator("#finSplashCount").evaluate("el => getComputedStyle(el).display"), "none")
         fin = page.evaluate("""() => ({
             copyOpacity: getComputedStyle(document.querySelector('.fin-splash-copy')).opacity,

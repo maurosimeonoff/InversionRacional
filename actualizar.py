@@ -3258,9 +3258,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-count span{position:relative;z-index:1;letter-spacing:0;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
 #w .fin-splash-status{display:flex;align-items:center;justify-content:center;width:100%;height:2.6em;min-width:0;color:#B0A8B8;font:500 10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;white-space:normal;overflow-wrap:anywhere}
 #w .fin-splash-enter{min-width:0;max-width:100%}
-#w .fin-splash-copy{display:grid;grid-template-rows:1.3em 9lh 2.8em;align-content:center;gap:clamp(8px,1vh,12px);justify-self:start;width:min(100%,30ch);min-width:0}
+#w .fin-splash-copy{display:grid;grid-template-rows:1.3em auto 2.8em;align-content:center;gap:clamp(8px,1vh,12px);justify-self:start;width:min(100%,36ch);min-width:0}
 #w .fin-splash-kicker{height:1.3em;margin:0;color:#C5A9E3;font:600 11px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:left;white-space:nowrap}
-#w .fin-splash-quote{position:relative;min-width:0;height:9lh;margin:0;color:#FFFFFF;font:italic 500 clamp(24px,2.2vw,36px)/1.23 "Source Serif 4",Georgia,serif;text-wrap:balance;overflow-wrap:normal}
+#w .fin-splash-quote{position:relative;min-width:0;height:auto;min-height:9lh;margin:0;color:#FFFFFF;font:italic 500 clamp(24px,2.2vw,36px)/1.23 "Source Serif 4",Georgia,serif;text-wrap:balance;overflow-wrap:normal}
 #w .fin-splash-quote.is-loading{color:transparent}
 #w .fin-splash-skeleton{display:none}
 #w .fin-splash-quote.is-loading .fin-splash-skeleton{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.4vh,16px);width:100%;height:100%}
