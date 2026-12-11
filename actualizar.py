@@ -4656,6 +4656,7 @@ let finSplash=$('finSplash');
 let finSplashPausado=!!finSplashEstadoTemprano.paused,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
 let finSplashDuracion=12000,finSplashRestante=finSplashDuracion;
 const FIN_SPLASH_FADE_MS=1000;
+/* CI_SCOPE:WELCOME_JS_EARLY_BEGIN */
 function pintarCuentaInicio(){
  const segundos=Math.ceil(finSplashRestante/1000);
  const numero=$('finSplashSeconds'),arco=$('finSplashCount'),pausa=$('finSplashPause'),etiqueta=$('finSplashPauseLabel');
@@ -4705,6 +4706,7 @@ try{
 }
 const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
  AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
+/* CI_SCOPE:WELCOME_JS_EARLY_END */
 async function cargarNarrativa(){
  try{
   const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256),{credentials:'same-origin',cache:'no-store'});
@@ -4718,7 +4720,9 @@ async function cargarNarrativa(){
  }
 }
 const NARRATIVA=await cargarNarrativa();
+/* CI_SCOPE:WELCOME_JS_INIT_BEGIN */
 const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada':'Ingresás en unos segundos';
+/* CI_SCOPE:WELCOME_JS_INIT_END */
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
@@ -7140,6 +7144,7 @@ function animarRetratoIngreso(){
     paso();
   });
 }
+/* CI_SCOPE:WELCOME_JS_CLOSE_BEGIN */
 function cerrarBienvenida(){
   if(finSplashCerrado)return;
   finSplashCerrado=true;
@@ -7177,6 +7182,7 @@ function cerrarBienvenida(){
     window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);
   });
 }
+/* CI_SCOPE:WELCOME_JS_CLOSE_END */
 function avanzarCuentaInicio(ahora){
  if(finSplashCerrado||finSplashPausado||!finSplashListo)return;
  if(finSplashUltimoTick)finSplashRestante-=Math.min(250,ahora-finSplashUltimoTick);
