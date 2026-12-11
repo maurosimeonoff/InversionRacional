@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from unit_suite import build_unit_suite
+from run_unit_suite import build_unit_suite
 
 
 class BrowserOnlyStub(unittest.TestCase):
