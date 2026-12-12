@@ -317,7 +317,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator("#nav7").inner_text(), "Narrativa")
         self.assertTrue(page.locator("#p7 h1").inner_text() == "Narrativa")
-        self.assertEqual(page.locator("#narrativaRows tr").count(), 1 if page.locator("#narrativaRows .narrativa-empty").count() else page.locator("#narrativaRows tr").count())
+        self.assertGreater(page.locator("#narrativaRows tr").count(), 0)
         self.assertTrue(page.url.endswith("/cables"))
         self.assertEqual(page.locator("#nav8").count(), 0)
         self.assertEqual(page.locator("#p8").count(), 0)
