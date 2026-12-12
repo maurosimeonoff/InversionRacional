@@ -144,7 +144,9 @@ def one_sentence(value, max_chars=360):
         clipped = value[:max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
         value = (clipped or value[:max_chars - 1]) + "…"
     value = value.rstrip(" .;:")
-    return value + ("!" if value.endswith("!") else "?" if value.endswith("?") else ".")
+    if value.endswith(("!", "?")):
+        return value
+    return value + "."
 
 
 def translator():
