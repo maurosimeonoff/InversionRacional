@@ -60,7 +60,7 @@ class NarrativeTests(unittest.TestCase):
     def test_market_filter_drops_personal_finance_but_keeps_macro(self):
         self.assertIn(r"\b", narrativa.NOISE.pattern)
         self.assertNotIn(r"\\b", narrativa.NOISE.pattern)
-        self.assertTrue(narrativa.relevant("Bloomberg", "Oil prices fall as Brent futures retreat", "")
+        self.assertTrue(narrativa.relevant("Bloomberg", "Oil prices fall as Brent futures retreat", ""))
         self.assertTrue(narrativa.relevant("Reuters", "US inflation cools as consumer prices slow", ""))
         self.assertTrue(narrativa.relevant("AP", "Central bank signals a shift in monetary policy", ""))
         self.assertFalse(narrativa.relevant("MarketWatch", "How to retire by the ocean", "Personal finance guide"))
