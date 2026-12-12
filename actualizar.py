@@ -4836,11 +4836,11 @@ async function cargarNarrativa(){
   const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256)+'&t='+Date.now(),{credentials:'same-origin',cache:'no-store'});
   if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
   const datos=await respuesta.json();
-  if(!datos||datos.schema!==1||!Array.isArray(datos.cables)||!Array.isArray(datos.thermometer))throw new Error('Estructura no válida');
+  if(!datos||datos.schema!==2||!Array.isArray(datos.themes)||!datos.feeds)throw new Error('Estructura no válida');
   return datos;
  }catch(error){
   console.warn('Narrativa no disponible:',error);
-  return {schema:1,status:'unavailable',updated:null,cables:[],thermometer:[],feeds:{active:0,total:6,editorial_groups:5,details:[]},history:{window_days:30}};
+  return {schema:2,status:'unavailable',updated:null,themes:[],feeds:{active:0,total:12,editorial_groups:11,details:[]},history:{window_days:30},window_hours:24};
  }
 }
 const NARRATIVA=await cargarNarrativa();
@@ -4882,18 +4882,11 @@ const AYUDA_PANTALLAS={
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   },
   7:{
-    titulo:'Cables',
-    bajada:'Un vistazo a las historias que están circulando en los mercados.',
-    para:'<ul><li>Una fila representa una historia agrupada; el enlace abre el titular elegido como referencia.</li><li>Pasá el cursor por el titular para ver las fuentes que cubren el mismo asunto.</li></ul>',
-    lectura:'<ul><li>El orden prioriza la cantidad de grupos editoriales independientes y, después, la actualidad.</li><li>Una noticia de una sola fuente puede aparecer: no se exige consenso para mostrar un hecho nuevo.</li></ul>',
-    premisas:'<ul><li>Se muestran titulares traducidos al castellano, con enlace original; no se publican artículos ni resúmenes.</li><li>La selección se limita a secciones de mercados, sin política general, economía ajena a los mercados ni redes sociales.</li></ul>'
-  },
-  8:{
-    titulo:'Termómetro',
-    bajada:'Seguí qué temas persisten y cómo cambia su cobertura editorial.',
-    para:'<ul><li>Presencia cuenta las jornadas en que un tema apareció entre las historias destacadas.</li><li>Racha cuenta los días calendario consecutivos; Cobertura promedia la proporción de grupos editoriales que lo mencionaron en las jornadas en que apareció.</li></ul>',
-    lectura:'<ul><li>Tendencia compara las últimas tres jornadas con las once anteriores, cuando hay observaciones suficientes.</li><li>Las barras muestran la cantidad de voces editoriales por jornada, no el rendimiento de un activo.</li></ul>',
-    premisas:'<ul><li>Histórico móvil de hasta 30 días, 10 temas por jornada, 300 observaciones y 180 KB; depuración automática al vencer la ventana.</li><li>Solo conserva titulares breves, palabras clave y fuentes; nunca cuerpos, resúmenes ni artículos.</li></ul>'
+    titulo:'Narrativa',
+    bajada:'Identificá los temas que concentran atención en los mercados durante las últimas 24 horas.',
+    para:'<ul><li>Una fila agrupa coberturas relacionadas con un mismo hecho o causa; la conclusión resume qué pasó y por qué importa.</li><li>Desplegá la fila para consultar los medios, el nivel de lectura y los enlaces originales.</li></ul>',
+    lectura:'<ul><li>Calor combina cantidad de grupos editoriales independientes, persistencia en los últimos siete días y frescura de la última nota.</li><li>Las barras muestran cuántos grupos editoriales cubrieron el tema en cada uno de los últimos siete días; la flecha compara el puntaje con el corte anterior.</li></ul>',
+    premisas:'<ul><li>La ventana de noticias es móvil de 24 horas. El histórico de hasta 30 días solo aporta persistencia; no incorpora noticias vencidas al corte actual.</li><li>C = cuerpo accesible leído; B = bajada del feed; T = solo titular. No se eluden muros de pago. Los cuerpos se usan en memoria y nunca se guardan ni publican.</li><li>WSJ y MarketWatch cuentan como una sola voz (Dow Jones); titulares casi idénticos se deduplican para no inflar la cobertura. La cantidad de medios no equivale a consenso ni a importancia de mercado.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -4942,13 +4935,28 @@ function ayudaFuentes(n){
       '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '</ul>';
   }
-  if(n===7||n===8){
+  if(n===7){
+    const urls=[
+      ['Reuters','https://news.google.com/rss/search?q=when%3A1d%20site%3Areuters.com%20markets'],
+      ['Associated Press','https://news.google.com/rss/search?q=when%3A1d%20site%3Aapnews.com%20business'],
+      ['Bloomberg','https://www.bloomberg.com/feeds/markets/news.rss'],
+      ['WSJ','https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'],
+      ['MarketWatch','https://feeds.content.dowjones.io/public/rss/mw_bulletins'],
+      ['Financial Times','https://www.ft.com/markets?format=rss'],
+      ['Nasdaq','https://www.nasdaq.com/feed/rssoutbound?category=Markets'],
+      ['CNBC','https://www.cnbc.com/id/100003114/device/rss/rss.html'],
+      ['BBC','https://feeds.bbci.co.uk/news/business/rss.xml'],
+      ['The Guardian','https://www.theguardian.com/business/rss'],
+      ['New York Times','https://rss.nytimes.com/services/xml/rss/nyt/Business.xml'],
+      ['Yahoo Finance','https://finance.yahoo.com/news/rssindex']
+    ];
     return '<ul>'+
-      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://news.google.com/rss/search?q=when:7d+site:reuters.com/markets+-site:reuters.com/markets/companies+-site:reuters.com/markets/quote&ceid=US:en&hl=en-US&gl=US','Reuters Markets vía Google News')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/mw_bulletins','MarketWatch')+'.</li>'+
-      '<li>'+ayudaEnlace('https://www.ft.com/markets?format=rss','Financial Times Markets')+'; '+ayudaEnlace('https://www.nasdaq.com/feed/rssoutbound?category=Markets','Nasdaq Markets')+'. Son seis canales y cinco grupos editoriales: WSJ y MarketWatch cuentan como una sola voz (Dow Jones).</li>'+
-      '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' limita la recopilación directa. Se consulta Google News con el dominio restringido a reuters.com/markets.</li>'+
-      '<li>Los titulares se filtran por relevancia bursátil, se agrupan por similitud semántica y se traducen al castellano. Se guardan titulares breves, fechas, fuentes y palabras clave; no cuerpos ni resúmenes.</li>'+
-      '<li>Actualización independiente de la cartera: dos cortes diarios. Histórico móvil máximo: 30 días, 300 observaciones y 180 KB. Último corte: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires).</li>'+
+      '<li>'+urls.slice(0,4).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'. '+urls.slice(4,8).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'.</li>'+
+      '<li>'+urls.slice(8).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'. Son 12 canales de 11 grupos editoriales; WSJ y MarketWatch comparten grupo (Dow Jones).</li>'+
+      '<li>Reuters y AP se identifican por el dominio del editor informado en el RSS de Google News, no por la URL intermediaria ni por una ruta específica del artículo.</li>'+
+      '<li>Se filtran noticias publicadas en las últimas 24 horas. Se intenta leer el cuerpo público de hasta 60 notas, sin eludir bloqueos ni muros de pago; si no está accesible se usa la bajada RSS y, en último término, el titular.</li>'+
+      '<li>C = cuerpo, B = bajada, T = titular. El cuerpo solo se usa en memoria. Se publican conclusiones breves, medios y enlaces, nunca el texto del artículo. La persistencia usa un histórico interno móvil de hasta 30 días.</li>'+
+      '<li>Actualización independiente de la cartera: dos cortes diarios. Último corte: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires).</li>'+
       '</ul>';
   }
   return '<ul>'+
@@ -6558,10 +6566,10 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'cables',8:'termometro'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'cables'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
-function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
+function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;if(p===RUTA_BASE+'termometro'){history.replaceState(null,'',RUTA_BASE+'cables');return 7;}for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
 const entradaDirectaPrivados=rutaNumero()===4;
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
 const botonReintentoComparativa=$('cmpRetry');
@@ -6605,7 +6613,7 @@ function programarComparativaVisible(redibujar=true){
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,4,5,6,7,8]){
+  for(const i of [1,2,4,5,6,7]){
     const activo=i===n,boton=$('nav'+i);
     $('p'+i).style.display=activo?(i===5?'flex':''):'none';
     boton.className=activo?'on':'';
@@ -6638,8 +6646,7 @@ function show(n,actualizarUrl=true){
     }
   }));
   else if(n===6)renderSPX();
-  else if(n===7)renderNarrativa('cables');
-  else if(n===8)renderNarrativa('termometro');
+  else if(n===7)renderNarrativa();
 }
 function escaparNarrativa(value){
  return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -6647,58 +6654,79 @@ function escaparNarrativa(value){
 function estadoNarrativa(){
  const feeds=NARRATIVA.feeds||{};
  if(NARRATIVA.status==='unavailable')return 'La lectura de mercados todavía no está disponible.';
- if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva la última lectura válida.';
- if(NARRATIVA.status==='degraded')return 'Actualización parcial: '+(feeds.active||0)+' de '+(feeds.total||6)+' fuentes respondieron.';
+ if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva el último corte válido.';
+ if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||12)+' feeds respondieron.';
  return '';
 }
 function pieNarrativa(){
  const feeds=NARRATIVA.feeds||{},history=NARRATIVA.history||{};
- const updated=NARRATIVA.updated||'s/d';
- return 'Actualizado '+escaparNarrativa(updated)+' (Buenos Aires) · '+Number(feeds.active||0)+' de '+Number(feeds.total||6)+' fuentes activas · Histórico móvil: '+Number(history.window_days||30)+' días.';
+ return 'Actualizado '+escaparNarrativa(NARRATIVA.updated||NARRATIVA.checked||'s/d')+' (Buenos Aires) · Fuentes activas: '+Number(feeds.active||0)+'/'+Number(feeds.total||12)+' · Ventana: últimas 24 h · Histórico de persistencia: '+Number(history.window_days||30)+' días. C/B/T identifica el nivel de lectura.';
 }
-function renderCablesNarrativa(){
- const body=$('narrativaCablesRows'),state=$('narrativaCablesState'),foot=$('narrativaCablesFoot');
- const rows=Array.isArray(NARRATIVA.cables)?NARRATIVA.cables:[];
- const estado=estadoNarrativa();
- if(state)state.textContent=estado;
+function haceCuantoNarrativa(hours){
+ const h=Number(hours);
+ if(!Number.isFinite(h))return 's/d';
+ if(h<1)return 'menos de 1 h';
+ if(h<24)return 'hace '+Math.max(1,Math.round(h))+' h';
+ return 'hace '+Math.round(h/24*10)/10+' días';
+}
+function renderNarrativa(){
+ const body=$('narrativaRows'),state=$('narrativaState'),foot=$('narrativaFoot');
+ const themes=Array.isArray(NARRATIVA.themes)?NARRATIVA.themes.slice(0,8):[];
+ if(state)state.textContent=estadoNarrativa();
  if(body){
-  body.innerHTML=rows.length?rows.map(item=>{
-   const url=/^https?:\/\//i.test(String(item.url||''))?String(item.url):'';
+  body.innerHTML=themes.length?themes.map((item,index)=>{
+   const id=String(item.id||index).replace(/[^a-z0-9_-]/gi,'').slice(0,24)||String(index);
+   const score=Number(item.score||0);
+   const delta=item.delta===null||item.delta===undefined?null:Number(item.delta);
+   const direction=delta===null?'':delta>0.5?'up':delta< -0.5?'down':'flat';
+   const arrow=delta===null?'·':delta>0.5?'↑':delta< -0.5?'↓':'→';
+   const deltaText=delta===null?'tema nuevo':arrow+' '+(delta>0?'+':'')+delta.toLocaleString('en-US',{maximumFractionDigits:1})+' vs. corte anterior';
+   const history=Array.isArray(item.history)?item.history.slice(-7):[];
+   const peak=Math.max(1,...history);
+   const spark=history.map((value,i)=>'<i title="Día '+(i+1)+': '+Number(value)+' grupos" style="height:'+Math.max(2,Number(value)/peak*21).toFixed(0)+'px"></i>').join('');
    const sources=Array.isArray(item.sources)?item.sources:[];
-   const tooltip='Fuentes: '+sources.join(', ')+' · Titular original: '+String(item.original||'');
-   const title=escaparNarrativa(item.title||'');
-   return '<tr><td>'+escaparNarrativa(item.date||'s/d')+'</td><td>'+(url?'<a href="'+escaparNarrativa(url)+'" target="_blank" rel="noopener noreferrer" title="'+escaparNarrativa(tooltip)+'">'+title+'</a>':title)+'</td></tr>';
-  }).join(''):'<tr><td colspan="2" class="narrativa-empty">No hay cables disponibles para este corte.</td></tr>';
+   const articles=Array.isArray(item.articles)?item.articles:[];
+   const details=articles.map(article=>{
+    const rawUrl=String(article.url||'');
+    const url=rawUrl.startsWith('https://')||rawUrl.startsWith('http://')?rawUrl:'';
+    const headline=escaparNarrativa(article.title||'Enlace original');
+    const title=url?'<a href="'+escaparNarrativa(url)+'" target="_blank" rel="noopener noreferrer">'+headline+'</a>':headline;
+    return '<div class="narrativa-article"><span class="narrativa-level">'+escaparNarrativa(article.level||'T')+'</span><b>'+escaparNarrativa(article.source||'Medio')+'</b> · '+escaparNarrativa(article.date||'')+' · '+title+'</div>';
+   }).join('');
+   const conclusion=escaparNarrativa(item.conclusion||'No hay una conclusión disponible para este tema.');
+   const label=escaparNarrativa(item.label||'Mercados globales');
+   const last=escaparNarrativa(haceCuantoNarrativa(item.last_hours));
+   const sourceTitle=escaparNarrativa(sources.join(', '));
+   return '<tr class="narrativa-main-row" data-narrativa="'+id+'">'+
+    '<td><span class="narrativa-score">'+score.toLocaleString('en-US',{maximumFractionDigits:1})+'</span><span class="narrativa-delta '+direction+'">'+deltaText+'</span></td>'+
+    '<td><span class="narrativa-theme">'+label+(item.is_new?'<span class="narrativa-new">NUEVO</span>':'')+'</span><span class="narrativa-conclusion">'+conclusion+'</span></td>'+
+    '<td><span class="narrativa-media" title="'+sourceTitle+'">'+Number(item.source_count||sources.length)+'</span><small>grupos</small></td>'+
+    '<td><span class="narrativa-spark" aria-label="Grupos editoriales por día en los últimos siete días">'+spark+'</span></td>'+
+    '<td><span class="narrativa-last">'+last+'</span></td></tr>'+
+    '<tr class="narrativa-detail-row" id="narrativa-detail-'+id+'" hidden><td colspan="5"><div class="narrativa-detail">'+(details||'<div class="narrativa-article">No hay enlaces de origen disponibles.</div>')+'</div></td></tr>';
+  }).join(''):'<tr><td colspan="5" class="narrativa-empty">No hay temas relevantes publicados en las últimas 24 horas.</td></tr>';
+  body.querySelectorAll('tr[data-narrativa]').forEach(row=>{
+   const toggle=()=>{
+    const detail=$('narrativa-detail-'+row.dataset.narrativa);
+    if(!detail)return;
+    const open=detail.hidden;
+    detail.hidden=!open;
+    row.classList.toggle('is-open',open);
+    row.setAttribute('aria-expanded',open?'true':'false');
+   };
+   row.addEventListener('click',event=>{
+    if(event.target.closest('a'))return;
+    toggle();
+   });
+   row.tabIndex=0;
+   row.setAttribute('aria-label','Desplegar fuentes de '+(row.cells[1]?.innerText||'tema'));
+   row.setAttribute('aria-expanded','false');
+   row.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle();}
+   });
+  });
  }
  if(foot)foot.textContent=pieNarrativa();
-}
-function renderTermometroNarrativa(){
- const body=$('narrativaThermoRows'),state=$('narrativaThermoState'),foot=$('narrativaThermoFoot');
- const rows=Array.isArray(NARRATIVA.thermometer)?NARRATIVA.thermometer:[];
- const estado=estadoNarrativa();
- if(state)state.textContent=estado;
- const labels={'sube':'Más cobertura','estable':'Estable','baja':'Menos cobertura','sin base':'Sin base suficiente'};
- const classes={'sube':'narrativa-trend-up','estable':'narrativa-trend-flat','baja':'narrativa-trend-down','sin base':'narrativa-trend-flat'};
- if(body){
-  body.innerHTML=rows.length?rows.map(item=>{
-   const values=Array.isArray(item.history)?item.history.slice(-14):[];
-   const peak=Math.max(1,...values);
-   const spark=values.map((value,index)=>'<i title="Jornada '+(index+1)+': '+Number(value)+' voces" style="height:'+Math.max(3,Number(value)/peak*21).toFixed(0)+'px"></i>').join('');
-   const sources=Array.isArray(item.sources)?item.sources.join(', '):'';
-   const trend=String(item.trend||'sin base');
-   const coverage=Number(item.coverage||0).toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:1})+'%';
-   return '<tr><td><b title="Fuentes: '+escaparNarrativa(sources)+'">'+escaparNarrativa(item.title||'')+'</b><span class="narrativa-topic-meta">Última aparición: '+escaparNarrativa(item.last_seen||'s/d')+'</span></td>'+
-    '<td>'+Number(item.days_present||0)+' / 30 jornadas<span class="narrativa-topic-meta">Racha: '+Number(item.streak||0)+'</span></td>'+
-    '<td>'+coverage+'</td>'+
-    '<td class="'+(classes[trend]||classes['sin base'])+'">'+(labels[trend]||labels['sin base'])+'</td>'+
-    '<td><span class="narrativa-spark" aria-label="Voces editoriales por jornada">'+spark+'</span></td></tr>';
-  }).join(''):'<tr><td colspan="5" class="narrativa-empty">Todavía no hay suficiente histórico para identificar temas persistentes.</td></tr>';
- }
- if(foot)foot.textContent=pieNarrativa()+' Presencia y cobertura son métricas editoriales, no señales de inversión.';
-}
-function renderNarrativa(panel){
- if(panel==='cables')renderCablesNarrativa();
- else renderTermometroNarrativa();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
 // Un solo manejador mantiene activas todas las rutas, incluidas Cables y Termómetro.
