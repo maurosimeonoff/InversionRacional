@@ -7590,7 +7590,7 @@ SP500_BACKFILL_CHECKS = os.path.join("data", "sp500_factset_backfill_checks.csv"
 SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
 SP500_BACKFILL_MIN_DATE = "2007-01-01"
 SP500_BACKFILL_PARSER_VERSION = "v1"
-SP500_DAILY_PARSER_VERSION = "v7"
+SP500_DAILY_PARSER_VERSION = "v8"
 SP500_DAILY_SCAN_DAYS = 42
 SP500_DAILY_RETRY_404_DAYS = 7
 SP500_DAILY_ALWAYS_RETRY_404_DAYS = 3
@@ -7762,7 +7762,15 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
     )
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         text = " ".join(page.extract_text() or "" for page in pdf.pages)
-    text = re.sub(r"\s+", " ", text)
+    # FactSet varía entre guion ASCII, non-breaking hyphen y guiones tipográficos
+    # según la plantilla PDF. Se normalizan antes de aplicar patrones de texto.
+    text = text.replace("\\u00ad", "")
+    text = text.translate(str.maketrans({
+        "\\u2010": "-", "\\u2011": "-", "\\u2012": "-", "\\u2013": "-",
+        "\\u2014": "-", "\\u2015": "-", "\\u2212": "-", "\\u00a0": " ",
+        "\\u202f": " ",
+    }))
+    text = re.sub(r"\\s+", " ", text)
     match_pe = pe_rx.search(text)
     if not match_pe:
         return None
