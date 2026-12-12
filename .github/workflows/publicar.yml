@@ -176,6 +176,11 @@ jobs:
         run: |
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
+      - name: Regenerar interfaz desde caché validado
+        if: steps.scope.outputs.publish == 'true' && steps.scope.outputs.tier == 'targeted' && steps.scope.outputs.refresh_industries != 'true'
+        env:
+          IR_SKIP_NARRATIVA: "1"
+        run: python actualizar.py --build-from-cache
       - name: Completar industrias y enlaces oficiales de IR
         if: steps.scope.outputs.refresh_industries == 'true'
         run: python actualizar.py --refresh-industries-cache
