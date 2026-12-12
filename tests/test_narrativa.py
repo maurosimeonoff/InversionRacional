@@ -51,7 +51,7 @@ class OfficialNewsTests(unittest.TestCase):
           <title>S&amp;P Global Reports Fourth Quarter Financial Results</title>
           <link>https://investor.spglobal.com/news-releases/news-release-details/results</link>
           <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
-          <description>S&amp;P Global reported quarterly earnings and revenue.</description>
+          <description>S&amp;P Global reported quarterly financial results.</description>
         </item>""")
         item = narrativa.make_rss_item(entry, feed, self.now)
         self.assertEqual(item["scope"], "SPY")
