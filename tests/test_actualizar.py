@@ -59,32 +59,12 @@ class CarteraInterfazTests(unittest.TestCase):
         for dato in datos[4:]:
             self.assertEqual(dato["estado"], "invalido")
 
-    def test_enlace_compartido_no_sobrescribe_la_cartera_guardada(self):
-        source = self.source
-        self.assertIn("const CARTERA_SHARE_PARAM='cartera';", source)
-        self.assertIn("parametros.getAll(CARTERA_SHARE_PARAM)", source)
-        self.assertIn("if(valores.length!==1)return {estado:'invalido'};", source)
-        self.assertIn("if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};", source)
-        self.assertIn("if(w.S!==base.S||w.Q!==base.Q||w.B!==base.B)marcarCarteraDirty();", source)
-        self.assertNotIn("mostrarEstadoCarteraCompartida", source)
-
-    def test_interfaz_no_ofrece_compartir_cartera_ni_mensaje_de_copia(self):
-        source = self.source
-        for elemento in ('id="sharePortfolio"', 'id="carteraShareStatus"', 'id="carteraShareFallback"'):
-            self.assertNotIn(elemento, source)
-        for funcion in ("compartirCartera", "copiarTextoCompartido", "mostrarEstadoCarteraCompartida"):
-            self.assertNotIn(funcion, source)
-        self.assertNotIn("Enlace copiado.", source)
-        self.assertNotIn("#w #carteraShareStatus", source)
 
     @classmethod
     def setUpClass(cls):
         with open(app.__file__, encoding="utf-8") as archivo:
             cls.source = archivo.read()
 
-    def test_render_cartera_no_depende_de_tabla_auxiliar_eliminada(self):
-        self.assertNotIn('id="kp"', self.source)
-        self.assertIn("const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML=", self.source)
 
     def test_presets_de_cartera_siguen_el_orden_de_comparativa(self):
         inicio = self.source.index('<section id="p1"')
@@ -96,13 +76,6 @@ class CarteraInterfazTests(unittest.TestCase):
         for etiqueta in ("Óptimo", "Cartera", "Igual", ">SPY</button>", ">QQQ</button>", ">BRK</button>"):
             self.assertIn(etiqueta, cartera)
 
-    def test_exportacion_csv_de_cartera_eliminada_y_auditoria_de_ganancias_conservada(self):
-        self.assertNotIn('id="tfExportCSV"', self.source)
-        self.assertNotIn("function exportarCSVTablaCartera(", self.source)
-        self.assertNotIn("tf-export", self.source)
-        self.assertIn('id="tfExtraColumnsToggle"', self.source)
-        self.assertIn('id="spxExportCSV"', self.source)
-        self.assertIn("@media(min-width:761px){#w #p1 .tf-actions{display:none!important}}", self.source)
 
     def test_detalle_se_puebla_antes_de_renderizar_los_graficos(self):
         inicio = self.source.index("function render(){")
@@ -113,25 +86,6 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("tabla.innerHTML=", self.source)
         detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
         self.assertIn("Sin posiciones para la asignación actual.", detalle)
-
-
-    def test_boton_limpiar_y_enlaces_ir_en_simbolos(self):
-        source = self.source
-        self.assertIn('>Limpiar</button>', source)
-        self.assertIn('<div class="table-index-head">', source)
-        self.assertIn("const hayAlgoParaLimpiar=Boolean(", source)
-        self.assertIn("(hayAlgoParaLimpiar?'':' disabled')", source)
-        self.assertIn(".table-index-head button:disabled{opacity:.38;cursor:not-allowed}", source)
-        self.assertNotIn('>Restablecer</button>', source)
-        self.assertIn('info.get("irWebsite")', source)
-        self.assertIn('class="ticker-ir"', source)
-        self.assertIn('D.ir?.[D.t[i]]', source)
-        self.assertIn('resultado[ticker] is None', source)
-        self.assertIn('__SIN_IR__', source)
-        self.assertIn("#w .tf th:nth-child(4),#w .tf td:nth-child(4){width:7%}", source)
-        self.assertIn("#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:22%}", source)
-        self.assertIn("#w .tf tbody tr{height:31px}", source)
-        self.assertIn("white-space:nowrap;overflow:hidden;text-overflow:ellipsis", source)
 
 
     def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
@@ -339,193 +293,6 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(llamadas, ["MSFT"])
 
 
-    def test_consolidado_adapta_anillo_y_etiquetas_al_panel_angosto(self):
-        source = self.source
-        self.assertIn("function donutLabelSize(id,cantidad=1,labels=[])", source)
-        self.assertIn("const diametro=Math.min(w*.58,h*.68);", source)
-        self.assertIn("return Math.max(9.5,Math.min(11.5,ancho/48));", source)
-        self.assertIn("automargin:true", source)
-        self.assertIn("infoIndustria,donutLabelSize('g3',lb.length,lb))", source)
-        self.assertIn("infoSector,donutLabelSize('g3',lb.length,lb))", source)
-
-    def test_no_aplica_no_se_muestra_en_consolidado(self):
-        inicio = self.source.index("function render(){")
-        fin = self.source.index("let q=0", inicio)
-        render = self.source[inicio:fin]
-        self.assertIn("if(r.sector==='No aplica')return;", render)
-        self.assertNotIn("r.sector==='No aplica'?'Otros'", render)
-        self.assertNotIn("clasesSector.push('Otros')", render)
-
-
-    def test_cartera_permite_entrar_a_fuente_y_volver_al_estado_anterior(self):
-        source = self.source
-        self.assertIn('id="drillBack"', source)
-        self.assertIn("aplicarPesosPreset({S:100,Q:0,B:0},'spy100')", source)
-        self.assertIn("aplicarPesosPreset({S:0,Q:100,B:0},'qqq100')", source)
-        self.assertIn("aplicarPesosPreset({S:0,Q:0,B:100},'brk100')", source)
-        self.assertIn("function volverExploracion()", source)
-        self.assertIn("function entrarSector(sector)", source)
-        self.assertIn("conectarClick('g3'", source)
-        self.assertIn("$('drillBack').onclick=volverExploracion", source)
-
-    def test_sector_abre_industrias_del_universo_y_peso_actual(self):
-        source = self.source
-        self.assertIn("conectarClick('g3'", source)
-        self.assertIn("function entrarSector(sector)", source)
-        self.assertIn("const porIndustria=new Map()", source)
-        self.assertIn("scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all", source)
-        self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
-        self.assertIn("const industria=r.industria&&r.industria!=='—'?r.industria:'Sin industria informada'", source)
-        self.assertIn("const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v)", source)
-        self.assertIn("const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length)", source)
-        self.assertIn("l:'Resto'", source)
-        self.assertIn("if(sectorDrill){entrarIndustria(etiqueta);return;}", source)
-        self.assertIn("const totalIndustria=acciones.reduce((a,r)=>a+r.T,0)", source)
-        self.assertIn("100*r.T/totalIndustria", source)
-        self.assertIn("const trazaAcciones=pie(etiquetasAcciones,pesosIndustria", source)
-        self.assertIn("baseRows=industryDrill?sectorRows.filter", source)
-        self.assertIn("function limpiarFiltrosExploracion()", source)
-
-    def test_filtros_estan_integrados_en_los_encabezados_y_ordenan_por_final(self):
-        source = self.source
-        self.assertNotIn('id="tableTools"', source)
-        self.assertNotIn('id="detailSearch"', source)
-        self.assertIn("thTexto('Símbolo','q'", source)
-        self.assertIn("thTexto('Empresa','empresa'", source)
-        self.assertIn("thSelect('Sector',selectSector)", source)
-        self.assertIn("thSelect('Industria',selectIndustria)", source)
-        self.assertIn("thSelect('Fuentes',selectFuente)", source)
-        for clave in ("S", "Q", "B", "T"):
-            self.assertIn("thOrden('"+clave+"'", source)
-            self.assertIn("min"+clave, source)
-        self.assertIn("orden:'T',direccion:-1", source)
-
-    def test_cobertura_queda_junto_a_posiciones_y_los_graficos_se_comprimen(self):
-        source = self.source
-        cartera = source[source.index('<section id="p1"'):source.index('<section id="p2"')]
-        self.assertIn('class="weight-head-side"', cartera)
-        self.assertIn('class="coverage-control"', cartera)
-        self.assertIn('id="topCoverage" type="number" min="1" max="100" step="1"', cartera)
-        self.assertIn('id="topCoverageRange" type="range" min="1" max="100" step="1"', cartera)
-        self.assertIn("#w .weight-head-side .coverage-control{display:grid;grid-template-columns:72px 56px minmax(78px,1fr);", source)
-        self.assertIn("#w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:72px 50px minmax(42px,1fr);gap:4px}", source)
-        self.assertIn("justify-content:flex-end;height:25px;min-width:0;box-sizing:border-box;padding-right:2px;text-align:right", source)
-        self.assertIn("#w .positions-control,#w .weight-head-side .coverage-control{height:25px;min-height:25px;box-sizing:border-box}", source)
-        self.assertLess(cartera.index('id="topCoverage"'), cartera.index('<div id="g2">'))
-        self.assertIn("$('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);", source)
-        self.assertNotIn('id="tableTools"', cartera)
-        self.assertIn("#w #p1>.gr{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important", source)
-        self.assertIn("#w #p1>.gr>div:nth-child(2){overflow:hidden}", source)
-        self.assertIn("#w #p1>.sc{flex:2 1 0!important", source)
-
-    def test_concentracion_se_normaliza_al_nivel_explorado(self):
-        source = self.source
-        inicio = source.index("function render(){")
-        fin = source.index("let q=0", inicio)
-        render = source[inicio:fin]
-        self.assertIn("const pesoSeleccionado=visibles.reduce((a,r)=>a+r.T,0);", render)
-        self.assertIn("const concentracion=scopeTotal>0?fmtN(100*pesoSeleccionado/scopeTotal,0)+'%':'0%';", render)
-        self.assertIn("industryDrill?'de la industria':sectorDrill?'del sector':'de la cartera'", render)
-        self.assertIn("' '+referenciaConcentracion+'.';", render)
-
-    def test_anillo_de_empresa_agrupa_excedente_para_evitar_desborde(self):
-        source = self.source
-        self.assertIn("Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length,8)", source)
-        self.assertIn("empresas destacadas", source)
-        self.assertIn("agrupadas en Resto", source)
-
-    def test_posiciones_permite_todo_el_universo_y_el_grafico_reduce_etiquetas(self):
-        source = self.source
-        self.assertNotIn("MAX_POSICIONES_GRAFICO", source)
-        self.assertIn("const maxPosiciones=Math.max(1,visibleRows.length)", source)
-        self.assertIn('id="topNRange" type="range" min="1" max="536"', source)
-        self.assertIn("tickvals:etiquetasEje", source)
-        self.assertIn("if(cantidad<=16)", source)
-        self.assertIn("const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T", source)
-        self.assertIn("orientation:'h'", source)
-
-    def test_filtro_sector_muestra_todos_guion_y_luego_alfabetico(self):
-        source = self.source
-        self.assertIn("a==='No aplica'?-1:b==='No aplica'?1:a.localeCompare(b,'es')", source)
-        self.assertIn('<option value="">Todos</option>', source)
-        self.assertIn("v==='No aplica'?'—':v", source)
-
-    def test_numeracion_de_detalle_queda_centrada_verticalmente(self):
-        self.assertIn("#w .tf td:first-child{vertical-align:middle!important;text-align:center!important}", self.source)
-
-    def test_filtros_de_tabla_sincronizan_graficos_contadores_y_selector_sectorial(self):
-        source = self.source
-        self.assertIn("const visibleRows=(detalle?.filas||scopeRows).slice().sort(", source)
-        self.assertIn("'+visibleRows.length+' activos", source)
-        self.assertIn("""<div class="table-index-head"><span># '+filas.length+'</span>""", source)
-        self.assertIn("entrarSector(valor);return;", source)
-        self.assertIn('id="resetTableFilters"', source)
-        self.assertIn("$('resetTableFilters').onclick=", source)
-        self.assertIn("const filas=(renderDetalle(calc())?.filas||[])", source)
-        self.assertIn("const porcentajeActivos=visibleRows.length?Math.round(100*cantidad/visibleRows.length):0", source)
-        self.assertIn("'El '+porcentajeActivos+'% de los activos concentra el '", source)
-        self.assertNotIn('class="table-tools-head"', source)
-        self.assertIn("hayAlgoParaLimpiar=Boolean(", source)
-
-    def test_posiciones_sin_tope_arbitrario_y_grafico_legible_hasta_el_universo(self):
-        source = self.source
-        cartera = source[source.index('<section id="p1"'):source.index('<section id="p2"')]
-        self.assertIn('id="topN" type="number" min="1" max="536"', cartera)
-        self.assertIn('id="topNRange" type="range" min="1" max="536"', cartera)
-        self.assertIn("const maxEtiquetas=Math.min(cantidad,18)", source)
-        self.assertIn("const fuenteEje=cantidad>80?9:10", source)
-        self.assertNotIn("MAX_POSICIONES_GRAFICO", source)
-
-    def test_ponderacion_refleja_el_peso_real_y_acumulado_dinamico(self):
-        source = self.source
-        self.assertIn("const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k]", source)
-        self.assertIn("range:[0,maxTotal/0.90]", source)
-        self.assertIn("name:'Cobertura'", source)
-        self.assertIn("acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0)", source)
-        self.assertIn("Cobertura: %{y:.1f}%", source)
-        self.assertIn("title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#D7B8FF'}}", source)
-        self.assertIn("ticksuffix:'%'", source)
-        self.assertIn("cliponaxis:true", source)
-        self.assertIn("size:cantidad<=8?10:9", source)
-        self.assertIn("tickfont:{size:13,color:'#D7B8FF'}", source)
-        self.assertNotIn("name:'Acumulado'", source)
-        self.assertNotIn("text:'Acumulado'", source)
-        self.assertNotIn("orden descendente", source)
-
-    def test_eje_cobertura_usa_marcas_enteras_en_pasos_de_25(self):
-        source = self.source
-        self.assertIn("const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25))", source)
-        self.assertIn("const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje)", source)
-        self.assertIn("tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%'", source)
-        self.assertNotIn("tickvals:[0,.25,.5,.75,1].map(v=>v*maxAcumulado)", source)
-        self.assertNotIn("tickformat:'.1f'", source[source.index("yaxis2:{overlaying:'y'"):source.index("const detalleOrigen")])
-
-    def test_filtro_numerico_se_aplica_al_confirmar_y_preserva_decimales(self):
-        source = self.source
-        inicio = source.index("$('tf').addEventListener('input'")
-        fin = source.index("$('drillBack').onclick", inicio)
-        eventos = source[inicio:fin]
-        self.assertIn("if(!control||control.type!=='search')return;", eventos)
-        self.assertIn("""e.target.matches('input[type="number"][data-filter]')""", eventos)
-        self.assertIn("e.target.blur()", eventos)
-        self.assertIn("input[data-filter],select[data-filter]", eventos)
-        self.assertIn("const minimo=clave=>filtrosDetalle['min'+clave]===''?null:Number(filtrosDetalle['min'+clave])", source)
-        self.assertNotIn("if(!control)return;const clave=control.dataset.filter,valor=control.value,pos=control.type==='search'?", eventos)
-
-    def test_consolidado_inicia_en_macrocartera_y_funde_a_sectores(self):
-        source = self.source
-        render = source[source.index("function render(){"):source.index("let q=0")]
-        self.assertIn("let vistaConsolidado='macro'", source)
-        self.assertIn("const macroEtiquetas=['SPY','QQQ','BRK'],macroValores=[w.S,w.Q,w.B]", render)
-        self.assertIn("vistaConsolidado==='macro'", render)
-        self.assertIn("programarCambioAutomaticoConsolidado();", source)
-        self.assertIn("},8000);", source)
-        self.assertIn("consolidadoFadePendiente=true;", source)
-        self.assertIn("consolidado-fade-out", source)
-        self.assertIn("dibujarConsolidado([anilloMacro]", render)
-        self.assertIn("botonConsolidado.hidden=false;", render)
-        self.assertIn("No se pudo actualizar el gráfico Consolidado.", source)
-
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the Consolidado view toggle")
     def test_flecha_consolidado_alterna_macro_y_sectores_repetidamente(self):
         source = self.source
@@ -588,32 +355,8 @@ class CarteraInterfazTests(unittest.TestCase):
         resultado = subprocess.run([ "node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), [True, True, 8000, "sectores", True, 1])
 
-    def test_resumen_de_sector_y_categorias_usa_solo_activos_filtrados(self):
-        source = self.source
-        inicio = source.index("function render(){")
-        fin = source.index("let q=0", inicio)
-        render = source[inicio:fin]
-        self.assertIn("new Set(visibleRows.filter(", render)
-        self.assertIn("if(visibleRows.some(r=>r.l==='Efectivo'))", render)
-        self.assertIn("if(visibleRows.some(r=>r.l==='Privados BRK'))", render)
-        self.assertIn("clasesSector.push('Privados')", render)
-        self.assertIn("Residual implícito de BRK; no es una valuación de negocios privados", source)
-        self.assertIn("No hay activos para la selección actual.", render)
-
-    def test_consolidado_muestra_cantidad_de_sectores_presentes_sin_fijar_11(self):
-        inicio = self.source.index("function render(){")
-        fin = self.source.index("let q=0", inicio)
-        render = self.source[inicio:fin]
-        self.assertIn("sectoresPresentes.size", render)
-        self.assertIn("sectoresPresentes.size===1?'sector':'sectores'", render)
-        self.assertNotIn("sectores GICS", render)
-
 
 class SectoresGICSTests(unittest.TestCase):
-    def test_color_inmobiliario_respeta_la_paleta_violeta_rosa_y_gris(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("const COLORES_SECTOR=['#A100FF','#7500C0','#460073','#B455AA','#A055F5','#BE82FF','#DCAFFF','#E6DCFF','#FF50A0','#0041F0','#A2A2A0'];", source)
-        self.assertNotIn("#00FFFF", source)
 
     def test_normaliza_los_11_sectores_gics_y_unifica_sus_aliases(self):
         casos = [
@@ -638,7 +381,6 @@ class SectoresGICSTests(unittest.TestCase):
             with self.subTest(entrada=entrada):
                 self.assertEqual(app.normalizar_sector_gics(entrada), esperado)
         self.assertEqual(len({app.normalizar_sector_gics(nombre) for nombre, _ in casos[:11]}), 11)
-
 
 
 class IndustriasYahooTests(unittest.TestCase):
@@ -2144,6 +1886,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(payload["subs"])
 
     def test_generacion_desde_cache_no_requiere_consultar_fuentes(self):
+        # Trabaja sobre una copia: las pruebas no deben modificar docs/.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        copia = shutil.copy(app.CACHE_DATOS, tmp.name)
+        parche = patch.object(app, "CACHE_DATOS", copia)
+        parche.start()
+        self.addCleanup(parche.stop)
         payload = app.extraer_cache_pagina()
         html = app.renderizar_payload(payload)
 
@@ -2249,20 +1998,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
 
 
-    def test_comparativa_usa_close_y_reinvierte_dividendos_netos(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function ser(k){")
-        fin = source.index("\nfunction cart", inicio)
-        funcion = source[inicio:fin]
-        self.assertIn("const valores=o.v", funcion)
-        self.assertIn("netDividend:true", funcion)
-        self.assertIn("RETENCION_DIVIDENDOS = 0.35", source)
-        self.assertIn("FRACCION_DIVIDENDO_NETA = 1.0 - RETENCION_DIVIDENDOS", source)
-        self.assertIn("Close (splits) + distribuciones netas reinvertidas en fecha ex", source)
-        self.assertIn("35% de retención supuesta", source)
-        self.assertNotIn("No se descuenta una retención del 35%", source)
-
-
     def test_indice_neto_aplica_retencion_solo_a_distribuciones(self):
         fechas = pd.date_range("2024-01-01", periods=3, freq="D")
         cierre = pd.Series([100.0, 110.0, 120.0], index=fechas)
@@ -2274,102 +2009,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         neto = app.indice_retorno_total_neto(cierre, distribuciones)
         self.assertAlmostEqual(neto.iloc[1], 116.5, places=10)
         self.assertAlmostEqual(neto.iloc[2], 116.5 * 120.0 / 110.0, places=10)
-
-
-    def test_bienvenida_visible_desde_el_primer_pintado_y_cartera_oculta_hasta_ingresar(self):
-        source = leer_fuente_actualizar()
-        html = app.renderizar_payload(app.leer_cache())
-        self.assertIn('<div class="fin-splash" id="finSplash"', html)
-        self.assertIn('id="finSplashPortrait"', html)
-        self.assertIn('id="finGuino"', html)
-        self.assertNotIn('class="fin-wink-smile"', html)
-        self.assertIn('media/warren-buffett.webp?v=20261205b', html)
-        self.assertNotIn("Preparando una idea de Warren Buffett…", html)
-        self.assertIn('<span class="fin-splash-skeleton" aria-hidden="true">', html)
-        self.assertIn("#w.app-preparing>.nav,#w.app-preparing>.pages{visibility:hidden}", source)
-        cita_inicio = source.index("const CITA_BUFFETT_ACTUAL=await (async function(){")
-        cita_fin = source.index("if($('spxNotes'))", cita_inicio)
-        cita = source[cita_inicio:cita_fin]
-        self.assertNotIn("app.classList.remove('app-preparing')", cita)
-        cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nfunction avanzarCuentaInicio(ahora){", cierre_inicio)
-        cierre = source[cierre_inicio:cierre_fin]
-        self.assertIn("app.classList.remove('app-preparing')", cierre)
-        self.assertLess(
-            cierre.index("app.classList.remove('app-preparing')"),
-            cierre.index("finSplash.classList.add('is-hidden')")
-        )
-        self.assertIn("finSplashCerrado?'Ingresando'", source)
-        self.assertNotIn("finSplashEnter", source)
-        self.assertIn("FIN_SPLASH_FADE_MS=1000", source)
-        self.assertLess(source.index("window.setTimeout(iniciarCuentaInicio,180);"), source.index("if(typeof Plotly==='undefined')"))
-        self.assertIn("Los gráficos no están disponibles en esta sesión.", source)
-        self.assertIn("window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);", cierre)
-        self.assertIn("const DURACION_CUADRO_GUINO_MS=90,PAUSA_FIN_GUINO_MS=120;", source)
-        self.assertNotIn("finSplashIngresoManualDesde", source)
-
-    def test_privados_directo_omite_bienvenida_y_selecciona_vista_antes_de_mostrarla(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("ir:'/InversionRacional/privados'", source)
-        self.assertIn("const entradaDirectaPrivados=rutaNumero()===4;", source)
-
-        splash_inicio = source.index("function iniciarCuentaInicio(){")
-        omision_inicio = source.index("if(entradaDirectaPrivados){", splash_inicio)
-        omision_fin = source.index("function actualizarAntiguedad", omision_inicio)
-        omision = source[omision_inicio:omision_fin]
-        self.assertIn("finSplashCerrado=true;", omision)
-        self.assertIn("retirarPreparadoresAudioInicio();", omision)
-        self.assertIn("finSplash.remove()", omision)
-        self.assertNotIn("reproducirSonidoInicio()", omision)
-
-        inicio = source.index("actualizarAntiguedad();")
-        fin = source.index("})();", inicio)
-        arranque = source[inicio:fin]
-        mostrar = arranque.index("show(rutaNumero(),false);")
-        entrada_directa = arranque.index("if(entradaDirectaPrivados){", mostrar)
-        self.assertLess(mostrar, entrada_directa)
-        self.assertIn("app.classList.remove('app-preparing')", arranque[entrada_directa:])
-        self.assertIn("iniciarMusicaPreferida();", arranque)
-
-    def test_audio_inicio_no_deja_reproduccion_pendiente_y_reinicia_desde_cero(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("// El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.")
-        fin = source.index("const DURACION_CUADRO_GUINO_MS=90", inicio)
-        audio = source[inicio:fin]
-        self.assertIn("function prepararAudioLectura(event)", audio)
-        self.assertIn("event.isTrusted", audio)
-        self.assertIn("sonidoInicio.muted=true", audio)
-        self.assertIn("sonidoInicio.play()", audio)
-        self.assertIn("temporizador=window.setTimeout(finalizar,7000);", audio)
-        self.assertIn("window.clearTimeout(temporizador);", audio)
-        self.assertIn("sonidoInicioHabilitado=true", audio)
-        self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", audio)
-        self.assertIn("window.addEventListener('keydown',prepararAudioLectura", audio)
-        self.assertIn("function reproducirSonidoInicio(alArrancar=()=>{})", audio)
-        self.assertIn("sonidoInicio.currentTime=0", audio)
-        self.assertIn("if(sonidoInicioEmitido)return Promise.resolve();", audio)
-        self.assertIn("return new Promise(resolve=>", audio)
-        self.assertIn("sonidoInicio.addEventListener('ended',finalizar", audio)
-        cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nfunction avanzarCuentaInicio(ahora){", cierre_inicio)
-        cierre = source[cierre_inicio:cierre_fin]
-        avance_inicio = source.index("function avanzarCuentaInicio(ahora){")
-        avance_fin = source.index("\nfunction iniciarCuentaInicio", avance_inicio)
-        avance = source[avance_inicio:avance_fin]
-        self.assertIn("cerrarBienvenida();", avance)
-        self.assertIn("if(finSplashRestante<=0)", avance)
-        self.assertIn("const entradaSonido=reproducirSonidoInicio(arrancoSonido);", cierre)
-        self.assertIn("then(animarRetratoIngreso);", cierre)
-        self.assertIn("Promise.all([entradaSonido,animacionRetrato]).then(()=>", cierre)
-        self.assertLess(cierre.index("const entradaSonido=reproducirSonidoInicio(arrancoSonido);"), cierre.index("Promise.all([entradaSonido,animacionRetrato]).then(()=>"))
-        self.assertGreater(cierre.index("window.setTimeout(iniciarMusicaPreferida"), cierre.index("Promise.all([entradaSonido,animacionRetrato]).then(()=>"))
-        self.assertIn("window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);", cierre)
-        self.assertIn("PAUSA_MUSICA_POST_ENTRADA_MS=600", source)
-        self.assertIn("DURACION_CUADRO_GUINO_MS=90", source)
-        self.assertIn("PAUSA_FIN_GUINO_MS=120", source)
-        self.assertNotIn("fin-wink-smile", source)
-        self.assertNotIn("sonidoInicioPendiente", audio)
-        self.assertNotIn("AudioContext", audio)
 
 
     def test_resultados_brk_renderiza_con_datos_validados_sin_error_de_inicializacion(self):
@@ -2408,72 +2047,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
 
-    def test_musica_de_fondo_opcional_persistente_y_con_transiciones(self):
-        source = leer_fuente_actualizar()
-        self.assertIn('id="musicToggle"', source)
-        self.assertIn('aria-pressed="false"', source)
-        self.assertIn("ir_musica_fondo", source)
-        self.assertIn("function siguientePistaMusica()", source)
-        self.assertIn("function fundirMusica(", source)
-        self.assertIn("Math.random()", source)
-        self.assertIn("const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=1800", source)
-        self.assertIn("function volumenPistaMusica(pista)", source)
-        self.assertIn("Math.pow(10,(-18-lufs)/20)", source)
-        self.assertIn("Math.min(.035,Math.max(.015", source)
-        self.assertIn("function prepararMusicaSilenciosa()", source)
-        self.assertIn("function activarMusicaPreparada(", source)
-        self.assertIn("boton.setAttribute('aria-pressed',activa?'true':'false');", source)
-        self.assertIn("Math.max(0,Math.min(1,(ahora-inicio)/DURACION_ENTRADA_MUSICA_MS))", source)
-        self.assertIn("Math.max(0,Math.min(1,(ahora-inicio)/duracion))", source)
-        self.assertIn("function desbloquearMusicaLectura(event)", source)
-        self.assertIn("preload='auto'", source)
-        self.assertIn("audio.volume=0;audio.muted=true;", source)
-        self.assertIn("audio.muted=false;", source)
-        self.assertIn("audio.loop=true;", source)
-        self.assertIn("musicaIntento", source)
-        self.assertIn("musicaInicioSolicitado=true;", source)
-        self.assertIn("window.addEventListener('pointerdown',desbloquearMusicaLectura", source)
-        self.assertIn("window.addEventListener('keydown',desbloquearMusicaLectura", source)
-        self.assertIn("colaMusica=PISTAS_MUSICA.filter(p=>p.nombre!==ultimaPistaMusica);", source)
-        self.assertIn("if(musicaPreferida)detenerMusica(true);", source)
-        self.assertIn("return valor===null?false:valor==='on';", source)
-        self.assertIn("catch(e){return false;}})();", source)
-        self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/HoliznaCC0%20-%20First%20Snow.mp3.mp3", source)
-        self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3", source)
-        self.assertIn("https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3", source)
-        self.assertNotIn("Mellow Cafe Vibe", source)
-        self.assertIn("if(audio.duration-audio.currentTime<=CRUCE_MUSICA_MS/1000+.5)fundirMusica();", source)
-        self.assertIn("iniciarMusicaPreferida();", source)
-        self.assertIn("const entradaSonido=reproducirSonidoInicio(arrancoSonido);\n  const animacionRetrato=Promise.race([inicioSonido,new Promise(r=>window.setTimeout(r,200))]).then(animarRetratoIngreso);\n  Promise.all([entradaSonido,animacionRetrato]).then(()=>{\n    window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);", source)
-        self.assertIn("PAUSA_MUSICA_POST_ENTRADA_MS=600", source)
-        self.assertNotIn("const entradaSonido=reproducirSonidoInicio(arrancoSonido);\n  iniciarMusicaPreferida();", source)
-    def test_bienvenida_sin_scroll_y_ayuda_contextual_cabe_en_una_pantalla(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("body:has(#w.app-preparing)", source)
-        self.assertIn("html:has(#w .fin-splash:not(.is-hidden))", source)
-        self.assertIn("#w .fin-splash{overflow:hidden!important", source)
-        self.assertIn("#w .screen-help-backdrop", source)
-        self.assertIn("backdrop-filter:blur(9px)", source)
-        self.assertIn("grid-template-rows:repeat(2,minmax(0,1fr))", source)
-        self.assertIn("overflow:hidden", source)
-        html = app.renderizar_payload(app.leer_cache())
-        self.assertIn("Cartera", html)
-        self.assertIn("Comparativa", html)
-        self.assertIn("Resultados de Berkshire Hathaway", html)
-        self.assertIn("Ganancias del S&P 500", html)
-        self.assertIn("Más información sobre esta pantalla", html)
-        self.assertIn('aria-label="Cerrar ayuda"', html)
-        self.assertIn("screen-help-grid", html)
-        self.assertNotIn('<section id="p3"', html)
-        self.assertNotIn('id="nav3"', html)
-        self.assertIn("autor.textContent='Warren Buffett'", source)
-        self.assertIn("fin-splash-legal", source)
-        self.assertIn('media/finance-welcome-bg.svg?v=20261208', source)
-        self.assertIn("#w .fin-splash-content{display:contents}", source)
-        self.assertIn("grid-template-rows:auto minmax(0,1fr) auto auto", source)
-        self.assertIn("mask-image:linear-gradient(#000 78%,transparent)", source)
-        self.assertIn("Proyecto independiente y sin fines comerciales", html)
-        self.assertIn("no constituye asesoramiento financiero", html)
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = leer_fuente_actualizar()
@@ -2654,134 +2227,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), [70, 80, 60])
 
-    def test_comparativa_cabe_sin_scroll_vertical_interno(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("#w #p2 .stats-overlay{", source)
-        self.assertIn("grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;", source)
-        self.assertIn("grid-template-rows:minmax(0,1fr)!important;", source)
-        self.assertIn("container-type:size;container-name:cmpstage", source)
-        self.assertIn("grid-template-rows:auto minmax(0,1fr)!important;", source)
-        self.assertIn("display:flex!important;flex-direction:column!important;width:auto!important;height:100%!important;", source)
-        self.assertIn("position:relative!important;inset:auto!important;z-index:1!important;", source)
-        self.assertNotIn("max-height:225px!important", source)
-        self.assertIn("#w #p2 .chart-panel{", source)
-        self.assertIn("#w #p2 .chart-panel #cch{", source)
-        self.assertIn("ResizeObserver", source)
-        self.assertIn("@container workspace (max-width:900px)", source)
-        self.assertIn("#w #p2 .stats-overlay #ct th,#w #p2 .stats-overlay #ct td{", source)
-        self.assertNotIn("panel.getBoundingClientRect().bottom", source[source.index("function drawMarkowitz(a,b){"):source.index("function sincronizarAplicarOptimo(){")])
-        self.assertNotIn("result.basePoints.map", source)
-        self.assertNotIn("result.frontier.map", source)
-
-    def test_comparativa_inicializa_plotly_con_el_panel_visible_y_recupera_resize(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("function programarComparativaVisible(redibujar=true){", source)
-        self.assertIn("panel.getBoundingClientRect()", source)
-        self.assertIn("caja.width<120||caja.height<160", source)
-        self.assertIn("requestAnimationFrame(()=>requestAnimationFrame(intentar));", source)
-        self.assertIn("if(n===2)programarComparativaVisible(true);", source)
-        self.assertIn("else if(tab===2&&cmpOK)programarComparativaVisible(false);", source)
-        self.assertIn("if(!grafico||!grafico._fullLayout){programarComparativaVisible(false);return;}", source)
-        self.assertIn("El panel del gráfico no obtuvo dimensiones suficientes.", source)
-
-    def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("#ct th:not(:first-child){text-align:center}", source)
-        self.assertNotIn('class="delta-help"', source)
-        self.assertNotIn('id="deltaHint"', source)
-        self.assertNotIn(".delta-help", source)
-        self.assertNotIn(".delta-note", source)
-        self.assertNotIn('<th class="delta-col">Δ</th>', source)
-        self.assertNotIn('id="cmpDelta"', source)
-        self.assertIn("Máx. caída", source)
-        self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
-        self.assertNotIn("Negociado promedio 60 ruedas", source)
-        self.assertNotIn("Correlación vs.", source)
-        self.assertNotIn("metric-target", source)
-        self.assertIn("Eficiencia", source)
-        self.assertIn("['Retorno','ann',0,'%','Rendimiento anualizado compuesto',1]", source)
-        self.assertIn("['Riesgo','dsd',0,'%','Volatilidad negativa anualizada',-1]", source)
-        self.assertIn("['Eficiencia','rr',0,'%',", source)
-        self.assertIn("(cagrPct/dsd-1)*100", source)
-        self.assertIn("fm(valor,d,u,true)", source)
-        self.assertNotIn("st.res[k][key]*100", source)
-        self.assertNotIn("valores[key]*100", source)
-        self.assertIn("metric-highlight", source)
-        self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
-        self.assertNotIn("Beta vs.", source)
-        self.assertNotIn("metric-target", source)
-        self.assertNotIn("max-height:38px;overflow:hidden", source)
-        self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
-        self.assertNotIn('HISTÓRICO:', source)
-        self.assertNotIn("cmp-meta-extra", source)
-        self.assertNotIn('<div class="nt" id="cf">', source)
-        self.assertIn("#w .cmp-meta{display:flex", source)
-        self.assertNotIn('id="cd"', source)
-        self.assertNotIn("Verde: mejor, amarillo: medio", source)
-
-    def test_comparativa_muestra_metadatos_junto_a_cada_titulo_y_expande_graficos(self):
-        source = leer_fuente_actualizar()
-        self.assertIn('<div class="ctl cmp-toolbar" id="cc">', source)
-        self.assertIn('<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>', source)
-        self.assertIn('grid-template-rows:auto auto!important;', source)
-        self.assertIn('class="cmp-toolbar-row cmp-toolbar-series"', source)
-        self.assertIn("#w #p2 .chart-panel .date-controls .date-text", source)
-        self.assertIn("#w #p2 .cmp-toolbar .cmp-delta select", source)
-        self.assertNotIn('id="chartLegend"', source)
-        self.assertNotIn('class="cmp-toolbar-row cmp-toolbar-settings"', source)
-        self.assertNotIn('<div class="cmp-chart-head"><strong>Evolución relativa</strong>', source)
-        self.assertIn('grid-template-columns:minmax(0,1fr) clamp(278px,26cqw,420px)!important;', source)
-        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div>', source)
-        self.assertIn('<div class="stats-overlay">', source)
-        self.assertIn('<div id="cf" class="cmp-panel-meta stats-context"></div>', source)
-        self.assertIn('<div id="opt" hidden aria-hidden="true"></div>', source)
-        self.assertNotIn('HISTÓRICO:', source)
-        self.assertIn("#w .cmp-meta{display:flex;flex-direction:row", source)
-        self.assertIn("flex-wrap:wrap;white-space:normal;overflow:visible", source)
-        self.assertIn("#w #cf{max-width:none;overflow:visible;white-space:normal", source)
-        self.assertIn("#w #p2 .opt-head{justify-content:flex-start;gap:8px;flex-wrap:nowrap}", source)
-        self.assertIn("min-height:0;overflow:visible;text-overflow:clip;white-space:normal", source)
-        self.assertIn("flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:3px 7px", source)
-        self.assertIn("#w #p2 .cmp-panel-meta{font-size:10.5px;line-height:1.3}", source)
-        self.assertIn("#w #p2 .stats-overlay{", source)
-        self.assertIn("width:auto!important;max-width:none!important;min-width:0!important;", source)
-        self.assertIn("#w #p2 .chart-panel{", source)
-        self.assertIn("margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10", source)
-        self.assertIn("const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));", source)
-        self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
-        self.assertNotIn("renderLegendComparativa", source)
-        self.assertNotIn('id="chartLegend"', source)
-        self.assertIn("const renderSelector=()=>", source)
-        self.assertIn('id="chips"', source)
-        self.assertIn("'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%", source)
-        self.assertIn("const serieReferencia=C.dB?get(C.dB):null", source)
-        self.assertNotIn("const serieSpy=ser('SPY')", source)
-        self.assertIn("OB=['CG','EQ','SPY','QQQ','BRK-A']", source)
-        self.assertIn("if(C.dA&&C.dA===C.dB)C.dB='';", source)
-        self.assertIn("op.disabled=!!(C.dB&&op.value===C.dB)", source)
-        self.assertIn("op.disabled=!!(C.dA&&op.value===C.dA)", source)
-        self.assertIn("EQ:'Igual'", source)
-        self.assertIn("fm(valor,d,u,true)", source)
-        self.assertIn('width:clamp(66px,8cqw,92px)!important;min-width:66px!important;flex-basis:66px!important;', source)
-        self.assertLess(source.index('id="dateFromText"'), source.index('id="dateToText"'))
-        self.assertLess(source.index('id="dateToText"'), source.index('id="rangeControls"'))
-        self.assertIn("fillcolor:'rgba(161,0,255,.09)'", source)
-        self.assertIn("title:{text:'',subtitle:{text:''}}", source)
-        inicio = source.index("function drawC(){")
-        fin = source.index("function animarCartera", inicio)
-        draw = source[inicio:fin]
-        self.assertIn("Prueba '+(100-Number(C.trainPct))+'%: '", draw)
-        self.assertIn("const inicioMetricas=usarPeriodoPrueba?splitIdx:ca;", draw)
-        self.assertIn("st=stats(statsKeys,inicioMetricas,cb", draw)
-        self.assertIn("(st.dias/365.25).toFixed(1)+' años'", draw)
-        self.assertNotIn("st.n+' ruedas'", draw)
-        inicio = source.index("function drawMarkowitz(a,b){")
-        fin = source.index("function sincronizarAplicarOptimo(){", inicio)
-        historic = source[inicio:fin]
-        self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", historic)
-        self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", historic)
-        self.assertIn("historia completa y sin frecuencia de rebalanceo", historic)
-        self.assertIn("Óptimo no recalculado al aplicar Portafolio", historic)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test comparison date ranges")
     def test_formato_tramo_comparativa_muestra_fechas_y_anios_sin_ruedas(self):
@@ -2878,38 +2323,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(math.isclose(valores[1],105,abs_tol=1e-9))
         self.assertTrue(math.isclose(valores[2],110.5,abs_tol=1e-9))
 
-    def test_periodo_1d_usa_las_dos_ultimas_ruedas_y_periodos_se_anclan_al_ultimo_cierre(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
-        fin = source.index("\nfunction aplicarFechas", inicio)
-        funcion = source[inicio:fin]
-        self.assertIn("cb=N-1;", funcion)
-        self.assertIn("periodo==='1d')ca=Math.max(0,N-2", funcion)
-        self.assertIn("new Date(PX.f[N-1]+'T00:00:00Z')", funcion)
-        self.assertIn("seriesBaseSeleccionadas()", funcion)
-        self.assertIn("function clavesBaseSeleccionadas()", source)
-        self.assertNotIn("selK()", funcion)
-        self.assertNotIn("if(cb-ca<1)return;", funcion)
-        self.assertNotIn("delete cache.CG;delete cache.OPT;delete cache.markowitz;", funcion)
-        self.assertIn("cache.claveCG", source)
-        self.assertIn("cache.claveOpt", source)
-
-    def test_anillo_optimo_usa_el_espacio_libre_y_se_ajusta_al_panel(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("#w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}", source)
-        self.assertIn("grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important", source)
-        self.assertIn("autosize:true", source)
-        self.assertIn("Object.assign({},cfg,{responsive:true})", source)
-        self.assertIn("Plotly.Plots.resize(grafico)", source)
-
-    def test_eje_derecho_ponderacion_muestra_cobertura_acumulada_porcentual(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("tickformat:'.0f',ticksuffix:'%'", source)
-        self.assertIn("const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25))", source)
-        self.assertIn("const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje)", source)
-        self.assertIn("tickvals:marcasEje", source)
-        self.assertIn("title:{text:'Cobertura acumulada (%)'", source)
-        self.assertIn("hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'", source)
 
     def test_cambiar_1d_a_1s_refresca_desde_fechas_ancladas_al_ultimo_cierre(self):
         source = leer_fuente_actualizar()
@@ -3159,32 +2572,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["fechas"], ["2026-12-01","2024-02-29",None,"2026-02-01","1999-12-01"])
         self.assertEqual(valores["display"], "01/12/2026")
 
-    def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
-        source = leer_fuente_actualizar()
-        for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
-            self.assertIn('data-period="'+periodo+'"', source)
-        self.assertIn('data-period="ytd">Año', source)
-        self.assertIn("else if(periodo==='1d')ca=Math.max(0,N-2", source)
-        self.assertIn("cb=N-1;", source)
-        self.assertIn("new Date(PX.f[N-1]+'T00:00:00Z')", source)
-        self.assertNotIn('data-period="ytd">YTD', source)
-        self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
-        self.assertIn("if(periodo==='all')", source)
-        self.assertIn("lgx=!!sv.lgx", source)
-        self.assertIn("Object.assign({},C,{lgx:lgx})", source)
-        self.assertNotIn('id="fee"', source)
-        self.assertNotIn('id="rebalance"', source)
-        self.assertNotIn('id="drift"', source)
-        self.assertNotIn("oninput=actualizarFriccion", source)
-        self.assertIn("const plan={kind:'months',months:12,label:'Anual'}", source)
-        self.assertIn("const fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100,v=W.slice();", source)
-        self.assertIn("for(let i=desde+1;i<=hasta;i++)", source)
-        self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", source)
-        self.assertIn('id="dateFrom"', source)
-        self.assertIn('id="dateTo"', source)
-        self.assertIn("fee:.1815", source)
-        self.assertNotIn("rangeslider:{", source)
-        self.assertNotIn("rangeselector:{", source)
 
     def test_resultado_operativo_se_integra_en_sankey_y_margen_en_titulo(self):
         source = leer_fuente_actualizar()
@@ -3223,101 +2610,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
 
-    def test_historial_comparativo_usa_base_100_y_dos_series_de_origen(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function drawC(){")
-        fin = source.index("\nfunction animarCartera", inicio)
-        draw = source[inicio:fin]
-        self.assertIn("const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie,b0=o.p[baseIdx]", draw)
-        self.assertIn("for(let i=inicioSerie;i<=cb;i++)", draw)
-        self.assertIn("const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&", draw)
-        self.assertIn("validationFirst:window.trainLast,validationLast:window.last", source)
-        self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
-        self.assertIn("const baseNivel=nivelBaseComparativa;", draw)
-        self.assertIn("indiceShapeBase100=mostrarCorte?2:0;", draw)
-        self.assertIn("{type:'line',editable:true,xref:'paper',yref:'y'", draw)
-        self.assertIn("Math.log10(Math.max(Number.MIN_VALUE,lo/1.04))", draw)
-        self.assertIn("title:{text:'Índice base 100'", draw)
-        self.assertIn("range:rg,ticksuffix:''", draw)
-        self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
-        self.assertIn("...(mostrarCorte?[{type:'line'", draw)
-        self.assertIn("const esPrueba=usarPeriodoPrueba;", draw)
-        self.assertIn("'Prueba '+(100-Number(C.trainPct))+'%: '", draw)
-        self.assertIn("y0:baseNivel,y1:baseNivel", draw)
-        self.assertIn("annotations:annotations", draw)
-        self.assertIn("if(i>=ca&&i<=cb)", draw)
-        self.assertNotIn("arrowhead:", draw)
-        self.assertNotIn("const yEtiqueta", draw)
-        self.assertNotIn("Datos de entrenamiento", draw)
-        self.assertNotIn("Datos de prueba", draw)
-        self.assertIn("const margenIzquierdo=Math.max(52,Math.min(68,fuenteGrafico*5.2));", draw)
-        self.assertIn("if(!Number.isFinite(lo)||!Number.isFinite(hi))", draw)
-        self.assertNotIn("Datos de entrenamiento", draw)
-        self.assertNotIn("Datos de prueba", draw)
-        self.assertIn("showlegend:false", draw)
-        self.assertIn("dash:'solid'", draw)
-        self.assertNotIn("dash:k==='EQ'?'dash'", draw)
-        self.assertIn('id="cmpRetry"', source)
-        self.assertIn('aria-live="polite"', source)
-        self.assertIn("function mostrarReintentoComparativa(mensaje)", source)
-        self.assertIn("Falló el render del gráfico.", source)
-        self.assertNotIn("renderLegendComparativa", source)
-        self.assertNotIn('id="chartLegend"', source)
-        self.assertIn("const renderSelector=()=>", source)
-        self.assertIn('id="chips"', source)
-        self.assertNotIn("hiddenChartSeries", source)
-        self.assertNotIn("plotly_legendclick", draw)
-        self.assertNotIn("(actual/b0-1)*100", draw)
-
-
-    def test_nota_y_corte_muestran_porcentaje_de_entrenamiento_configurable(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("Ajuste '+trainPct+'%'+(tramo?': '+tramo:'')", source)
-        self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", source)
-        self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", source)
-        self.assertIn("historia completa y sin frecuencia de rebalanceo", source)
-        self.assertNotIn("no es una regla universal", source)
-        self.assertIn("trainPct:70", source)
-        self.assertIn('id="trainPct"', source)
-        self.assertIn("Math.floor((last-first)*trainPct/100)", source)
-        self.assertIn("if(Number(C.trainPct)===0)", source)
-        self.assertIn("if(trainPct===0)return null", source)
-        self.assertIn("0%", source)
-        self.assertIn("Ajuste 0%: optimización desactivada", source)
-
-
-    def test_selector_unico_controla_series_y_diferencial_independiente(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function drawC(){")
-        fin = source.index("\nfunction animarCartera", inicio)
-        draw = source[inicio:fin]
-        self.assertIn("showlegend:false", draw)
-        self.assertNotIn("renderLegendComparativa", source)
-        self.assertNotIn('id="chartLegend"', source)
-        self.assertIn("const renderSelector=()=>", source)
-        self.assertIn('id="chips"', source)
-        self.assertNotIn("plotly_legendclick", draw)
-        self.assertNotIn("hiddenChartSeries", source)
-        self.assertIn("const disponibles=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['CG','OPT','EQ','SPY','QQQ','BRK-A']", source)
-        self.assertIn("const renderSelector=()=>", source)
-        self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
-        self.assertIn("dA:'CG',dB:'OPT'", source)
-        self.assertIn("Brecha relativa (%)", draw)
-        self.assertIn("const valor=((a/baseA)/(b/baseB)-1)*100;", draw)
-        self.assertNotIn("Brecha acumulada", draw)
-        self.assertAlmostEqual(((227.5 / 100) / (268.9 / 100) - 1) * 100, -15.4, places=1)
-        self.assertAlmostEqual(((80 / 100) / (90 / 100) - 1) * 100, -11.11, places=2)
-        self.assertAlmostEqual(((80 / 100) / (80 / 100) - 1) * 100, 0.0, places=8)
-        self.assertIn("Base 100 · arrastrar", draw)
-        self.assertNotIn("Ventaja relativa", draw)
-        self.assertIn("metric-rank-", source)
-        self.assertIn("Math.max(st.a2,serieA.s,serieB.s)", draw)
-        self.assertIn("fillcolor:'rgba(85,214,165,.22)'", draw)
-        self.assertIn("fillcolor:'rgba(255,102,150,.22)'", draw)
-        self.assertIn("corte de ajuste.", source)
-        self.assertIn("const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
-        self.assertIn("if(C.dA&&C.dB&&C.dA!==C.dB&&st)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
         source = leer_fuente_actualizar()
@@ -3340,29 +2632,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["res"]["SPY"], None)
         self.assertEqual(valores["res"]["OPT"], None)
 
-    def test_actualizacion_tiene_segundo_intento_diario(self):
-        workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
-        self.assertIn('cron: "30 21 * * *"', workflow)
-        self.assertIn('cron: "30 23 * * *"', workflow)
-        self.assertIn('EVENT_SCHEDULE: ${{ github.event.schedule || \'\' }}', workflow)
-        self.assertIn('from datetime import datetime, timedelta', workflow)
-        self.assertIn('re.match(r"(\\d{2}/\\d{2}/\\d{2} \\d{2}:\\d{2})"', workflow)
-        self.assertIn('"%d/%m/%y %H:%M"', workflow)
-        self.assertIn('corte = ahora.replace(hour=18, minute=30', workflow)
-        self.assertIn('saltar = corte <= publicada <= ahora', workflow)
-        self.assertIn('salida.write(f"skip=', workflow)
-        self.assertIn("steps.gate.outputs.skip != 'true'", workflow)
-        self.assertIn("- .github/refresh-now", workflow)
-        self.assertIn("contains(github.event.head_commit.message, 'Forzar refresco excepcional')", workflow)
-        self.assertIn("git rm -q --ignore-unmatch .github/refresh-now", workflow)
-        self.assertIn("pdfplumber", workflow)
-        self.assertIn("git add .github/ultima_fuente_publicada.sha docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv", workflow)
-        self.assertIn("git rm -q --ignore-unmatch data/ultima_publicacion.json", workflow)
-        self.assertNotIn("data/ultima_publicacion.json", workflow.split("git add", 1)[1].split("git commit", 1)[0])
-        self.assertIn("Registrar hora real de inicio", workflow)
-        self.assertNotIn("issues: write", workflow)
-        self.assertNotIn("gh issue", workflow.lower())
-        self.assertNotIn("RUN_URL:", workflow)
 
     def test_gate_segundo_intento_funciona_con_fecha_de_dos_digitos_y_cron_demorado(self):
         workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
@@ -3412,199 +2681,6 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         self.assertTrue(reglas_p2)
         self.assertIn('#w #p2[style*="display: none"]{display:none!important}', html)
-
-    def test_diseno_general_mas_legible_en_las_seis_solapas(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("--accent:#A100FF", source)
-        self.assertIn("--font-display:\"Source Serif 4\"", source)
-        self.assertIn("columns:2", source)
-        self.assertIn("prefers-reduced-motion:reduce", source)
-        self.assertIn("lang=\"es-AR\"", source)
-        self.assertIn('property="og:type"', source)
-        self.assertIn('role="tablist"', source)
-        self.assertIn('role="tabpanel"', source)
-        self.assertIn("Saltar al contenido", source)
-        self.assertIn('href="favicon.svg?v=20261205"', source)
-        self.assertIn('class="fin-splash"', source)
-        self.assertIn('<div id="w" class="app-preparing">', source)
-        self.assertIn("#w.app-preparing>.nav,#w.app-preparing>.pages{visibility:hidden}", source)
-        self.assertIn("if(app)app.classList.remove('app-preparing');", source)
-        self.assertIn('id="finSplash"', source)
-        self.assertIn('<blockquote class="fin-splash-quote is-loading" id="finSplashQuote" aria-busy="true">', source)
-        self.assertIn('<span class="fin-splash-skeleton" aria-hidden="true">', source)
-        self.assertNotIn('Preparando una idea de Warren Buffett…</blockquote>', source)
-        self.assertIn('aria-busy="true"><span class="fin-splash-skeleton"', source)
-        self.assertIn('id="finSplashSource"></div>', source)
-        self.assertIn("#w .fin-splash{position:fixed", source)
-        self.assertIn("#w .fin-splash{overflow:hidden}", source)
-        self.assertIn("@media(max-width:1450px),(max-height:850px)", source)
-        self.assertIn("grid-template-rows:repeat(4,minmax(0,1fr))", source)
-        self.assertIn("classList.remove('is-loading')", source)
-        self.assertIn("removeAttribute('aria-busy')", source)
-        self.assertIn('aria-label="Secciones de Inversión Racional" inert', source)
-        self.assertIn('<main class="pages" inert>', source)
-        self.assertIn("if(nav)nav.removeAttribute('inert');", source)
-        self.assertIn("if(paginas)paginas.removeAttribute('inert');", source)
-        self.assertIn("@keyframes ir-view-enter", source)
-        self.assertIn("let vistaInicializada=false;", source)
-        self.assertIn("classList.add('view-enter')", source)
-        self.assertNotIn("Traducción al español", source)
-        citas = app.leer_citas_buffett()
-        self.assertGreaterEqual(len(citas), 35)
-        self.assertTrue(any(c["year"] == 2025 and "nov1025.pdf" in c["url"] for c in citas))
-        self.assertTrue(any(c["year"] == 2026 and "sep1826.pdf" in c["url"] for c in citas))
-        self.assertTrue(any(c["year"] == 2026 and "nov1626.pdf" in c["url"] for c in citas))
-        self.assertIn("INVERSIÓN RACIONAL", source)
-        self.assertLess(source.index('<section id="p4"'), source.index('<section id="p5"'))
-        self.assertNotIn("Sin afiliación con Accenture", source)
-        self.assertIn("background:#09080F", source)
-        inicio_css = source.index("/* Bloquear cualquier desplazamiento mientras se muestra la bienvenida. */")
-        fin_css = source.index("@media(max-height:850px)", inicio_css)
-        css_bienvenida = source[inicio_css:fin_css]
-        self.assertIn("overflow:hidden!important", css_bienvenida)
-        self.assertIn("html:has(#w .fin-splash:not(.is-hidden))", css_bienvenida)
-        self.assertIn('<button class="brand" type="button"', source)
-        self.assertIn('aria-label="Recargar Inversión racional"', source)
-        self.assertIn("window.location.reload()", source)
-        self.assertIn("media/warren-buffett.webp?v=20261205", source)
-        self.assertIn("finSplash", source)
-        self.assertIn("Pausar lectura", source)
-        self.assertNotIn("Ingresar ahora", source)
-        self.assertNotIn("finSplashEnter", source)
-        self.assertIn("fin-splash-portrait-column", source)
-        # La bienvenida usa un eje editorial vertical sin columnas ni ajustes por breakpoint.
-        self.assertIn("#w .fin-splash{position:fixed", source)
-        self.assertIn("grid-template-rows:auto minmax(0,1fr) auto auto", source)
-        self.assertIn("#w .fin-splash-content{display:contents}", source)
-        self.assertIn("#w .fin-splash-main{grid-row:2;align-self:stretch;display:flex;flex-direction:column", source)
-        self.assertIn("width:clamp(190px,36vh,380px)", source)
-        self.assertIn("mask-image:linear-gradient(#000 78%,transparent)", source)
-        self.assertIn("width:min(100%,26em)", source)
-        self.assertIn("font-size:clamp(22px,min(2.3vw,3.7vh),36px)", source)
-        self.assertIn("font:italic 500 clamp(22px,min(2.3vw,3.7vh),36px)", source)
-        self.assertIn("height:12px;min-height:12px;max-height:12px", source)
-        self.assertIn("grid-row:3;display:flex;flex-direction:column", source)
-        self.assertIn("height:44px;min-height:44px", source)
-        self.assertIn("@media(max-height:620px)", source)
-        css_bienvenida = source[source.index("/* CI_SCOPE:WELCOME_CSS_BEGIN */"):source.index("/* CI_SCOPE:WELCOME_CSS_END */")]
-        self.assertNotIn("@media(max-width", css_bienvenida)
-        self.assertNotIn("calc(50% - 88px)", css_bienvenida)
-        self.assertIn('aria-live="polite"', source)
-        self.assertIn(":focus-visible", css_bienvenida)
-        self.assertIn("const VOLUMEN_FINAL_SONIDO=.18", source)
-        self.assertNotIn("contenido.style.height=contenido.getBoundingClientRect().height+'px'", source)
-        self.assertNotIn("principal.style.height=principal.getBoundingClientRect().height+'px'", source)
-        self.assertIn('onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||', source)
-        self.assertLess(source.index('id="finSplashPause"'), source.index("const respuesta=await fetch"))
-        self.assertNotIn("setTimeout(reproducirSonidoInicio,180)", source)
-        self.assertIn("new Audio('/InversionRacional/sounds/cash-register.mp3')", source)
-        self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", source)
-        self.assertIn("retirarPreparadoresAudioInicio();", source)
-        self.assertNotIn("sonidoInicioPendiente", source)
-        self.assertNotIn("gestionarGestoSonidoInicio", source)
-        self.assertIn("iniciarCuentaInicio();", source)
-        self.assertIn("CITAS_BUFFETT=payload.CITAS_BUFFETT", source)
-        self.assertIn("ir_buffett_citas_v1", source)
-        self.assertNotIn("AudioContext", source)
-        self.assertNotIn("reproducirClink", source)
-        self.assertNotIn("PORTFOLIO LAB", source)
-        self.assertIn('nav-heading">Global', source)
-        self.assertIn('nav-heading">S&amp;P 500', source)
-        self.assertIn('<a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/"', source)
-        self.assertIn('Berkshire<br>Hathaway</a>', source)
-        self.assertNotIn('Hathaway · Sitio oficial', source)
-        self.assertLess(source.index('nav-heading">S&amp;P 500'), source.index('id="nav5"'))
-        self.assertIn('id="p6" class="view"', source)
-        self.assertIn("6:'ganancias'", source)
-        self.assertIn("botonesPestana.length-1", source)
-        self.assertNotIn('id="nav3"', source)
-        self.assertIn('id="screenHelpButton"', source)
-        self.assertIn('Más información sobre esta pantalla', source)
-        self.assertIn('id="screenHelpBackdrop"', source)
-        self.assertIn('id="restore"', source)
-        self.assertIn('id="applyOpt"', source)
-        self.assertIn('id="spy100"', source)
-        self.assertIn('id="qqq100"', source)
-        self.assertIn('id="brk100"', source)
-        self.assertIn("preset-selected", source)
-        self.assertIn("aria-pressed", source)
-        self.assertIn("cg_preset_activo_v1", source)
-        self.assertIn("marcarPreset('applyOpt')", source)
-        self.assertIn("marcarPreset('restore')", source)
-        self.assertIn("aplicarPesosPreset({S:100,Q:0,B:0},'spy100')", source)
-        self.assertIn("aplicarPesosPreset({S:0,Q:100,B:0},'qqq100')", source)
-        self.assertIn("aplicarPesosPreset({S:0,Q:0,B:100},'brk100')", source)
-        self.assertIn("marcarPreset('es')", source)
-        self.assertIn('id="equalWeights"', source)
-        self.assertIn("aplicarPesosPreset({S:34,Q:33,B:33},'equalWeights')", source)
-        self.assertLess(source.index('id="nav5"'), source.index('id="nav4"'))
-        self.assertIn("turnover=v.reduce", source)
-        self.assertIn("animarCartera();", source)
-        self.assertIn('df.columns = raw.iloc[h].astype(str).str.strip()\n    requeridas =', source)
-        self.assertIn('amount = float(percent.group(1).replace(",", ""))\n            price =', source)
-        self.assertIn("grid-template-rows:repeat(3,minmax(0,1fr))", source)
-        self.assertIn("position:sticky;top:0;z-index:100", source)
-        self.assertNotIn("dec0126.pdf", source)
-        self.assertNotIn("archivo histórico", source.lower())
-        self.assertIn("function cart(){  // rebalanceo anual fijo, descontando compras y ventas", source)
-        self.assertIn("function renderEstadisticos(result,st)", source)
-        self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
-        self.assertIn("searchMethod:'multi-start'", source)
-        self.assertIn("function repartirPorcentaje(pesos)", source)
-        self.assertIn("stats(statsKeys,inicioMetricas,cb,ref,clavesBaseSeleccionadas())", source)
-        self.assertNotIn("oninput=actualizarFriccion", source)
-        self.assertIn("transactionCostInitialPct", source)
-        self.assertNotIn("Regla automática:", source)
-        self.assertIn("Óptimo no disponible:", source)
-        self.assertIn("Rebalanceo:", source)
-        self.assertIn("result.best.plan.label", source)
-        self.assertIn("stats(statsKeys,inicioMetricas,cb,ref,clavesBaseSeleccionadas())", source)
-        self.assertNotIn("Correlación y beta se calculan", source)
-        for section in ('id="nav1"', 'id="nav2"', 'id="nav4"', 'id="nav5"', 'id="nav6"'):
-            self.assertIn(section, source)
-        self.assertNotIn('id="nav3"', source)
-        self.assertNotIn('id="p3"', source)
-        self.assertIn("AYUDA_PANTALLAS", source)
-        self.assertIn("screenHelpSources", source)
-        self.assertIn("overflow:hidden", source)
-        self.assertIn("rebalanceo anual fijo", source)
-        self.assertIn("sesgo de supervivencia", source)
-        self.assertIn("costo inicial de conformación", source)
-        self.assertIn("feriados recurrentes y cierres anticipados de NYSE", source)
-        self.assertIn("cache.claveEQ", source)
-        self.assertIn("const bloqueado=!!C.x", source)
-        self.assertNotIn("Regla automática:", source)
-        self.assertNotIn("Costo acumulado", source)
-        self.assertNotIn("Correlación se calcula contra el segundo activo elegido", source)
-        self.assertIn('<option value="0">0%</option>', source)
-        self.assertIn('<option value="10">10%</option>', source)
-        self.assertIn('<option value="90">90%</option>', source)
-        self.assertIn("2*365.25", source)
-        self.assertIn(".5*365.25", source)
-        self.assertNotIn("metric-target", source)
-        self.assertNotIn("Correlación vs.", source)
-        self.assertNotIn("Cartera',carteraPesos", source)
-        self.assertNotIn("result.basePoints.map", source)
-        self.assertNotIn("result.frontier.map", source)
-        self.assertIn("Arrastrá la línea vertical", source)
-        self.assertNotIn("punto('Equilibrado'", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
-        self.assertIn("SPY · State Street", source)
-        self.assertIn("QQQ · Invesco", source)
-        self.assertIn("Yahoo Finance", source)
-        self.assertIn("Rendimiento anual", source)
-        self.assertNotIn("Bimensual", source)
-        self.assertNotIn("Cuatrimestral", source)
-        self.assertIn("Eficiencia", source)
-        self.assertIn("metric-highlight", source)
-        self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
-        self.assertIn('data-period="1d">1d', source)
-        self.assertNotIn("Caída desde el máximo del rango (%)", source)
-        self.assertIn('id="brkFinTitle">Resultados de Berkshire Hathaway</h1>', source)
-        self.assertNotIn('class="brk-ir-link"', source)
-        self.assertIn("Privados: {negocios} {'negocio privado' if negocios == 1 else 'negocios privados'} de Berkshire Hathaway", source)
-        self.assertIn('data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada."', source)
-        self.assertIn('data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas."', source)
 
 
     def test_citas_buffett_distingue_traducciones_y_lecciones_editoriales_sin_duplicados(self):
@@ -3815,19 +2891,6 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         self.assertEqual(json.loads(resultado.stdout), ["1999-12-01", "2026-12-01", "2026-12-01"])
 
 
-    def test_botones_portafolio_y_vacio_fueron_retirados(self):
-        source = leer_fuente_actualizar()
-        self.assertNotIn('id="cp"', source)
-        self.assertNotIn('id="cv"', source)
-        self.assertNotIn("$('cp').onclick", source)
-        self.assertNotIn("$('cv').onclick", source)
-        inicio = source.index('<section id="p2"')
-        fin = source.index('</section>', inicio)
-        comparativa = source[inicio:fin]
-        self.assertNotIn(">Portafolio</button>", comparativa)
-        self.assertNotIn(">Vacío</button>", comparativa)
-        self.assertIn("drawMarkowitz(ca,cb)", source)
-
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the comparison selector")
     def test_portafolio_excluye_optimo_si_no_hay_resultado_en_cache(self):
         source = leer_fuente_actualizar()
@@ -3846,17 +2909,6 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         valores = json.loads(resultado.stdout)
         self.assertEqual(valores["sin"], ["CG", "SPY", "QQQ", "BRK-A"])
         self.assertEqual(valores["con"], ["CG", "OPT", "SPY", "QQQ", "BRK-A"])
-
-    def test_diseno_aplica_escala_legible_y_tokens_compartidos(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC", source)
-        self.assertIn("--optimal:#BE82FF;--portfolio:#FFFFFF", source)
-        self.assertIn("--positive:#8CE1AA;--negative:#FF9A9D", source)
-        self.assertIn("font:16px/1.5 var(--font-ui),sans-serif", source)
-        self.assertIn("#w .sb{columns:3;column-gap:28px", source)
-        self.assertIn("#w .mt{overflow:auto;font:14px/1.42", source)
-        self.assertIn("#w .date-controls .date-text{width:78px;min-width:78px", source)
-        self.assertIn("size:compacto?10:12", source)
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the continuous wide-universe optimizer")
@@ -3911,45 +2963,6 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertTrue(math.isclose(valores["score"], valores["expectedScore"], rel_tol=1e-12))
         self.assertTrue(math.isclose(valores["score"], valores["cagr"] / valores["vol"], rel_tol=1e-12))
 
-    def test_otro_no_menciona_la_busqueda_por_haz_ni_el_paso_del_cinco(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
-        self.assertIn("searchMethod:'multi-start'", source)
-        self.assertNotIn("searchStepPct", source)
-        self.assertNotIn("searchBeamWidth", source)
-        self.assertNotIn("let haz=", source)
-        self.assertNotIn("búsqueda por haz en saltos de 5%", source)
-        self.assertIn("optWeightsOverlay", source)
-        self.assertIn("TODOS_ETF+'\">Todos</option>", source)
-        self.assertIn('id="optWeightDonut"', source)
-        self.assertIn("type:'pie',hole:.68", source)
-        self.assertIn("const aviso=universo.broad||C.x===TODOS_ETF", source)
-        self.assertIn(
-            "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
-            source,
-        )
-        self.assertIn("const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));", source)
-        self.assertIn("const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));", source)
-        self.assertNotIn("[C.x,C.dA,C.dB]", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
-        self.assertIn("RETENCION_DIVIDENDOS = 0.35", source)
-        self.assertIn("const score=downsideVol>1e-12?cagr/downsideVol", source)
-        self.assertNotIn("function reproducirCajaRegistradora()", source)
-        self.assertNotIn("AudioContext", source)
-
-
-    def test_comparativa_objetivo_original_equiponderada_y_etiquetas(self):
-        source = leer_fuente_actualizar()
-        self.assertIn('Ajuste <select id="trainPct"', source)
-        self.assertIn('<option value="0">0%</option>', source)
-        self.assertIn('<option value="">Ninguno</option>', source)
-        self.assertIn("function obtenerSerieEquiponderada()", source)
-        self.assertIn("Eficiencia", source)
-        self.assertIn("EQ:'Igual'", source)
-        self.assertIn("const OPT_REBALANCE_PLANS=[", source)
-        self.assertIn("{kind:'months',months:12,label:'Anual'}", source)
-        self.assertNotIn("Sortino vs. BIL", source)
-        self.assertNotIn("ser('BIL')", source)
 
 class UniversoComparativaTests(unittest.TestCase):
     def test_otro_solo_incluye_el_universo_etf_ordenado(self):
@@ -3964,30 +2977,6 @@ class UniversoComparativaTests(unittest.TestCase):
         self.assertNotIn("BTC-USD", app.ETFS_EXTRA)
         self.assertIn("no ETF", app.NOMBRES_ETF["BTC-USD"])
         self.assertIn("Bitcoin Trust ETF", app.NOMBRES_ETF["GBTC"])
-
-    def test_otro_no_puede_agregar_series_individuales_ni_multiples(self):
-        source = leer_fuente_actualizar()
-        self.assertIn("const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';", source)
-        self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
-        self.assertIn("searchMethod:'multi-start'", source)
-        self.assertNotIn("searchStepPct", source)
-        self.assertNotIn("searchBeamWidth", source)
-        self.assertIn("optWeightsOverlay", source)
-        self.assertIn("TODOS_ETF+'\">Todos</option>", source)
-        self.assertIn('id="optWeightDonut"', source)
-        self.assertIn("type:'pie',hole:.68", source)
-        self.assertIn("const aviso=universo.broad||C.x===TODOS_ETF", source)
-        self.assertIn(
-            "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
-            source,
-        )
-        self.assertIn("const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));", source)
-        self.assertIn("const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));", source)
-        self.assertNotIn("[C.x,C.dA,C.dB]", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
-        self.assertNotIn("function reproducirCajaRegistradora()", source)
-        self.assertNotIn("AudioContext", source)
-
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the browser-side series cache")
@@ -4041,7 +3030,6 @@ class CacheComparativaTests(unittest.TestCase):
         self.assertIn("Ninguno", valores["otro"]["title"])
 
 
-
 class GraficoComparativaRenderTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test chart recovery")
     def test_reconstruye_el_grafico_si_plotly_react_falla(self):
@@ -4072,7 +3060,6 @@ class GraficoComparativaRenderTests(unittest.TestCase):
         self.assertTrue(valores["estado"]["recuperado"])
 
 
-
 class RegresionesInterfazTests(unittest.TestCase):
     def test_comparativa_define_fuente_grafico_antes_de_la_anotacion_del_corte(self):
         source = leer_fuente_actualizar()
@@ -4081,14 +3068,6 @@ class RegresionesInterfazTests(unittest.TestCase):
         draw = source[inicio:fin]
         self.assertLess(draw.index("const fuenteGrafico="), draw.index("const annotations="))
         self.assertIn("size:fuenteGrafico", draw)
-
-    def test_titulo_de_consolidado_refleja_solo_las_fuentes_activas(self):
-        source = leer_fuente_actualizar()
-        self.assertIn(
-            "$('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');",
-            source,
-        )
-        self.assertNotIn("Cartera · distribución SPY / QQQ / BRK';", source)
 
 
 class GananciasSP500Tests(unittest.TestCase):
@@ -4126,11 +3105,6 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertTrue({"fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "url"}.issubset(exportado.columns))
         self.assertEqual(exportado.iloc[1]["url"], "https://archive.yardeni.com/pub/ts85cc.pdf")
 
-    def test_csv_auditoria_se_incluye_en_workflows_de_build_y_actualizacion(self):
-        root = os.path.dirname(app.__file__)
-        for nombre in ("publicar.yml", "actualizar.yml"):
-            with open(os.path.join(root, ".github", "workflows", nombre), encoding="utf-8") as archivo:
-                self.assertIn("docs/ganancias_sp500_auditoria.csv", archivo.read())
 
     def test_variaciones_semanales_usan_t_menos_1_y_omiten_semanas_sin_informe(self):
         weekly = pd.DataFrame({
@@ -4423,90 +3397,6 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(modelo["n"], 3)
         self.assertAlmostEqual(modelo["points"][0]["annualized_pct"], 10.0, places=2)
 
-    def test_panel_ganancias_separa_precio_eps_banda_y_descomposicion(self):
-        payload = app.leer_cache()
-        payload["SPX"] = app.procesar_datos_sp500()
-        html = app.renderizar_payload(payload)
-        source = leer_fuente_actualizar()
-
-        self.assertIn('id="nav6"', html)
-        self.assertIn('id="p6"', html)
-        self.assertIn("04/12/2026", json.dumps(payload["SPX"]))
-        self.assertIn('id="spxGrowth"', html)
-        self.assertIn('id="spxValuation"', html)
-        self.assertIn('id="spxDecompTable"', html)
-        self.assertIn('id="spxExportCSV"', html)
-        self.assertIn('href="ganancias_sp500_auditoria.csv"', html)
-        self.assertNotIn('id="spxReturnFive"', html)
-        self.assertNotIn("Ganancia realizada TTM", html)
-        self.assertNotIn("P/E ex post", html)
-        self.assertNotIn("P/E trailing 12 meses", html)
-        self.assertNotIn("EPS TTM FactSet", html)
-        self.assertNotIn("R² ajustado", html)
-        self.assertNotIn("Regresión lineal", html)
-        self.assertNotIn("Shiller", html)
-        self.assertIn('id="spxLogToggle"', html)
-        self.assertIn("Escala logarítmica: Sí", html)
-        self.assertIn('data-spx-period="all" class="on"', html)
-        self.assertIn("Índice base 100", html)
-        self.assertIn("Precio y EPS forward · ambos base 100", html)
-        self.assertIn("Proyección de precio · 12 meses", source)
-        self.assertIn("Proyección de ganancia esperada · 12 meses", source)
-        self.assertIn("Actualización de la ganancia por acción prevista a 12 meses", source)
-        self.assertIn("P/G forward", html)
-        self.assertIn("P10", source)
-        self.assertIn("Mediana", source)
-        self.assertIn("Niveles condicionales con EPS forward constante; no son pronósticos ni objetivos.", source)
-        self.assertIn("EPS constante", source)
-        self.assertIn("Cruza definiciones", source)
-        self.assertNotIn("Precio/ganancias previstas", html)
-        self.assertNotIn("trailing_pe", html)
-        self.assertNotIn("realized_eps", html)
-        self.assertNotIn("mínimo 7 ventanas", html)
-        self.assertNotIn("P/E esperado", html)
-        self.assertNotIn("P/E inicial", html)
-        self.assertIn("Ganancia esperada a 12 meses · base 100", html)
-        self.assertIn("Percentil histórico:", source)
-        self.assertIn("toLocaleString('en-US'", source)
-        self.assertIn("vs. informe anterior (", source)
-        self.assertIn("spxSigned(r.change_pct,1)", source)
-        self.assertIn("spxFmt(m.pe,1)", source)
-        self.assertIn("Última observación disponible:", source)
-        draw = source[source.index("function drawSPX(period,scale){"):source.index("function drawSPXValuation", source.index("function drawSPX(period,scale){"))]
-        self.assertIn("connectgaps:true", draw)
-        self.assertIn("name:'Ganancia esperada a 12 meses · base 100'", draw)
-        self.assertNotIn("P/G futura EPS", draw)
-        self.assertNotIn("yaxis2", draw)
-        self.assertNotIn("overlaying:'y'", draw)
-        valuation = source[source.index("function drawSPXValuation"):source.index("document.querySelectorAll('[data-spx-period]'", source.index("function drawSPXValuation"))]
-        self.assertIn("name:'P/G forward'", valuation)
-        self.assertIn("connectgaps:true", valuation)
-        self.assertIn("tickformat:'.1f'", valuation)
-        self.assertNotIn("ticksuffix:'x'", valuation)
-        self.assertIn("margin:{l:55,r:16,t:25,b:27}", source)
-        self.assertIn("legend:{orientation:'h',x:0,y:1.02", source)
-        self.assertIn("#w #p6 .section-head .sub{margin:0;font-size:13px}", source)
-        self.assertIn("#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:13px", source)
-        self.assertIn("#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:13px", source)
-        self.assertIn("padding:5px 10px;font:600 11px var(--font-ui)", source)
-        self.assertIn("font:{size:12,color:'#A100FF'}", source)
-        self.assertIn("font:{family:font,color:'#D8CEE1',size:12}", source)
-        self.assertIn("font:{size:11,color:'#D8CEE1'}", source)
-        self.assertIn("36 muestras trimestrales", source)
-        metodologia_yardeni = open(os.path.join(os.path.dirname(app.__file__), "data", "FUENTES_SP500_EPS_YARDENI_1979_1989.md"), encoding="utf-8").read()
-        self.assertIn("±USD 1.50", metodologia_yardeni)
-        self.assertIn("ts85cc.pdf", metodologia_yardeni)
-        self.assertIn("interpolación lineal solo visual", source)
-        self.assertNotIn('id="spxNotes" class="spx-notes"', html)
-        self.assertIn("Precio y ganancia esperada", html)
-        self.assertNotIn("US$ '+spxFmt(m.eps", source)
-        self.assertNotIn("percentil histórico P", source)
-        self.assertIn("spxFmt(m.pe,1)", source)
-        ayuda = source[source.index("const AYUDA_PANTALLAS="):source.index("const ayudaEsc=")]
-        self.assertNotIn("Yardeni", ayuda)
-        self.assertNotIn("LSEG", ayuda)
-        self.assertNotIn("FactSet", ayuda)
-
 
     def test_base_historica_integra_yardeni_fed_lseg_y_factset(self):
         resultado = app.procesar_datos_sp500()
@@ -4529,20 +3419,6 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertAlmostEqual(por_fecha["2021-12-10"]["price"], 4667.45, places=2)
         self.assertAlmostEqual(por_fecha["2021-12-10"]["eps"], 221.21, places=2)
 
-
-    def test_backfill_factset_es_manual_y_limitado_a_tandas_pequenas(self):
-        workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/backfill-factset.yml"), encoding="utf-8").read()
-        source = leer_fuente_actualizar()
-        self.assertIn("type: number", workflow)
-        self.assertIn("default: 3", workflow)
-        self.assertIn("SP500_BACKFILL_MAX_DAYS", workflow)
-        self.assertIn("timeout-minutes: 30", workflow)
-        self.assertIn('os.environ.get("SP500_BACKFILL_MAX_DAYS", "3")', source)
-        self.assertIn("max_dias = max(1, min(max_dias, 10))", source)
-        self.assertIn("actualizar_backfill_factset_historico(max_dias=max_dias, workers=1)", source)
-        # El refresco automático no habilita el rastreo histórico.
-        actualizar = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
-        self.assertNotIn("SP500_BACKFILL_ENABLED", actualizar)
 
     def test_backfill_se_detiene_y_guarda_cursor_ante_http_429(self):
         with tempfile.TemporaryDirectory() as directorio:

@@ -2578,7 +2578,6 @@ def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribu
 # ---------- salida ----------
 HTML_T = r'''
 <style>
-/* CI_SCOPE:CSS_BEGIN */
 #w{--bg:#FFFFFF;--sf:#FFFFFF;--bd:#E5E5E5;--tx:#f3f7f8;--t2:#202020;--t3:#666666;--ac:#A100FF;--active:#80e28e;color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--tx);background:var(--bg);padding:8px;box-sizing:border-box;width:100%;height:100vh;min-height:0;overflow:hidden;margin:0;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px}
 #w *{box-sizing:border-box}
 #w .nav{position:sticky;top:8px;align-self:start;height:calc(100vh - 16px);display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--sf);border:1px solid var(--bd);border-radius:12px}
@@ -3237,7 +3236,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div,#w .gr>div:hover{transform:none;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.13)}
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
-/* CI_SCOPE:WELCOME_CSS_BEGIN */
 #w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:stretch;justify-items:center;gap:0;overflow:hidden;padding:0 clamp(12px,2.4vw,34px) clamp(2px,.35vh,6px);background:#08070D url("media/finance-welcome-bg.svg?v=20261208") center/cover no-repeat;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash-content{display:contents}
@@ -3341,7 +3339,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-paused .fin-splash-controls{position:relative}
 #w .fin-splash.is-paused .fin-splash-status{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%)}
 #w .fin-splash.is-entering .fin-splash-status{position:static;transform:none}
-/* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
   #w #p3 .mt{padding:9px 11px;font-size:13px;line-height:1.3}
@@ -4526,10 +4523,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w .narrativa-thermo td:first-child{min-width:120px}
  #w .narrativa-spark{min-width:55px}
 }
-/* CI_SCOPE:CSS_END */
 </style>
 <div id="w" class="app-preparing">
-<!-- CI_SCOPE:WELCOME_HTML_BEGIN -->
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
  <div class="fin-splash-content">
   <div class="fin-splash-brand-column">
@@ -4562,7 +4557,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <p class="fin-splash-legal">Proyecto independiente y sin fines comerciales. Contenido informativo y educativo: no constituye asesoramiento financiero, recomendación personalizada ni oferta de compra o venta de activos. Los datos pueden contener errores o demoras y no se garantiza su integridad o actualidad. Cada usuario es responsable de sus decisiones.</p>
  </div>
 </div>
-<!-- CI_SCOPE:WELCOME_HTML_END -->
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de Inversión Racional" inert>
  <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio"><img src="favicon.svg?v=20261205" alt="" aria-hidden="true"><span>Inversión racional</span></button>
@@ -4714,7 +4708,6 @@ let finSplash=$('finSplash');
 let finSplashPausado=!!finSplashEstadoTemprano.paused,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
 let finSplashDuracion=12000,finSplashRestante=finSplashDuracion;
 const FIN_SPLASH_FADE_MS=1000;
-/* CI_SCOPE:WELCOME_JS_EARLY_BEGIN */
 function pintarCuentaInicio(){
  const segundos=Math.ceil(finSplashRestante/1000);
  const numero=$('finSplashSeconds'),arco=$('finSplashCount'),pausa=$('finSplashPause'),etiqueta=$('finSplashPauseLabel');
@@ -4764,7 +4757,6 @@ try{
 }
 const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
  AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
-/* CI_SCOPE:WELCOME_JS_EARLY_END */
 async function cargarNarrativa(){
  try{
   const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256),{credentials:'same-origin',cache:'no-store'});
@@ -4778,9 +4770,7 @@ async function cargarNarrativa(){
  }
 }
 const NARRATIVA=await cargarNarrativa();
-/* CI_SCOPE:WELCOME_JS_INIT_BEGIN */
 const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada':'Ingresás en unos segundos';
-/* CI_SCOPE:WELCOME_JS_INIT_END */
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
@@ -4974,7 +4964,6 @@ async function obtenerClaveHistorialBuffett(){
     return {hash:'local',identificada:false};
   }
 }
-/* CI_SCOPE:WELCOME_JS_BEGIN */
 const CITA_BUFFETT_ACTUAL=await (async function(){
   const {hash:ipHash}=await obtenerClaveHistorialBuffett();
   const clave='ir_buffett_citas_v2';
@@ -5024,7 +5013,6 @@ finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.
 finSplashRestante=finSplashDuracion;
 finSplashListo=true;
 pintarCuentaInicio();
-/* CI_SCOPE:WELCOME_JS_END */
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
@@ -5197,7 +5185,7 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
   });
 }
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
-  /* CI_SCOPE:CHART_LABEL_STYLE_BEGIN */textfont:{size:labelSize,color:'#D7B8FF'},/* CI_SCOPE:CHART_LABEL_STYLE_END */
+  textfont:{size:labelSize,color:'#D7B8FF'},
   texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
@@ -7202,7 +7190,6 @@ function animarRetratoIngreso(){
     paso();
   });
 }
-/* CI_SCOPE:WELCOME_JS_CLOSE_BEGIN */
 function cerrarBienvenida(){
   if(finSplashCerrado)return;
   finSplashCerrado=true;
@@ -7252,7 +7239,6 @@ function cerrarBienvenida(){
     window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);
   });
 }
-/* CI_SCOPE:WELCOME_JS_CLOSE_END */
 function avanzarCuentaInicio(ahora){
  if(finSplashCerrado||finSplashPausado||!finSplashListo)return;
  if(finSplashUltimoTick)finSplashRestante-=Math.min(250,ahora-finSplashUltimoTick);

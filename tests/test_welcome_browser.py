@@ -1,5 +1,6 @@
 import functools
 import json
+import os
 import importlib.util
 import threading
 import subprocess
@@ -39,6 +40,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         build = subprocess.run(
             [sys.executable, str(ROOT / "actualizar.py"), "--build-from-cache"],
             cwd=str(ROOT), capture_output=True, text=True,
+            env={**os.environ, "IR_SKIP_NARRATIVA": "1"},
         )
         if build.returncode:
             raise RuntimeError("Could not generate current browser-test page: " + build.stdout + build.stderr)
@@ -50,7 +52,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         cls.server_thread.start()
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(headless=True)
+        cls.browser = cls.playwright.chromium.launch(
+            headless=True, channel=os.environ.get("IR_BROWSER_CHANNEL") or None)
 
     @classmethod
     def tearDownClass(cls):

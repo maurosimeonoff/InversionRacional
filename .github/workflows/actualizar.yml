@@ -88,7 +88,10 @@ jobs:
       - name: Dependencias de generación
         if: steps.gate.outputs.skip != 'true'
         # Incluye pypdf y pdfplumber; Selenium y Playwright se reservan para pruebas de navegador.
-        run: pip install -q -r requirements-runtime.txt
+        run: |
+          # torch solo CPU: evita bajar las librerías CUDA en cada corrida
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements-runtime.txt
       - name: Generar página
         if: steps.gate.outputs.skip != 'true'
         env:
@@ -122,12 +125,10 @@ jobs:
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          source_sha="$(git rev-parse HEAD)"
-          printf '%s\n' "$source_sha" > .github/ultima_fuente_publicada.sha
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
-          git add .github/ultima_fuente_publicada.sha docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
           if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
           if [ -s data/sp500_forward_pe_lseg.csv ]; then
             git add data/sp500_forward_pe_lseg.csv

@@ -6,4 +6,4 @@ lxml
 pypdf
 pdfplumber
 yfinance
-playwright
+playwright==1.63.0
