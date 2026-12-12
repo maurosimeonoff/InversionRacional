@@ -3289,24 +3289,24 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 /* Composición editorial centrada: marca, retrato, cita y controles en un mismo eje. */
 #w .fin-splash{grid-template-rows:minmax(0,1fr);padding:clamp(14px,2.2vh,24px) clamp(18px,3vw,48px) clamp(8px,1.5vh,16px)}
 #w .fin-splash-content{display:grid;width:min(100%,1280px);height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:0}
-#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:100%;padding:0 0 clamp(10px,1.6vh,16px);text-align:center}
+#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:100%;padding:clamp(18px,3vh,28px) 0 clamp(4px,.6vh,7px);text-align:center}
 #w .fin-splash-brand{font-size:clamp(12px,.95vw,17px);letter-spacing:.28em;text-align:center}
 #w .fin-splash-brand::after{left:50%;right:auto;bottom:-9px;transform:translateX(-50%);width:42px}
 #w .fin-splash-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-width:0;min-height:0}
 #w .fin-splash-portrait-column{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0}
-#w .fin-splash-portrait{width:clamp(230px,42vh,390px);align-self:center}
-#w .fin-splash-copy{align-items:center;justify-content:flex-start;width:min(100%,min(1100px,78vw));margin-top:clamp(2px,.5vh,6px);font-size:clamp(21px,min(2vw,3.35vh),32px);text-align:center}
+#w .fin-splash-portrait{width:clamp(190px,34vh,330px);align-self:center}
+#w .fin-splash-copy{align-items:center;justify-content:flex-start;width:min(100%,min(1100px,78vw));margin-top:clamp(2px,.35vh,4px);font-size:clamp(21px,min(2vw,3.35vh),32px);text-align:center}
 #w .fin-splash-kicker{justify-content:center;margin-bottom:clamp(8px,1.2vh,12px);font-size:clamp(10px,.68vw,12px);text-align:center}
 #w .fin-splash-quote-count{font-size:clamp(10px,.68vw,12px)}
-#w .fin-splash-quote{width:100%;max-width:100%;min-height:2.56lh;font:italic 500 1em/1.28 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance}
+#w .fin-splash-quote{width:100%;max-width:100%;min-height:3.6lh;height:auto;overflow:visible;font:italic 500 1em/1.2 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance}
 #w .fin-splash-skeleton{align-items:center;justify-content:center;gap:clamp(7px,.9vh,10px)}
 #w .fin-splash-skeleton i{flex-basis:7px;height:7px;background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
-#w .fin-splash-source{justify-content:center;margin-top:clamp(8px,1.2vh,12px);font-size:clamp(10px,.68vw,12px)}
-#w .fin-splash-controls{grid-column:1;grid-row:3;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;width:auto;max-width:100%;margin:clamp(8px,1.3vh,12px) 0 0}
+#w .fin-splash-source{justify-content:center;margin-top:clamp(5px,.8vh,8px);font-size:clamp(10px,.68vw,12px)}
+#w .fin-splash-controls{grid-column:1;grid-row:3;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;width:auto;max-width:100%;margin:clamp(3px,.6vh,6px) 0 0}
 #w .fin-splash-pause{height:44px;min-height:44px;font-size:11px;gap:9px}
 #w .fin-splash-count{flex-basis:28px;width:28px;height:28px}
 #w .fin-splash-status{width:auto;height:12px;min-height:12px;max-height:12px;line-height:12px;text-align:left;font-size:10px}
-#w .fin-splash-legal{grid-column:1;grid-row:4;max-width:900px;margin:clamp(10px,1.8vh,16px) auto 0;font-size:clamp(10px,.62vw,11px)}
+#w .fin-splash-legal{display:block;grid-column:1;grid-row:4;max-width:900px;margin:clamp(3px,.6vh,6px) auto 0;font-size:clamp(9px,.62vw,10px);line-height:1.3}
 }
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
