@@ -5131,10 +5131,10 @@ const AYUDA_PANTALLAS={
   },
   7:{
     titulo:'Noticias de cartera',
-    bajada:'Seguimiento de publicaciones oficiales vinculadas con Berkshire y los principales componentes de SPY y QQQ.',
-    para:'<ul><li>La pantalla prioriza presentaciones ante la SEC, comunicaciones de política monetaria y estadísticas oficiales de inflación y empleo.</li><li>Cada novedad se resume en una oración en castellano y enlaza el documento o comunicado original.</li></ul>',
-    lectura:'<ul><li>BRK identifica presentaciones de Berkshire Hathaway; SPY y QQQ señalan compañías seguidas por su relevancia en esos índices; los comunicados macro se asignan a los tres.</li><li>Las publicaciones se ordenan por fecha, sin puntajes de atención ni comparaciones con movimientos de precios.</li></ul>',
-    premisas:'<ul><li>El corte incluye solo publicaciones de las últimas 24 horas y una lista acotada de grandes emisores; no representa la totalidad de las tenencias ni las ponderaciones actuales de los ETF.</li><li>Una presentación oficial acredita que se publicó un documento, no que su contenido vaya a modificar el valor de mercado ni que implique una señal de compra o venta.</li></ul>'
+    bajada:'Publicaciones primarias y oficiales relacionadas con Berkshire, el S&P 500, el Nasdaq-100 y sus principales emisores.',
+    para:'<ul><li>Se siguen comunicados de Berkshire Hathaway, S&P Dow Jones Indices, Nasdaq, Reserva Federal y BLS, junto con novedades financieras y de gobierno corporativo de emisores relevantes como NVIDIA y Meta.</li><li>Cada publicación se resume en una sola oración en castellano, con organismo, fecha y enlace al texto original.</li></ul>',
+    lectura:'<ul><li>BRK identifica noticias de Berkshire; SPY, hechos del S&P 500 o de compañías relevantes de ese universo; QQQ, novedades del Nasdaq-100 o de emisores relevantes de ese índice; las publicaciones macro se vinculan con los tres.</li><li>La lista se ordena cronológicamente y no asigna puntajes de atención ni interpreta movimientos de precios.</li></ul>',
+    premisas:'<ul><li>La ventana es de 24 horas cuando la fuente informa fecha y hora; las publicaciones que solo indican fecha se aceptan únicamente si corresponden al día de la captura y se muestran sin horario.</li><li>Los emisores seguidos son una selección representativa, no todas las tenencias ni sus ponderaciones actuales; una publicación oficial acredita un hecho comunicado, no su impacto futuro en la cotización.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -6903,12 +6903,12 @@ function estadoNarrativa(){
  const feeds=NARRATIVA.feeds||{};
  if(NARRATIVA.status==='unavailable')return 'La captura oficial no está disponible; no se muestran noticias de medios secundarios.';
  if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva el último corte oficial válido.';
- if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||8)+' fuentes oficiales respondieron.';
+ if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||7)+' fuentes oficiales respondieron.';
  return '';
 }
 function pieNarrativa(){
  const feeds=NARRATIVA.feeds||{};
- return 'Actualizado '+escaparNarrativa(NARRATIVA.updated||NARRATIVA.checked||'s/d')+' (Buenos Aires) · Fuentes oficiales: '+Number(feeds.active||0)+'/'+Number(feeds.total||8)+' · Corte móvil de 24 horas.';
+ return 'Actualizado '+escaparNarrativa(NARRATIVA.updated||NARRATIVA.checked||'s/d')+' (Buenos Aires) · Fuentes oficiales: '+Number(feeds.active||0)+'/'+Number(feeds.total||7)+' · Corte móvil de 24 horas.';
 }
 function cerrarDetalleNarrativa(){
  const overlay=$('narrativaDetailBackdrop');
