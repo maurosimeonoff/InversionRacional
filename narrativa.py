@@ -43,7 +43,8 @@ NOISE = re.compile(
     r"sell|wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|"
     r"giveaway|sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
     r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|watch live|watch now|"
-    r"market talk|economic calendar|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
+    r"market talk|economic calendar|chart of the week|proxies|proxy|correlation|market strategists? should be bolder|"
+    r"stock.?market winners|winners are revealing themselves|where to look|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
     r"president|prime minister|parliament|rise to power|shareholders? vote|political|"
     r"politician|minister|voters)\b",
     re.I,
@@ -250,6 +251,35 @@ def corregir_castellano(value):
     return value
 
 
+
+def clave_traduccion(text):
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").casefold()).strip()
+
+
+TRADUCCIONES_DIRECTAS = {
+    "plunging us bank stocks flash a dangerous sign for markets":
+        "La fuerte caída de las acciones bancarias estadounidenses enciende una señal de alerta para los mercados.",
+    "iran expands attacks to throttle gulf oil exports":
+        "Irán amplía sus ataques para frenar las exportaciones de petróleo del Golfo.",
+    "the bitcoin faithful are losing their religion and cashing out":
+        "Los inversores más fieles de bitcoin empiezan a perder la fe y a retirar sus ganancias.",
+    "abu dhabi wants wall street to bring more than just money":
+        "Abu Dabi busca que Wall Street aporte algo más que capital.",
+    "blackrock pictet see european stocks trailing in ai revival":
+        "BlackRock y Pictet consideran que las acciones europeas quedan rezagadas en el repunte de la inteligencia artificial.",
+    "vistry shareholders balk at housebuilder s 500mn cash call":
+        "Los accionistas de Vistry rechazan la nueva solicitud de capital de 500 millones de libras de la constructora.",
+    "mps pension fund pulls blackrock equity investments":
+        "El fondo de pensiones de los diputados británicos retira sus inversiones en acciones de BlackRock.",
+}
+
+
+def traducir_argos(text, fallback):
+    clave = clave_traduccion(text)
+    if clave in TRADUCCIONES_DIRECTAS:
+        return TRADUCCIONES_DIRECTAS[clave]
+    return corregir_castellano(fallback.translate(text))
+
 def translator():
     # MarianMT es el traductor principal; Argos queda como respaldo local.
     try:
@@ -261,21 +291,10 @@ def translator():
         model = MarianMTModel.from_pretrained(model_name).cpu()
         model.eval()
 
-        traducciones_directas = {
-            "gold recovers at the end of week as dollar oil prices slide":
-                "El oro repunta al cierre de la semana, mientras retroceden el dólar y el petróleo.",
-            "tech stocks stabilise after sharp sell off":
-                "Las acciones tecnológicas se estabilizan tras una fuerte ola de ventas.",
-            "fed s goolsbee says inflation is at best stalled out":
-                "Goolsbee, de la Reserva Federal, afirma que la inflación está, como mínimo, estancada.",
-            "nvidia is changing the way it supplies its new chips here s what that could mean for revenue":
-                "Nvidia está modificando la forma en que suministra sus nuevos chips; esto podría afectar sus ingresos.",
-        }
-
         def convert_marian(text):
-            clave = re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
-            if clave in traducciones_directas:
-                return traducciones_directas[clave]
+            clave = clave_traduccion(text)
+            if clave in TRADUCCIONES_DIRECTAS:
+                return TRADUCCIONES_DIRECTAS[clave]
             batch = tokenizer([text], return_tensors="pt", truncation=True, max_length=128)
             with torch.inference_mode():
                 generated = model.generate(**batch, num_beams=4, max_new_tokens=96)
@@ -304,7 +323,7 @@ def translator():
             fallback = en.get_translation(es) if en and es else None
         if fallback is None:
             raise RuntimeError("No se pudo activar la traducción local.") from error
-        return lambda text: corregir_castellano(fallback.translate(text))
+        return lambda text: traducir_argos(text, fallback)
 
 def read_history():
     try:
