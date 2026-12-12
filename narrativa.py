@@ -42,9 +42,9 @@ SOURCES = {
     "Nasdaq": ("Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?category=Markets", None),
     "CNBC": ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", None),
     "BBC": ("BBC", "https://feeds.bbci.co.uk/news/business/rss.xml", None),
-    "The Guardian": ("The Guardian", "https://www.theguardian.com/business/rss", None),
+    "Investing.com": ("Investing.com", "https://www.investing.com/rss/news_25.rss", None),
     "New York Times": ("New York Times", "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml", None),
-    "Yahoo Finance": ("Yahoo", "https://finance.yahoo.com/news/rssindex", None),
+    "Federal Reserve": ("Federal Reserve", "https://www.federalreserve.gov/feeds/press_all.xml", None),
 }
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; InversionRacional/2.0; +https://maurosimeonoff.github.io/InversionRacional/)",
@@ -52,13 +52,13 @@ HEADERS = {
 }
 STOP = set("""a an the and or but of for to in on at by with from as after before amid over under into across against its their his her they them it this that these those is are was were be been being have has had will would could should can may might says said say according new latest today live update updates more less than about between while during ahead back down up higher lower market markets stock stocks investor investors wall street global daily week year years what how why""".split())
 NOISE = re.compile(
-    r"\b(personal finance|retirement|retire|401k|ira|tax.?loss harvesting|mutual funds|"
+    r"\\b(personal finance|financial advisor|financial adviser|financial planning|retirement|retire|401k|ira|tax.?loss harvesting|mutual funds|"
     r"my financial adviser|my financial advisor|my portfolio|how should i|should i sell|"
     r"wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|giveaway|"
     r"sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
     r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|"
     r"watch live|watch now|market talk|economic calendar|chart of the week|stock.?market winners|"
-    r"where to look|stocks? that were up at least|shareholders? vote|celebrity|horoscope)\b",
+    r"where to look|stocks? that were up at least|shareholders? vote|celebrity|horoscope|hemp|cannabis|thc)\\b",
     re.I,
 )
 MARKET_TITLE = re.compile(
@@ -70,7 +70,7 @@ MARKET_TITLE = re.compile(
     r"revenue|profits?|dividends?|valuation|valuations|sell.?off|rally|credit spreads?|"
     r"market cap|initial public offering|ipo|buybacks?|tariffs?|trade deficit|trade war|"
     r"central bank|monetary policy|fiscal policy|economic growth|recession|manufacturing|"
-    r"pmi|business activity|bank(?:s|ing)?|merger|acquisition|semiconductor|chipmaker|"
+    r"pmi|business activity|economic|mining|miners?|bank(?:s|ing)?|merger|acquisition|semiconductor|chipmaker|"
     r"technology stocks?|ai stocks?|private credit|debt|bond auction|treasury auction|"
     r"currency|dollar|euro|yen|sterling|oil prices?|natural gas|copper prices?)\b",
     re.I,
@@ -152,13 +152,13 @@ def relevant(source, title, summary="", link=""):
         return False
     if re.search(r"/(?:video|videos)/|\.(?:mp4|m3u8)(?:\?|$)", str(link), re.I):
         return False
-    return bool(MARKET_TITLE.search(headline) or MARKET_TITLE.search(clean(summary)))
+    return bool(MARKET_TITLE.search(headline))
 
 
 def fetch_one(item, now):
     name, (group, url, expected_domain) = item
     try:
-        response = requests.get(url, headers=HEADERS, timeout=12)
+        response = requests.get(url, headers=HEADERS, timeout=20)
         response.raise_for_status()
         root = ET.fromstring(response.content)
         entries = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1].lower() in {"item", "entry"}]
@@ -299,7 +299,7 @@ def cluster(articles, embeddings=None):
                 if distance < best_distance:
                     best_distance, best_pair = distance, (i, j)
         # Umbral conservador para no fusionar temas distintos por compartir palabras macro.
-        if best_pair is None or best_distance > 0.38:
+        if best_pair is None or best_distance > 0.46:
             break
         i, j = best_pair
         clusters[i] = sorted(clusters[i] + clusters[j])
@@ -363,7 +363,7 @@ def first_sentences(text, limit=2):
 
 
 def label_theme(theme):
-    text = " ".join(a["title"] + " " + a.get("text", "")[:250] for a in theme["articles"]).lower()
+    text = " ".join(a["title"] for a in theme["articles"]).lower()
     patterns = [
         (r"\b(federal reserve|the fed|fed|interest rate|rate cut|rate hike|central bank)\b", "Fed y tasas"),
         (r"\b(inflation|cpi|ppi|consumer prices|producer prices)\b", "Inflación"),
