@@ -1,4 +1,4 @@
-"""Narrativa: filtrado, agrupamiento y persistencia acotada de titulares de mercados."""
+"""Narrativa de mercados: captura, lectura abierta, agrupación y ranking editorial."""
 import hashlib
 import html
 import json
@@ -8,6 +8,7 @@ import re
 import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -19,46 +20,62 @@ ROOT = Path(__file__).resolve().parent
 HISTORY = Path(os.environ.get("NARRATIVA_HISTORY_PATH", str(ROOT / "data" / "narrativa_historico.json")))
 PUBLIC = ROOT / "docs" / "narrativa.json"
 ART = ZoneInfo("America/Argentina/Buenos_Aires")
-SCHEMA = 1
+SCHEMA = 2
 WINDOW_DAYS = 30
-MAX_DAILY = 10
+MAX_DAILY = 8
+MAX_ARTICLES = 80
+MAX_BODY_ARTICLES = 60
+MAX_BODY_CHARS = 1500
 MAX_OBSERVATIONS = 300
 MAX_BYTES = 180_000
-MAX_AGE_HOURS = 48
-MIN_ACTIVE = 4
+MAX_AGE_HOURS = 24
+MIN_ACTIVE = 7
+
+# WSJ y MarketWatch integran Dow Jones: dos marcas, una sola voz editorial.
 SOURCES = {
-    "Bloomberg": ("Bloomberg", "https://www.bloomberg.com/feeds/markets/news.rss"),
-    "Reuters": ("Reuters", "https://news.google.com/rss/search?q=when:7d+site:reuters.com/markets+-site:reuters.com/markets/companies+-site:reuters.com/markets/quote&ceid=US:en&hl=en-US&gl=US"),
-    "WSJ": ("Dow Jones", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"),
-    "MarketWatch": ("Dow Jones", "https://feeds.content.dowjones.io/public/rss/mw_bulletins"),
-    "Financial Times": ("Financial Times", "https://www.ft.com/markets?format=rss"),
-    "Nasdaq": ("Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?category=Markets"),
+    "Reuters": ("Reuters", "https://news.google.com/rss/search?q=when%3A1d%20site%3Areuters.com%20(markets%20OR%20business%20OR%20economy)&hl=en-US&gl=US&ceid=US:en", "reuters.com"),
+    "AP": ("Associated Press", "https://news.google.com/rss/search?q=when%3A1d%20site%3Aapnews.com%20(business%20OR%20markets%20OR%20economy)&hl=en-US&gl=US&ceid=US:en", "apnews.com"),
+    "Bloomberg": ("Bloomberg", "https://www.bloomberg.com/feeds/markets/news.rss", None),
+    "WSJ": ("Dow Jones", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", None),
+    "MarketWatch": ("Dow Jones", "https://feeds.content.dowjones.io/public/rss/mw_bulletins", None),
+    "Financial Times": ("Financial Times", "https://www.ft.com/markets?format=rss", None),
+    "Nasdaq": ("Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?category=Markets", None),
+    "CNBC": ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", None),
+    "BBC": ("BBC", "https://feeds.bbci.co.uk/news/business/rss.xml", None),
+    "The Guardian": ("The Guardian", "https://www.theguardian.com/business/rss", None),
+    "New York Times": ("New York Times", "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml", None),
+    "Yahoo Finance": ("Yahoo", "https://finance.yahoo.com/news/rssindex", None),
 }
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; InversionRacional/1.0; +https://maurosimeonoff.github.io/InversionRacional/)"}
-STOP = set("""a an the and or but of for to in on at by with from as after before amid over under into across against its their his her they them it this that these those is are was were be been being have has had will would could should can may might says said say according new latest today live update updates more less than about between while during ahead back down up higher lower market markets stock stocks investor investors wall street global daily week year years""".split())
-MARKET = set("""share shares stock stocks equity equities bond bonds treasury treasuries yield yields index indices futures options trading exchange sp500 nasdaq dow russell ftse dax nikkei currency currencies forex dollar euro yen pound commodities commodity oil crude brent wti gold silver copper naturalgas bitcoin etf fund funds rate rates fed federalreserve ecb bank banks inflation earnings profit profits revenue dividends ipo acquisition merger buyback valuation chip chips nvidia apple microsoft amazon company companies corporate deal deals ceo semiconductor listing takeover technology""".split())
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; InversionRacional/2.0; +https://maurosimeonoff.github.io/InversionRacional/)",
+    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
+}
+STOP = set("""a an the and or but of for to in on at by with from as after before amid over under into across against its their his her they them it this that these those is are was were be been being have has had will would could should can may might says said say according new latest today live update updates more less than about between while during ahead back down up higher lower market markets stock stocks investor investors wall street global daily week year years what how why""".split())
 NOISE = re.compile(
-    r"\b(personal finance|retirement|retire|retirement account|401k|ira|tax.?loss harvesting|"
-    r"mutual funds|my financial adviser|my financial advisor|my portfolio|how should i|should i "
-    r"sell|wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|"
-    r"giveaway|sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
-    r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|watch live|watch now|"
-    r"market talk|economic calendar|chart of the week|proxies|proxy|correlation|market strategists? should be bolder|"
-    r"stock.?market winners|winners are revealing themselves|where to look|stocks? that were up at least|s\s*&?p 500 sank|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
-    r"president|prime minister|parliament|rise to power|shareholders? vote|political|"
-    r"politician|minister|voters)\b",
+    r"\b(personal finance|retirement|retire|401k|ira|tax.?loss harvesting|mutual funds|"
+    r"my financial adviser|my financial advisor|my portfolio|how should i|should i sell|"
+    r"wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|giveaway|"
+    r"sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
+    r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|"
+    r"watch live|watch now|market talk|economic calendar|chart of the week|stock.?market winners|"
+    r"where to look|stocks? that were up at least|shareholders? vote|celebrity|horoscope)\b",
     re.I,
 )
 MARKET_TITLE = re.compile(
-    r"\b(markets?|stock market|stocks?|shares?|shareholders?|equities|equity|bonds?|"
-    r"treasur(?:y|ies)|yields?|indices|indexes|index|futures?|options|forex|currenc(?:y|ies)|"
-    r"oil|crude|brent|wti|gold|silver|copper|commodit(?:y|ies)|bitcoin|crypto|etf|"
-    r"federal reserve|the fed|fed|interest rates?|rate cuts?|rate hikes?|inflation|"
-    r"wall street|s\s*&\s*p 500|nasdaq|dow jones|russell 2000|earnings|revenue|"
-    r"profits?|dividends?|valuation|valuations|sell.?off|rally|credit spreads?|"
-    r"market cap|initial public offering|ipo|buybacks?)\b",
+    r"\b(markets?|stock market|stocks?|shares?|equities|equity|bonds?|treasur(?:y|ies)|"
+    r"yields?|indices|indexes|index|futures?|options|forex|currenc(?:y|ies)|oil|crude|brent|wti|"
+    r"gold|silver|copper|commodit(?:y|ies)|bitcoin|crypto|etf|federal reserve|the fed|fed|"
+    r"interest rates?|rate cuts?|rate hikes?|inflation|cpi|ppi|gdp|employment|payrolls?|"
+    r"unemployment|wages?|wall street|s\s*&\s*p 500|nasdaq|dow jones|russell 2000|earnings|"
+    r"revenue|profits?|dividends?|valuation|valuations|sell.?off|rally|credit spreads?|"
+    r"market cap|initial public offering|ipo|buybacks?|tariffs?|trade deficit|trade war|"
+    r"central bank|monetary policy|fiscal policy|economic growth|recession|manufacturing|"
+    r"pmi|business activity|bank(?:s|ing)?|merger|acquisition|semiconductor|chipmaker|"
+    r"technology stocks?|ai stocks?|private credit|debt|bond auction|treasury auction|"
+    r"currency|dollar|euro|yen|sterling|oil prices?|natural gas|copper prices?)\b",
     re.I,
 )
+LEVEL_RANK = {"T": 0, "B": 1, "C": 2}
 
 
 def clean(value):
@@ -68,10 +85,21 @@ def clean(value):
     return re.sub(r"\s+", " ", value).strip()
 
 
+def node_value(entry, names):
+    for node in entry.iter():
+        if node.tag.rsplit("}", 1)[-1].lower() in names:
+            value = (node.text or node.attrib.get("href") or "").strip()
+            if value:
+                return value
+    return ""
+
+
 def parse_date(entry):
     for node in entry.iter():
-        if node.tag.rsplit("}", 1)[-1] in {"pubDate", "published", "updated"} and (node.text or "").strip():
-            raw = node.text.strip()
+        if node.tag.rsplit("}", 1)[-1].lower() in {"pubdate", "published", "updated", "date"}:
+            raw = (node.text or "").strip()
+            if not raw:
+                continue
             try:
                 dt = parsedate_to_datetime(raw)
             except Exception:
@@ -85,63 +113,120 @@ def parse_date(entry):
     return None
 
 
-def parse_link(entry):
-    # Google News publica el enlace original en el atributo url de <source>.
+def publisher_url(entry):
     for node in entry.iter():
-        if node.tag.rsplit("}", 1)[-1] == "source":
-            source_url = str(node.attrib.get("url") or "").strip()
-            if source_url.startswith("https://") and "reuters.com/markets/" in source_url:
-                return source_url
-    for node in entry:
-        if node.tag.rsplit("}", 1)[-1] == "link":
-            value = (node.text or node.attrib.get("href") or "").strip()
+        if node.tag.rsplit("}", 1)[-1].lower() == "source":
+            value = str(node.attrib.get("url") or "").strip()
             if value.startswith("http"):
                 return value
     return ""
+
+
+def article_link(entry):
+    for node in entry:
+        if node.tag.rsplit("}", 1)[-1].lower() == "link":
+            value = (node.text or node.attrib.get("href") or "").strip()
+            if value.startswith("http"):
+                return value
+    for node in entry.iter():
+        if node.tag.rsplit("}", 1)[-1].lower() == "guid" and (node.text or "").startswith("http"):
+            return node.text.strip()
+    return ""
+
+
+def publisher_matches(url, expected_domain):
+    if not expected_domain:
+        return True
+    from urllib.parse import urlparse
+    host = (urlparse(str(url or "")).hostname or "").lower().removeprefix("www.")
+    return host == expected_domain or host.endswith("." + expected_domain)
 
 
 def tokens(text):
     return [w for w in re.findall(r"[a-z][a-z0-9]{2,}", (text or "").lower()) if w not in STOP]
 
 
-def relevant(source, title, summary, link=""):
-    # El tema debe estar en el titular; una palabra financiera en el resumen no alcanza.
+def relevant(source, title, summary="", link=""):
     headline = clean(title)
     if not headline or NOISE.search(headline):
         return False
     if re.search(r"/(?:video|videos)/|\.(?:mp4|m3u8)(?:\?|$)", str(link), re.I):
         return False
-    return bool(MARKET_TITLE.search(headline))
+    return bool(MARKET_TITLE.search(headline) or MARKET_TITLE.search(clean(summary)))
 
 
 def fetch_one(item, now):
-    name, (group, url) = item
+    name, (group, url, expected_domain) = item
     try:
-        response = requests.get(url, headers=HEADERS, timeout=(7, 28))
+        response = requests.get(url, headers=HEADERS, timeout=12)
         response.raise_for_status()
         root = ET.fromstring(response.content)
-        entries = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] in {"item", "entry"}]
+        entries = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1].lower() in {"item", "entry"}]
         out = []
-        for entry in entries[:24]:
-            title_node = next((n for n in entry if n.tag.rsplit("}", 1)[-1] == "title"), None)
-            title = clean(title_node.text if title_node is not None else "")
-            link = parse_link(entry)
-            ts = parse_date(entry)
-            if not title or not link or ts is None or now - ts < -1800 or now - ts > MAX_AGE_HOURS * 3600:
+        for entry in entries[:60]:
+            title = clean(node_value(entry, {"title"}))
+            link = article_link(entry)
+            publisher = publisher_url(entry)
+            # Google News lleva el link de lectura y el dominio del medio en <source url>.
+            if expected_domain and not publisher_matches(publisher, expected_domain):
                 continue
-            summary_node = next((n for n in entry if n.tag.rsplit("}", 1)[-1] in {"description", "summary", "content"}), None)
-            summary = clean("".join(summary_node.itertext()) if summary_node is not None else "")[:220]
-            if relevant(name, title, summary, link):
-                if name == "Reuters" and "/markets/" not in re.sub(r"^https?://[^/]+", "", link).lower():
-                    continue
-                out.append({
-                    "source": name, "group": group, "ts": int(ts), "link": link,
-                    "title": title, "summary": summary,
-                    "tokens": tokens(title + " " + summary),
-                })
-        return name, out, "ok"
+            ts = parse_date(entry)
+            if not title or not link or ts is None:
+                continue
+            age = now - ts
+            if age < -1800 or age > MAX_AGE_HOURS * 3600:
+                continue
+            summary = clean(node_value(entry, {"description", "summary", "content"}))[:900]
+            if not relevant(name, title, summary, link):
+                continue
+            out.append({
+                "source": name, "group": group, "ts": int(ts), "link": link,
+                "publisher_url": publisher, "title": title, "summary": summary,
+                "text": summary or title, "level": "B" if summary else "T",
+                "tokens": tokens(title + " " + summary),
+            })
+        return name, out[:MAX_ARTICLES], "ok"
     except Exception as exc:
         return name, [], type(exc).__name__
+
+
+def read_body(article):
+    """Lee solo el contenido que el editor deja accesible; jamás sortea paywalls."""
+    try:
+        response = requests.get(article["link"], headers=HEADERS, timeout=8, allow_redirects=True)
+        if response.status_code >= 400:
+            return article
+        content_type = response.headers.get("content-type", "").lower()
+        if content_type and "html" not in content_type and "xml" not in content_type:
+            return article
+        import trafilatura
+        body = trafilatura.extract(
+            response.text,
+            include_comments=False,
+            include_tables=False,
+            favor_precision=True,
+        )
+        body = clean(body)[:MAX_BODY_CHARS] if body else ""
+        if body and len(body) >= 180:
+            article["text"] = body
+            article["level"] = "C"
+    except Exception:
+        pass
+    return article
+
+
+def read_bodies(articles):
+    ordered = sorted(articles, key=lambda x: (x["ts"], LEVEL_RANK.get(x["level"], 0)), reverse=True)
+    selected_ids = {id(x) for x in ordered[:MAX_BODY_ARTICLES]}
+    selected = [x for x in articles if id(x) in selected_ids]
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        list(pool.map(read_body, selected))
+    for article in articles:
+        if article.get("level") == "C":
+            article["tokens"] = tokens(article["title"] + " " + article.get("text", "")[:500])
+        else:
+            article["tokens"] = tokens(article["title"] + " " + article.get("summary", "")[:500])
+    return articles
 
 
 def similarity(a, b):
@@ -159,23 +244,43 @@ def similarity(a, b):
     return max(cosine, overlap * 0.78)
 
 
+def headline_key(value):
+    return " ".join(tokens(re.sub(r"[^a-z0-9 ]", " ", (value or "").casefold())))
+
+
+def deduplicate_articles(articles):
+    """Colapsa titulares casi idénticos para que una republicación no sume otra voz."""
+    unique = []
+    for article in sorted(articles, key=lambda x: (LEVEL_RANK.get(x.get("level"), 0), x["ts"]), reverse=True):
+        key = headline_key(article["title"])
+        duplicate = next((x for x in unique if key and SequenceMatcher(None, key, headline_key(x["title"])).ratio() >= 0.92), None)
+        if duplicate is None:
+            item = dict(article)
+            item["reprints"] = []
+            unique.append(item)
+        elif article["source"] != duplicate["source"]:
+            duplicate["reprints"].append({
+                "source": article["source"], "group": article["group"],
+                "title": article["title"], "link": article["link"],
+                "ts": article["ts"], "level": article["level"],
+            })
+    return unique
+
+
 def cluster(articles, embeddings=None):
-    unique = {}
-    for article in sorted(articles, key=lambda x: x["ts"], reverse=True):
-        key = (article["link"], re.sub(r"\W+", "", article["title"].casefold()))
-        unique.setdefault(key, article)
-    notes = list(unique.values())
+    notes = deduplicate_articles(articles)
     if not notes:
         return []
-
     if embeddings is None:
         from sentence_transformers import SentenceTransformer
-        texts = [f'{x["title"]}. {x.get("summary", "")}' for x in notes]
-        model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")
-        embeddings = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+        texts = [f'{x["title"]}. {x.get("text", x.get("summary", ""))[:500]}' for x in notes]
+        model = SentenceTransformer(
+            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            device="cpu",
+        )
+        embeddings = model.encode(texts, normalize_embeddings=True, show_progress_bar=False, batch_size=32)
 
     import numpy as np
-
     vectors = np.asarray(embeddings, dtype=float)
     if vectors.shape[0] != len(notes):
         raise ValueError("La matriz semántica no coincide con la cantidad de titulares.")
@@ -183,161 +288,100 @@ def cluster(articles, embeddings=None):
         raise ValueError("La matriz semántica contiene valores no finitos.")
     norms = np.linalg.norm(vectors, axis=1, keepdims=True)
     vectors = vectors / np.maximum(norms, 1e-12)
-
-    # Enlace promedio por distancia coseno; sin dependencia adicional de scikit-learn.
-    similitudes = np.clip(vectors @ vectors.T, -1.0, 1.0)
+    similarities = np.clip(vectors @ vectors.T, -1.0, 1.0)
     clusters = [[i] for i in range(len(notes))]
     while len(clusters) > 1:
-        mejor_distancia, mejor_par = float("inf"), None
+        best_distance, best_pair = float("inf"), None
         for i in range(len(clusters) - 1):
-            izquierda = clusters[i]
             for j in range(i + 1, len(clusters)):
-                derecha = clusters[j]
-                similitud_media = float(similitudes[np.ix_(izquierda, derecha)].mean())
-                distancia = 1.0 - similitud_media
-                if distancia < mejor_distancia:
-                    mejor_distancia, mejor_par = distancia, (i, j)
-        if mejor_par is None or mejor_distancia > 0.42:
+                mean_similarity = float(similarities[np.ix_(clusters[i], clusters[j])].mean())
+                distance = 1.0 - mean_similarity
+                if distance < best_distance:
+                    best_distance, best_pair = distance, (i, j)
+        # Umbral conservador para no fusionar temas distintos por compartir palabras macro.
+        if best_pair is None or best_distance > 0.38:
             break
-        i, j = mejor_par
+        i, j = best_pair
         clusters[i] = sorted(clusters[i] + clusters[j])
         del clusters[j]
 
-    labels = np.empty(len(notes), dtype=int)
-    for label, members in enumerate(clusters):
-        labels[members] = label
-
     themes = []
-    for label in sorted(set(int(x) for x in labels)):
-        idx = [i for i, value in enumerate(labels) if int(value) == label]
-        members = [notes[i] for i in idx]
-        center = vectors[idx].mean(axis=0)
-        rep_idx = max(idx, key=lambda i: float(vectors[i] @ center))
-        rep = notes[rep_idx]
-        sources = sorted({x["source"] for x in members})
-        editorial = sorted({x["group"] for x in members})
+    for members_idx in clusters:
+        members = [notes[i] for i in members_idx]
+        center = vectors[members_idx].mean(axis=0)
+        representative = max(members_idx, key=lambda i: float(vectors[i] @ center))
+        primary = notes[representative]
+        primary_articles = sorted(members, key=lambda x: (LEVEL_RANK.get(x["level"], 0), x["ts"]), reverse=True)
+        all_sources = sorted({a["source"] for a in members} | {r["source"] for a in members for r in a.get("reprints", [])})
+        vote_groups = {a["group"] for a in members}
+        tokens_union = sorted({w for a in members for w in a["tokens"]})
         themes.append({
-            "rep": rep,
-            "sources": sources,
-            "votes": len(editorial),
+            "rep": primary,
+            "articles": primary_articles,
+            "sources": all_sources,
+            "votes": len(vote_groups),
             "count": len(members),
-            "tokens": sorted({w for x in members for w in x["tokens"]})[:16],
+            "tokens": tokens_union[:24],
+            "last_ts": max(a["ts"] for a in members),
         })
-    themes.sort(key=lambda x: (x["votes"], x["rep"]["ts"]), reverse=True)
-    return themes[:MAX_DAILY]
+    themes.sort(key=lambda x: (x["votes"], x["last_ts"], x["count"]), reverse=True)
+    return themes
 
-def corregir_castellano(value):
-    value = clean(value).replace(" & ", " y ")
-    corrections = [
-        (r"\bexistencias\b", "acciones"),
-        (r"\bdiapositivas?\b", "caídas"),
-        (r"\brecuperadores? de oro\b", "el oro se recupera"),
-        (r"\bventa masiva\b", "ola de ventas"),
-        (r"\bventa brusca\b", "fuerte caída"),
-        (r"\bacciones de tecnología\b", "acciones tecnológicas"),
-        (r"\bbonos del tesoro\b", "bonos del Tesoro"),
-        (r"\bla Fed\b", "la Reserva Federal"),
-        (r"\bobjetivo de precio\b", "precio objetivo"),
-        (r"\bwall street\b", "Wall Street"),
-    ]
-    for pattern, replacement in corrections:
-        value = re.sub(pattern, replacement, value, flags=re.I)
-    value = re.sub(r"\s+([,.;:!?])", r"\1", value)
-    value = re.sub(r"\s{2,}", " ", value).strip(" \t\r\n\"'“”‘’.-;:")
-    if value:
-        value = value[0].upper() + value[1:]
-        if value[-1] not in ".!?":
-            value += "."
-    return value
-
-
-
-def clave_traduccion(text):
-    return re.sub(r"[^a-z0-9]+", " ", (text or "").casefold()).strip()
-
-
-TRADUCCIONES_DIRECTAS = {
-    "plunging us bank stocks flash a dangerous sign for markets":
-        "La fuerte caída de las acciones bancarias estadounidenses enciende una señal de alerta para los mercados.",
-    "iran expands attacks to throttle gulf oil exports":
-        "Irán amplía sus ataques para frenar las exportaciones de petróleo del Golfo.",
-    "the bitcoin faithful are losing their religion and cashing out":
-        "Los inversores más fieles de bitcoin empiezan a perder la fe y a retirar sus ganancias.",
-    "abu dhabi wants wall street to bring more than just money":
-        "Abu Dabi busca que Wall Street aporte algo más que capital.",
-    "blackrock pictet see european stocks trailing in ai revival":
-        "BlackRock y Pictet consideran que las acciones europeas quedan rezagadas en el repunte de la inteligencia artificial.",
-    "vistry shareholders balk at housebuilder s 500mn cash call":
-        "Los accionistas de Vistry rechazan la nueva solicitud de capital de 500 millones de libras de la constructora.",
-    "mps pension fund pulls blackrock equity investments":
-        "El fondo de pensiones de los diputados británicos retira sus inversiones en acciones de BlackRock.",
-    "gold recovers at the end of week as dollar oil prices slide":
-        "El oro repunta al cierre de la semana, mientras retroceden el dólar y el petróleo.",
-    "tech stocks stabilise after sharp sell off":
-        "Las acciones tecnológicas se estabilizan tras una fuerte ola de ventas.",
-    "fed s goolsbee says inflation is at best stalled out":
-        "Goolsbee, de la Reserva Federal, afirma que la inflación está, como mínimo, estancada.",
-    "nvidia is changing the way it supplies its new chips here s what that could mean for revenue":
-        "Nvidia está modificando la forma en que suministra sus nuevos chips; esto podría afectar sus ingresos.",
-    "u s stocks mixed as major indexes slide for the week":
-        "Las acciones estadounidenses cerraron dispares y los principales índices retrocedieron en la semana.",
-    "10 year treasury yield is falling fast as investors flip between relief and fear":
-        "El rendimiento del bono del Tesoro estadounidense a 10 años cae con rapidez, mientras los inversores alternan entre alivio e incertidumbre.",
-    "treasury yields bounce back up as stocks recover":
-        "Los rendimientos de los bonos del Tesoro vuelven a subir mientras se recuperan las acciones.",
-}
-
-
-def traducir_argos(text, fallback):
-    clave = clave_traduccion(text)
-    if clave in TRADUCCIONES_DIRECTAS:
-        return TRADUCCIONES_DIRECTAS[clave]
-    return corregir_castellano(fallback.translate(text))
 
 def translator():
-    # MarianMT es el traductor principal; Argos queda como respaldo local.
-    try:
-        import torch
-        from transformers import MarianMTModel, MarianTokenizer
-        torch.set_num_threads(2)
-        model_name = "Helsinki-NLP/opus-mt-en-es"
-        tokenizer = MarianTokenizer.from_pretrained(model_name)
-        model = MarianMTModel.from_pretrained(model_name).cpu()
-        model.eval()
+    """Traducción local, sin API externa, claves ni servicios pagos."""
+    import torch
+    from transformers import MarianMTModel, MarianTokenizer
+    torch.set_num_threads(2)
+    model_name = "Helsinki-NLP/opus-mt-en-es"
+    tokenizer = MarianTokenizer.from_pretrained(model_name)
+    model = MarianMTModel.from_pretrained(model_name).cpu()
+    model.eval()
 
-        def convert_marian(text):
-            clave = clave_traduccion(text)
-            if clave in TRADUCCIONES_DIRECTAS:
-                return TRADUCCIONES_DIRECTAS[clave]
-            batch = tokenizer([text], return_tensors="pt", truncation=True, max_length=128)
-            with torch.inference_mode():
-                generated = model.generate(**batch, num_beams=4, max_new_tokens=96)
-            translated = tokenizer.batch_decode(generated, skip_special_tokens=True)[0]
-            return corregir_castellano(translated)
+    def convert(value):
+        value = clean(value)
+        if not value:
+            return ""
+        batch = tokenizer([value[:900]], return_tensors="pt", truncation=True, max_length=192)
+        with torch.inference_mode():
+            generated = model.generate(**batch, num_beams=3, max_new_tokens=96)
+        translated = tokenizer.batch_decode(generated, skip_special_tokens=True)[0]
+        translated = clean(translated).replace(" & ", " y ")
+        translated = re.sub(r"\s+([,.;:!?])", r"\1", translated)
+        return translated[:240].strip()
 
-        return convert_marian
-    except Exception as error:
-        print("MarianMT no disponible; se utiliza traducción local de respaldo:", type(error).__name__)
-        import argostranslate.package as package
-        import argostranslate.translate as translate
-        installed = translate.get_installed_languages()
-        en = next((x for x in installed if x.code == "en"), None)
-        es = next((x for x in installed if x.code == "es"), None)
-        fallback = en.get_translation(es) if en and es else None
-        if fallback is None:
-            package.update_package_index()
-            package_model = next((x for x in package.get_available_packages()
-                                  if x.from_code == "en" and x.to_code == "es"), None)
-            if package_model is None:
-                raise RuntimeError("No se encontró el modelo Argos inglés-español.") from error
-            package.install_from_path(package_model.download())
-            installed = translate.get_installed_languages()
-            en = next((x for x in installed if x.code == "en"), None)
-            es = next((x for x in installed if x.code == "es"), None)
-            fallback = en.get_translation(es) if en and es else None
-        if fallback is None:
-            raise RuntimeError("No se pudo activar la traducción local.") from error
-        return lambda text: traducir_argos(text, fallback)
+    return convert
+
+
+def first_sentences(text, limit=2):
+    value = clean(text)
+    if not value:
+        return ""
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚ0-9])", value)
+    chosen = [p.strip() for p in parts if len(p.strip()) >= 35][:limit]
+    return " ".join(chosen) if chosen else value[:320]
+
+
+def label_theme(theme):
+    text = " ".join(a["title"] + " " + a.get("text", "")[:250] for a in theme["articles"]).lower()
+    patterns = [
+        (r"\b(federal reserve|the fed|fed|interest rate|rate cut|rate hike|central bank)\b", "Fed y tasas"),
+        (r"\b(inflation|cpi|ppi|consumer prices|producer prices)\b", "Inflación"),
+        (r"\b(treasury|bond|yield|debt auction|credit spread)\b", "Bonos y crédito"),
+        (r"\b(oil|crude|brent|wti|natural gas|opec)\b", "Petróleo y energía"),
+        (r"\b(gold|silver|copper|metals?)\b", "Metales"),
+        (r"\b(nvidia|semiconductor|chip|artificial intelligence| ai )\b", "Tecnología y chips"),
+        (r"\b(earnings|revenue|profit|quarterly results|guidance)\b", "Resultados"),
+        (r"\b(bank|banks|banking|private credit)\b", "Bancos y crédito"),
+        (r"\b(tariff|trade war|trade deficit|trade policy)\b", "Comercio global"),
+        (r"\b(dollar|euro|yen|sterling|forex|currency)\b", "Divisas"),
+        (r"\b(bitcoin|crypto|cryptocurrency)\b", "Criptoactivos"),
+        (r"\b(merger|acquisition|takeover|buyout)\b", "Fusiones y compras"),
+        (r"\b(gdp|employment|payroll|recession|economic growth|pmi)\b", "Economía global"),
+        (r"\b(sp 500|s&p 500|nasdaq|dow jones|equities|stock market)\b", "Acciones globales"),
+    ]
+    return next((name for pattern, name in patterns if re.search(pattern, text, re.I)), "Mercados globales")
+
 
 def read_history():
     try:
@@ -351,10 +395,13 @@ def read_history():
 
 def trim_history(history, day):
     cutoff = (datetime.strptime(day, "%Y-%m-%d").date() - timedelta(days=WINDOW_DAYS - 1)).isoformat()
-    snapshots = [x for x in history.get("snapshots", []) if cutoff <= str(x.get("date", "")) <= day]
+    snapshots = [
+        {"date": x["date"], "active_groups": max(1, int(x.get("active_groups", 1))),
+         "topics": x.get("topics", [])[:MAX_DAILY]}
+        for x in history.get("snapshots", [])
+        if cutoff <= str(x.get("date", "")) <= day
+    ]
     snapshots.sort(key=lambda x: x["date"])
-    snapshots = [{"date": x["date"], "active_groups": max(1, int(x.get("active_groups", 1))),
-                  "topics": x.get("topics", [])[:MAX_DAILY]} for x in snapshots]
     while sum(len(x["topics"]) for x in snapshots) > MAX_OBSERVATIONS:
         snapshots.pop(0)
     result = {"schema": SCHEMA, "window_days": WINDOW_DAYS, "snapshots": snapshots}
@@ -366,9 +413,9 @@ def trim_history(history, day):
 
 def identify(themes, snapshots, day):
     prior = [t for s in snapshots for t in s.get("topics", [])]
-    used, out = set(), []
+    used, result = set(), []
     for theme in themes:
-        best_id, best_score = None, 0
+        best_id, best_score = None, 0.0
         for old in prior:
             old_id = str(old.get("id", ""))
             if old_id and old_id not in used:
@@ -381,62 +428,73 @@ def identify(themes, snapshots, day):
             seed = day + "|" + "|".join(theme["tokens"][:8]) + "|" + theme["rep"]["title"]
             topic_id = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:12]
         used.add(topic_id)
-        out.append({**theme, "id": topic_id})
-    return out
+        result.append({**theme, "id": topic_id, "is_new": not bool(best_id and best_score >= 0.34)})
+    return result
 
 
-def thermometer(history, convert):
-    snapshots = history.get("snapshots", [])
-    if not snapshots:
-        return []
-    topics = {}
+def score_themes(themes, snapshots, day, now):
+    day_dt = datetime.strptime(day, "%Y-%m-%d").date()
+    available_days = max(1, min(7, (day_dt - datetime.strptime(snapshots[0]["date"], "%Y-%m-%d").date()).days + 1)) if snapshots else 1
+    previous = {}
     for snap in snapshots:
         for topic in snap.get("topics", []):
-            topics.setdefault(topic["id"], []).append((snap, topic))
-    latest = datetime.strptime(snapshots[-1]["date"], "%Y-%m-%d").date()
-    rows = []
-    for topic_id, observations in topics.items():
-        observations.sort(key=lambda x: x[0]["date"])
-        last_snapshot, last_topic = observations[-1]
-        age = (latest - datetime.strptime(last_snapshot["date"], "%Y-%m-%d").date()).days
-        if age > 7 and len(observations) < 2:
-            continue
-        present = {s["date"] for s, _ in observations}
-        streak = 0
-        fecha_esperada = latest
-        for snap in reversed(snapshots):
-            fecha_snap = datetime.strptime(snap["date"], "%Y-%m-%d").date()
-            if fecha_snap != fecha_esperada or snap["date"] not in present:
-                break
-            streak += 1
-            fecha_esperada -= timedelta(days=1)
-        coverage = sum(100 * int(t.get("votes", 1)) / max(1, int(s.get("active_groups", 1))) for s, t in observations) / len(observations)
-        por_fecha = {s["date"]: t for s, t in observations}
-        recientes = snapshots[-3:]
-        anteriores = snapshots[-14:-3]
-        if len(recientes) < 3 or len(anteriores) < 11:
-            trend = "sin base"
-        else:
-            promedio_reciente = sum(
-                int(por_fecha[s["date"]].get("votes", 1)) if s["date"] in por_fecha else 0
-                for s in recientes
-            ) / 3
-            promedio_anterior = sum(
-                int(por_fecha[s["date"]].get("votes", 1)) if s["date"] in por_fecha else 0
-                for s in anteriores
-            ) / 11
-            ratio = promedio_reciente / promedio_anterior if promedio_anterior else (2 if promedio_reciente else 1)
-            trend = "sube" if ratio > 1.15 else "baja" if ratio < 0.85 else "estable"
-        daily = []
-        for snap in snapshots[-14:]:
-            daily.append(next((int(t.get("votes", 1)) for s, t in observations if s["date"] == snap["date"]), 0))
-        rows.append({"id": topic_id, "title": convert(last_topic["title"]),
-                     "days_present": len(observations), "streak": streak,
-                     "coverage": round(coverage, 1), "trend": trend, "history": daily,
-                     "sources": sorted({v for _, t in observations for v in t.get("sources", [])}),
-                     "last_seen": last_snapshot["date"]})
-    rows.sort(key=lambda x: (x["days_present"], x["coverage"], x["streak"], x["last_seen"]), reverse=True)
-    return rows[:8]
+            previous[topic.get("id")] = topic
+    recent_days = [x["date"] for x in snapshots[-6:]] + [day]
+    result = []
+    for theme in themes:
+        age_hours = max(0.0, (now.timestamp() - int(theme["last_ts"])) / 3600)
+        present_dates = {s["date"] for s in snapshots[-6:] if any(t.get("id") == theme["id"] for t in s.get("topics", []))}
+        present_dates.add(day)
+        persistence = len(present_dates) / max(1, min(7, len(recent_days)))
+        score = (
+            45 * min(int(theme["votes"]) / 5, 1.0)
+            + 30 * persistence
+            + 25 * (0.5 ** (age_hours / 18))
+        )
+        old = previous.get(theme["id"])
+        delta = round(score - float(old.get("score", score)), 1) if old else None
+        history_bars = []
+        for history_day in recent_days[-7:]:
+            old_topic = next((t for s in snapshots if s["date"] == history_day for t in s.get("topics", []) if t.get("id") == theme["id"]), None)
+            history_bars.append(int(old_topic.get("votes", 0)) if old_topic else (int(theme["votes"]) if history_day == day else 0))
+        result.append({
+            **theme, "score": round(score, 1), "delta": delta,
+            "days_present": len(present_dates), "history": history_bars,
+            "last_hours": round(age_hours, 1),
+        })
+    result.sort(key=lambda x: (x["score"], x["votes"], x["last_ts"]), reverse=True)
+    return result
+
+
+def make_conclusion(theme, convert):
+    # Prioriza cuerpo abierto; después, bajada RSS y finalmente título.
+    best = max(theme["articles"], key=lambda a: (LEVEL_RANK.get(a.get("level"), 0), a["ts"]))
+    source_text = best.get("text") or best.get("summary") or best["title"]
+    summary = first_sentences(source_text, 2)
+    translated = convert(summary) if convert else summary
+    translated = clean(translated)
+    if len(translated) > 150:
+        clipped = translated[:147].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        translated = (clipped or translated[:147]) + "…"
+    return translated, best.get("level", "T")
+
+
+def serialize_articles(theme):
+    articles = []
+    for article in theme["articles"]:
+        articles.append({
+            "source": article["source"], "title": article["title"][:180],
+            "url": article["link"], "date": datetime.fromtimestamp(article["ts"], ART).strftime("%d/%m %H:%M"),
+            "level": article.get("level", "T"),
+        })
+        for reprint in article.get("reprints", []):
+            articles.append({
+                "source": reprint["source"], "title": reprint["title"][:180],
+                "url": reprint["link"], "date": datetime.fromtimestamp(reprint["ts"], ART).strftime("%d/%m %H:%M"),
+                "level": reprint.get("level", "T"),
+            })
+    # Hasta ocho referencias por tema; el contenido de los artículos nunca se publica.
+    return articles[:8]
 
 
 def write_json(path, obj):
@@ -447,20 +505,25 @@ def write_json(path, obj):
 
 
 def keep_last_good(message, now):
-    # Incluso cuando no haya novedades, elimina del histórico los días que ya vencieron.
     history = trim_history(read_history(), now.date().isoformat())
     write_json(HISTORY, history)
     try:
         obj = json.loads(PUBLIC.read_text(encoding="utf-8"))
+        if obj.get("schema") != SCHEMA:
+            raise ValueError("schema anterior")
     except Exception:
-        obj = {"schema": SCHEMA, "updated": None, "cables": [], "thermometer": [],
-               "feeds": {"active": 0, "total": len(SOURCES), "details": []}}
+        obj = {
+            "schema": SCHEMA, "updated": None, "themes": [],
+            "feeds": {"active": 0, "total": len(SOURCES), "editorial_groups": len({x[0] for x in SOURCES.values()}), "details": []},
+        }
     obj["status"] = "stale" if obj.get("updated") else "unavailable"
     obj["checked"] = now.strftime("%d/%m/%y %H:%M")
     obj["error"] = message[:180]
-    obj["history"] = {"window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
-                      "observations": sum(len(x["topics"]) for x in history["snapshots"]),
-                      "max_observations": MAX_OBSERVATIONS}
+    obj["window_hours"] = MAX_AGE_HOURS
+    obj["history"] = {
+        "window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
+        "observations": sum(len(x["topics"]) for x in history["snapshots"]),
+    }
     write_json(PUBLIC, obj)
     return obj
 
@@ -470,74 +533,90 @@ def actualizar_narrativa():
     day = now.date().isoformat()
     with ThreadPoolExecutor(max_workers=len(SOURCES)) as pool:
         fetched = list(pool.map(lambda item: fetch_one(item, now.timestamp()), SOURCES.items()))
-    feeds = {name: {"status": status, "articles": len(rows)} for name, rows, status in fetched}
+    feed_details = {name: {"status": status, "articles": len(rows)} for name, rows, status in fetched}
     articles = [article for _, rows, _ in fetched for article in rows]
-    active = sum(x["status"] == "ok" for x in feeds.values())
+    active = sum(info["status"] == "ok" for info in feed_details.values())
     if active < MIN_ACTIVE:
         return keep_last_good(f"Solo respondieron {active} de {len(SOURCES)} fuentes.", now)
-    themes = cluster(articles)
+
     try:
-        convert = translator()
+        read_bodies(articles)
+        themes = cluster(articles)
         history = trim_history(read_history(), day)
-        active_groups = len({SOURCES[name][0] for name, info in feeds.items() if info["status"] == "ok"})
-        if not themes:
-            # Un día sin titulares relevantes también cuenta: permite que el termómetro se enfríe.
-            snapshots = [x for x in history["snapshots"] if x["date"] != day]
-            snapshots.append({"date": day, "active_groups": max(1, active_groups), "topics": []})
-            history = trim_history({"schema": SCHEMA, "snapshots": snapshots}, day)
-            result = {
-                "schema": SCHEMA,
-                "status": "ok" if active == len(SOURCES) else "degraded",
-                "updated": now.strftime("%d/%m/%y %H:%M"),
-                "timezone": "America/Argentina/Buenos_Aires",
-                "feeds": {"active": active, "total": len(SOURCES),
-                          "editorial_groups": len({x[0] for x in SOURCES.values()}),
-                          "details": [{"name": name, **feeds[name]} for name in SOURCES]},
-                "cables": [], "thermometer": thermometer(history, convert),
-                "history": {"window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
-                            "observations": sum(len(x["topics"]) for x in history["snapshots"]),
-                            "max_observations": MAX_OBSERVATIONS},
-            }
-            write_json(HISTORY, history)
-            write_json(PUBLIC, result)
-            return result
-        assigned = identify(themes, history["snapshots"], day)
-        cables, daily = [], []
-        for theme in assigned[:MAX_DAILY]:
-            rep = theme["rep"]
-            translated = convert(rep["title"])
-            if not translated:
-                raise RuntimeError("Un titular quedó sin traducción.")
-            cables.append({"date": datetime.fromtimestamp(rep["ts"], ART).strftime("%d/%m/%y %H:%M"),
-                           "title": translated, "original": rep["title"], "url": rep["link"],
-                           "sources": theme["sources"], "votes": theme["votes"]})
-            daily.append({"id": theme["id"], "title": rep["title"][:180],
-                          "tokens": theme["tokens"][:16], "votes": theme["votes"],
-                          "sources": theme["sources"][:7]})
-        snapshots = [x for x in history["snapshots"] if x["date"] != day]
-        snapshots.append({"date": day, "active_groups": max(1, active_groups), "topics": daily})
+        prior_snapshots = [x for x in history["snapshots"] if x["date"] != day]
+        assigned = identify(themes, prior_snapshots, day)
+        ranked = score_themes(assigned, prior_snapshots, day, now)[:MAX_DAILY]
+
+        try:
+            convert = translator()
+        except Exception as exc:
+            print("Traducción local no disponible; se preserva el idioma de origen:", type(exc).__name__)
+            convert = lambda value: value
+
+        public_themes, daily_topics = [], []
+        for theme in ranked:
+            conclusion, level = make_conclusion(theme, convert)
+            sources = theme["sources"]
+            groups = {a["group"] for a in theme["articles"]}
+            public_themes.append({
+                "id": theme["id"], "label": label_theme(theme),
+                "conclusion": conclusion, "level": level,
+                "score": theme["score"], "delta": theme["delta"],
+                "is_new": theme["is_new"], "source_count": len(groups),
+                "sources": sources, "history": theme["history"],
+                "days_present": theme["days_present"],
+                "last_hours": theme["last_hours"],
+                "articles": serialize_articles(theme),
+            })
+            daily_topics.append({
+                "id": theme["id"], "title": theme["rep"]["title"][:180],
+                "tokens": theme["tokens"][:18], "votes": theme["votes"],
+                "sources": sources[:10], "score": theme["score"],
+                "last_ts": int(theme["last_ts"]),
+            })
+
+        snapshots = [x for x in prior_snapshots if x["date"] != day]
+        snapshots.append({
+            "date": day,
+            "active_groups": len({SOURCES[name][0] for name, info in feed_details.items() if info["status"] == "ok"}),
+            "topics": daily_topics,
+        })
         history = trim_history({"schema": SCHEMA, "snapshots": snapshots}, day)
-        result = {"schema": SCHEMA, "status": "ok" if active == len(SOURCES) else "degraded",
-                  "updated": now.strftime("%d/%m/%y %H:%M"), "timezone": "America/Argentina/Buenos_Aires",
-                  "feeds": {"active": active, "total": len(SOURCES),
-                            "editorial_groups": len({x[0] for x in SOURCES.values()}),
-                            "details": [{"name": name, **feeds[name]} for name in SOURCES]},
-                  "cables": cables, "thermometer": thermometer(history, convert),
-                  "history": {"window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
-                              "observations": sum(len(x["topics"]) for x in history["snapshots"]),
-                              "max_observations": MAX_OBSERVATIONS}}
+        status = "ok" if active >= 10 else "degraded"
+        result = {
+            "schema": SCHEMA, "status": status,
+            "updated": now.strftime("%d/%m/%y %H:%M"),
+            "timezone": "America/Argentina/Buenos_Aires",
+            "window_hours": MAX_AGE_HOURS,
+            "feeds": {
+                "active": active, "total": len(SOURCES),
+                "editorial_groups": len({x[0] for x in SOURCES.values()}),
+                "details": [{"name": name, **feed_details[name]} for name in SOURCES],
+            },
+            "themes": public_themes,
+            "history": {
+                "window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
+                "observations": sum(len(x["topics"]) for x in history["snapshots"]),
+            },
+        }
         write_json(HISTORY, history)
         write_json(PUBLIC, result)
+        print(json.dumps({
+            "feeds": feed_details,
+            "active": active,
+            "themes": [{"label": x["label"], "conclusion": x["conclusion"], "score": x["score"], "sources": x["sources"]} for x in public_themes],
+            "levels": dict(Counter(x["level"] for theme in public_themes for x in theme["articles"])),
+        }, ensure_ascii=False))
         return result
     except Exception as exc:
-        return keep_last_good(f"Traducción o histórico no disponible: {type(exc).__name__}.", now)
+        return keep_last_good(f"Captura o procesamiento no disponible: {type(exc).__name__}.", now)
 
 
 if __name__ == "__main__":
     data = actualizar_narrativa()
-    print(json.dumps({"status": data.get("status"), "updated": data.get("updated"),
-                      "feeds": data.get("feeds", {}).get("active"),
-                      "cables": len(data.get("cables", [])),
-                      "thermometer": len(data.get("thermometer", [])),
-                      "history": data.get("history", {}), "error": data.get("error")},
-                     ensure_ascii=False, indent=2))
+    print(json.dumps({
+        "status": data.get("status"), "updated": data.get("updated"),
+        "feeds": data.get("feeds", {}).get("active"), "total": data.get("feeds", {}).get("total"),
+        "themes": len(data.get("themes", [])), "history": data.get("history", {}),
+        "error": data.get("error"),
+    }, ensure_ascii=False, indent=2))
