@@ -3315,6 +3315,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-copy{margin-top:calc(var(--k)*10)}
 #w .fin-splash-kicker{margin-bottom:calc(var(--k)*6)}
 }
+@media(max-height:500px) and (min-aspect-ratio:5/4){
+#w .fin-splash-legal{display:none}
+}
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
