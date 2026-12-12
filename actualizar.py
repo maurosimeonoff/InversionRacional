@@ -7861,10 +7861,9 @@ def actualizar_informes_sp500():
         raise RuntimeError("No hay fechas válidas en el histórico de FactSet.")
 
     hoy = AHORA.date()
-    # Cinco semanas permiten recuperar PDFs publicados tarde y no limitar el barrido
-    # al intervalo posterior a la última observación incorporada.
-    # Barrido móvil independiente de la última fila incorporada: un informe semanal
-    # puede faltar aunque ya exista otro más reciente. Los estados "ok" evitan redescargas.
+    # Seis semanas cubren informes semanales demorados y adelantos de jueves.
+    # El barrido es independiente de la última fila: puede faltar una semana intermedia
+    # aunque ya exista un informe más reciente.
     inicio = hoy - timedelta(days=SP500_DAILY_SCAN_DAYS)
     parser_version = SP500_DAILY_PARSER_VERSION
     columnas_checks = ["dia", "sufijo", "status", "parser_v", "checked_at"]
@@ -7892,6 +7891,19 @@ def actualizar_informes_sp500():
         }
         for row in checks.itertuples()
     }
+    # El propio histórico actúa como registro de PDFs ya incorporados, incluso cuando
+    # proviene de versiones anteriores del CSV de chequeos.
+    existing_reports = set()
+    for value in raw.get("url", pd.Series(dtype=str)).dropna():
+        match = re.search(r"EarningsInsight_(\\d{6})([AB]?)\\.pdf", str(value), re.I)
+        if match:
+            try:
+                existing_reports.add((
+                    datetime.strptime(match.group(1), "%m%d%y").date(),
+                    match.group(2).upper(),
+                ))
+            except ValueError:
+                continue
     ahora = pd.Timestamp(AHORA)
     if ahora.tzinfo is None:
         ahora = ahora.tz_localize("America/Argentina/Buenos_Aires")
@@ -7930,6 +7942,8 @@ def actualizar_informes_sp500():
             continue
 
         for suffix in sufijos:
+            if (day, suffix) in existing_reports:
+                continue
             previo = prior.get((day, suffix), {})
             estado = previo.get("status", "")
             version_previa = previo.get("parser_v", "")
@@ -7992,6 +8006,7 @@ def actualizar_informes_sp500():
 
             row["url"] = url
             new_rows.append(row)
+            existing_reports.add((day, suffix))
             registro["status"] = "ok"
             new_checks.append(registro)
             break
