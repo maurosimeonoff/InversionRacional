@@ -3350,7 +3350,7 @@ class GananciasSP500Tests(unittest.TestCase):
             checks = pd.read_csv(checks_path)
             self.assertEqual(set(checks["sufijo"]), {"", "A", "B"})
             self.assertTrue((checks["dia"] == "2026-12-03").all())
-            self.assertTrue((checks["status"] == "404").all())
+            self.assertTrue((checks["status"].astype(str) == "404").all())
             self.assertTrue(checks["checked_at"].notna().all())
             self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-02")
 
