@@ -3271,6 +3271,35 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(row["g_cy1"], 16.4)
         self.assertLessEqual(abs(row["target_return_gap_pp"]), 0.35)
 
+    def test_parser_factset_reconoce_el_informe_semanal_del_11_12_2026(self):
+        text = (
+            "December 11, 2026. The forward 12-month P/E ratio for the S&P 500 is 16.6. "
+            "The bottom-up target price for the S&P 500 is 9,045.40. On December 10, "
+            "the bottom-up target price for the S&P 500 was 9,045.40, which was 28.4% "
+            "above the closing price of 7,046.57."
+        )
+
+        class FakePDF:
+            pages = [types.SimpleNamespace(extract_text=lambda: text)]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        pdfplumber = types.ModuleType("pdfplumber")
+        pdfplumber.open = lambda _content: FakePDF()
+        with patch.dict(sys.modules, {"pdfplumber": pdfplumber}):
+            row = app._parsear_informe_sp500(b"%PDF-test", app.date(2026, 12, 11))
+
+        self.assertEqual(row["fecha"], "2026-12-11")
+        self.assertEqual(row["forward_pe"], 16.6)
+        self.assertEqual(row["sp500_price"], 7046.57)
+        self.assertEqual(row["sp500_fwd_eps"], 424.49)
+        self.assertEqual(row["target_price_12m"], 9045.40)
+        self.assertAlmostEqual(row["ret_12m_price_pct"], 28.4, places=1)
+
     def test_parser_factset_reconoce_plantilla_antigua_2017_y_cierre_de_periodo(self):
         text = (
             "June 2, 2017. Valuation: The forward 12-month P/E ratio for the S&P 500 is 17.7. "
@@ -3316,9 +3345,10 @@ class GananciasSP500Tests(unittest.TestCase):
                     patch.object(app.requests, "Session", return_value=sesion):
                 self.assertIsNone(app.actualizar_informes_sp500())
             checks = pd.read_csv(checks_path)
-            self.assertEqual(len(checks), 1)
-            self.assertEqual(checks.iloc[0]["dia"], "2026-12-03")
-            self.assertEqual(int(checks.iloc[0]["status"]), 404)
+            self.assertEqual(set(checks["sufijo"]), {"", "A", "B"})
+            self.assertTrue((checks["dia"] == "2026-12-03").all())
+            self.assertTrue((checks["status"] == "404").all())
+            self.assertTrue(checks["checked_at"].notna().all())
             self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-02")
 
     def test_refresco_factset_continua_despues_de_un_error_transitorio(self):
@@ -3343,12 +3373,59 @@ class GananciasSP500Tests(unittest.TestCase):
             with patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), patch.object(app.requests, "Session", return_value=sesion):
                 error = app.actualizar_informes_sp500()
 
-            checks = pd.read_csv(checks_path).set_index("dia")
-            self.assertEqual(len(calls), 2)
-            self.assertEqual(checks.loc["2026-12-02", "status"], "error")
-            self.assertEqual(int(checks.loc["2026-12-03", "status"]), 404)
+            checks = pd.read_csv(checks_path).set_index(["dia", "sufijo"])
+            self.assertEqual(len(calls), 4)
+            self.assertEqual(checks.loc[("2026-12-02", ""), "status"], "error")
+            self.assertEqual(checks.loc[("2026-12-03", ""), "status"], "404")
+            self.assertEqual(checks.loc[("2026-12-03", "A"), "status"], "404")
+            self.assertEqual(checks.loc[("2026-12-03", "B"), "status"], "404")
             self.assertIn("timeout de prueba", error)
             self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-01")
+
+    def test_refresco_factset_reintenta_un_404_reciente_y_captura_informe_nuevo(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
+            pd.DataFrame({"fecha": ["2026-12-04"]}).to_csv(csv_path, index=False)
+            pd.DataFrame([
+                {
+                    "dia": "2026-12-11", "sufijo": "", "status": "404", "parser_v": "v6",
+                    "checked_at": "2026-12-11T20:30:00-03:00",
+                }
+            ]).to_csv(checks_path, index=False)
+            calls = []
+
+            def get(self, url, timeout):
+                calls.append(url)
+                if url.endswith("EarningsInsight_121126.pdf"):
+                    return type("Respuesta", (), {"status_code": 200, "content": b"%PDF-test"})()
+                return type("Respuesta", (), {"status_code": 404, "content": b""})()
+
+            sesion = type("Sesion", (), {
+                "headers": {},
+                "update": lambda self, values: None,
+                "get": get,
+            })()
+            fila = {
+                "fecha": "2026-12-11", "sp500_price": 7046.57, "forward_pe": 16.6,
+                "sp500_fwd_eps": 424.49, "target_price_12m": 9045.40,
+                "ret_12m_price_pct": 28.4, "deep_parse": True,
+            }
+            with patch.object(app, "SP500_CSV", csv_path), \\
+                 patch.object(app, "SP500_CHECKS", checks_path), \\
+                 patch.object(app, "AHORA", app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)), \\
+                 patch.object(app.requests, "Session", return_value=sesion), \\
+                 patch.object(app, "_parsear_informe_sp500", return_value=fila):
+                self.assertIsNone(app.actualizar_informes_sp500())
+
+            datos = pd.read_csv(csv_path)
+            self.assertEqual(datos.iloc[-1]["fecha"], "2026-12-11")
+            self.assertAlmostEqual(float(datos.iloc[-1]["forward_pe"]), 16.6)
+            checks = pd.read_csv(checks_path).set_index(["dia", "sufijo"])
+            self.assertEqual(checks.loc[("2026-12-11", ""), "status"], "ok")
+            self.assertEqual(sum(url.endswith("EarningsInsight_121126.pdf") for url in calls), 1)
+            self.assertTrue(any(url.endswith("EarningsInsight_121126A.pdf") for url in calls) is False)
 
     def test_ultimo_chequeo_factset_parsea_fechas_con_y_sin_hora(self):
         with tempfile.TemporaryDirectory() as directorio:
@@ -3535,6 +3612,17 @@ class GananciasSP500Tests(unittest.TestCase):
             with open(state_path, encoding="utf-8") as archivo:
                 state = json.load(archivo)
             self.assertEqual(state["cursor_date"], "2017-06-04")
+
+
+
+class VigenciaHoldingsTests(unittest.TestCase):
+    def test_acepta_el_ultimo_archivo_diario_y_rechaza_dos_ruedas_de_retraso(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        ahora = app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)
+        with patch.object(app, "AHORA", ahora):
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-10", "SPY"), 1)
+            with self.assertRaisesRegex(RuntimeError, "2 ruedas detrás"):
+                app.validar_vigencia_holdings("2026-12-09", "QQQ")
 
 
 if __name__ == "__main__":
