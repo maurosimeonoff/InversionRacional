@@ -2805,7 +2805,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         self.assertEqual(len(set(control["completed_years"] + control["pending_years"])), 48)
 
-    def test_ayuda_contextual_cubre_cinco_pantallas_sin_scroll_y_sin_tab_metodologia(self):
+    def test_ayuda_contextual_cubre_seis_pantallas_sin_scroll_y_sin_tab_metodologia(self):
         source = leer_fuente_actualizar()
         self.assertNotIn('id="nav3"', source)
         self.assertNotIn('<section id="p3"', source)
@@ -2836,7 +2836,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
         for campo in ("para", "lectura", "premisas"):
             listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
-            self.assertEqual(len(listas), 7)
+            self.assertEqual(len(listas), 6)
             for lista in listas:
                 self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
