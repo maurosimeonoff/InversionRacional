@@ -3280,7 +3280,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-finishing .fin-splash-brand-column,#w .fin-splash.is-finishing .fin-splash-copy,#w .fin-splash.is-finishing .fin-splash-status,#w .fin-splash.is-finishing .fin-splash-legal,#w .fin-splash.is-entering .fin-splash-brand-column,#w .fin-splash.is-entering .fin-splash-copy,#w .fin-splash.is-entering .fin-splash-status,#w .fin-splash.is-entering .fin-splash-legal{opacity:0;pointer-events:none}
 #w .fin-splash.is-entering .fin-splash-count{display:none}
 #w .fin-splash.is-entering .fin-splash-controls{visibility:hidden;pointer-events:none}
-#w .fin-splash.is-entering .fin-splash-pause{visibility:hidden;opacity:0!important;pointer-events:none!important;justify-content:center;min-height:44px}
+#w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{flex:0 1 auto;text-align:center}
 @keyframes fin-splash-shimmer{to{background-position:-200% 0}}
 @media(max-height:620px){#w .fin-splash-legal{display:none}}
@@ -3340,7 +3340,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 /* Al pausar, el estado se integra al control sin ocupar espacio adicional. */
 #w .fin-splash.is-paused .fin-splash-controls{position:relative}
 #w .fin-splash.is-paused .fin-splash-status{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%)}
-#w #finSplash.is-entering #finSplashPause{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #w .fin-splash.is-entering .fin-splash-status{position:static;transform:none}
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
@@ -7218,7 +7217,12 @@ function cerrarBienvenida(){
   const estado=document.getElementById('finSplashStatus');
   if(estado)estado.textContent='Reproduciendo sonido de entrada…';
   const pausa=document.getElementById('finSplashPause');
-  if(pausa)pausa.disabled=true;
+  if(pausa){
+    pausa.disabled=true;
+    pausa.style.setProperty('visibility','hidden','important');
+    pausa.style.setProperty('opacity','0','important');
+    pausa.style.setProperty('pointer-events','none','important');
+  }
   let arrancoSonido;
   const inicioSonido=new Promise(r=>arrancoSonido=r);
   const entradaSonido=reproducirSonidoInicio(arrancoSonido);
