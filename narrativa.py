@@ -283,6 +283,8 @@ TRADUCCIONES_DIRECTAS = {
         "Las acciones estadounidenses cerraron dispares y los principales índices retrocedieron en la semana.",
     "10 year treasury yield is falling fast as investors flip between relief and fear":
         "El rendimiento del bono del Tesoro estadounidense a 10 años cae con rapidez, mientras los inversores alternan entre alivio e incertidumbre.",
+    "treasury yields bounce back up as stocks recover":
+        "Los rendimientos de los bonos del Tesoro vuelven a subir mientras se recuperan las acciones.",
 }
 
 
