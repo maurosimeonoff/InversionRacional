@@ -3280,7 +3280,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-finishing .fin-splash-brand-column,#w .fin-splash.is-finishing .fin-splash-copy,#w .fin-splash.is-finishing .fin-splash-status,#w .fin-splash.is-finishing .fin-splash-legal,#w .fin-splash.is-entering .fin-splash-brand-column,#w .fin-splash.is-entering .fin-splash-copy,#w .fin-splash.is-entering .fin-splash-status,#w .fin-splash.is-entering .fin-splash-legal{opacity:0;pointer-events:none}
 #w .fin-splash.is-entering .fin-splash-count{display:none}
 #w .fin-splash.is-entering .fin-splash-controls{visibility:hidden;pointer-events:none}
-#w .fin-splash.is-entering .fin-splash-pause{visibility:hidden;justify-content:center;min-height:44px}
+#w .fin-splash.is-entering .fin-splash-pause{visibility:hidden;opacity:0!important;pointer-events:none!important;justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{flex:0 1 auto;text-align:center}
 @keyframes fin-splash-shimmer{to{background-position:-200% 0}}
 @media(max-height:620px){#w .fin-splash-legal{display:none}}
