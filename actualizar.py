@@ -7591,7 +7591,7 @@ SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
 SP500_BACKFILL_MIN_DATE = "2007-01-01"
 SP500_BACKFILL_PARSER_VERSION = "v1"
 SP500_DAILY_PARSER_VERSION = "v7"
-SP500_DAILY_SCAN_DAYS = 35
+SP500_DAILY_SCAN_DAYS = 42
 SP500_DAILY_RETRY_404_DAYS = 7
 SP500_DAILY_ALWAYS_RETRY_404_DAYS = 3
 SP500_BACKFILL_REQUEST_DELAY_SECONDS = 1.0
@@ -7863,10 +7863,9 @@ def actualizar_informes_sp500():
     hoy = AHORA.date()
     # Cinco semanas permiten recuperar PDFs publicados tarde y no limitar el barrido
     # al intervalo posterior a la última observación incorporada.
-    inicio = max(
-        fechas_raw.max().date() + timedelta(days=1),
-        hoy - timedelta(days=SP500_DAILY_SCAN_DAYS),
-    )
+    # Barrido móvil independiente de la última fila incorporada: un informe semanal
+    # puede faltar aunque ya exista otro más reciente. Los estados "ok" evitan redescargas.
+    inicio = hoy - timedelta(days=SP500_DAILY_SCAN_DAYS)
     parser_version = SP500_DAILY_PARSER_VERSION
     columnas_checks = ["dia", "sufijo", "status", "parser_v", "checked_at"]
     if os.path.isfile(SP500_CHECKS):
