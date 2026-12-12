@@ -813,29 +813,27 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 @media(prefers-reduced-motion:reduce){#w .fin-splash-skeleton i{animation:none;background:#393044}#w .fin-splash-portrait::before{filter:none;background:none}#w .fin-splash-quote-text{animation:none;opacity:1}#w .fin-splash-pause,#w .fin-splash-quote,#w .fin-splash{transition:none}}
 /* Horizontal (aspect >= 5:4): 3 columnas simétricas. Retrato fijo al centro; escala única --k (1 = 1600x900) */
 @media (min-aspect-ratio: 5/4){
-#w .fin-splash{--k:max(.7px,min(.0625vw,.111111vh));--pw:calc(var(--k)*360);--fq:calc(var(--k)*30);--fs:max(11px,calc(var(--k)*13));--gap:calc(var(--k)*64);grid-template-rows:minmax(0,1fr);padding:calc(var(--k)*24) calc(var(--k)*40) calc(var(--k)*16)}
-#w .fin-splash-content{display:grid;width:min(100%,calc(var(--k)*1560));min-height:0;grid-template-columns:minmax(0,1fr) var(--pw) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;column-gap:var(--gap)}
-#w .fin-splash-main,#w .fin-splash-portrait-column{display:contents}
-/* Centro */
-#w .fin-splash-portrait{grid-column:2;grid-row:1/3;align-self:center;justify-self:center;width:var(--pw)}
-/* Izquierda: marca arriba de la línea media, control abajo; ambos pegados al retrato */
-#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:end;justify-self:end;width:auto;padding-bottom:calc(var(--k)*30);text-align:right}
-#w .fin-splash-brand{font-size:max(12px,calc(var(--k)*18));letter-spacing:.3em;text-align:right}
-#w .fin-splash-brand::after{left:auto;right:0;transform:none;bottom:calc(var(--k)*-14);width:calc(var(--k)*44)}
-#w .fin-splash-controls{grid-column:1;grid-row:2;align-self:start;justify-self:end;align-items:flex-end;width:auto;max-width:100%;gap:calc(var(--k)*8);margin-top:calc(var(--k)*8)}
-#w .fin-splash-pause{height:max(44px,calc(var(--k)*50));min-height:44px;font-size:var(--fs);gap:calc(var(--k)*10)}
-#w .fin-splash-count{flex-basis:max(28px,calc(var(--k)*32));width:max(28px,calc(var(--k)*32));height:max(28px,calc(var(--k)*32))}
-#w .fin-splash-status{width:auto;text-align:right;font-size:var(--fs);height:1.2em;min-height:1.2em;max-height:1.2em;line-height:1.2}
-/* Derecha: kicker + cita + fuente. Alto fijo (6 líneas) => nada se mueve al cargar la cita */
-#w .fin-splash-copy{grid-column:3;grid-row:1/3;align-self:center;justify-self:start;align-items:flex-start;width:min(100%,17em);font-size:var(--fq);text-align:left}
-#w .fin-splash-kicker{justify-content:flex-start;font-size:max(11px,calc(var(--k)*12));margin-bottom:calc(var(--k)*20)}
-#w .fin-splash-quote-count{font-size:max(11px,calc(var(--k)*12))}
-#w .fin-splash-quote{width:100%;max-width:100%;min-height:6lh;font:italic 500 var(--fq)/1.28 "Source Serif 4",Georgia,serif;text-align:left;text-wrap:balance}
-#w .fin-splash-skeleton{align-items:flex-start;justify-content:flex-start;padding-top:.3em;gap:.6em}
-#w .fin-splash-skeleton i{flex-basis:calc(var(--k)*8);height:calc(var(--k)*8)}
-#w .fin-splash-source{justify-content:flex-start;margin-top:calc(var(--k)*18);font-size:var(--fs)}
-/* Pie */
-#w .fin-splash-legal{grid-column:1/-1;grid-row:3;max-width:calc(var(--k)*840);margin:calc(var(--k)*10) auto 0;font-size:max(10.5px,calc(var(--k)*11))}
+/* Composición editorial centrada: marca, retrato, cita y controles en un mismo eje. */
+#w .fin-splash{grid-template-rows:minmax(0,1fr);padding:clamp(14px,2.2vh,24px) clamp(18px,3vw,48px) clamp(8px,1.5vh,16px)}
+#w .fin-splash-content{display:grid;width:min(100%,1280px);height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:0}
+#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:100%;padding:0 0 clamp(10px,1.6vh,16px);text-align:center}
+#w .fin-splash-brand{font-size:clamp(12px,.95vw,17px);letter-spacing:.28em;text-align:center}
+#w .fin-splash-brand::after{left:50%;right:auto;bottom:-9px;transform:translateX(-50%);width:42px}
+#w .fin-splash-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-width:0;min-height:0}
+#w .fin-splash-portrait-column{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0}
+#w .fin-splash-portrait{width:clamp(230px,42vh,390px);align-self:center}
+#w .fin-splash-copy{align-items:center;justify-content:flex-start;width:min(100%,min(1100px,78vw));margin-top:clamp(2px,.5vh,6px);font-size:clamp(21px,min(2vw,3.35vh),32px);text-align:center}
+#w .fin-splash-kicker{justify-content:center;margin-bottom:clamp(8px,1.2vh,12px);font-size:clamp(10px,.68vw,12px);text-align:center}
+#w .fin-splash-quote-count{font-size:clamp(10px,.68vw,12px)}
+#w .fin-splash-quote{width:100%;max-width:100%;min-height:2.56lh;font:italic 500 1em/1.28 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance}
+#w .fin-splash-skeleton{align-items:center;justify-content:center;gap:clamp(7px,.9vh,10px)}
+#w .fin-splash-skeleton i{flex-basis:7px;height:7px;background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
+#w .fin-splash-source{justify-content:center;margin-top:clamp(8px,1.2vh,12px);font-size:clamp(10px,.68vw,12px)}
+#w .fin-splash-controls{grid-column:1;grid-row:3;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;width:auto;max-width:100%;margin:clamp(8px,1.3vh,12px) 0 0}
+#w .fin-splash-pause{height:48px;min-height:44px;font-size:11px;gap:9px}
+#w .fin-splash-count{flex-basis:28px;width:28px;height:28px}
+#w .fin-splash-status{width:auto;height:auto;min-height:0;max-height:none;line-height:1.2;text-align:left;font-size:11px}
+#w .fin-splash-legal{grid-column:1;grid-row:4;max-width:900px;margin:clamp(10px,1.8vh,16px) auto 0;font-size:clamp(10px,.62vw,11px)}
 }
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
@@ -2231,8 +2229,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='f3606f357574976107c1eab4a67d2e7d37888347d14e317657f58200cbb5fc94';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=f3606f357574976107c1eab4a67d2e7d37888347d14e317657f58200cbb5fc94';
+const PAYLOAD_SHA256='9c00a2bd4135861b6f33ad3897999562a76fca497908548401671814d01399d8';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=9c00a2bd4135861b6f33ad3897999562a76fca497908548401671814d01399d8';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
