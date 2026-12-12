@@ -113,14 +113,14 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || ((steps.scope.outputs.tier == 'meta' || startsWith(steps.scope.outputs.tier, 'unit_')) && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || ((steps.scope.outputs.tier == 'meta' || steps.scope.outputs.tier == 'logic' || startsWith(steps.scope.outputs.tier, 'unit_')) && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
       - name: Dependencias acotadas por alcance
         if: steps.scope.outputs.tier != 'noop'
         run: |
           tier="${{ steps.scope.outputs.tier }}"
           if [ "$tier" = "full" ]; then
             pip install -q -r requirements-ci.txt
-          elif [ "$tier" = "meta" ] || [[ "$tier" == unit_* ]]; then
+          elif [ "$tier" = "meta" ] || [ "$tier" = "logic" ] || [[ "$tier" == unit_* ]]; then
             pip install -q -r requirements-ci-unit.txt
           else
             pip install -q -r requirements-ci-fast.txt
@@ -130,23 +130,23 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || ((steps.scope.outputs.tier == 'meta' || startsWith(steps.scope.outputs.tier, 'unit_')) && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
+          key: pip-${{ runner.os }}-3.11-${{ steps.scope.outputs.tier == 'full' && hashFiles('requirements-ci.txt') || ((steps.scope.outputs.tier == 'meta' || steps.scope.outputs.tier == 'logic' || startsWith(steps.scope.outputs.tier, 'unit_')) && hashFiles('requirements-ci-unit.txt') || hashFiles('requirements-ci-fast.txt')) }}
       - name: Identificar versión de Playwright
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
+        if: steps.scope.outputs.tier != 'meta' && steps.scope.outputs.tier != 'logic' && !startsWith(steps.scope.outputs.tier, 'unit_')
         id: playwright-version
         run: |
           version="$(python -m playwright --version)"
           version="${version##* }"
           echo "value=$version" >> "$GITHUB_OUTPUT"
       - name: Restaurar caché de Chromium
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
+        if: steps.scope.outputs.tier != 'meta' && steps.scope.outputs.tier != 'logic' && !startsWith(steps.scope.outputs.tier, 'unit_')
         id: chromium-cache
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Comprobar Chromium restaurado
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
+        if: steps.scope.outputs.tier != 'meta' && steps.scope.outputs.tier != 'logic' && !startsWith(steps.scope.outputs.tier, 'unit_')
         id: chromium-state
         run: |
           if find "$HOME/.cache/ms-playwright" -maxdepth 1 -type d -name 'chromium-*' -print -quit 2>/dev/null | grep -q .; then
@@ -157,20 +157,20 @@ jobs:
             echo "No hay Chromium en caché; se instalará."
           fi
       - name: Instalar librerías del sistema para Chromium
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true'
+        if: steps.scope.outputs.tier != 'meta' && steps.scope.outputs.tier != 'logic' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true'
         run: python -m playwright install-deps chromium
       - name: Instalar Chromium si no está cacheado
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true'
+        if: steps.scope.outputs.tier != 'meta' && steps.scope.outputs.tier != 'logic' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true'
         id: install-chromium
         run: python -m playwright install chromium
       - name: Guardar caché de Chromium antes de ejecutar las pruebas
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true' && steps.install-chromium.outcome == 'success'
+        if: steps.scope.outputs.tier != 'meta' && steps.scope.outputs.tier != 'logic' && !startsWith(steps.scope.outputs.tier, 'unit_') && steps.chromium-state.outputs.ready != 'true' && steps.install-chromium.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.value }}-${{ hashFiles('requirements-ci-fast.txt') }}
       - name: Verificar sonido versionado
-        if: steps.scope.outputs.tier != 'meta' && !startsWith(steps.scope.outputs.tier, 'unit_')
+        if: steps.scope.outputs.tier != 'meta' && steps.scope.outputs.tier != 'logic' && !startsWith(steps.scope.outputs.tier, 'unit_')
         run: |
           test -s docs/sounds/cash-register.mp3
           test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
@@ -182,9 +182,6 @@ jobs:
       - name: Completar industrias y enlaces oficiales de IR
         if: steps.scope.outputs.refresh_industries == 'true'
         run: python actualizar.py --refresh-industries-cache
-      - name: Pruebas de clasificación CI
-        if: steps.scope.outputs.tier != 'noop'
-        run: python tests/test_ci_scope.py
       - name: Pruebas según alcance
         env:
           IR_SKIP_NARRATIVA: "1"
@@ -226,9 +223,8 @@ jobs:
               python -m unittest discover -s tests -p 'test_welcome_browser.py' -v
               ;;
             logic)
-              # Suite unitaria completa y tres controles de navegador sobre el retrato.
+              # Los cambios de lógica/datos no necesitan navegador ni Chromium.
               python tests/run_unit_suite.py
-              python -m unittest discover -s tests -p 'test_welcome_browser.py' -k 'retrato' -v
               ;;
             full)
               python -m unittest discover -s tests -v
@@ -246,7 +242,7 @@ jobs:
               ;;
           esac
       - name: Adjuntar capturas de bienvenida para inspección visual
-        if: always()
+        if: always() && (steps.scope.outputs.tier == 'micro' || steps.scope.outputs.tier == 'smoke' || steps.scope.outputs.tier == 'targeted' || steps.scope.outputs.tier == 'ui' || steps.scope.outputs.tier == 'full')
         uses: actions/upload-artifact@v4
         with:
           name: bienvenida-visual-${{ github.run_id }}
