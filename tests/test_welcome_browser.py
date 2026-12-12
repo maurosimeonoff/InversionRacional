@@ -735,9 +735,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         data = json.loads((ROOT / "docs" / "ultima_publicacion.json").read_text(encoding="utf-8"))
         longest_quote = max(data["CITAS_BUFFETT"], key=lambda item: len(item["text"]))["text"]
         viewports = (
-            (1366, 768, "notebook estándar"),
+            (1366, 593, "notebook baja"),
             (1920, 1080, "monitor grande"),
-            (2560, 1440, "monitor amplio"),
+            (3840, 2160, "monitor 4K de 60 pulgadas"),
             (390, 844, "móvil vertical"),
             (844, 390, "móvil apaisado"),
         )
@@ -797,8 +797,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                     const quote=rect('#finSplashQuote'),source=rect('#finSplashSource');
                     const pause=rect('#finSplashPause'),status=rect('#finSplashStatus');
                     const legal=rect('.fin-splash-legal');
+                    const quoteText=document.querySelector('#finSplashQuote .fin-splash-quote-text');
+                    const quoteRange=document.createRange();
+                    if(quoteText)quoteRange.selectNodeContents(quoteText);
+                    const sourceFontSize=parseFloat(getComputedStyle(document.getElementById('finSplashSource')).fontSize);
                     return {
                         splash,stage,portrait,figure,copy,kicker,quote,source,pause,status,legal,
+                        sourceFontSize,quoteLines:quoteText?quoteRange.getClientRects().length:0,
                         portraitCenter:(portrait.left+portrait.right)/2,viewportCenter:innerWidth/2,
                         documentWidth:document.documentElement.scrollWidth,
                         documentHeight:document.documentElement.scrollHeight,
@@ -821,7 +826,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreaterEqual(metrics["pause"]["top"],metrics["source"]["bottom"]-1,metrics)
                 self.assertGreaterEqual(metrics["status"]["top"],metrics["pause"]["bottom"]+1,metrics)
                 self.assertLessEqual(metrics["imageFrameDelta"],2,metrics)
-                self.assertLessEqual(metrics["source"]["height"],13,metrics)
+                if width / height >= 5 / 4:
+                    self.assertAlmostEqual(metrics["source"]["height"],metrics["sourceFontSize"]*1.7,delta=1,msg=f"{label}: {metrics}")
+                else:
+                    self.assertLessEqual(metrics["source"]["height"],13,metrics)
+                if width >= 1366:
+                    self.assertLessEqual(metrics["quoteLines"],3,(label,metrics))
                 self.assertLessEqual(metrics["quoteOverflow"],1,(label,metrics))
                 self.assertTrue(metrics["stageFits"],f"{label}: escenario fuera del viewport: {metrics}")
                 if height<=620:
