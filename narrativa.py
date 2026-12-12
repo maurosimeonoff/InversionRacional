@@ -303,7 +303,17 @@ def actualizar_noticias():
             f"Solo respondieron {active} de {len(FEEDS)} fuentes oficiales.",
         )
 
-    needs_translation = any(raw.get("source_text") for _, rows, _ in fetched for raw in rows)
+    candidates, seen = [], set()
+    for feed, (name, rows, _) in zip(FEEDS, fetched):
+        for raw in rows:
+            key = raw["url"]
+            if key not in seen:
+                seen.add(key)
+                candidates.append(raw)
+    candidates.sort(key=lambda x: x["timestamp"], reverse=True)
+    candidates = candidates[:MAX_ITEMS]
+
+    needs_translation = any(raw.get("source_text") for raw in candidates)
     try:
         convert = translator() if needs_translation else (lambda value: value)
     except Exception as exc:
@@ -311,23 +321,16 @@ def actualizar_noticias():
             now.astimezone(ART),
             f"El traductor local no está disponible: {type(exc).__name__}.",
         )
-    items, seen = [], set()
-    for feed, (name, rows, _) in zip(FEEDS, fetched):
-        for raw in rows:
-            source_text = raw.get("source_text", "")
-            sentence = one_sentence(convert(source_text)) if source_text else raw["sentence"]
-            key = raw["url"]
-            if key in seen:
-                continue
-            seen.add(key)
-            items.append({
-                "scope": raw["scope"], "sentence": sentence,
-                "source": raw["source"], "title": raw["title"],
-                "url": raw["url"], "published": raw["published"],
-                "timestamp": raw["timestamp"],
-            })
-    items.sort(key=lambda x: x["timestamp"], reverse=True)
-    items = items[:MAX_ITEMS]
+    items = []
+    for raw in candidates:
+        source_text = raw.get("source_text", "")
+        sentence = one_sentence(convert(source_text)) if source_text else raw["sentence"]
+        items.append({
+            "scope": raw["scope"], "sentence": sentence,
+            "source": raw["source"], "title": raw["title"],
+            "url": raw["url"], "published": raw["published"],
+            "timestamp": raw["timestamp"],
+        })
     for item in items:
         item.pop("timestamp", None)
 
