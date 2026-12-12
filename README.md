@@ -12,17 +12,16 @@ Hay dos procesos independientes de GitHub Actions:
 
 <a id="metodologia-y-criterios-de-calculo"></a>
 
-## Narrativa: noticias, cobertura y persistencia
+## Noticias de cartera: publicaciones oficiales
 
-**Narrativa** integra en una sola pantalla las noticias recientes y la persistencia de los temas de mercado. El corte usa una ventana móvil de **24 horas**, con hasta ocho temas ordenados por calor editorial. El ranking está diseñado para entrar completo en una pantalla sin desplazamiento vertical: cada fila resume el tema, la conclusión, los medios, su persistencia y su actualidad. Al seleccionar una fila, las fuentes y enlaces se abren en un panel superpuesto que no altera la altura del tablero. No compara titulares con movimientos de precios: la cantidad de cobertura no demuestra impacto ni causalidad.
+La pestaña **Noticias** reemplaza el ranking de temas y la medición de atención editorial por un registro cronológico, acotado a **las últimas 24 horas**, de publicaciones oficiales relacionadas con SPY, QQQ y Berkshire Hathaway. La pantalla muestra hasta ocho novedades, cada una resumida en una sola oración en castellano, con organismo, fecha y enlace al documento original.
 
-La captura corre en un workflow independiente a las **09:00 y 18:00 de Buenos Aires**. Consulta doce canales de once grupos editoriales: Reuters, Associated Press, Bloomberg, WSJ, MarketWatch, Financial Times, Nasdaq, CNBC, BBC, Investing.com, The New York Times y la Reserva Federal. WSJ y MarketWatch pertenecen al mismo grupo (Dow Jones) y cuentan como una sola voz. Reuters y AP se identifican por el dominio del editor informado en el RSS de Google News, no por la URL intermediaria.
+La captura corre a las **09:00 y 18:00 de Buenos Aires** y consulta ocho canales: presentaciones EDGAR de la SEC (formularios 8-K, 10-Q, 10-K y 13F-HR); comunicados de política monetaria de la Reserva Federal; publicaciones del Bureau of Labor Statistics sobre inflación y empleo; y comunicados de Nasdaq filtrados por referencias al Nasdaq-100. Las presentaciones de compañías seguidas corresponden a Berkshire y a una lista acotada de grandes emisores vinculados con los universos SPY/QQQ.
 
-Para cada corte se intenta leer el cuerpo público de hasta 60 notas en paralelo, con un límite de tiempo y sin eludir bloqueos ni muros de pago. Si el cuerpo no está disponible se utiliza la bajada RSS; en último término, el titular. La pantalla identifica la calidad de lectura: **C** = cuerpo accesible, **B** = bajada RSS, **T** = titular. La conclusión breve prioriza el texto abierto y se traduce mediante MarianMT local; no se usan API keys, tokens ni servicios pagos.
+Las bajadas oficiales se traducen localmente mediante MarianMT, sin API keys ni servicios pagos. No se descargan cuerpos de artículos ni se utilizan agencias, comentarios de mercado, recomendaciones o movimientos de precios para ordenar las noticias. Una publicación acredita el hecho documental informado por la fuente; no implica por sí sola un efecto esperado sobre la cotización.
 
-La agrupación combina títulos y texto accesible con embeddings multilingües locales. Los titulares casi idénticos se deduplican para que las republicaciones no inflen la cobertura; WSJ y MarketWatch cuentan como una voz. El puntaje de calor pondera cobertura independiente, presencia reciente y frescura. Las barras muestran los últimos siete días; el histórico móvil de hasta 30 días sirve únicamente para identificar persistencia. No se presenta una comparación con precios porque esa relación no establece causalidad y agrega ruido a la lectura editorial.
+Las etiquetas **BRK**, **SPY**, **QQQ** y sus combinaciones identifican el universo al que se vincula la publicación. Los rótulos de compañías son una lista de seguimiento representativa, no un inventario completo de tenencias ni una afirmación sobre las ponderaciones vigentes de los ETF. El JSON público docs/narrativa.json conserva únicamente la oración en castellano, el título, la fuente, la fecha y el enlace original.
 
-Los cuerpos y las bajadas se utilizan en memoria durante el procesamiento y **nunca se guardan ni publican**. El archivo público `docs/narrativa.json` contiene únicamente conclusiones breves, nombres de medios, metadatos C/B/T y enlaces a las notas originales.
 ## Metodología y criterios de cálculo
 
 La interfaz resume modelos retrospectivos y datos observados; no proyecta rendimientos garantizados ni sustituye una decisión de inversión.
