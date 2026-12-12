@@ -1,14 +1,15 @@
-"""Noticias oficiales de cartera: fuentes primarias para SPY, QQQ y Berkshire."""
+"""Noticias oficiales y acotadas a las exposiciones de la cartera IR."""
 import html
 import json
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
-from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
@@ -19,55 +20,53 @@ SCHEMA = 3
 WINDOW_HOURS = 24
 MAX_ITEMS = 8
 MIN_ACTIVE_FEEDS = 4
-MAX_FEED_BYTES = 2_000_000
+MAX_FEED_BYTES = 1_500_000
+
 HEADERS = {
-    "User-Agent": "InversionRacional/3.0 (+https://maurosimeonoff.github.io/InversionRacional/)",
-    "Accept": "application/atom+xml, application/rss+xml, application/xml, text/xml, */*",
+    "User-Agent": "Mozilla/5.0 (compatible; InversionRacional/3.0; +https://maurosimeonoff.github.io/InversionRacional/)",
+    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
 }
-
-# CIK y exposición aproximada: compañías relevantes para las posiciones índice.
-# El rótulo identifica el universo de seguimiento, no la ponderación vigente del ETF.
-ISSUERS = {
-    "0001067983": ("Berkshire Hathaway", "BRK"),
-    "0000320193": ("Apple", "SPY · QQQ"),
-    "0000789019": ("Microsoft", "SPY · QQQ"),
-    "0001045810": ("NVIDIA", "SPY · QQQ"),
-    "0001018724": ("Amazon", "SPY · QQQ"),
-    "0001652044": ("Alphabet", "SPY · QQQ"),
-    "0001326801": ("Meta Platforms", "SPY · QQQ"),
-    "0001730168": ("Broadcom", "SPY · QQQ"),
-    "0001318605": ("Tesla", "SPY · QQQ"),
-    "0000909832": ("Costco", "SPY · QQQ"),
-    "0000019617": ("JPMorgan Chase", "SPY"),
-    "0000059478": ("Eli Lilly", "SPY"),
-}
-
-def sec_feed(form):
-    return (
-        "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent"
-        f"&type={form}&company=&dateb=&owner=exclude&count=100&output=atom"
-    )
 
 FEEDS = [
-    {"name": "SEC · 8-K", "kind": "sec", "form": "8-K", "url": sec_feed("8-K")},
-    {"name": "SEC · 10-Q", "kind": "sec", "form": "10-Q", "url": sec_feed("10-Q")},
-    {"name": "SEC · 10-K", "kind": "sec", "form": "10-K", "url": sec_feed("10-K")},
-    {"name": "SEC · 13F-HR", "kind": "sec", "form": "13F-HR", "url": sec_feed("13F-HR")},
-    {"name": "Reserva Federal", "kind": "macro", "scope": "SPY · QQQ · BRK",
+    {"name": "Berkshire Hathaway", "kind": "berkshire", "scope": "BRK",
+     "url": f"https://www.berkshirehathaway.com/news/{datetime.now(ART).year}news.html"},
+    {"name": "S&P Dow Jones Indices", "kind": "spdj", "scope": "SPY",
+     "url": "https://www.spglobal.com/spdji/en/media-center/news-announcements/"},
+    {"name": "Reserva Federal", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"},
-    {"name": "BLS · Inflación", "kind": "macro", "scope": "SPY · QQQ · BRK",
+    {"name": "BLS · Inflación", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://www.bls.gov/feed/cpi.rss"},
-    {"name": "BLS · Empleo", "kind": "macro", "scope": "SPY · QQQ · BRK",
+    {"name": "BLS · Empleo", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://www.bls.gov/feed/empsit.rss"},
-    {"name": "Nasdaq · Índices", "kind": "nasdaq", "scope": "QQQ",
+    {"name": "Nasdaq", "kind": "rss", "scope": "QQQ",
      "url": "https://ir.nasdaq.com/rss/news-releases.xml?items=25"},
+    {"name": "NVIDIA · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
+     "url": "https://nvidianews.nvidia.com/cats/press_release.xml"},
+    {"name": "Meta · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
+     "url": "https://investor.atmeta.com/rss/pressrelease.aspx"},
 ]
-NASDAQ_RELEVANT = re.compile(
-    r"\b(nasdaq[\s-]*100|ndx|index reconstitution|index rebalance|index composition|"
-    r"index methodology|special rebalance|nasdaq[\s-]*100 index)\b",
-    re.I,
+
+NASDAQ_INDEX_RE = re.compile(
+    r"\b(nasdaq[\s-]*100|ndx|index reconstitution|index rebalance|"
+    r"index composition|index methodology|special rebalance)\b", re.I
 )
-SEC_ITEMS_RE = re.compile(r"\bItems?\s*:\s*(.+?)(?:\s+(?:Accession|AccNo|Size)\s*:|$)", re.I)
+SP500_RE = re.compile(
+    r"\b(s\s*&\s*p\s*500|s&p500|s&p 500|sp500|spx)\b", re.I
+)
+COMPANY_EVENT_RE = re.compile(
+    r"\b(quarterly|annual|financial results|earnings|revenue|guidance|outlook|"
+    r"acquisition|acquire|merger|dividend|repurchase|buyback|capital return|"
+    r"share repurchase|shareholder|board of directors|chief executive|chief financial|"
+    r"\bceo\b|\bcfo\b|restructur|layoff|settlement|antitrust|regulatory|"
+    r"investor day|material agreement|strategic review)\b", re.I
+)
+COMPANY_NOISE_RE = re.compile(
+    r"\b(product launch|new product|launches|unveils|introduces|showcase|"
+    r"developer conference|keynote|gaming|geforce|consumer|software update|"
+    r"new platform|new feature|artificial intelligence model|open source model)\b", re.I
+)
+DATE_BERKSHIRE_RE = re.compile(r"^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$", re.I)
+DATE_SPDJ_RE = re.compile(r"^Date:\s*([A-Za-z]{3}\s+\d{1,2},\s+\d{4})$", re.I)
 
 
 def clean(value):
@@ -95,8 +94,7 @@ def node_value(entry, names):
 def article_link(entry, base_url):
     for node in entry.iter():
         if local_name(node) == "link":
-            href = str(node.attrib.get("href") or "").strip()
-            value = href or (node.text or "").strip()
+            value = str(node.attrib.get("href") or "").strip() or (node.text or "").strip()
             if value.startswith(("https://", "http://")):
                 return urljoin(base_url, value)
     for node in entry.iter():
@@ -109,7 +107,7 @@ def article_link(entry, base_url):
 
 def parse_date(entry):
     for node in entry.iter():
-        if local_name(node) in {"updated", "published", "pubdate", "date"}:
+        if local_name(node) in {"updated", "published", "pubdate", "date", "dc:date"}:
             raw = (node.text or "").strip()
             if not raw:
                 continue
@@ -150,13 +148,13 @@ def one_sentence(value, max_chars=360):
 
 
 def translator():
-    """Traduce localmente; no consulta API externas ni publica el texto de origen."""
+    """Traduce localmente, sin API externas ni claves de servicios de terceros."""
     import torch
     from transformers import MarianMTModel, MarianTokenizer
     torch.set_num_threads(2)
-    name = "Helsinki-NLP/opus-mt-en-es"
-    tokenizer = MarianTokenizer.from_pretrained(name)
-    model = MarianMTModel.from_pretrained(name).cpu()
+    model_name = "Helsinki-NLP/opus-mt-en-es"
+    tokenizer = MarianTokenizer.from_pretrained(model_name)
+    model = MarianMTModel.from_pretrained(model_name).cpu()
     model.eval()
 
     def convert(value):
@@ -171,55 +169,34 @@ def translator():
     return convert
 
 
-def sec_cik(title):
-    match = re.search(r"\((\d{10})\)", title or "")
-    return match.group(1) if match else ""
+def within_24h(published, now):
+    age = (now - published).total_seconds()
+    return -1800 <= age <= WINDOW_HOURS * 3600
 
 
-def sec_description(summary):
-    match = SEC_ITEMS_RE.search(clean(summary))
-    return match.group(1).strip(" ;,.-") if match else ""
-
-
-def build_item(entry, feed, now, convert):
+def make_rss_item(entry, feed, now):
     title = node_value(entry, {"title"})
     link = article_link(entry, feed["url"])
     published = parse_date(entry)
     if not title or not link or not link.startswith("https://") or published is None:
         return None
-    age = (now - published).total_seconds()
-    if age < -1800 or age > WINDOW_HOURS * 3600:
+    if not within_24h(published, now):
         return None
 
-    summary = node_value(entry, {"summary", "description", "content"})
-    kind = feed["kind"]
-    if kind == "sec":
-        cik = sec_cik(title)
-        issuer = ISSUERS.get(cik)
-        if not issuer:
+    if feed["name"] == "Nasdaq" and not NASDAQ_INDEX_RE.search(title):
+        return None
+    if feed["kind"] == "rss_company":
+        if not COMPANY_EVENT_RE.search(title) or COMPANY_NOISE_RE.search(title):
             return None
-        company, scope = issuer
-        detail = sec_description(summary)
-        source_text = f"{company} informó ante la SEC: {detail}" if detail else ""
-        sentence = one_sentence(source_text or f"{company} presentó un formulario {feed['form']} ante la SEC.")
-        source = "SEC · EDGAR"
-    else:
-        if kind == "nasdaq" and not NASDAQ_RELEVANT.search(title):
-            return None
-        scope = feed["scope"]
-        source = feed["name"]
-        source_text = first_sentence(summary or title)
-        if not source_text:
-            return None
-        sentence = one_sentence(source_text)
 
-    if not sentence:
+    summary = node_value(entry, {"summary", "description", "content", "encoded"})
+    source_text = first_sentence(summary or title)
+    if not source_text:
         return None
     return {
-        "scope": scope,
-        "sentence": sentence,
-        "source_text": source_text if kind != "sec" or detail else "",
-        "source": source,
+        "scope": feed["scope"],
+        "source_text": source_text,
+        "source": feed["name"],
         "title": title[:240],
         "url": link,
         "published": published.astimezone(ART).strftime("%d/%m/%y %H:%M"),
@@ -227,28 +204,107 @@ def build_item(entry, feed, now, convert):
     }
 
 
-def parse_feed_xml(feed, xml_content, now, convert=lambda x: x):
-    root = ET.fromstring(xml_content)
-    entries = [
-        node for node in root.iter()
-        if local_name(node) in {"item", "entry"}
-    ]
-    items = []
-    for entry in entries:
-        item = build_item(entry, feed, now, convert)
-        if item:
-            items.append(item)
-    return sorted(items, key=lambda x: x["timestamp"], reverse=True)
+class OfficialListingParser(HTMLParser):
+    """Extrae listados de comunicados oficiales con fecha y enlace explícitos."""
+    def __init__(self, kind, now):
+        super().__init__(convert_charrefs=True)
+        self.kind = kind
+        self.now = now
+        self.in_anchor = False
+        self.anchor_href = ""
+        self.anchor_text = []
+        self.pending_date = None
+        self.pending_href = ""
+        self.items = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "a":
+            self.in_anchor = True
+            self.anchor_href = dict(attrs).get("href", "")
+            self.anchor_text = []
+
+    def handle_data(self, data):
+        value = clean(data)
+        if not value:
+            return
+        if self.in_anchor:
+            self.anchor_text.append(value)
+            return
+
+        if self.kind == "berkshire" and self.pending_date:
+            self._append(value, self.pending_date, self.pending_href, "BRK", "Berkshire Hathaway")
+            self.pending_date = None
+            self.pending_href = ""
+            return
+
+        if self.kind == "spdj":
+            match = DATE_SPDJ_RE.match(value)
+            if match:
+                try:
+                    self.pending_date = datetime.strptime(match.group(1), "%b %d, %Y").date()
+                except ValueError:
+                    self.pending_date = None
+
+    def handle_endtag(self, tag):
+        if tag.lower() != "a" or not self.in_anchor:
+            return
+        self.in_anchor = False
+        text = clean(" ".join(self.anchor_text))
+        href = self.anchor_href
+        if self.kind == "berkshire":
+            if DATE_BERKSHIRE_RE.match(text):
+                try:
+                    self.pending_date = datetime.strptime(text, "%B %d, %Y").date()
+                    self.pending_href = urljoin("https://www.berkshirehathaway.com/news/", href)
+                except ValueError:
+                    self.pending_date = None
+        elif self.kind == "spdj" and self.pending_date and text:
+            self._append(text, self.pending_date, urljoin("https://www.spglobal.com", href), "SPY", "S&P Dow Jones Indices")
+            self.pending_date = None
+        self.anchor_href = ""
+        self.anchor_text = []
+
+    def _append(self, title, published_date, url, scope, source):
+        # Al no existir hora de publicación, solo se acepta el día actual y se muestra sin hora.
+        if published_date != self.now.astimezone(ART).date() or not url.startswith("https://"):
+            return
+        if scope == "SPY" and not SP500_RE.search(title):
+            return
+        local_midnight = datetime.combine(published_date, datetime.min.time(), ART)
+        self.items.append({
+            "scope": scope,
+            "source_text": first_sentence(title),
+            "source": source,
+            "title": title[:240],
+            "url": url,
+            "published": published_date.strftime("%d/%m/%y"),
+            "timestamp": int(local_midnight.timestamp()),
+        })
+
+
+def parse_official_html(feed, content, now):
+    parser = OfficialListingParser(feed["kind"], now)
+    parser.feed(content.decode("utf-8", errors="replace") if isinstance(content, bytes) else content)
+    return parser.items
 
 
 def fetch_one(feed, now):
     try:
-        response = requests.get(feed["url"], headers=HEADERS, timeout=18)
+        response = requests.get(feed["url"], headers=HEADERS, timeout=20)
         response.raise_for_status()
         if len(response.content) > MAX_FEED_BYTES:
-            raise ValueError("Feed demasiado grande")
-        # Se valida el XML en la captura y se traduce luego, una sola vez por elemento.
-        rows = parse_feed_xml(feed, response.content, now, convert=lambda value: value)
+            raise ValueError("Fuente demasiado grande")
+        if feed["kind"] in {"berkshire", "spdj"}:
+            rows = parse_official_html(feed, response.content, now)
+        else:
+            root = ET.fromstring(response.content)
+            rows = []
+            for entry in root.iter():
+                if local_name(entry) in {"item", "entry"}:
+                    item = make_rss_item(entry, feed, now)
+                    if item:
+                        rows.append(item)
+        rows.sort(key=lambda item: item["timestamp"], reverse=True)
         return feed["name"], rows, "ok"
     except Exception as exc:
         return feed["name"], [], type(exc).__name__
@@ -268,16 +324,6 @@ def read_last_good():
     }
 
 
-def keep_last_good(now, message):
-    data = read_last_good()
-    data["status"] = "stale" if data.get("updated") else "unavailable"
-    data["checked"] = now.strftime("%d/%m/%y %H:%M")
-    data["error"] = message[:160]
-    data["window_hours"] = WINDOW_HOURS
-    write_json(PUBLIC, data)
-    return data
-
-
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -286,6 +332,16 @@ def write_json(path, data):
         encoding="utf-8",
     )
     temporary.replace(path)
+
+
+def keep_last_good(now, message):
+    data = read_last_good()
+    data["status"] = "stale" if data.get("updated") else "unavailable"
+    data["checked"] = now.strftime("%d/%m/%y %H:%M")
+    data["error"] = message[:160]
+    data["window_hours"] = WINDOW_HOURS
+    write_json(PUBLIC, data)
+    return data
 
 
 def actualizar_noticias():
@@ -304,35 +360,34 @@ def actualizar_noticias():
         )
 
     candidates, seen = [], set()
-    for feed, (name, rows, _) in zip(FEEDS, fetched):
-        for raw in rows:
-            key = raw["url"]
-            if key not in seen:
-                seen.add(key)
-                candidates.append(raw)
-    candidates.sort(key=lambda x: x["timestamp"], reverse=True)
+    for _, rows, _ in fetched:
+        for item in rows:
+            if item["url"] not in seen:
+                seen.add(item["url"])
+                candidates.append(item)
+    candidates.sort(key=lambda item: item["timestamp"], reverse=True)
     candidates = candidates[:MAX_ITEMS]
 
-    needs_translation = any(raw.get("source_text") for raw in candidates)
-    try:
-        convert = translator() if needs_translation else (lambda value: value)
-    except Exception as exc:
-        return keep_last_good(
-            now.astimezone(ART),
-            f"El traductor local no está disponible: {type(exc).__name__}.",
-        )
-    items = []
-    for raw in candidates:
-        source_text = raw.get("source_text", "")
-        sentence = one_sentence(convert(source_text)) if source_text else raw["sentence"]
-        items.append({
-            "scope": raw["scope"], "sentence": sentence,
-            "source": raw["source"], "title": raw["title"],
-            "url": raw["url"], "published": raw["published"],
-            "timestamp": raw["timestamp"],
+    if candidates:
+        try:
+            convert = translator()
+            for item in candidates:
+                translated = one_sentence(convert(item.pop("source_text")))
+                if not translated:
+                    raise ValueError("La traducción produjo una oración vacía.")
+                item["sentence"] = translated
+        except Exception as exc:
+            return keep_last_good(
+                now.astimezone(ART),
+                f"La traducción local no está disponible: {type(exc).__name__}.",
+            )
+
+    public_items = []
+    for item in candidates:
+        public_items.append({
+            key: item[key]
+            for key in ("scope", "sentence", "source", "title", "url", "published")
         })
-    for item in items:
-        item.pop("timestamp", None)
 
     local_now = now.astimezone(ART)
     result = {
@@ -344,17 +399,25 @@ def actualizar_noticias():
         "feeds": {
             "active": active,
             "total": len(FEEDS),
-            "details": [{"name": feed["name"], **details[feed["name"]]} for feed in FEEDS],
+            "details": [
+                {"name": feed["name"], **details[feed["name"]]}
+                for feed in FEEDS
+            ],
         },
-        "items": items,
+        "items": public_items,
     }
     write_json(PUBLIC, result)
     print(json.dumps({
-        "status": result["status"], "updated": result["updated"],
-        "active_feeds": active, "total_feeds": len(FEEDS),
-        "items": len(items),
+        "status": result["status"],
+        "updated": result["updated"],
+        "active_feeds": active,
+        "total_feeds": len(FEEDS),
+        "items": len(public_items),
         "sources": result["feeds"]["details"],
-        "headlines": [{"scope": x["scope"], "sentence": x["sentence"], "source": x["source"]} for x in items],
+        "preview": [
+            {"scope": item["scope"], "sentence": item["sentence"], "source": item["source"]}
+            for item in public_items
+        ],
     }, ensure_ascii=False))
     return result
 
