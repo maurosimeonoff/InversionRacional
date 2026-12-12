@@ -909,7 +909,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
         async def run():
             return await app.qqq_total(object(), asyncio.get_running_loop())
 
-        with patch.object(app, "qqq_api", return_value=("tabla", self.FECHA)) as api, patch.object(
+        fecha_simulada = app.datetime(2026, 11, 18, 18, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", return_value=("tabla", self.FECHA)
+        ) as api, patch.object(
             app, "qqq_web", side_effect=AssertionError("No debe abrir navegador si la API responde")
         ) as web:
             tabla, fecha = asyncio.run(run())
