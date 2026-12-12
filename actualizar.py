@@ -3323,6 +3323,20 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-copy{margin-top:calc(var(--k)*4)}
 #w .fin-splash-kicker{margin-bottom:calc(var(--k)*3)}
 }
+
+/* Ajustes de estabilidad visual de bienvenida. */
+#w .fin-splash-brand::after{display:none}
+#w .fin-splash-main{position:relative}
+#w .fin-splash-portrait-column{flex:0 0 auto;transform:none;transition:none}
+#w .fin-splash-kicker{flex-wrap:nowrap;white-space:nowrap;gap:.65em}
+#w .fin-splash-quote-count{flex:0 0 6.5em;min-width:6.5em;justify-content:center}
+#w .fin-splash-quote-count:empty{visibility:hidden}
+#w .fin-splash-quote-text{animation-delay:.12s}
+#w .fin-splash-pause{width:240px;min-width:240px;max-width:240px}
+#w #finSplashPauseLabel{flex:0 0 132px;white-space:nowrap}
+#w .fin-splash-status{visibility:hidden}
+#w .fin-splash.is-finishing .fin-splash-portrait-column,
+#w .fin-splash.is-entering .fin-splash-portrait-column{transform:none;transition:none}
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
