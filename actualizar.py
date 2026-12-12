@@ -3340,6 +3340,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 /* Al pausar, el estado se integra al control sin ocupar espacio adicional. */
 #w .fin-splash.is-paused .fin-splash-controls{position:relative}
 #w .fin-splash.is-paused .fin-splash-status{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%)}
+#w #finSplash.is-entering #finSplashPause{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #w .fin-splash.is-entering .fin-splash-status{position:static;transform:none}
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
