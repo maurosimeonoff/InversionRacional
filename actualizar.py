@@ -3279,7 +3279,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-legal{grid-row:4;max-width:760px;margin:clamp(4px,.8vh,10px) auto 0;padding:0 5px;color:#9A90A6;font:10.5px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;letter-spacing:.005em}
 #w .fin-splash.is-finishing .fin-splash-brand-column,#w .fin-splash.is-finishing .fin-splash-copy,#w .fin-splash.is-finishing .fin-splash-status,#w .fin-splash.is-finishing .fin-splash-legal,#w .fin-splash.is-entering .fin-splash-brand-column,#w .fin-splash.is-entering .fin-splash-copy,#w .fin-splash.is-entering .fin-splash-status,#w .fin-splash.is-entering .fin-splash-legal{opacity:0;pointer-events:none}
 #w .fin-splash.is-entering .fin-splash-count{display:none}
-#w .fin-splash.is-entering .fin-splash-controls{display:none}
+#w .fin-splash.is-entering .fin-splash-controls{visibility:hidden;pointer-events:none}
 #w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{flex:0 1 auto;text-align:center}
 @keyframes fin-splash-shimmer{to{background-position:-200% 0}}
