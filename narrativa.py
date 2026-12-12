@@ -29,7 +29,7 @@ MAX_BODY_CHARS = 1500
 MAX_OBSERVATIONS = 300
 MAX_BYTES = 180_000
 MAX_AGE_HOURS = 24
-MIN_ACTIVE = 7
+MIN_ACTIVE = 10
 
 # WSJ y MarketWatch integran Dow Jones: dos marcas, una sola voz editorial.
 SOURCES = {
