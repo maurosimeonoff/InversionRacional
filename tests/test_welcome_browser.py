@@ -319,7 +319,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     document.getElementById(panel)?.style.display !== "none" &&
                     document.querySelectorAll(rows + " tr").length > 0
                 )""",
-                {"nav": nav, "panel": panel, "rows": rows},
+                arg={"nav": nav, "panel": panel, "rows": rows},
                 timeout=10000,
             )
             self.assertTrue(page.locator(f"#{panel}").is_visible())
