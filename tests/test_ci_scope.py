@@ -254,7 +254,9 @@ class ScopeTests(unittest.TestCase):
     def test_unit_requirements_exclude_browser_and_model_stacks(self):
         root = Path(__file__).resolve().parents[1]
         unit = set((root / "requirements-ci-unit.txt").read_text().splitlines())
-        self.assertTrue({"numpy", "pandas", "requests"}.issubset(unit))
+        self.assertTrue({"numpy", "pandas", "requests", "openpyxl", "lxml", "pypdf"}.issubset(unit))
+        fast = set((root / "requirements-ci-fast.txt").read_text().splitlines())
+        self.assertTrue({"playwright", "pypdf"}.issubset(fast))
         self.assertTrue({
             "playwright", "argostranslate", "sentence-transformers",
             "transformers<5", "sentencepiece",
@@ -263,13 +265,13 @@ class ScopeTests(unittest.TestCase):
     def test_unit_module_allows_only_the_publication_cursor_as_extra_file(self):
         self.assertEqual(
             isolated_unit_test_path({
-                "tests/test_ci_unit_dependencies.py",
+                "tests/test_actualizar.py",
                 ".github/ultima_fuente_publicada.sha",
             }),
-            "tests/test_ci_unit_dependencies.py",
+            "tests/test_actualizar.py",
         )
         self.assertIsNone(isolated_unit_test_path({
-            "tests/test_ci_unit_dependencies.py",
+            "tests/test_actualizar.py",
             "tests/ci_scope.py",
             ".github/ultima_fuente_publicada.sha",
         }))
@@ -482,6 +484,45 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(plan["refresh_industries"])
 
 
+
+    def test_retrato_transition_se_clasifica_como_prueba_de_bienvenida(self):
+        self.assertTrue(
+            is_welcome_browser_method(
+                "test_retrato_permanece_estatico_durante_lectura_y_guina_al_ingresar"
+            )
+        )
+
+    def test_presentacion_con_cambio_unitario_no_refresca_industrias(self):
+        base_source = (
+            "HTML_T = r'''\n"
+            "<style>\n"
+            "#w .fin-splash{position:fixed;opacity:1}\n"
+            "@media(max-width:1450px),(max-height:850px){\n"
+            "</style>\n"
+            "'''\n"
+        )
+        head_source = base_source.replace("opacity:1", "opacity:.95")
+
+        def fake_git_text(*args):
+            if args[:2] == ("diff", "--name-only"):
+                return (
+                    "actualizar.py\n"
+                    "tests/test_actualizar.py\n"
+                    ".github/workflows/publicar.yml\n"
+                    ".github/workflows/backfill_factset_ttm.yml\n"
+                )
+            if args[0] == "show" and args[1] == "base:actualizar.py":
+                return base_source
+            if args[0] == "show" and args[1] == "head:actualizar.py":
+                return head_source
+            raise AssertionError(f"Comando Git inesperado: {args!r}")
+
+        with patch("ci_scope.git_text", side_effect=fake_git_text):
+            plan = classify("base", "head")
+
+        self.assertEqual(plan["tier"], "logic")
+        self.assertTrue(plan["publish"])
+        self.assertFalse(plan["refresh_industries"])
 
 if __name__ == "__main__":
     unittest.main()

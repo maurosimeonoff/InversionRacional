@@ -399,7 +399,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(page.locator(".pages").get_attribute("inert"))
 
 
-    def test_retrato_permanece_estatico_durante_lectura_y_guiña_al_ingresar(self):
+    def test_retrato_permanece_estatico_durante_lectura_y_guina_al_ingresar(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         retrato = page.locator("#finSplashPortrait")

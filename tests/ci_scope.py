@@ -21,6 +21,7 @@ APP_SOURCE_FILES = {"actualizar.py", "narrativa.py"}
 SUPPORT_FILES = {
     ".github/workflows/actualizar.yml",
     ".github/workflows/publicar.yml",
+    ".github/workflows/backfill_factset_ttm.yml",  # workflow retirado; su eliminación es metadata
     ".github/ultima_fuente_publicada.sha",
     "requirements-ci.txt",
     "requirements-ci-fast.txt",
@@ -28,7 +29,7 @@ SUPPORT_FILES = {
     "requirements-runtime.txt",
     "tests/ci_scope.py",
     "tests/test_ci_scope.py",
-    "tests/test_ci_unit_dependencies.py",
+    "tests/test_ci_unit_dependencies.py",  # módulo retirado; su eliminación es metadata
     "tests/run_unit_suite.py",
     "tests/test_unit_suite.py",
     "README.md",
@@ -60,6 +61,7 @@ WELCOME_BROWSER_PREFIXES = (
     "test_bienvenida_", "test_marca_y_f5_", "test_cita_buffett_",
     "test_pausa_responde_", "test_cuenta_regresiva_",
     "test_reanudacion_sincroniza_", "test_mide_pintado_",
+    "test_retrato_permanece_",
 )
 CHART_LABEL_TEST = "test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente"
 CI_SCOPE_MARKER = re.compile(
@@ -488,6 +490,17 @@ def classify(base: str, head: str, event_name: str = "workflow_dispatch") -> dic
                     "refresh_industries": False,
                     "reason": "Solo cambió la bienvenida: ejecutar cuatro controles representativos de esa pantalla.",
                 }
+
+        if presentation_only and files & UNIT_TEST_FILES:
+            return {
+                "tier": "logic",
+                "publish": publish,
+                "refresh_industries": False,
+                "reason": (
+                    "Presentación acotada con cambios en pruebas unitarias: "
+                    "suite unitaria y tres pruebas smoke de navegador."
+                ),
+            }
 
         if presentation_only:
             if test_methods:
