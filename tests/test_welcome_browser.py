@@ -324,7 +324,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#nav7").inner_text(), "Noticias")
         self.assertEqual(page.locator("#p7 h1").inner_text(), "Noticias de cartera")
         headers = page.locator("#p7 thead th").all_text_contents()
-        self.assertEqual(headers, ["EXPOSICIÓN", "HECHO OFICIAL", "ORGANISMO", "PUBLICADO"])
+        self.assertEqual(headers, ["Exposición", "Hecho oficial", "Organismo", "Publicado"])
         rows = page.locator("#narrativaRows tr[data-narrativa]")
         self.assertLessEqual(rows.count(), 8)
 
