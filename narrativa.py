@@ -52,13 +52,13 @@ HEADERS = {
 }
 STOP = set("""a an the and or but of for to in on at by with from as after before amid over under into across against its their his her they them it this that these those is are was were be been being have has had will would could should can may might says said say according new latest today live update updates more less than about between while during ahead back down up higher lower market markets stock stocks investor investors wall street global daily week year years what how why""".split())
 NOISE = re.compile(
-    r"\\b(personal finance|financial advisor|financial adviser|financial planning|retirement|retire|401k|ira|tax.?loss harvesting|mutual funds|"
+    r"\b(personal finance|financial advisor|financial adviser|financial planning|retirement|retire|401k|ira|tax.?loss harvesting|mutual funds|"
     r"my financial adviser|my financial advisor|my portfolio|how should i|should i sell|"
     r"wedding|divorce|lifestyle|cord.?cutting|tv viewers|sports|celebrity|horoscope|giveaway|"
     r"sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
     r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|"
     r"watch live|watch now|market talk|economic calendar|chart of the week|stock.?market winners|"
-    r"where to look|stocks? that were up at least|shareholders? vote|celebrity|horoscope|hemp|cannabis|thc)\\b",
+    r"where to look|stocks? that were up at least|shareholders? vote|celebrity|horoscope|hemp|cannabis|thc|cyber monday|black friday|extended sale|investingpro|discount|coupon|special offer|promotional content)\b",
     re.I,
 )
 MARKET_TITLE = re.compile(
@@ -477,9 +477,9 @@ def make_conclusion(theme, convert):
     summary = first_sentences(source_text, 2)
     translated = convert(summary) if convert else summary
     translated = clean(translated)
-    if len(translated) > 150:
-        clipped = translated[:147].rsplit(" ", 1)[0].rstrip(" ,;:-")
-        translated = (clipped or translated[:147]) + "…"
+    if len(translated) > 140:
+        clipped = translated[:137].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        translated = (clipped or translated[:137]) + "…"
     return translated, best.get("level", "T")
 
 
@@ -545,6 +545,12 @@ def actualizar_narrativa():
 
     try:
         read_bodies(articles)
+        capture = {
+            "notes_total": len(articles),
+            "body_attempted": min(MAX_BODY_ARTICLES, len(articles)),
+            "feeds_with_notes": sum(info["articles"] > 0 for info in feed_details.values()),
+            "levels": dict(Counter(article.get("level", "T") for article in articles)),
+        }
         themes = cluster(articles)
         history = trim_history(read_history(), day)
         prior_snapshots = [x for x in history["snapshots"] if x["date"] != day]
@@ -598,6 +604,7 @@ def actualizar_narrativa():
                 "details": [{"name": name, **feed_details[name]} for name in SOURCES],
             },
             "themes": public_themes,
+            "capture": capture,
             "history": {
                 "window_days": WINDOW_DAYS, "snapshots": len(history["snapshots"]),
                 "observations": sum(len(x["topics"]) for x in history["snapshots"]),
@@ -609,7 +616,7 @@ def actualizar_narrativa():
             "feeds": feed_details,
             "active": active,
             "themes": [{"label": x["label"], "conclusion": x["conclusion"], "score": x["score"], "sources": x["sources"]} for x in public_themes],
-            "levels": dict(Counter(x["level"] for theme in public_themes for x in theme["articles"])),
+            "capture": capture,
         }, ensure_ascii=False))
         return result
     except Exception as exc:
