@@ -4782,9 +4782,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
 }
 
-/* Narrativa: tablero completo de una pantalla, sin scroll vertical. */
+/* Noticias: publicaciones oficiales de cartera, en una sola pantalla. */
 #w .narrativa-view{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;padding:2px 3px}
-#w .narrativa-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0 0 5px}
+#w .narrativa-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0 0 6px}
 #w .narrativa-head h1{flex:0 0 auto;margin:0;font-size:25px;line-height:1.05}
 #w .narrativa-head .sub{min-width:0;margin:0;color:#A2A2A0;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w .narrativa-state{flex:0 0 auto;margin:0 0 4px;color:#C5A9D8;font-size:10px;line-height:1.2}
@@ -4792,59 +4792,46 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .narrativa-table-wrap{flex:1 1 auto;min-height:0;overflow:hidden;border-top:1px solid rgba(166,157,180,.2);border-bottom:1px solid rgba(166,157,180,.16)}
 #w .narrativa-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
 #w .narrativa-table thead{height:25px}
-#w .narrativa-table th{text-align:left!important;padding:4px 7px;background:#15111E;color:#AFA4BB;border-bottom:1px solid rgba(161,0,255,.65);font-size:9px;line-height:1;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
-#w .narrativa-table td{text-align:left!important;padding:4px 7px;border-bottom:1px solid rgba(166,157,180,.14);font-size:11px;line-height:1.18;vertical-align:middle}
+#w .narrativa-table th{text-align:left!important;padding:4px 8px;background:#15111E;color:#AFA4BB;border-bottom:1px solid rgba(161,0,255,.65);font-size:9px;line-height:1;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+#w .narrativa-table td{text-align:left!important;padding:5px 8px;border-bottom:1px solid rgba(166,157,180,.14);font-size:11px;line-height:1.2;vertical-align:middle}
 #w .narrativa-table tbody tr:last-child td{border-bottom:0}
-#w .narrativa-table th:nth-child(1),#w .narrativa-table td:nth-child(1){width:72px}
-#w .narrativa-table th:nth-child(3),#w .narrativa-table td:nth-child(3){width:62px;text-align:center!important}
-#w .narrativa-table th:nth-child(4),#w .narrativa-table td:nth-child(4){width:92px}
-#w .narrativa-table th:nth-child(5),#w .narrativa-table td:nth-child(5){width:64px;white-space:nowrap}
-#w .narrativa-score{display:block;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.05;font-weight:750;color:#F3EAFB;white-space:nowrap}
-#w .narrativa-delta{display:block;margin-top:2px;color:#92899C;font-size:9px;line-height:1.1;font-weight:500;white-space:nowrap}
-#w .narrativa-delta.up{color:#8AAE9A}
-#w .narrativa-delta.down{color:#C58D82}
-#w .narrativa-theme{display:block;margin-bottom:2px;color:#D5A9FF;font-size:9px;line-height:1.05;font-weight:750;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#w .narrativa-conclusion{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#F5F1FA;font-size:11.5px;line-height:1.2;font-weight:500}
-#w .narrativa-new{display:inline-block;margin-left:5px;padding:1px 4px;border:1px solid rgba(161,0,255,.55);border-radius:3px;color:#D5A9FF;font-size:8px;letter-spacing:.04em;vertical-align:1px}
-#w .narrativa-media{display:block;color:#E1D7EB;font-size:13px;line-height:1;font-variant-numeric:tabular-nums;font-weight:750}
-#w .narrativa-media-label{display:block;margin-top:3px;color:#8F8799;font-size:8px;line-height:1}
-#w .narrativa-spark{height:19px;display:flex;align-items:flex-end;gap:3px;min-width:0}
-#w .narrativa-spark i{display:block;flex:1 1 0;min-width:4px;max-width:10px;border-radius:2px 2px 0 0;background:#8C75A5;opacity:.9}
+#w .narrativa-table th:nth-child(1),#w .narrativa-table td:nth-child(1){width:112px}
+#w .narrativa-table th:nth-child(3),#w .narrativa-table td:nth-child(3){width:132px}
+#w .narrativa-table th:nth-child(4),#w .narrativa-table td:nth-child(4){width:92px;white-space:nowrap}
+#w .narrativa-scope{display:inline-block;padding:4px 6px;border:1px solid rgba(197,138,255,.3);border-radius:4px;color:#D5A9FF;font-size:9px;line-height:1.15;font-weight:750;white-space:normal}
+#w .narrativa-conclusion{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#F5F1FA;font-size:12px;line-height:1.28;font-weight:500}
+#w .narrativa-source{display:block;color:#E1D7EB;font-size:10px;line-height:1.25}
 #w .narrativa-last{display:block;color:#D4CCDE;font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #w .narrativa-main-row{height:calc((100% - 25px)/8);cursor:pointer;outline:none}
 #w .narrativa-main-row td{transition:background .12s ease}
 #w .narrativa-main-row:hover td,#w .narrativa-main-row:focus-visible td{background:rgba(161,0,255,.075)}
 #w .narrativa-main-row:focus-visible td:first-child{box-shadow:inset 2px 0 #C58AFF}
-#w .narrativa-main-row[aria-haspopup="dialog"] td:nth-child(2)::after{content:"↗";display:inline-block;margin-left:6px;color:#756A80;font-size:9px;vertical-align:1px}
 #w .narrativa-empty{padding:18px 10px!important;color:#A2A2A0!important;text-align:center!important}
 #w .narrativa-foot{flex:0 0 auto;min-height:17px;padding-top:4px;color:#777080;font-size:9px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w .narrativa-detail-backdrop{position:fixed;inset:0;z-index:100100;display:grid;place-items:center;padding:16px;background:rgba(5,3,9,.76);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #w .narrativa-detail-backdrop[hidden]{display:none!important}
-#w .narrativa-detail-dialog{display:flex;flex-direction:column;width:min(900px,calc(100vw - 32px));max-height:min(520px,calc(100dvh - 32px));min-height:0;overflow:auto;padding:17px 20px;border:1px solid #493653;border-radius:12px;background:linear-gradient(145deg,#191421 0%,#0C0A11 100%);color:#F5F1FA;box-shadow:0 24px 90px rgba(0,0,0,.62)}
+#w .narrativa-detail-dialog{display:flex;flex-direction:column;width:min(820px,calc(100vw - 32px));max-height:min(420px,calc(100dvh - 32px));min-height:0;overflow:auto;padding:17px 20px;border:1px solid #493653;border-radius:12px;background:linear-gradient(145deg,#191421 0%,#0C0A11 100%);color:#F5F1FA;box-shadow:0 24px 90px rgba(0,0,0,.62)}
 #w .narrativa-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid rgba(197,138,255,.22)}
 #w .narrativa-detail-kicker{display:block;margin-bottom:3px;color:#C58AFF;font-size:8px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
 #w .narrativa-detail-title{margin:0!important;color:#F5F1FA!important;font-size:17px!important;line-height:1.15!important;text-transform:none!important}
-#w .narrativa-detail-conclusion{margin:5px 0 0;color:#BFB4CC;font-size:11px;line-height:1.35}
+#w .narrativa-detail-conclusion{margin:5px 0 0;color:#F5F1FA;font-size:12px;line-height:1.4}
 #w .narrativa-detail-close{flex:0 0 auto;width:28px;height:28px;border:1px solid rgba(197,138,255,.28);border-radius:6px;background:transparent;color:#F5F1FA;font-size:19px;line-height:1;cursor:pointer}
 #w .narrativa-detail-close:hover{background:rgba(161,0,255,.15);border-color:#A100FF}
-#w .narrativa-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
-#w .narrativa-article{min-width:0;padding:5px 0;border-bottom:1px solid rgba(166,157,180,.12);color:#B8AFBF;font-size:10px;line-height:1.3}
+#w .narrativa-detail{display:grid;grid-template-columns:1fr;gap:6px}
+#w .narrativa-article{min-width:0;padding:6px 0;border-bottom:1px solid rgba(166,157,180,.12);color:#B8AFBF;font-size:11px;line-height:1.35}
 #w .narrativa-article a{color:#F1EAF8;text-decoration:none}
 #w .narrativa-article a:hover,#w .narrativa-article a:focus-visible{color:#D5A9FF;text-decoration:underline}
-#w .narrativa-article-meta{display:block;margin-bottom:2px;color:#968BA2;font-size:9px}
-#w .narrativa-level{display:inline-block;min-width:15px;margin-right:4px;text-align:center;border:1px solid rgba(161,0,255,.42);border-radius:3px;color:#D5A9FF;font-size:8px;font-weight:750}
+#w .narrativa-article-meta{display:block;margin-bottom:4px;color:#968BA2;font-size:9px}
 @media(max-width:900px){
  #w .narrativa-head{gap:8px;margin-bottom:4px}
  #w .narrativa-head h1{font-size:22px}
  #w .narrativa-head .sub{font-size:10px}
  #w .narrativa-table th,#w .narrativa-table td{padding-left:4px;padding-right:4px}
- #w .narrativa-table th:nth-child(1),#w .narrativa-table td:nth-child(1){width:58px}
- #w .narrativa-table th:nth-child(3),#w .narrativa-table td:nth-child(3){width:46px}
- #w .narrativa-table th:nth-child(4),#w .narrativa-table td:nth-child(4){width:0;padding-left:0;padding-right:0}
- #w .narrativa-table th:nth-child(4),#w .narrativa-table td:nth-child(4){display:none}
- #w .narrativa-table th:nth-child(5),#w .narrativa-table td:nth-child(5){width:52px}
+ #w .narrativa-table th:nth-child(1),#w .narrativa-table td:nth-child(1){width:80px}
+ #w .narrativa-table th:nth-child(3),#w .narrativa-table td:nth-child(3){width:92px}
+ #w .narrativa-table th:nth-child(4),#w .narrativa-table td:nth-child(4){width:68px}
+ #w .narrativa-scope{font-size:8px;padding:3px}
  #w .narrativa-conclusion{font-size:10.5px}
- #w .narrativa-detail{grid-template-columns:1fr}
 }
 @media(max-height:620px){
  #w .narrativa-head{margin-bottom:2px}
@@ -4853,9 +4840,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w .narrativa-table td{padding-top:2px;padding-bottom:2px}
  #w .narrativa-table thead{height:21px}
  #w .narrativa-main-row{height:calc((100% - 21px)/8)}
- #w .narrativa-spark{height:15px}
  #w .narrativa-foot{min-height:14px;padding-top:2px}
 }
+
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4904,8 +4891,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
- <div class="nav-group"><div class="nav-heading">Narrativa</div>
-  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="seguir los temas calientes de los mercados por cobertura editorial, persistencia y actualidad."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Narrativa</span></button>
+ <div class="nav-group"><div class="nav-heading">Noticias</div>
+  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="consultar publicaciones oficiales relevantes para SPY, QQQ y Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Noticias</span></button>
  </div>
  <div class="nav-bottom" aria-label="Preferencias">
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
@@ -4995,16 +4982,16 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 </section>
 <section id="p7" class="view narrativa-view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
- <div class="narrativa-head"><h1>Narrativa</h1><div class="sub">Temas calientes · cobertura editorial independiente · últimas 24 horas</div></div>
+ <div class="narrativa-head"><h1>Noticias de cartera</h1><div class="sub">Publicaciones oficiales · SPY · QQQ · BRK · últimas 24 horas</div></div>
  <div id="narrativaState" class="narrativa-state" role="status" aria-live="polite"></div>
- <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Calor</th><th>Tema y conclusión</th><th>Medios</th><th>7 días</th><th>Último</th></tr></thead><tbody id="narrativaRows"></tbody></table></div>
+ <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Exposición</th><th>Hecho oficial</th><th>Organismo</th><th>Publicado</th></tr></thead><tbody id="narrativaRows"></tbody></table></div>
  <footer id="narrativaFoot" class="narrativa-foot"></footer>
 </section>
 <div id="narrativaDetailBackdrop" class="narrativa-detail-backdrop" hidden>
  <section class="narrativa-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="narrativaDetailTitle" aria-describedby="narrativaDetailConclusion">
   <header class="narrativa-detail-head">
-   <div><span class="narrativa-detail-kicker">Cobertura y fuentes</span><h2 id="narrativaDetailTitle" class="narrativa-detail-title">Tema</h2><p id="narrativaDetailConclusion" class="narrativa-detail-conclusion"></p></div>
-   <button id="narrativaDetailClose" class="narrativa-detail-close" type="button" aria-label="Cerrar fuentes">×</button>
+   <div><span class="narrativa-detail-kicker">Fuente primaria</span><h2 id="narrativaDetailTitle" class="narrativa-detail-title">Organismo</h2><p id="narrativaDetailConclusion" class="narrativa-detail-conclusion"></p></div>
+   <button id="narrativaDetailClose" class="narrativa-detail-close" type="button" aria-label="Cerrar fuente">×</button>
   </header>
   <div id="narrativaDetailList" class="narrativa-detail"></div>
  </section>
@@ -5097,11 +5084,11 @@ async function cargarNarrativa(){
   const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256)+'&t='+Date.now(),{credentials:'same-origin',cache:'no-store'});
   if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
   const datos=await respuesta.json();
-  if(!datos||datos.schema!==2||!Array.isArray(datos.themes)||!datos.feeds)throw new Error('Estructura no válida');
+  if(!datos||datos.schema!==3||!Array.isArray(datos.items)||!datos.feeds)throw new Error('Estructura no válida');
   return datos;
  }catch(error){
-  console.warn('Narrativa no disponible:',error);
-  return {schema:2,status:'unavailable',updated:null,themes:[],feeds:{active:0,total:12,editorial_groups:11,details:[]},history:{window_days:30},window_hours:24};
+  console.warn('Noticias oficiales no disponibles:',error);
+  return {schema:3,status:'unavailable',updated:null,items:[],feeds:{active:0,total:8,details:[]},window_hours:24};
  }
 }
 const NARRATIVA=await cargarNarrativa();
@@ -5143,11 +5130,11 @@ const AYUDA_PANTALLAS={
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   },
   7:{
-    titulo:'Narrativa',
-    bajada:'Identificá los temas que concentran atención en los mercados durante las últimas 24 horas.',
-    para:'<ul><li>Una fila agrupa coberturas relacionadas con un mismo hecho o causa; la conclusión resume qué pasó y por qué importa.</li><li>Desplegá la fila para consultar los medios, el nivel de lectura y los enlaces originales.</li></ul>',
-    lectura:'<ul><li>Calor combina cantidad de grupos editoriales independientes, persistencia en los últimos siete días y frescura de la última nota.</li><li>Las barras muestran cuántos grupos editoriales cubrieron el tema en cada uno de los últimos siete días; la flecha compara el puntaje con el corte anterior.</li></ul>',
-    premisas:'<ul><li>El corte usa 24 horas; el histórico de hasta 30 días solo mide persistencia y no incorpora noticias vencidas. C = cuerpo abierto, B = bajada RSS, T = titular; no se eluden muros de pago ni se guardan o publican cuerpos.</li><li>WSJ y MarketWatch cuentan como una sola voz (Dow Jones); titulares casi idénticos se deduplican. Más cobertura no equivale necesariamente a consenso ni a importancia.</li></ul>'
+    titulo:'Noticias de cartera',
+    bajada:'Seguimiento de publicaciones oficiales vinculadas con Berkshire y los principales componentes de SPY y QQQ.',
+    para:'<ul><li>La pantalla prioriza presentaciones ante la SEC, comunicaciones de política monetaria y estadísticas oficiales de inflación y empleo.</li><li>Cada novedad se resume en una oración en castellano y enlaza el documento o comunicado original.</li></ul>',
+    lectura:'<ul><li>BRK identifica presentaciones de Berkshire Hathaway; SPY y QQQ señalan compañías seguidas por su relevancia en esos índices; los comunicados macro se asignan a los tres.</li><li>Las publicaciones se ordenan por fecha, sin puntajes de atención ni comparaciones con movimientos de precios.</li></ul>',
+    premisas:'<ul><li>El corte incluye solo publicaciones de las últimas 24 horas y una lista acotada de grandes emisores; no representa la totalidad de las tenencias ni las ponderaciones actuales de los ETF.</li><li>Una presentación oficial acredita que se publicó un documento, no que su contenido vaya a modificar el valor de mercado ni que implique una señal de compra o venta.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -6914,32 +6901,14 @@ function escaparNarrativa(value){
 }
 function estadoNarrativa(){
  const feeds=NARRATIVA.feeds||{};
- if(NARRATIVA.status==='unavailable')return 'La lectura de mercados todavía no está disponible.';
- if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva el último corte válido.';
- if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||12)+' feeds respondieron.';
+ if(NARRATIVA.status==='unavailable')return 'La captura oficial no está disponible; no se muestran noticias de medios secundarios.';
+ if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva el último corte oficial válido.';
+ if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||8)+' fuentes oficiales respondieron.';
  return '';
 }
 function pieNarrativa(){
- const feeds=NARRATIVA.feeds||{},history=NARRATIVA.history||{};
- return 'Actualizado '+escaparNarrativa(NARRATIVA.updated||NARRATIVA.checked||'s/d')+' (Buenos Aires) · Fuentes activas: '+Number(feeds.active||0)+'/'+Number(feeds.total||12)+' · Ventana: últimas 24 h · Histórico de persistencia: '+Number(history.window_days||30)+' días. C/B/T identifica el nivel de lectura.';
-}
-function haceCuantoNarrativa(hours){
- const h=Number(hours);
- if(!Number.isFinite(h))return 's/d';
- if(h<1)return 'menos de 1 h';
- if(h<24)return 'hace '+Math.max(1,Math.round(h))+' h';
- return 'hace '+Math.round(h/24*10)/10+' días';
-}
-function pieNarrativa(){
- const feeds=NARRATIVA.feeds||{},history=NARRATIVA.history||{};
- return 'Actualizado '+escaparNarrativa(NARRATIVA.updated||NARRATIVA.checked||'s/d')+' (Buenos Aires) · Fuentes '+Number(feeds.active||0)+'/'+Number(feeds.total||12)+' · Corte 24 h · Persistencia '+Number(history.window_days||30)+' d';
-}
-function haceCuantoNarrativa(hours){
- const h=Number(hours);
- if(!Number.isFinite(h))return 's/d';
- if(h<1)return '<1 h';
- if(h<24)return Math.max(1,Math.round(h))+' h';
- return Math.round(h/24*10)/10+' d';
+ const feeds=NARRATIVA.feeds||{};
+ return 'Actualizado '+escaparNarrativa(NARRATIVA.updated||NARRATIVA.checked||'s/d')+' (Buenos Aires) · Fuentes oficiales: '+Number(feeds.active||0)+'/'+Number(feeds.total||8)+' · Corte móvil de 24 horas.';
 }
 function cerrarDetalleNarrativa(){
  const overlay=$('narrativaDetailBackdrop');
@@ -6948,50 +6917,36 @@ function cerrarDetalleNarrativa(){
 function abrirDetalleNarrativa(item,trigger){
  const overlay=$('narrativaDetailBackdrop'),list=$('narrativaDetailList');
  if(!overlay||!list)return;
- $('narrativaDetailTitle').textContent=item.label||'Mercados globales';
- $('narrativaDetailConclusion').textContent=item.conclusion||'No hay una conclusión disponible para este tema.';
- const articles=Array.isArray(item.articles)?item.articles:[];
- list.innerHTML=articles.map(article=>{
-  const rawUrl=String(article.url||'');
-  const url=rawUrl.startsWith('https://')||rawUrl.startsWith('http://')?rawUrl:'';
-  const headline=escaparNarrativa(article.title||'Enlace original');
-  const title=url?'<a href="'+escaparNarrativa(url)+'" target="_blank" rel="noopener noreferrer">'+headline+'</a>':headline;
-  return '<div class="narrativa-article"><span class="narrativa-article-meta"><span class="narrativa-level">'+escaparNarrativa(article.level||'T')+'</span>'+escaparNarrativa(article.source||'Medio')+' · '+escaparNarrativa(article.date||'')+'</span>'+title+'</div>';
- }).join('')||'<div class="narrativa-article">No hay enlaces originales disponibles.</div>';
+ $('narrativaDetailTitle').textContent=item.source||'Fuente oficial';
+ $('narrativaDetailConclusion').textContent=item.sentence||'No hay una descripción disponible.';
+ const rawUrl=String(item.url||'');
+ const url=rawUrl.startsWith('https://')?rawUrl:'';
+ const title=escaparNarrativa(item.title||'Abrir publicación original');
+ const link=url?'<a href="'+escaparNarrativa(url)+'" target="_blank" rel="noopener noreferrer">'+title+'</a>':title;
+ list.innerHTML='<div class="narrativa-article"><span class="narrativa-article-meta">'+escaparNarrativa(item.scope||'')+' · '+escaparNarrativa(item.published||'')+'</span>'+link+'</div>';
  overlay.hidden=false;
  $('narrativaDetailClose').focus();
- overlay.dataset.returnFocus=trigger?.getAttribute('data-narrativa')||'';
+ overlay.dataset.returnFocus=trigger?.dataset.index||'';
 }
 function renderNarrativa(){
  const body=$('narrativaRows'),state=$('narrativaState'),foot=$('narrativaFoot');
- const themes=Array.isArray(NARRATIVA.themes)?NARRATIVA.themes.slice(0,8):[];
+ const items=Array.isArray(NARRATIVA.items)?NARRATIVA.items.slice(0,8):[];
  const mensaje=estadoNarrativa();
  if(state){state.textContent=mensaje;state.style.display=mensaje?'block':'none';}
  if(body){
-  body.innerHTML=themes.length?themes.map((item,index)=>{
-   const id=String(item.id||index).replace(/[^a-z0-9_-]/gi,'').slice(0,24)||String(index);
-   const score=Number(item.score||0);
-   const delta=item.delta===null||item.delta===undefined?null:Number(item.delta);
-   const direction=delta===null?'':delta>0.5?'up':delta< -0.5?'down':'flat';
-   const arrow=delta===null?'·':delta>0.5?'↑':delta< -0.5?'↓':'→';
-   const deltaText=delta===null?'nuevo':arrow+' '+(delta>0?'+':'')+delta.toLocaleString('en-US',{maximumFractionDigits:1});
-   const history=Array.isArray(item.history)?item.history.slice(-7):[];
-   const peak=Math.max(1,...history);
-   const spark=history.map((value,i)=>'<i title="Día '+(i+1)+': '+Number(value)+' grupos" style="height:'+Math.max(2,Number(value)/peak*17).toFixed(0)+'px"></i>').join('');
-   const sources=Array.isArray(item.sources)?item.sources:[];
-   const conclusion=escaparNarrativa(item.conclusion||'No hay una conclusión disponible para este tema.');
-   const label=escaparNarrativa(item.label||'Mercados globales');
-   const last=escaparNarrativa(haceCuantoNarrativa(item.last_hours));
-   const sourceTitle=escaparNarrativa(sources.join(', '));
-   return '<tr class="narrativa-main-row" data-narrativa="'+id+'" data-index="'+index+'" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver fuentes de '+label+'">'+
-    '<td><span class="narrativa-score">'+score.toLocaleString('en-US',{maximumFractionDigits:1})+'</span><span class="narrativa-delta '+direction+'">'+deltaText+'</span></td>'+
-    '<td><span class="narrativa-theme">'+label+(item.is_new?'<span class="narrativa-new">NUEVO</span>':'')+'</span><span class="narrativa-conclusion">'+conclusion+'</span></td>'+
-    '<td><span class="narrativa-media" title="'+sourceTitle+'">'+sources.length+'</span><span class="narrativa-media-label">medios</span></td>'+
-    '<td><span class="narrativa-spark" aria-label="Grupos editoriales por día en los últimos siete días">'+spark+'</span></td>'+
-    '<td><span class="narrativa-last">'+last+'</span></td></tr>';
-  }).join(''):'<tr><td colspan="5" class="narrativa-empty">No hay temas relevantes publicados en las últimas 24 horas.</td></tr>';
+  body.innerHTML=items.length?items.map((item,index)=>{
+   const scope=escaparNarrativa(item.scope||'Cartera');
+   const sentence=escaparNarrativa(item.sentence||'Publicación oficial sin resumen disponible.');
+   const source=escaparNarrativa(item.source||'Fuente oficial');
+   const published=escaparNarrativa(item.published||'s/d');
+   return '<tr class="narrativa-main-row" data-narrativa="'+index+'" data-index="'+index+'" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver publicación original de '+source+'">'+
+    '<td><span class="narrativa-scope">'+scope+'</span></td>'+
+    '<td><span class="narrativa-conclusion">'+sentence+'</span></td>'+
+    '<td><span class="narrativa-source">'+source+'</span></td>'+
+    '<td><span class="narrativa-last">'+published+'</span></td></tr>';
+  }).join(''):'<tr><td colspan="4" class="narrativa-empty">No hubo publicaciones oficiales pertinentes en las últimas 24 horas.</td></tr>';
   body.querySelectorAll('tr[data-narrativa]').forEach(row=>{
-   const abrir=()=>{const item=themes[Number(row.dataset.index)];if(item)abrirDetalleNarrativa(item,row);};
+   const abrir=()=>{const item=items[Number(row.dataset.index)];if(item)abrirDetalleNarrativa(item,row);};
    row.addEventListener('click',abrir);
    row.addEventListener('keydown',event=>{
     if(event.key==='Enter'||event.key===' '){event.preventDefault();abrir();}
@@ -7006,14 +6961,14 @@ function renderNarrativa(){
   overlay.addEventListener('click',event=>{if(event.target===overlay)cerrarDetalleNarrativa();});
   document.addEventListener('keydown',event=>{
    if(event.key==='Escape'&&!overlay.hidden){
+    const index=overlay.dataset.returnFocus;
     cerrarDetalleNarrativa();
-    const row=body?.querySelector('[data-narrativa]');
+    const row=body?.querySelector('[data-index="'+index+'"]');
     if(row)row.focus();
    }
   });
  }
 }
-
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
 // Un solo manejador mantiene activas todas las rutas, incluidas Cables y Termómetro.
 const botonesPestana=Array.from(document.querySelectorAll('.nav [role="tab"]'));
