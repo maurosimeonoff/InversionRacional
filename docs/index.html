@@ -850,6 +850,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-copy{margin-top:calc(var(--k)*4)}
 #w .fin-splash-kicker{margin-bottom:calc(var(--k)*3)}
 }
+
+/* Ajustes de estabilidad visual de bienvenida. */
+#w .fin-splash-brand::after{display:none}
+#w .fin-splash-main{position:relative}
+#w .fin-splash-portrait-column{flex:0 0 auto;transform:none;transition:none}
+#w .fin-splash-kicker{flex-wrap:nowrap;white-space:nowrap;gap:.65em}
+#w .fin-splash-quote-count{flex:0 0 6.5em;min-width:6.5em;justify-content:center}
+#w .fin-splash-quote-count:empty{visibility:hidden}
+#w .fin-splash-quote-text{animation-delay:.12s}
+#w .fin-splash-pause{width:240px;min-width:240px;max-width:240px}
+#w #finSplashPauseLabel{flex:0 0 132px;white-space:nowrap}
+#w .fin-splash-status{visibility:hidden}
+#w .fin-splash.is-finishing .fin-splash-portrait-column,
+#w .fin-splash.is-entering .fin-splash-portrait-column{transform:none;transition:none}
+/* Al pausar, el estado se integra al control sin ocupar espacio adicional. */
+#w .fin-splash.is-paused .fin-splash-controls{position:relative}
+#w .fin-splash.is-paused .fin-splash-status{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%)}
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -2231,7 +2248,7 @@ function pintarCuentaInicio(){
  if(arco)arco.style.setProperty('--progress',Math.max(0,Math.min(100,finSplashRestante/finSplashDuracion*100))+'%');
  if(etiqueta)etiqueta.textContent=finSplashCerrado?'Ingresando':(finSplashPausado?'Reanudar lectura':'Pausar lectura');
  if(pausa)pausa.setAttribute('aria-label',finSplashCerrado?'Ingresando':(finSplashPausado?'Reanudar lectura':'Pausar lectura'));
- if(finSplash)finSplash.classList.toggle('is-finishing',finSplashCerrado||(!finSplashPausado&&finSplashRestante<=FIN_SPLASH_FADE_MS));
+ if(finSplash){finSplash.classList.toggle('is-paused',finSplashPausado);finSplash.classList.toggle('is-finishing',finSplashCerrado||(!finSplashPausado&&finSplashRestante<=FIN_SPLASH_FADE_MS));}
 }
 finSplashEstadoTemprano.onToggle=()=>{
  if(finSplashCerrado)return;
@@ -2244,8 +2261,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='a3c6356e9376f086e1319768a54bcdea0c2a8490878bb7d673b528e3dbd8adb9';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=a3c6356e9376f086e1319768a54bcdea0c2a8490878bb7d673b528e3dbd8adb9';
+const PAYLOAD_SHA256='76151705d16add217484239d667d4e362df374105b0ecf781545102512ee9b77';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=76151705d16add217484239d667d4e362df374105b0ecf781545102512ee9b77';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
