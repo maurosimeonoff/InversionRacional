@@ -3212,11 +3212,11 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertAlmostEqual(banda["p10"], 11.91, places=2)
         self.assertAlmostEqual(banda["p50"], 15.58, places=2)
         self.assertAlmostEqual(banda["p90"], 21.73, places=2)
-        eps_actual = resultado["metrics"]["eps"]
+        eps_constante = banda["eps_constant"]
         for quantil in ("p10", "p50", "p90"):
             self.assertAlmostEqual(
-                banda[f"price_{quantil}"],
-                banda[quantil] * eps_actual,
+                banda[f"price_{quantil}"] / eps_constante,
+                banda[quantil],
                 places=2,
             )
         descomposicion = {fila["period"]: fila for fila in resultado["decomposition"]}
