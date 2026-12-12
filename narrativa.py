@@ -44,7 +44,7 @@ NOISE = re.compile(
     r"giveaway|sponsored|stock picks|stocks to buy|stocks to watch|analyst ratings|price target|"
     r"upgraded to|downgraded to|opinion|editorial|columnist|letter to|how to|podcast|videos?|watch live|watch now|"
     r"market talk|economic calendar|chart of the week|proxies|proxy|correlation|market strategists? should be bolder|"
-    r"stock.?market winners|winners are revealing themselves|where to look|stocks? that were up at least|s\\s*&?p 500 sank|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
+    r"stock.?market winners|winners are revealing themselves|where to look|stocks? that were up at least|s\s*&?p 500 sank|lula|trump media|democrats|republicans|lawmakers|congress|election|campaign|"
     r"president|prime minister|parliament|rise to power|shareholders? vote|political|"
     r"politician|minister|voters)\b",
     re.I,
