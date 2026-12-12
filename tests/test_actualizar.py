@@ -3430,6 +3430,41 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(sum("EarningsInsight_121126.pdf?_ir_refresh=" in url for url in calls), 1)
             self.assertTrue(any(url.endswith("EarningsInsight_121126A.pdf") for url in calls) is False)
 
+    def test_barrido_factset_revisa_seis_semanas_aunque_haya_un_informe_reciente(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
+            pd.DataFrame({"fecha": ["2026-12-04"]}).to_csv(csv_path, index=False)
+            llamadas = []
+
+            def get(self, url, timeout):
+                llamadas.append(url)
+                return type("Respuesta", (), {"status_code": 404, "content": b""})()
+
+            sesion = type("Sesion", (), {
+                "headers": {},
+                "update": lambda self, values: None,
+                "get": get,
+            })()
+            with patch.object(app, "SP500_CSV", csv_path), \\
+                 patch.object(app, "SP500_CHECKS", checks_path), \\
+                 patch.object(app, "AHORA", app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)), \\
+                 patch.object(app.requests, "Session", return_value=sesion):
+                self.assertIsNone(app.actualizar_informes_sp500())
+
+            self.assertTrue(
+                any("EarningsInsight_110626.pdf?_ir_refresh=" in url for url in llamadas),
+                "Debe revisar el viernes 06/11 aunque ya exista un informe al 04/12.",
+            )
+            self.assertTrue(
+                any("EarningsInsight_120426.pdf?_ir_refresh=" in url for url in llamadas) is False,
+                "El 04/12 ya está incorporado y no debe volver a descargarse.",
+            )
+            checks = pd.read_csv(checks_path)
+            self.assertTrue(checks["dia"].min().startswith("2026-10-31"))
+            self.assertEqual(checks["dia"].max(), "2026-12-12")
+
     def test_ultimo_chequeo_factset_parsea_fechas_con_y_sin_hora(self):
         with tempfile.TemporaryDirectory() as directorio:
             checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
