@@ -3303,10 +3303,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-skeleton{align-items:center;justify-content:center;gap:clamp(7px,.9vh,10px)}
 #w .fin-splash-skeleton i{flex-basis:7px;height:7px;background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
 #w .fin-splash-source{justify-content:center;margin-top:clamp(5px,.8vh,8px);font-size:clamp(10px,.68vw,12px)}
-#w .fin-splash-controls{grid-column:1;grid-row:3;justify-self:center;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;width:auto;max-width:100%;margin:clamp(3px,.6vh,6px) 0 0}
+#w .fin-splash-controls{grid-column:1;grid-row:3;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;max-width:100%;margin:clamp(3px,.6vh,6px) 0 0}
 #w .fin-splash-pause{height:44px;min-height:44px;font-size:11px;gap:9px}
 #w .fin-splash-count{flex-basis:28px;width:28px;height:28px}
-#w .fin-splash-status{width:auto;height:12px;min-height:12px;max-height:12px;line-height:12px;text-align:left;font-size:10px}
+#w .fin-splash-status{width:100%;height:12px;min-height:12px;max-height:12px;line-height:12px;text-align:center;font-size:10px}
 #w .fin-splash-legal{display:block;grid-column:1;grid-row:4;max-width:900px;margin:clamp(3px,.6vh,6px) auto 0;font-size:clamp(9px,.62vw,10px);line-height:1.3}
 }
 /* CI_SCOPE:WELCOME_CSS_END */
