@@ -637,11 +637,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                     msg=f"{elemento}.{coordenada}: {antes[elemento]} vs {despues[elemento]}"
                 )
         self.assertAlmostEqual((despues["portrait"]["left"]+despues["portrait"]["right"])/2, despues["viewportCenter"], delta=1, msg=str(despues))
-        # En horizontal, los controles ocupan la columna izquierda y la cita la derecha.
-        self.assertLessEqual(despues["pause"]["right"], despues["portrait"]["left"], despues)
-        self.assertGreaterEqual(despues["status"]["top"], despues["pause"]["bottom"]+3, despues)
-        self.assertGreaterEqual(despues["copy"]["left"], despues["portrait"]["right"], despues)
-        self.assertLessEqual(despues["brand"]["bottom"], despues["pause"]["top"], despues)
+        # En horizontal, la bienvenida conserva un único eje editorial centrado.
+        self.assertLessEqual(despues["brand"]["bottom"], despues["portrait"]["top"], despues)
+        self.assertGreaterEqual(despues["copy"]["top"], despues["portrait"]["bottom"]-1, despues)
+        self.assertGreaterEqual(despues["pause"]["top"], despues["copy"]["bottom"], despues)
+        self.assertLessEqual(despues["status"]["top"], despues["pause"]["bottom"], despues)
+        self.assertGreaterEqual(despues["status"]["bottom"], despues["pause"]["top"], despues)
         self.assertLessEqual(
             page.locator("#finSplashQuote").evaluate("el => el.scrollHeight-el.clientHeight"),
             1,
