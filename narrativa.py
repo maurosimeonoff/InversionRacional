@@ -198,26 +198,25 @@ def build_item(entry, feed, now, convert):
             return None
         company, scope = issuer
         detail = sec_description(summary)
-        if detail:
-            sentence = one_sentence(convert(f"{company} informó ante la SEC: {detail}"))
-        else:
-            sentence = one_sentence(f"{company} presentó un formulario {feed['form']} ante la SEC.")
+        source_text = f"{company} informó ante la SEC: {detail}" if detail else ""
+        sentence = one_sentence(source_text or f"{company} presentó un formulario {feed['form']} ante la SEC.")
         source = "SEC · EDGAR"
     else:
         if kind == "nasdaq" and not NASDAQ_RELEVANT.search(title):
             return None
         scope = feed["scope"]
         source = feed["name"]
-        original = first_sentence(summary or title)
-        if not original:
+        source_text = first_sentence(summary or title)
+        if not source_text:
             return None
-        sentence = one_sentence(convert(original))
+        sentence = one_sentence(source_text)
 
     if not sentence:
         return None
     return {
         "scope": scope,
         "sentence": sentence,
+        "source_text": source_text if kind != "sec" or detail else "",
         "source": source,
         "title": title[:240],
         "url": link,
@@ -306,27 +305,18 @@ def actualizar_noticias():
     items, seen = [], set()
     for feed, (name, rows, _) in zip(FEEDS, fetched):
         for raw in rows:
-            # Reprocesa el mismo elemento con traducción solo cuando corresponda.
-            published = datetime.fromtimestamp(raw["timestamp"], timezone.utc)
-            if feed["kind"] == "sec":
-                cik = sec_cik(raw["title"])
-                company, _scope = ISSUERS[cik]
-                summary = ""
-                # El Atom de SEC incluye la descripción de los ítems en el resumen.
-                # Se conserva la referencia original; no se descarga el documento completo.
-                if raw["sentence"]:
-                    sentence = raw["sentence"]
-                else:
-                    sentence = one_sentence(f"{company} presentó un formulario {feed['form']} ante la SEC.")
-            else:
-                # La oración se vuelve a construir desde el texto público del feed.
-                # Se usa el título como fallback, nunca una inferencia sobre el precio.
-                sentence = raw["sentence"]
+            source_text = raw.get("source_text", "")
+            sentence = one_sentence(convert(source_text)) if source_text else raw["sentence"]
             key = raw["url"]
             if key in seen:
                 continue
             seen.add(key)
-            items.append({k: raw[k] for k in ("scope", "sentence", "source", "title", "url", "published", "timestamp")})
+            items.append({
+                "scope": raw["scope"], "sentence": sentence,
+                "source": raw["source"], "title": raw["title"],
+                "url": raw["url"], "published": raw["published"],
+                "timestamp": raw["timestamp"],
+            })
     items.sort(key=lambda x: x["timestamp"], reverse=True)
     items = items[:MAX_ITEMS]
     for item in items:
