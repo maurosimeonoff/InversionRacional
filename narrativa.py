@@ -370,6 +370,7 @@ def label_theme(theme):
         (r"\b(treasury|bond|yield|debt auction|credit spread)\b", "Bonos y crédito"),
         (r"\b(oil|crude|brent|wti|natural gas|opec)\b", "Petróleo y energía"),
         (r"\b(gold|silver|copper|metals?)\b", "Metales"),
+        (r"\b(mining|miners?|mine|lithium|uranium)\b", "Minería y commodities"),
         (r"\b(nvidia|semiconductor|chip|artificial intelligence| ai )\b", "Tecnología y chips"),
         (r"\b(earnings|revenue|profit|quarterly results|guidance)\b", "Resultados"),
         (r"\b(bank|banks|banking|private credit)\b", "Bancos y crédito"),
@@ -434,18 +435,19 @@ def identify(themes, snapshots, day):
 
 def score_themes(themes, snapshots, day, now):
     day_dt = datetime.strptime(day, "%Y-%m-%d").date()
-    available_days = max(1, min(7, (day_dt - datetime.strptime(snapshots[0]["date"], "%Y-%m-%d").date()).days + 1)) if snapshots else 1
+    oldest = datetime.strptime(snapshots[0]["date"], "%Y-%m-%d").date() if snapshots else day_dt
+    available_days = max(1, min(7, (day_dt - oldest).days + 1))
+    recent_days = [(day_dt - timedelta(days=offset)).isoformat() for offset in reversed(range(available_days))]
     previous = {}
     for snap in snapshots:
         for topic in snap.get("topics", []):
             previous[topic.get("id")] = topic
-    recent_days = [x["date"] for x in snapshots[-6:]] + [day]
     result = []
     for theme in themes:
         age_hours = max(0.0, (now.timestamp() - int(theme["last_ts"])) / 3600)
-        present_dates = {s["date"] for s in snapshots[-6:] if any(t.get("id") == theme["id"] for t in s.get("topics", []))}
+        present_dates = {s["date"] for s in snapshots if s["date"] in recent_days and any(t.get("id") == theme["id"] for t in s.get("topics", []))}
         present_dates.add(day)
-        persistence = len(present_dates) / max(1, min(7, len(recent_days)))
+        persistence = len(present_dates) / available_days
         score = (
             45 * min(int(theme["votes"]) / 5, 1.0)
             + 30 * persistence
@@ -454,9 +456,12 @@ def score_themes(themes, snapshots, day, now):
         old = previous.get(theme["id"])
         delta = round(score - float(old.get("score", score)), 1) if old else None
         history_bars = []
-        for history_day in recent_days[-7:]:
+        for history_day in recent_days:
+            if history_day == day:
+                history_bars.append(int(theme["votes"]))
+                continue
             old_topic = next((t for s in snapshots if s["date"] == history_day for t in s.get("topics", []) if t.get("id") == theme["id"]), None)
-            history_bars.append(int(old_topic.get("votes", 0)) if old_topic else (int(theme["votes"]) if history_day == day else 0))
+            history_bars.append(int(old_topic.get("votes", 0)) if old_topic else 0)
         result.append({
             **theme, "score": round(score, 1), "delta": delta,
             "days_present": len(present_dates), "history": history_bars,
@@ -464,7 +469,6 @@ def score_themes(themes, snapshots, day, now):
         })
     result.sort(key=lambda x: (x["score"], x["votes"], x["last_ts"]), reverse=True)
     return result
-
 
 def make_conclusion(theme, convert):
     # Prioriza cuerpo abierto; después, bajada RSS y finalmente título.
