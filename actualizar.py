@@ -7895,7 +7895,7 @@ def actualizar_informes_sp500():
     # proviene de versiones anteriores del CSV de chequeos.
     existing_reports = set()
     for value in raw.get("url", pd.Series(dtype=str)).dropna():
-        match = re.search(r"EarningsInsight_(\\d{6})([AB]?)\\.pdf", str(value), re.I)
+        match = re.search(r"EarningsInsight_(\d{6})([AB]?)\.pdf", str(value), re.I)
         if match:
             try:
                 existing_reports.add((
