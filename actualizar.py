@@ -7217,11 +7217,18 @@ function cerrarBienvenida(){
   const estado=document.getElementById('finSplashStatus');
   if(estado)estado.textContent='Reproduciendo sonido de entrada…';
   const pausa=document.getElementById('finSplashPause');
+  const controles=pausa?.parentElement;
+  if(controles){
+    const alto=controles.getBoundingClientRect().height;
+    if(Number.isFinite(alto)&&alto>0){
+      controles.style.setProperty('height',alto+'px');
+      controles.style.setProperty('min-height',alto+'px');
+    }
+  }
   if(pausa){
     pausa.disabled=true;
-    pausa.style.setProperty('visibility','hidden','important');
-    pausa.style.setProperty('opacity','0','important');
-    pausa.style.setProperty('pointer-events','none','important');
+    pausa.hidden=true;
+    pausa.style.setProperty('display','none','important');
   }
   let arrancoSonido;
   const inicioSonido=new Promise(r=>arrancoSonido=r);
