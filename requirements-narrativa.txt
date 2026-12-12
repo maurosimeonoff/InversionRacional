@@ -1,6 +1,3 @@
 requests
-numpy
-trafilatura
-sentence-transformers
 transformers<5
 sentencepiece
