@@ -322,12 +322,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#nav8").count(), 0)
         self.assertEqual(page.locator("#p8").count(), 0)
 
-        page.goto(f"{self.base_url}/InversionRacional/termometro", wait_until="domcontentloaded")
-        self.enter_app(page)
+        page.evaluate("""() => {
+            history.pushState({}, "", "/InversionRacional/termometro");
+            window.dispatchEvent(new PopStateEvent("popstate"));
+        }""")
         page.wait_for_function(
             "() => location.pathname.endsWith('/cables') "
             "&& document.getElementById('nav7')?.getAttribute('aria-selected') === 'true'",
-            timeout=15000,
+            timeout=10000,
         )
         self.assertTrue(page.url.endswith("/cables"))
 
