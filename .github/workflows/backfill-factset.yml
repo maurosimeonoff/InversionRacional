@@ -1,0 +1,62 @@
+name: Backfill histórico FactSet forward (manual)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/backfill-factset-now
+  workflow_dispatch:
+    inputs:
+      max_dias:
+        description: "Días calendario por tanda; el proceso se detiene ante el primer HTTP 429. Máximo 10."
+        required: true
+        type: number
+        default: 3
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Iniciar backfill FactSet forward')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias
+        run: pip install -q pandas numpy requests pdfplumber
+      - name: Configurar autor de checkpoints
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actions@users.noreply.github.com"
+      - name: Buscar informes en tanda manual acotada
+        env:
+          SP500_BACKFILL_PUSH_CHECKPOINTS: "1"
+          SP500_BACKFILL_MAX_DAYS: ${{ inputs.max_dias || '3' }}
+        run: python actualizar.py --backfill-factset
+      - name: Regenerar solapa Ganancias desde datos validados
+        run: |
+          pip install -q openpyxl lxml pypdf yfinance
+          python actualizar.py --build-from-cache
+      - name: Publicar avance y liberar disparador
+        if: always()
+        run: |
+          git rm -q --ignore-unmatch .github/backfill-factset-now
+          git add -A
+          git commit -m "Completar backfill FactSet forward" || echo "Sin cambios"
+          publicado=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push; then publicado=1; break; fi
+            sleep 5
+          done
+          test "$publicado" = "1"

@@ -1,0 +1,9 @@
+pandas
+numpy
+requests
+openpyxl
+lxml
+pypdf
+pdfplumber
+yfinance
+playwright
