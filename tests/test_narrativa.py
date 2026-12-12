@@ -63,6 +63,8 @@ class NarrativeTests(unittest.TestCase):
         self.assertTrue(narrativa.relevant("AP", "Central bank signals a shift in monetary policy", ""))
         self.assertFalse(narrativa.relevant("MarketWatch", "How to retire by the ocean", "Personal finance guide"))
         self.assertFalse(narrativa.relevant("MarketWatch", "Should I start tax-loss harvesting and sell my funds?", ""))
+        self.assertFalse(narrativa.relevant("AP", "A Federal Ban on Hemp Sales Is in Effect: Here’s What to Know.", "Market for hemp products"))
+        self.assertFalse(narrativa.relevant("WSJ", "11 of the Best Financial Advisor Companies", "Stocks and brokerages"))
 
     def test_near_identical_republication_counts_one_editorial_vote(self):
         articles = [
