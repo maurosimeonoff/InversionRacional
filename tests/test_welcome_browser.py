@@ -637,6 +637,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     msg=f"{elemento}.{coordenada}: {antes[elemento]} vs {despues[elemento]}"
                 )
         self.assertAlmostEqual((despues["portrait"]["left"]+despues["portrait"]["right"])/2, despues["viewportCenter"], delta=1, msg=str(despues))
+        # En horizontal, los controles ocupan la columna izquierda y la cita la derecha.
         self.assertLessEqual(despues["pause"]["right"], despues["portrait"]["left"], despues)
         self.assertGreaterEqual(despues["status"]["top"], despues["pause"]["bottom"]+3, despues)
         self.assertGreaterEqual(despues["copy"]["left"], despues["portrait"]["right"], despues)
