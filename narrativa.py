@@ -30,18 +30,22 @@ HEADERS = {
 FEEDS = [
     {"name": "Berkshire Hathaway", "kind": "berkshire", "scope": "BRK",
      "url": f"https://www.berkshirehathaway.com/news/{datetime.now(ART).year}news.html"},
-    {"name": "S&P Dow Jones Indices", "kind": "spdj", "scope": "SPY",
-     "url": "https://www.spglobal.com/spdji/en/media-center/news-announcements/"},
+    {"name": "S&P Global · Relaciones con inversores", "kind": "rss_company", "scope": "SPY",
+     "url": "https://investor.spglobal.com/rss/pressrelease.aspx"},
     {"name": "Reserva Federal", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"},
     {"name": "BLS · Indicadores", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://blsmon1.bls.gov/feed/bls_latest.rss"},
     {"name": "Nasdaq · Relaciones con inversores", "kind": "nasdaq_html", "scope": "QQQ",
-     "url": "https://ir.nasdaq.com/news-and-events/press-releases"},
+     "url": "https://nasdaqinc.gcs-web.com/news-and-events/press-releases"},
     {"name": "NVIDIA · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
      "url": "https://nvidianews.nvidia.com/cats/press_release.xml"},
     {"name": "Meta · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
      "url": "https://investor.atmeta.com/rss/pressrelease.aspx"},
+    {"name": "Apple · Newsroom", "kind": "rss_company", "scope": "SPY · QQQ",
+     "url": "https://www.apple.com/newsroom/rss-feed.rss"},
+    {"name": "Microsoft · News", "kind": "rss_company", "scope": "SPY · QQQ",
+     "url": "https://news.microsoft.com/feed/"},
 ]
 
 NASDAQ_INDEX_RE = re.compile(
@@ -286,7 +290,7 @@ class OfficialListingParser(HTMLParser):
         elif self.kind == "nasdaq_html" and self.pending_date and href:
             title = clean(getattr(self, "pending_title", ""))
             if title:
-                self._append(title, self.pending_date, urljoin("https://ir.nasdaq.com", href), "QQQ", "Nasdaq · Relaciones con inversores")
+                self._append(title, self.pending_date, urljoin("https://nasdaqinc.gcs-web.com", href), "QQQ", "Nasdaq · Relaciones con inversores")
             self.pending_date = None
             self.pending_title = ""
         self.anchor_href = ""
