@@ -1,6 +1,12 @@
 name: Actualizar noticias oficiales
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - narrativa.py
+      - requirements-narrativa.txt
+      - .github/workflows/actualizar-narrativa.yml
   schedule:
     - cron: "0 12 * * *"   # 09:00 en Buenos Aires
     - cron: "0 21 * * *"   # 18:00 en Buenos Aires
@@ -63,7 +69,10 @@ jobs:
           assert isinstance(items, list) and len(items) <= 8, "Cantidad de noticias inválida"
           for item in items:
               assert item.get("scope") in {"BRK", "SPY", "SPY · QQQ", "QQQ", "SPY · QQQ · BRK"}
-              assert item.get("sentence", "").strip().endswith((".", "!", "?")), "La noticia debe cerrar con puntuación"
+              assert set(item) == {"scope", "sentence", "source", "title", "url", "published"}, "El JSON público contiene campos no permitidos"
+              sentence = item.get("sentence", "").strip()
+              assert sentence.endswith((".", "!", "?")), "La noticia debe cerrar con puntuación"
+              assert not re.search(r"[.!?]\s+[A-ZÁÉÍÓÚÜ]", sentence), "La noticia debe contener una sola oración"
               assert item.get("source") and item.get("title"), "Falta procedencia"
               assert item.get("url", "").startswith("https://"), "El enlace debe ser HTTPS"
               assert not ({"body", "text", "summary", "content", "source_text"} & set(item)), "No se publica contenido auxiliar"
