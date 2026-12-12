@@ -408,6 +408,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(retrato.evaluate("el => el.classList.contains('is-winking')"))
         self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
         posicion_retrato = retrato.bounding_box()
+        boton_ingreso = page.locator("#finSplashPause").bounding_box()
+        self.assertAlmostEqual(
+            boton_ingreso["x"] + boton_ingreso["width"] / 2,
+            page.viewport_size["width"] / 2,
+            delta=2,
+        )
         page.wait_for_function(
             "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
             timeout=30000,
@@ -429,8 +435,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 copyOpacity: style('.fin-splash-copy').opacity,
                 statusOpacity: style('.fin-splash-status').opacity,
                 legalOpacity: style('.fin-splash-legal').opacity,
-                controlsVisibility: style('.fin-splash-controls').visibility,
-                buttonVisibility: style('#finSplashPause').visibility,
+                controlsDisplay: style('.fin-splash-controls').display,
+                buttonDisplay: style('#finSplashPause').display,
+                buttonAriaLabel: document.getElementById('finSplashPause').getAttribute('aria-label'),
                 buttonDisabled: document.getElementById('finSplashPause').disabled
             };
         }""")
@@ -438,8 +445,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(estado["portrait"], "visible")
         for elemento in ("brandOpacity", "copyOpacity", "statusOpacity", "legalOpacity"):
             self.assertEqual(estado[elemento], "0", estado)
-        self.assertEqual(estado["controlsVisibility"], "visible")
-        self.assertEqual(estado["buttonVisibility"], "visible")
+        self.assertEqual(estado["controlsDisplay"], "none")
+        self.assertEqual(estado["buttonDisplay"], "none")
+        self.assertEqual(estado["buttonAriaLabel"], "Ingresando")
         self.assertTrue(estado["buttonDisabled"])
         self.assertEqual(page.locator("#finSplashCount").evaluate("el => getComputedStyle(el).display"), "none")
         self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
