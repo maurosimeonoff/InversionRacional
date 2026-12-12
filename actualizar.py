@@ -7765,11 +7765,9 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
     # FactSet varía entre guion ASCII, non-breaking hyphen y guiones tipográficos
     # según la plantilla PDF. Se normalizan antes de aplicar patrones de texto.
     text = text.replace("\u00ad", "")
-    text = text.translate(str.maketrans({
-        "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-",
-        "\u2014": "-", "\u2015": "-", "\u2212": "-", "\u00a0": " ",
-        "\u202f": " ",
-    }))
+    for guion in "‐‑‒–—―−":
+        text = text.replace(guion, "-")
+    text = text.replace("\u00a0", " ").replace("\u202f", " ")
     text = re.sub(r"\s+", " ", text)
     match_pe = pe_rx.search(text)
     if not match_pe:
