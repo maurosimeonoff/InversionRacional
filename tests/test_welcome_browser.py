@@ -407,7 +407,36 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(retrato.is_visible())
         self.assertFalse(retrato.evaluate("el => el.classList.contains('is-winking')"))
         self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
+        def diagnostico():
+            return page.evaluate("""() => {
+                const selectors = [
+                    '.fin-splash', '.fin-splash-content', '.fin-splash-main',
+                    '.fin-splash-portrait-column', '#finSplashPortrait',
+                    '.fin-splash-copy', '.fin-splash-quote', '.fin-splash-source',
+                    '.fin-splash-controls', '#finSplashPause', '#finSplashStatus',
+                    '.fin-splash-legal'
+                ];
+                const rect = element => {
+                    if (!element) return null;
+                    const r = element.getBoundingClientRect();
+                    const s = getComputedStyle(element);
+                    return {
+                        x:r.x,y:r.y,width:r.width,height:r.height,
+                        display:s.display,visibility:s.visibility,opacity:s.opacity,
+                        position:s.position,marginTop:s.marginTop,marginBottom:s.marginBottom,
+                        lineHeight:s.lineHeight,gridRows:s.gridTemplateRows,
+                        transform:s.transform
+                    };
+                };
+                return Object.fromEntries(selectors.map(selector =>
+                    [selector, rect(document.querySelector(selector))]));
+            }""")
+
         posicion_retrato = retrato.bounding_box()
+        geometria_inicial = diagnostico()
+        capturas = ROOT / "artifacts"
+        capturas.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(capturas / "welcome_portrait_before.png"))
         boton_ingreso = page.locator("#finSplashPause").bounding_box()
         self.assertAlmostEqual(
             boton_ingreso["x"] + boton_ingreso["width"] / 2,
@@ -419,8 +448,20 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
         posicion_durante_ingreso = retrato.bounding_box()
+        geometria_durante_ingreso = diagnostico()
+        page.screenshot(path=str(capturas / "welcome_portrait_during.png"))
         for clave in ("x", "y", "width", "height"):
-            self.assertAlmostEqual(posicion_retrato[clave], posicion_durante_ingreso[clave], delta=1)
+            self.assertAlmostEqual(
+                posicion_retrato[clave],
+                posicion_durante_ingreso[clave],
+                delta=1,
+                msg=json.dumps({
+                    "antes": posicion_retrato,
+                    "durante": posicion_durante_ingreso,
+                    "geometria_antes": geometria_inicial,
+                    "geometria_durante": geometria_durante_ingreso,
+                }, ensure_ascii=False),
+            )
         page.wait_for_function(
             "() => document.getElementById('finSplash')?.classList.contains('is-entering') "
             "&& getComputedStyle(document.querySelector('.fin-splash-copy')).opacity === '0'",
