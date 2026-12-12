@@ -3347,7 +3347,7 @@ class GananciasSP500Tests(unittest.TestCase):
                     patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), \
                     patch.object(app.requests, "Session", return_value=sesion):
                 self.assertIsNone(app.actualizar_informes_sp500())
-            checks = pd.read_csv(checks_path)
+            checks = pd.read_csv(checks_path, keep_default_na=False)
             self.assertEqual(set(checks["sufijo"]), {"", "A", "B"})
             self.assertTrue((checks["dia"] == "2026-12-03").all())
             self.assertTrue((checks["status"].astype(str) == "404").all())
@@ -3376,7 +3376,7 @@ class GananciasSP500Tests(unittest.TestCase):
             with patch.object(app, "SP500_DAILY_SCAN_DAYS", 1), patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), patch.object(app.requests, "Session", return_value=sesion):
                 error = app.actualizar_informes_sp500()
 
-            checks = pd.read_csv(checks_path).set_index(["dia", "sufijo"])
+            checks = pd.read_csv(checks_path, keep_default_na=False).set_index(["dia", "sufijo"])
             self.assertEqual(len(calls), 4)
             self.assertEqual(checks.loc[("2026-12-02", ""), "status"], "error")
             self.assertEqual(checks.loc[("2026-12-03", ""), "status"], "404")
@@ -3425,7 +3425,7 @@ class GananciasSP500Tests(unittest.TestCase):
             datos = pd.read_csv(csv_path)
             self.assertEqual(datos.iloc[-1]["fecha"], "2026-12-11")
             self.assertAlmostEqual(float(datos.iloc[-1]["forward_pe"]), 16.6)
-            checks = pd.read_csv(checks_path).set_index(["dia", "sufijo"])
+            checks = pd.read_csv(checks_path, keep_default_na=False).set_index(["dia", "sufijo"])
             self.assertEqual(checks.loc[("2026-12-11", ""), "status"], "ok")
             self.assertEqual(sum("EarningsInsight_121126.pdf?_ir_refresh=" in url for url in calls), 1)
             self.assertTrue(any(url.endswith("EarningsInsight_121126A.pdf") for url in calls) is False)
