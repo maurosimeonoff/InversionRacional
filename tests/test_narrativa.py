@@ -37,6 +37,7 @@ class NarrativeTests(unittest.TestCase):
         self.assertFalse(narrativa.relevant("Financial Times", "Market strategists should be bolder", ""))
         self.assertFalse(narrativa.relevant("Financial Times", "Chart of the Week: Korea and Taiwan are US chip stock proxies", ""))
         self.assertFalse(narrativa.relevant("MarketWatch", "The next stock-market winners are revealing themselves. Here's where to look.", ""))
+        self.assertFalse(narrativa.relevant("MarketWatch", "19 stocks that were up at least 5% as the S&P 500 sank this week", ""))
 
     def test_known_headlines_have_correct_spanish_translations(self):
         casos = {
@@ -46,6 +47,8 @@ class NarrativeTests(unittest.TestCase):
                 "Irán amplía sus ataques para frenar las exportaciones de petróleo del Golfo.",
             "The Bitcoin Faithful Are Losing Their Religion and Cashing Out":
                 "Los inversores más fieles de bitcoin empiezan a perder la fe y a retirar sus ganancias.",
+            "U.S. Stocks Mixed as Major Indexes Slide for the Week":
+                "Las acciones estadounidenses cerraron dispares y los principales índices retrocedieron en la semana.",
         }
         for original, esperado in casos.items():
             clave = narrativa.clave_traduccion(original)
