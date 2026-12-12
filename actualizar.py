@@ -2290,7 +2290,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             '<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205">'
             '<link rel="preconnect" href="https://fonts.googleapis.com">'
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">'
+            '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">'
             '<title>Inversión Racional · Finanzas</title>'
             """<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}
 /* Tokens visuales Accenture sobre tema oscuro */
@@ -3284,30 +3284,36 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-entering #finSplashPauseLabel{flex:0 1 auto;text-align:center}
 @keyframes fin-splash-shimmer{to{background-position:-200% 0}}
 @media(max-height:620px){#w .fin-splash-legal{display:none}}
-@media(prefers-reduced-motion:reduce){#w .fin-splash-skeleton i{animation:none;background:#393044}#w .fin-splash-portrait::before{filter:none;background:none}#w .fin-splash-quote-text{animation:none;opacity:1}#w .fin-splash-pause,#w .fin-splash-quote,#w .fin-splash{transition:none}}
+@media(prefers-reduced-motion:reduce){#w .fin-splash-skeleton i{animation:none;background:#393044}#w .fin-splash-portrait::before{filter:none;opacity:.25;background:radial-gradient(closest-side,rgba(161,0,255,.12),rgba(255,80,160,.04) 55%,transparent 74%)}#w .fin-splash-quote-text{animation:none;opacity:1}#w .fin-splash-pause,#w .fin-splash-quote,#w .fin-splash{transition:none}}
 /* Horizontal (aspect >= 5:4): 3 columnas simétricas. Retrato fijo al centro; escala única --k (1 = 1600x900) */
 @media (min-aspect-ratio: 5/4){
-/* Composición editorial centrada: marca, retrato, cita y controles en un mismo eje. */
-#w .fin-splash{grid-template-rows:minmax(0,1fr);padding:clamp(14px,2.2vh,24px) clamp(18px,3vw,48px) clamp(8px,1.5vh,16px)}
-#w .fin-splash-content{display:grid;width:min(100%,1280px);height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:0}
-#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:100%;padding:clamp(18px,3vh,28px) 0 clamp(4px,.6vh,7px);text-align:center}
-#w .fin-splash-brand{font-size:clamp(12px,.95vw,17px);letter-spacing:.28em;text-align:center}
-#w .fin-splash-brand::after{left:50%;right:auto;bottom:-9px;transform:translateX(-50%);width:42px}
+/* Escala proporcional: k=1 en 1600x900; crece también en pantallas 4K. */
+#w .fin-splash{--k:max(.7px,min(calc(100vw / 1600),calc(100vh / 900)));grid-template-rows:minmax(0,1fr);padding:calc(var(--k)*24px) calc(var(--k)*40px) calc(var(--k)*16px)}
+#w .fin-splash-content{display:grid;width:min(100%,calc(var(--k)*1400px));height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:0}
+#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:100%;padding-top:max(16px,env(safe-area-inset-top),calc(var(--k)*26px));padding-bottom:calc(var(--k)*6px);text-align:center}
+#w .fin-splash-brand{font-size:max(12px,calc(var(--k)*17px));letter-spacing:.28em;text-align:center}
+#w .fin-splash-brand::after{left:50%;right:auto;bottom:calc(var(--k)*-9px);transform:translateX(-50%);width:calc(var(--k)*42px)}
 #w .fin-splash-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-width:0;min-height:0}
 #w .fin-splash-portrait-column{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0}
-#w .fin-splash-portrait{width:clamp(190px,34vh,330px);align-self:center}
-#w .fin-splash-copy{align-items:center;justify-content:flex-start;width:min(100%,min(1100px,78vw));margin-top:clamp(2px,.35vh,4px);font-size:clamp(21px,min(2vw,3.35vh),32px);text-align:center}
-#w .fin-splash-kicker{justify-content:center;margin-bottom:clamp(8px,1.2vh,12px);font-size:clamp(10px,.68vw,12px);text-align:center}
-#w .fin-splash-quote-count{font-size:clamp(10px,.68vw,12px)}
-#w .fin-splash-quote{width:100%;max-width:100%;min-height:3.6lh;height:auto;overflow:visible;font:italic 500 1em/1.2 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance}
-#w .fin-splash-skeleton{align-items:center;justify-content:center;gap:clamp(7px,.9vh,10px)}
-#w .fin-splash-skeleton i{flex-basis:7px;height:7px;background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
-#w .fin-splash-source{justify-content:center;margin-top:clamp(5px,.8vh,8px);font-size:clamp(10px,.68vw,12px)}
-#w .fin-splash-controls{grid-column:1;grid-row:3;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;max-width:100%;margin:clamp(3px,.6vh,6px) 0 0}
-#w .fin-splash-pause{height:44px;min-height:44px;font-size:11px;gap:9px}
-#w .fin-splash-count{flex-basis:28px;width:28px;height:28px}
-#w .fin-splash-status{width:100%;height:12px;min-height:12px;max-height:12px;line-height:12px;text-align:center;font-size:10px}
-#w .fin-splash-legal{display:block;grid-column:1;grid-row:4;max-width:900px;margin:clamp(3px,.6vh,6px) auto 0;font-size:clamp(9px,.62vw,10px);line-height:1.3}
+#w .fin-splash-portrait{width:calc(var(--k)*340px);align-self:center}
+#w .fin-splash-copy{align-items:center;justify-content:flex-start;width:min(100%,calc(var(--k)*980px));margin-top:calc(var(--k)*22px);font-size:max(20px,calc(var(--k)*30px));text-align:center}
+#w .fin-splash-kicker{justify-content:center;gap:.65em;margin-bottom:calc(var(--k)*12px);font-size:max(11px,calc(var(--k)*12.5px));text-align:center}
+#w .fin-splash-quote-count{font-size:max(11px,calc(var(--k)*12.5px))}
+#w .fin-splash-quote{display:grid;align-content:center;width:100%;max-width:100%;min-height:3lh;height:auto;overflow:visible;font:italic 500 1em/1.2 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance}
+#w .fin-splash-skeleton{align-items:center;justify-content:center;gap:calc(var(--k)*8px)}
+#w .fin-splash-skeleton i{flex-basis:calc(var(--k)*8px);height:calc(var(--k)*8px);background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
+#w .fin-splash-source{justify-content:center;gap:.5em;height:1.7em;min-height:1.7em;max-height:1.7em;line-height:1.7;overflow:visible;margin-top:calc(var(--k)*8px);font-size:max(11px,calc(var(--k)*12.5px))}
+#w .fin-splash-controls{grid-column:1;grid-row:3;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--k)*4px);width:100%;max-width:100%;margin:calc(var(--k)*4px) 0 0}
+#w .fin-splash-pause{height:max(44px,calc(var(--k)*48px));min-height:max(44px,calc(var(--k)*48px));font-size:max(11px,calc(var(--k)*12.5px));gap:calc(var(--k)*9px)}
+#w .fin-splash-count{flex-basis:max(28px,calc(var(--k)*32px));width:max(28px,calc(var(--k)*32px));height:max(28px,calc(var(--k)*32px))}
+#w .fin-splash-status{width:100%;height:12px;min-height:12px;max-height:12px;line-height:12px;text-align:center;font-size:max(11px,calc(var(--k)*12.5px))}
+#w .fin-splash-legal{display:block;grid-column:1;grid-row:4;max-width:calc(var(--k)*900px);margin:calc(var(--k)*6px) auto 0;font-size:max(9px,calc(var(--k)*10px));line-height:1.3}
+#w .fin-splash-pause:focus-visible{outline:2px solid #C77DFF;outline-offset:4px}
+}
+@media(max-height:520px) and (min-aspect-ratio:5/4){
+#w .fin-splash-portrait{width:calc(var(--k)*310px)}
+#w .fin-splash-copy{margin-top:calc(var(--k)*10px)}
+#w .fin-splash-kicker{margin-bottom:calc(var(--k)*6px)}
 }
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
