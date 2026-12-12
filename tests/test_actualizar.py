@@ -3464,6 +3464,40 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertTrue(checks["dia"].min().startswith("2026-10-31"))
             self.assertEqual(checks["dia"].max(), "2026-12-12")
 
+    def test_factset_reintenta_semanalmente_un_pdf_sin_match_de_la_misma_version(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
+            pd.DataFrame({"fecha": ["2026-12-04"]}).to_csv(csv_path, index=False)
+            pd.DataFrame([{
+                "dia": "2026-12-12", "sufijo": "", "status": "sin_match",
+                "parser_v": app.SP500_DAILY_PARSER_VERSION,
+                "checked_at": "2026-12-01T15:30:00-03:00",
+            }]).to_csv(checks_path, index=False)
+            llamadas = []
+
+            def get(self, url, timeout):
+                llamadas.append(url)
+                return type("Respuesta", (), {"status_code": 404, "content": b""})()
+
+            sesion = type("Sesion", (), {
+                "headers": {},
+                "update": lambda self, values: None,
+                "get": get,
+            })()
+            with patch.object(app, "SP500_DAILY_SCAN_DAYS", 0), \
+                 patch.object(app, "SP500_CSV", csv_path), \
+                 patch.object(app, "SP500_CHECKS", checks_path), \
+                 patch.object(app, "AHORA", app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)), \
+                 patch.object(app.requests, "Session", return_value=sesion):
+                self.assertIsNone(app.actualizar_informes_sp500())
+
+            self.assertEqual(len(llamadas), 1)
+            checks = pd.read_csv(checks_path, keep_default_na=False)
+            self.assertEqual(checks.iloc[0]["status"], "404")
+            self.assertEqual(checks.iloc[0]["parser_v"], app.SP500_DAILY_PARSER_VERSION)
+
     def test_ultimo_chequeo_factset_parsea_fechas_con_y_sin_hora(self):
         with tempfile.TemporaryDirectory() as directorio:
             checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
