@@ -2255,8 +2255,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='b13bfa24e0b8cc54747bbb29ad94b674c6402adfc30bcfe45828b4444db12cd1';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=b13bfa24e0b8cc54747bbb29ad94b674c6402adfc30bcfe45828b4444db12cd1';
+const PAYLOAD_SHA256='a772571dbf359957e881b44df2bfb3fe616388561a04e2124b3ea0ea866a7a18';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=a772571dbf359957e881b44df2bfb3fe616388561a04e2124b3ea0ea866a7a18';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -4154,6 +4154,7 @@ function renderNarrativa(panel){
  else renderTermometroNarrativa();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
+// Un solo manejador mantiene activas todas las rutas, incluidas Cables y Termómetro.
 const botonesPestana=Array.from(document.querySelectorAll('.nav [role="tab"]'));
 botonesPestana.forEach(boton=>{
   boton.addEventListener('click',()=>{
