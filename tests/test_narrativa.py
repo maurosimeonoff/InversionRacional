@@ -1,7 +1,10 @@
 import importlib.util
+import json
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
     "narrativa", Path(__file__).resolve().parents[1] / "narrativa.py"
@@ -14,71 +17,117 @@ class OfficialNewsTests(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026, 12, 12, 18, 0, tzinfo=timezone.utc)
 
-    def atom(self, title, cik, published, summary="", url="https://www.sec.gov/Archives/edgar/data/example"):
-        return f"""<entry xmlns="http://www.w3.org/2005/Atom">
-          <title>{title} ({cik}) (Filer)</title>
-          <link rel="alternate" href="{url}"/>
-          <updated>{published.isoformat().replace('+00:00', 'Z')}</updated>
-          <summary type="html">{summary}</summary>
-        </entry>"""
-
     def test_sources_are_primary_and_portfolio_focused(self):
         self.assertEqual(len(narrativa.FEEDS), 8)
         self.assertEqual(narrativa.MAX_ITEMS, 8)
         self.assertEqual(narrativa.WINDOW_HOURS, 24)
         self.assertTrue(all(feed["url"].startswith("https://") for feed in narrativa.FEEDS))
-        self.assertEqual(narrativa.ISSUERS["0001067983"], ("Berkshire Hathaway", "BRK"))
-        self.assertEqual(narrativa.ISSUERS["0000320193"][1], "SPY · QQQ")
+        self.assertFalse(any("sec.gov" in feed["url"] for feed in narrativa.FEEDS))
+        self.assertEqual(
+            {feed["scope"] for feed in narrativa.FEEDS},
+            {"BRK", "SPY", "SPY · QQQ · BRK", "QQQ", "SPY · QQQ"},
+        )
 
-    def test_sec_filings_only_include_watchlist_issuers_and_form_category(self):
-        feed = next(x for x in narrativa.FEEDS if x["name"] == "SEC · 8-K")
-        xml = f"""<feed xmlns="http://www.w3.org/2005/Atom">
-          {self.atom("8-K - BERKSHIRE HATHAWAY INC.", "0001067983", self.now - timedelta(hours=2),
-                     "Filed: 2026-12-12; Accession Number: 123; Size: 2 MB; Items: 2.02 Results of Operations and Financial Condition")}
-          {self.atom("8-K - UNRELATED COMPANY", "0000000000", self.now - timedelta(hours=1))}
-          {self.atom("8-K - BERKSHIRE HATHAWAY INC.", "0001067983", self.now - timedelta(hours=26))}
-        </feed>"""
-        items = narrativa.parse_feed_xml(feed, xml, self.now)
+    def test_berkshire_archive_only_accepts_releases_dated_today(self):
+        feed = next(x for x in narrativa.FEEDS if x["kind"] == "berkshire")
+        html = """
+          <a href="dec1226.pdf">December 12, 2026</a><br/>
+          Berkshire Hathaway Announces a Material Corporate Transaction
+          <a href="dec1126.pdf">December 11, 2026</a><br/>
+          Berkshire Hathaway Releases an Older Statement
+        """
+        items = narrativa.parse_official_html(feed, html, self.now)
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["scope"], "BRK")
-        self.assertEqual(items[0]["source"], "SEC · EDGAR")
-        self.assertIn("informó ante la SEC", items[0]["source_text"])
-        self.assertIn("2.02 Results of Operations", items[0]["source_text"])
+        self.assertEqual(items[0]["source"], "Berkshire Hathaway")
+        self.assertEqual(items[0]["published"], "12/12/26")
+        self.assertTrue(items[0]["url"].endswith("dec1226.pdf"))
 
-    def test_sec_fallback_describes_filing_without_inventing_materiality(self):
-        feed = next(x for x in narrativa.FEEDS if x["name"] == "SEC · 10-Q")
-        xml = f"""<feed xmlns="http://www.w3.org/2005/Atom">
-          {self.atom("10-Q - BERKSHIRE HATHAWAY INC.", "0001067983", self.now - timedelta(hours=3))}
-        </feed>"""
-        items = narrativa.parse_feed_xml(feed, xml, self.now)
+    def test_spdj_media_center_filters_to_sp500_and_same_day_only(self):
+        feed = next(x for x in narrativa.FEEDS if x["kind"] == "spdj")
+        html = """
+          Date: Dec 12, 2026
+          Title: <a href="/spdji/en/documents/indexnews/one.pdf">S&P 500 quarterly index changes announced</a>
+          Date: Dec 12, 2026
+          Title: <a href="/spdji/en/documents/indexnews/two.pdf">New S&P digital asset index launched</a>
+          Date: Dec 11, 2026
+          Title: <a href="/spdji/en/documents/indexnews/three.pdf">S&P 500 buybacks rise</a>
+        """
+        items = narrativa.parse_official_html(feed, html, self.now)
         self.assertEqual(len(items), 1)
-        self.assertEqual(
-            items[0]["sentence"],
-            "Berkshire Hathaway presentó un formulario 10-Q ante la SEC.",
-        )
-        self.assertEqual(items[0]["source_text"], "")
+        self.assertEqual(items[0]["scope"], "SPY")
+        self.assertEqual(items[0]["published"], "12/12/26")
+        self.assertIn("S&P 500", items[0]["title"])
+        self.assertTrue(items[0]["url"].endswith("one.pdf"))
 
-    def test_macro_feed_is_assigned_to_all_three_portfolio_exposures(self):
+    def test_spdj_parser_accepts_date_split_across_text_nodes(self):
+        feed = next(x for x in narrativa.FEEDS if x["kind"] == "spdj")
+        html = """
+          <div>Date:</div><div>Dec 12, 2026</div>
+          <div>Title: <a href="/indexnews/release.pdf">S&P 500 rebalances its constituents</a></div>
+        """
+        items = narrativa.parse_official_html(feed, html, self.now)
+        self.assertEqual(len(items), 1)
+
+    def test_bls_macro_feed_is_assigned_to_all_three_exposures_and_capped_at_24h(self):
         feed = next(x for x in narrativa.FEEDS if x["name"] == "BLS · Inflación")
         xml = f"""<rss><channel><item>
           <title>Consumer Price Index - December 2026</title>
           <link>https://www.bls.gov/news.release/cpi.nr0.htm</link>
           <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
           <description>Consumer prices increased modestly in November. Energy prices declined.</description>
+        </item><item>
+          <title>Older CPI release</title>
+          <link>https://www.bls.gov/news.release/old.htm</link>
+          <pubDate>{(self.now - timedelta(hours=25)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
         </item></channel></rss>"""
-        items = narrativa.parse_feed_xml(feed, xml, self.now)
+        root = narrativa.ET.fromstring(xml)
+        items = [
+            item for entry in root.iter()
+            if narrativa.local_name(entry) in {"item", "entry"}
+            if (item := narrativa.make_rss_item(entry, feed, self.now))
+        ]
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["scope"], "SPY · QQQ · BRK")
         self.assertEqual(items[0]["source"], "BLS · Inflación")
-        self.assertEqual(items[0]["sentence"], "Consumer prices increased modestly in November.")
+        self.assertEqual(items[0]["source_text"], "Consumer prices increased modestly in November.")
 
-    def test_nasdaq_feed_filters_to_index_specific_announcements(self):
-        feed = next(x for x in narrativa.FEEDS if x["kind"] == "nasdaq")
-        self.assertTrue(narrativa.NASDAQ_RELEVANT.search("Nasdaq announces Nasdaq-100 annual reconstitution"))
-        self.assertFalse(narrativa.NASDAQ_RELEVANT.search("Nasdaq reports quarterly revenue"))
-        self.assertEqual(feed["scope"], "QQQ")
+    def test_nasdaq_feed_filters_to_nasdaq100_announcements(self):
+        feed = next(x for x in narrativa.FEEDS if x["name"] == "Nasdaq")
+        entry = narrativa.ET.fromstring(f"""<item>
+          <title>Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index</title>
+          <link>https://www.nasdaq.com/press-release/reconstitution</link>
+          <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
+          <description>Nasdaq announced the annual reconstitution of the Nasdaq-100 Index.</description>
+        </item>""")
+        item = narrativa.make_rss_item(entry, feed, self.now)
+        self.assertEqual(item["scope"], "QQQ")
+        entry.find("title").text = "Nasdaq reports quarterly corporate revenue"
+        self.assertIsNone(narrativa.make_rss_item(entry, feed, self.now))
 
-    def test_one_sentence_keeps_one_complete_statement_and_punctuation(self):
+    def test_company_rss_requires_material_financial_or_governance_news(self):
+        feed = next(x for x in narrativa.FEEDS if x["kind"] == "rss_company")
+        entry = narrativa.ET.fromstring(f"""<item>
+          <title>NVIDIA Reports Record Quarterly Financial Results</title>
+          <link>https://nvidia.com/news/earnings</link>
+          <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
+          <description>Quarterly financial results were reported.</description>
+        </item>""")
+        self.assertIsNotNone(narrativa.make_rss_item(entry, feed, self.now))
+        entry.find("title").text = "NVIDIA Unveils New Gaming Product"
+        self.assertIsNone(narrativa.make_rss_item(entry, feed, self.now))
+
+    def test_macro_feed_rejects_items_older_than_24_hours_or_future_dated(self):
+        feed = next(x for x in narrativa.FEEDS if x["name"] == "BLS · Empleo")
+        for published in (self.now - timedelta(hours=24, minutes=1), self.now + timedelta(hours=1)):
+            entry = narrativa.ET.fromstring(f"""<item>
+              <title>Employment Situation</title>
+              <link>https://www.bls.gov/news.release/empsit.nr0.htm</link>
+              <pubDate>{published.strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
+            </item>""")
+            self.assertIsNone(narrativa.make_rss_item(entry, feed, self.now))
+
+    def test_every_summary_is_one_complete_punctuated_sentence(self):
         self.assertEqual(
             narrativa.one_sentence("La Reserva Federal publicó una decisión. El resto se omite."),
             "La Reserva Federal publicó una decisión.",
@@ -87,11 +136,18 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual(narrativa.one_sentence("¿Qué publicó la Fed? Otra oración."), "¿Qué publicó la Fed?")
         self.assertEqual(narrativa.one_sentence("La Fed dio una señal!"), "La Fed dio una señal!")
 
-    def test_last_good_discards_old_theme_schema(self):
-        self.assertEqual(narrativa.SCHEMA, 3)
-        data = narrativa.read_last_good()
+    def test_last_good_ignores_previous_theme_schema(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "narrativa.json"
+            path.write_text(json.dumps({
+                "schema": 2, "themes": [{"label": "Mercados globales"}],
+                "updated": "11/12/26 18:00",
+            }), encoding="utf-8")
+            with patch.object(narrativa, "PUBLIC", path):
+                data = narrativa.read_last_good()
+        self.assertEqual(data["schema"], 3)
+        self.assertEqual(data["items"], [])
         self.assertNotIn("themes", data)
-        self.assertIsInstance(data["items"], list)
 
 
 if __name__ == "__main__":
