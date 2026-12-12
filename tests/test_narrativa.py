@@ -18,11 +18,13 @@ class OfficialNewsTests(unittest.TestCase):
         self.now = datetime(2026, 12, 12, 18, 0, tzinfo=timezone.utc)
 
     def test_sources_are_primary_and_portfolio_focused(self):
-        self.assertEqual(len(narrativa.FEEDS), 8)
+        self.assertEqual(len(narrativa.FEEDS), 7)
         self.assertEqual(narrativa.MAX_ITEMS, 8)
         self.assertEqual(narrativa.WINDOW_HOURS, 24)
         self.assertTrue(all(feed["url"].startswith("https://") for feed in narrativa.FEEDS))
         self.assertFalse(any("sec.gov" in feed["url"] for feed in narrativa.FEEDS))
+        self.assertEqual(next(x for x in narrativa.FEEDS if x["name"] == "BLS · Indicadores")["url"], "https://blsmon1.bls.gov/feed/bls_latest.rss")
+        self.assertEqual(next(x for x in narrativa.FEEDS if x["kind"] == "nasdaq_html")["url"], "https://ir.nasdaq.com/news-and-events/press-releases")
         self.assertEqual(
             {feed["scope"] for feed in narrativa.FEEDS},
             {"BRK", "SPY", "SPY · QQQ · BRK", "QQQ", "SPY · QQQ"},
@@ -70,7 +72,7 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
 
     def test_bls_macro_feed_is_assigned_to_all_three_exposures_and_capped_at_24h(self):
-        feed = next(x for x in narrativa.FEEDS if x["name"] == "BLS · Inflación")
+        feed = next(x for x in narrativa.FEEDS if x["name"] == "BLS · Indicadores")
         xml = f"""<rss><channel><item>
           <title>Consumer Price Index - December 2026</title>
           <link>https://www.bls.gov/news.release/cpi.nr0.htm</link>
@@ -92,18 +94,25 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual(items[0]["source"], "BLS · Inflación")
         self.assertEqual(items[0]["source_text"], "Consumer prices increased modestly in November.")
 
-    def test_nasdaq_feed_filters_to_nasdaq100_announcements(self):
-        feed = next(x for x in narrativa.FEEDS if x["name"] == "Nasdaq")
-        entry = narrativa.ET.fromstring(f"""<item>
-          <title>Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index</title>
-          <link>https://www.nasdaq.com/press-release/reconstitution</link>
-          <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
-          <description>Nasdaq announced the annual reconstitution of the Nasdaq-100 Index.</description>
-        </item>""")
-        item = narrativa.make_rss_item(entry, feed, self.now)
-        self.assertEqual(item["scope"], "QQQ")
-        entry.find("title").text = "Nasdaq reports quarterly corporate revenue"
-        self.assertIsNone(narrativa.make_rss_item(entry, feed, self.now))
+    def test_nasdaq_official_press_page_filters_to_nasdaq100(self):
+        feed = next(x for x in narrativa.FEEDS if x["kind"] == "nasdaq_html")
+        html = """
+          Dec 12, 2026
+          Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index® NEW YORK
+          <a href="/news-releases/news-release-details/nasdaq-reconstitution">HTML</a>
+          Dec 12, 2026
+          Nasdaq to Launch Issuer-Centric Venue for Tokenized Equities
+          <a href="/news-releases/news-release-details/tokenized-venue">HTML</a>
+          Dec 11, 2026
+          Nasdaq Reports November 2026 Volumes
+          <a href="/news-releases/news-release-details/volumes">HTML</a>
+        """
+        items = narrativa.parse_official_html(feed, html, self.now)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["scope"], "QQQ")
+        self.assertEqual(items[0]["source"], "Nasdaq · Relaciones con inversores")
+        self.assertEqual(items[0]["published"], "12/12/26")
+        self.assertTrue(items[0]["url"].endswith("nasdaq-reconstitution"))
 
     def test_company_rss_requires_material_financial_or_governance_news(self):
         feed = next(x for x in narrativa.FEEDS if x["kind"] == "rss_company")
