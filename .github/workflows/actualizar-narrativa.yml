@@ -1,28 +1,22 @@
-name: Actualizar Narrativa
+name: Actualizar noticias oficiales
 
 on:
   schedule:
     - cron: "0 12 * * *"   # 09:00 en Buenos Aires
     - cron: "0 21 * * *"   # 18:00 en Buenos Aires
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - narrativa.py
-      - requirements-narrativa.txt
-      - .github/workflows/actualizar-narrativa.yml
 
 permissions:
   contents: write
 
 concurrency:
-  group: narrativa-v2
+  group: noticias-oficiales-v3
   cancel-in-progress: false
 
 jobs:
   actualizar:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -32,91 +26,68 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: requirements-narrativa.txt
-      - name: Cache del modelo semántico y traductor local
+      - name: Cache del traductor local
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface/hub
-          key: narrativa-local-models-v2
+          key: ir-noticias-traductor-es-v3
           restore-keys: |
-            narrativa-local-models-
-      - name: Cache del histórico móvil de Narrativa
-        uses: actions/cache@v4
-        with:
-          path: .cache/narrativa
-          key: narrativa-history-v2-${{ github.run_id }}
-          restore-keys: |
-            narrativa-history-v2-
+            ir-noticias-traductor-es-
       - name: Registrar hora de captura
         run: |
           echo "UTC: $(date -u +'%Y-%m-%d %H:%M:%S %Z')"
           echo "Buenos Aires: $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M:%S %Z')"
-      - name: Instalar motor de captura
+      - name: Instalar capturador y traductor
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r requirements-narrativa.txt
-      - name: Capturar, leer, agrupar y puntuar
-        env:
-          NARRATIVA_HISTORY_PATH: ${{ github.workspace }}/.cache/narrativa/narrativa_historico.json
+      - name: Capturar fuentes primarias de cartera
         run: python narrativa.py
-      - name: Validar corte y generar reporte de calidad
+      - name: Validar publicación
         run: |
           python - <<'PY'
           import json
-          from collections import Counter
+          import re
           from pathlib import Path
 
           path = Path("docs/narrativa.json")
-          assert path.is_file(), "Narrativa no generó docs/narrativa.json"
+          assert path.is_file(), "No se generó docs/narrativa.json"
           data = json.loads(path.read_text(encoding="utf-8"))
-          assert data.get("schema") == 2, "Versión de esquema inválida"
-          assert data.get("status") in {"ok", "degraded", "stale", "unavailable"}, "Estado desconocido"
+          assert data.get("schema") == 3, "Esquema de noticias inválido"
+          assert data.get("status") in {"ok", "degraded", "stale", "unavailable"}
           assert data.get("window_hours") == 24, "La ventana debe ser de 24 horas"
-          assert isinstance(data.get("themes"), list) and len(data["themes"]) <= 8, "Temas inválidos"
           feeds = data.get("feeds", {})
-          assert feeds.get("total") == 12, "Se esperaban 12 canales configurados"
-          assert int(feeds.get("active", 0)) >= 10 or data["status"] in {"stale", "unavailable"}, "Se requieren al menos 10 feeds activos"
-          history = data.get("history", {})
-          assert int(history.get("window_days", 30)) <= 30, "Ventana histórica fuera del límite"
-          assert int(history.get("observations", 0)) <= 300, "Exceso de observaciones"
-          assert path.stat().st_size <= 200_000, "El corte público excede el límite"
-          capture = data.get("capture", {})
-          levels = Counter({key: int(value) for key, value in capture.get("levels", {}).items()})
-          assert set(levels).issubset({"C", "B", "T"}), "Nivel de lectura desconocido"
-          assert sum(levels.values()) == int(capture.get("notes_total", 0)), "El reporte C/B/T no cubre todas las notas"
-          multi_group = 0
-          for theme in data["themes"]:
-              assert 0 <= float(theme.get("score", -1)) <= 100, "Puntaje fuera de rango"
-              assert len(str(theme.get("conclusion", ""))) <= 140, "Conclusión demasiado extensa"
-              assert not ({"body", "text", "summary", "content"} & set(theme)), "Se intentó publicar contenido de artículo"
-              multi_group += int(theme.get("source_count", 0) >= 2)
-              for article in theme.get("articles", []):
-                  assert article.get("level") in {"C", "B", "T"}, "Nivel C/B/T inválido"
-                  assert not ({"body", "text", "summary", "content"} & set(article)), "Se intentó publicar un cuerpo o bajada"
-          total = sum(levels.values())
-          percentages = {level: round(count * 100 / total, 1) if total else 0 for level, count in levels.items()}
+          assert feeds.get("total") == 8, "Se esperaban ocho fuentes oficiales"
+          assert int(feeds.get("active", 0)) >= 4 or data["status"] in {"stale", "unavailable"}
+          items = data.get("items", [])
+          assert isinstance(items, list) and len(items) <= 8, "Cantidad de noticias inválida"
+          for item in items:
+              assert item.get("scope") in {"BRK", "SPY", "SPY · QQQ", "QQQ", "SPY · QQQ · BRK"}
+              assert item.get("sentence", "").strip().endswith((".", "!", "?")), "La noticia debe cerrar con puntuación"
+              assert item.get("source") and item.get("title"), "Falta procedencia"
+              assert item.get("url", "").startswith("https://"), "El enlace debe ser HTTPS"
+              assert not ({"body", "text", "summary", "content", "source_text"} & set(item)), "No se publica contenido auxiliar"
+          assert path.stat().st_size < 100_000, "El JSON público excede el límite"
           print(json.dumps({
               "status": data["status"],
               "updated": data.get("updated") or data.get("checked"),
-              "feeds": feeds.get("active", 0),
-              "feeds_total": feeds.get("total", 12),
+              "feeds": feeds.get("active"),
+              "feeds_total": feeds.get("total"),
               "feed_details": feeds.get("details", []),
-              "themes": len(data["themes"]),
-              "themes_with_two_or_more_editorial_groups": multi_group,
-              "notes_total": capture.get("notes_total", 0),
-              "body_attempted": capture.get("body_attempted", 0),
-              "feeds_with_notes": capture.get("feeds_with_notes", 0),
-              "articles_by_level": dict(levels),
-              "level_percentages": percentages,
-              "history_observations": history.get("observations", 0),
-              "public_bytes": path.stat().st_size,
+              "items": len(items),
+              "items_preview": [
+                  {"scope": x["scope"], "sentence": x["sentence"], "source": x["source"]}
+                  for x in items
+              ],
+              "bytes": path.stat().st_size,
           }, ensure_ascii=False, indent=2))
           PY
-      - name: Publicar solo el corte de Narrativa
+      - name: Publicar solo el corte de noticias
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
           git add docs/narrativa.json
-          git commit -m "Actualizar Narrativa $(date -u +%F-%H%M)" || echo "Sin cambios"
+          git commit -m "Actualizar noticias oficiales $(date -u +%F-%H%M)" || echo "Sin cambios"
           publicado=0
           for i in 1 2 3; do
             if git pull --rebase origin main && git push; then publicado=1; break; fi
