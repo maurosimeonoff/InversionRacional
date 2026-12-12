@@ -91,6 +91,7 @@ jobs:
                   "test_refresco_diario_registra_un_404_sin_alterar_el_historico",
                   "test_refresco_factset_continua_despues_de_un_error_transitorio",
                   "test_refresco_factset_reintenta_un_404_reciente_y_captura_informe_nuevo",
+                  "test_barrido_factset_revisa_seis_semanas_aunque_haya_un_informe_reciente",
               ),
               ProcesamientoQqqTests: (
                   "test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion",
