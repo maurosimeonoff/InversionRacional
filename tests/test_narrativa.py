@@ -58,13 +58,16 @@ class NarrativeTests(unittest.TestCase):
         self.assertEqual(rows[0]["publisher_url"], "https://www.reuters.com")
 
     def test_market_filter_drops_personal_finance_but_keeps_macro(self):
-        self.assertTrue(narrativa.relevant("Bloomberg", "Oil prices fall as Brent futures retreat", ""))
+        self.assertIn(r"\b", narrativa.NOISE.pattern)
+        self.assertNotIn(r"\\b", narrativa.NOISE.pattern)
+        self.assertTrue(narrativa.relevant("Bloomberg", "Oil prices fall as Brent futures retreat", "")
         self.assertTrue(narrativa.relevant("Reuters", "US inflation cools as consumer prices slow", ""))
         self.assertTrue(narrativa.relevant("AP", "Central bank signals a shift in monetary policy", ""))
         self.assertFalse(narrativa.relevant("MarketWatch", "How to retire by the ocean", "Personal finance guide"))
         self.assertFalse(narrativa.relevant("MarketWatch", "Should I start tax-loss harvesting and sell my funds?", ""))
         self.assertFalse(narrativa.relevant("AP", "A Federal Ban on Hemp Sales Is in Effect: Here’s What to Know.", "Market for hemp products"))
         self.assertFalse(narrativa.relevant("WSJ", "11 of the Best Financial Advisor Companies", "Stocks and brokerages"))
+        self.assertFalse(narrativa.relevant("Investing.com", "CYBER MONDAY EXTENDED SALE: Find the market’s best deals with 55% off InvestingPro", ""))
 
     def test_near_identical_republication_counts_one_editorial_vote(self):
         articles = [
@@ -91,8 +94,8 @@ class NarrativeTests(unittest.TestCase):
         ]
         # cluster() normaliza las notas por nivel y frescura antes de asignar embeddings.
         themes = narrativa.cluster(articles, embeddings=[
+            [1.00, 0.00, 0.00],  # Bloomberg: petróleo (cuerpo completo, nivel C)
             [0.00, 1.00, 0.00],  # CNBC: oro
-            [1.00, 0.00, 0.00],  # Bloomberg: petróleo
             [0.99, 0.01, 0.00],  # WSJ: petróleo
         ])
         self.assertEqual(len(themes), 2)
