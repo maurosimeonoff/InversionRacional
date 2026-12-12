@@ -3427,7 +3427,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertAlmostEqual(float(datos.iloc[-1]["forward_pe"]), 16.6)
             checks = pd.read_csv(checks_path).set_index(["dia", "sufijo"])
             self.assertEqual(checks.loc[("2026-12-11", ""), "status"], "ok")
-            self.assertEqual(sum(url.endswith("EarningsInsight_121126.pdf") for url in calls), 1)
+            self.assertEqual(sum("EarningsInsight_121126.pdf?_ir_refresh=" in url for url in calls), 1)
             self.assertTrue(any(url.endswith("EarningsInsight_121126A.pdf") for url in calls) is False)
 
     def test_ultimo_chequeo_factset_parsea_fechas_con_y_sin_hora(self):
