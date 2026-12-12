@@ -91,7 +91,7 @@ class OfficialNewsTests(unittest.TestCase):
         ]
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["scope"], "SPY · QQQ · BRK")
-        self.assertEqual(items[0]["source"], "BLS · Inflación")
+        self.assertEqual(items[0]["source"], "BLS · Indicadores")
         self.assertEqual(items[0]["source_text"], "Consumer prices increased modestly in November.")
 
     def test_nasdaq_official_press_page_filters_to_nasdaq100(self):
@@ -127,7 +127,7 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertIsNone(narrativa.make_rss_item(entry, feed, self.now))
 
     def test_macro_feed_rejects_items_older_than_24_hours_or_future_dated(self):
-        feed = next(x for x in narrativa.FEEDS if x["name"] == "BLS · Empleo")
+        feed = next(x for x in narrativa.FEEDS if x["name"] == "BLS · Indicadores")
         for published in (self.now - timedelta(hours=24, minutes=1), self.now + timedelta(hours=1)):
             entry = narrativa.ET.fromstring(f"""<item>
               <title>Employment Situation</title>
