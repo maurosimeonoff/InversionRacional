@@ -4823,7 +4823,7 @@ const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SP
  AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
 async function cargarNarrativa(){
  try{
-  const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256),{credentials:'same-origin',cache:'no-store'});
+  const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256)+'&t='+Date.now(),{credentials:'same-origin',cache:'no-store'});
   if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
   const datos=await respuesta.json();
   if(!datos||datos.schema!==1||!Array.isArray(datos.cables)||!Array.isArray(datos.thermometer))throw new Error('Estructura no válida');
