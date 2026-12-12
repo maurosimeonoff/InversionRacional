@@ -2301,8 +2301,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='47308c8503740ada94fd1587a6fd0955f0201d6832d855d50f322879a0de5b7c';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=47308c8503740ada94fd1587a6fd0955f0201d6832d855d50f322879a0de5b7c';
+const PAYLOAD_SHA256='bb3976071aa0b9bd0b6a34a75d9d0030b4d16e750002bdef4d9a7b344b8fc172';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=bb3976071aa0b9bd0b6a34a75d9d0030b4d16e750002bdef4d9a7b344b8fc172';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2636,7 +2636,7 @@ let vistaConsolidado='macro',consolidadoAutoTimer=0,consolidadoAutoCompletado=fa
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
-  COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
+  COL={'Efectivo':token('--cash'),'Residual BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{
   if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};
   return {...pesosBaseCartera};
@@ -2734,7 +2734,7 @@ function seleccionarFuenteMacro(etiqueta){
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
   for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Privados BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Residual BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -2806,7 +2806,7 @@ function renderDetalle(c){
   if(!tabla)return;
   const sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
   const baseRows=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
-  const sectorClave=r=>['Efectivo','Privados BRK'].includes(r.l)||r.sector==='No aplica'?'No aplica':r.sector||'No aplica';
+  const sectorClave=r=>['Efectivo','Residual BRK'].includes(r.l)||r.sector==='No aplica'?'No aplica':r.sector||'No aplica';
   const sectores=[...new Set(baseRows.map(sectorClave))].sort((a,b)=>a==='No aplica'?-1:b==='No aplica'?1:a.localeCompare(b,'es'));
   const industrias=[...new Set(baseRows.map(r=>r.industria||'—'))].sort((a,b)=>a.localeCompare(b,'es'));
   if(filtrosDetalle.sector&&!sectores.includes(filtrosDetalle.sector))filtrosDetalle.sector='';
@@ -2840,8 +2840,8 @@ function renderDetalle(c){
   const selectFuente='<select class="table-filter" data-filter="fuente" aria-label="Filtrar por fuentes">'+fuentes.map(([v,l])=>'<option value="'+v+'"'+(filtrosDetalle.fuente===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   const filasHtml=filas.map((r,i)=>{
     const fuentesFila=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
-    const textoSimbolo=r.l==='Privados BRK'?'Privados':r.t;
-    const tituloEnlace=r.l==='Privados BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
+    const textoSimbolo=r.l==='Residual BRK'?'Residual':r.t;
+    const tituloEnlace=r.l==='Residual BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
     const simbolo=r.ir?'<a class="ticker-ir" href="'+escHtml(r.ir)+'"'+(String(r.ir).startsWith('https://')?' target="_blank" rel="noopener noreferrer"':'')+' title="'+tituloEnlace+'">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
     const empresa=r.n,sector=sectorClave(r)==='No aplica'?'—':sectorClave(r),industria=r.industria||'—';
     return '<tr><td>'+String(i+1)+'</td><td>'+simbolo+'</td><td title="'+escHtml(empresa)+'">'+escHtml(empresa)+'</td><td title="'+escHtml(sector)+'">'+escHtml(sector)+'</td><td title="'+escHtml(industria)+'">'+escHtml(industria)+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
@@ -2897,13 +2897,13 @@ function render(){
   const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
   $('topCoverage').value=String(coberturaEntera);$('topCoverageRange').value=String(coberturaEntera);
   $('topCoverage').title='Cobertura real: '+fmtN(cobertura,2)+'%';
-  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
+  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Residual BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
-  if(visibleRows.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados');
+  if(visibleRows.some(r=>r.l==='Residual BRK'))clasesSector.push('Residual');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
   $('s3').textContent=clasesSector.join(' + ');
-  const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
+  const etiquetas=visibles.map(r=>r.l==='Residual BRK'?'Residual':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
   visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0);});
   const maxEtiquetas=Math.min(cantidad,18);
@@ -2954,7 +2954,7 @@ function render(){
     const porSector=new Map();
     visibleRows.forEach(r=>{
       if(r.sector==='No aplica')return;
-      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector||'Sin clasificar';
+      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Residual BRK'?'Residual BRK':r.sector||'Sin clasificar';
       if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0});
       const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
@@ -2971,9 +2971,9 @@ function render(){
       const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3'),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
       dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }else{
-      const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
+      const lb=gruposSector.map(g=>g.sector==='Residual BRK'?'Residual':g.sector),vl=gruposSector.map(g=>g.T);
       const infoSector=gruposSector.map(g=>detalleOrigen(g));
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Residual'?'Residual BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }
   }
   conectarHover('g3','pie');
@@ -2984,7 +2984,7 @@ function render(){
     if(sectorDrill){entrarIndustria(etiqueta);return;}
     if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);
   });
-const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
+const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Residual BRK');
   const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
    '<tr><td>Efectivo / residual BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
