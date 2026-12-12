@@ -86,7 +86,7 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(manual["publish"])
         self.assertTrue(manual["refresh_industries"])
 
-    def test_narrativa_usa_suite_unitaria_y_smoke_sin_refresh(self):
+    def test_narrativa_usa_suite_unitaria_sin_refresh_de_industrias(self):
         base_source = "def cluster():\n    return 1\n"
         head_source = "def cluster():\n    return 2\n"
 
