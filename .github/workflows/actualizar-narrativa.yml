@@ -74,7 +74,7 @@ jobs:
           assert isinstance(data.get("themes"), list) and len(data["themes"]) <= 8, "Temas inválidos"
           feeds = data.get("feeds", {})
           assert feeds.get("total") == 12, "Se esperaban 12 canales configurados"
-          assert int(feeds.get("active", 0)) >= 7 or data["status"] in {"stale", "unavailable"}, "Muy pocos feeds activos"
+          assert int(feeds.get("active", 0)) >= 10 or data["status"] in {"stale", "unavailable"}, "Se requieren al menos 10 feeds activos"
           history = data.get("history", {})
           assert int(history.get("window_days", 30)) <= 30, "Ventana histórica fuera del límite"
           assert int(history.get("observations", 0)) <= 300, "Exceso de observaciones"
