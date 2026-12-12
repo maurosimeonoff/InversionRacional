@@ -97,15 +97,14 @@ class OfficialNewsTests(unittest.TestCase):
     def test_nasdaq_official_press_page_filters_to_nasdaq100(self):
         feed = next(x for x in narrativa.FEEDS if x["kind"] == "nasdaq_html")
         html = """
-          Dec 12, 2026
-          Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index® NEW YORK
-          <a href="/news-releases/news-release-details/nasdaq-reconstitution">HTML</a>
-          Dec 12, 2026
-          Nasdaq to Launch Issuer-Centric Venue for Tokenized Equities
-          <a href="/news-releases/news-release-details/tokenized-venue">HTML</a>
-          Dec 11, 2026
-          Nasdaq Reports November 2026 Volumes
-          <a href="/news-releases/news-release-details/volumes">HTML</a>
+          <table>
+            <tr><td>Dec 12, 2026</td><td>Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index®</td>
+            <td><a href="/news-releases/news-release-details/nasdaq-reconstitution">HTML</a></td></tr>
+            <tr><td>Dec 12, 2026</td><td>Nasdaq to Launch Issuer-Centric Venue for Tokenized Equities</td>
+            <td><a href="/news-releases/news-release-details/tokenized-venue">HTML</a></td></tr>
+            <tr><td>Dec 11, 2026</td><td>Nasdaq Reports November 2026 Volumes</td>
+            <td><a href="/news-releases/news-release-details/volumes">HTML</a></td></tr>
+          </table>
         """
         items = narrativa.parse_official_html(feed, html, self.now)
         self.assertEqual(len(items), 1)
