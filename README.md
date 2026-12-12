@@ -12,14 +12,17 @@ Hay dos procesos independientes de GitHub Actions:
 
 <a id="metodologia-y-criterios-de-calculo"></a>
 
-## Narrativa: noticias y persistencia editorial
+## Narrativa: noticias, cobertura y persistencia
 
-**Cables** muestra titulares de mercado recientes agrupados por historia; cada grupo conserva el enlace original y las fuentes que lo cubren. **Termómetro** mide la persistencia de esos temas: jornadas de presencia, racha, proporción de grupos editoriales que los mencionan y tendencia de cobertura.
+**Narrativa** integra en una sola pantalla las noticias recientes y la persistencia de los temas de mercado. El corte usa una ventana móvil de **24 horas**, con hasta ocho temas ordenados por calor editorial. Cada fila resume un hecho o una causa; al desplegarla se consultan los medios, el nivel de lectura y los enlaces originales. No compara titulares con movimientos de precios: la cantidad de cobertura no demuestra impacto ni causalidad.
 
-La captura corre en un workflow separado a las **09:00 y 18:00 de Buenos Aires**. No depende de que se complete la actualización financiera de SPY, QQQ y Berkshire. Consulta seis canales de Bloomberg, Reuters (mediante Google News limitado a mercados), WSJ, MarketWatch, Financial Times y Nasdaq. WSJ y MarketWatch pertenecen al mismo grupo editorial y cuentan como una sola voz.
+La captura corre en un workflow independiente a las **09:00 y 18:00 de Buenos Aires**. Consulta doce canales de once grupos editoriales: Reuters, Associated Press, Bloomberg, WSJ, MarketWatch, Financial Times, Nasdaq, CNBC, BBC, The Guardian, The New York Times y Yahoo Finance. WSJ y MarketWatch pertenecen al mismo grupo (Dow Jones) y cuentan como una sola voz. Reuters y AP se identifican por el dominio del editor informado en el RSS de Google News, no por la URL intermediaria.
 
-Los titulares se filtran por relevancia bursátil, se agrupan por similitud semántica y se traducen al castellano. Ante una captura insuficiente se conserva la última lectura válida y se informa el estado. El histórico móvil se guarda en la caché efímera de GitHub Actions: **30 días, 300 observaciones y 180 KB como máximos**. No se guardan cuerpos de artículos ni resúmenes. El archivo público docs/narrativa.json contiene solo el corte necesario para las dos vistas.
+Para cada corte se intenta leer el cuerpo público de hasta 60 notas en paralelo, con un límite de tiempo y sin eludir bloqueos ni muros de pago. Si el cuerpo no está disponible se utiliza la bajada RSS; en último término, el titular. La pantalla identifica la calidad de lectura: **C** = cuerpo accesible, **B** = bajada RSS, **T** = titular. La conclusión breve prioriza el texto abierto y se traduce mediante MarianMT local; no se usan API keys, tokens ni servicios pagos.
 
+La agrupación combina títulos y texto accesible con embeddings multilingües locales. Los titulares casi idénticos se deduplican para que las republicaciones no inflen la cobertura; WSJ y MarketWatch cuentan como una voz. El puntaje de calor pondera cobertura independiente, presencia reciente y frescura. Las barras muestran los últimos siete días; el histórico móvil de hasta 30 días sirve únicamente para identificar persistencia. No se presenta una comparación con precios porque esa relación no establece causalidad y agrega ruido a la lectura editorial.
+
+Los cuerpos y las bajadas se utilizan en memoria durante el procesamiento y **nunca se guardan ni publican**. El archivo público `docs/narrativa.json` contiene únicamente conclusiones breves, nombres de medios, metadatos C/B/T y enlaces a las notas originales.
 ## Metodología y criterios de cálculo
 
 La interfaz resume modelos retrospectivos y datos observados; no proyecta rendimientos garantizados ni sustituye una decisión de inversión.
