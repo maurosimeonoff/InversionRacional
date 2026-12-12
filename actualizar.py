@@ -3288,32 +3288,32 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 /* Horizontal (aspect >= 5:4): 3 columnas simétricas. Retrato fijo al centro; escala única --k (1 = 1600x900) */
 @media (min-aspect-ratio: 5/4){
 /* Escala proporcional: k=1 en 1600x900; crece también en pantallas 4K. */
-#w .fin-splash{--k:max(.7px,min(calc(100vw / 1600),calc(100vh / 900)));grid-template-rows:minmax(0,1fr);padding:calc(var(--k)*24) calc(var(--k)*40) calc(var(--k)*16)}
-#w .fin-splash-content{display:grid;width:min(100%,calc(var(--k)*1400));height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:0}
-#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:100%;padding-top:max(16px,env(safe-area-inset-top),calc(var(--k)*26));padding-bottom:calc(var(--k)*6);text-align:center}
-#w .fin-splash-brand{font-size:max(12px,calc(var(--k)*17));letter-spacing:.28em;text-align:center}
-#w .fin-splash-brand::after{left:50%;right:auto;bottom:calc(var(--k)*-9px);transform:translateX(-50%);width:calc(var(--k)*42)}
+#w .fin-splash{--k:max(.7px,min(.0625vw,.111111vh));grid-template-rows:minmax(0,1fr);padding:calc(var(--k)*24px) calc(var(--k)*40px) calc(var(--k)*16px)}
+#w .fin-splash-content{display:grid;width:min(100%,calc(var(--k)*1400px));height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:0}
+#w .fin-splash-brand-column{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:100%;padding-top:max(16px,env(safe-area-inset-top),calc(var(--k)*26px));padding-bottom:calc(var(--k)*6px);text-align:center}
+#w .fin-splash-brand{font-size:max(12px,calc(var(--k)*17px));letter-spacing:.28em;text-align:center}
+#w .fin-splash-brand::after{left:50%;right:auto;bottom:calc(var(--k)*-9px);transform:translateX(-50%);width:calc(var(--k)*42px)}
 #w .fin-splash-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-width:0;min-height:0}
 #w .fin-splash-portrait-column{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0}
-#w .fin-splash-portrait{width:calc(var(--k)*340);align-self:center}
-#w .fin-splash-copy{align-items:center;justify-content:flex-start;width:min(100%,calc(var(--k)*980));margin-top:calc(var(--k)*22);font-size:max(20px,calc(var(--k)*30));text-align:center}
-#w .fin-splash-kicker{justify-content:center;gap:.65em;margin-bottom:calc(var(--k)*12);font-size:max(11px,calc(var(--k)*12.5));text-align:center}
-#w .fin-splash-quote-count{font-size:max(11px,calc(var(--k)*12.5))}
+#w .fin-splash-portrait{width:calc(var(--k)*340px);align-self:center}
+#w .fin-splash-copy{align-items:center;justify-content:flex-start;width:min(100%,calc(var(--k)*980px));margin-top:calc(var(--k)*22px);font-size:max(20px,calc(var(--k)*30px));text-align:center}
+#w .fin-splash-kicker{justify-content:center;gap:.65em;margin-bottom:calc(var(--k)*12px);font-size:max(11px,calc(var(--k)*12.5px));text-align:center}
+#w .fin-splash-quote-count{font-size:max(11px,calc(var(--k)*12.5px))}
 #w .fin-splash-quote{display:grid;align-content:center;width:100%;max-width:100%;min-height:3lh;height:auto;overflow:visible;font:italic 500 1em/1.2 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance}
-#w .fin-splash-skeleton{align-items:center;justify-content:center;gap:calc(var(--k)*8)}
-#w .fin-splash-skeleton i{flex-basis:calc(var(--k)*8);height:calc(var(--k)*8);background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
-#w .fin-splash-source{justify-content:center;gap:.5em;height:1.7em;min-height:1.7em;max-height:1.7em;line-height:1.7;overflow:visible;margin-top:calc(var(--k)*8);font-size:max(11px,calc(var(--k)*12.5))}
-#w .fin-splash-controls{grid-column:1;grid-row:3;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--k)*4);width:100%;max-width:100%;margin:calc(var(--k)*4) 0 0}
-#w .fin-splash-pause{height:max(44px,calc(var(--k)*48));min-height:max(44px,calc(var(--k)*48));font-size:max(11px,calc(var(--k)*12.5));gap:calc(var(--k)*9)}
-#w .fin-splash-count{flex-basis:max(28px,calc(var(--k)*32));width:max(28px,calc(var(--k)*32));height:max(28px,calc(var(--k)*32))}
-#w .fin-splash-status{width:100%;height:12px;min-height:12px;max-height:12px;line-height:12px;text-align:center;font-size:max(11px,calc(var(--k)*12.5))}
-#w .fin-splash-legal{display:block;grid-column:1;grid-row:4;max-width:calc(var(--k)*900);margin:calc(var(--k)*6) auto 0;font-size:max(9px,calc(var(--k)*10));line-height:1.3}
+#w .fin-splash-skeleton{align-items:center;justify-content:center;gap:calc(var(--k)*8px)}
+#w .fin-splash-skeleton i{flex-basis:calc(var(--k)*8px);height:calc(var(--k)*8px);background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
+#w .fin-splash-source{justify-content:center;gap:.5em;height:1.7em;min-height:1.7em;max-height:1.7em;line-height:1.7;overflow:visible;margin-top:calc(var(--k)*8px);font-size:max(11px,calc(var(--k)*12.5px))}
+#w .fin-splash-controls{grid-column:1;grid-row:3;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--k)*4px);width:100%;max-width:100%;margin:calc(var(--k)*4px) 0 0}
+#w .fin-splash-pause{height:max(44px,calc(var(--k)*48px));min-height:max(44px,calc(var(--k)*48px));font-size:max(11px,calc(var(--k)*12.5px));gap:calc(var(--k)*9px)}
+#w .fin-splash-count{flex-basis:max(28px,calc(var(--k)*32px));width:max(28px,calc(var(--k)*32px));height:max(28px,calc(var(--k)*32px))}
+#w .fin-splash-status{width:100%;height:max(12px,calc(var(--k)*12.5px));min-height:max(12px,calc(var(--k)*12.5px));max-height:max(12px,calc(var(--k)*12.5px));line-height:max(12px,calc(var(--k)*12.5px));text-align:center;font-size:max(11px,calc(var(--k)*12.5px))}
+#w .fin-splash-legal{display:block;grid-column:1;grid-row:4;max-width:calc(var(--k)*900px);margin:calc(var(--k)*6px) auto 0;font-size:max(9px,calc(var(--k)*10px));line-height:1.3}
 #w .fin-splash-pause:focus-visible{outline:2px solid #C77DFF;outline-offset:4px}
 }
 @media(max-height:520px) and (min-aspect-ratio:5/4){
-#w .fin-splash-portrait{width:calc(var(--k)*310)}
-#w .fin-splash-copy{margin-top:calc(var(--k)*10)}
-#w .fin-splash-kicker{margin-bottom:calc(var(--k)*6)}
+#w .fin-splash-portrait{width:calc(var(--k)*310px)}
+#w .fin-splash-copy{margin-top:calc(var(--k)*10px)}
+#w .fin-splash-kicker{margin-bottom:calc(var(--k)*6px)}
 }
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
