@@ -69,7 +69,8 @@ jobs:
             $T.test_mide_pintado_y_primera_vista_utilizable \
             $T.test_bienvenida_movil_sigue_eje_editorial_y_no_desborda \
             $T.test_bienvenida_no_ofrece_ingreso_manual_y_finaliza_automaticamente \
-            $T.test_establecer_guarda_pesos_y_posiciones_y_vuelve_a_deshabilitarse
+            $T.test_establecer_guarda_pesos_y_posiciones_y_vuelve_a_deshabilitarse \
+            $T.test_narrativa_cables_y_termometro_se_abren_desde_navegacion
       - name: Navegador (completa)
         if: inputs.completa == true
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
