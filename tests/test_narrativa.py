@@ -89,10 +89,11 @@ class NarrativeTests(unittest.TestCase):
             {"source":"Bloomberg","group":"Bloomberg","ts":110,"link":"https://bloomberg.com/1","title":"Crude slides as traders see lower supply risk","text":"Oil market prices fall as supply risk declines.","level":"C","tokens":["crude","slides","traders","lower","supply","risk"]},
             {"source":"CNBC","group":"CNBC","ts":120,"link":"https://cnbc.com/1","title":"Gold rises as the dollar weakens","text":"Gold prices rise while the dollar falls.","level":"B","tokens":["gold","rises","dollar","weakens"]},
         ]
+        # cluster() normaliza las notas por nivel y frescura antes de asignar embeddings.
         themes = narrativa.cluster(articles, embeddings=[
-            [0.99, 0.01, 0.00],
-            [1.00, 0.00, 0.00],
-            [0.00, 1.00, 0.00],
+            [0.00, 1.00, 0.00],  # CNBC: oro
+            [1.00, 0.00, 0.00],  # Bloomberg: petróleo
+            [0.99, 0.01, 0.00],  # WSJ: petróleo
         ])
         self.assertEqual(len(themes), 2)
         oil = next(x for x in themes if x["votes"] == 2)
