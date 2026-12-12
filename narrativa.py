@@ -271,6 +271,14 @@ TRADUCCIONES_DIRECTAS = {
         "Los accionistas de Vistry rechazan la nueva solicitud de capital de 500 millones de libras de la constructora.",
     "mps pension fund pulls blackrock equity investments":
         "El fondo de pensiones de los diputados británicos retira sus inversiones en acciones de BlackRock.",
+    "gold recovers at the end of week as dollar oil prices slide":
+        "El oro repunta al cierre de la semana, mientras retroceden el dólar y el petróleo.",
+    "tech stocks stabilise after sharp sell off":
+        "Las acciones tecnológicas se estabilizan tras una fuerte ola de ventas.",
+    "fed s goolsbee says inflation is at best stalled out":
+        "Goolsbee, de la Reserva Federal, afirma que la inflación está, como mínimo, estancada.",
+    "nvidia is changing the way it supplies its new chips here s what that could mean for revenue":
+        "Nvidia está modificando la forma en que suministra sus nuevos chips; esto podría afectar sus ingresos.",
 }
 
 
