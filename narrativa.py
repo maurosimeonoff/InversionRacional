@@ -215,6 +215,7 @@ class OfficialListingParser(HTMLParser):
         self.anchor_text = []
         self.pending_date = None
         self.pending_href = ""
+        self.pending_spdj_label = False
         self.items = []
 
     def handle_starttag(self, tag, attrs):
@@ -238,6 +239,16 @@ class OfficialListingParser(HTMLParser):
             return
 
         if self.kind == "spdj":
+            if self.pending_spdj_label:
+                self.pending_spdj_label = False
+                try:
+                    self.pending_date = datetime.strptime(value, "%b %d, %Y").date()
+                    return
+                except ValueError:
+                    self.pending_date = None
+            if value == "Date:":
+                self.pending_spdj_label = True
+                return
             match = DATE_SPDJ_RE.match(value)
             if match:
                 try:
