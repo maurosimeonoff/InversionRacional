@@ -169,7 +169,7 @@ def welcome_css_span(text: str) -> tuple[int, int] | None:
     return _line_span(
         text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
         fallback_begin="#w .fin-splash{position:fixed",
-        fallback_end="@media(prefers-reduced-motion:reduce)",
+        fallback_end="@media(max-height:620px)",
     )
 
 
