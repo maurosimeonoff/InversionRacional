@@ -611,6 +611,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 portrait:rect('#finSplashPortrait'), pause:rect('#finSplashPause'),
                 status:rect('#finSplashStatus'), brand:rect('.fin-splash-brand-column'),
+                copy:rect('.fin-splash-copy'),
                 kicker:rect('.fin-splash-kicker'), quote:rect('#finSplashQuote'),
                 source:rect('#finSplashSource'), viewportCenter:innerWidth/2
             };
@@ -636,9 +637,10 @@ class TestWelcomeBrowser(unittest.TestCase):
                     msg=f"{elemento}.{coordenada}: {antes[elemento]} vs {despues[elemento]}"
                 )
         self.assertAlmostEqual((despues["portrait"]["left"]+despues["portrait"]["right"])/2, despues["viewportCenter"], delta=1, msg=str(despues))
-        self.assertAlmostEqual((despues["pause"]["left"]+despues["pause"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=1)
+        self.assertLessEqual(despues["pause"]["right"], despues["portrait"]["left"], despues)
         self.assertGreaterEqual(despues["status"]["top"], despues["pause"]["bottom"]+3, despues)
-        self.assertAlmostEqual((despues["status"]["left"]+despues["status"]["right"])/2, (despues["portrait"]["left"]+despues["portrait"]["right"])/2, delta=1)
+        self.assertGreaterEqual(despues["copy"]["left"], despues["portrait"]["right"], despues)
+        self.assertLessEqual(despues["brand"]["bottom"], despues["pause"]["top"], despues)
         self.assertLessEqual(
             page.locator("#finSplashQuote").evaluate("el => el.scrollHeight-el.clientHeight"),
             1,
