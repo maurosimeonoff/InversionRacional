@@ -311,6 +311,7 @@ class ScopeTests(unittest.TestCase):
             "<style>\n"
             "#w .fin-splash{position:fixed;opacity:1}\n"
             "@media(prefers-reduced-motion:reduce){\n"
+            "@media(max-width:1450px),(max-height:850px){\n"
             "</style>\n"
             '<div class="fin-splash" id="finSplash">\n'
             "<p>Texto anterior</p>\n"
@@ -352,6 +353,7 @@ class ScopeTests(unittest.TestCase):
         before = (
             "#w .fin-splash{position:fixed}\n"
             "@media(prefers-reduced-motion:reduce){\n"
+            "@media(max-width:1450px),(max-height:850px){\n"
             '<div class="fin-splash" id="finSplash">\n'
             '<a class="skip-link" href="#p1">Saltar</a>\n'
             "function pintarCuentaInicio(){return 'anterior';}\n"
