@@ -301,7 +301,14 @@ def actualizar_noticias():
             f"Solo respondieron {active} de {len(FEEDS)} fuentes oficiales.",
         )
 
-    convert = translator()
+    needs_translation = any(raw.get("source_text") for _, rows, _ in fetched for raw in rows)
+    try:
+        convert = translator() if needs_translation else (lambda value: value)
+    except Exception as exc:
+        return keep_last_good(
+            now.astimezone(ART),
+            f"El traductor local no está disponible: {type(exc).__name__}.",
+        )
     items, seen = [], set()
     for feed, (name, rows, _) in zip(FEEDS, fetched):
         for raw in rows:
