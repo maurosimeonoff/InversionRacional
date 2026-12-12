@@ -67,7 +67,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, public_ip="203.0.113.42"):
+    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, hold_quotes=False, public_ip="203.0.113.42"):
         context = self.browser.new_context(
             viewport=viewport or {"width": 1280, "height": 680},
             device_scale_factor=1,
@@ -77,6 +77,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         seed = json.dumps(storage or {}, ensure_ascii=False)
         freeze = "true" if freeze_auto else "false"
         hold = "true" if hold_payload else "false"
+        hold_quote = "true" if hold_quotes else "false"
         page.add_init_script(f"""
             const seed = {seed};
             for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
@@ -93,6 +94,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                     return Promise.resolve(new Response(JSON.stringify({{ip: publicIp}}), {{
                         status: 200, headers: {{'Content-Type': 'application/json'}}
                     }}));
+                }}
+                if ({hold_quote} && target.includes('buffett_citas.json')) {{
+                    return new Promise((resolve, reject) => {{
+                        window.__irReleaseQuotes = () => nativeFetch(url, ...args).then(resolve, reject);
+                    }});
                 }}
                 if ({hold} && target.includes('ultima_publicacion.json')) {{
                     return new Promise((resolve, reject) => {{
@@ -317,7 +323,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator("#nav7").inner_text(), "Noticias")
         self.assertEqual(page.locator("#p7 h1").inner_text(), "Noticias de cartera")
-        headers = page.locator("#p7 thead th").all_inner_texts()
+        headers = page.locator("#p7 thead th").all_text_contents()
         self.assertEqual(headers, ["EXPOSICIÓN", "HECHO OFICIAL", "ORGANISMO", "PUBLICADO"])
         rows = page.locator("#narrativaRows tr[data-narrativa]")
         self.assertLessEqual(rows.count(), 8)
@@ -684,8 +690,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(etiqueta.inner_text(), "Pausar lectura")
         pausa.click()
         self.assertEqual(etiqueta.inner_text(), "Reanudar lectura")
-        self.assertTrue(page.locator("#finSplashQuote .fin-splash-skeleton").is_visible())
-        self.assertEqual(page.locator("#finSplashQuote").inner_text(), "")
+        page.wait_for_function(
+            "() => document.querySelector('#finSplashQuote .fin-splash-quote-text')?.textContent.trim()",
+            timeout=10000,
+        )
+        page.wait_for_function("() => document.getElementById('finSplashLoader') === null", timeout=3000)
+        self.assertTrue(page.locator("#finSplashQuote .fin-splash-quote-text").is_visible())
+        self.assertEqual(page.locator("#finSplashQuote .fin-splash-loader").count(), 0)
+        self.assertTrue(page.evaluate("() => typeof window.__irReleasePayload === 'function'"))
 
         snapshot = lambda: page.evaluate("""() => {
             const rect = selector => {
@@ -749,6 +761,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         context, page = self.new_page(hold_payload=True, viewport={"width": 390, "height": 844})
         self.addCleanup(context.close)
         page.wait_for_function("() => typeof window.__irReleasePayload === 'function'", timeout=10000)
+        page.wait_for_function("() => document.querySelector('#finSplashQuote .fin-splash-quote-text')?.textContent.trim()", timeout=10000)
+        page.wait_for_function("() => document.getElementById('finSplashLoader') === null", timeout=3000)
         snapshot = lambda: page.evaluate("""() => {
             const rect = selector => {
                 const r = document.querySelector(selector).getBoundingClientRect();
@@ -776,7 +790,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(before["status"]["top"], before["pause"]["bottom"]+1, str(before))
         self.assertLessEqual(before["documentWidth"], 391, before)
         self.assertLessEqual(before["documentHeight"], 845, before)
-        self.assertTrue(page.locator("#finSplashQuote .fin-splash-skeleton").is_visible())
+        self.assertTrue(page.locator("#finSplashQuote .fin-splash-quote-text").is_visible())
+        self.assertEqual(page.locator("#finSplashQuote .fin-splash-loader").count(), 0)
         page.evaluate("window.__irReleasePayload()")
         page.wait_for_function(
             "() => document.getElementById('finSplashQuote')?.textContent.trim() "
@@ -825,11 +840,10 @@ class TestWelcomeBrowser(unittest.TestCase):
                 page.evaluate("""() => {
                     const quote = document.getElementById('finSplashQuote');
                     quote.replaceChildren();
-                    const skeleton = document.createElement('span');
-                    skeleton.className = 'fin-splash-skeleton';
-                    skeleton.setAttribute('aria-hidden', 'true');
-                    skeleton.innerHTML = '<i></i><i></i><i></i>';
-                    quote.append(skeleton);
+                    const loader = document.createElement('span');
+                    loader.className = 'fin-splash-loader';
+                    loader.innerHTML = '<svg viewBox="0 0 120 76" aria-hidden="true"></svg><span class="fin-splash-loader-label">Consultando al Oráculo de Omaha…</span>';
+                    quote.append(loader);
                     quote.classList.add('is-loading');
                     quote.setAttribute('aria-busy', 'true');
                 }""")
@@ -1309,13 +1323,14 @@ class TestWelcomeBrowser(unittest.TestCase):
 
 
     def test_bienvenida_mantiene_control_unico_estado_accesible_y_kicker_en_una_linea(self):
-        context, page = self.new_page(hold_payload=True, viewport={"width":1366,"height":768})
+        context, page = self.new_page(hold_payload=True, hold_quotes=True, viewport={"width":1366,"height":768})
         self.addCleanup(context.close)
         page.wait_for_function(
-            "() => typeof window.__irReleasePayload === 'function'",
+            "() => typeof window.__irReleaseQuotes === 'function' && typeof window.__irReleasePayload === 'function'",
             timeout=10000,
         )
-        self.assertTrue(page.locator("#finSplashQuote .fin-splash-skeleton").is_visible())
+        self.assertTrue(page.locator("#finSplashQuote .fin-splash-loader").is_visible())
+        self.assertEqual(page.locator("#finSplashLoader .fin-splash-loader-label").inner_text(), "Consultando al Oráculo de Omaha…")
         estado = page.locator("#finSplashStatus")
         self.assertEqual(estado.get_attribute("aria-live"), "polite")
         self.assertAlmostEqual(estado.bounding_box()["height"], 12, delta=0.5)
@@ -1323,11 +1338,15 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(boton.count(), 1)
         self.assertAlmostEqual(boton.bounding_box()["height"], 44, delta=0.5)
 
+        page.evaluate("window.__irReleaseQuotes()")
+        page.wait_for_function(
+            "() => document.querySelector('#finSplashQuote .fin-splash-quote-text')?.textContent.trim() "
+            "&& !document.getElementById('finSplashQuote').classList.contains('is-loading')",
+            timeout=10000,
+        )
         page.evaluate("window.__irReleasePayload()")
         page.wait_for_function(
-            "() => document.getElementById('finSplashQuote')?.textContent.trim() "
-            "&& !document.getElementById('finSplashQuote').classList.contains('is-loading') "
-            "&& document.getElementById('finSplashQuoteCount')?.textContent.trim()",
+            "() => document.getElementById('finSplashQuoteCount')?.textContent.trim()",
             timeout=10000,
         )
         geometria = page.evaluate("""() => {

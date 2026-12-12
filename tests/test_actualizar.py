@@ -2081,8 +2081,16 @@ class CacheYRiesgoTests(unittest.TestCase):
                 import hashlib
                 digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
                 externo = json.loads(raw)
+                ruta_citas = os.path.join(directorio, "buffett_citas.json")
+                with open(ruta_citas, encoding="utf-8") as archivo_citas:
+                    raw_citas = archivo_citas.read()
+                citas_externas = json.loads(raw_citas)
+                digest_citas = hashlib.sha256(raw_citas.encode("utf-8")).hexdigest()
 
         self.assertIn(f"const PAYLOAD_SHA256='{digest}'", html)
+        self.assertIn(f"const CITAS_SHA256='{digest_citas}'", html)
+        self.assertIn(f"buffett_citas.json?v={digest_citas}", html)
+        self.assertEqual(citas_externas, externo["CITAS_BUFFETT"])
         self.assertIn(f"ultima_publicacion.json?v={digest}", html)
         self.assertIn("crypto.subtle.digest('SHA-256'", html)
         self.assertIn("fetch(PAYLOAD_URL,{credentials:'same-origin'})", html)
@@ -2864,12 +2872,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("total.toLocaleString('en-US')", source)
         self.assertTrue("total.toLocaleString" in source and "' ideas'" in source)
         self.assertIn("function elegirIndiceCitaBuffett(", source)
+        self.assertIn("const CITAS_URL='/InversionRacional/buffett_citas.json?v=__CITAS_SHA256__';", source)
+        self.assertIn("const PROMESA_CITAS_BUFFETT=", source)
+        self.assertIn("function mostrarCitaBuffett(citas)", source)
         self.assertIn("async function obtenerClaveHistorialBuffett()", source)
         self.assertIn("https://api64.ipify.org?format=json", source)
         self.assertIn("crypto.subtle.digest('SHA-256'", source)
         self.assertIn("ir_buffett_citas_v2", source)
         self.assertIn("ip_hash", source)
         self.assertIn("vistos.slice(-total)", source)
+        self.assertLess(source.index("const PROMESA_CITAS_BUFFETT"), source.index("const PAYLOAD_URL"))
         self.assertIn("localStorage.removeItem(claveAnterior)", source)
         self.assertIn("prefijoAntiguo", source)
         self.assertIn("localStorage.removeItem(key)", source)
@@ -2885,7 +2897,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_bienvenida_elije_ideas_aleatorias_sin_repetir_hasta_agotar_el_catalogo(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function elegirIndiceCitaBuffett(")
-        fin = source.index("const CITA_BUFFETT_ACTUAL=", inicio)
+        fin = source.index("function mostrarCitaBuffett(", inicio)
         funcion = source[inicio:fin]
         script = (
             funcion
