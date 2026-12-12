@@ -63,7 +63,7 @@ jobs:
           assert data.get("status") in {"ok", "degraded", "stale", "unavailable"}
           assert data.get("window_hours") == 24, "La ventana debe ser de 24 horas"
           feeds = data.get("feeds", {})
-          assert feeds.get("total") == 7, "Se esperaban siete fuentes oficiales"
+          assert feeds.get("total") == 9, "Se esperaban nueve fuentes oficiales"
           assert int(feeds.get("active", 0)) >= 4 or data["status"] in {"stale", "unavailable"}
           items = data.get("items", [])
           assert isinstance(items, list) and len(items) <= 8, "Cantidad de noticias inválida"
