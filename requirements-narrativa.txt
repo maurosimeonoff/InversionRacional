@@ -1,0 +1,6 @@
+requests
+numpy
+argostranslate
+sentence-transformers
+transformers<5
+sentencepiece
