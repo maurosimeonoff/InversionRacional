@@ -781,12 +781,17 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-quote-count::before{content:"·";color:#A89DB5}
 #w .fin-splash-quote{position:relative;display:block;width:min(100%,26em);max-width:26em;min-width:0;min-height:max(4.2lh,min(160px,18vh));height:auto;margin:0;color:#FFFFFF;font:italic 500 clamp(22px,min(2.3vw,3.7vh),36px)/1.08 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance;overflow-wrap:normal}
 #w .fin-splash-quote.is-loading{color:transparent}
-#w .fin-splash-skeleton{display:none;position:absolute;inset:0;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,1.2vh,14px);width:100%;height:100%;pointer-events:none}
-#w .fin-splash-quote.is-loading .fin-splash-skeleton{display:flex}
-#w .fin-splash-skeleton i{display:block;flex:0 0 7px;height:7px;width:82%;border-radius:99px;background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%;animation:fin-splash-shimmer 1.5s linear infinite}
-#w .fin-splash-skeleton i:nth-child(2){width:68%;animation-delay:.12s}
-#w .fin-splash-skeleton i:nth-child(3){width:46%;animation-delay:.24s}
-#w .fin-splash-quote-text{display:inline;opacity:0;animation:fin-splash-quote-in .45s ease forwards}
+#w .fin-splash-loader{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(7px,.8vh,10px);width:100%;height:100%;pointer-events:none;opacity:1;transition:opacity .18s ease}
+#w .fin-splash-loader.is-hiding{opacity:0}
+#w .fin-splash-loader svg{display:block;flex:0 0 auto;width:clamp(76px,8vw,108px);height:auto;overflow:visible}
+#w .fin-splash-loader-glasses{fill:none;stroke:url(#finSplashLoaderGradient);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.94}
+#w .fin-splash-loader-track-base{fill:none;stroke:rgba(197,169,227,.25);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+#w .fin-splash-loader-track-pulse{fill:none;stroke:url(#finSplashLoaderGradient);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:19 160;animation:fin-splash-track 1.4s linear infinite}
+#w .fin-splash-loader-dot{fill:#FF50A0;transform-box:fill-box;transform-origin:center;animation:fin-splash-dot 1.4s ease-in-out infinite}
+#w .fin-splash-loader-label{color:#B5AABE;font:500 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.035em;text-align:center}
+@keyframes fin-splash-track{to{stroke-dashoffset:-179}}
+@keyframes fin-splash-dot{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+#w .fin-splash-quote-text{display:inline;opacity:0;animation:fin-splash-quote-in .18s ease forwards}
 @keyframes fin-splash-quote-in{to{opacity:1}}
 #w .fin-splash-source{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;max-width:100%;height:1.1em;min-height:1.1em;max-height:1.1em;margin:0;color:#B5AABE;font:500 10.5px/1.1 Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
@@ -807,9 +812,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash.is-entering .fin-splash-controls{visibility:hidden;pointer-events:none}
 #w .fin-splash.is-entering .fin-splash-pause{justify-content:center;min-height:44px}
 #w .fin-splash.is-entering #finSplashPauseLabel{flex:0 1 auto;text-align:center}
-@keyframes fin-splash-shimmer{to{background-position:-200% 0}}
 @media(max-height:620px){#w .fin-splash-legal{display:none}}
-@media(prefers-reduced-motion:reduce){#w .fin-splash-skeleton i{animation:none;background:#393044}#w .fin-splash-portrait::before{filter:none;opacity:.25;background:radial-gradient(closest-side,rgba(161,0,255,.12),rgba(255,80,160,.04) 55%,transparent 74%)}#w .fin-splash-quote-text{animation:none;opacity:1}#w .fin-splash-pause,#w .fin-splash-quote,#w .fin-splash{transition:none}}
+@media(prefers-reduced-motion:reduce){#w .fin-splash-loader-track-pulse,#w .fin-splash-loader-dot{animation:none}#w .fin-splash-portrait::before{filter:none;opacity:.25;background:radial-gradient(closest-side,rgba(161,0,255,.12),rgba(255,80,160,.04) 55%,transparent 74%)}#w .fin-splash-quote-text{animation:none;opacity:1}#w .fin-splash-loader,#w .fin-splash-pause,#w .fin-splash-quote,#w .fin-splash{transition:none}}
 /* Horizontal (aspect >= 5:4): 3 columnas simétricas. Retrato fijo al centro; escala única --k (1 = 1600x900) */
 @media (min-aspect-ratio: 5/4){
 /* Escala proporcional: k=1 en 1600x900; crece también en pantallas 4K. */
@@ -825,8 +829,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-kicker{justify-content:center;gap:.65em;margin-bottom:calc(var(--k)*12);font-size:max(11px,calc(var(--k)*12.5));text-align:center}
 #w .fin-splash-quote-count{font-size:max(11px,calc(var(--k)*12.5))}
 #w .fin-splash-quote{display:grid;align-content:center;width:100%;max-width:100%;min-height:3.2lh;height:auto;overflow:visible;font:italic 500 1em/1.2 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance}
-#w .fin-splash-skeleton{align-items:center;justify-content:center;gap:calc(var(--k)*8)}
-#w .fin-splash-skeleton i{flex-basis:calc(var(--k)*8);height:calc(var(--k)*8);background:linear-gradient(90deg,#1A1424,#332544,#1A1424) 0 0/200% 100%}
+#w .fin-splash-loader svg{width:calc(var(--k)*94);max-width:100%}
 #w .fin-splash-source{justify-content:center;gap:.5em;height:1.7em;min-height:1.7em;max-height:1.7em;line-height:1.7;overflow:visible;margin-top:calc(var(--k)*8);font-size:max(11px,calc(var(--k)*12.5))}
 #w .fin-splash-controls{grid-column:1;grid-row:3;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--k)*4);width:100%;max-width:100%;margin:calc(var(--k)*4) 0 0}
 #w .fin-splash-pause{height:max(44px,calc(var(--k)*48));min-height:max(44px,calc(var(--k)*48));font-size:max(11px,calc(var(--k)*12.5));gap:calc(var(--k)*9)}
@@ -2101,7 +2104,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    </div>
 <div class="fin-splash-copy">
     <div class="fin-splash-kicker">Una idea para empezar <span class="fin-splash-quote-count" id="finSplashQuoteCount"></span></div>
-    <blockquote class="fin-splash-quote is-loading" id="finSplashQuote" aria-busy="true"><span class="fin-splash-skeleton" aria-hidden="true"><i></i><i></i><i></i></span></blockquote>
+    <blockquote class="fin-splash-quote is-loading" id="finSplashQuote" aria-busy="true"><span class="fin-splash-loader" id="finSplashLoader" role="status" aria-live="polite"><svg viewBox="0 0 120 76" aria-hidden="true" focusable="false"><defs><linearGradient id="finSplashLoaderGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A100FF"/><stop offset="1" stop-color="#FF50A0"/></linearGradient></defs><path class="fin-splash-loader-glasses" d="M10 23C10 13 17 8 29 8h9c11 0 17 5 17 15v4c0 12-8 19-19 19h-5c-12 0-21-7-21-20V23Zm54 0C64 13 71 8 83 8h9c11 0 17 5 17 15v4c0 12-8 19-19 19h-5c-12 0-21-7-21-20V23ZM55 23c4-3 9-3 13 0M10 18 3 15m106 3 8-3"/><path class="fin-splash-loader-track-base" d="M5 63h18l8-9 8 14 10-14 8 9h13l9-13 9 13h24"/><path class="fin-splash-loader-track-pulse" d="M5 63h18l8-9 8 14 10-14 8 9h13l9-13 9 13h24"/><circle class="fin-splash-loader-dot" cx="5" cy="63" r="2.1"/></svg><span class="fin-splash-loader-label">Consultando al Oráculo de Omaha…</span></span></blockquote>
     <div class="fin-splash-source" id="finSplashSource"></div>
    </div>
   </div>
@@ -2288,8 +2291,48 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const PAYLOAD_SHA256='dde21fbe4d43b93474b7f377751177771b0f69a279618347abe5e06abb837bb1';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=dde21fbe4d43b93474b7f377751177771b0f69a279618347abe5e06abb837bb1';
+const CITAS_SHA256='8980100efdac8c6c4bc00621d62301a01ae1405ddd3b29e9762f011819f5c328';
+const CITAS_URL='/InversionRacional/buffett_citas.json?v=8980100efdac8c6c4bc00621d62301a01ae1405ddd3b29e9762f011819f5c328';
+let CITAS_BUFFETT=Array.isArray(window.__IR_INLINE_PAYLOAD?.CITAS_BUFFETT)?window.__IR_INLINE_PAYLOAD.CITAS_BUFFETT:null;
+let CITA_BUFFETT_ACTUAL=null,finSplashDatosListos=false,finSplashAppInicializada=false;
+function prepararCuentaInicio(){
+ if(finSplashListo||!finSplashDatosListos||!CITA_BUFFETT_ACTUAL)return;
+ const palabras=(CITA_BUFFETT_ACTUAL.text||'').trim().split(/\s+/).filter(Boolean).length;
+ finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabras/3.3*1000)+6500));
+ finSplashRestante=finSplashDuracion;
+ finSplashListo=true;
+ const estado=$('finSplashStatus');
+ if(estado)estado.textContent=finSplashPausado?'Lectura pausada':'Ingresás en unos segundos';
+ pintarCuentaInicio();
+ if(finSplashAppInicializada&&!finSplashPausado)window.setTimeout(iniciarCuentaInicio,180);
+}
+const PROMESA_CITAS_BUFFETT=(async()=>{
+ if(CITAS_BUFFETT)return CITAS_BUFFETT;
+ const respuesta=await fetch(CITAS_URL,{credentials:'same-origin'});
+ if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+ const bytes=await respuesta.arrayBuffer();
+ if(!window.crypto||!window.crypto.subtle)throw new Error('El navegador no permite verificar SHA-256.');
+ const huella=await window.crypto.subtle.digest('SHA-256',bytes);
+ const hashReal=Array.from(new Uint8Array(huella),b=>b.toString(16).padStart(2,'0')).join('');
+ if(hashReal!==CITAS_SHA256)throw new Error('El banco de citas no coincide con la versión de esta página.');
+ const citas=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+ if(!Array.isArray(citas)||citas.length<40)throw new Error('El banco independiente no cumple el esquema esperado.');
+ return citas;
+})().then(citas=>{
+ if(Array.isArray(citas)&&citas.length){
+  CITAS_BUFFETT=citas;
+  if(!CITA_BUFFETT_ACTUAL){
+   CITA_BUFFETT_ACTUAL=mostrarCitaBuffett(citas);
+   prepararCuentaInicio();
+  }
+ }
+ return citas;
+}).catch(error=>{
+ console.warn('No se pudo cargar el banco independiente de Buffett:',error);
+ return null;
+});
+const PAYLOAD_SHA256='d3e7073d5045cc68211ead42b7a16565fa60488059b39d53890cb02e1dde57c8';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=d3e7073d5045cc68211ead42b7a16565fa60488059b39d53890cb02e1dde57c8';
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
@@ -2316,7 +2359,13 @@ try{
  return;
 }
 const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
- AYUDA_FUENTES=payload.AYUDA_FUENTES,CITAS_BUFFETT=payload.CITAS_BUFFETT;
+ AYUDA_FUENTES=payload.AYUDA_FUENTES;
+if(!CITA_BUFFETT_ACTUAL&&Array.isArray(payload.CITAS_BUFFETT)){
+ CITAS_BUFFETT=payload.CITAS_BUFFETT;
+ CITA_BUFFETT_ACTUAL=mostrarCitaBuffett(CITAS_BUFFETT);
+}
+finSplashDatosListos=true;
+prepararCuentaInicio();
 async function cargarNarrativa(){
  try{
   const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256)+'&t='+Date.now(),{credentials:'same-origin',cache:'no-store'});
@@ -2370,7 +2419,7 @@ const AYUDA_PANTALLAS={
   7:{
     titulo:'Noticias de cartera',
     bajada:'Publicaciones primarias y oficiales relacionadas con Berkshire, el S&P 500, el Nasdaq-100 y sus principales emisores.',
-    para:'<ul><li>Se siguen comunicados de Berkshire Hathaway, S&P Dow Jones Indices, Nasdaq, Reserva Federal y BLS, junto con novedades financieras y de gobierno corporativo de emisores relevantes como NVIDIA y Meta.</li><li>Cada publicación se resume en una sola oración en castellano, con organismo, fecha y enlace al texto original.</li></ul>',
+    para:'<ul><li>Se siguen comunicados de Berkshire Hathaway, S&P Global, Nasdaq, Reserva Federal y BLS, junto con novedades financieras y de gobierno corporativo de emisores relevantes como NVIDIA, Meta, Apple y Microsoft.</li><li>Cada publicación se resume en una sola oración en castellano, con organismo, fecha y enlace al texto original.</li></ul>',
     lectura:'<ul><li>BRK identifica noticias de Berkshire; SPY, hechos del S&P 500 o de compañías relevantes de ese universo; QQQ, novedades del Nasdaq-100 o de emisores relevantes de ese índice; las publicaciones macro se vinculan con los tres.</li><li>La lista se ordena cronológicamente y no asigna puntajes de atención ni interpreta movimientos de precios.</li></ul>',
     premisas:'<ul><li>La ventana es de 24 horas cuando la fuente informa fecha y hora; las publicaciones que solo indican fecha se aceptan únicamente si corresponden al día de la captura y se muestran sin horario.</li><li>Los emisores seguidos son una selección representativa, no todas las tenencias ni sus ponderaciones actuales; una publicación oficial acredita un hecho comunicado, no su impacto futuro en la cotización.</li></ul>'
   }
@@ -2533,55 +2582,67 @@ async function obtenerClaveHistorialBuffett(){
     return {hash:'local',identificada:false};
   }
 }
-const CITA_BUFFETT_ACTUAL=await (async function(){
-  const {hash:ipHash}=await obtenerClaveHistorialBuffett();
-  const clave='ir_buffett_citas_v2';
-  const claveAnterior='ir_buffett_citas_v1';
-  const prefijoAntiguo='ir_buffett_citas_v1_ip_';
-  const total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
-  const contador=$('finSplashQuoteCount');
-  if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas';
-  if(!total)return null;
-  let vistos=[];
-  try{
-    const guardado=JSON.parse(localStorage.getItem(clave)||'null');
-    if(guardado&&guardado.ip_hash===ipHash&&Array.isArray(guardado.vistos))vistos=guardado.vistos;
-    else{
-      const legadoIp=JSON.parse(localStorage.getItem(prefijoAntiguo+ipHash)||'null');
-      const legado=JSON.parse(localStorage.getItem(claveAnterior)||'null');
-      if(Array.isArray(legadoIp))vistos=legadoIp;
-      else if(Array.isArray(legado))vistos=legado;
-    }
-  }catch(e){}
-  const seleccion=elegirIndiceCitaBuffett(total,vistos);
-  vistos=seleccion.vistos.slice(-total);
-  try{
-    localStorage.setItem(clave,JSON.stringify({ip_hash:ipHash,vistos:vistos}));
-    localStorage.removeItem(claveAnterior);
-    for(let i=localStorage.length-1;i>=0;i--){
-      const key=localStorage.key(i);
-      if(key&&key.startsWith(prefijoAntiguo))localStorage.removeItem(key);
-    }
-  }catch(e){}
-  const cita=CITAS_BUFFETT[seleccion.indice];
-  const texto=$('finSplashQuote'),fuente=$('finSplashSource');
-  if(texto){const frase=document.createElement('span');frase.className='fin-splash-quote-text';frase.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;texto.replaceChildren(frase);texto.classList.remove('is-loading');texto.removeAttribute('aria-busy');}
-  if(fuente){
-    const autor=document.createElement('span');
-    autor.textContent='Warren Buffett';
-    const a=document.createElement('a');a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
-    const titulo=String(cita.source||'Fuente primaria');
-    a.textContent=titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year;
-    a.title='Abrir la fuente primaria original';
-    fuente.replaceChildren(autor,document.createTextNode(' · '),a);
+function mostrarCitaBuffett(citas){
+ const total=Array.isArray(citas)?citas.length:0;
+ const contador=$('finSplashQuoteCount');
+ if(contador)contador.textContent=total.toLocaleString('en-US')+' ideas';
+ if(!total)return null;
+ const clave='ir_buffett_citas_v2';
+ const claveAnterior='ir_buffett_citas_v1';
+ const prefijoAntiguo='ir_buffett_citas_v1_ip_';
+ let vistos=[],guardado=null;
+ try{
+  guardado=JSON.parse(localStorage.getItem(clave)||'null');
+  if(guardado&&Array.isArray(guardado.vistos))vistos=guardado.vistos;
+  else{
+   const legado=JSON.parse(localStorage.getItem(claveAnterior)||'null');
+   if(Array.isArray(legado))vistos=legado;
   }
-  return cita;
-})();
-const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
-finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.3*1000)+6500));
-finSplashRestante=finSplashDuracion;
-finSplashListo=true;
-pintarCuentaInicio();
+ }catch(e){}
+ const seleccion=elegirIndiceCitaBuffett(total,vistos);
+ vistos=seleccion.vistos.slice(-total);
+ try{
+  localStorage.setItem(clave,JSON.stringify({ip_hash:guardado?.ip_hash||'local',vistos:vistos}));
+  localStorage.removeItem(claveAnterior);
+  for(let i=localStorage.length-1;i>=0;i--){
+   const key=localStorage.key(i);
+   if(key&&key.startsWith(prefijoAntiguo))localStorage.removeItem(key);
+  }
+ }catch(e){}
+ // La IP actualiza el registro en segundo plano; la cita no espera esta consulta.
+ obtenerClaveHistorialBuffett().then(({hash})=>{
+  try{
+   const actual=JSON.parse(localStorage.getItem(clave)||'null');
+   if(actual&&Array.isArray(actual.vistos))localStorage.setItem(clave,JSON.stringify({ip_hash:hash,vistos:actual.vistos}));
+  }catch(e){}
+ });
+ const cita=citas[seleccion.indice];
+ const texto=$('finSplashQuote'),fuente=$('finSplashSource');
+ if(texto){
+  const loader=texto.querySelector('.fin-splash-loader');
+  const frase=document.createElement('span');
+  frase.className='fin-splash-quote-text';
+  frase.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
+  texto.appendChild(frase);
+  texto.classList.remove('is-loading');
+  texto.removeAttribute('aria-busy');
+  if(loader){
+   loader.classList.add('is-hiding');
+   window.setTimeout(()=>loader.remove(),180);
+  }
+ }
+ if(fuente){
+  const autor=document.createElement('span');
+  autor.textContent='Warren Buffett';
+  const a=document.createElement('a');
+  a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
+  const titulo=String(cita.source||'Fuente primaria');
+  a.textContent=titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year;
+  a.title='Abrir la fuente primaria original';
+  fuente.replaceChildren(autor,document.createTextNode(' · '),a);
+ }
+ return cita;
+}
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
@@ -4141,7 +4202,7 @@ function estadoNarrativa(){
  const feeds=NARRATIVA.feeds||{};
  if(NARRATIVA.status==='unavailable')return 'La captura oficial no está disponible; no se muestran noticias de medios secundarios.';
  if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva el último corte oficial válido.';
- if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||7)+' fuentes oficiales respondieron.';
+ if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||9)+' fuentes oficiales respondieron.';
  return '';
 }
 function pieNarrativa(){
@@ -4840,6 +4901,7 @@ function iniciarCuentaInicio(){
  finSplashUltimoTick=0;
  finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
 }
+finSplashAppInicializada=true;
 if(entradaDirectaPrivados){
   finSplashCerrado=true;
   finSplashPausado=true;
