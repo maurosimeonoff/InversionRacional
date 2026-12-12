@@ -6,6 +6,12 @@
 - Mantener compatibilidad con Colab y los flujos existentes antes de dividir plantillas o cambiar la arquitectura.
 - No agregar históricos, cachés ni consultas externas persistentes si no aportan una mejora verificable.
 
+## Narrativa
+- La captura de noticias es independiente del proceso financiero y se ejecuta desde .github/workflows/actualizar-narrativa.yml.
+- Mantener la lógica de fuentes, filtros, agrupación, traducción y termómetro en narrativa.py; no volver a acoplarla a la descarga de SPY/QQQ/BRK ni a la publicación visual.
+- El histórico es móvil y efímero: máximo 30 días, 300 observaciones y 180 KB. Guardar titulares breves, fechas, palabras clave y fuentes; nunca cuerpos completos ni resúmenes de artículos.
+- La interfaz se genera desde actualizar.py; los artefactos de docs/ no se editan manualmente. Los cambios de navegación deben tener una prueba de navegador que haga clic y confirme el panel visible y sus datos.
+
 ## Cambios y pruebas
 - Implementar cambios acotados al pedido; no abrir issues, PR ni auditorías adicionales salvo que se soliciten.
 - Probar comportamiento, cálculos, datos e interacciones; evitar tests que dependan de fragmentos literales de CSS, HTML o JavaScript.
