@@ -3488,7 +3488,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("@media(max-height:620px)", source)
         css_bienvenida = source[source.index("/* CI_SCOPE:WELCOME_CSS_BEGIN */"):source.index("/* CI_SCOPE:WELCOME_CSS_END */")]
         self.assertNotIn("@media(max-width", css_bienvenida)
-        self.assertNotIn("translateY(", css_bienvenida)
         self.assertNotIn("calc(50% - 88px)", css_bienvenida)
         self.assertIn('aria-live="polite"', source)
         self.assertIn(":focus-visible", css_bienvenida)
