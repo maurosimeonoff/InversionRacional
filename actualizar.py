@@ -7937,6 +7937,20 @@ def actualizar_informes_sp500():
         except (TypeError, ValueError):
             return True
 
+    def reintentar_sin_match(registro):
+        # Un PDF HTTP 200 con plantilla no reconocida no se descarta para siempre:
+        # se vuelve a revisar semanalmente por si FactSet corrige o reemplaza el archivo.
+        ultimo = registro.get("checked_at", "")
+        if not ultimo:
+            return True
+        try:
+            ultima_revision = pd.Timestamp(ultimo)
+            if ultima_revision.tzinfo is None:
+                ultima_revision = ultima_revision.tz_localize("America/Argentina/Buenos_Aires")
+            return ahora - ultima_revision >= pd.Timedelta(days=SP500_DAILY_RETRY_404_DAYS)
+        except (TypeError, ValueError):
+            return True
+
     session = requests.Session()
     session.headers.update({
         "User-Agent": UA,
@@ -7962,7 +7976,11 @@ def actualizar_informes_sp500():
             version_previa = previo.get("parser_v", "")
             if estado == "ok":
                 continue
-            if estado == "sin_match" and version_previa == parser_version:
+            if (
+                estado == "sin_match"
+                and version_previa == parser_version
+                and not reintentar_sin_match(previo)
+            ):
                 continue
             if estado == "404" and not reintentar_404(previo, day):
                 continue
