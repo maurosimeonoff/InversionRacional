@@ -3337,6 +3337,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-status{visibility:hidden}
 #w .fin-splash.is-finishing .fin-splash-portrait-column,
 #w .fin-splash.is-entering .fin-splash-portrait-column{transform:none;transition:none}
+/* El estado queda superpuesto al control: no altera el flujo ni desplaza la bienvenida. */
+#w .fin-splash-controls{position:relative}
+#w .fin-splash-status{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%)}
 /* CI_SCOPE:WELCOME_CSS_END */
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
