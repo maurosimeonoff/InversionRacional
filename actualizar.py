@@ -5122,7 +5122,7 @@ const AYUDA_PANTALLAS={
     premisas:'<ul><li>Óptimo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación ni garantiza resultados futuros. Es long-only, rebalancea cada año y descuenta 0,1815%.</li></ul>'
   },
   4:{
-    titulo:'Residual',
+    titulo:'Privados',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
     para:'<ul><li>El directorio reúne los negocios que Berkshire identifica y enlaza en su sitio oficial; cada nombre abre su referencia corporativa.</li><li>Una subsidiaria es un negocio bajo control de Berkshire, que puede compartir su propiedad con otros accionistas.</li></ul>',
     lectura:'<ul><li>Control no significa propiedad total ni se define mediante un porcentaje único aplicable a todos los casos.</li><li>El directorio agrupa nombres enlazados; no equivale a un inventario completo de sociedades legales ni a un mapa de participaciones.</li></ul>',
