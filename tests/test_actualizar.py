@@ -3208,7 +3208,7 @@ class GananciasSP500Tests(unittest.TestCase):
         banda = resultado["valuation_band"]
         self.assertEqual(banda["count"], 468)
         self.assertEqual(banda["from"], "1988-01-01")
-        self.assertEqual(banda["to"], "2026-12-04")
+        self.assertEqual(banda["to"], "2026-12-11")
         self.assertAlmostEqual(banda["p10"], 11.91, places=2)
         self.assertAlmostEqual(banda["p50"], 15.58, places=2)
         self.assertAlmostEqual(banda["p90"], 21.73, places=2)
