@@ -6,7 +6,3 @@ lxml
 pypdf
 pdfplumber
 yfinance
-argostranslate
-sentence-transformers
-transformers<5
-sentencepiece
