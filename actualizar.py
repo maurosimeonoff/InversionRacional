@@ -7593,7 +7593,7 @@ SP500_BACKFILL_PARSER_VERSION = "v1"
 SP500_DAILY_PARSER_VERSION = "v7"
 SP500_DAILY_SCAN_DAYS = 35
 SP500_DAILY_RETRY_404_DAYS = 7
-SP500_DAILY_REQUEST_DELAY_SECONDS = 1.0
+SP500_DAILY_ALWAYS_RETRY_404_DAYS = 3
 SP500_BACKFILL_REQUEST_DELAY_SECONDS = 1.0
 SP500_BACKFILL_RETRY_COOLDOWN_HOURS = 18
 
@@ -7900,7 +7900,7 @@ def actualizar_informes_sp500():
     def reintentar_404(registro, dia):
         # Los últimos tres días siempre se revisan: FactSet puede publicar el PDF
         # después del primer barrido del viernes. Fechas anteriores se revisan semanalmente.
-        if (hoy - dia).days <= 3:
+        if (hoy - dia).days <= SP500_DAILY_ALWAYS_RETRY_404_DAYS:
             return True
         ultimo = registro.get("checked_at", "")
         if not ultimo:
@@ -7948,8 +7948,10 @@ def actualizar_informes_sp500():
                 "dia": day.isoformat(), "sufijo": suffix, "status": "error",
                 "parser_v": parser_version, "checked_at": AHORA.isoformat(),
             }
+            # Evita que un 404 almacenado por el CDN tape un PDF recién publicado.
+            request_url = url + f"?_ir_refresh={time.time_ns()}"
             try:
-                response = session.get(url, timeout=(8, 25))
+                response = session.get(request_url, timeout=(8, 25))
             except requests.RequestException as exc:
                 registro["status"] = "error"
                 new_checks.append(registro)
