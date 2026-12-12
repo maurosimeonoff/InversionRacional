@@ -49,6 +49,8 @@ class NarrativeTests(unittest.TestCase):
                 "Los inversores más fieles de bitcoin empiezan a perder la fe y a retirar sus ganancias.",
             "U.S. Stocks Mixed as Major Indexes Slide for the Week":
                 "Las acciones estadounidenses cerraron dispares y los principales índices retrocedieron en la semana.",
+            "Treasury Yields Bounce Back Up as Stocks Recover":
+                "Los rendimientos de los bonos del Tesoro vuelven a subir mientras se recuperan las acciones.",
         }
         for original, esperado in casos.items():
             clave = narrativa.clave_traduccion(original)
