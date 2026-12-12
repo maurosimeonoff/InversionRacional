@@ -9424,26 +9424,6 @@ async def construir():
 # ---------- EJECUCIÓN ----------
 EN_COLAB = "google.colab" in sys.modules
 
-def actualizar_narrativa_seguro():
-    if os.environ.get("IR_SKIP_NARRATIVA") == "1":
-        print("Narrativa omitida durante pruebas; se actualiza en el paso de publicación.")
-        return None
-    try:
-        from narrativa import actualizar_narrativa
-        resultado = actualizar_narrativa()
-        print(
-            "Narrativa:",
-            resultado.get("status"),
-            "| cables:", len(resultado.get("cables", [])),
-            "| temas:", len(resultado.get("thermometer", [])),
-            "| histórico:", resultado.get("history", {}).get("observations", 0), "observaciones"
-        )
-        return resultado
-    except Exception as error:
-        print("Narrativa no actualizada; se conserva el último corte disponible:", type(error).__name__)
-        return None
-
-
 async def principal():  # en Colab muestra la página; en GitHub Actions escribe docs/index.html
     if EN_COLAB:
         display(HTML('<div style="font-family:sans-serif;padding:10px;color:#374151">Consultando SPY (State Street), QQQ (Invesco), BRK (CNBC) y precios (Yahoo Finance)… tarda entre 1 y 2 minutos la primera vez.</div>'))
