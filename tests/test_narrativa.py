@@ -33,6 +33,24 @@ class NarrativeTests(unittest.TestCase):
         self.assertFalse(narrativa.relevant("MarketWatch", "Trump Media shareholders are about to vote on their merger", ""))
         self.assertTrue(narrativa.relevant("Financial Times", "Tech stocks stabilise after sharp sell-off", ""))
 
+    def test_editorial_noise_and_proxy_headlines_are_excluded(self):
+        self.assertFalse(narrativa.relevant("Financial Times", "Market strategists should be bolder", ""))
+        self.assertFalse(narrativa.relevant("Financial Times", "Chart of the Week: Korea and Taiwan are US chip stock proxies", ""))
+        self.assertFalse(narrativa.relevant("MarketWatch", "The next stock-market winners are revealing themselves. Here's where to look.", ""))
+
+    def test_known_headlines_have_correct_spanish_translations(self):
+        casos = {
+            "Plunging US Bank Stocks Flash a Dangerous Sign for Markets":
+                "La fuerte caída de las acciones bancarias estadounidenses enciende una señal de alerta para los mercados.",
+            "Iran expands attacks to throttle Gulf oil exports":
+                "Irán amplía sus ataques para frenar las exportaciones de petróleo del Golfo.",
+            "The Bitcoin Faithful Are Losing Their Religion and Cashing Out":
+                "Los inversores más fieles de bitcoin empiezan a perder la fe y a retirar sus ganancias.",
+        }
+        for original, esperado in casos.items():
+            clave = narrativa.clave_traduccion(original)
+            self.assertEqual(narrativa.TRADUCCIONES_DIRECTAS[clave], esperado)
+
     def test_market_filter_requires_market_relevance_in_the_headline(self):
         self.assertFalse(narrativa.relevant("Bloomberg", "Nissan to invest $1.4 billion in U.S. plants", "Shares and earnings may benefit."))
         self.assertTrue(narrativa.relevant("Reuters", "Oil prices fall as Brent crude slides", ""))
