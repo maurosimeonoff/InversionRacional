@@ -3305,7 +3305,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-controls{grid-column:1;grid-row:3;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;width:auto;max-width:100%;margin:clamp(8px,1.3vh,12px) 0 0}
 #w .fin-splash-pause{height:44px;min-height:44px;font-size:11px;gap:9px}
 #w .fin-splash-count{flex-basis:28px;width:28px;height:28px}
-#w .fin-splash-status{width:auto;height:auto;min-height:0;max-height:none;line-height:1.2;text-align:left;font-size:11px}
+#w .fin-splash-status{width:auto;height:12px;min-height:12px;max-height:12px;line-height:12px;text-align:left;font-size:10px}
 #w .fin-splash-legal{grid-column:1;grid-row:4;max-width:900px;margin:clamp(10px,1.8vh,16px) auto 0;font-size:clamp(10px,.62vw,11px)}
 }
 /* CI_SCOPE:WELCOME_CSS_END */
