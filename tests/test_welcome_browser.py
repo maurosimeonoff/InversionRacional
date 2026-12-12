@@ -834,7 +834,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     self.assertLessEqual(metrics["quoteLines"],3,(label,metrics))
                 self.assertLessEqual(metrics["quoteOverflow"],1,(label,metrics))
                 self.assertTrue(metrics["stageFits"],f"{label}: escenario fuera del viewport: {metrics}")
-                if height<=620:
+                if height<=500:
                     self.assertTrue(metrics["legalHidden"],metrics)
                 else:
                     self.assertFalse(metrics["legalHidden"],metrics)
