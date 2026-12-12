@@ -3495,7 +3495,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
             self.assertEqual(len(llamadas), 1)
             checks = pd.read_csv(checks_path, keep_default_na=False)
-            self.assertEqual(checks.iloc[0]["status"], "404")
+            self.assertEqual(int(checks.iloc[0]["status"]), 404)
             self.assertEqual(checks.iloc[0]["parser_v"], app.SP500_DAILY_PARSER_VERSION)
 
     def test_ultimo_chequeo_factset_parsea_fechas_con_y_sin_hora(self):
