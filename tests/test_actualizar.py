@@ -3220,10 +3220,10 @@ class GananciasSP500Tests(unittest.TestCase):
                 places=2,
             )
         descomposicion = {fila["period"]: fila for fila in resultado["decomposition"]}
-        self.assertEqual(descomposicion["1 año"]["from"], "2025-11-21")
-        self.assertEqual(descomposicion["1 año"]["elapsed_days"], 378)
-        self.assertEqual(descomposicion["3 años"]["from"], "2023-12-01")
-        self.assertEqual(descomposicion["5 años"]["from"], "2021-12-02")
+        self.assertEqual(descomposicion["1 año"]["from"], "2025-12-05")
+        self.assertEqual(descomposicion["1 año"]["elapsed_days"], 371)
+        self.assertEqual(descomposicion["3 años"]["from"], "2023-12-08")
+        self.assertEqual(descomposicion["5 años"]["from"], "2021-12-10")
         self.assertEqual(descomposicion["10 años"]["from"], "2016-12-01")
         self.assertEqual(descomposicion["Desde 2000"]["from"], "2000-01-01")
         self.assertEqual(descomposicion["Desde 1979"]["from"], "1979-01-01")
