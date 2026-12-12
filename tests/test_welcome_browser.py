@@ -315,34 +315,41 @@ class TestWelcomeBrowser(unittest.TestCase):
             "&& document.getElementById('narrativaRows')",
             timeout=10000,
         )
-        self.assertEqual(page.locator("#nav7").inner_text(), "Narrativa")
-        self.assertTrue(page.locator("#p7 h1").inner_text() == "Narrativa")
-        self.assertGreater(page.locator("#narrativaRows tr[data-narrativa]").count(), 0)
+        self.assertEqual(page.locator("#nav7").inner_text(), "Noticias")
+        self.assertEqual(page.locator("#p7 h1").inner_text(), "Noticias de cartera")
+        headers = page.locator("#p7 thead th").all_inner_texts()
+        self.assertEqual(headers, ["Exposición", "Hecho oficial", "Organismo", "Publicado"])
+        rows = page.locator("#narrativaRows tr[data-narrativa]")
+        self.assertLessEqual(rows.count(), 8)
+
         metrics = page.evaluate("""() => {
             const panel = document.getElementById('p7');
             const wrap = panel.querySelector('.narrativa-table-wrap');
             return {
                 panelHeight: panel.clientHeight, panelScrollHeight: panel.scrollHeight,
                 tableHeight: wrap.clientHeight, tableScrollHeight: wrap.scrollHeight,
-                pageHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight,
-                rowHeights: [...panel.querySelectorAll('tr[data-narrativa]')].map(row => Math.round(row.getBoundingClientRect().height))
+                pageHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight
             };
         }""")
         self.assertLessEqual(metrics["panelScrollHeight"], metrics["panelHeight"] + 1, metrics)
         self.assertLessEqual(metrics["tableScrollHeight"], metrics["tableHeight"] + 1, metrics)
         self.assertLessEqual(metrics["pageHeight"], metrics["viewportHeight"] + 2, metrics)
 
-        first_row = page.locator("#narrativaRows tr[data-narrativa]").first
-        first_row.click()
-        detail = page.locator("#narrativaDetailBackdrop")
-        detail.wait_for(state="visible", timeout=3000)
-        self.assertGreater(page.locator("#narrativaDetailList .narrativa-article").count(), 0)
-        self.assertLessEqual(
-            page.evaluate("() => document.getElementById('p7').scrollHeight <= document.getElementById('p7').clientHeight + 1"),
-            True,
-        )
-        page.keyboard.press("Escape")
-        detail.wait_for(state="hidden", timeout=3000)
+        if rows.count():
+            first_row = rows.first
+            first_row.click()
+            detail = page.locator("#narrativaDetailBackdrop")
+            detail.wait_for(state="visible", timeout=3000)
+            self.assertEqual(page.locator("#narrativaDetailList .narrativa-article").count(), 1)
+            self.assertTrue(page.locator("#narrativaDetailList a").get_attribute("href").startswith("https://"))
+            page.keyboard.press("Escape")
+            detail.wait_for(state="hidden", timeout=3000)
+        else:
+            self.assertIn(
+                "No hubo publicaciones oficiales pertinentes",
+                page.locator("#narrativaRows").inner_text(),
+            )
+
         self.assertTrue(page.url.endswith("/cables"))
         self.assertEqual(page.locator("#nav8").count(), 0)
         self.assertEqual(page.locator("#p8").count(), 0)
