@@ -720,16 +720,22 @@ def qqq_selenium():  # último respaldo: navegador real y clic en See all holdin
 
 async def qqq_total(nav, loop):
     errs = []
-    # Invesco bloquea User-Agent de navegador (HTTP 406); consultar primero su API
-    # oficial con identificación de aplicación. La página queda como respaldo.
-    try: return await loop.run_in_executor(None, qqq_api)
+
+    def validar(respuesta, nombre):
+        tabla, fecha = respuesta
+        validar_vigencia_holdings(fecha, nombre)
+        return tabla, fecha
+
+    # Una respuesta estructuralmente válida pero atrasada tampoco se acepta:
+    # en ese caso se prueban las rutas oficiales alternativas de Invesco.
+    try: return validar(await loop.run_in_executor(None, qqq_api), "QQQ · API oficial Invesco")
     except Exception as e: errs.append(f"API oficial directa: {e}")
-    try: return await qqq_web(nav)
+    try: return validar(await qqq_web(nav), "QQQ · Invesco web")
     except Exception as e: errs.append(f"API oficial en navegador: {e}")
-    try: return await loop.run_in_executor(None, qqq_csv)
+    try: return validar(await loop.run_in_executor(None, qqq_csv), "QQQ · CSV oficial Invesco")
     except Exception as e: errs.append(f"descarga directa: {e}")
     for nombre, fn in (("Chrome", qqq_selenium),):
-        try: return await loop.run_in_executor(None, fn)
+        try: return validar(await loop.run_in_executor(None, fn), f"QQQ · {nombre}")
         except Exception as e: errs.append(f"{nombre}: {e}")
     raise RuntimeError(" | ".join(errs))
 
@@ -7583,6 +7589,10 @@ SP500_BACKFILL_CHECKS = os.path.join("data", "sp500_factset_backfill_checks.csv"
 SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
 SP500_BACKFILL_MIN_DATE = "2007-01-01"
 SP500_BACKFILL_PARSER_VERSION = "v1"
+SP500_DAILY_PARSER_VERSION = "v7"
+SP500_DAILY_SCAN_DAYS = 35
+SP500_DAILY_RETRY_404_DAYS = 7
+SP500_DAILY_REQUEST_DELAY_SECONDS = 1.0
 SP500_BACKFILL_REQUEST_DELAY_SECONDS = 1.0
 SP500_BACKFILL_RETRY_COOLDOWN_HOURS = 18
 
@@ -7852,8 +7862,11 @@ def actualizar_informes_sp500():
     hoy = AHORA.date()
     # Cinco semanas permiten recuperar PDFs publicados tarde y no limitar el barrido
     # al intervalo posterior a la última observación incorporada.
-    inicio = max(fechas_raw.max().date() + timedelta(days=1), hoy - timedelta(days=35))
-    parser_version = "v7"
+    inicio = max(
+        fechas_raw.max().date() + timedelta(days=1),
+        hoy - timedelta(days=SP500_DAILY_SCAN_DAYS),
+    )
+    parser_version = SP500_DAILY_PARSER_VERSION
     columnas_checks = ["dia", "sufijo", "status", "parser_v", "checked_at"]
     if os.path.isfile(SP500_CHECKS):
         checks = pd.read_csv(SP500_CHECKS, dtype={"dia": "object", "sufijo": "object"})
@@ -7862,15 +7875,17 @@ def actualizar_informes_sp500():
     for column, default in (("dia", ""), ("sufijo", ""), ("status", ""), ("parser_v", ""), ("checked_at", "")):
         if column not in checks:
             checks[column] = default
-    checks["dia"] = pd.to_datetime(checks["dia"], errors="coerce")
-    checks = checks.dropna(subset=["dia"])
+    checks["_dia_parseada"] = pd.to_datetime(checks["dia"], errors="coerce")
+    checks = checks.dropna(subset=["_dia_parseada"])
+    checks["dia"] = checks["_dia_parseada"].dt.strftime("%Y-%m-%d")
+    checks = checks.drop(columns=["_dia_parseada"])
     checks["sufijo"] = checks["sufijo"].fillna("").astype(str)
     checks["status"] = checks["status"].fillna("").astype(str)
     checks["parser_v"] = checks["parser_v"].fillna("").astype(str)
     checks["checked_at"] = checks["checked_at"].fillna("").astype(str)
 
     prior = {
-        (row.dia.date(), str(row.sufijo or "")): {
+        (datetime.strptime(str(row.dia), "%Y-%m-%d").date(), str(row.sufijo or "")): {
             "status": str(row.status or ""),
             "parser_v": str(row.parser_v or ""),
             "checked_at": str(row.checked_at or ""),
@@ -7893,7 +7908,7 @@ def actualizar_informes_sp500():
             ultima_revision = pd.Timestamp(ultimo)
             if ultima_revision.tzinfo is None:
                 ultima_revision = ultima_revision.tz_localize("America/Argentina/Buenos_Aires")
-            return ahora - ultima_revision >= pd.Timedelta(days=7)
+            return ahora - ultima_revision >= pd.Timedelta(days=SP500_DAILY_RETRY_404_DAYS)
         except (TypeError, ValueError):
             return True
 
@@ -9467,7 +9482,6 @@ async def construir():
     # Los dos ETF publican posiciones diarias. Si alguna descarga quedó en caché,
     # no se presenta como vigente: se fuerza una nueva captura en la próxima corrida.
     validar_vigencia_holdings(S["fecha"], "SPY · State Street")
-    validar_vigencia_holdings(Q["fecha"], "QQQ · Invesco")
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     industrias = resolver_industrias(D["t"], industrias_previas)
