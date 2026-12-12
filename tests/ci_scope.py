@@ -132,12 +132,17 @@ def _line_span(text: str, begin_marker: str, end_marker: str,
                fallback_end: str | None = None) -> tuple[int, int] | None:
     lines = text.splitlines()
     begin = next((i + 1 for i, line in enumerate(lines) if begin_marker in line), None)
-    end = next((i + 1 for i, line in enumerate(lines) if end_marker in line), None)
     if begin is None and fallback_begin:
         begin = next((i + 1 for i, line in enumerate(lines) if fallback_begin in line), None)
+    if begin is None:
+        return None
+    start_index = begin - 1
+    end = next((i + 1 for i, line in enumerate(lines[start_index:], start_index)
+                if end_marker in line), None)
     if end is None and fallback_end:
-        end = next((i + 1 for i, line in enumerate(lines) if fallback_end in line), None)
-    if begin is None or end is None or begin > end:
+        end = next((i + 1 for i, line in enumerate(lines[start_index:], start_index)
+                    if fallback_end in line), None)
+    if end is None or begin > end:
         return None
     return begin, end
 
@@ -169,7 +174,7 @@ def welcome_css_span(text: str) -> tuple[int, int] | None:
     return _line_span(
         text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
         fallback_begin="#w .fin-splash{position:fixed",
-        fallback_end="@media(max-height:620px)",
+        fallback_end="@media(prefers-reduced-motion:reduce)",
     )
 
 
