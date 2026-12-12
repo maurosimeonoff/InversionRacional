@@ -455,6 +455,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             self.assertEqual(estado[elemento], "0", estado)
         self.assertEqual(estado["controlsDisplay"], "flex")
         self.assertEqual(estado["controlsVisibility"], "hidden")
+        self.assertEqual(estado["buttonVisibility"], "hidden")
         self.assertEqual(estado["buttonDisplay"], "flex")
         self.assertEqual(estado["buttonOpacity"], "0")
         self.assertEqual(estado["buttonPointerEvents"], "none")
