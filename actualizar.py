@@ -7733,6 +7733,12 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         rf"\s*,?\s*([\d,]+(?:\.\d+)?)%\s*(above|below)\s*(?:the\s*)?(?:closing\s*)?price\s*of\s*\$?({SP500_NUM})",
         re.I,
     )
+    target_was_rx = re.compile(
+        rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*was\s*\$?({SP500_NUM})"
+        rf"\s*,?\s*which\s*(?:was|is)\s*([\d,]+(?:\.\d+)?)%\s*(above|below)\s*"
+        rf"(?:the\s*)?(?:closing\s*)?price\s*of\s*\$?({SP500_NUM})",
+        re.I,
+    )
     target_only_rx = re.compile(
         rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*\$?({SP500_NUM})",
         re.I,
@@ -7775,7 +7781,8 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         return None
     price = target = stated_return = None
     price_source = target_source = ""
-    match_target = target_rx.search(text)
+    # La plantilla semanal también expresa el objetivo como "was X, which was Y% above".
+    match_target = target_rx.search(text) or target_was_rx.search(text)
     if match_target:
         target = float(match_target.group(1).replace(",", ""))
         stated_return = float(match_target.group(2).replace(",", ""))
