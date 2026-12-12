@@ -3401,7 +3401,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
             def get(self, url, timeout):
                 calls.append(url)
-                if url.endswith("EarningsInsight_121126.pdf"):
+                if "EarningsInsight_121126.pdf?_ir_refresh=" in url:
                     return type("Respuesta", (), {"status_code": 200, "content": b"%PDF-test"})()
                 return type("Respuesta", (), {"status_code": 404, "content": b""})()
 
