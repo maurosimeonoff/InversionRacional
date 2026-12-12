@@ -192,6 +192,9 @@ def welcome_js_span(text: str) -> tuple[int, int] | None:
 def welcome_source_spans(text: str) -> list[tuple[int, int]]:
     """Return each isolated CSS, HTML and JavaScript block belonging to the welcome screen."""
     spans = [
+        # La fuente tipográfica de la cita vive en el <head>, fuera del CSS;
+        # se clasifica dentro de la pantalla de bienvenida para mantener el CI acotado.
+        _line_span(text, "Source+Serif+4:", "Source+Serif+4:"),
         welcome_css_span(text),
         welcome_html_span(text),
         welcome_js_span(text),
