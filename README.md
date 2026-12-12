@@ -12,6 +12,14 @@ Hay dos procesos independientes de GitHub Actions:
 
 <a id="metodologia-y-criterios-de-calculo"></a>
 
+## Narrativa: noticias y persistencia editorial
+
+**Cables** muestra titulares de mercado recientes agrupados por historia; cada grupo conserva el enlace original y las fuentes que lo cubren. **Termómetro** mide la persistencia de esos temas: jornadas de presencia, racha, proporción de grupos editoriales que los mencionan y tendencia de cobertura.
+
+La captura corre en un workflow separado a las **09:00 y 18:00 de Buenos Aires**. No depende de que se complete la actualización financiera de SPY, QQQ y Berkshire. Consulta seis canales de Bloomberg, Reuters (mediante Google News limitado a mercados), WSJ, MarketWatch, Financial Times y Nasdaq. WSJ y MarketWatch pertenecen al mismo grupo editorial y cuentan como una sola voz.
+
+Los titulares se filtran por relevancia bursátil, se agrupan por similitud semántica y se traducen al castellano. Ante una captura insuficiente se conserva la última lectura válida y se informa el estado. El histórico móvil se guarda en la caché efímera de GitHub Actions: **30 días, 300 observaciones y 180 KB como máximos**. No se guardan cuerpos de artículos ni resúmenes. El archivo público docs/narrativa.json contiene solo el corte necesario para las dos vistas.
+
 ## Metodología y criterios de cálculo
 
 La interfaz resume modelos retrospectivos y datos observados; no proyecta rendimientos garantizados ni sustituye una decisión de inversión.
