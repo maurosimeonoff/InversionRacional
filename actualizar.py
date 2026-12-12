@@ -284,15 +284,34 @@ def _elegir_qqq(candidatos):
 
 # ---------- descargas (única parte con red) ----------
 def spy_bytes():
-    H = {"User-Agent": UA, "Accept": "*/*", "Referer": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy"}
-    s = requests.Session(); s.mount("https://", HTTPAdapter(max_retries=Retry(total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])))
-    pre = "https://www.ssga.com/us/en/"; fin = "library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx"
-    for u in (pre + "intermediary/" + fin, pre + "individual/" + fin, pre + "institutional/etfs/" + fin, "https://www.ssga.com/" + fin):
+    # Evita reutilizar una copia vieja del XLSX en CDN/proxy; el contenido se valida
+    # después por su fecha efectiva y no por la fecha de descarga.
+    H = {
+        "User-Agent": UA, "Accept": "*/*",
+        "Referer": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy",
+        "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
+    }
+    s = requests.Session()
+    s.mount("https://", HTTPAdapter(max_retries=Retry(
+        total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504]
+    )))
+    pre = "https://www.ssga.com/us/en/"
+    fin = "library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx"
+    rutas = (
+        pre + "intermediary/" + fin,
+        pre + "individual/" + fin,
+        pre + "institutional/etfs/" + fin,
+        "https://www.ssga.com/" + fin,
+    )
+    for base in rutas:
         try:
-            r = s.get(u, headers=H, timeout=30)
-            if r.status_code == 200 and len(r.content) > 10000 and r.content[:2] == b"PK": return r.content
-        except requests.RequestException: pass
-    raise RuntimeError("SSGA no entregó un .xlsx válido (posible bloqueo de IP o cambio de ruta).")
+            url = base + ("&" if "?" in base else "?") + f"_ir_refresh={time.time_ns()}"
+            r = s.get(url, headers=H, timeout=30)
+            if r.status_code == 200 and len(r.content) > 10000 and r.content[:2] == b"PK":
+                return r.content
+        except requests.RequestException:
+            pass
+    raise RuntimeError("SSGA no entregó un .xlsx válido y actualizado (posible bloqueo de IP o cambio de ruta).")
 
 def pw_listo():
     if importlib.util.find_spec("playwright") is None:
@@ -573,10 +592,18 @@ def _tabla_qqq_oficial(data):
     return tabla, fecha
 
 def qqq_api():
-    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
+    # La API oficial está bajo una ruta /cache; se fuerza revalidación para
+    # capturar el último effectiveDate disponible en cada ejecución.
+    u = (
+        "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
+        f"?idType=cusip&productType=ETF&_ir_refresh={time.time_ns()}"
+    )
     r = requests.get(
         u,
-        headers={"User-Agent": UA_INVESCO, "Accept": "application/json"},
+        headers={
+            "User-Agent": UA_INVESCO, "Accept": "application/json",
+            "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
+        },
         timeout=30,
     )
     if r.status_code != 200:
@@ -591,7 +618,15 @@ def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     for intento, espera in enumerate((0, 2, 5), start=1):
         if espera: time.sleep(espera)
         try:
-            r = requests.get(u, headers={"User-Agent": UA_INVESCO, "Accept": "text/csv,*/*"}, timeout=20)
+            url = u + f"&_ir_refresh={time.time_ns()}"
+            r = requests.get(
+                url,
+                headers={
+                    "User-Agent": UA_INVESCO, "Accept": "text/csv,*/*",
+                    "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
+                },
+                timeout=20,
+            )
             if r.status_code != 200 or len(r.content) < 2000:
                 raise RuntimeError(f"HTTP {r.status_code} ({len(r.content)} bytes)")
             if not re.match(r"^https?://www\.invesco\.com/.*/holdings/", r.url, re.I):
@@ -2264,6 +2299,29 @@ def ult_cierre():
             d -= timedelta(days=1)
             continue
         return d.strftime("%Y-%m-%d")
+
+def validar_vigencia_holdings(fecha, fuente, max_sesiones=1):
+    """Impide publicar posiciones de ETF rezagadas más de una rueda bursátil."""
+    try:
+        dato = datetime.strptime(str(fecha), "%Y-%m-%d").date()
+        referencia = datetime.strptime(ult_cierre(), "%Y-%m-%d").date()
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f"{fuente}: fecha efectiva inválida ({fecha!r}).") from exc
+    if dato > referencia:
+        raise RuntimeError(f"{fuente}: fecha efectiva {dato:%d/%m/%Y} posterior al último cierre {referencia:%d/%m/%Y}.")
+    sesiones = 0
+    cursor = dato + timedelta(days=1)
+    while cursor <= referencia:
+        if cursor.weekday() < 5 and cursor not in feriados_bursatiles_eeuu(cursor.year):
+            sesiones += 1
+        cursor += timedelta(days=1)
+    if sesiones > max_sesiones:
+        raise RuntimeError(
+            f"{fuente}: posiciones al {dato:%d/%m/%Y}, {sesiones} ruedas detrás del último cierre "
+            f"({referencia:%d/%m/%Y}); se rechaza la captura vieja y se conserva la última publicación válida."
+        )
+    return sesiones
+
 
 def ant(dato, umbral=None):
     if not dato: return ""
@@ -7781,85 +7839,159 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
     }
 
 def actualizar_informes_sp500():
+    """Busca publicaciones semanales de FactSet y reintenta 404 con cadencia acotada."""
     if not os.path.isfile(SP500_CSV):
         return "No se encontró el histórico versionado de FactSet."
     raw = pd.read_csv(SP500_CSV)
     if "fecha" not in raw or raw.empty:
         raise RuntimeError("El histórico de FactSet no contiene fechas.")
-    latest = pd.to_datetime(raw["fecha"], errors="coerce").max()
-    if pd.isna(latest):
+    fechas_raw = pd.to_datetime(raw["fecha"], errors="coerce").dropna()
+    if fechas_raw.empty:
         raise RuntimeError("No hay fechas válidas en el histórico de FactSet.")
+
     hoy = AHORA.date()
-    inicio = max(latest.date() + timedelta(days=1), hoy - timedelta(days=14))
+    # Cinco semanas permiten recuperar PDFs publicados tarde y no limitar el barrido
+    # al intervalo posterior a la última observación incorporada.
+    inicio = max(fechas_raw.max().date() + timedelta(days=1), hoy - timedelta(days=35))
+    parser_version = "v7"
+    columnas_checks = ["dia", "sufijo", "status", "parser_v", "checked_at"]
     if os.path.isfile(SP500_CHECKS):
         checks = pd.read_csv(SP500_CHECKS, dtype={"dia": "object", "sufijo": "object"})
     else:
-        checks = pd.DataFrame(columns=["dia", "sufijo", "status", "parser_v"])
-    for column, default in (("dia", ""), ("sufijo", ""), ("status", ""), ("parser_v", "v6")):
+        checks = pd.DataFrame(columns=columnas_checks)
+    for column, default in (("dia", ""), ("sufijo", ""), ("status", ""), ("parser_v", ""), ("checked_at", "")):
         if column not in checks:
             checks[column] = default
     checks["dia"] = pd.to_datetime(checks["dia"], errors="coerce")
     checks = checks.dropna(subset=["dia"])
     checks["sufijo"] = checks["sufijo"].fillna("").astype(str)
     checks["status"] = checks["status"].fillna("").astype(str)
+    checks["parser_v"] = checks["parser_v"].fillna("").astype(str)
+    checks["checked_at"] = checks["checked_at"].fillna("").astype(str)
+
     prior = {
-        (row.dia.date(), str(row.sufijo or "")): str(row.status or "")
+        (row.dia.date(), str(row.sufijo or "")): {
+            "status": str(row.status or ""),
+            "parser_v": str(row.parser_v or ""),
+            "checked_at": str(row.checked_at or ""),
+        }
         for row in checks.itertuples()
     }
+    ahora = pd.Timestamp(AHORA)
+    if ahora.tzinfo is None:
+        ahora = ahora.tz_localize("America/Argentina/Buenos_Aires")
+
+    def reintentar_404(registro, dia):
+        # Los últimos tres días siempre se revisan: FactSet puede publicar el PDF
+        # después del primer barrido del viernes. Fechas anteriores se revisan semanalmente.
+        if (hoy - dia).days <= 3:
+            return True
+        ultimo = registro.get("checked_at", "")
+        if not ultimo:
+            return True
+        try:
+            ultima_revision = pd.Timestamp(ultimo)
+            if ultima_revision.tzinfo is None:
+                ultima_revision = ultima_revision.tz_localize("America/Argentina/Buenos_Aires")
+            return ahora - ultima_revision >= pd.Timedelta(days=7)
+        except (TypeError, ValueError):
+            return True
+
     session = requests.Session()
     session.headers.update({
         "User-Agent": UA,
         "Referer": "https://www.factset.com/earningsinsight",
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Pragma": "no-cache",
     })
     new_rows, new_checks, warnings_sp500 = [], [], []
-    for day in pd.date_range(inicio, hoy, freq="D"):
-        day = day.date()
-        status = prior.get((day, ""))
-        if status in ("ok", "sin_match"):
+
+    for day_ts in pd.date_range(inicio, hoy, freq="D"):
+        day = day_ts.date()
+        # FactSet suele publicar los viernes; algunas semanas adelanta al jueves.
+        # El resto de los días se consulta la URL base, sin multiplicar peticiones.
+        sufijos = ("", "A", "B") if day.weekday() in (3, 4) else ("",)
+        if any(prior.get((day, suffix), {}).get("status") == "ok" for suffix in sufijos):
             continue
-        if status == "404" and (hoy - day).days > 3:
-            continue
-        url = SP500_BASE_URL.format(day.strftime("%m%d%y"))
-        try:
-            response = session.get(url, timeout=(8, 25))
-        except requests.RequestException as exc:
-            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "error", "parser_v": "v6"})
-            warnings_sp500.append(f"Error de red FactSet {day:%d/%m/%Y}: {type(exc).__name__}: {exc}")
-            continue
-        if response.status_code == 404:
-            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "404", "parser_v": "v6"})
-            continue
-        if response.status_code != 200 or not response.content:
-            status = f"http_{response.status_code}" if response.status_code != 200 else "empty"
-            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": status, "parser_v": "v6"})
-            warnings_sp500.append(f"FactSet devolvió HTTP {response.status_code} para {day:%d/%m/%Y}; se reintentará en la próxima ejecución.")
-            continue
-        try:
-            row = _parsear_informe_sp500(response.content, day)
-        except Exception as exc:
-            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "parser_error", "parser_v": "v6"})
-            warnings_sp500.append(f"No se pudo procesar el PDF FactSet {day:%d/%m/%Y}: {type(exc).__name__}: {exc}")
-            continue
-        if row is None:
-            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "sin_match", "parser_v": "v6"})
-            warnings_sp500.append(f"PDF FactSet no reconocido para {day:%d/%m/%Y}")
-        else:
+
+        for suffix in sufijos:
+            previo = prior.get((day, suffix), {})
+            estado = previo.get("status", "")
+            version_previa = previo.get("parser_v", "")
+            if estado == "ok":
+                continue
+            if estado == "sin_match" and version_previa == parser_version:
+                continue
+            if estado == "404" and not reintentar_404(previo, day):
+                continue
+
+            url = SP500_BASE_URL.format(day.strftime("%m%d%y"))
+            if suffix:
+                url = url[:-4] + suffix + ".pdf"
+            registro = {
+                "dia": day.isoformat(), "sufijo": suffix, "status": "error",
+                "parser_v": parser_version, "checked_at": AHORA.isoformat(),
+            }
+            try:
+                response = session.get(url, timeout=(8, 25))
+            except requests.RequestException as exc:
+                registro["status"] = "error"
+                new_checks.append(registro)
+                warnings_sp500.append(
+                    f"Error de red FactSet {day:%d/%m/%Y}{suffix}: {type(exc).__name__}: {exc}"
+                )
+                continue
+
+            if response.status_code == 404:
+                registro["status"] = "404"
+                new_checks.append(registro)
+                continue
+            if response.status_code != 200 or not response.content:
+                registro["status"] = (
+                    f"http_{response.status_code}" if response.status_code != 200 else "empty"
+                )
+                new_checks.append(registro)
+                warnings_sp500.append(
+                    f"FactSet devolvió HTTP {response.status_code} para {day:%d/%m/%Y}{suffix}; se reintentará."
+                )
+                continue
+
+            try:
+                row = _parsear_informe_sp500(response.content, day)
+            except Exception as exc:
+                registro["status"] = "parser_error"
+                new_checks.append(registro)
+                warnings_sp500.append(
+                    f"No se pudo procesar el PDF FactSet {day:%d/%m/%Y}{suffix}: "
+                    f"{type(exc).__name__}: {exc}"
+                )
+                continue
+
+            if row is None:
+                registro["status"] = "sin_match"
+                new_checks.append(registro)
+                warnings_sp500.append(f"PDF FactSet no reconocido para {day:%d/%m/%Y}{suffix}")
+                continue
+
             row["url"] = url
             new_rows.append(row)
-            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "ok", "parser_v": "v6"})
+            registro["status"] = "ok"
+            new_checks.append(registro)
+            break
+
     if new_rows:
         raw = pd.concat([raw, pd.DataFrame(new_rows)], ignore_index=True)
-        temporary = SP500_CSV + ".tmp"
-        raw.to_csv(temporary, index=False)
-        os.replace(temporary, SP500_CSV)
+        raw = raw.drop_duplicates(subset=["fecha"], keep="last").sort_values("fecha")
+        temporal = SP500_CSV + ".tmp"
+        raw.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_CSV)
     if new_checks:
         checks = pd.concat([checks, pd.DataFrame(new_checks)], ignore_index=True)
         checks = checks.drop_duplicates(["dia", "sufijo"], keep="last")
-        temporary = SP500_CHECKS + ".tmp"
-        checks.to_csv(temporary, index=False)
-        os.replace(temporary, SP500_CHECKS)
+        temporal = SP500_CHECKS + ".tmp"
+        checks.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_CHECKS)
     return "; ".join(warnings_sp500) or None
-
 
 
 def _guardar_checkpoint_backfill_sp500(raw, checks, state):
@@ -9332,6 +9464,10 @@ async def construir():
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
     S, Q, B = proc_spy(raw["spy"]), proc_qqq(*raw["qqq"]), proc_brk(*raw["brk"])
+    # Los dos ETF publican posiciones diarias. Si alguna descarga quedó en caché,
+    # no se presenta como vigente: se fuerza una nueva captura en la próxima corrida.
+    validar_vigencia_holdings(S["fecha"], "SPY · State Street")
+    validar_vigencia_holdings(Q["fecha"], "QQQ · Invesco")
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     industrias = resolver_industrias(D["t"], industrias_previas)
