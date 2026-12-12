@@ -3343,7 +3343,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "update": lambda self, values: None,
                 "get": lambda self, url, timeout: respuesta,
             })()
-            with patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), \
+            with patch.object(app, "SP500_DAILY_SCAN_DAYS", 0), patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), \
                     patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), \
                     patch.object(app.requests, "Session", return_value=sesion):
                 self.assertIsNone(app.actualizar_informes_sp500())
@@ -3373,7 +3373,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "update": lambda self, values: None,
                 "get": get,
             })()
-            with patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), patch.object(app.requests, "Session", return_value=sesion):
+            with patch.object(app, "SP500_DAILY_SCAN_DAYS", 1), patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), patch.object(app.requests, "Session", return_value=sesion):
                 error = app.actualizar_informes_sp500()
 
             checks = pd.read_csv(checks_path).set_index(["dia", "sufijo"])
@@ -3415,10 +3415,10 @@ class GananciasSP500Tests(unittest.TestCase):
                 "sp500_fwd_eps": 424.49, "target_price_12m": 9045.40,
                 "ret_12m_price_pct": 28.4, "deep_parse": True,
             }
-            with patch.object(app, "SP500_CSV", csv_path), \\
-                 patch.object(app, "SP500_CHECKS", checks_path), \\
-                 patch.object(app, "AHORA", app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)), \\
-                 patch.object(app.requests, "Session", return_value=sesion), \\
+            with patch.object(app, "SP500_DAILY_SCAN_DAYS", 1), patch.object(app, "SP500_CSV", csv_path), \
+                 patch.object(app, "SP500_CHECKS", checks_path), \
+                 patch.object(app, "AHORA", app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)), \
+                 patch.object(app.requests, "Session", return_value=sesion), \
                  patch.object(app, "_parsear_informe_sp500", return_value=fila):
                 self.assertIsNone(app.actualizar_informes_sp500())
 
@@ -3435,7 +3435,7 @@ class GananciasSP500Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directorio:
             csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
             checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
-            pd.DataFrame({"fecha": ["2026-12-04"]}).to_csv(csv_path, index=False)
+            pd.DataFrame({"fecha": ["2026-12-04"], "url": [app.SP500_BASE_URL.format("120426")]}).to_csv(csv_path, index=False)
             llamadas = []
 
             def get(self, url, timeout):
@@ -3447,9 +3447,9 @@ class GananciasSP500Tests(unittest.TestCase):
                 "update": lambda self, values: None,
                 "get": get,
             })()
-            with patch.object(app, "SP500_CSV", csv_path), \\
-                 patch.object(app, "SP500_CHECKS", checks_path), \\
-                 patch.object(app, "AHORA", app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)), \\
+            with patch.object(app, "SP500_CSV", csv_path), \
+                 patch.object(app, "SP500_CHECKS", checks_path), \
+                 patch.object(app, "AHORA", app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)), \
                  patch.object(app.requests, "Session", return_value=sesion):
                 self.assertIsNone(app.actualizar_informes_sp500())
 
