@@ -813,7 +813,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 @media(prefers-reduced-motion:reduce){#w .fin-splash-skeleton i{animation:none;background:#393044}#w .fin-splash-portrait::before{filter:none;background:none}#w .fin-splash-quote-text{animation:none;opacity:1}#w .fin-splash-pause,#w .fin-splash-quote,#w .fin-splash{transition:none}}
 /* Horizontal (aspect >= 5:4): 3 columnas simétricas. Retrato fijo al centro; escala única --k (1 = 1600x900) */
 @media(min-aspect-ratio:5/4){
-#w .fin-splash{--k:max(.7px,min(100vw/1600,100vh/900));--pw:calc(var(--k)*360);--fq:calc(var(--k)*30);--fs:max(11px,calc(var(--k)*13));--gap:calc(var(--k)*64);grid-template-rows:minmax(0,1fr);padding:calc(var(--k)*24) calc(var(--k)*40) calc(var(--k)*16)}
+#w .fin-splash{--k:max(.7px,min(.0625vw,.111111vh));--pw:calc(var(--k)*360);--fq:calc(var(--k)*30);--fs:max(11px,calc(var(--k)*13));--gap:calc(var(--k)*64);grid-template-rows:minmax(0,1fr);padding:calc(var(--k)*24) calc(var(--k)*40) calc(var(--k)*16)}
 #w .fin-splash-content{display:grid;width:min(100%,calc(var(--k)*1560));min-height:0;grid-template-columns:minmax(0,1fr) var(--pw) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;column-gap:var(--gap)}
 #w .fin-splash-main,#w .fin-splash-portrait-column{display:contents}
 /* Centro */
