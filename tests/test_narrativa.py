@@ -18,13 +18,13 @@ class OfficialNewsTests(unittest.TestCase):
         self.now = datetime(2026, 12, 12, 18, 0, tzinfo=timezone.utc)
 
     def test_sources_are_primary_and_portfolio_focused(self):
-        self.assertEqual(len(narrativa.FEEDS), 7)
+        self.assertEqual(len(narrativa.FEEDS), 9)
         self.assertEqual(narrativa.MAX_ITEMS, 8)
         self.assertEqual(narrativa.WINDOW_HOURS, 24)
         self.assertTrue(all(feed["url"].startswith("https://") for feed in narrativa.FEEDS))
         self.assertFalse(any("sec.gov" in feed["url"] for feed in narrativa.FEEDS))
         self.assertEqual(next(x for x in narrativa.FEEDS if x["name"] == "BLS · Indicadores")["url"], "https://blsmon1.bls.gov/feed/bls_latest.rss")
-        self.assertEqual(next(x for x in narrativa.FEEDS if x["kind"] == "nasdaq_html")["url"], "https://ir.nasdaq.com/news-and-events/press-releases")
+        self.assertEqual(next(x for x in narrativa.FEEDS if x["kind"] == "nasdaq_html")["url"], "https://nasdaqinc.gcs-web.com/news-and-events/press-releases")
         self.assertEqual(
             {feed["scope"] for feed in narrativa.FEEDS},
             {"BRK", "SPY", "SPY · QQQ · BRK", "QQQ", "SPY · QQQ"},
@@ -45,31 +45,20 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual(items[0]["published"], "12/12/26")
         self.assertTrue(items[0]["url"].endswith("dec1226.pdf"))
 
-    def test_spdj_media_center_filters_to_sp500_and_same_day_only(self):
-        feed = next(x for x in narrativa.FEEDS if x["kind"] == "spdj")
-        html = """
-          Date: Dec 12, 2026
-          Title: <a href="/spdji/en/documents/indexnews/one.pdf">S&P 500 quarterly index changes announced</a>
-          Date: Dec 12, 2026
-          Title: <a href="/spdji/en/documents/indexnews/two.pdf">New S&P digital asset index launched</a>
-          Date: Dec 11, 2026
-          Title: <a href="/spdji/en/documents/indexnews/three.pdf">S&P 500 buybacks rise</a>
-        """
-        items = narrativa.parse_official_html(feed, html, self.now)
-        self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]["scope"], "SPY")
-        self.assertEqual(items[0]["published"], "12/12/26")
-        self.assertIn("S&P 500", items[0]["title"])
-        self.assertTrue(items[0]["url"].endswith("one.pdf"))
-
-    def test_spdj_parser_accepts_date_split_across_text_nodes(self):
-        feed = next(x for x in narrativa.FEEDS if x["kind"] == "spdj")
-        html = """
-          <div>Date:</div><div>Dec 12, 2026</div>
-          <div>Title: <a href="/indexnews/release.pdf">S&P 500 rebalances its constituents</a></div>
-        """
-        items = narrativa.parse_official_html(feed, html, self.now)
-        self.assertEqual(len(items), 1)
+    def test_sp_global_ir_feed_only_accepts_material_financial_news(self):
+        feed = next(x for x in narrativa.FEEDS if x["name"] == "S&P Global · Relaciones con inversores")
+        entry = narrativa.ET.fromstring(f"""<item>
+          <title>S&amp;P Global Reports Fourth Quarter Financial Results</title>
+          <link>https://investor.spglobal.com/news-releases/news-release-details/results</link>
+          <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
+          <description>S&amp;P Global reported quarterly earnings and revenue.</description>
+        </item>""")
+        item = narrativa.make_rss_item(entry, feed, self.now)
+        self.assertEqual(item["scope"], "SPY")
+        self.assertEqual(item["source"], "S&P Global · Relaciones con inversores")
+        self.assertIn("quarterly financial results", item["source_text"].lower())
+        entry.find("title").text = "S&P Global launches new podcast"
+        self.assertIsNone(narrativa.make_rss_item(entry, feed, self.now))
 
     def test_bls_macro_feed_is_assigned_to_all_three_exposures_and_capped_at_24h(self):
         feed = next(x for x in narrativa.FEEDS if x["name"] == "BLS · Indicadores")
