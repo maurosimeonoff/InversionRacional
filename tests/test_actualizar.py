@@ -3277,9 +3277,8 @@ class GananciasSP500Tests(unittest.TestCase):
     def test_parser_factset_reconoce_el_informe_semanal_del_11_12_2026(self):
         text = (
             "December 11, 2026. The forward 12-month P/E ratio for the S&P 500 is 16.6. "
-            "The bottom-up target price for the S&P 500 is 9,045.40. On December 10, "
-            "the bottom-up target price for the S&P 500 was 9,045.40, which was 28.4% "
-            "above the closing price of 7,046.57."
+            "On December 10, the bottom-up target price for the S&P 500 was 9,045.40, "
+            "which was 28.4% above the closing price of 7,046.57."
         )
 
         class FakePDF:
