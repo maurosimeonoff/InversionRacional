@@ -408,6 +408,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(retrato.evaluate("el => el.classList.contains('is-winking')"))
         self.assertEqual(imagen.get_attribute("href"), "media/warren-buffett.webp?v=20261205b")
         posicion_retrato = retrato.bounding_box()
+        controls_height_initial = page.locator(".fin-splash-controls").bounding_box()["height"]
         boton_ingreso = page.locator("#finSplashPause").bounding_box()
         self.assertAlmostEqual(
             boton_ingreso["x"] + boton_ingreso["width"] / 2,
@@ -441,10 +442,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 legalOpacity: style('.fin-splash-legal').opacity,
                 controlsDisplay: style('.fin-splash-controls').display,
                 controlsVisibility: style('.fin-splash-controls').visibility,
+                controlsHeight: document.querySelector('.fin-splash-controls').getBoundingClientRect().height,
                 buttonDisplay: style('#finSplashPause').display,
-                buttonVisibility: style('#finSplashPause').visibility,
-                buttonOpacity: style('#finSplashPause').opacity,
-                buttonPointerEvents: style('#finSplashPause').pointerEvents,
+                buttonHidden: document.getElementById('finSplashPause').hidden,
                 buttonAriaLabel: document.getElementById('finSplashPause').getAttribute('aria-label'),
                 buttonDisabled: document.getElementById('finSplashPause').disabled
             };
@@ -455,10 +455,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             self.assertEqual(estado[elemento], "0", estado)
         self.assertEqual(estado["controlsDisplay"], "flex")
         self.assertEqual(estado["controlsVisibility"], "hidden")
-        self.assertEqual(estado["buttonVisibility"], "hidden")
-        self.assertEqual(estado["buttonDisplay"], "flex")
-        self.assertEqual(estado["buttonOpacity"], "0")
-        self.assertEqual(estado["buttonPointerEvents"], "none")
+        self.assertEqual(estado["buttonHidden"], True)
+        self.assertEqual(estado["buttonDisplay"], "none")
+        self.assertAlmostEqual(controls_height_initial, estado["controlsHeight"], delta=1)
         self.assertEqual(estado["buttonAriaLabel"], "Ingresando")
         self.assertTrue(estado["buttonDisabled"])
         self.assertEqual(page.locator("#finSplashCount").evaluate("el => getComputedStyle(el).display"), "none")
