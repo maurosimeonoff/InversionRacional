@@ -171,10 +171,19 @@ def css_span(text: str) -> tuple[int, int] | None:
 
 
 def welcome_css_span(text: str) -> tuple[int, int] | None:
-    return _line_span(
+    # El cierre actual incluye el bloque horizontal posterior al media de movimiento reducido.
+    span = _line_span(
         text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
         fallback_begin="#w .fin-splash{position:fixed",
         fallback_end="@media(max-width:1450px),(max-height:850px)",
+    )
+    if span is not None:
+        return span
+    # Compatibilidad con fixtures y páginas anteriores al bloque horizontal.
+    return _line_span(
+        text, "CI_SCOPE:WELCOME_CSS_BEGIN", "CI_SCOPE:WELCOME_CSS_END",
+        fallback_begin="#w .fin-splash{position:fixed",
+        fallback_end="@media(prefers-reduced-motion:reduce)",
     )
 
 
