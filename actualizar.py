@@ -4870,10 +4870,11 @@ function ayudaFuentes(n){
   }
   if(n===7||n===8){
     return '<ul>'+
-      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://www.reuters.com/markets/','Reuters Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/mw_bulletins','MarketWatch')+'.</li>'+
-      '<li>'+ayudaEnlace('https://www.ft.com/markets','Financial Times Markets')+'; '+ayudaEnlace('https://www.nasdaq.com/','Nasdaq Markets')+'. WSJ y MarketWatch cuentan como un solo grupo editorial.</li>'+
-      '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' prohíbe la recopilación automatizada directa. Se usa un canal de Google News limitado a la ruta reuters.com/markets.</li>'+
-      '<li>Actualización: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires). Histórico móvil: 30 días, sin cuerpos ni resúmenes.</li>'+
+      '<li>'+ayudaEnlace('https://www.bloomberg.com/feeds/markets/news.rss','Bloomberg Markets')+'; '+ayudaEnlace('https://news.google.com/rss/search?q=when:7d+site:reuters.com/markets+-site:reuters.com/markets/companies+-site:reuters.com/markets/quote&ceid=US:en&hl=en-US&gl=US','Reuters Markets vía Google News')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/RSSMarketsMain','WSJ Markets')+'; '+ayudaEnlace('https://feeds.content.dowjones.io/public/rss/mw_bulletins','MarketWatch')+'.</li>'+
+      '<li>'+ayudaEnlace('https://www.ft.com/markets?format=rss','Financial Times Markets')+'; '+ayudaEnlace('https://www.nasdaq.com/feed/rssoutbound?category=Markets','Nasdaq Markets')+'. Son seis canales y cinco grupos editoriales: WSJ y MarketWatch cuentan como una sola voz (Dow Jones).</li>'+
+      '<li>Reuters no ofrece RSS público y su '+ayudaEnlace('https://www.reuters.com/robots.txt','política de rastreo')+' limita la recopilación directa. Se consulta Google News con el dominio restringido a reuters.com/markets.</li>'+
+      '<li>Los titulares se filtran por relevancia bursátil, se agrupan por similitud semántica y se traducen al castellano. Se guardan titulares breves, fechas, fuentes y palabras clave; no cuerpos ni resúmenes.</li>'+
+      '<li>Actualización independiente de la cartera: dos cortes diarios. Histórico móvil máximo: 30 días, 300 observaciones y 180 KB. Último corte: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires).</li>'+
       '</ul>';
   }
   return '<ul>'+
@@ -6628,6 +6629,10 @@ function renderNarrativa(panel){
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
 const botonesPestana=Array.from(document.querySelectorAll('.nav [role="tab"]'));
 botonesPestana.forEach(boton=>{
+  boton.addEventListener('click',()=>{
+    const numero=Number(boton.id.slice(3));
+    if(RUTAS[numero])show(numero);
+  });
   boton.addEventListener('keydown',e=>{
     if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
     e.preventDefault();
@@ -6923,7 +6928,7 @@ $('spxLogToggle').addEventListener('click',()=>{
 });
 function resizeSPX(){try{Plotly.Plots.resize('spxGrowth');Plotly.Plots.resize('spxValuation')}catch(e){}}
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
-$('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
+
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
   
@@ -9463,7 +9468,6 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
             print(f"Industrias completadas: {cantidad} activos.")
             return
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
-        actualizar_narrativa_seguro()
         os.makedirs("docs", exist_ok=True)
         filas_auditoria = generar_exportacion_auditoria_ganancias_sp500()
         print(f"Exportación de auditoría de Ganancias: {filas_auditoria} observaciones.")
