@@ -4577,6 +4577,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .narrativa-delta.down{color:#C58D82}
 #w .narrativa-theme{display:block;color:#D5A9FF;font-size:10px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;margin-bottom:2px}
 #w .narrativa-conclusion{color:#F5F1FA;font-weight:500}
+#w .narrativa-expand-hint{display:block;margin-top:3px;color:#857B91;font-size:9.5px}
 #w .narrativa-new{display:inline-block;margin-left:5px;padding:1px 4px;border:1px solid rgba(161,0,255,.55);border-radius:3px;color:#D5A9FF;font-size:9px;letter-spacing:.04em;vertical-align:1px}
 #w .narrativa-media{font-variant-numeric:tabular-nums;color:#E1D7EB;font-weight:650}
 #w .narrativa-spark{height:24px;display:flex;align-items:flex-end;gap:3px;min-width:82px}
@@ -4946,9 +4947,9 @@ function ayudaFuentes(n){
       ['Nasdaq','https://www.nasdaq.com/feed/rssoutbound?category=Markets'],
       ['CNBC','https://www.cnbc.com/id/100003114/device/rss/rss.html'],
       ['BBC','https://feeds.bbci.co.uk/news/business/rss.xml'],
-      ['The Guardian','https://www.theguardian.com/business/rss'],
+      ['Investing.com','https://www.investing.com/rss/news_25.rss'],
       ['New York Times','https://rss.nytimes.com/services/xml/rss/nyt/Business.xml'],
-      ['Yahoo Finance','https://finance.yahoo.com/news/rssindex']
+      ['Federal Reserve','https://www.federalreserve.gov/feeds/press_all.xml']
     ];
     return '<ul>'+
       '<li>'+urls.slice(0,4).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'. '+urls.slice(4,8).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'.</li>'+
@@ -6699,8 +6700,8 @@ function renderNarrativa(){
    const sourceTitle=escaparNarrativa(sources.join(', '));
    return '<tr class="narrativa-main-row" data-narrativa="'+id+'">'+
     '<td><span class="narrativa-score">'+score.toLocaleString('en-US',{maximumFractionDigits:1})+'</span><span class="narrativa-delta '+direction+'">'+deltaText+'</span></td>'+
-    '<td><span class="narrativa-theme">'+label+(item.is_new?'<span class="narrativa-new">NUEVO</span>':'')+'</span><span class="narrativa-conclusion">'+conclusion+'</span></td>'+
-    '<td><span class="narrativa-media" title="'+sourceTitle+'">'+Number(item.source_count||sources.length)+'</span><small>grupos</small></td>'+
+    '<td><span class="narrativa-theme">'+label+(item.is_new?'<span class="narrativa-new">NUEVO</span>':'')+'</span><span class="narrativa-conclusion">'+conclusion+'</span><span class="narrativa-expand-hint">Fuentes y enlaces ↓</span></td>'+
+    '<td><span class="narrativa-media" title="'+sourceTitle+'">'+sources.length+'</span><small>medios</small></td>'+
     '<td><span class="narrativa-spark" aria-label="Grupos editoriales por día en los últimos siete días">'+spark+'</span></td>'+
     '<td><span class="narrativa-last">'+last+'</span></td></tr>'+
     '<tr class="narrativa-detail-row" id="narrativa-detail-'+id+'" hidden><td colspan="5"><div class="narrativa-detail">'+(details||'<div class="narrativa-article">No hay enlaces de origen disponibles.</div>')+'</div></td></tr>';
