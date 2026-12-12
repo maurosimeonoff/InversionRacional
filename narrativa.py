@@ -34,12 +34,10 @@ FEEDS = [
      "url": "https://www.spglobal.com/spdji/en/media-center/news-announcements/"},
     {"name": "Reserva Federal", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"},
-    {"name": "BLS · Inflación", "kind": "rss", "scope": "SPY · QQQ · BRK",
-     "url": "https://www.bls.gov/feed/cpi.rss"},
-    {"name": "BLS · Empleo", "kind": "rss", "scope": "SPY · QQQ · BRK",
-     "url": "https://www.bls.gov/feed/empsit.rss"},
-    {"name": "Nasdaq", "kind": "rss", "scope": "QQQ",
-     "url": "https://ir.nasdaq.com/rss/news-releases.xml?items=25"},
+    {"name": "BLS · Indicadores", "kind": "rss", "scope": "SPY · QQQ · BRK",
+     "url": "https://blsmon1.bls.gov/feed/bls_latest.rss"},
+    {"name": "Nasdaq · Relaciones con inversores", "kind": "nasdaq_html", "scope": "QQQ",
+     "url": "https://ir.nasdaq.com/news-and-events/press-releases"},
     {"name": "NVIDIA · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
      "url": "https://nvidianews.nvidia.com/cats/press_release.xml"},
     {"name": "Meta · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
@@ -66,7 +64,9 @@ COMPANY_NOISE_RE = re.compile(
     r"new platform|new feature|artificial intelligence model|open source model)\b", re.I
 )
 DATE_BERKSHIRE_RE = re.compile(r"^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$", re.I)
-DATE_SPDJ_RE = re.compile(r"^Date:\s*([A-Za-z]{3}\s+\d{1,2},\s+\d{4})$", re.I)
+DATE_SPDJ_RE = re.compile(r"Date:\s*([A-Za-z]{3}\s+\d{1,2},\s+\d{4})", re.I)
+DATE_STANDALONE_RE = re.compile(r"^([A-Za-z]{3}\s+\d{1,2},\s+\d{4})$")
+
 
 
 def clean(value):
@@ -238,7 +238,7 @@ class OfficialListingParser(HTMLParser):
             self.pending_href = ""
             return
 
-        if self.kind == "spdj":
+        if self.kind in {"spdj", "nasdaq_html"}:
             if self.pending_spdj_label:
                 self.pending_spdj_label = False
                 try:
@@ -246,15 +246,26 @@ class OfficialListingParser(HTMLParser):
                     return
                 except ValueError:
                     self.pending_date = None
-            if value == "Date:":
-                self.pending_spdj_label = True
-                return
-            match = DATE_SPDJ_RE.match(value)
+            match = DATE_SPDJ_RE.search(value) if self.kind == "spdj" else None
             if match:
                 try:
                     self.pending_date = datetime.strptime(match.group(1), "%b %d, %Y").date()
+                    return
                 except ValueError:
                     self.pending_date = None
+            if value.strip() == "Date:":
+                self.pending_spdj_label = True
+                return
+            standalone = DATE_STANDALONE_RE.match(value.strip())
+            if standalone:
+                try:
+                    self.pending_date = datetime.strptime(standalone.group(1), "%b %d, %Y").date()
+                    self.pending_title = ""
+                    return
+                except ValueError:
+                    self.pending_date = None
+            if self.kind == "nasdaq_html" and self.pending_date and not self.in_anchor:
+                self.pending_title = (getattr(self, "pending_title", "") + " " + value).strip()
 
     def handle_endtag(self, tag):
         if tag.lower() != "a" or not self.in_anchor:
@@ -272,6 +283,12 @@ class OfficialListingParser(HTMLParser):
         elif self.kind == "spdj" and self.pending_date and text:
             self._append(text, self.pending_date, urljoin("https://www.spglobal.com", href), "SPY", "S&P Dow Jones Indices")
             self.pending_date = None
+        elif self.kind == "nasdaq_html" and self.pending_date and href:
+            title = clean(getattr(self, "pending_title", ""))
+            if title:
+                self._append(title, self.pending_date, urljoin("https://ir.nasdaq.com", href), "QQQ", "Nasdaq · Relaciones con inversores")
+            self.pending_date = None
+            self.pending_title = ""
         self.anchor_href = ""
         self.anchor_text = []
 
@@ -280,6 +297,8 @@ class OfficialListingParser(HTMLParser):
         if published_date != self.now.astimezone(ART).date() or not url.startswith("https://"):
             return
         if scope == "SPY" and not SP500_RE.search(title):
+            return
+        if scope == "QQQ" and not NASDAQ_INDEX_RE.search(title):
             return
         local_midnight = datetime.combine(published_date, datetime.min.time(), ART)
         self.items.append({
@@ -305,7 +324,7 @@ def fetch_one(feed, now):
         response.raise_for_status()
         if len(response.content) > MAX_FEED_BYTES:
             raise ValueError("Fuente demasiado grande")
-        if feed["kind"] in {"berkshire", "spdj"}:
+        if feed["kind"] in {"berkshire", "spdj", "nasdaq_html"}:
             rows = parse_official_html(feed, response.content, now)
         else:
             root = ET.fromstring(response.content)
@@ -318,7 +337,8 @@ def fetch_one(feed, now):
         rows.sort(key=lambda item: item["timestamp"], reverse=True)
         return feed["name"], rows, "ok"
     except Exception as exc:
-        return feed["name"], [], type(exc).__name__
+        status = f"HTTP {exc.response.status_code}" if isinstance(exc, requests.HTTPError) and exc.response is not None else type(exc).__name__
+        return feed["name"], [], status
 
 
 def read_last_good():
