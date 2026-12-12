@@ -14,7 +14,7 @@ Hay dos procesos independientes de GitHub Actions:
 
 ## Narrativa: noticias, cobertura y persistencia
 
-**Narrativa** integra en una sola pantalla las noticias recientes y la persistencia de los temas de mercado. El corte usa una ventana móvil de **24 horas**, con hasta ocho temas ordenados por calor editorial. Cada fila resume un hecho o una causa; al desplegarla se consultan los medios, el nivel de lectura y los enlaces originales. No compara titulares con movimientos de precios: la cantidad de cobertura no demuestra impacto ni causalidad.
+**Narrativa** integra en una sola pantalla las noticias recientes y la persistencia de los temas de mercado. El corte usa una ventana móvil de **24 horas**, con hasta ocho temas ordenados por calor editorial. El ranking está diseñado para entrar completo en una pantalla sin desplazamiento vertical: cada fila resume el tema, la conclusión, los medios, su persistencia y su actualidad. Al seleccionar una fila, las fuentes y enlaces se abren en un panel superpuesto que no altera la altura del tablero. No compara titulares con movimientos de precios: la cantidad de cobertura no demuestra impacto ni causalidad.
 
 La captura corre en un workflow independiente a las **09:00 y 18:00 de Buenos Aires**. Consulta doce canales de once grupos editoriales: Reuters, Associated Press, Bloomberg, WSJ, MarketWatch, Financial Times, Nasdaq, CNBC, BBC, Investing.com, The New York Times y la Reserva Federal. WSJ y MarketWatch pertenecen al mismo grupo (Dow Jones) y cuentan como una sola voz. Reuters y AP se identifican por el dominio del editor informado en el RSS de Google News, no por la URL intermediaria.
 
