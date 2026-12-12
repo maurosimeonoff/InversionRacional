@@ -4853,9 +4853,9 @@ const AYUDA_PANTALLAS={
   4:{
     titulo:'Privados',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
-    para:'<ul><li>El directorio reúne los negocios publicados por Berkshire.</li><li>Cada nombre abre la página de referencia.</li></ul>',
-    lectura:'<ul><li>El conteo usa nombres enlazados únicos.</li><li>El listado no representa sociedades legales ni ponderaciones.</li></ul>',
-    premisas:'<ul><li>Esta pantalla es un directorio, no una valuación.</li><li>No estima ventas ni valor de mercado.</li></ul>'
+    para:'<ul><li>El directorio reúne los negocios que Berkshire identifica y enlaza en su sitio oficial; cada nombre abre su referencia corporativa.</li><li>Una subsidiaria es un negocio bajo control de Berkshire, que puede compartir su propiedad con otros accionistas.</li></ul>',
+    lectura:'<ul><li>Control no significa propiedad total ni se define mediante un porcentaje único aplicable a todos los casos.</li><li>El directorio agrupa nombres enlazados; no equivale a un inventario completo de sociedades legales ni a un mapa de participaciones.</li></ul>',
+    premisas:'<ul><li>Las participaciones sin control, como asociadas, negocios conjuntos y acciones cotizadas, quedan fuera; las casas comerciales japonesas son cotizadas y aparecen entre las inversiones en acciones.</li><li>Es un directorio, no una valuación: no informa ventas, valor de mercado ni el porcentaje económico exacto de Berkshire en cada negocio.</li></ul>'
   },
   5:{
     titulo:'Resultados de Berkshire Hathaway',
