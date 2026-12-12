@@ -1394,6 +1394,141 @@ class ProcesamientoBrkTests(unittest.TestCase):
             app.proc_brk([negativa], self.cuerpo())
 
 
+class PosicionesJaponesasBrkTests(unittest.TestCase):
+    TICKERS = list(app.BRK_JAPON_TICKERS)
+
+    def registros(self):
+        base = {
+            "8058.T": ("Mitsubishi", 1000, 1, "2026-04-30"),
+            "8001.T": ("Itochu", 1000, 1, "2026-02-27"),
+            "8031.T": ("Mitsui", 1000, 1, "2026-06-24"),
+            "8002.T": ("Marubeni", 1000, 1, "2026-06-25"),
+            "8053.T": ("Sumitomo", 250, 4, "2026-05-12"),
+            "8766.T": ("Tokyo Marine", 200, 15, "2026-04-13"),
+        }
+        return [
+            {
+                "ticker": ticker,
+                "acciones": base[ticker][1],
+                "factor_split": base[ticker][2],
+                "fecha_cantidad": base[ticker][3],
+                "aliases_cnbc": [base[ticker][0].lower()],
+                "nombre": base[ticker][0],
+                "url": "https://example.com/source",
+            }
+            for ticker in self.TICKERS
+        ]
+
+    def datos_brk(self):
+        return {
+            "w": pd.Series({ticker: 1.0 for ticker in self.TICKERS}),
+            "cap": 1_000_000.0,
+            "pub": 60_000.0,
+            "pub_cnbc": 60_000.0,
+            "cash": 100_000.0,
+            "ef": 10.0,
+            "pv": 84.0,
+            "pv_cnbc": 84.0,
+            "f13": "2025-09-30",
+            "exc": [
+                ("Mitsubishi Corporation", "2026-04-30"),
+                ("ITOCHU Corporation", "2026-02-27"),
+                ("Mitsui & Co., Ltd.", "2025-09-30"),
+                ("Marubeni Corporation", "2026-05-01"),
+                ("Sumitomo Corporation", "2026-05-12"),
+                ("Tokyo Marine Holdings", "2026-03-23"),
+            ],
+            "tickers_cnbc": self.TICKERS.copy(),
+        }
+
+    def cotizaciones(self):
+        return {
+            "fecha": "2026-12-11",
+            "fecha_fx": "2026-12-11",
+            "fx": 150.0,
+            "precios": {
+                "8058.T": 1530.0,
+                "8001.T": 1515.0,
+                "8031.T": 1485.0,
+                "8002.T": 1500.0,
+                "8053.T": 1545.0,
+                "8766.T": 505.0,
+            },
+        }
+
+    def test_catalogo_contiene_las_seis_posiciones_y_fuentes_primarias(self):
+        posiciones = app.cargar_posiciones_brk_japon()
+        self.assertEqual({x["ticker"] for x in posiciones}, set(self.TICKERS))
+        self.assertEqual(len(posiciones), 6)
+        datos = {x["ticker"]: x for x in posiciones}
+        self.assertEqual(datos["8053.T"]["factor_split"], 4)
+        self.assertEqual(datos["8766.T"]["factor_split"], 15)
+        self.assertEqual(datos["8001.T"]["factor_split"], 1)
+        self.assertIn("no verificó independientemente", datos["8001.T"]["calidad_fuente"])
+        self.assertIn("No es confirmación", datos["8766.T"]["calidad_fuente"])
+        self.assertTrue(all(str(x["url"]).startswith("https://") for x in posiciones))
+
+    def test_sustituye_con_cantidad_oficial_precio_y_fx_del_mismo_cierre(self):
+        out = app.integrar_posiciones_brk_japon(self.datos_brk(), self.registros(), self.cotizaciones())
+        self.assertAlmostEqual(out["w"]["8058.T"], 1.02)
+        self.assertAlmostEqual(out["w"]["8001.T"], 1.01)
+        self.assertAlmostEqual(out["w"]["8031.T"], 0.99)
+        self.assertAlmostEqual(out["w"]["8053.T"], 1.03)
+        self.assertEqual(out["japon_fecha"], out["japon_fecha_fx"])
+        self.assertAlmostEqual(out["pub"], 60_600.0)
+        self.assertAlmostEqual(out["pv"], 83.94)
+        self.assertEqual(out["japon_reemplazos"], 6)
+        self.assertAlmostEqual(float(out["w"].sum()) + out["ef"] + out["pv"], 100.0)
+        ajustadas = {x["ticker"]: x["acciones_ajustadas"] for x in out["japon"]}
+        self.assertEqual(ajustadas["8053.T"], 1000)
+        self.assertEqual(ajustadas["8766.T"], 3000)
+        self.assertEqual(out["japon"][0]["fecha_precio"], "2026-12-11")
+
+    def test_diferencia_mayor_a_cinco_por_ciento_conserva_cnbc_y_advierte(self):
+        datos = self.datos_brk()
+        cotizaciones = self.cotizaciones()
+        cotizaciones["precios"]["8058.T"] = 1600.0
+        out = app.integrar_posiciones_brk_japon(datos, self.registros(), cotizaciones)
+        self.assertAlmostEqual(out["w"]["8058.T"], 1.0)
+        self.assertTrue(any("8058.T" in alerta for alerta in out["japon_alertas"]))
+        self.assertEqual(out["japon_reemplazos"], 5)
+
+    def test_cantidad_oficial_anterior_a_cnbc_no_reemplaza(self):
+        registros = self.registros()
+        registros[0]["fecha_cantidad"] = "2026-04-29"
+        out = app.integrar_posiciones_brk_japon(self.datos_brk(), registros, self.cotizaciones())
+        self.assertAlmostEqual(out["w"]["8058.T"], 1.0)
+        self.assertEqual(out["japon"][0]["decision"], "CNBC más reciente")
+        self.assertEqual(out["japon_reemplazos"], 5)
+
+    def test_falla_si_cnbc_omite_o_duplica_un_ticker_japones(self):
+        datos = self.datos_brk()
+        datos["tickers_cnbc"].remove("8058.T")
+        with self.assertRaisesRegex(RuntimeError, "exactamente una fila"):
+            app.integrar_posiciones_brk_japon(datos, self.registros(), self.cotizaciones())
+        datos = self.datos_brk()
+        datos["tickers_cnbc"].append("8058.T")
+        with self.assertRaisesRegex(RuntimeError, "duplicados"):
+            app.integrar_posiciones_brk_japon(datos, self.registros(), self.cotizaciones())
+
+    def test_falla_si_precio_y_tipo_de_cambio_no_comparten_fecha(self):
+        cotizaciones = self.cotizaciones()
+        cotizaciones["fecha_fx"] = "2026-12-10"
+        with self.assertRaisesRegex(RuntimeError, "misma fecha"):
+            app.integrar_posiciones_brk_japon(self.datos_brk(), self.registros(), cotizaciones)
+
+    def test_usa_fecha_especifica_cnbc_de_cada_empresa(self):
+        datos = self.datos_brk()
+        fechas = {
+            ticker: app._fecha_cnbc_japon(datos, posicion)
+            for ticker, posicion in zip(self.TICKERS, self.registros())
+        }
+        self.assertEqual(fechas["8031.T"], "2025-09-30")
+        self.assertEqual(fechas["8766.T"], "2026-03-23")
+        self.assertEqual(fechas["8002.T"], "2026-05-01")
+
+
+
 class ConsolidacionTests(unittest.TestCase):
     def fuentes(self, spy=None, qqq=None):
         spy = spy or {

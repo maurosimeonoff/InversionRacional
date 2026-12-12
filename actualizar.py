@@ -11,7 +11,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # CRITERIOS DE DISEÑO (leer antes de modificar; vigentes para cualquier mejora futura)
 # Objetivo: ponderación económica final de una cartera SPY + QQQ + BRK desarmando cada una en sus empresas (descomposición recursiva).
 # Forma:    una sola celda oculta (formulario) y una sola salida; la salida es una página HTML autosuficiente (datos embebidos, Plotly por CDN).
-# Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Privados BRK", "Resto", "Símbolo"); mayúscula solo inicial.
+# Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Residual BRK", "Resto", "Símbolo"); mayúscula solo inicial.
 # Números: miles con coma y decimales con punto (1,234.56); conservar decimales y cifras significativas justificadas por la fuente y el contexto; evitar redondeos que oculten información o precisión ficticia.
 # Porcentajes: usar siempre "%", también para diferencias entre porcentajes y márgenes; evitar abreviaturas de puntos porcentuales en textos, gráficos, ejes o ayudas.
 # Unidades: declarar base y unidad una sola vez; evitar sufijos redundantes (por ejemplo, "x" en múltiplos). Fechas visibles: dd/mm/aaaa; ISO queda para datos y trazabilidad.
@@ -21,7 +21,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Gráficos: Ponderación (posiciones principales configurables + resto, barras verticales y acumulado) y Consolidado.
 #           Ponderación ordena todos los activos por exposición final; el selector permite ajustar cuántas posiciones se muestran. Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
-#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
+#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual BRK" =
 #           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
 # Datos:    SPY/QQQ/BRK sin valores estáticos de respaldo. FactSet conserva su histórico versionado; si falla el informe diario se muestra el error y se mantienen las observaciones válidas.
 #           SPY: archivo diario de State Street; QQQ: página oficial About, clic en See all holdings y captura de la respuesta completa (CSV/Chrome como respaldo); BRK: CNBC (se reabre la
@@ -2049,7 +2049,232 @@ def proc_brk(htmls, cuerpo):
                 cash_cambio=cash_cambio, cash_cambio_desde=cash_cambio_desde,
                 cash_neto_cambio=cash_neto_cambio, cash_neto_cambio_desde=cash_neto_cambio_desde,
                 total_cnbc=total_cnbc, dif_total=dif_total, tipo_control=tipo_control,
-                max_error_valor=max_error_valor, lineas=len(emp))
+                max_error_valor=max_error_valor, lineas=len(emp),
+                tickers_cnbc=emp["T"].astype(str).tolist(), pub_cnbc=pub,
+                pv_cnbc=(cap - pub - cash) / cap * 100)
+
+
+BRK_JAPON_ARCHIVO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "brk_japon.json")
+BRK_JAPON_TICKERS = ("8058.T", "8001.T", "8031.T", "8002.T", "8053.T", "8766.T")
+
+
+def cargar_posiciones_brk_japon():
+    """Lee el catálogo de cantidades oficiales verificadas; no completa datos faltantes."""
+    try:
+        with open(BRK_JAPON_ARCHIVO, encoding="utf-8") as archivo:
+            catalogo = json.load(archivo)
+    except (OSError, json.JSONDecodeError) as e:
+        raise RuntimeError(f"BRK Japón: no se pudo leer {BRK_JAPON_ARCHIVO}: {e}") from e
+    posiciones = catalogo.get("posiciones")
+    if catalogo.get("schema") != 1 or not isinstance(posiciones, list):
+        raise RuntimeError("BRK Japón: catálogo inexistente o con esquema inválido.")
+    tickers = [str(x.get("ticker", "")).upper() for x in posiciones if isinstance(x, dict)]
+    if len(tickers) != len(BRK_JAPON_TICKERS) or set(tickers) != set(BRK_JAPON_TICKERS):
+        raise RuntimeError("BRK Japón: el catálogo debe contener una única entrada para cada uno de los seis tickers.")
+    return posiciones
+
+
+def descargar_cotizaciones_brk_japon(posiciones):
+    """Obtiene un cierre JPY común y USD/JPY del mismo día calendario."""
+    yf = _yf()
+    tickers = [str(x["ticker_yahoo"]) for x in posiciones]
+    datos = yf.download(
+        tickers, period="15d", interval="1d", auto_adjust=False, actions=False,
+        group_by="ticker", progress=False, threads=True,
+    )
+    cambio = yf.download(
+        "JPY=X", period="15d", interval="1d", auto_adjust=False, actions=False,
+        progress=False, threads=False,
+    )
+
+    def cierre_diario(tabla, ticker):
+        if tabla is None or tabla.empty:
+            raise RuntimeError(f"Yahoo Finance no entregó cierres para {ticker}.")
+        if isinstance(tabla.columns, pd.MultiIndex):
+            niveles = [tabla.columns.get_level_values(i) for i in range(tabla.columns.nlevels)]
+            if ticker in niveles[0]:
+                parte = tabla[ticker]
+            elif ticker in niveles[-1]:
+                parte = tabla.xs(ticker, axis=1, level=tabla.columns.nlevels - 1)
+            else:
+                raise RuntimeError(f"Yahoo Finance no incluyó {ticker}.")
+        else:
+            parte = tabla
+        if not isinstance(parte, pd.DataFrame) or "Close" not in parte.columns:
+            raise RuntimeError(f"Yahoo Finance no informó Close para {ticker}.")
+        serie = pd.to_numeric(parte["Close"], errors="coerce").dropna()
+        fechas = pd.to_datetime(serie.index, errors="coerce")
+        validas = ~fechas.isna()
+        serie = serie.loc[validas].copy()
+        fechas = fechas[validas]
+        if getattr(fechas, "tz", None) is not None:
+            fechas = fechas.tz_localize(None)
+        serie.index = fechas.strftime("%Y-%m-%d")
+        serie = serie[~serie.index.duplicated(keep="last")]
+        return serie[serie > 0]
+
+    series = {ticker: cierre_diario(datos, ticker) for ticker in tickers}
+    usd_jpy = cierre_diario(cambio, "JPY=X")
+    comunes = set(usd_jpy.index)
+    for serie in series.values():
+        comunes.intersection_update(serie.index)
+    if not comunes:
+        raise RuntimeError("BRK Japón: no existe una fecha común de cierre para los seis activos y USD/JPY.")
+    fecha = max(comunes)
+    precios = {ticker: float(serie.loc[fecha]) for ticker, serie in series.items()}
+    fx = float(usd_jpy.loc[fecha])
+    if not np.isfinite(fx) or fx <= 0 or any(not np.isfinite(x) or x <= 0 for x in precios.values()):
+        raise RuntimeError("BRK Japón: Yahoo Finance devolvió precios o tipo de cambio inválidos.")
+    return {"fecha": fecha, "fecha_fx": fecha, "fx": fx, "precios": precios, "fuente_fx": "JPY=X"}
+
+
+def _fecha_cnbc_japon(datos_brk, posicion):
+    """Devuelve la fecha específica CNBC de la empresa o el corte general del 13F."""
+    def normalizar(texto):
+        return unicodedata.normalize("NFKD", str(texto)).encode("ascii", "ignore").decode("ascii").lower()
+
+    alias = [normalizar(x) for x in posicion.get("aliases_cnbc", [])]
+    coincidencias = {
+        fecha for nombre, fecha in datos_brk.get("exc", [])
+        if fecha and any(a and a in normalizar(nombre) for a in alias)
+    }
+    if len(coincidencias) > 1:
+        raise RuntimeError(f"BRK Japón {posicion['ticker']}: CNBC informa fechas específicas ambiguas: {sorted(coincidencias)}.")
+    fecha = next(iter(coincidencias), datos_brk.get("f13"))
+    if not fecha:
+        raise RuntimeError(f"BRK Japón {posicion['ticker']}: no se pudo determinar la fecha de la cantidad CNBC.")
+    return fecha
+
+
+def integrar_posiciones_brk_japon(datos_brk, posiciones, cotizaciones):
+    """Sustituye CNBC solo con cantidad oficial igual o más reciente y diferencia no material."""
+    esperados = set(BRK_JAPON_TICKERS)
+    tickers_cnbc = [str(x).upper() for x in datos_brk.get("tickers_cnbc", [])]
+    conteo = {ticker: tickers_cnbc.count(ticker) for ticker in esperados}
+    faltantes = sorted(t for t, cantidad in conteo.items() if cantidad == 0)
+    duplicados = sorted(t for t, cantidad in conteo.items() if cantidad > 1)
+    if faltantes or duplicados:
+        raise RuntimeError(
+            "BRK Japón: CNBC debe incluir exactamente una fila para cada posición. "
+            f"Faltantes={faltantes or 'ninguno'}; duplicados={duplicados or 'ninguno'}. "
+            "No se permite que una omisión aumente silenciosamente el residual."
+        )
+
+    if not isinstance(cotizaciones, dict):
+        raise RuntimeError("BRK Japón: cotizaciones ausentes.")
+    fecha_precio, fecha_fx = cotizaciones.get("fecha"), cotizaciones.get("fecha_fx")
+    fx = float(cotizaciones.get("fx", 0) or 0)
+    precios = cotizaciones.get("precios", {})
+    if not fecha_precio or fecha_precio != fecha_fx:
+        raise RuntimeError("BRK Japón: el cierre de acciones y USD/JPY debe corresponder a la misma fecha.")
+    if not np.isfinite(fx) or fx <= 0 or not isinstance(precios, dict):
+        raise RuntimeError("BRK Japón: tipo de cambio o precios inválidos.")
+    if set(str(k).upper() for k in precios) != esperados:
+        raise RuntimeError("BRK Japón: falta al menos una cotización de los seis tickers.")
+
+    pesos = datos_brk["w"].astype(float).copy()
+    cap = float(datos_brk["cap"])
+    pub_cnbc = float(datos_brk["pub"])
+    efectivo = float(datos_brk["cash"])
+    if cap <= 0 or pub_cnbc < 0 or efectivo < 0:
+        raise RuntimeError("BRK Japón: capitalización, cotizadas o efectivo incompatibles.")
+
+    auditoria, alertas = [], []
+    delta_publicas = 0.0
+    por_ticker = {str(x["ticker"]).upper(): x for x in posiciones}
+    for ticker in BRK_JAPON_TICKERS:
+        posicion = por_ticker[ticker]
+        fecha_oficial = str(posicion.get("fecha_cantidad", ""))
+        fecha_cnbc = _fecha_cnbc_japon(datos_brk, posicion)
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha_oficial) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha_cnbc):
+            raise RuntimeError(f"BRK Japón {ticker}: fecha de cantidad oficial o CNBC inválida.")
+        acciones = float(posicion.get("acciones", 0))
+        factor = float(posicion.get("factor_split", 1))
+        fecha_split = posicion.get("fecha_split_efectiva")
+        if fecha_split and fecha_split > AHORA.strftime("%Y-%m-%d"):
+            factor = 1.0
+        if not np.isfinite(acciones) or acciones <= 0 or not np.isfinite(factor) or factor <= 0:
+            raise RuntimeError(f"BRK Japón {ticker}: cantidad o factor de split inválido.")
+        acciones_ajustadas = acciones * factor
+        precio_jpy = float(precios[ticker])
+        valor_oficial = acciones_ajustadas * precio_jpy / fx
+        valor_cnbc = float(pesos.loc[ticker]) * cap / 100
+        if valor_oficial <= 0 or valor_cnbc <= 0:
+            raise RuntimeError(f"BRK Japón {ticker}: valor oficial o valor CNBC no positivo.")
+        diferencia = (valor_oficial / valor_cnbc - 1) * 100
+
+        decision = "CNBC más reciente"
+        if fecha_oficial >= fecha_cnbc:
+            if abs(diferencia) > 5.0:
+                decision = "revisión manual; se conserva CNBC"
+                alertas.append(
+                    f"{ticker}: diferencia de {diferencia:+.2f}% frente a CNBC; se conserva CNBC hasta revisar la discrepancia."
+                )
+            else:
+                decision = "reemplaza CNBC"
+                nuevo_peso = valor_oficial / cap * 100
+                delta_publicas += valor_oficial - valor_cnbc
+                pesos.loc[ticker] = nuevo_peso
+
+        auditoria.append({
+            "ticker": ticker,
+            "nombre": posicion.get("nombre", ticker),
+            "acciones_informadas": acciones,
+            "factor_split": factor,
+            "acciones_ajustadas": acciones_ajustadas,
+            "fecha_oficial": fecha_oficial,
+            "fecha_cnbc": fecha_cnbc,
+            "fecha_precio": fecha_precio,
+            "fecha_fx": fecha_fx,
+            "precio_jpy": precio_jpy,
+            "usd_jpy": fx,
+            "valor_oficial_usd": valor_oficial,
+            "valor_cnbc_usd": valor_cnbc,
+            "diferencia_pct": diferencia,
+            "decision": decision,
+            "fuente": posicion.get("url"),
+            "calidad_fuente": posicion.get("calidad_fuente", ""),
+        })
+
+    publicas = pub_cnbc + delta_publicas
+    residual = (cap - publicas - efectivo) / cap * 100
+    if residual < -1e-8:
+        raise RuntimeError("BRK Japón: las sustituciones dejan un residual negativo; se rechaza la actualización.")
+    if abs(float(pesos.sum()) * cap / 100 - publicas) > max(1.0, cap * 1e-9):
+        raise RuntimeError("BRK Japón: las ponderaciones no concilian con el valor público consolidado.")
+    efectivo_pct = efectivo / cap * 100
+    if abs(float(pesos.sum()) + efectivo_pct + residual - 100) > 1e-6:
+        raise RuntimeError("BRK Japón: cotizadas + efectivo bruto + residual no cierran en 100%.")
+
+    datos_brk = dict(datos_brk)
+    datos_brk.update(
+        w=pesos,
+        pub_cnbc=pub_cnbc,
+        pv_cnbc=float(datos_brk.get("pv_cnbc", (cap - pub_cnbc - efectivo) / cap * 100)),
+        pub=publicas,
+        pv=residual,
+        ef=efectivo_pct,
+        japon=auditoria,
+        japon_alertas=alertas,
+        japon_fecha=fecha_precio,
+        japon_fecha_fx=fecha_fx,
+        japon_reemplazos=sum(x["decision"] == "reemplaza CNBC" for x in auditoria),
+    )
+
+    print("\\nBRK Japón · comparación CNBC vs. fuente oficial")
+    print("Ticker | CNBC al | Oficial al | Acciones ajustadas | Precio JPY | USD/JPY | Valor oficial USD | Valor CNBC USD | Dif. | Decisión")
+    for x in auditoria:
+        print(
+            f"{x['ticker']} | {x['fecha_cnbc']} | {x['fecha_oficial']} | "
+            f"{x['acciones_ajustadas']:,.0f} | {x['precio_jpy']:,.3f} | {x['usd_jpy']:,.4f} | "
+            f"{x['valor_oficial_usd']:,.0f} | {x['valor_cnbc_usd']:,.0f} | "
+            f"{x['diferencia_pct']:+.2f}% | {x['decision']}"
+        )
+    print(
+        f"BRK residual: {datos_brk.get('pv_cnbc', 0):.2f}% CNBC → {residual:.2f}% "
+        f"con {datos_brk['japon_reemplazos']} reemplazos oficiales."
+    )
+    return datos_brk
 
 BRK_SEGMENTOS = ("BNSF", "Energía (BHE)", "Manufactura", "Servicios y comercio minorista", "Pilot",
                  "McLane", "Seguros, corporativo y otros")
@@ -4897,7 +5122,7 @@ const AYUDA_PANTALLAS={
     premisas:'<ul><li>Óptimo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación ni garantiza resultados futuros. Es long-only, rebalancea cada año y descuenta 0,1815%.</li></ul>'
   },
   4:{
-    titulo:'Privados',
+    titulo:'Residual',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
     para:'<ul><li>El directorio reúne los negocios que Berkshire identifica y enlaza en su sitio oficial; cada nombre abre su referencia corporativa.</li><li>Una subsidiaria es un negocio bajo control de Berkshire, que puede compartir su propiedad con otros accionistas.</li></ul>',
     lectura:'<ul><li>Control no significa propiedad total ni se define mediante un porcentaje único aplicable a todos los casos.</li><li>El directorio agrupa nombres enlazados; no equivale a un inventario completo de sociedades legales ni a un mapa de participaciones.</li></ul>',
@@ -5173,7 +5398,7 @@ let vistaConsolidado='macro',consolidadoAutoTimer=0,consolidadoAutoCompletado=fa
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
-  COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
+  COL={'Efectivo':token('--cash'),'Residual BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{
   if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};
   return {...pesosBaseCartera};
@@ -5271,7 +5496,7 @@ function seleccionarFuenteMacro(etiqueta){
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
   for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Privados BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Residual BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -5343,7 +5568,7 @@ function renderDetalle(c){
   if(!tabla)return;
   const sectorRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
   const baseRows=industryDrill?sectorRows.filter(r=>(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industryDrill):sectorRows;
-  const sectorClave=r=>['Efectivo','Privados BRK'].includes(r.l)||r.sector==='No aplica'?'No aplica':r.sector||'No aplica';
+  const sectorClave=r=>['Efectivo','Residual BRK'].includes(r.l)||r.sector==='No aplica'?'No aplica':r.sector||'No aplica';
   const sectores=[...new Set(baseRows.map(sectorClave))].sort((a,b)=>a==='No aplica'?-1:b==='No aplica'?1:a.localeCompare(b,'es'));
   const industrias=[...new Set(baseRows.map(r=>r.industria||'—'))].sort((a,b)=>a.localeCompare(b,'es'));
   if(filtrosDetalle.sector&&!sectores.includes(filtrosDetalle.sector))filtrosDetalle.sector='';
@@ -5377,8 +5602,8 @@ function renderDetalle(c){
   const selectFuente='<select class="table-filter" data-filter="fuente" aria-label="Filtrar por fuentes">'+fuentes.map(([v,l])=>'<option value="'+v+'"'+(filtrosDetalle.fuente===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   const filasHtml=filas.map((r,i)=>{
     const fuentesFila=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
-    const textoSimbolo=r.l==='Privados BRK'?'Privados':r.t;
-    const tituloEnlace=r.l==='Privados BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
+    const textoSimbolo=r.l==='Residual BRK'?'Residual':r.t;
+    const tituloEnlace=r.l==='Residual BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
     const simbolo=r.ir?'<a class="ticker-ir" href="'+escHtml(r.ir)+'"'+(String(r.ir).startsWith('https://')?' target="_blank" rel="noopener noreferrer"':'')+' title="'+tituloEnlace+'">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
     const empresa=r.n,sector=sectorClave(r)==='No aplica'?'—':sectorClave(r),industria=r.industria||'—';
     return '<tr><td>'+String(i+1)+'</td><td>'+simbolo+'</td><td title="'+escHtml(empresa)+'">'+escHtml(empresa)+'</td><td title="'+escHtml(sector)+'">'+escHtml(sector)+'</td><td title="'+escHtml(industria)+'">'+escHtml(industria)+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+fuentesFila+'</td></tr>';
@@ -5434,13 +5659,13 @@ function render(){
   const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
   $('topCoverage').value=String(coberturaEntera);$('topCoverageRange').value=String(coberturaEntera);
   $('topCoverage').title='Cobertura real: '+fmtN(cobertura,2)+'%';
-  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
+  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Residual BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
-  if(visibleRows.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados');
+  if(visibleRows.some(r=>r.l==='Residual BRK'))clasesSector.push('Residual');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
   $('s3').textContent=clasesSector.join(' + ');
-  const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
+  const etiquetas=visibles.map(r=>r.l==='Residual BRK'?'Residual':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
   visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0);});
   const maxEtiquetas=Math.min(cantidad,18);
@@ -5491,7 +5716,7 @@ function render(){
     const porSector=new Map();
     visibleRows.forEach(r=>{
       if(r.sector==='No aplica')return;
-      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector||'Sin clasificar';
+      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Residual BRK'?'Residual BRK':r.sector||'Sin clasificar';
       if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0});
       const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
@@ -5508,9 +5733,9 @@ function render(){
       const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3'),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
       dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }else{
-      const lb=gruposSector.map(g=>g.sector==='Privados BRK'?'Privados':g.sector),vl=gruposSector.map(g=>g.T);
+      const lb=gruposSector.map(g=>g.sector==='Residual BRK'?'Residual':g.sector),vl=gruposSector.map(g=>g.T);
       const infoSector=gruposSector.map(g=>detalleOrigen(g));
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Privados'?'Privados BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Residual'?'Residual BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }
   }
   conectarHover('g3','pie');
@@ -5521,7 +5746,7 @@ function render(){
     if(sectorDrill){entrarIndustria(etiqueta);return;}
     if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);
   });
-const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
+const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Residual BRK');
   const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
    '<tr><td>Efectivo / residual BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
@@ -9626,9 +9851,13 @@ async def construir():
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
     S, Q, B = proc_spy(raw["spy"]), proc_qqq(*raw["qqq"]), proc_brk(*raw["brk"])
+    posiciones_japon = cargar_posiciones_brk_japon()
+    tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
     # Los dos ETF publican posiciones diarias. Si alguna descarga quedó en caché,
     # no se presenta como vigente: se fuerza una nueva captura en la próxima corrida.
     validar_vigencia_holdings(S["fecha"], "SPY · State Street")
+    cotizaciones_japon = await tarea_cotizaciones_japon
+    B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     industrias = resolver_industrias(D["t"], industrias_previas)
@@ -9655,6 +9884,7 @@ async def construir():
     fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), "Posiciones diarias oficiales") +
               fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4), "Fecha efectiva informada por la fuente") +
               fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
+              fila("BRK · Japón", dmy(B["japon_fecha"]), "Seis posiciones valoradas en JPY y convertidas con USD/JPY en la misma fecha") +
               fila("BRK · efectivo bruto", dmy(B["fecha_efectivo"]) + ant(B["fecha_efectivo"]),
                    fmt_mil_millones(B["cash"]) + fmt_variacion(B["cash_cambio"], B["cash_cambio_desde"]) + " · incluye Rail; usado en el desglose") +
               fila("BRK · efectivo neto", dmy(B["fecha_efectivo"]),
@@ -9674,17 +9904,18 @@ async def construir():
         )
         negocios = contar_negocios(subs)
         titulo_privados = f"Privados: {negocios} {'negocio privado' if negocios == 1 else 'negocios privados'} de Berkshire Hathaway"
+    pub_base_cnbc = float(B.get("pub_cnbc", B["pub"]))
     if B["total_cnbc"] is not None:
         dif = B["dif_total"]
         ctrl = (
             f"<li><b>Control contra CNBC:</b> {B['lineas']} posiciones; "
-            f"suma US$ {B['pub']/1e9:.1f} mil millones frente a TOTAL US$ {B['total_cnbc']/1e9:.1f} mil millones; "
+            f"suma CNBC US$ {pub_base_cnbc/1e9:.1f} mil millones frente a TOTAL US$ {B['total_cnbc']/1e9:.1f} mil millones; "
             f"diferencia {dif:.2f}% (tolerancia máxima {TOL_TOTAL_BRK:.1f}%).</li>"
         )
     else:
         ctrl = (
             f"<li><b>Control de posiciones CNBC:</b> {B['lineas']} registros; "
-            f"valor agregado US$ {B['pub']/1e9:.1f} mil millones. "
+            f"valor agregado CNBC US$ {pub_base_cnbc/1e9:.1f} mil millones. "
             f"Se verificó Holdings × Mkt. price contra Value en cada fila "
             f"(desvío máximo {B['max_error_valor']:.3f}%; tolerancia {TOL_VALOR_BRK:.2f}%). "
             f"CNBC dejó TOTAL sin importe; no se usa su columna Pct of portfolio porque no constituye "
@@ -9694,11 +9925,13 @@ async def construir():
         "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
         "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
-        "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
+        "<li><b>Residual BRK:</b> capitalización − posiciones públicas (incluidas las seis japonesas) − efectivo bruto; es implícito y puede absorber pasivos, impuestos diferidos y diferencias de medición. No es valor contable ni una valuación independiente de los negocios privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
         "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario; el remanente se resume como resto. Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
     alertas = []
+    for alerta_japon in B.get("japon_alertas", []):
+        alertas.append(f"<li><b>BRK Japón:</b> {escape(alerta_japon)}</li>")
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
     if gap["Q"] > 1e-6: alertas.append(f"<li><b>QQQ:</b> {gap['Q']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
     if gap["raro"] > 0: alertas.append(f"<li><b>SPY:</b> {gap['raro']:.2f}% corresponde a posiciones especiales; se conserva como categoría explícita.</li>")
@@ -9706,6 +9939,7 @@ async def construir():
     if gap["sin_tna_S"] > 0: alertas.append(f"<li><b>SPY:</b> {gap['sin_tna_S']:.4f}% de efectivo o dividendos pendientes se ponderó desde el valor de mercado porque la fuente no informó %TNA; las demás ponderaciones se ajustaron proporcionalmente.</li>")
     if gap["sin_tna_Q"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['sin_tna_Q']:.4f}% de dividendos pendientes sin %TNA se ponderó desde el valor de mercado y se mantiene por separado de efectivo y colaterales; las demás ponderaciones se ajustaron proporcionalmente.</li>")
     salvedades = ("<ul><li><b>Efectivo BRK:</b> el desglose usa el bruto consolidado (incluye Rail); el neto sin Rail y menos T-Bills a pagar es informativo.</li>"
+        "<li><b>Japón BRK:</b> las cantidades se contrastan con documentos de National Indemnity y comunicaciones de los emisores; se ajustan por splits y se valoran con cierres en yenes. Solo reemplazan CNBC cuando la fecha oficial es igual o posterior y la diferencia no supera 5%; discrepancias mayores quedan en CNBC y se advierten.</li>"
         "<li><b>Fechas BRK:</b> efectivo del último balance y acciones al último cierre; el residual absorbe el desfase.</li>"
         "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"
         "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
