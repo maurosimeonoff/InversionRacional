@@ -443,6 +443,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 controlsVisibility: style('.fin-splash-controls').visibility,
                 buttonDisplay: style('#finSplashPause').display,
                 buttonVisibility: style('#finSplashPause').visibility,
+                buttonOpacity: style('#finSplashPause').opacity,
+                buttonPointerEvents: style('#finSplashPause').pointerEvents,
                 buttonAriaLabel: document.getElementById('finSplashPause').getAttribute('aria-label'),
                 buttonDisabled: document.getElementById('finSplashPause').disabled
             };
@@ -454,7 +456,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(estado["controlsDisplay"], "flex")
         self.assertEqual(estado["controlsVisibility"], "hidden")
         self.assertEqual(estado["buttonDisplay"], "flex")
-        self.assertEqual(estado["buttonVisibility"], "hidden")
+        self.assertEqual(estado["buttonOpacity"], "0")
+        self.assertEqual(estado["buttonPointerEvents"], "none")
         self.assertEqual(estado["buttonAriaLabel"], "Ingresando")
         self.assertTrue(estado["buttonDisabled"])
         self.assertEqual(page.locator("#finSplashCount").evaluate("el => getComputedStyle(el).display"), "none")
