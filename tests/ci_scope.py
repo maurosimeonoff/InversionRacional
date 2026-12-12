@@ -20,6 +20,7 @@ APP_SOURCE_FILES = {"actualizar.py", "narrativa.py"}
 
 SUPPORT_FILES = {
     ".github/workflows/actualizar.yml",
+    ".github/workflows/backfill-factset.yml",
     ".github/workflows/publicar.yml",
     ".github/workflows/backfill_factset_ttm.yml",  # workflow retirado; su eliminación es metadata
     ".github/ultima_fuente_publicada.sha",

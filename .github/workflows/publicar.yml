@@ -31,6 +31,8 @@ on:
       - docs/media/**
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
+      - .github/workflows/backfill-factset.yml
+      - .github/workflows/backfill-factset.yml
       - '!docs/index.html'
       - '!docs/ultima_publicacion.json'
       - '!docs/ganancias_sp500_auditoria.csv'

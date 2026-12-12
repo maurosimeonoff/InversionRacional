@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: actualizar
+  group: actualizar-v3
   cancel-in-progress: false
 
 jobs:
