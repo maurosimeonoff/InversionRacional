@@ -1303,7 +1303,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             self.assertGreaterEqual(geometry["quote"]["y"],geometry["kicker"]["bottom"]-1,(viewport,geometry))
             self.assertGreaterEqual(geometry["source"]["y"],geometry["quote"]["bottom"]-1,(viewport,geometry))
             self.assertGreaterEqual(geometry["pause"]["y"],geometry["source"]["bottom"]-1,(viewport,geometry))
-            self.assertLessEqual(geometry["status"]["y"],geometry["pause"]["bottom"],(viewport,geometry))
+            self.assertGreaterEqual(geometry["status"]["y"],geometry["pause"]["bottom"],(viewport,geometry))
             self.assertGreaterEqual(geometry["status"]["bottom"],geometry["pause"]["y"],(viewport,geometry))
             self.assertEqual(geometry["copyTransform"],"none",(viewport,geometry))
             self.assertLessEqual(geometry["quoteOverflow"],1,(viewport,geometry))
