@@ -4557,35 +4557,52 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
 }
 
-/* Narrativa: dos paneles editoriales de una sola pantalla. */
+/* Narrativa integrada: ranking editorial y detalle desplegable en una sola vista. */
 #w .narrativa-view{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;padding:3px 2px}
 #w .narrativa-head{flex:0 0 auto}
-#w .narrativa-head h1{margin:0 12px 5px 0}
-#w .narrativa-head .sub{margin:0 0 8px;color:#A2A2A0}
-#w .narrativa-state{flex:0 0 auto;min-height:17px;color:#A2A2A0;font-size:11.5px;line-height:1.35;margin:0 0 4px}
+#w .narrativa-head h1{margin:0 12px 4px 0}
+#w .narrativa-head .sub{margin:0 0 7px;color:#A2A2A0;font-size:12px}
+#w .narrativa-state{flex:0 0 auto;min-height:16px;color:#A2A2A0;font-size:11px;line-height:1.3;margin:0 0 4px}
 #w .narrativa-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;border-top:1px solid rgba(166,157,180,.2)}
-#w .narrativa-table{width:100%;border-collapse:collapse;table-layout:auto}
-#w .narrativa-table th{text-align:left!important;position:sticky;top:0;z-index:1;padding:7px 9px;background:#15111E;color:#D4CCDE;border-bottom:1px solid #A100FF;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-#w .narrativa-table td{text-align:left!important;padding:8px 9px;border-bottom:1px solid rgba(166,157,180,.16);font-size:13px;line-height:1.35;vertical-align:middle}
-#w .narrativa-table td:first-child{width:112px;white-space:nowrap;color:#A2A2A0;font-variant-numeric:tabular-nums;font-size:12px}
-#w .narrativa-table a{color:#F5F1FA;text-decoration:none}
-#w .narrativa-table a:hover,#w .narrativa-table a:focus-visible{color:#D5A9FF;text-decoration:underline}
-#w .narrativa-foot{flex:0 0 auto;padding-top:7px;color:#777080;font-size:10.5px;line-height:1.35}
+#w .narrativa-table{width:100%;border-collapse:collapse;table-layout:fixed}
+#w .narrativa-table th{text-align:left!important;position:sticky;top:0;z-index:2;padding:7px 8px;background:#15111E;color:#D4CCDE;border-bottom:1px solid #A100FF;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+#w .narrativa-table td{text-align:left!important;padding:7px 8px;border-bottom:1px solid rgba(166,157,180,.16);font-size:12.5px;line-height:1.35;vertical-align:middle}
+#w .narrativa-table th:nth-child(1),#w .narrativa-table td:nth-child(1){width:88px}
+#w .narrativa-table th:nth-child(3),#w .narrativa-table td:nth-child(3){width:76px;text-align:center!important}
+#w .narrativa-table th:nth-child(4),#w .narrativa-table td:nth-child(4){width:108px}
+#w .narrativa-table th:nth-child(5),#w .narrativa-table td:nth-child(5){width:86px;white-space:nowrap}
+#w .narrativa-score{font-variant-numeric:tabular-nums;font-weight:700;color:#F3EAFB;white-space:nowrap}
+#w .narrativa-delta{display:block;margin-top:2px;color:#92899C;font-size:10px;font-weight:500}
+#w .narrativa-delta.up{color:#8AAE9A}
+#w .narrativa-delta.down{color:#C58D82}
+#w .narrativa-theme{display:block;color:#D5A9FF;font-size:10px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;margin-bottom:2px}
+#w .narrativa-conclusion{color:#F5F1FA;font-weight:500}
+#w .narrativa-new{display:inline-block;margin-left:5px;padding:1px 4px;border:1px solid rgba(161,0,255,.55);border-radius:3px;color:#D5A9FF;font-size:9px;letter-spacing:.04em;vertical-align:1px}
+#w .narrativa-media{font-variant-numeric:tabular-nums;color:#E1D7EB;font-weight:650}
+#w .narrativa-spark{height:24px;display:flex;align-items:flex-end;gap:3px;min-width:82px}
+#w .narrativa-spark i{display:block;flex:1 1 0;min-width:4px;border-radius:2px 2px 0 0;background:#8C75A5;opacity:.9}
+#w .narrativa-last{white-space:nowrap;color:#D4CCDE;font-size:11px;font-variant-numeric:tabular-nums}
+#w .narrativa-main-row{cursor:pointer}
+#w .narrativa-main-row:hover td{background:rgba(161,0,255,.055)}
+#w .narrativa-detail-row[hidden]{display:none}
+#w .narrativa-detail-row td{padding:8px 12px 10px 104px;background:rgba(255,255,255,.025);border-bottom:1px solid rgba(166,157,180,.25)}
+#w .narrativa-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px}
+#w .narrativa-article{min-width:0;color:#B8AFBF;font-size:11px;line-height:1.35}
+#w .narrativa-article a{color:#F1EAF8;text-decoration:none}
+#w .narrativa-article a:hover,#w .narrativa-article a:focus-visible{color:#D5A9FF;text-decoration:underline}
+#w .narrativa-level{display:inline-block;min-width:17px;margin-right:5px;text-align:center;border:1px solid rgba(161,0,255,.42);border-radius:3px;color:#D5A9FF;font-size:9px;font-weight:700}
+#w .narrativa-foot{flex:0 0 auto;padding-top:6px;color:#777080;font-size:10px;line-height:1.3}
 #w .narrativa-empty{padding:18px 10px!important;color:#A2A2A0!important;text-align:center!important}
-#w .narrativa-thermo td:first-child{width:auto;min-width:170px;white-space:normal;color:#F5F1FA}
-#w .narrativa-thermo td:nth-child(2),#w .narrativa-thermo td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums;color:#D4CCDE}
-#w .narrativa-thermo td:nth-child(4){white-space:nowrap;font-size:12px}
-#w .narrativa-topic-meta{display:block;margin-top:3px;color:#8F8799;font-size:10.5px}
-#w .narrativa-trend-up{color:#8AAE9A!important}
-#w .narrativa-trend-down{color:#C58D82!important}
-#w .narrativa-trend-flat{color:#A2A2A0!important}
-#w .narrativa-spark{height:23px;display:flex;align-items:flex-end;gap:2px;min-width:88px}
-#w .narrativa-spark i{display:block;flex:1 1 0;min-width:3px;border-radius:2px 2px 0 0;background:#8C75A5;opacity:.85}
-@media(max-width:760px){
- #w .narrativa-table td{padding:7px 6px;font-size:12px}
- #w .narrativa-table td:first-child{width:90px;font-size:11px}
- #w .narrativa-thermo td:first-child{min-width:120px}
- #w .narrativa-spark{min-width:55px}
+@media(max-width:900px){
+ #w .narrativa-table th{padding:6px 5px;font-size:9px}
+ #w .narrativa-table td{padding:6px 5px;font-size:11.5px}
+ #w .narrativa-table th:nth-child(1),#w .narrativa-table td:nth-child(1){width:62px}
+ #w .narrativa-table th:nth-child(3),#w .narrativa-table td:nth-child(3){width:56px}
+ #w .narrativa-table th:nth-child(4),#w .narrativa-table td:nth-child(4){width:66px}
+ #w .narrativa-table th:nth-child(5),#w .narrativa-table td:nth-child(5){width:65px}
+ #w .narrativa-spark{min-width:52px;gap:2px}
+ #w .narrativa-detail-row td{padding-left:8px}
+ #w .narrativa-detail{grid-template-columns:1fr}
 }
 </style>
 <div id="w" class="app-preparing">
@@ -4636,8 +4653,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
  <div class="nav-group"><div class="nav-heading">Narrativa</div>
-  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="leer titulares de mercados agrupados por historia y cobertura editorial."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Cables</span></button>
-  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="seguir la persistencia y la evolución de la cobertura de los temas de mercado."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7h8M8 17h8"/><circle cx="12" cy="12" r="3.2"/></svg><span>Termómetro</span></button>
+  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="seguir los temas calientes de los mercados por cobertura editorial, persistencia y actualidad."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Narrativa</span></button>
  </div>
  <div class="nav-bottom" aria-label="Preferencias">
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
@@ -4727,16 +4743,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 </section>
 <section id="p7" class="view narrativa-view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
- <div class="narrativa-head"><h1>Cables</h1><div class="sub">Historias de mercados, agrupadas por cobertura editorial.</div></div>
- <div id="narrativaCablesState" class="narrativa-state" role="status" aria-live="polite"></div>
- <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Fecha</th><th>Descripción</th></tr></thead><tbody id="narrativaCablesRows"></tbody></table></div>
- <footer id="narrativaCablesFoot" class="narrativa-foot"></footer>
-</section>
-<section id="p8" class="view narrativa-view" role="tabpanel" aria-labelledby="nav8" tabindex="-1" style="display:none">
- <div class="narrativa-head"><h1>Termómetro</h1><div class="sub">Persistencia y cambios en la cobertura de los temas.</div></div>
- <div id="narrativaThermoState" class="narrativa-state" role="status" aria-live="polite"></div>
- <div class="narrativa-table-wrap"><table class="narrativa-table narrativa-thermo"><thead><tr><th>Tema</th><th>Presencia</th><th>Cobertura</th><th>Tendencia</th><th>14 jornadas</th></tr></thead><tbody id="narrativaThermoRows"></tbody></table></div>
- <footer id="narrativaThermoFoot" class="narrativa-foot"></footer>
+ <div class="narrativa-head"><h1>Narrativa</h1><div class="sub">Temas calientes de los mercados · cobertura independiente, persistencia y actualidad de las últimas 24 horas.</div></div>
+ <div id="narrativaState" class="narrativa-state" role="status" aria-live="polite"></div>
+ <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Calor</th><th>Tema y conclusión</th><th>Medios</th><th>7 días</th><th>Último</th></tr></thead><tbody id="narrativaRows"></tbody></table></div>
+ <footer id="narrativaFoot" class="narrativa-foot"></footer>
 </section>
 
 </main>
