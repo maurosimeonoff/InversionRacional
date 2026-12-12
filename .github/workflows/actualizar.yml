@@ -73,6 +73,38 @@ jobs:
           # torch solo CPU: evita bajar las librerías CUDA en cada corrida
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r requirements-runtime.txt
+      - name: Pruebas focalizadas de captura y vigencia
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'Forzar refresco excepcional')
+        run: |
+          python - <<'PY'
+          import sys
+          import unittest
+          sys.path.insert(0, "tests")
+          from test_actualizar import GananciasSP500Tests, ProcesamientoQqqTests, VigenciaHoldingsTests
+
+          suite = unittest.TestSuite()
+          casos = {
+              GananciasSP500Tests: (
+                  "test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno",
+                  "test_parser_factset_reconoce_el_informe_semanal_del_11_12_2026",
+                  "test_parser_factset_reconoce_plantilla_antigua_2017_y_cierre_de_periodo",
+                  "test_refresco_diario_registra_un_404_sin_alterar_el_historico",
+                  "test_refresco_factset_continua_despues_de_un_error_transitorio",
+                  "test_refresco_factset_reintenta_un_404_reciente_y_captura_informe_nuevo",
+              ),
+              ProcesamientoQqqTests: (
+                  "test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion",
+                  "test_qqq_prioriza_api_oficial_directa_sobre_navegador",
+              ),
+              VigenciaHoldingsTests: (
+                  "test_acepta_el_ultimo_archivo_diario_y_rechaza_dos_ruedas_de_retraso",
+              ),
+          }
+          for clase, nombres in casos.items():
+              suite.addTests(clase(nombre) for nombre in nombres)
+          resultado = unittest.TextTestRunner(verbosity=2).run(suite)
+          raise SystemExit(0 if resultado.wasSuccessful() else 1)
+          PY
       - name: Generar página
         if: steps.gate.outputs.skip != 'true'
         run: python actualizar.py --refresh
