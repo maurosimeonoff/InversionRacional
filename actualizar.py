@@ -6691,6 +6691,7 @@ function renderNarrativa(panel){
  else renderTermometroNarrativa();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
+// Un solo manejador mantiene activas todas las rutas, incluidas Cables y Termómetro.
 const botonesPestana=Array.from(document.querySelectorAll('.nav [role="tab"]'));
 botonesPestana.forEach(boton=>{
   boton.addEventListener('click',()=>{
