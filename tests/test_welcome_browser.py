@@ -303,6 +303,31 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(guardar.is_disabled())
 
 
+    def test_narrativa_cables_y_termometro_se_abren_desde_navegacion(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        for nav, panel, rows in (
+            ("nav7", "p7", "#narrativaCablesRows"),
+            ("nav8", "p8", "#narrativaThermoRows"),
+        ):
+            page.locator(f"#{nav}").click()
+            page.wait_for_function(
+                """({nav, panel, rows}) => (
+                    document.getElementById(nav)?.getAttribute("aria-selected") === "true" &&
+                    document.getElementById(panel)?.style.display !== "none" &&
+                    document.querySelectorAll(rows + " tr").length > 0
+                )""",
+                {"nav": nav, "panel": panel, "rows": rows},
+                timeout=10000,
+            )
+            self.assertTrue(page.locator(f"#{panel}").is_visible())
+            self.assertGreater(page.locator(f"{rows} tr").count(), 0)
+            self.assertTrue(page.url.endswith("/cables" if nav == "nav7" else "/termometro"))
+
+        self.assertGreater(page.locator("#narrativaCablesRows a[href]").count(), 0)
+
     def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
         context, page = self.new_page(
             storage={
