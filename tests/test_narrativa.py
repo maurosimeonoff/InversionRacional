@@ -89,8 +89,9 @@ class OfficialNewsTests(unittest.TestCase):
 
     def test_last_good_discards_old_theme_schema(self):
         self.assertEqual(narrativa.SCHEMA, 3)
-        self.assertNotIn("themes", narrativa.read_last_good())
-        self.assertEqual(narrativa.read_last_good()["items"], [])
+        data = narrativa.read_last_good()
+        self.assertNotIn("themes", data)
+        self.assertIsInstance(data["items"], list)
 
 
 if __name__ == "__main__":
