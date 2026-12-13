@@ -145,7 +145,7 @@ jobs:
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
-          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json docs/ultima_publicacion.json.gz data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json docs/ultima_publicacion.json.gz data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_ust1y.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
           if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
           if [ -s data/sp500_forward_pe_lseg.csv ]; then
             git add data/sp500_forward_pe_lseg.csv
