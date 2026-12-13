@@ -27,6 +27,13 @@
 - Los PR solo validan; la publicación y los commits automáticos se realizan desde `main`, con concurrencia protegida.
 - Ante un fallo, inspeccionar el job y el paso exactos, corregir la causa y reintentar solo lo fallido cuando corresponda. No sumar reintentos genéricos ni ampliar pruebas por reflejo.
 
+## Presentación y lenguaje de interfaz
+- Priorizar castellano claro y consistente en todos los textos visibles; evitar anglicismos, siglas y etiquetas técnicas innecesarias. Usar «ganancia futura» y «P/G futura» en lugar de EPS/forward cuando se habla con el usuario.
+- Evitar falsa precisión: mostrar enteros para precios, niveles de índice, ganancias esperadas, múltiplos, medias y percentiles, salvo que un decimal aporte información material. Porcentajes de variación: un decimal como regla general. Mantener intacta la precisión de los datos y de los cálculos internos.
+- Mantener el mismo criterio de redondeo para un indicador en titulares, ejes, señales y tooltips.
+- En gráficos con cursor unificado, mostrar la fecha una sola vez y los valores nominales reales en los detalles. No usar base 100 salvo en comparaciones relativas cuyo propósito requiera normalizar las series.
+- Preferir una escala fija cuando una única escala sea la representación analítica correcta; evitar controles de escala redundantes. No convertir esa regla visual en un cambio del método o de los datos.
+
 ## Cierre
 - No declarar una implementación terminada hasta comprobar el commit en `main` y el resultado de GitHub Actions.
 - Si una corrida falla, revisar sus logs y resolver el bloqueo antes de cerrar el trabajo.
