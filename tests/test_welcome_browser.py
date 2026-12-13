@@ -614,7 +614,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         primera = estado(page)
         self.assertTrue(primera["cita"].strip())
         self.assertTrue(primera["fuente"])
-        self.assertEqual(primera["contador"], "111 ideas")
+        self.assertEqual(primera["contador"], "125 ideas")
         self.assertEqual(primera["clave"], "ir_buffett_citas_v2")
         self.assertNotIn("ip_hash", primera["registro"])
         self.assertFalse(page.evaluate("() => performance.getEntriesByType('resource').some(x => x.name.includes('ipify'))"))
@@ -652,7 +652,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(legado["fuente"])
         self.assertEqual(legado["musica"], "false")
 
-        # Al agotar las 111 ideas, comienza un ciclo nuevo y no repite la última.
+        # Al agotar las 125 ideas, comienza un ciclo nuevo y no repite la última.
         # Extraer la función real de actualizar.py: vive dentro de la IIFE de bienvenida.
         codigo = (ROOT / "actualizar.py").read_text(encoding="utf-8")
         inicio = codigo.index("function elegirIndiceCitaBuffett(")
@@ -663,11 +663,11 @@ class TestWelcomeBrowser(unittest.TestCase):
             let vistos = [];
             const emitidos = [];
             for (let i = 0; i < 111; i++) {
-                const seleccion = elegir(111, vistos, () => 0.5);
+                const seleccion = elegir(125, vistos, () => 0.5);
                 emitidos.push(seleccion.indice);
                 vistos = seleccion.vistos;
             }
-            const siguiente = elegir(111, vistos, () => 0.5);
+            const siguiente = elegir(125, vistos, () => 0.5);
             return {
                 cantidad: emitidos.length,
                 distintos: new Set(emitidos).size,
@@ -676,8 +676,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 vistosNuevoCiclo: siguiente.vistos
             };
         }""", selector)
-        self.assertEqual(ciclo["cantidad"], 111)
-        self.assertEqual(ciclo["distintos"], 111)
+        self.assertEqual(ciclo["cantidad"], 125)
+        self.assertEqual(ciclo["distintos"], 125)
         self.assertNotEqual(ciclo["siguiente"], ciclo["ultima"])
         self.assertEqual(ciclo["vistosNuevoCiclo"], [ciclo["siguiente"]])
 
@@ -1368,7 +1368,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         self.assertLessEqual(geometria["kickerHeight"], 16, geometria)
         self.assertAlmostEqual(geometria["countTop"], geometria["kickerTop"], delta=2, msg=str(geometria))
-        self.assertEqual(geometria["countText"], "111 ideas")
+        self.assertEqual(geometria["countText"], "125 ideas")
         self.assertEqual(geometria["status"], "Ingresás en unos segundos")
 
     def test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje(self):
