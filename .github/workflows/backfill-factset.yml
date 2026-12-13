@@ -54,7 +54,7 @@ jobs:
         if: always()
         run: |
           git rm -q --ignore-unmatch .github/backfill-factset-now
-          for f in docs/index.html docs/ultima_publicacion.json docs/ganancias_sp500_auditoria.csv \\
+          for f in docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv \\
                    data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv \\
                    data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv \\
                    data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json; do

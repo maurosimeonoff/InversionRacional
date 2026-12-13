@@ -2081,6 +2081,12 @@ class CacheYRiesgoTests(unittest.TestCase):
                 import hashlib
                 digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
                 externo = json.loads(raw)
+                ruta_gzip = os.path.join(directorio, "ultima_publicacion.json.gz")
+                with open(ruta_gzip, "rb") as archivo_gzip:
+                    raw_gzip = archivo_gzip.read()
+                import gzip
+                self.assertEqual(gzip.decompress(raw_gzip).decode("utf-8"), raw)
+                self.assertLess(len(raw_gzip), len(raw.encode("utf-8")) * 0.5)
                 ruta_citas = os.path.join(directorio, "buffett_citas.json")
                 with open(ruta_citas, encoding="utf-8") as archivo_citas:
                     raw_citas = archivo_citas.read()
@@ -2093,6 +2099,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(citas_externas, externo["CITAS_BUFFETT"])
         self.assertIn(f"ultima_publicacion.json?v={digest}", html)
         self.assertIn("crypto.subtle.digest('SHA-256'", html)
+        self.assertIn("const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=", html)
+        self.assertIn("new DecompressionStream('gzip')", html)
+        self.assertIn("const bytes=await obtenerPayloadBytes()", html)
         self.assertIn("fetch(PAYLOAD_URL,{credentials:'same-origin'})", html)
         self.assertIn("credentials:'same-origin'", html)
         self.assertIn("new TextDecoder('utf-8')", html)
@@ -2780,7 +2789,8 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     def test_gate_segundo_intento_funciona_con_fecha_de_dos_digitos_y_cron_demorado(self):
-        workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
+        with open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8") as archivo:
+            workflow = archivo.read()
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
@@ -2875,11 +2885,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const CITAS_URL='/InversionRacional/buffett_citas.json?v=__CITAS_SHA256__';", source)
         self.assertIn("const PROMESA_CITAS_BUFFETT=", source)
         self.assertIn("function mostrarCitaBuffett(citas)", source)
-        self.assertIn("async function obtenerClaveHistorialBuffett()", source)
-        self.assertIn("https://api64.ipify.org?format=json", source)
+        self.assertNotIn("obtenerClaveHistorialBuffett", source)
+        self.assertNotIn("api64.ipify.org", source)
+        self.assertNotIn("ip_hash", source)
         self.assertIn("crypto.subtle.digest('SHA-256'", source)
         self.assertIn("ir_buffett_citas_v2", source)
-        self.assertIn("ip_hash", source)
+        self.assertIn("localStorage.setItem(clave,JSON.stringify({vistos:vistos}))", source)
         self.assertIn("vistos.slice(-total)", source)
         self.assertLess(source.index("const PROMESA_CITAS_BUFFETT"), source.index("const PAYLOAD_URL"))
         self.assertIn("localStorage.removeItem(claveAnterior)", source)
@@ -2891,7 +2902,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("una nueva por cada inicio", source)
         self.assertIn("total.toLocaleString('en-US')+' ideas'", source)
         self.assertIn("['3','En tres'],['2','En dos']", source)
-        self.assertIn("const ipv4=partes.length===4&&partes.every(p=>/^\\d{1,3}$/.test(p)&&Number(p)<=255);", source)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test random Buffett welcome selection")
     def test_bienvenida_elije_ideas_aleatorias_sin_repetir_hasta_agotar_el_catalogo(self):

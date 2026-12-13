@@ -115,6 +115,7 @@ jobs:
         run: |
           python - <<'PY'
           import csv
+          import gzip
           import json
           from pathlib import Path
 
@@ -125,6 +126,9 @@ jobs:
           assert payload.is_file() and payload.stat().st_size > 100, "Payload ausente o incompleto"
           datos = json.loads(payload.read_text(encoding="utf-8"))
           assert datos.get("schema") == 1 and isinstance(datos.get("D"), dict), "Payload inválido"
+          payload_gzip = Path("docs/ultima_publicacion.json.gz")
+          assert payload_gzip.is_file() and payload_gzip.stat().st_size < payload.stat().st_size * 0.5, "Payload gzip ausente o sin compresión suficiente"
+          assert gzip.decompress(payload_gzip.read_bytes()) == payload.read_bytes(), "Payload gzip distinto del JSON canónico"
           assert ganancias.is_file() and ganancias.stat().st_size > 10, "Auditoría de Ganancias ausente"
           with ganancias.open(encoding="utf-8-sig", newline="") as archivo:
               assert next(csv.reader(archivo), []), "Auditoría de Ganancias sin encabezado"
@@ -141,7 +145,7 @@ jobs:
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
-          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json docs/ultima_publicacion.json.gz data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
           if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
           if [ -s data/sp500_forward_pe_lseg.csv ]; then
             git add data/sp500_forward_pe_lseg.csv

@@ -44,7 +44,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Interfaz: cinco pantallas operativas; la metodología se presenta como ayuda contextual por pantalla, sin pestaña independiente. Gráficos de cartera sin zoom; comparativa y ganancias permiten explorar períodos.
 # =====================================================================================================
 
-import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
+import asyncio, glob, gzip, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from html import escape, unescape
@@ -56,7 +56,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 try: from IPython.display import HTML, display, clear_output
 except ImportError: HTML = display = clear_output = None   # fuera de Jupyter no se usan
-warnings.filterwarnings("ignore")
+# Las advertencias se conservan: pueden revelar cambios de proveedores o de librerías.
 
 # ---------- constantes y utilidades ----------
 UNIF = {"GOOGL": "GOOG", "GOOG": "GOOG", "FOXA": "FOX", "FOX": "FOX", "NWSA": "NWS", "NWS": "NWS",
@@ -5095,12 +5095,25 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
 });
 const PAYLOAD_SHA256='__PAYLOAD_SHA256__';
 const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=__PAYLOAD_SHA256__';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=__PAYLOAD_SHA256__';
+async function obtenerPayloadBytes(){
+ if(typeof DecompressionStream==='function'){
+  try{
+   const comprimido=await fetch(PAYLOAD_GZIP_URL,{credentials:'same-origin'});
+   if(comprimido.ok){
+    const flujo=comprimido.body.pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(flujo).arrayBuffer();
+   }
+  }catch(error){console.warn('Payload gzip no disponible; se usa JSON plano.',error);}
+ }
+ const respuesta=await fetch(PAYLOAD_URL,{credentials:'same-origin'});
+ if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
+ return await respuesta.arrayBuffer();
+}
 let payload=window.__IR_INLINE_PAYLOAD||null;
 try{
  if(!payload){
-  const respuesta=await fetch(PAYLOAD_URL,{credentials:'same-origin'});
-  if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
-  const bytes=await respuesta.arrayBuffer();
+  const bytes=await obtenerPayloadBytes();
   if(!window.crypto||!window.crypto.subtle)throw new Error('El navegador no permite verificar la integridad SHA-256.');
   const huella=await window.crypto.subtle.digest('SHA-256',bytes);
   const hashReal=Array.from(new Uint8Array(huella),b=>b.toString(16).padStart(2,'0')).join('');
@@ -5137,7 +5150,7 @@ async function cargarNarrativa(){
   return datos;
  }catch(error){
   console.warn('Noticias oficiales no disponibles:',error);
-  return {schema:3,status:'unavailable',updated:null,items:[],feeds:{active:0,total:8,details:[]},window_hours:24};
+  return {schema:3,status:'unavailable',updated:null,items:[],feeds:{active:0,total:9,details:[]},window_hours:24};
  }
 }
 const NARRATIVA=await cargarNarrativa();
@@ -5321,29 +5334,6 @@ function elegirIndiceCitaBuffett(total,vistos,aleatorio=Math.random){
   recorridos.push(indice);
   return {indice,vistos:recorridos};
 }
-async function obtenerClaveHistorialBuffett(){
-  try{
-    const controlador=new AbortController();
-    const timeout=window.setTimeout(()=>controlador.abort(),3500);
-    let ip='';
-    try{
-      const respuesta=await fetch('https://api64.ipify.org?format=json',{cache:'no-store',signal:controlador.signal});
-      if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
-      const datos=await respuesta.json();
-      ip=String(datos?.ip||'').trim().toLowerCase();
-    }finally{window.clearTimeout(timeout);}
-    const partes=ip.split('.');
-    const ipv4=partes.length===4&&partes.every(p=>/^\d{1,3}$/.test(p)&&Number(p)<=255);
-    const ipv6=ip.includes(':')&&/^[0-9a-f:]+$/i.test(ip)&&ip.length<=45;
-    if(!ipv4&&!ipv6)throw new Error('IP pública no válida');
-    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip));
-    const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    return {hash:hash,identificada:true};
-  }catch(error){
-    console.warn('No se pudo identificar la IP pública; se usará el historial local del navegador.',error);
-    return {hash:'local',identificada:false};
-  }
-}
 function mostrarCitaBuffett(citas){
  const total=Array.isArray(citas)?citas.length:0;
  const contador=$('finSplashQuoteCount');
@@ -5364,20 +5354,13 @@ function mostrarCitaBuffett(citas){
  const seleccion=elegirIndiceCitaBuffett(total,vistos);
  vistos=seleccion.vistos.slice(-total);
  try{
-  localStorage.setItem(clave,JSON.stringify({ip_hash:guardado?.ip_hash||'local',vistos:vistos}));
+  localStorage.setItem(clave,JSON.stringify({vistos:vistos}));
   localStorage.removeItem(claveAnterior);
   for(let i=localStorage.length-1;i>=0;i--){
    const key=localStorage.key(i);
    if(key&&key.startsWith(prefijoAntiguo))localStorage.removeItem(key);
   }
  }catch(e){}
- // La IP actualiza el registro en segundo plano; la cita no espera esta consulta.
- obtenerClaveHistorialBuffett().then(({hash})=>{
-  try{
-   const actual=JSON.parse(localStorage.getItem(clave)||'null');
-   if(actual&&Array.isArray(actual.vistos))localStorage.setItem(clave,JSON.stringify({ip_hash:hash,vistos:actual.vistos}));
-  }catch(e){}
- });
  const cita=citas[seleccion.indice];
  const texto=$('finSplashQuote'),fuente=$('finSplashSource');
  if(texto){
@@ -9687,6 +9670,13 @@ def renderizar_payload(payload, guardar_publico=False):
         with open(temporal, "w", encoding="utf-8", newline="") as archivo:
             archivo.write(serializado)
         os.replace(temporal, CACHE_DATOS)
+        # Publica una copia gzip determinista; el JSON plano queda como fallback universal.
+        ruta_gzip = os.path.join(os.path.dirname(CACHE_DATOS), "ultima_publicacion.json.gz")
+        temporal_gzip = ruta_gzip + ".tmp"
+        comprimido = gzip.compress(serializado.encode("utf-8"), compresslevel=9, mtime=0)
+        with open(temporal_gzip, "wb") as archivo:
+            archivo.write(comprimido)
+        os.replace(temporal_gzip, ruta_gzip)
         ruta_citas = os.path.join(os.path.dirname(CACHE_DATOS), "buffett_citas.json")
         temporal_citas = ruta_citas + ".tmp"
         with open(temporal_citas, "w", encoding="utf-8", newline="") as archivo:
