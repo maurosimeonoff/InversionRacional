@@ -1068,6 +1068,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ustTickFormat: graph._fullLayout.yaxis3?.tickformat,
                 brechaAxisPosition: graph._fullLayout.yaxis2?.position,
                 ustAxisPosition: graph._fullLayout.yaxis3?.position,
+                zeroCrossings1998: [favorable,unfavorable].flatMap(t=>(t?.x||[]).map((x,i)=>({x:String(x),y:t.y?.[i]})))
+                    .filter(p=>p.y===0&&p.x.startsWith('1998')).length,
                 zeroLine: graph._fullLayout.yaxis2?.zeroline,
                 favorableColor: String(favorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
                 unfavorableColor: String(unfavorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
@@ -1094,6 +1096,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ustTickFormat"], ".0f", datos)
         self.assertLess(datos["brechaAxisPosition"], datos["ustAxisPosition"], datos)
         self.assertTrue(datos["zeroLine"], datos)
+        self.assertGreaterEqual(datos["zeroCrossings1998"], 2, datos)
         self.assertIn(datos["favorableColor"], ("#45c17a", "rgb(69,193,122)"), datos)
         self.assertIn(datos["unfavorableColor"], ("#ef6262", "rgb(239,98,98)"), datos)
         self.assertGreater(datos["ustTraceCount"], 1000, datos)
