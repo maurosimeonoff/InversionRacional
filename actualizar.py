@@ -7373,7 +7373,7 @@ function drawSPX(){
   ];
   for(const [key,label,color,dash,visible] of referencias){
    const valor=Number(band[key]);if(!visible||!Number.isFinite(valor))continue;
-   traces.push({x:[desdeBrecha,hastaBrecha],y:[valor,valor],name:label+' · '+spxFmt(valor,1),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
+   traces.push({x:[desdeBrecha,hastaBrecha],y:[valor,valor],name:label+' · '+spxFmt(valor,0),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
   }
   traces.push({x:[desdeBrecha,hastaBrecha],y:[0,0],name:'Cero',type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#B7B0BF',width:1,dash:'solid'},hoverinfo:'skip'});
  }
