@@ -7298,7 +7298,7 @@ function drawSPX(){
    ['mean_5y','Media 5 años', '#53B9A5','dash',medias],
    ['mean_10y','Media 10 años', '#E4AD58','dashdot',medias]
   ];
-  for(const [key,label,color,dash,visible] of referencias){
+  if(bandRows.length)for(const [key,label,color,dash,visible] of referencias){
    const valor=Number(band[key]);if(!visible||!Number.isFinite(valor)||valor<=0)continue;
    traces.push({x:[desdePG,hastaPG],y:[valor,valor],name:label+' · '+spxFmt(valor,0),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
   }
