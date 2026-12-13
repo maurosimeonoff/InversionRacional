@@ -9501,7 +9501,25 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         temporal = SP500_HISTORICO_CSV + ".tmp"
         base.to_csv(temporal, index=False)
         os.replace(temporal, SP500_HISTORICO_CSV)
-    series.sort(key=lambda fila: (fila["date"], fila["source"]))
+    # Un solo registro visible por fecha. Si un PDF FactSet carece de cierre
+    # explícito pero coincide con un cierre mensual LSEG, prevalece el dato
+    # LSEG que sí tiene precio y DGS1 verificables para esa fecha.
+    prioridad_visible = {"Yardeni": 1, "FED / LSEG": 2, "FactSet": 3}
+    unicas = {}
+    for fila in series:
+        fecha = fila["date"]
+        previo = unicas.get(fecha)
+        if previo is None:
+            unicas[fecha] = fila
+            continue
+        brecha_nueva = fila.get("brecha_pp") is not None
+        brecha_previa = previo.get("brecha_pp") is not None
+        if (brecha_nueva and not brecha_previa) or (
+            brecha_nueva == brecha_previa
+            and prioridad_visible.get(fila.get("source"), 0) > prioridad_visible.get(previo.get("source"), 0)
+        ):
+            unicas[fecha] = fila
+    series = sorted(unicas.values(), key=lambda fila: (fila["date"], fila["source"]))
     precio_serie.sort(key=lambda fila: fila["date"])
     return series, precio_serie, percentil_pg
 
