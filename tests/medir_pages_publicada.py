@@ -140,7 +140,7 @@ def main():
               const paints = performance.getEntriesByType('paint');
               const fcp = paints.find(x => x.name === 'first-contentful-paint');
               const resources = performance.getEntriesByType('resource');
-              const payload = resources.filter(x => /ultima_publicacion\\.json(?:\\?|$)/.test(x.name));
+              const payload = resources.filter(x => /ultima_publicacion\\.json(?:\\.gz)?(?:\\?|$)/.test(x.name));
               const state = window.__irControl;
               const ms = x => Number.isFinite(x) ? Math.round(x * 10) / 10 : null;
               return {

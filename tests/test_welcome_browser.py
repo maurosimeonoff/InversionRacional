@@ -67,7 +67,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, hold_quotes=False, public_ip="203.0.113.42"):
+    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, hold_quotes=False):
         context = self.browser.new_context(
             viewport=viewport or {"width": 1280, "height": 680},
             device_scale_factor=1,
@@ -87,14 +87,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                     nativeSetTimeout(fn, delay === 4200 ? 60000 : delay, ...args);
             }}
             const nativeFetch = window.fetch.bind(window);
-            const publicIp = {json.dumps(public_ip)};
             window.fetch = (url, ...args) => {{
                 const target = String(url);
-                if (target.includes('api64.ipify.org')) {{
-                    return Promise.resolve(new Response(JSON.stringify({{ip: publicIp}}), {{
-                        status: 200, headers: {{'Content-Type': 'application/json'}}
-                    }}));
-                }}
                 if ({hold_quote} && target.includes('buffett_citas.json')) {{
                     return new Promise((resolve, reject) => {{
                         window.__irReleaseQuotes = () => nativeFetch(url, ...args).then(resolve, reject);
@@ -165,10 +159,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         """)
         # La URL pública usa la ruta del sitio GitHub Pages; mapearla al payload local del build.
         payload_path = ROOT / "docs" / "ultima_publicacion.json"
-        page.route(
-            "**/InversionRacional/ultima_publicacion.json*",
-            lambda route: route.fulfill(path=str(payload_path), content_type="application/json"),
-        )
+        payload_gzip_path = ROOT / "docs" / "ultima_publicacion.json.gz"
+
+        def fulfill_payload(route):
+            compressed = route.request.url.split("?", 1)[0].endswith(".gz")
+            route.fulfill(
+                path=str(payload_gzip_path if compressed else payload_path),
+                content_type="application/gzip" if compressed else "application/json",
+            )
+
+        page.route("**/InversionRacional/ultima_publicacion.json*", fulfill_payload)
         page.goto(f"{self.base_url}/docs/index.html", wait_until="domcontentloaded")
         page.locator("#finSplashPause").wait_for(state="visible", timeout=10000)
         if hold_payload:
@@ -602,7 +602,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(primera["fuente"])
         self.assertEqual(primera["contador"], "111 ideas")
         self.assertEqual(primera["clave"], "ir_buffett_citas_v2")
-        self.assertTrue(primera["registro"]["ip_hash"])
+        self.assertNotIn("ip_hash", primera["registro"])
+        self.assertFalse(page.evaluate("() => performance.getEntriesByType('resource').some(x => x.name.includes('ipify'))"))
         self.assertEqual(primera["registro"]["vistos"], primera["vistos"])
         self.assertEqual(len(primera["vistos"]), 1)
         self.assertEqual(primera["musica"], "false")
@@ -619,18 +620,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(len(segunda["vistos"]), 2)
         self.assertTrue(segunda["fuente"])
         self.assertEqual(segunda["musica"], "false")
-
-        # La misma IP vuelve a reconocer el historial; una IP distinta comienza su propio ciclo.
-        otra_ip_context, otra_ip_page = self.new_page(
-            storage={primera["clave"]: primera["vistos"]},
-            freeze_auto=True,
-            public_ip="203.0.113.43",
-        )
-        self.addCleanup(otra_ip_context.close)
-        otra_ip = estado(otra_ip_page)
-        self.assertEqual(otra_ip["clave"], primera["clave"])
-        self.assertNotEqual(otra_ip["registro"]["ip_hash"], primera["registro"]["ip_hash"])
-        self.assertEqual(len(otra_ip["vistos"]), 1)
 
         # Un registro diario legado no puede forzar de nuevo la primera idea ni bloquear el ciclo.
         legado_context, legado_page = self.new_page(
@@ -1142,6 +1131,8 @@ class TestWelcomeBrowser(unittest.TestCase):
             const estado = document.getElementById('finSplashStatus');
             return {
                 first_contentful_paint_ms: fcp ? Math.round(fcp.startTime) : null,
+                payload_url: payload ? payload.name : null,
+                payload_uses_gzip: payload ? payload.name.includes('ultima_publicacion.json.gz') : false,
                 payload_response_end_ms: payload ? Math.round(payload.responseEnd) : null,
                 payload_encoded_body_bytes: payload ? payload.encodedBodySize : null,
                 payload_decoded_body_bytes: payload ? payload.decodedBodySize : null,
@@ -1162,6 +1153,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(metricas["welcome_ready"], metricas)
         self.assertIsNotNone(metricas["first_contentful_paint_ms"], metricas)
         self.assertIsNotNone(metricas["payload_response_end_ms"], metricas)
+        self.assertTrue(metricas["payload_uses_gzip"], metricas)
         self.assertIsNotNone(metricas["welcome_ready_ms"], metricas)
         self.assertIsNotNone(metricas["app_content_ready_ms"], metricas)
         self.assertIsNotNone(metricas["first_usable_frame_ms"], metricas)
