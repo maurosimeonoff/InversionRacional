@@ -997,6 +997,74 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(geometry["plot"]["width"], 320, geometry)
 
 
+    def test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => { const g=document.getElementById('spxCombined'); "
+            "return !!g?._fullLayout && (g._fullData||[]).some(t=>t.name==='P/G futura'); }",
+            timeout=30000,
+        )
+        datos = page.evaluate("""() => {
+            const graph = document.getElementById('spxCombined');
+            const traces = graph._fullData || [];
+            const find = name => traces.find(t => t.name === name);
+            const price = find('Precio');
+            const earnings = find('Ganancia futura');
+            const ratio = find('P/G futura');
+            const signals = traces.filter(t => /^(P10|Mediana|P90|Media)/.test(t.name || ''));
+            return {
+                firstRatioDate: String(ratio?.x?.[0] || ''),
+                firstPrice: Number(price?.y?.[0]),
+                leftScale: graph._fullLayout.yaxis?.type,
+                ratioScale: graph._fullLayout.yaxis2?.type,
+                ratioTickFormat: graph._fullLayout.yaxis2?.tickformat,
+                hoverMode: graph._fullLayout.hovermode,
+                hoverTemplates: [price?.hovertemplate, earnings?.hovertemplate, ratio?.hovertemplate],
+                signalLabels: signals.map(t => t.name),
+                signalStarts: signals.map(t => String(t.x?.[0] || '')),
+                summary: document.getElementById('spxSummary')?.textContent || '',
+                revision: document.getElementById('spxRevision')?.textContent || '',
+                fromWidth: document.getElementById('spxDateFromText')?.getBoundingClientRect().width || 0,
+                rangeJustify: getComputedStyle(document.getElementById('spxRangeControls')).justifyContent,
+                hasSPXScaleControl: !!document.getElementById('spxLogToggle'),
+                hasCompareScaleControl: !!document.getElementById('lg')
+            };
+        }""")
+        self.assertEqual(datos["firstRatioDate"][:4], "1979", datos)
+        self.assertAlmostEqual(datos["firstPrice"], 99.93, delta=0.2, msg=str(datos))
+        self.assertEqual(datos["leftScale"], "log", datos)
+        self.assertEqual(datos["ratioScale"], "linear", datos)
+        self.assertEqual(datos["ratioTickFormat"], ",.0f", datos)
+        self.assertEqual(datos["hoverMode"], "x unified", datos)
+        self.assertTrue(all(template and "%{x" not in template for template in datos["hoverTemplates"]), datos)
+        self.assertTrue(datos["summary"].startswith("S&P 500 "), datos)
+        self.assertIn("Ganancia futura", datos["summary"])
+        self.assertNotIn("EPS", datos["summary"])
+        self.assertNotIn("forward", datos["summary"].lower())
+        self.assertIn("Revisión de ganancias futuras versus informes anteriores:", datos["revision"])
+        self.assertTrue(datos["signalLabels"], datos)
+        self.assertTrue(all(label.rsplit(" · ", 1)[-1].isdigit() for label in datos["signalLabels"]), datos)
+        self.assertTrue(all(fecha >= "1988-01-01" for fecha in datos["signalStarts"]), datos)
+        self.assertGreaterEqual(datos["fromWidth"], 84, datos)
+        self.assertEqual(datos["rangeJustify"], "flex-start", datos)
+        self.assertFalse(datos["hasSPXScaleControl"], datos)
+        self.assertFalse(datos["hasCompareScaleControl"], datos)
+
+        page.locator("#nav2").click()
+        page.wait_for_function(
+            "() => document.getElementById('cch')?._fullLayout",
+            timeout=30000,
+        )
+        self.assertEqual(
+            page.evaluate("() => document.getElementById('cch')._fullLayout.yaxis.type"),
+            "log",
+        )
+
+
     def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
