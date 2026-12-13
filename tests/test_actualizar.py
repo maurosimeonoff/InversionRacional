@@ -3404,6 +3404,10 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertAlmostEqual(banda["p10"], 11.91, places=2)
         self.assertAlmostEqual(banda["p50"], 15.58, places=2)
         self.assertAlmostEqual(banda["p90"], 21.73, places=2)
+        self.assertGreater(banda["mean_5y"], 0)
+        self.assertGreater(banda["mean_10y"], 0)
+        self.assertGreaterEqual(banda["mean_5y_count"], 52)
+        self.assertGreaterEqual(banda["mean_10y_count"], 100)
         eps_constante = banda["eps_constant"]
         for quantil in ("p10", "p50", "p90"):
             self.assertAlmostEqual(
