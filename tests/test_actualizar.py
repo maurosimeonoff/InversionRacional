@@ -3848,7 +3848,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("FactSet", fuentes)
         self.assertEqual(sum(fila["source"] == "Yardeni" for fila in resultado["series"]), 36)
         self.assertEqual(resultado["series"][0]["date"], "1979-01-31")
-        self.assertEqual(resultado["price_series"][0]["date"], "1979-01-01")
+        self.assertEqual(resultado["price_series"][0]["date"], "1979-01-31")
         base = pd.read_csv(app.SP500_HISTORICO_CSV)
         self.assertEqual(len(base[(base["fuente"] == "Yardeni") & (base["rol"] == "control_solapamiento")]), 8)
         self.assertEqual(len(base[(base["fuente"] == "FED / LSEG · control de empalme") & (base["rol"] == "control_solapamiento")]), 113)
