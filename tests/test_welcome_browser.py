@@ -1159,8 +1159,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(guardada["means"])
         self.assertTrue(guardada["percentiles"])
 
-        page.reload(wait_until="domcontentloaded")
-        page.locator("#finSplashPause").wait_for(state="visible", timeout=10000)
+        context.close()
+        context, page = self.new_page(storage={"ir_ganancias_preferencia_v1": guardada})
+        self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav6").click()
         page.wait_for_function(
