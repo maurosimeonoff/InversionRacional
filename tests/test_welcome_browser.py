@@ -1004,8 +1004,9 @@ class TestWelcomeBrowser(unittest.TestCase):
 
         page.locator("#nav6").click()
         page.wait_for_function(
-            "() => { const g=document.getElementById('spxCombined'); "
-            "return !!g?._fullLayout && (g._fullData||[]).some(t=>t.name==='P/G futura'); }",
+            "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
+            "return !!g?._fullLayout && t.some(x=>x.name==='Brecha favorable') "
+            "&& t.some(x=>x.name==='UST1Y'); }",
             timeout=30000,
         )
         datos = page.evaluate("""() => {
@@ -1014,16 +1015,23 @@ class TestWelcomeBrowser(unittest.TestCase):
             const find = name => traces.find(t => t.name === name);
             const price = find('Precio');
             const earnings = find('Ganancia futura');
-            const ratio = find('P/G futura');
+            const favorable = find('Brecha favorable');
+            const unfavorable = find('Brecha desfavorable');
+            const ust = find('UST1Y');
             const signals = traces.filter(t => /^(P10|Mediana|P90|Media)/.test(t.name || ''));
             return {
-                firstRatioDate: String(ratio?.x?.[0] || ''),
+                firstBrechaDate: String(favorable?.x?.find(Boolean) || unfavorable?.x?.find(Boolean) || ''),
                 firstPrice: Number(price?.y?.[0]),
                 leftScale: graph._fullLayout.yaxis?.type,
-                ratioScale: graph._fullLayout.yaxis2?.type,
-                ratioTickFormat: graph._fullLayout.yaxis2?.tickformat,
+                brechaScale: graph._fullLayout.yaxis2?.type,
+                ustScale: graph._fullLayout.yaxis3?.type,
+                brechaTickFormat: graph._fullLayout.yaxis2?.tickformat,
+                zeroLine: graph._fullLayout.yaxis2?.zeroline,
+                favorableColor: favorable?.line?.color,
+                unfavorableColor: unfavorable?.line?.color,
+                ustTraceCount: ust?.x?.length || 0,
                 hoverMode: graph._fullLayout.hovermode,
-                hoverTemplates: [price?.hovertemplate, earnings?.hovertemplate, ratio?.hovertemplate],
+                hoverTemplates: [price?.hovertemplate, earnings?.hovertemplate, favorable?.hovertemplate, ust?.hovertemplate],
                 signalLabels: signals.map(t => t.name),
                 signalStarts: signals.map(t => String(t.x?.[0] || '')),
                 summary: document.getElementById('spxSummary')?.textContent || '',
@@ -1035,20 +1043,28 @@ class TestWelcomeBrowser(unittest.TestCase):
                 hasCompareScaleControl: !!document.getElementById('lg')
             };
         }""")
-        self.assertEqual(datos["firstRatioDate"][:4], "1979", datos)
+        self.assertEqual(datos["firstBrechaDate"][:4], "1988", datos)
         self.assertAlmostEqual(datos["firstPrice"], 99.93, delta=0.2, msg=str(datos))
         self.assertEqual(datos["leftScale"], "log", datos)
-        self.assertEqual(datos["ratioScale"], "linear", datos)
-        self.assertEqual(datos["ratioTickFormat"], ",.0f", datos)
+        self.assertEqual(datos["brechaScale"], "linear", datos)
+        self.assertEqual(datos["ustScale"], "linear", datos)
+        self.assertEqual(datos["brechaTickFormat"], ".1f", datos)
+        self.assertTrue(datos["zeroLine"], datos)
+        self.assertEqual(datos["favorableColor"], "rgb(69, 193, 122)", datos)
+        self.assertEqual(datos["unfavorableColor"], "rgb(239, 98, 98)", datos)
+        self.assertGreater(datos["ustTraceCount"], 1000, datos)
         self.assertEqual(datos["hoverMode"], "x unified", datos)
         self.assertTrue(all(template and "%{x" not in template for template in datos["hoverTemplates"]), datos)
         self.assertTrue(datos["summary"].startswith("S&P 500 "), datos)
         self.assertIn("Ganancia futura", datos["summary"])
+        self.assertIn("Brecha", datos["summary"])
+        self.assertIn("UST1Y", datos["summary"])
+        self.assertNotIn("P/G futura", datos["summary"])
         self.assertNotIn("EPS", datos["summary"])
         self.assertNotIn("forward", datos["summary"].lower())
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", datos["revision"])
         self.assertTrue(datos["signalLabels"], datos)
-        self.assertTrue(all(label.rsplit(" · ", 1)[-1].isdigit() for label in datos["signalLabels"]), datos)
+        self.assertTrue(all(math.isfinite(float(label.rsplit(" · ", 1)[-1].replace(",", ""))) for label in datos["signalLabels"]), datos)
         self.assertTrue(all(fecha >= "1988-01-01" for fecha in datos["signalStarts"]), datos)
         self.assertGreaterEqual(datos["fromWidth"], 84, datos)
         self.assertIn(datos["rangeJustify"], ("flex-start", "flow-start"), datos)
