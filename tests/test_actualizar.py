@@ -3352,6 +3352,65 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertIsNone(marzo["fecha_tasa_ust1y"])
             self.assertIsNone(marzo["brecha_pp"])
 
+    def test_brecha_cubre_yardeni_1979_y_lseg_posterior_a_2017_con_cierres_verificados(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            rutas = {
+                "SP500_PRICE_CSV": os.path.join(directorio, "precios.csv"),
+                "SP500_PRE_FACTSET_CSV": os.path.join(directorio, "fed.csv"),
+                "SP500_LSEG_EXTENDIDO_CSV": os.path.join(directorio, "lseg.csv"),
+                "SP500_HISTORICO_CSV": os.path.join(directorio, "historico.csv"),
+                "SP500_UST1Y_CSV": os.path.join(directorio, "ust.csv"),
+                "SP500_YARDENI_CSV": os.path.join(directorio, "yardeni.csv"),
+            }
+            pd.DataFrame([
+                {"fecha": "1979-01-01", "fecha_cierre": "1979-01-31", "precio": 100.0},
+                {"fecha": "2017-06-01", "fecha_cierre": "2017-06-30", "precio": 300.0},
+                {"fecha": "2017-07-01", "fecha_cierre": "2017-07-31", "precio": 310.0},
+            ]).to_csv(rutas["SP500_PRICE_CSV"], index=False)
+            pd.DataFrame(columns=["fecha", "precio_indice", "forward_pe", "forward_eps"]).to_csv(
+                rutas["SP500_PRE_FACTSET_CSV"], index=False
+            )
+            pd.DataFrame([
+                {"fecha": "2017-06-01", "precio_indice": 300, "forward_pe": 15, "forward_eps": 20,
+                 "definicion": "LSEG mensual"},
+                {"fecha": "2017-07-01", "precio_indice": 310, "forward_pe": 15.5, "forward_eps": 20,
+                 "definicion": "LSEG mensual"},
+            ]).to_csv(rutas["SP500_LSEG_EXTENDIDO_CSV"], index=False)
+            pd.DataFrame([
+                {"fecha": "1979-01-01", "eps_operativo_forward_yardeni_usd_estimado": 10,
+                 "frecuencia_muestra": "trimestral", "url_fuente": "https://example.test/yardeni.pdf"},
+            ]).to_csv(rutas["SP500_YARDENI_CSV"], index=False)
+            pd.DataFrame([
+                {"fecha": "1979-01-31", "ust1y_pct": 10.0},
+                {"fecha": "2017-06-30", "ust1y_pct": 2.0},
+                {"fecha": "2017-07-31", "ust1y_pct": 2.1},
+            ]).to_csv(rutas["SP500_UST1Y_CSV"], index=False)
+            factset = pd.DataFrame([{
+                "fecha": pd.Timestamp("2017-06-30"), "fecha_precio": pd.Timestamp("2017-06-30"),
+                "fecha_efectiva": pd.Timestamp("2017-06-30"),
+                "price_clean": 300.0, "forward_pe": 15.0, "eps": 20.0,
+                "url": "https://example.test/factset.pdf",
+            }])
+            with patch.multiple(app, **rutas):
+                series, _, _ = app.compilar_historico_ganancias_sp500(factset, factset)
+                historico = pd.read_csv(rutas["SP500_HISTORICO_CSV"])
+            yardeni = next(f for f in series if f["source"] == "Yardeni")
+            junio = next(f for f in series if f["source"] == "FactSet")
+            julio = next(f for f in series if f["source"] == "FED / LSEG" and f["date"] == "2017-07-31")
+            self.assertEqual(yardeni["date"], "1979-01-31")
+            self.assertAlmostEqual(yardeni["rendimiento_ganancias_pct"], 10.0)
+            self.assertAlmostEqual(yardeni["ust1y_pct"], 10.0)
+            self.assertAlmostEqual(yardeni["brecha_pp"], 0.0)
+            self.assertAlmostEqual(junio["brecha_pp"], 4.666667, places=5)
+            self.assertAlmostEqual(julio["brecha_pp"], 4.351613, places=5)
+            self.assertFalse(any(f["source"] == "FED / LSEG" and f["date"] == "2017-06-30" for f in series))
+            self.assertTrue(((historico["fuente"] == "FED / LSEG · control de empalme")
+                             & (historico["fecha"] == "2017-06-30")).any())
+            banda = app.construir_banda_brecha_sp500(series)
+            self.assertEqual(banda["count"], 2)
+            self.assertEqual(banda["from"], "2017-06-30")
+            self.assertEqual(banda["to"], "2017-07-31")
+
     def test_banda_brecha_excluye_yardeni_y_prioriza_factset_en_el_mes(self):
         series = [
             {"date": "1979-01-31", "source": "Yardeni", "brecha_pp": 99.0},
