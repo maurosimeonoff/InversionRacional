@@ -8077,10 +8077,10 @@ def actualizar_series_valoracion_sp500():
 def actualizar_tasa_ust1y_sp500():
     """Descarga DGS1 diaria de FRED y conserva el último caché válido si falla."""
     os.makedirs("data", exist_ok=True)
+    # FRED responde mejor al User-Agent predeterminado de requests; no simular un navegador.
     sesion = requests.Session()
-    sesion.headers.update({"User-Agent": UA})
     try:
-        respuesta = sesion.get(SP500_UST1Y_URL, timeout=30)
+        respuesta = sesion.get(SP500_UST1Y_URL, timeout=(10, 60))
         respuesta.raise_for_status()
         bruto = pd.read_csv(io.StringIO(respuesta.text))
         columnas = {str(col).strip().lower(): col for col in bruto.columns}
