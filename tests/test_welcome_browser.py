@@ -46,6 +46,25 @@ class TestWelcomeBrowser(unittest.TestCase):
             raise RuntimeError("Could not generate current browser-test page: " + build.stdout + build.stderr)
         if not HTML_PATH.is_file():
             raise RuntimeError(f"Missing generated page: {HTML_PATH}")
+        payload_path = ROOT / "docs" / "ultima_publicacion.json"
+        payload_debug = json.loads(payload_path.read_text(encoding="utf-8"))
+        spx_debug = payload_debug.get("SPX", {})
+        series_debug = spx_debug.get("series") or []
+        ust_debug = spx_debug.get("ust1y_series") or []
+        brecha_debug = [r for r in series_debug if r.get("brecha_pp") is not None]
+        print("IR_SPX_BUILD_DIAGNOSTICO " + json.dumps({
+            "error": spx_debug.get("error"),
+            "latest": spx_debug.get("latest"),
+            "count": spx_debug.get("count"),
+            "series": len(series_debug),
+            "ust1y": len(ust_debug),
+            "brecha": len(brecha_debug),
+            "first_brecha": brecha_debug[0] if brecha_debug else None,
+            "last_brecha": brecha_debug[-1] if brecha_debug else None,
+            "brecha_band_count": (spx_debug.get("brecha_band") or {}).get("count"),
+        }, ensure_ascii=False))
+        print("IR_SPX_BUILD_SALIDA " + (build.stdout or "")[-2500:])
+        print("IR_SPX_BUILD_ERRORES " + (build.stderr or "")[-2500:])
         handler = functools.partial(QuietHandler, directory=str(ROOT))
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         cls.server_thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
@@ -1002,13 +1021,33 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.addCleanup(context.close)
         self.enter_app(page)
 
+        errores_browser = []
+        page.on("pageerror", lambda error: errores_browser.append(str(error)))
+        page.on("console", lambda mensaje: errores_browser.append(mensaje.text) if mensaje.type == "error" else None)
         page.locator("#nav6").click()
-        page.wait_for_function(
-            "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
-            "return !!g?._fullLayout && t.some(x=>x.name==='Brecha favorable') "
-            "&& t.some(x=>x.name==='UST1Y'); }",
-            timeout=30000,
-        )
+        try:
+            page.wait_for_function(
+                "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
+                "return !!g?._fullLayout && t.some(x=>x.name==='Brecha favorable') "
+                "&& t.some(x=>x.name==='UST1Y'); }",
+                timeout=30000,
+            )
+        except Exception:
+            diagnostico_browser = page.evaluate("""() => {
+                const g=document.getElementById('spxCombined');
+                return {
+                    chartExists: !!g,
+                    error: document.getElementById('spxError')?.textContent || '',
+                    summary: document.getElementById('spxSummary')?.textContent || '',
+                    plotly: typeof Plotly,
+                    fullLayout: !!g?._fullLayout,
+                    traces: (g?._fullData || []).map(t => t.name),
+                    errorText: document.body.innerText.slice(-1600)
+                };
+            }""")
+            print("IR_SPX_BROWSER_DIAGNOSTICO " + json.dumps(diagnostico_browser, ensure_ascii=False))
+            print("IR_SPX_BROWSER_ERRORES " + json.dumps(errores_browser, ensure_ascii=False))
+            raise
         datos = page.evaluate("""() => {
             const graph = document.getElementById('spxCombined');
             const traces = graph._fullData || [];
