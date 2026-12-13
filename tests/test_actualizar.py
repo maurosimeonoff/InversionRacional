@@ -11,7 +11,7 @@ import textwrap
 import types
 from datetime import datetime as DateTime, timedelta
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pandas as pd
