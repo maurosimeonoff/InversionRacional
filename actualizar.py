@@ -3885,58 +3885,50 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #p2 .chart-wrap{height:100%!important;min-height:0!important}
   #w #p2 #cch{height:100%!important;min-height:0!important}
 }
-#w #p6{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 3px;gap:5px}
+#w #p6{height:100%;min-height:0;display:flex!important;flex-direction:column;overflow:hidden;padding:0 3px;gap:5px}
 #w #p6 .section-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
 #w #p6 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p6 .section-head .sub{margin:0;font-size:13px}
-#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:13px;line-height:1.3}
+#w #p6 .section-head .sub{margin:0;font-size:12px}
+#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0;color:#C9C0D3;font-size:12px;line-height:1.3}
 #w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums}
 #w #p6 .spx-intro #spxCoverage{color:#A69DB4;white-space:nowrap}
-#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#C9C0D3;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
+#w #p6 .spx-revision{flex:0 0 auto;margin:0;color:#AFA5BC;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
 #w #p6 .spx-revision b{color:#F2EAF8}
 #w #p6 .spx-error{flex:0 0 auto;margin:0;padding:5px 8px;border:1px solid #7B3B42;border-radius:7px;color:#FFD2D5;background:#2C1117;font-size:10px}
-#w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:27px;margin:0}
-#w #p6 .spx-export{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:4px 9px;border:1px solid #6C4B85;border-radius:6px;background:#21172B;color:#F2E8FA;font:650 11px/1.2 var(--font-ui),sans-serif;text-decoration:none;white-space:nowrap}
-#w #p6 .spx-export:hover{border-color:#C58AFF;background:#2B1D39}
-#w #p6 .spx-export:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
-#w #p6 .spx-period,#w #p6 .spx-scale{display:flex;align-items:center;gap:4px}
-#w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:5px 10px;font:600 11px var(--font-ui),sans-serif;cursor:pointer}
-#w #p6 .spx-period button.on,#w #p6 .spx-scale button.on{border-color:#A100FF;background:#321647;color:#FFF}
-#w #p6 .spx-period button:focus-visible,#w #p6 .spx-scale button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
-#w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:11px;white-space:nowrap}
-#w #p6 .spx-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(112px,1fr) minmax(112px,1fr) minmax(102px,.68fr);gap:7px}
-#w #p6 .spx-card{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:6px 9px;border:1px solid #342B40;border-radius:9px;background:linear-gradient(145deg,#15111B,#100D15)}
-#w #p6 .spx-evolution,#w #p6 .spx-valuation,#w #p6 .spx-decomposition{grid-column:auto}
-#w #p6 .spx-card-head{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
-#w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:14px;font-weight:750;letter-spacing:.025em}
-#w #p6 .spx-card-head>span{color:#A69DB4;font-size:11px;white-space:nowrap}
-#w #p6 .spx-statline{flex:0 0 auto;min-height:16px;margin:1px 0 2px;color:#C9C0D3;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
-#w #p6 .spx-disclaimer{flex:0 0 auto;margin:0 0 2px;color:#A69DB4;font-size:10px;line-height:1.2}
-#w #p6 .spx-chart{flex:1 1 auto;width:100%;height:100%;min-height:0}
-#w #p6 .spx-fill{flex:1 1 auto;min-height:0}
-#w #p6 .spx-decomp-wrap{flex:1 1 auto;min-height:0;overflow:auto}
-#w #p6 .spx-decomp-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:10px;line-height:1.2;font-variant-numeric:tabular-nums}
-#w #p6 .spx-decomp-table th,#w #p6 .spx-decomp-table td{padding:3px 7px;border-bottom:1px solid #342B40;text-align:right;white-space:nowrap}
-#w #p6 .spx-decomp-table th:first-child,#w #p6 .spx-decomp-table td:first-child{text-align:left}
-#w #p6 .spx-decomp-table th{color:#A69DB4;font-weight:650}
-#w #p6 .spx-decomp-table td{color:#E9E1F0}
-#w #p6 .spx-decomp-table td:last-child{color:#C9C0D3;font-size:9px}
-#w #p3 .spx-method-notes{color:#C9C0D3;font-size:11px;line-height:1.5}
-#w #p3 .spx-method-notes a{color:#C58AFF}
-@media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-card{padding:4px 7px}#w #p6 .spx-grid{grid-template-rows:minmax(100px,1fr) minmax(100px,1fr) minmax(92px,.62fr);gap:5px}#w #p6 .spx-decomp-table th,#w #p6 .spx-decomp-table td{padding:2px 5px}}
+#w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;min-width:0;margin:0}
+#w #p6 .spx-date-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#w #p6 .spx-date-controls label{display:flex;align-items:center;gap:3px;color:#BEB5CA;font-size:9.5px;font-weight:650;white-space:nowrap}
+#w #p6 .spx-date-controls .date-text{width:75px;min-width:75px;flex:0 0 75px;padding:3px 4px;font-size:9.5px}
+#w #p6 .spx-date-controls .calendar-button{width:20px;height:20px;flex-basis:20px}
+#w #p6 #spxRangeControls{display:flex;align-items:center;justify-content:space-between;flex:1 1 390px;gap:2px;min-width:0;overflow:hidden;white-space:nowrap}
+#w #p6 #spxRangeControls button{flex:0 1 auto;min-width:22px;height:22px;padding:3px 4px;border:1px solid #493653;border-radius:6px;background:#171321;color:#D6CDDF;font:650 9px/1.1 var(--font-ui),sans-serif;white-space:nowrap}
+#w #p6 #spxRangeControls button:hover,#w #p6 #spxRangeControls button.active{border-color:#A100FF;background:#A100FF;color:#FFF}
+#w #p6 .spx-signals{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:10px;white-space:nowrap;cursor:pointer}
+#w #p6 .spx-signals input{width:12px;height:12px;margin:0;accent-color:#A100FF}
+#w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
+#w #p6 .spx-signals button.on{border-color:#A100FF;background:#321647;color:#FFF}
+#w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:10px;white-space:nowrap}
+#w #p6 #spxCombined{flex:1 1 auto;width:100%;height:0;min-height:0}
+@media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
 @media(max-width:760px){
  #w #p6{height:auto;min-height:calc(100vh - 120px);overflow:visible;padding:0}
  #w #p6 .section-head{display:block}
  #w #p6 .spx-intro{display:block;white-space:normal}
- #w #p6 .spx-intro #spxCoverage{display:block;white-space:normal} #w #p6 .spx-revision{white-space:normal}
- #w #p6 .spx-controls{flex-wrap:wrap}
- #w #p6 .spx-grid{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:340px 340px auto;gap:8px}
- #w #p6 .spx-card{min-height:260px}
- #w #p6 .spx-evolution,#w #p6 .spx-valuation{height:340px}
- #w #p6 .spx-decomposition{height:auto;max-height:260px}
- #w #p6 .spx-card-head{align-items:flex-start}
- #w #p6 .spx-card-head>span{white-space:normal;text-align:right}
- #w #p6 .spx-decomp-table{min-width:640px}
+ #w #p6 .spx-intro #spxCoverage{display:block;white-space:normal}
+ #w #p6 .spx-revision{white-space:normal}
+ #w #p6 .spx-controls{align-items:flex-start;flex-wrap:wrap}
+ #w #p6 .spx-date-controls{width:100%;justify-content:flex-start;flex-wrap:wrap}
+ #w #p6 #spxRangeControls{flex:1 1 100%;justify-content:space-between;overflow-x:auto}
+ #w #p6 .spx-signals{width:100%;justify-content:flex-start}
+ #w #p6 #spxUpdated{margin-left:auto}
+ #w #p6 #spxCombined{height:500px;min-height:500px;flex:0 0 500px}
+}
+@media(max-width:460px){
+ #w #p6 .spx-date-controls{gap:4px}
+ #w #p6 .spx-date-controls .date-text{width:68px;min-width:68px;flex-basis:68px}
+ #w #p6 #spxRangeControls{gap:2px}
+ #w #p6 #spxRangeControls button{min-width:21px;padding:3px 3px;font-size:8px}
 }
 
 /* Metodología: cuatro módulos legibles en una sola pantalla. */
@@ -4943,35 +4935,21 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div class="spx-intro"><span id="spxSummary"></span><span id="spxCoverage"></span></div>
 <div id="spxRevision" class="spx-revision"></div>
 <div class="spx-controls">
- <div class="spx-period" role="group" aria-label="Período de análisis">
-  <button type="button" data-spx-period="1" aria-pressed="false">1 año</button><button type="button" data-spx-period="3" aria-pressed="false">3 años</button><button type="button" data-spx-period="5" aria-pressed="false">5 años</button><button type="button" data-spx-period="10" aria-pressed="false">10 años</button><button type="button" data-spx-period="all" class="on" aria-pressed="true">Todo</button>
+ <div class="date-controls spx-date-controls">
+  <label>Desde <span class="date-field"><input type="text" id="spxDateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="spxDateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="spxDateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label>
+  <label>Hasta <span class="date-field"><input type="text" id="spxDateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="spxDateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="spxDateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label>
  </div>
- <div class="spx-scale" role="group" aria-label="Alternar escala logarítmica"><button type="button" id="spxLogToggle" class="on" aria-pressed="true">Escala logarítmica: Sí</button></div>
+ <div id="spxRangeControls" class="range-controls" aria-label="Período analizado">
+  <button type="button" data-spx-period="1d">1d</button><button type="button" data-spx-period="1w">1s</button><button type="button" data-spx-period="1m">1m</button><button type="button" data-spx-period="3m">3m</button><button type="button" data-spx-period="6m">6m</button><button type="button" data-spx-period="ytd">Año</button><button type="button" data-spx-period="1y">1a</button><button type="button" data-spx-period="3y">3a</button><button type="button" data-spx-period="5y">5a</button><button type="button" data-spx-period="10y">10a</button><button type="button" data-spx-period="all" class="active">Todo</button>
+ </div>
+ <div class="spx-signals" role="group" aria-label="Señales de valuación">
+  <label><input type="checkbox" id="spxPercentiles" checked> Percentiles</label>
+  <label><input type="checkbox" id="spxMeans" checked> Medias</label>
+  <button type="button" id="spxLogToggle" class="on" aria-pressed="true">Escala log: Sí</button>
+ </div>
  <span id="spxUpdated"></span>
- <a id="spxExportCSV" class="spx-export" href="ganancias_sp500_auditoria.csv" download="ganancias_sp500_auditoria.csv" title="Descarga todas las observaciones y sus metadatos de auditoría">Exportar CSV</a>
 </div>
-<div class="spx-grid">
- <article class="spx-card spx-evolution">
-  <div class="spx-card-head"><h2>Precio y ganancia esperada a 12 meses</h2><span>Precio y EPS forward · ambos base 100</span></div>
-  <p id="spxGrowthStats" class="spx-statline"></p>
-  <div id="spxGrowth" class="spx-chart spx-fill" role="img" aria-label="Índice de precio y ganancia esperada a doce meses del S&amp;P 500, ambos en base 100"></div>
- </article>
- <article class="spx-card spx-valuation">
-  <div class="spx-card-head"><h2>P/G forward</h2><span id="spxBandMeta"></span></div>
-  <p id="spxBandStats" class="spx-statline"></p>
-  <p class="spx-disclaimer">Niveles condicionales con EPS forward constante; no son pronósticos ni objetivos.</p>
-  <div id="spxValuation" class="spx-chart spx-fill" role="img" aria-label="P/G forward mensual del S&amp;P 500 con percentiles históricos"></div>
- </article>
- <article class="spx-card spx-decomposition">
-  <div class="spx-card-head"><h2>Descomposición geométrica anualizada</h2><span id="spxDecompNote"></span></div>
-  <div class="spx-decomp-wrap">
-   <table id="spxDecompTable" class="spx-decomp-table">
-    <thead><tr><th>Período</th><th>Observaciones</th><th>Precio</th><th>EPS forward</th><th>P/G forward</th><th>Definición</th></tr></thead>
-    <tbody></tbody>
-   </table>
-  </div>
- </article>
-</div>
+<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia esperada a doce meses del S&amp;P 500 en el eje izquierdo, P/G forward y señales históricas en el eje derecho"></div>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -7193,137 +7171,159 @@ function renderBrkFinanzas(){
     tablaRespaldo('No se pudo completar el gráfico. Se muestran los importes validados.');
   });
 }
-const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'all';};
+let SPX_RANGE={period:'all',from:null,to:null,initialized:false};
 const spxFmt=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const spxSigned=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':(Number(v)>0?'+':'')+spxFmt(v,d)+'%';
 const spxScale=()=>$('spxLogToggle')&&$('spxLogToggle').getAttribute('aria-pressed')==='true'?'log':'linear';
-function renderSPX(){
- const err=$('spxError'),meta=SPX||{},m=meta.metrics||{},band=meta.valuation_band||{};
- err.hidden=!meta.error;err.textContent=meta.error||'';
- $('spxSubtitle').textContent=meta.latest?'Última observación disponible: '+meta.latest:'Datos no disponibles';
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
- $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia por acción prevista: '+spxFmt(m.eps,0)+' · P/G futura EPS: '+spxFmt(m.pe,1)+' · Percentil histórico: '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
- const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
- $('spxRevision').innerHTML='Actualización de la ganancia por acción prevista a 12 meses: '+(revisions.length?revisions.map(r=>'<b>vs. informe anterior ('+Number(r.elapsed_days)+' días) '+spxSigned(r.change_pct,1)+'</b>').join(' · '):'s/d');
- $('spxBandMeta').textContent=band.count?band.count.toLocaleString('en-US')+' meses · '+dateLabelSPX(band.from)+'—'+dateLabelSPX(band.to):'Muestra insuficiente';
- $('spxBandStats').textContent=band.count
-  ?'P10 '+spxFmt(band.p10,2)+' · Mediana '+spxFmt(band.p50,2)+' · P90 '+spxFmt(band.p90,2)+' · Niveles: '+spxFmt(band.price_p10,0)+' / '+spxFmt(band.price_p50,0)+' / '+spxFmt(band.price_p90,0)
-  :'No hay observaciones mensuales suficientes para estimar la banda.';
- renderSPXDecomposition(meta.decomposition||[]);
- if($('spxNotes'))$('spxNotes').innerHTML=meta.notes||'';
- if(meta.series&&meta.series.length)drawSPX(spxPeriod(),spxScale());
-}
 function dateLabelSPX(value){
  const p=String(value||'').slice(0,10).split('-');
  return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'s/d';
 }
-function renderSPXDecomposition(rows){
- const body=$('spxDecompTable').querySelector('tbody');
- const cruzadas=rows.some(r=>r.crosses_definitions);
- $('spxDecompNote').textContent=cruzadas?'Los tramos que cambian de definición son descriptivos.':'Tasas compuestas sobre las mismas definiciones.';
- body.innerHTML=rows.map(r=>'<tr>'
-  +'<td>'+r.period+'</td>'
-  +'<td>'+dateLabelSPX(r.from)+'—'+dateLabelSPX(r.to)+' · '+Number(r.elapsed_days).toLocaleString('en-US')+' días</td>'
-  +'<td>'+spxSigned(r.price_cagr_pct,2)+'</td>'
-  +'<td>'+spxSigned(r.eps_cagr_pct,2)+'</td>'
-  +'<td>'+spxSigned(r.pe_cagr_pct,2)+'</td>'
-  +'<td>'+(r.crosses_definitions?'Cruza definiciones':'Sin cambio')+'</td>'
-  +'</tr>').join('');
+function fechasDisponiblesSPX(){
+ const fechas=[...(SPX&&SPX.series||[]).map(r=>r.date),...(SPX&&SPX.price_series||[]).map(r=>r.date)]
+  .filter(f=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(f||''))).sort();
+ return fechas.length?{min:fechas[0],max:fechas[fechas.length-1]}:null;
 }
-function drawSPX(period,scale){
+function sincronizarFechasSPX(){
+ const rango=fechasDisponiblesSPX();if(!rango)return;
+ const desde=$('spxDateFrom'),hasta=$('spxDateTo');
+ SPX_RANGE.from=SPX_RANGE.from||rango.min;SPX_RANGE.to=SPX_RANGE.to||rango.max;
+ SPX_RANGE.from=SPX_RANGE.from<rango.min?rango.min:SPX_RANGE.from;
+ SPX_RANGE.to=SPX_RANGE.to>rango.max?rango.max:SPX_RANGE.to;
+ if(SPX_RANGE.from>SPX_RANGE.to){SPX_RANGE.from=rango.min;SPX_RANGE.to=rango.max;SPX_RANGE.period='all';}
+ desde.min=hasta.min=rango.min;desde.max=hasta.max=rango.max;
+ desde.value=SPX_RANGE.from;hasta.value=SPX_RANGE.to;
+ $('spxDateFromText').value=fechaISOtoDMY(desde.value);
+ $('spxDateToText').value=fechaISOtoDMY(hasta.value);
+ document.querySelectorAll('#spxRangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.spxPeriod===SPX_RANGE.period));
+}
+function aplicarSPXPeriodo(periodo,redraw=true){
+ const rango=fechasDisponiblesSPX();if(!rango)return;
+ const fin=new Date(rango.max+'T00:00:00Z'),inicio=new Date(fin);
+ if(periodo==='1d')inicio.setUTCDate(inicio.getUTCDate()-1);
+ else if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
+ else if(periodo==='ytd')inicio.setUTCMonth(0,1);
+ else if(periodo!=='all'){
+  const meses={'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[periodo];if(!meses)return;
+  const dia=inicio.getUTCDate();inicio.setUTCDate(1);inicio.setUTCMonth(inicio.getUTCMonth()-meses);
+  const ultimo=new Date(Date.UTC(inicio.getUTCFullYear(),inicio.getUTCMonth()+1,0)).getUTCDate();
+  inicio.setUTCDate(Math.min(dia,ultimo));
+ }
+ const desde=periodo==='all'?rango.min:inicio.toISOString().slice(0,10);
+ SPX_RANGE={period:periodo,from:desde<rango.min?rango.min:desde,to:rango.max,initialized:true};
+ sincronizarFechasSPX();
+ if(redraw&&tab===6)drawSPX();
+}
+function aplicarFechasSPX(){
+ const rango=fechasDisponiblesSPX();if(!rango)return;
+ let desde=$('spxDateFrom').value,hasta=$('spxDateTo').value;
+ if(!desde||!hasta||desde>hasta){sincronizarFechasSPX();return;}
+ desde=desde<rango.min?rango.min:desde;hasta=hasta>rango.max?rango.max:hasta;
+ if(desde>hasta){sincronizarFechasSPX();return;}
+ SPX_RANGE={period:'custom',from:desde,to:hasta,initialized:true};
+ sincronizarFechasSPX();if(tab===6)drawSPX();
+}
+function conectarControlesSPX(){
+ const desde=$('spxDateFrom'),hasta=$('spxDateTo');
+ if(!desde||!hasta)return;
+ desde.addEventListener('change',aplicarFechasSPX);hasta.addEventListener('change',aplicarFechasSPX);
+ $('spxDateFromText').addEventListener('change',()=>{
+  const iso=fechaDMYtoISO($('spxDateFromText').value);if(!iso){sincronizarFechasSPX();return;}
+  desde.value=iso;aplicarFechasSPX();
+ });
+ $('spxDateToText').addEventListener('change',()=>{
+  const iso=fechaDMYtoISO($('spxDateToText').value);if(!iso){sincronizarFechasSPX();return;}
+  hasta.value=iso;aplicarFechasSPX();
+ });
+ document.querySelectorAll('#p6 .calendar-button').forEach(btn=>btn.addEventListener('click',()=>{
+  const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
+ }));
+ document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>aplicarSPXPeriodo(btn.dataset.spxPeriod)));
+ $('spxPercentiles').addEventListener('change',()=>{if(tab===6)drawSPX();});
+ $('spxMeans').addEventListener('change',()=>{if(tab===6)drawSPX();});
+ $('spxLogToggle').addEventListener('click',()=>{
+  const b=$('spxLogToggle'),on=b.getAttribute('aria-pressed')!=='true';
+  b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);b.textContent='Escala log: '+(on?'Sí':'No');
+  if(tab===6)drawSPX();
+ });
+}
+conectarControlesSPX();
+function renderSPX(){
+ const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
+ err.hidden=!meta.error;err.textContent=meta.error||'';
+ const cierre=meta.latest||'s/d',informe=meta.report_date||cierre;
+ $('spxSubtitle').textContent=meta.latest
+  ?'Cierre de referencia '+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
+  :'Datos no disponibles';
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
+ $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,2)+' · EPS forward 12m '+spxFmt(m.eps,2)+' · P/G futura '+spxFmt(m.pe,1)+' · Percentil '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
+ const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
+ $('spxRevision').innerHTML='Revisión del EPS forward: '+(revisions.length?revisions.map(r=>'<b>vs. informe anterior ('+Number(r.elapsed_days)+' días) '+spxSigned(r.change_pct,1)+'</b>').join(' · '):'s/d');
+ if(meta.series&&meta.series.length){
+  if(!SPX_RANGE.initialized)aplicarSPXPeriodo('all',false);else sincronizarFechasSPX();
+  drawSPX();
+ }
+}
+function drawSPX(){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
- const rows=SPX.series.filter(r=>r&&r.date&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0)
-  .slice().sort((a,b)=>a.date.localeCompare(b.date));
- const prices=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
-  .slice().sort((a,b)=>a.date.localeCompare(b.date));
- if(!rows.length||!prices.length)return;
- const latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
- const cutoff=period==='all'?null:new Date(latest);
- if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
- const inPeriod=r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff;
- const shown=rows.filter(inPeriod),priceShown=prices.filter(inPeriod);
- const projection=(SPX.projection||[]).filter(inPeriod);
- if(!shown.length||!priceShown.length)return;
- const firstDate=shown[0].date<priceShown[0].date?shown[0].date:priceShown[0].date;
- const lastDate=shown[shown.length-1].date>priceShown[priceShown.length-1].date?shown[shown.length-1].date:priceShown[priceShown.length-1].date;
+ const entre=(r)=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
+ const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const band=SPX.valuation_band||{},pgRows=(band.series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ if(!rows.length||!prices.length){
+  $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
+  Plotly.react('spxCombined',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'},{displayModeBar:false,responsive:true});
+  return;
+ }
+ $('spxError').hidden=!!(SPX&&SPX.error);$('spxError').textContent=SPX&&SPX.error||'';
+ const firstDate=rows[0].date<prices[0].date?rows[0].date:prices[0].date;
+ const lastDate=rows[rows.length-1].date>prices[prices.length-1].date?rows[rows.length-1].date:prices[prices.length-1].date;
+ const latest=(SPX.series||[]).filter(r=>r&&r.date).reduce((a,r)=>!a||r.date>a?r.date:a,'');
+ const showProjection=SPX_RANGE.to>=latest;
+ const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
- const basePrice=Number(priceShown[0].price),baseGain=Number(shown[0].eps);
- const lastPrice=Number(priceShown[priceShown.length-1].price),lastGain=Number(shown[shown.length-1].eps);
- const growthPrice=(lastPrice/basePrice-1)*100,growthGain=(lastGain/baseGain-1)*100;
- $('spxGrowthStats').textContent='Desde '+dateLabelSPX(firstDate)+' · Precio '+spxSigned(growthPrice,0)+' · Ganancia esperada a 12 meses '+spxSigned(growthGain,0);
+ const basePrice=Number(prices[0].price),baseEPS=Number(rows[0].eps);
+ const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
+ $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,2)+' · EPS forward 12m '+spxFmt(lastEPS,2)+' · P/G futura '+spxFmt(lastPrice/lastEPS,1)+' · Percentil '+(SPX.metrics&&SPX.metrics.pe_rank!=null?spxFmt(SPX.metrics.pe_rank,0):'s/d');
+ const growthPrice=(lastPrice/basePrice-1)*100,growthEPS=(lastEPS/baseEPS-1)*100;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
-  {x:priceShown.map(r=>r.date),y:priceShown.map(r=>Number(r.price)/basePrice*100),
-   name:'Precio · base 100',type:'scatter',mode:'lines',connectgaps:true,
-   line:{color:'#FFFFFF',width:2.5},
-   hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
-  {x:shown.map(r=>r.date),y:shown.map(r=>Number(r.eps)/baseGain*100),
-   name:'Ganancia esperada a 12 meses · base 100',type:'scatter',mode:'lines',connectgaps:true,
-   line:{color:'#FF50A0',width:2.6},
-   hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),
-   name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,
-   line:{color:'#FFFFFF',width:2,dash:'dot'},
-   hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseGain*100),
-   name:'Proyección de ganancia esperada · 12 meses',type:'scatter',mode:'lines',showlegend:false,
-   line:{color:'#FF50A0',width:2,dash:'dot'},
-   hovertemplate:'%{x|%d/%m/%Y}<br>Ganancia esperada proyectada · base 100: %{y:.1f}<extra></extra>'}
+  {x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)/basePrice*100),name:'Precio · base 100',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FFFFFF',width:2.5},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
+  {x:rows.map(r=>r.date),y:rows.map(r=>Number(r.eps)/baseEPS*100),name:'Ganancia esperada 12m · base 100',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FF50A0',width:2.5},hovertemplate:'%{x|%d/%m/%Y}<br>EPS forward base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEPS*100),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>EPS proyectado · base 100: %{y:.1f}<extra></extra>'}
  ];
- Plotly.react('spxGrowth',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:55,r:16,t:25,b:27},showlegend:true,hovermode:'x unified',
-  legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:11,color:'#D8CEE1'}},
-  xaxis:{type:'date',range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:11},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:scale,tickformat:'.0f',title:{text:'Índice · base 100',font:{size:12}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:11},automargin:true},
-  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:13}},uirevision:'spx-growth-'+period+'-'+scale
- },cfg);
- drawSPXValuation(period,firstDate,lastDate,font,cfg);
-}
-function drawSPXValuation(period,firstDate,lastDate,font,cfg){
- const band=SPX&&SPX.valuation_band||{},rows=(band.series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0)
-  .slice().sort((a,b)=>a.date.localeCompare(b.date));
- if(!rows.length||typeof Plotly==='undefined')return;
- const latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
- const cutoff=period==='all'?null:new Date(latest);
- if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
- const shown=rows.filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
- if(!shown.length)return;
- const desde=firstDate||shown[0].date,hasta=lastDate||shown[shown.length-1].date;
- const trazas=[{
-  x:shown.map(r=>r.date),y:shown.map(r=>Number(r.pe)),name:'P/G forward',
-  type:'scatter',mode:'lines',connectgaps:true,line:{color:'#A100FF',width:2.3},
-  hovertemplate:'%{x|%d/%m/%Y}<br>P/G forward: %{y:.1f}<extra></extra>'
- }];
- for(const [key,label] of [['p10','P10'],['p50','Mediana'],['p90','P90']]){
-  const value=Number(band[key]);
-  if(!Number.isFinite(value)||value<=0)continue;
-  trazas.push({
-   x:[desde,hasta],y:[value,value],name:label+' '+spxFmt(value,2),
-   type:'scatter',mode:'lines',line:{color:'#C9C0D3',width:1,dash:'dot'},
-   hoverinfo:'skip'
-  });
+ if(pgRows.length){
+  traces.push({x:pgRows.map(r=>r.date),y:pgRows.map(r=>Number(r.pe)),name:'P/G forward',type:'scatter',mode:'lines',connectgaps:true,yaxis:'y2',line:{color:'#A100FF',width:2.5},hovertemplate:'%{x|%d/%m/%Y}<br>P/G forward: %{y:.2f}<extra></extra>'});
+  if(projection.length)traces.push({x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),name:'P/G proyectada · 12 meses',type:'scatter',mode:'lines',showlegend:false,yaxis:'y2',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G proyectada: %{y:.2f}<extra></extra>'});
+  const desdePG=pgRows[0].date,hastaPG=xEnd;
+  const percentiles=$('spxPercentiles').checked,medias=$('spxMeans').checked;
+  const referencias=[
+   ['p10','P10', '#8E69B3','dot',percentiles],
+   ['p50','Mediana', '#C9B3DD','dash',percentiles],
+   ['p90','P90', '#E0B7F3','dot',percentiles],
+   ['mean_5y','Media 5 años', '#53B9A5','dash',medias],
+   ['mean_10y','Media 10 años', '#E4AD58','dashdot',medias]
+  ];
+  for(const [key,label,color,dash,visible] of referencias){
+   const valor=Number(band[key]);if(!visible||!Number.isFinite(valor)||valor<=0)continue;
+   traces.push({x:[desdePG,hastaPG],y:[valor,valor],name:label+' · '+spxFmt(valor,2),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
+  }
  }
- Plotly.react('spxValuation',trazas,{
+ Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:55,r:16,t:25,b:27},showlegend:true,hovermode:'x unified',
+  margin:{l:59,r:66,t:34,b:43},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'}},
-  xaxis:{type:'date',range:[desde,hasta],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:11},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:'linear',tickformat:'.1f',title:{text:'P/G forward',font:{size:12,color:'#A100FF'}},gridcolor:'#342B40',linecolor:'#A100FF',tickfont:{size:11,color:'#A100FF'},automargin:true},
-  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:13}},uirevision:'spx-valuation-'+period
+  xaxis:{type:'date',range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
+  yaxis:{type:spxScale(),tickformat:'.0f',title:{text:'Precio y EPS · base 100',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'x',title:{text:'P/G forward',font:{size:11,color:'#A100FF'}},tickformat:'.1f',gridcolor:'rgba(0,0,0,0)',linecolor:'#A100FF',tickfont:{size:10,color:'#C58AFF'},automargin:true},
+  hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
+  uirevision:'spx-combined-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+spxScale()+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
  },cfg);
 }
-document.querySelectorAll('[data-spx-period]').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('[data-spx-period]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
- if(tab===6)drawSPX(b.dataset.spxPeriod,spxScale());
-}));
-$('spxLogToggle').addEventListener('click',()=>{
- const b=$('spxLogToggle'),on=b.getAttribute('aria-pressed')!=='true';
- b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);b.textContent='Escala log: '+(on?'Sí':'No');
- if(tab===6)drawSPX(spxPeriod(),spxScale());
-});
-function resizeSPX(){try{Plotly.Plots.resize('spxGrowth');Plotly.Plots.resize('spxValuation')}catch(e){}}
+function resizeSPX(){try{Plotly.Plots.resize('spxCombined')}catch(e){}}
+
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
 
 let resizeFrame=0;
