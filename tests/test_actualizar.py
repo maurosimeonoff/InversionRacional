@@ -2002,7 +2002,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("name:'Brecha desfavorable'", source)
         self.assertIn("name:'UST1Y'", source)
         self.assertIn("yaxis3:{type:'linear'", source)
-        self.assertIn("hovertemplate:'Brecha: %{y:.1f}%<extra></extra>'", source)
+        self.assertIn("hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'", source)
         self.assertIn("zeroline:true", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
