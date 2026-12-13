@@ -1160,6 +1160,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(guardada["percentiles"])
 
         page.reload(wait_until="domcontentloaded")
+        page.locator("#finSplashPause").wait_for(state="visible", timeout=10000)
         self.enter_app(page)
         page.locator("#nav6").click()
         page.wait_for_function(
