@@ -1994,7 +1994,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
         self.assertIn("separators:'.,'", source)
-        self.assertIn("P/G forward: %{y:.1f}", source)
+        self.assertIn("P/G forward: %{y:.2f}", source)
         self.assertIn("Precio · base 100", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("ticksuffix:'%'", source)
@@ -2169,7 +2169,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_resultados_brk_renderiza_con_datos_validados_sin_error_de_inicializacion(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function renderBrkFinanzas(){")
-        fin = source.index("\nconst spxPeriod", inicio)
+        fin = source.index("\nlet SPX_RANGE", inicio)
         funcion = source[inicio:fin]
         self.assertIn("const variacionPorcentualBrk=", funcion)
         self.assertNotIn("fmtPct(", funcion)
