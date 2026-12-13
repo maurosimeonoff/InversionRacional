@@ -662,7 +662,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const elegir = new Function('return (' + source + ')')();
             let vistos = [];
             const emitidos = [];
-            for (let i = 0; i < 111; i++) {
+            for (let i = 0; i < 125; i++) {
                 const seleccion = elegir(125, vistos, () => 0.5);
                 emitidos.push(seleccion.indice);
                 vistos = seleccion.vistos;
