@@ -73,7 +73,8 @@ jobs:
             $T.test_bienvenida_no_ofrece_ingreso_manual_y_finaliza_automaticamente \
             $T.test_cita_buffett_cambia_en_cada_visita_sin_repetir_y_musica_arranca_apagada \
             $T.test_establecer_guarda_pesos_y_posiciones_y_vuelve_a_deshabilitarse \
-            $T.test_narrativa_integrada_y_ruta_antigua_redirige
+            $T.test_narrativa_integrada_y_ruta_antigua_redirige \
+            $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija
       - name: Navegador (completa)
         if: inputs.completa == true
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
