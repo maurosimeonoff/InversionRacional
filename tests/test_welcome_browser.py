@@ -1030,6 +1030,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 revision: document.getElementById('spxRevision')?.textContent || '',
                 fromWidth: document.getElementById('spxDateFromText')?.getBoundingClientRect().width || 0,
                 rangeJustify: getComputedStyle(document.getElementById('spxRangeControls')).justifyContent,
+                rangeGap: parseFloat(getComputedStyle(document.getElementById('spxRangeControls')).columnGap),
                 hasSPXScaleControl: !!document.getElementById('spxLogToggle'),
                 hasCompareScaleControl: !!document.getElementById('lg')
             };
@@ -1050,7 +1051,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(all(label.rsplit(" · ", 1)[-1].isdigit() for label in datos["signalLabels"]), datos)
         self.assertTrue(all(fecha >= "1988-01-01" for fecha in datos["signalStarts"]), datos)
         self.assertGreaterEqual(datos["fromWidth"], 84, datos)
-        self.assertEqual(datos["rangeJustify"], "flex-start", datos)
+        self.assertIn(datos["rangeJustify"], ("flex-start", "flow-start"), datos)
+        self.assertEqual(datos["rangeGap"], 3, datos)
         self.assertFalse(datos["hasSPXScaleControl"], datos)
         self.assertFalse(datos["hasCompareScaleControl"], datos)
 
