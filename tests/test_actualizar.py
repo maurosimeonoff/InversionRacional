@@ -3282,6 +3282,30 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 class GananciasSP500Tests(unittest.TestCase):
 
+    def test_descarga_ust1y_usa_user_agent_predeterminado_y_parsea_fred(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = os.path.join(directorio, "ust1y.csv")
+            fechas = pd.date_range("1979-01-01", periods=8001, freq="D")
+            contenido = pd.DataFrame({
+                "observation_date": fechas.strftime("%Y-%m-%d"),
+                "DGS1": ["3.50"] * len(fechas),
+            }).to_csv(index=False)
+            respuesta = Mock()
+            respuesta.text = contenido
+            respuesta.raise_for_status = Mock()
+            sesion = Mock()
+            sesion.get.return_value = respuesta
+            with patch.object(app, "SP500_UST1Y_CSV", ruta), \
+                 patch.object(app.requests, "Session", return_value=sesion):
+                error = app.actualizar_tasa_ust1y_sp500()
+            self.assertIsNone(error)
+            sesion.get.assert_called_once_with(app.SP500_UST1Y_URL, timeout=(10, 60))
+            self.assertFalse(sesion.headers.update.called)
+            guardado = pd.read_csv(ruta)
+            self.assertEqual(len(guardado), 8001)
+            self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
+            self.assertAlmostEqual(guardado.iloc[-1]["ust1y_pct"], 3.50)
+
     def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
         with tempfile.TemporaryDirectory() as directorio:
             rutas = {
