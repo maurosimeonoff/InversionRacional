@@ -1128,6 +1128,51 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
 
+    def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
+        context, page = self.new_page()
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('spxCombined')?._fullLayout "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST1Y')",
+            timeout=30000,
+        )
+        establecer = page.locator("#spxEstablecer")
+        self.assertTrue(establecer.is_disabled())
+        page.locator('#spxRangeControls [data-spx-period="5y"]').click()
+        page.locator("#spxMeans").uncheck()
+        self.assertFalse(establecer.is_disabled())
+        establecer.click()
+        page.wait_for_function(
+            "() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",
+            timeout=5000,
+        )
+        guardada = page.evaluate(
+            "() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v1'))"
+        )
+        self.assertEqual(guardada["version"], 1)
+        self.assertEqual(guardada["period"], "5y")
+        self.assertFalse(guardada["means"])
+        self.assertTrue(guardada["percentiles"])
+
+        page.reload(wait_until="domcontentloaded")
+        self.enter_app(page)
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('spxCombined')?._fullLayout "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST1Y')",
+            timeout=30000,
+        )
+        self.assertFalse(page.locator("#spxMeans").is_checked())
+        self.assertTrue(page.locator("#spxPercentiles").is_checked())
+        self.assertIn(
+            "active",
+            page.locator('#spxRangeControls [data-spx-period="5y"]').get_attribute("class") or "",
+        )
+        self.assertTrue(page.locator("#spxEstablecer").is_disabled())
+
+
     def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
