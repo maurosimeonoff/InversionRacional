@@ -2266,6 +2266,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
+const FIN_SPLASH_LOADER_MIN_MS=1800;
+const finSplashLoaderInicio=performance.now();
+window.__IR_SPLASH_LOADER_STARTED_AT=finSplashLoaderInicio;
 const finSplashEstadoTemprano=window.__IR_WELCOME_EARLY||(window.__IR_WELCOME_EARLY={paused:false,onToggle:null});
 let finSplash=$('finSplash');
 let finSplashPausado=!!finSplashEstadoTemprano.paused,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
@@ -2331,9 +2334,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='586029776ec05e61dda93b1ac4aab4b142db8f07b572f9a6413a6f749b11c50a';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=586029776ec05e61dda93b1ac4aab4b142db8f07b572f9a6413a6f749b11c50a';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=586029776ec05e61dda93b1ac4aab4b142db8f07b572f9a6413a6f749b11c50a';
+const PAYLOAD_SHA256='8856a51357f347756df15780ccbd94154ac68d0431073a5736e2fb6626ffb62f';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=8856a51357f347756df15780ccbd94154ac68d0431073a5736e2fb6626ffb62f';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=8856a51357f347756df15780ccbd94154ac68d0431073a5736e2fb6626ffb62f';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2607,12 +2610,18 @@ function mostrarCitaBuffett(citas){
   frase.className='fin-splash-quote-text';
   frase.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
   texto.appendChild(frase);
-  texto.classList.remove('is-loading');
-  texto.removeAttribute('aria-busy');
-  if(loader){
-   loader.classList.add('is-hiding');
-   window.setTimeout(()=>loader.remove(),180);
-  }
+  const revelarCita=()=>{
+   if(!texto.isConnected)return;
+   texto.classList.remove('is-loading');
+   texto.removeAttribute('aria-busy');
+   if(loader){
+    loader.classList.add('is-hiding');
+    window.setTimeout(()=>loader.remove(),180);
+   }
+  };
+  const espera=Math.max(0,FIN_SPLASH_LOADER_MIN_MS-(performance.now()-finSplashLoaderInicio));
+  if(espera>0)window.setTimeout(revelarCita,espera);
+  else revelarCita();
  }
  if(fuente){
   const autor=document.createElement('span');
