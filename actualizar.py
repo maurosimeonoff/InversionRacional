@@ -3907,7 +3907,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:10px;white-space:nowrap;cursor:pointer}
 #w #p6 .spx-signals input{width:12px;height:12px;margin:0;accent-color:#A100FF}
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
-#w #p6 .spx-signals button.on{border-color:#A100FF;background:#321647;color:#FFF}
+#w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
+#w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
 #w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:10px;white-space:nowrap}
 #w #p6 #spxCombined{flex:1 1 auto;width:100%;height:0;min-height:0}
 @media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
@@ -4944,6 +4945,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="spx-signals" role="group" aria-label="Señales de valuación">
   <label><input type="checkbox" id="spxPercentiles" checked> Percentiles</label>
   <label><input type="checkbox" id="spxMeans" checked> Medias</label>
+  <button type="button" id="spxEstablecer" disabled title="Guarda el período y las señales como preferencia para próximas sesiones">Establecer</button>
  </div>
  <span id="spxUpdated"></span>
 </div>
@@ -7169,6 +7171,45 @@ function renderBrkFinanzas(){
   });
 }
 let SPX_RANGE={period:'all',from:null,to:null,initialized:false};
+const SPX_PREF_KEY='ir_ganancias_preferencia_v1';
+let SPX_PREF_SAVED=null,SPX_PREF_DIRTY=false;
+try{SPX_PREF_SAVED=JSON.parse(localStorage.getItem(SPX_PREF_KEY)||'null');}catch(e){SPX_PREF_SAVED=null;}
+function actualizarEstadoPreferenciaSPX(){
+ const boton=$('spxEstablecer');if(!boton)return;
+ boton.disabled=!SPX_PREF_DIRTY;
+ boton.classList.toggle('dirty',SPX_PREF_DIRTY);
+ boton.textContent='Establecer';
+}
+function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaSPX();}
+function guardarPreferenciaSPX(){
+ const preferencia={version:1,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,
+  percentiles:$('spxPercentiles').checked,means:$('spxMeans').checked};
+ const boton=$('spxEstablecer');
+ try{
+  localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));
+  SPX_PREF_SAVED=preferencia;SPX_PREF_DIRTY=false;
+  boton.disabled=true;boton.classList.remove('dirty');boton.textContent='Establecido';
+ }catch(error){boton.textContent='No guardado';}
+ window.setTimeout(()=>{if(boton&&boton.isConnected)actualizarEstadoPreferenciaSPX();},1600);
+}
+function restaurarPreferenciaSPX(){
+ const rango=fechasDisponiblesSPX();if(!rango)return;
+ const p=SPX_PREF_SAVED;
+ if(p&&p.version===1){
+  $('spxPercentiles').checked=p.percentiles!==false;
+  $('spxMeans').checked=p.means!==false;
+  if(p.period==='custom'&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.from||''))&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.to||''))){
+   const desde=p.from<rango.min?rango.min:p.from>rango.max?rango.max:p.from;
+   const hasta=p.to>rango.max?rango.max:p.to<rango.min?rango.min:p.to;
+   SPX_RANGE=desde<=hasta?{period:'custom',from:desde,to:hasta,initialized:true}
+    :{period:'all',from:rango.min,to:rango.max,initialized:true};
+   sincronizarFechasSPX();SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();return;
+  }
+  const validos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];
+  aplicarSPXPeriodo(validos.includes(p.period)?p.period:'all',false);
+ }else aplicarSPXPeriodo('all',false);
+ SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();
+}
 const spxFmt=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const spxSigned=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':(Number(v)>0?'+':'')+spxFmt(v,d)+'%';
 function dateLabelSPX(value){
@@ -7222,21 +7263,22 @@ function aplicarFechasSPX(){
 function conectarControlesSPX(){
  const desde=$('spxDateFrom'),hasta=$('spxDateTo');
  if(!desde||!hasta)return;
- desde.addEventListener('change',aplicarFechasSPX);hasta.addEventListener('change',aplicarFechasSPX);
+ desde.addEventListener('change',()=>{aplicarFechasSPX();marcarPreferenciaSPX();});hasta.addEventListener('change',()=>{aplicarFechasSPX();marcarPreferenciaSPX();});
  $('spxDateFromText').addEventListener('change',()=>{
   const iso=fechaDMYtoISO($('spxDateFromText').value);if(!iso){sincronizarFechasSPX();return;}
-  desde.value=iso;aplicarFechasSPX();
+  desde.value=iso;aplicarFechasSPX();marcarPreferenciaSPX();
  });
  $('spxDateToText').addEventListener('change',()=>{
   const iso=fechaDMYtoISO($('spxDateToText').value);if(!iso){sincronizarFechasSPX();return;}
-  hasta.value=iso;aplicarFechasSPX();
+  hasta.value=iso;aplicarFechasSPX();marcarPreferenciaSPX();
  });
  document.querySelectorAll('#p6 .calendar-button').forEach(btn=>btn.addEventListener('click',()=>{
   const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
  }));
- document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>aplicarSPXPeriodo(btn.dataset.spxPeriod)));
- $('spxPercentiles').addEventListener('change',()=>{if(tab===6)drawSPX();});
- $('spxMeans').addEventListener('change',()=>{if(tab===6)drawSPX();});
+ document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);marcarPreferenciaSPX();}));
+ $('spxPercentiles').addEventListener('change',()=>{marcarPreferenciaSPX();if(tab===6)drawSPX();});
+ $('spxMeans').addEventListener('change',()=>{marcarPreferenciaSPX();if(tab===6)drawSPX();});
+ $('spxEstablecer').addEventListener('click',guardarPreferenciaSPX);
 }
 conectarControlesSPX();
 function renderSPX(){
@@ -7252,13 +7294,36 @@ function renderSPX(){
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · UST1Y '+spxFmt(m.ust1y_pct,2)+'% ('+fechaBrecha+')';
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · UST1Y '+spxFmt(m.ust1y_pct,1)+'% ('+fechaBrecha+')';
  const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
  $('spxRevision').innerHTML='Revisión de ganancias futuras versus informes anteriores: '+(revisions.length?revisions.map(r=>'<b>'+spxSigned(r.change_pct,1)+' ('+Number(r.elapsed_days)+' días)</b>').join(' · '):'s/d');
  if(meta.series&&meta.series.length){
-  if(!SPX_RANGE.initialized)aplicarSPXPeriodo('all',false);else sincronizarFechasSPX();
+  if(!SPX_RANGE.initialized)restaurarPreferenciaSPX();else sincronizarFechasSPX();
   drawSPX();
  }
+}
+function trazarBrechaPorSigno(filas,positivo){
+ const x=[],y=[];
+ const pertenece=v=>positivo?v>=0:v<=0;
+ for(let i=0;i<filas.length;i++){
+  const actual=filas[i],valor=Number(actual.brecha_pp);
+  if(i===0){x.push(actual.date);y.push(pertenece(valor)?valor:null);continue;}
+  const anterior=filas[i-1],previo=Number(anterior.brecha_pp);
+  const antes=pertenece(previo),ahora=pertenece(valor);
+  if(antes&&ahora){x.push(actual.date);y.push(valor);continue;}
+  if(antes&&!ahora){
+   const t0=Date.parse(anterior.date+'T00:00:00Z'),t1=Date.parse(actual.date+'T00:00:00Z');
+   const fecha=new Date(t0+(t1-t0)*Math.abs(previo)/(Math.abs(previo)+Math.abs(valor))).toISOString();
+   x.push(fecha,actual.date);y.push(0,null);continue;
+  }
+  if(!antes&&ahora){
+   const t0=Date.parse(anterior.date+'T00:00:00Z'),t1=Date.parse(actual.date+'T00:00:00Z');
+   const fecha=new Date(t0+(t1-t0)*Math.abs(previo)/(Math.abs(previo)+Math.abs(valor))).toISOString();
+   x.push(fecha,actual.date);y.push(0,valor);continue;
+  }
+  x.push(actual.date);y.push(null);
+ }
+ return {x,y};
 }
 function drawSPX(){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
@@ -7284,11 +7349,9 @@ function drawSPX(){
  const latestSignal=brechaRows.length?brechaRows[brechaRows.length-1]:null;
  const fechaSenal=latestSignal?latestSignal.date.split('-').reverse().join('/'):'s/d';
  const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1):'Brecha s/d';
- const tasaText=latestSignal?'UST1Y '+spxFmt(Number(latestSignal.ust1y_pct),2)+'%':'UST1Y s/d';
+ const tasaText=latestSignal?'UST1Y '+spxFmt(Number(latestSignal.ust1y_pct),1)+'%':'UST1Y s/d';
  $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText+' ('+fechaSenal+')';
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
- const positivas=brechaRows.map(r=>Number(r.brecha_pp)>=0?Number(r.brecha_pp):null);
- const negativas=brechaRows.map(r=>Number(r.brecha_pp)<0?Number(r.brecha_pp):null);
  const traces=[
   {x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)),name:'Precio',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FFFFFF',width:2.5},hovertemplate:'Precio: %{y:,.0f}<extra></extra>'},
   {x:rows.map(r=>r.date),y:rows.map(r=>Number(r.eps)),name:'Ganancia futura',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FF50A0',width:2.5},hovertemplate:'Ganancia futura: %{y:,.0f}<extra></extra>'},
@@ -7296,8 +7359,9 @@ function drawSPX(){
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
  if(brechaRows.length){
-  traces.push({x:brechaRows.map(r=>r.date),y:positivas,name:'Brecha favorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#45C17A',width:2.5},hovertemplate:'Brecha: %{y:.1f}%<extra></extra>'});
-  traces.push({x:brechaRows.map(r=>r.date),y:negativas,name:'Brecha desfavorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#EF6262',width:2.5},hovertemplate:'Brecha: %{y:.1f}%<extra></extra>'});
+  const positiva=trazarBrechaPorSigno(brechaRows,true),negativa=trazarBrechaPorSigno(brechaRows,false);
+  traces.push({x:positiva.x,y:positiva.y,name:'Brecha favorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#45C17A',width:2.5},hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'});
+  traces.push({x:negativa.x,y:negativa.y,name:'Brecha desfavorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#EF6262',width:2.5},hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'});
   const desdeBrecha=bandRows.length?bandRows[0].date:brechaRows[0].date,hastaBrecha=brechaRows[brechaRows.length-1].date;
   const percentiles=$('spxPercentiles').checked,medias=$('spxMeans').checked;
   const referencias=[
@@ -7318,12 +7382,12 @@ function drawSPX(){
  }
  Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:59,r:112,t:34,b:43},showlegend:true,hovermode:'x unified',
+  margin:{l:59,r:132,t:34,b:43},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:1,title:{text:'Brecha (%)',font:{size:11,color:'#45C17A'}},tickformat:'.1f',zeroline:true,zerolinecolor:'#8B8293',zerolinewidth:1,gridcolor:'rgba(0,0,0,0)',linecolor:'#45C17A',tickfont:{size:10,color:'#75D69B'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.91,title:{text:'UST1Y (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.2f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.91,title:{text:'Brecha (%)',font:{size:11,color:'#45C17A'}},tickformat:'.0f',ticksuffix:'%',zeroline:true,zerolinecolor:'#8B8293',zerolinewidth:1,gridcolor:'rgba(0,0,0,0)',linecolor:'#45C17A',tickfont:{size:10,color:'#75D69B'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:1,title:{text:'UST1Y (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-brecha-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
  },cfg);
@@ -9240,7 +9304,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             registro = {
                 "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": precio,
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": pg,
-                "fecha_tasa_ust1y": None, "rendimiento_ganancias_pct": None, "ust1y_pct": None, "brecha_pp": None,
+                "fecha_tasa_ust1y": fecha_cierre, "rendimiento_ganancias_pct": None, "ust1y_pct": None, "brecha_pp": None,
                 "fuente": "Yardeni", "definicion": definicion,
                 "frecuencia": str(fila.get("frecuencia_muestra") or "trimestral"),
                 "calidad": "aproximado digitalizado · incertidumbre estimada ±USD 1.50",
@@ -9254,7 +9318,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
                     "date": fecha_curva, "report_date": fecha_mes, "price": precio,
                     "eps": float(ganancia), "pe": pg, "source": "Yardeni",
                     "definition": definicion, "frequency": registro["frecuencia"],
-                    "quality": registro["calidad"],
+                    "quality": registro["calidad"], "ust1y_date": fecha_cierre,
                 })
 
     # El identificador mensual se conserva por trazabilidad; la curva usa el cierre negociado.
@@ -9295,6 +9359,11 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             })
             pg_mensual[pd.Timestamp(fecha).to_period("M")] = (float(pg), 1)
 
+    fechas_factset_cierre = pd.to_datetime(
+        factset_df.get("fecha_precio", pd.Series(dtype="datetime64[ns]")), errors="coerce"
+    ).dropna()
+    meses_factset_con_cierre = set(fechas_factset_cierre.dt.to_period("M"))
+
     if os.path.isfile(SP500_LSEG_EXTENDIDO_CSV):
         lseg = pd.read_csv(SP500_LSEG_EXTENDIDO_CSV)
         lseg["fecha"] = pd.to_datetime(lseg["fecha"], errors="coerce")
@@ -9322,6 +9391,16 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
                 "tipo_dato": "control_empalme", "rol": "control_solapamiento",
                 "url": str(fila.get("url_forward_pe") or ""),
             })
+            # Si FactSet no ofrece cierre de mercado verificable en ese mes,
+            # LSEG conserva el dato mensual tabular con precio y UST1Y del mismo cierre.
+            if pd.Timestamp(fecha).to_period("M") not in meses_factset_con_cierre:
+                series.append({
+                    "date": fecha_curva, "report_date": fecha_mes, "price": float(precio),
+                    "eps": float(ganancia), "pe": float(pg), "source": "FED / LSEG",
+                    "definition": str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses"),
+                    "frequency": "mensual", "quality": "tabular · control de empalme usado como cierre mensual",
+                    "ust1y_date": fecha_cierre,
+                })
             pg_mensual[pd.Timestamp(fecha).to_period("M")] = (float(pg), 1)
 
     factset = factset_df.copy()
@@ -9657,10 +9736,11 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017) y FactSet. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado; si no lo identifica, se conserva la fecha del informe y se declara que el cierre no está verificado. No se inventan fechas. "
-        + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG que se solapan con FactSet se conservan como controles, sin duplicar las observaciones principales. "
+        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales aproximadas desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017), LSEG mensual para meses posteriores sin cierre FactSet verificable y FactSet semanal/bi-semanal. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado; si no lo identifica, no se usa para Brecha. "
+        + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG solapados con FactSet se conservan como controles; Yardeni 1979–1987 se incorpora a la curva Brecha, pero no a sus estadísticas. "
         + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
-        + "El percentil histórico usa una observación mensual de P/G FED/LSEG o FactSet desde 1988; FactSet tiene prioridad cuando ambos aparecen en un mismo mes. Yardeni queda excluido por su definición operativa y la digitalización aproximada. "
+        + "Brecha se calcula con la ganancia esperada, el cierre exacto del S&P 500 y DGS1 en la misma fecha. En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual si no hay FactSet verificable en el mes. "
+        + "Medias y percentiles usan una observación mensual FED/LSEG o FactSet, con prioridad FactSet; excluyen Yardeni y los puntos de interpolación visual. "
         + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
         + "La proyección futura combina el objetivo de precio vigente (hasta 21 días) con la ganancia por acción prevista. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
@@ -10073,7 +10153,7 @@ def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia prevista:</b> expectativa de ganancia a doce meses; se muestra en su nivel nominal.</li>"
         "<li><b>Brecha (experimental):</b> rendimiento de ganancias (ganancia futura / precio) menos UST1Y DGS1 de FRED. Se compara solo cuando el precio, la previsión y la tasa corresponden al mismo cierre de mercado; no se arrastra la tasa entre días. Verde: rendimiento de ganancias superior a UST1Y; rojo: inferior.</li>"
-        "<li><b>Alcance:</b> comienza en 1988 con la serie mensual FED/LSEG y suma FactSet cuando el informe identifica expresamente su cierre. Excluye las muestras Yardeni aproximadas y los informes sin fecha de mercado verificable. No es una prima de riesgo de acciones validada ni un rendimiento prometido: las ganancias pueden no materializarse y la renta variable no equivale a un Treasury.</li>"
+        "<li><b>Alcance:</b> Brecha se extiende hasta la primera muestra trimestral Yardeni disponible de 1979 (Operating EPS digitalizado y aproximado); desde 1988 usa FED/LSEG mensual y desde 2017 incorpora FactSet con cierre explícito, usando LSEG de cierre mensual cuando FactSet no identifica fecha de mercado. Yardeni se representa, pero queda fuera de medias y percentiles por su frecuencia y definición distinta. No es una prima de riesgo de acciones validada ni un rendimiento prometido.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. El P/G futura se conserva en la auditoría de datos, pero la señal visible es Brecha.</li>"
         "</ul>")
 
