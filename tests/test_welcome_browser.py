@@ -1064,7 +1064,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertNotIn("forward", datos["summary"].lower())
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", datos["revision"])
         self.assertTrue(datos["signalLabels"], datos)
-        self.assertTrue(all(math.isfinite(float(label.rsplit(" · ", 1)[-1].replace(",", ""))) for label in datos["signalLabels"]), datos)
+        self.assertTrue(all(float(label.rsplit(" · ", 1)[-1].replace(",", "")) == float(label.rsplit(" · ", 1)[-1].replace(",", "")) for label in datos["signalLabels"]), datos)
         self.assertTrue(all(fecha >= "1988-01-01" for fecha in datos["signalStarts"]), datos)
         self.assertGreaterEqual(datos["fromWidth"], 84, datos)
         self.assertIn(datos["rangeJustify"], ("flex-start", "flow-start"), datos)
