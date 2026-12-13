@@ -31,11 +31,15 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - Ganancia esperada: consenso forward a doce meses; Yardeni conserva explícitamente la definición Operating.
 - P/G futura: precio / ganancia esperada; se conserva en la auditoría histórica.
 - Brecha experimental: `ganancia_esperada_12m / precio_indice × 100 − UST1Y`, expresada en puntos porcentuales. Se calcula solo en fechas exactas compartidas por precio/ganancias y DGS1.
-- La Brecha comienza en 1988, con FED/LSEG. Excluye Yardeni (muestras trimestrales aproximadas, sin fecha de mercado verificable) y los informes FactSet sin cierre explícito. Para percentiles y medias se usa una observación mensual; FactSet prevalece cuando coincide con FED/LSEG.
+- Brecha se extiende a enero de 1979 con las 36 muestras trimestrales Yardeni disponibles de 1979–1987: EPS operativo digitalizado aproximado, emparejado con el cierre mensual de ^GSPC y DGS1 en la misma fecha. Se visualiza como dato aproximado, no como serie tabular mensual, y no entra en estadísticas.
+- Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre de mercado explícito; LSEG mensual de control completa los meses en que FactSet no identifica fecha de mercado. Si FactSet tiene cierre verificable dentro del mes, se prioriza y no se duplica el anclaje LSEG en la curva.
+- Para percentiles y medias se usa una observación mensual comparable con Brecha válida; FactSet prevalece cuando comparte un mes con FED/LSEG. Yardeni se excluye de las estadísticas.
 - Brecha positiva: el rendimiento de ganancias implícito supera UST1Y; negativa: UST1Y supera el rendimiento de ganancias. No es una prima de riesgo de acciones validada ni un rendimiento prometido. La ganancia futura puede no materializarse y la renta variable no es comparable en riesgo con un Treasury a un año.
-- Interpolación: unión lineal entre observaciones originales, solo para mostrar líneas. No se crean filas sintéticas ni se usan puntos interpolados en estadísticas.
+- Interpolación: unión lineal entre observaciones originales, solo para mostrar líneas. En los cruces de signo se agrega únicamente un punto visual de Brecha = 0 para que los tramos verde y rojo se unan sin interrupciones; no se crea una observación histórica ni se usa ese punto en estadísticas.
 - Percentil: una observación mensual FED/LSEG/FactSet desde 1988. FactSet prevalece cuando ambos proveedores tienen un registro en el mismo mes. Yardeni se excluye del percentil por definición y calidad aproximada.
 - Las revisiones indican la diferencia en días calendario reales entre informes.
+- El eje de Brecha se ubica a la izquierda del eje UST1Y; ambos porcentajes se rotulan sin decimales. El titular redondea UST1Y a un decimal.
+- La pantalla Ganancias permite guardar el período y los indicadores visibles con «Establecer» en el almacenamiento local del navegador para restaurarlos en próximas sesiones.
 
 ## Fuentes
 
