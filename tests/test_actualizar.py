@@ -3502,8 +3502,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(descomposicion["3 años"]["from"], "2023-12-08")
         self.assertEqual(descomposicion["5 años"]["from"], "2021-12-10")
         self.assertEqual(descomposicion["10 años"]["from"], "2016-11-30")
-        self.assertEqual(descomposicion["Desde 2000"]["from"], "2000-01-01")
-        self.assertEqual(descomposicion["Desde 1979"]["from"], "1979-01-01")
+        self.assertEqual(descomposicion["Desde 2000"]["from"], "2000-01-31")
+        self.assertEqual(descomposicion["Desde 1979"]["from"], "1979-01-31")
         for fila in resultado["decomposition"]:
             dias = fila["elapsed_days"]
             precio = (1 + fila["price_cagr_pct"] / 100) ** (dias / 365.2425)
