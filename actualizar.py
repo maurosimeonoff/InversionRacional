@@ -5166,7 +5166,7 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
-    para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>Los dos ejes mantienen escala logarítmica; el selector cambia el horizonte.</li></ul>',
+    para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>Comparativa y Ganancias mantienen escala logarítmica fija; el selector cambia el horizonte.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio, la rosa la ganancia futura y la violeta la P/G futura.</li><li>La P/G futura recorre las observaciones disponibles desde 1979; las medias y percentiles usan la serie estadística comparable desde 1988.</li></ul>',
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   },
