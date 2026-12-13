@@ -2294,8 +2294,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const CITAS_SHA256='8980100efdac8c6c4bc00621d62301a01ae1405ddd3b29e9762f011819f5c328';
-const CITAS_URL='/InversionRacional/buffett_citas.json?v=8980100efdac8c6c4bc00621d62301a01ae1405ddd3b29e9762f011819f5c328';
+const CITAS_SHA256='ba738bce339e70bfcb93c1af71b006864ea8d6fb427671d55ac8ca7c60b29f0d';
+const CITAS_URL='/InversionRacional/buffett_citas.json?v=ba738bce339e70bfcb93c1af71b006864ea8d6fb427671d55ac8ca7c60b29f0d';
 let CITAS_BUFFETT=Array.isArray(window.__IR_INLINE_PAYLOAD?.CITAS_BUFFETT)?window.__IR_INLINE_PAYLOAD.CITAS_BUFFETT:null;
 let CITA_BUFFETT_ACTUAL=null,finSplashDatosListos=false,finSplashAppInicializada=false;
 function prepararCuentaInicio(){
@@ -2334,9 +2334,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='8856a51357f347756df15780ccbd94154ac68d0431073a5736e2fb6626ffb62f';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=8856a51357f347756df15780ccbd94154ac68d0431073a5736e2fb6626ffb62f';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=8856a51357f347756df15780ccbd94154ac68d0431073a5736e2fb6626ffb62f';
+const PAYLOAD_SHA256='557bf73722ccb9bcf34a4951b8e32eb19fd5c3daabb9d035b187b8dfb503e54f';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=557bf73722ccb9bcf34a4951b8e32eb19fd5c3daabb9d035b187b8dfb503e54f';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=557bf73722ccb9bcf34a4951b8e32eb19fd5c3daabb9d035b187b8dfb503e54f';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
