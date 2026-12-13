@@ -5167,7 +5167,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>Comparativa y Ganancias mantienen escala logarítmica fija; el selector cambia el horizonte.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio, la rosa la ganancia futura y la violeta la P/G futura.</li><li>La P/G futura recorre las observaciones disponibles desde 1979; las medias y percentiles usan la serie estadística comparable desde 1988.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura; la Brecha verde indica que el rendimiento de ganancias supera UST1Y y la roja, que queda por debajo. La línea amarilla muestra UST1Y en el tercer eje.</li><li>La Brecha solo aparece cuando precio, ganancia y tasa corresponden a la misma fecha efectiva; las referencias históricas usan observaciones comparables desde 1988.</li></ul>',
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   },
   7:{
@@ -7251,7 +7251,8 @@ function renderSPX(){
   :'Datos no disponibles')+fuente;
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · P/G futura '+spxFmt(m.pe,0)+' · Percentil '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
+ const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · UST1Y '+spxFmt(m.ust1y_pct,2)+'% ('+fechaBrecha+')';
  const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
  $('spxRevision').innerHTML='Revisión de ganancias futuras versus informes anteriores: '+(revisions.length?revisions.map(r=>'<b>'+spxSigned(r.change_pct,1)+' ('+Number(r.elapsed_days)+' días)</b>').join(' · '):'s/d');
  if(meta.series&&meta.series.length){
@@ -7281,9 +7282,10 @@ function drawSPX(){
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const latestSignal=brechaRows.length?brechaRows[brechaRows.length-1]:null;
- const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1)+'%':'Brecha s/d';
+ const fechaSenal=latestSignal?latestSignal.date.split('-').reverse().join('/'):'s/d';
+ const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1):'Brecha s/d';
  const tasaText=latestSignal?'UST1Y '+spxFmt(Number(latestSignal.ust1y_pct),2)+'%':'UST1Y s/d';
- $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText;
+ $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText+' ('+fechaSenal+')';
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const positivas=brechaRows.map(r=>Number(r.brecha_pp)>=0?Number(r.brecha_pp):null);
  const negativas=brechaRows.map(r=>Number(r.brecha_pp)<0?Number(r.brecha_pp):null);
@@ -9739,7 +9741,7 @@ def actualizar_fila_fecha_sp500(payload):
     chequeo = escape(str(spx.get("updated") or "s/d"))
     payload["fechas"] += (
         f"<tr><td>S&amp;P 500 · Ganancias esperadas</td><td>{ultima}</td>"
-        f"<td>Ganancia esperada a doce meses y P/G futura; último chequeo FactSet {chequeo}</td></tr>"
+        f"<td>Ganancia esperada a doce meses; Brecha experimental y UST1Y DGS1 emparejadas por fecha efectiva; último chequeo FactSet {chequeo}</td></tr>"
     )
     analisis = spx.get("valuation_returns", {})
     desde = escape(str(analisis.get("from") or "s/d"))
