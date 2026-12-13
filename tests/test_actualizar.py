@@ -2946,7 +2946,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         for identificador in ids_nuevos:
             cita = por_id[identificador]
             self.assertTrue(cita.get("locator"), identificador)
-            self.assertRegex(cita["url"], r"#page=\\d+$")
+            self.assertRegex(cita["url"], r"#page=\d+$")
             self.assertLessEqual(len(cita["text"].split()), 25)
             self.assertEqual(cita["kind"], "lección editorial")
         self.assertEqual(len(citas), 125)
