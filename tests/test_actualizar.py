@@ -2922,6 +2922,35 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), [0, 1, 2, 3, 0, [0]])
 
+    def test_nuevas_ideas_buffett_tienen_fuente_y_localizador_verificables(self):
+        citas = app.leer_citas_buffett()
+        por_id = {cita["id"]: cita for cita in citas}
+        ids_nuevos = {
+            "1961-partnership-situaciones-especiales",
+            "1963-partnership-horizonte",
+            "1963-partnership-capitalizacion",
+            "1965-partnership-diversificacion",
+            "1966-partnership-capacidad",
+            "1966-partnership-acumulacion",
+            "1966-partnership-volatilidad",
+            "1998-florida-seleccion-personas",
+            "1998-florida-habitos",
+            "1998-florida-trabajo",
+            "1998-florida-evitar-ruina",
+            "1998-florida-modelos-riesgo",
+            "1998-florida-costo-atencion",
+            "1998-sec-lenguaje-claro",
+        }
+        self.assertEqual(len(ids_nuevos), 14)
+        self.assertTrue(ids_nuevos.issubset(por_id))
+        for identificador in ids_nuevos:
+            cita = por_id[identificador]
+            self.assertTrue(cita.get("locator"), identificador)
+            self.assertRegex(cita["url"], r"#page=\\d+$")
+            self.assertLessEqual(len(cita["text"].split()), 25)
+            self.assertEqual(cita["kind"], "lección editorial")
+        self.assertEqual(len(citas), 125)
+
     def test_control_de_avance_buffett_registra_el_lote_y_las_cartas_pendientes(self):
         ruta = os.path.join(os.path.dirname(app.__file__), "data", "buffett_pendientes.json")
         with open(ruta, encoding="utf-8") as archivo:

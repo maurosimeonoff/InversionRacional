@@ -9618,6 +9618,8 @@ def leer_citas_buffett():
         "buffett.cnbc.com", "www.nytimes.com",
         "www.hbomax.com", "hbomax.com",
         "fortune.com", "business.columbia.edu",
+        "www.ivey.uwo.ca", "ivey.uwo.ca",
+        "rbcpa.com", "www.rbcpa.com", "sec.gov",
     }
     tipos_permitidos = {"traducción", "lección editorial"}
     textos = []
@@ -9644,8 +9646,21 @@ def leer_citas_buffett():
                 "berkshirehathaway.com", "www.berkshirehathaway.com",
                 "buffett.cnbc.com", "www.nytimes.com",
                 "fortune.com", "business.columbia.edu",
+                "www.ivey.uwo.ca", "ivey.uwo.ca",
+                "rbcpa.com", "www.rbcpa.com", "sec.gov",
             }:
                 raise RuntimeError("Las lecciones editoriales adicionales deben enlazar una fuente primaria autorizada.")
+        localizador = cita.get("locator")
+        if localizador is not None and (
+            not isinstance(localizador, str) or not localizador.strip() or len(localizador) > 160
+        ):
+            raise RuntimeError(f"La entrada {cita['id']} tiene un localizador inválido.")
+        if cita["source"] in {
+            "Carta a socios · Buffett Partnership",
+            "Conferencia y Q&A · University of Florida",
+            "Prefacio · A Plain English Handbook · SEC",
+        } and not localizador:
+            raise RuntimeError(f"La entrada {cita['id']} debe incluir un localizador verificable.")
         normalizado = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(cita["text"])).strip()).casefold()
         textos.append(normalizado)
     if len(textos) != len(set(textos)):

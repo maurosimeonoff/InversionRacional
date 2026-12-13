@@ -886,5 +886,131 @@
     "kind": "lección editorial",
     "source": "Ensayo · Fortune",
     "url": "https://fortune.com/2012/02/09/warren-buffett-why-stocks-beat-gold-and-bonds/"
+  },
+  {
+    "id": "1961-partnership-situaciones-especiales",
+    "text": "Separá las acciones infravaloradas de las situaciones especiales: unas dependen del mercado y otras de eventos corporativos concretos.",
+    "year": 1961,
+    "kind": "lección editorial",
+    "source": "Carta a socios · Buffett Partnership",
+    "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf#page=13",
+    "locator": "Carta firmada el 30/01/1961 · p. 12 · Our Method of Operation"
+  },
+  {
+    "id": "1963-partnership-horizonte",
+    "text": "La evaluación de una estrategia debe abarcar varios ciclos de mercado: tres años son un mínimo y cinco años ofrecen una prueba más razonable.",
+    "year": 1963,
+    "kind": "lección editorial",
+    "source": "Carta a socios · Buffett Partnership",
+    "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf#page=32",
+    "locator": "Carta del 18/01/1963 · The Ground Rules · p. 31"
+  },
+  {
+    "id": "1963-partnership-capitalizacion",
+    "text": "Diferencias anuales pequeñas en el rendimiento se convierten en diferencias patrimoniales enormes cuando se sostienen durante décadas.",
+    "year": 1963,
+    "kind": "lección editorial",
+    "source": "Carta a socios · Buffett Partnership",
+    "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf#page=34",
+    "locator": "Carta del 18/01/1963 · The Joys of Compounding · p. 33"
+  },
+  {
+    "id": "1965-partnership-diversificacion",
+    "text": "El tamaño de cada posición debe reflejar su retorno esperado y la probabilidad de un resultado gravemente adverso, no una regla fija de ponderación.",
+    "year": 1965,
+    "kind": "lección editorial",
+    "source": "Carta a socios · Buffett Partnership",
+    "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf#page=91",
+    "locator": "Carta sobre resultados de 1965 · Diversification · pp. 90–92"
+  },
+  {
+    "id": "1966-partnership-capacidad",
+    "text": "A medida que crece el capital, disminuyen las oportunidades capaces de mover el resultado; la escala también limita el rendimiento potencial.",
+    "year": 1966,
+    "kind": "lección editorial",
+    "source": "Carta a socios · Buffett Partnership",
+    "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf#page=102",
+    "locator": "Carta sobre resultados de 1966 · Trends in Our Business · pp. 101–102"
+  },
+  {
+    "id": "1966-partnership-acumulacion",
+    "text": "Una suba temprana puede perjudicar el resultado de largo plazo cuando todavía buscás construir una posición a precios atractivos.",
+    "year": 1966,
+    "kind": "lección editorial",
+    "source": "Carta a socios · Buffett Partnership",
+    "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf#page=104",
+    "locator": "Carta sobre resultados de 1966 · Generals—Private Owner · p. 104"
+  },
+  {
+    "id": "1966-partnership-volatilidad",
+    "text": "En una cartera concentrada, la variación de corto plazo no equivale a pérdida permanente; informar con demasiada frecuencia puede distorsionar la evaluación.",
+    "year": 1966,
+    "kind": "lección editorial",
+    "source": "Carta a socios · Buffett Partnership",
+    "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf#page=105",
+    "locator": "Carta sobre resultados de 1966 · Generals—Relatively Undervalued · pp. 104–105"
+  },
+  {
+    "id": "1998-florida-seleccion-personas",
+    "text": "Al elegir socios o gerentes, valorá honestidad, generosidad y reconocimiento del mérito ajeno por encima de credenciales y energía aisladas.",
+    "year": 1998,
+    "kind": "lección editorial",
+    "source": "Conferencia y Q&A · University of Florida",
+    "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/Buffett_UofFL_19981015.pdf#page=3",
+    "locator": "Exposición inicial · criterios para elegir compañeros · p. 2"
+  },
+  {
+    "id": "1998-florida-habitos",
+    "text": "La conducta y el carácter se construyen con hábitos repetidos; cuanto más tiempo se sostienen, más difícil es modificarlos.",
+    "year": 1998,
+    "kind": "lección editorial",
+    "source": "Conferencia y Q&A · University of Florida",
+    "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/Buffett_UofFL_19981015.pdf#page=3",
+    "locator": "Exposición inicial · conducta y hábitos · p. 2"
+  },
+  {
+    "id": "1998-florida-trabajo",
+    "text": "Elegí un trabajo por el interés que despierta y el aprendizaje que ofrece, no por cómo luce en el currículum.",
+    "year": 1998,
+    "kind": "lección editorial",
+    "source": "Conferencia y Q&A · University of Florida",
+    "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/Buffett_UofFL_19981015.pdf#page=6",
+    "locator": "Q&A · elección profesional · pp. 5–6"
+  },
+  {
+    "id": "1998-florida-evitar-ruina",
+    "text": "No arriesgues algo importante para obtener algo prescindible, aunque la probabilidad de éxito parezca abrumadoramente favorable.",
+    "year": 1998,
+    "kind": "lección editorial",
+    "source": "Conferencia y Q&A · University of Florida",
+    "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/Buffett_UofFL_19981015.pdf#page=5",
+    "locator": "Q&A · caso Long-Term Capital Management · pp. 4–5"
+  },
+  {
+    "id": "1998-florida-modelos-riesgo",
+    "text": "La sofisticación matemática no elimina los puntos ciegos: una medida estadística puede no reflejar el riesgo de ruina.",
+    "year": 1998,
+    "kind": "lección editorial",
+    "source": "Conferencia y Q&A · University of Florida",
+    "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/Buffett_UofFL_19981015.pdf#page=5",
+    "locator": "Q&A · límites de Beta y Sigma · p. 5"
+  },
+  {
+    "id": "1998-florida-costo-atencion",
+    "text": "Una estrategia de arbitraje puede exigir seguimiento constante; el tiempo y la atención necesarios también forman parte de su costo.",
+    "year": 1998,
+    "kind": "lección editorial",
+    "source": "Conferencia y Q&A · University of Florida",
+    "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/Buffett_UofFL_19981015.pdf#page=18",
+    "locator": "Q&A · operaciones de arbitraje · p. 17"
+  },
+  {
+    "id": "1998-sec-lenguaje-claro",
+    "text": "La divulgación financiera pierde valor cuando la jerga y las construcciones complejas impiden que un lector informado entienda el mensaje.",
+    "year": 1998,
+    "kind": "lección editorial",
+    "source": "Prefacio · A Plain English Handbook · SEC",
+    "url": "https://www.sec.gov/files/pdf/handbook.pdf#page=7",
+    "locator": "Prefacio firmado por Warren E. Buffett · p. 1 del handbook"
   }
 ]
