@@ -1027,8 +1027,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ustScale: graph._fullLayout.yaxis3?.type,
                 brechaTickFormat: graph._fullLayout.yaxis2?.tickformat,
                 zeroLine: graph._fullLayout.yaxis2?.zeroline,
-                favorableColor: favorable?.line?.color,
-                unfavorableColor: unfavorable?.line?.color,
+                favorableColor: String(favorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
+                unfavorableColor: String(unfavorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
                 ustTraceCount: ust?.x?.length || 0,
                 hoverMode: graph._fullLayout.hovermode,
                 hoverTemplates: [price?.hovertemplate, earnings?.hovertemplate, favorable?.hovertemplate, ust?.hovertemplate],
@@ -1050,8 +1050,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ustScale"], "linear", datos)
         self.assertEqual(datos["brechaTickFormat"], ".1f", datos)
         self.assertTrue(datos["zeroLine"], datos)
-        self.assertEqual(datos["favorableColor"], "rgb(69, 193, 122)", datos)
-        self.assertEqual(datos["unfavorableColor"], "rgb(239, 98, 98)", datos)
+        self.assertIn(datos["favorableColor"], ("#45c17a", "rgb(69,193,122)"), datos)
+        self.assertIn(datos["unfavorableColor"], ("#ef6262", "rgb(239,98,98)"), datos)
         self.assertGreater(datos["ustTraceCount"], 1000, datos)
         self.assertEqual(datos["hoverMode"], "x unified", datos)
         self.assertTrue(all(template and "%{x" not in template for template in datos["hoverTemplates"]), datos)
