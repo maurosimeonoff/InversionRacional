@@ -8966,10 +8966,18 @@ def descomponer_precio_eps_pg_sp500(series):
     ]
     resultado = []
     for etiqueta, objetivo in periodos:
-        candidatos = [fila for fila in validas if fila["date"] <= objetivo]
-        if not candidatos:
-            continue
-        base = candidatos[-1]
+        if etiqueta.startswith("Desde "):
+            # Períodos de origen fijo: usar la primera observación efectiva en o después del ancla.
+            candidatos = [fila for fila in validas if fila["date"] >= objetivo]
+            if not candidatos:
+                continue
+            base = candidatos[0]
+        else:
+            # Ventanas móviles: último cierre disponible anterior o igual al corte.
+            candidatos = [fila for fila in validas if fila["date"] <= objetivo]
+            if not candidatos:
+                continue
+            base = candidatos[-1]
         dias = int((fecha_final - base["date"]).days)
         if dias <= 0:
             continue
