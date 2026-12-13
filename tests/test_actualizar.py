@@ -3267,7 +3267,7 @@ class GananciasSP500Tests(unittest.TestCase):
     def test_exportacion_auditoria_ganancias_conserva_todas_las_filas_y_metadatos(self):
         base = pd.DataFrame([
             {
-                "fecha": "1979-01-01", "precio_indice": 99.93,
+                "fecha": "1979-01-01", "fecha_informe": "1979-01-01", "precio_indice": 99.93,
                 "ganancia_esperada_12m": 13.0, "pg_futura": 7.6869,
                 "fuente": "Yardeni", "definicion": "Operating EPS forward a 12 meses",
                 "frecuencia": "trimestral",
@@ -3276,7 +3276,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "url": "https://archive.yardeni.com/pub/ts85cc.pdf",
             },
             {
-                "fecha": "1988-01-01", "precio_indice": 252.0,
+                "fecha": "1988-01-01", "fecha_informe": "1988-01-01", "precio_indice": 252.0,
                 "ganancia_esperada_12m": 20.0, "pg_futura": 12.6,
                 "fuente": "Yardeni", "definicion": "Operating EPS forward a 12 meses",
                 "frecuencia": "trimestral",
@@ -3386,6 +3386,8 @@ class GananciasSP500Tests(unittest.TestCase):
             resultado["latest"],
             pd.to_datetime(resultado["series"][-1]["date"]).strftime("%d/%m/%Y"),
         )
+        self.assertEqual(resultado["latest"], "10/12/2026")
+        self.assertEqual(resultado["report_date"], "11/12/2026")
         self.assertEqual(len({fila["date"] for fila in resultado["series"]}), len(resultado["series"]))
         self.assertEqual(resultado["metrics"]["price"], resultado["series"][-1]["price"])
         self.assertGreater(resultado["metrics"]["pairs"], 300)
@@ -3398,7 +3400,7 @@ class GananciasSP500Tests(unittest.TestCase):
         banda = resultado["valuation_band"]
         self.assertEqual(banda["count"], 468)
         self.assertEqual(banda["from"], "1988-01-01")
-        self.assertEqual(banda["to"], "2026-12-11")
+        self.assertEqual(banda["to"], "2026-12-10")
         self.assertAlmostEqual(banda["p10"], 11.91, places=2)
         self.assertAlmostEqual(banda["p50"], 15.58, places=2)
         self.assertAlmostEqual(banda["p90"], 21.73, places=2)
@@ -3411,7 +3413,7 @@ class GananciasSP500Tests(unittest.TestCase):
             )
         descomposicion = {fila["period"]: fila for fila in resultado["decomposition"]}
         self.assertEqual(descomposicion["1 año"]["from"], "2025-12-05")
-        self.assertEqual(descomposicion["1 año"]["elapsed_days"], 371)
+        self.assertEqual(descomposicion["1 año"]["elapsed_days"], 370)
         self.assertEqual(descomposicion["3 años"]["from"], "2023-12-08")
         self.assertEqual(descomposicion["5 años"]["from"], "2021-12-10")
         self.assertEqual(descomposicion["10 años"]["from"], "2016-12-01")
@@ -3490,11 +3492,24 @@ class GananciasSP500Tests(unittest.TestCase):
             row = app._parsear_informe_sp500(b"%PDF-test", app.date(2026, 12, 11))
 
         self.assertEqual(row["fecha"], "2026-12-11")
+        self.assertEqual(row["fecha_precio"], "2026-12-10")
         self.assertEqual(row["forward_pe"], 16.6)
         self.assertEqual(row["sp500_price"], 7046.57)
         self.assertEqual(row["sp500_fwd_eps"], 424.49)
         self.assertEqual(row["target_price_12m"], 9045.40)
         self.assertAlmostEqual(row["ret_12m_price_pct"], 28.4, places=1)
+
+    def test_fecha_precio_factset_reconoce_fecha_de_referencia_y_no_la_infiere(self):
+        fecha = app._fecha_precio_informe_sp500(
+            "EPS estimates reflect values as of Dec. 3",
+            app.date(2026, 12, 4),
+        )
+        sin_referencia = app._fecha_precio_informe_sp500(
+            "December 4, 2026. Forward P/E is 17.5. Closing price of 7,405.98.",
+            app.date(2026, 12, 4),
+        )
+        self.assertEqual(fecha, "2026-12-03")
+        self.assertIsNone(sin_referencia)
 
     def test_parser_factset_reconoce_plantilla_antigua_2017_y_cierre_de_periodo(self):
         text = (
