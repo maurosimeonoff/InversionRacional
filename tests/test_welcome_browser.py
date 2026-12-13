@@ -189,6 +189,20 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
+    def test_animacion_oraculo_permanece_visible_al_menos_1_8_segundos(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        page.wait_for_function(
+            "() => document.getElementById('finSplashLoader') === null",
+            timeout=5000,
+        )
+        elapsed = page.evaluate(
+            "() => performance.now() - window.__IR_SPLASH_LOADER_STARTED_AT"
+        )
+        self.assertGreaterEqual(elapsed, 1790, f"El loader duró {elapsed:.0f} ms.")
+        self.assertTrue(page.locator("#finSplashQuote .fin-splash-quote-text").is_visible())
+
+
     def test_filtro_qqq_conserva_0_5_y_eje_cobertura_solo_muestra_enteros(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)

@@ -4880,6 +4880,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <p class="fin-splash-legal">Proyecto independiente y sin fines comerciales. Contenido informativo y educativo: no constituye asesoramiento financiero, recomendación personalizada ni oferta de compra o venta de activos. Los datos pueden contener errores o demoras y no se garantiza su integridad o actualidad. Cada usuario es responsable de sus decisiones.</p>
  </div>
 </div>
+<script>window.__IR_SPLASH_LOADER_STARTED_AT=performance.now();</script>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de Inversión Racional" inert>
  <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio"><img src="favicon.svg?v=20261205" alt="" aria-hidden="true"><span>Inversión racional</span></button>
@@ -5028,6 +5029,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 (async function(){
 
 const $=id=>document.getElementById(id);
+const FIN_SPLASH_LOADER_MIN_MS=1800;
+const finSplashLoaderInicio=window.__IR_SPLASH_LOADER_STARTED_AT??performance.now();
 const finSplashEstadoTemprano=window.__IR_WELCOME_EARLY||(window.__IR_WELCOME_EARLY={paused:false,onToggle:null});
 let finSplash=$('finSplash');
 let finSplashPausado=!!finSplashEstadoTemprano.paused,finSplashCerrado=false,finSplashListo=false,finSplashUltimoTick=0,finSplashFrame=0;
@@ -5369,12 +5372,18 @@ function mostrarCitaBuffett(citas){
   frase.className='fin-splash-quote-text';
   frase.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
   texto.appendChild(frase);
-  texto.classList.remove('is-loading');
-  texto.removeAttribute('aria-busy');
-  if(loader){
-   loader.classList.add('is-hiding');
-   window.setTimeout(()=>loader.remove(),180);
-  }
+  const revelarCita=()=>{
+   if(!texto.isConnected)return;
+   texto.classList.remove('is-loading');
+   texto.removeAttribute('aria-busy');
+   if(loader){
+    loader.classList.add('is-hiding');
+    window.setTimeout(()=>loader.remove(),180);
+   }
+  };
+  const espera=Math.max(0,FIN_SPLASH_LOADER_MIN_MS-(performance.now()-finSplashLoaderInicio));
+  if(espera>0)window.setTimeout(revelarCita,espera);
+  else revelarCita();
  }
  if(fuente){
   const autor=document.createElement('span');
