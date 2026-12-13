@@ -2006,7 +2006,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("zeroline:true", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
-        self.assertIn("spxFmt(valor,1)", source)
+        self.assertIn("spxFmt(valor,0)", source)
         self.assertIn("const desdeBrecha=bandRows.length?bandRows[0].date", source)
         self.assertIn("brechaRows=rows.filter", source)
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", source)
@@ -3566,12 +3566,19 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(banda["from"], "1988-01-29")
         self.assertEqual(banda["to"], "2026-12-10")
         self.assertAlmostEqual(banda["p10"], 11.91, places=2)
-        self.assertAlmostEqual(banda["p50"], 15.58, places=2)
-        self.assertAlmostEqual(banda["p90"], 21.73, places=2)
+        self.assertAlmostEqual(banda["p50"], 15.62, places=2)
+        self.assertAlmostEqual(banda["p90"], 21.83, places=2)
         self.assertGreater(banda["mean_5y"], 0)
         self.assertGreater(banda["mean_10y"], 0)
         self.assertGreaterEqual(banda["mean_5y_count"], 52)
         self.assertGreaterEqual(banda["mean_10y_count"], 100)
+        banda_brecha = resultado["brecha_band"]
+        self.assertEqual(banda_brecha["count"], 467)
+        self.assertEqual(banda_brecha["from"], "1988-01-29")
+        self.assertEqual(banda_brecha["to"], "2026-12-10")
+        self.assertAlmostEqual(banda_brecha["p10"], -0.03, places=2)
+        self.assertAlmostEqual(banda_brecha["p50"], 3.08, places=2)
+        self.assertAlmostEqual(banda_brecha["p90"], 6.90, places=2)
         eps_constante = banda["eps_constant"]
         for quantil in ("p10", "p50", "p90"):
             self.assertAlmostEqual(
