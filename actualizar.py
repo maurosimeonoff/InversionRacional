@@ -9619,7 +9619,7 @@ def leer_citas_buffett():
         "www.hbomax.com", "hbomax.com",
         "fortune.com", "business.columbia.edu",
         "www.ivey.uwo.ca", "ivey.uwo.ca",
-        "rbcpa.com", "www.rbcpa.com", "sec.gov",
+        "rbcpa.com", "www.rbcpa.com", "sec.gov", "www.sec.gov",
     }
     tipos_permitidos = {"traducción", "lección editorial"}
     textos = []
@@ -9647,7 +9647,7 @@ def leer_citas_buffett():
                 "buffett.cnbc.com", "www.nytimes.com",
                 "fortune.com", "business.columbia.edu",
                 "www.ivey.uwo.ca", "ivey.uwo.ca",
-                "rbcpa.com", "www.rbcpa.com", "sec.gov",
+                "rbcpa.com", "www.rbcpa.com", "sec.gov", "www.sec.gov",
             }:
                 raise RuntimeError("Las lecciones editoriales adicionales deben enlazar una fuente primaria autorizada.")
         localizador = cita.get("locator")
