@@ -1136,9 +1136,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;min-width:0;margin:0}
 #w #p6 .spx-date-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 #w #p6 .spx-date-controls label{display:flex;align-items:center;gap:3px;color:#BEB5CA;font-size:9.5px;font-weight:650;white-space:nowrap}
-#w #p6 .spx-date-controls .date-text{width:75px;min-width:75px;flex:0 0 75px;padding:3px 4px;font-size:9.5px}
+#w #p6 .spx-date-controls .date-text{width:88px;min-width:88px;flex:0 0 88px;padding:3px 4px;font-size:9.5px}
 #w #p6 .spx-date-controls .calendar-button{width:20px;height:20px;flex-basis:20px}
-#w #p6 #spxRangeControls{display:flex;align-items:center;justify-content:space-between;flex:1 1 390px;gap:2px;min-width:0;overflow:hidden;white-space:nowrap}
+#w #p6 #spxRangeControls{display:flex;align-items:center;justify-content:flex-start;flex:1 1 390px;gap:3px;min-width:0;overflow:hidden;white-space:nowrap}
 #w #p6 #spxRangeControls button{flex:0 1 auto;min-width:22px;height:22px;padding:3px 4px;border:1px solid #493653;border-radius:6px;background:#171321;color:#D6CDDF;font:650 9px/1.1 var(--font-ui),sans-serif;white-space:nowrap}
 #w #p6 #spxRangeControls button:hover,#w #p6 #spxRangeControls button.active{border-color:#A100FF;background:#A100FF;color:#FFF}
 #w #p6 .spx-signals{display:flex;align-items:center;gap:8px;flex:0 0 auto}
@@ -1157,14 +1157,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-revision{white-space:normal}
  #w #p6 .spx-controls{align-items:flex-start;flex-wrap:wrap}
  #w #p6 .spx-date-controls{width:100%;justify-content:flex-start;flex-wrap:wrap}
- #w #p6 #spxRangeControls{flex:1 1 100%;justify-content:space-between;overflow-x:auto}
+ #w #p6 #spxRangeControls{flex:1 1 100%;justify-content:flex-start;gap:3px;overflow-x:auto}
  #w #p6 .spx-signals{width:100%;justify-content:flex-start}
  #w #p6 #spxUpdated{margin-left:auto}
  #w #p6 #spxCombined{height:500px;min-height:500px;flex:0 0 500px}
 }
 @media(max-width:460px){
  #w #p6 .spx-date-controls{gap:4px}
- #w #p6 .spx-date-controls .date-text{width:68px;min-width:68px;flex-basis:68px}
+ #w #p6 .spx-date-controls .date-text{width:88px;min-width:88px;flex-basis:88px}
  #w #p6 #spxRangeControls{gap:2px}
  #w #p6 #spxRangeControls button{min-width:21px;padding:3px 3px;font-size:8px}
 }
@@ -2161,7 +2161,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <label class="it">Otro ETF <select id="cx"></select></label>
    <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
-   <label class="it cmp-log"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
  </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><button id="cmpRetry" class="cmp-retry" type="button" aria-controls="cch" hidden>Reintentar gráfico</button><div class="chart-wrap"><div id="cch"></div></div></div></div>
@@ -2183,11 +2182,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="spx-signals" role="group" aria-label="Señales de valuación">
   <label><input type="checkbox" id="spxPercentiles" checked> Percentiles</label>
   <label><input type="checkbox" id="spxMeans" checked> Medias</label>
-  <button type="button" id="spxLogToggle" class="on" aria-pressed="true">Escala log: Sí</button>
  </div>
  <span id="spxUpdated"></span>
 </div>
-<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia esperada a doce meses del S&amp;P 500 en el eje izquierdo, P/G forward y señales históricas en el eje derecho"></div>
+<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500 en el eje izquierdo, P/G futura y señales históricas en el eje derecho"></div>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -2312,9 +2310,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='0a113232d4b63228087320eb2844b6f0bfe0ecf8bfaf76ffd1c86699cd1acc6d';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=0a113232d4b63228087320eb2844b6f0bfe0ecf8bfaf76ffd1c86699cd1acc6d';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=0a113232d4b63228087320eb2844b6f0bfe0ecf8bfaf76ffd1c86699cd1acc6d';
+const PAYLOAD_SHA256='21ffdd3f80bc1d96c7e09effa5a1e52540fb1e49f69f93ed989f38e6fab22bdf';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=21ffdd3f80bc1d96c7e09effa5a1e52540fb1e49f69f93ed989f38e6fab22bdf';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=21ffdd3f80bc1d96c7e09effa5a1e52540fb1e49f69f93ed989f38e6fab22bdf';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2406,8 +2404,8 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
-    para:'<ul><li>Precio y ganancia esperada a doce meses se indexan en base 100 al inicio del período elegido.</li><li>El selector cambia el horizonte y la escala del gráfico.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia esperada a doce meses; ambas se expresan en base 100.</li><li>La línea violeta representa la P/G futura EPS en el eje derecho; las tres curvas recorren el histórico cronológicamente, sin separar proveedores.</li></ul>',
+    para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>Comparativa y Ganancias mantienen escala logarítmica fija; el selector cambia el horizonte.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio, la rosa la ganancia futura y la violeta la P/G futura.</li><li>La P/G futura recorre las observaciones disponibles desde 1979; las medias y percentiles usan la serie estadística comparable desde 1988.</li></ul>',
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   },
   7:{
@@ -3165,7 +3163,7 @@ const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null,cmpActivationId=0;
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
-let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,nivelBaseComparativa=100,indiceShapeBase100=0,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
+let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=true,ca=0,cb=0,busy=false,bound=false,nivelBaseComparativa=100,indiceShapeBase100=0,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
 window.addEventListener('resize',()=>{if(tab===1)['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)programarComparativaVisible(false);});
 const chartColor=k=>CP[k]||'#B79CED',colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
@@ -3678,7 +3676,7 @@ function initC(){
   cmpOK=true;
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
-  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk){C=Object.assign(C,sv);lgx=!!sv.lgx;}
+  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk){C=Object.assign(C,sv);}
   C.chk=Object.assign({CG:1,OPT:1,EQ:1,SPY:1,QQQ:1,'BRK-A':1},C.chk||{});
   if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1;
   if(sv&&sv.trainPct===undefined&&C.dA==='CG'&&C.dB==='SPY')C.dB='OPT';
@@ -3715,7 +3713,6 @@ function initC(){
   $('da').onchange=e=>{C.dA=e.target.value;if(C.dA&&C.dA===C.dB)C.dB='';sincronizarSelectoresDiferencial();drawC();};
   $('db').onchange=e=>{C.dB=e.target.value;if(C.dB&&C.dB===C.dA)C.dA='';sincronizarSelectoresDiferencial();drawC();};
   $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
-  $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
   $('dateFromText').onchange=()=>{const iso=fechaDMYtoISO($('dateFromText').value);if(!iso){syncPeriodControls();return;}$('dateFrom').value=iso;aplicarFechas();};
   $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
@@ -3908,7 +3905,7 @@ function drawC(){
   const seriesCorte=clavesOptimizacion(ca,cb).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
   const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
-  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);$('lg').checked=lgx;
+  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
@@ -4412,7 +4409,6 @@ function renderBrkFinanzas(){
 let SPX_RANGE={period:'all',from:null,to:null,initialized:false};
 const spxFmt=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const spxSigned=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':(Number(v)>0?'+':'')+spxFmt(v,d)+'%';
-const spxScale=()=>$('spxLogToggle')&&$('spxLogToggle').getAttribute('aria-pressed')==='true'?'log':'linear';
 function dateLabelSPX(value){
  const p=String(value||'').slice(0,10).split('-');
  return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'s/d';
@@ -4479,11 +4475,6 @@ function conectarControlesSPX(){
  document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>aplicarSPXPeriodo(btn.dataset.spxPeriod)));
  $('spxPercentiles').addEventListener('change',()=>{if(tab===6)drawSPX();});
  $('spxMeans').addEventListener('change',()=>{if(tab===6)drawSPX();});
- $('spxLogToggle').addEventListener('click',()=>{
-  const b=$('spxLogToggle'),on=b.getAttribute('aria-pressed')!=='true';
-  b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);b.textContent='Escala log: '+(on?'Sí':'No');
-  if(tab===6)drawSPX();
- });
 }
 conectarControlesSPX();
 function renderSPX(){
@@ -4498,9 +4489,9 @@ function renderSPX(){
   :'Datos no disponibles')+fuente;
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,2)+' · EPS forward 12m '+spxFmt(m.eps,2)+' · P/G futura '+spxFmt(m.pe,1)+' · Percentil '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · P/G futura '+spxFmt(m.pe,0)+' · Percentil '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
  const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
- $('spxRevision').innerHTML='Revisión del EPS forward: '+(revisions.length?revisions.map(r=>'<b>vs. informe anterior ('+Number(r.elapsed_days)+' días) '+spxSigned(r.change_pct,1)+'</b>').join(' · '):'s/d');
+ $('spxRevision').innerHTML='Revisión de ganancias futuras versus informes anteriores: '+(revisions.length?revisions.map(r=>'<b>'+spxSigned(r.change_pct,1)+' ('+Number(r.elapsed_days)+' días)</b>').join(' · '):'s/d');
  if(meta.series&&meta.series.length){
   if(!SPX_RANGE.initialized)aplicarSPXPeriodo('all',false);else sincronizarFechasSPX();
   drawSPX();
@@ -4511,7 +4502,7 @@ function drawSPX(){
  const entre=(r)=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
- const band=SPX.valuation_band||{},pgRows=(band.series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const band=SPX.valuation_band||{},bandRows=(band.series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0).slice().sort((a,b)=>a.date.localeCompare(b.date)),pgRows=rows.filter(r=>entre(r)&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  if(!rows.length||!prices.length){
   $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
   Plotly.react('spxCombined',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'},{displayModeBar:false,responsive:true});
@@ -4524,21 +4515,19 @@ function drawSPX(){
  const showProjection=SPX_RANGE.to>=latest;
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
- const basePrice=Number(prices[0].price),baseEPS=Number(rows[0].eps);
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
- $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,2)+' · EPS forward 12m '+spxFmt(lastEPS,2)+' · P/G futura '+spxFmt(lastPrice/lastEPS,1)+' · Percentil '+(SPX.metrics&&SPX.metrics.pe_rank!=null?spxFmt(SPX.metrics.pe_rank,0):'s/d');
- const growthPrice=(lastPrice/basePrice-1)*100,growthEPS=(lastEPS/baseEPS-1)*100;
+ $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · P/G futura '+spxFmt(lastPrice/lastEPS,0)+' · Percentil '+(SPX.metrics&&SPX.metrics.pe_rank!=null?spxFmt(SPX.metrics.pe_rank,0):'s/d');
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
-  {x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)/basePrice*100),name:'Precio · base 100',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FFFFFF',width:2.5},hovertemplate:'%{x|%d/%m/%Y}<br>Precio · base 100: %{y:.1f}<extra></extra>'},
-  {x:rows.map(r=>r.date),y:rows.map(r=>Number(r.eps)/baseEPS*100),name:'Ganancia esperada 12m · base 100',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FF50A0',width:2.5},hovertemplate:'%{x|%d/%m/%Y}<br>EPS forward base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)/basePrice*100),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Precio proyectado · base 100: %{y:.1f}<extra></extra>'},
-  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)/baseEPS*100),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>EPS proyectado · base 100: %{y:.1f}<extra></extra>'}
+  {x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)),name:'Precio',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FFFFFF',width:2.5},hovertemplate:'Precio: %{y:,.0f}<extra></extra>'},
+  {x:rows.map(r=>r.date),y:rows.map(r=>Number(r.eps)),name:'Ganancia futura',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FF50A0',width:2.5},hovertemplate:'Ganancia futura: %{y:,.0f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'Precio proyectado: %{y:,.0f}<extra></extra>'},
+  {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
  if(pgRows.length){
-  traces.push({x:pgRows.map(r=>r.date),y:pgRows.map(r=>Number(r.pe)),name:'P/G forward',type:'scatter',mode:'lines',connectgaps:true,yaxis:'y2',line:{color:'#A100FF',width:2.5},hovertemplate:'%{x|%d/%m/%Y}<br>P/G forward: %{y:.2f}<extra></extra>'});
-  if(projection.length)traces.push({x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),name:'P/G proyectada · 12 meses',type:'scatter',mode:'lines',showlegend:false,yaxis:'y2',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/G proyectada: %{y:.2f}<extra></extra>'});
-  const desdePG=pgRows[0].date,hastaPG=xEnd;
+  traces.push({x:pgRows.map(r=>r.date),y:pgRows.map(r=>Number(r.pe)),name:'P/G futura',type:'scatter',mode:'lines',connectgaps:true,yaxis:'y2',line:{color:'#A100FF',width:2.5},hovertemplate:'P/G futura: %{y:,.0f}<extra></extra>'});
+  if(projection.length)traces.push({x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),name:'P/G futura proyectada · 12 meses',type:'scatter',mode:'lines',showlegend:false,yaxis:'y2',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'P/G futura proyectada: %{y:,.0f}<extra></extra>'});
+  const desdePG=bandRows.length?bandRows[0].date:pgRows[0].date,hastaPG=xEnd;
   const percentiles=$('spxPercentiles').checked,medias=$('spxMeans').checked;
   const referencias=[
    ['p10','P10', '#8E69B3','dot',percentiles],
@@ -4547,9 +4536,9 @@ function drawSPX(){
    ['mean_5y','Media 5 años', '#53B9A5','dash',medias],
    ['mean_10y','Media 10 años', '#E4AD58','dashdot',medias]
   ];
-  for(const [key,label,color,dash,visible] of referencias){
+  if(bandRows.length)for(const [key,label,color,dash,visible] of referencias){
    const valor=Number(band[key]);if(!visible||!Number.isFinite(valor)||valor<=0)continue;
-   traces.push({x:[desdePG,hastaPG],y:[valor,valor],name:label+' · '+spxFmt(valor,2),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
+   traces.push({x:[desdePG,hastaPG],y:[valor,valor],name:label+' · '+spxFmt(valor,0),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
   }
  }
  Plotly.react('spxCombined',traces,{
@@ -4557,10 +4546,10 @@ function drawSPX(){
   margin:{l:59,r:66,t:34,b:43},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:spxScale(),tickformat:'.0f',title:{text:'Precio y EPS · base 100',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'x',title:{text:'P/G forward',font:{size:11,color:'#A100FF'}},tickformat:'.1f',gridcolor:'rgba(0,0,0,0)',linecolor:'#A100FF',tickfont:{size:10,color:'#C58AFF'},automargin:true},
+  yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'x',title:{text:'P/G futura',font:{size:11,color:'#A100FF'}},tickformat:',.0f',gridcolor:'rgba(0,0,0,0)',linecolor:'#A100FF',tickfont:{size:10,color:'#C58AFF'},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
-  uirevision:'spx-combined-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+spxScale()+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
+  uirevision:'spx-combined-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
  },cfg);
 }
 function resizeSPX(){try{Plotly.Plots.resize('spxCombined')}catch(e){}}
