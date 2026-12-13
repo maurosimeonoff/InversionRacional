@@ -6481,7 +6481,7 @@ function initC(){
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
   $('dateFromText').onchange=()=>{const iso=fechaDMYtoISO($('dateFromText').value);if(!iso){syncPeriodControls();return;}$('dateFrom').value=iso;aplicarFechas();};
   $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
-  document.querySelectorAll('.calendar-button').forEach(btn=>btn.onclick=()=>{const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}});
+  document.querySelectorAll('#p2 .calendar-button').forEach(btn=>btn.onclick=()=>{const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}});
   $('ce').onclick=function(){const estado=Object.assign({},C,{lgx:lgx});delete estado.fee;aviso(this,LS.set('cg_comp_v1',estado));};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   if(!cmpResizeObserver&&typeof ResizeObserver!=='undefined'){
@@ -8071,14 +8071,14 @@ def _fecha_precio_informe_sp500(text, report_date):
     }
     candidatos = []
     for match in patron.finditer(text):
-        mes, dia, anio = match.groups()
-        anio = int(anio or report_date.year)
+        mes, dia, anio_texto = match.groups()
+        anio = int(anio_texto or report_date.year)
         try:
             fecha = date(anio, numero_mes[mes.lower()], int(dia))
+            if not anio_texto and fecha > report_date:
+                fecha = fecha.replace(year=fecha.year - 1)
         except (KeyError, ValueError):
             continue
-        if not anio and fecha > report_date:
-            fecha = fecha.replace(year=fecha.year - 1)
         diferencia = (report_date - fecha).days
         if 0 <= diferencia <= 7:
             candidatos.append(fecha)
