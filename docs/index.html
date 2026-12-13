@@ -2312,9 +2312,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='cb16129f6490699e9dee171b15a7d757492a0644c5a27cb59e559a484c77291e';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=cb16129f6490699e9dee171b15a7d757492a0644c5a27cb59e559a484c77291e';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=cb16129f6490699e9dee171b15a7d757492a0644c5a27cb59e559a484c77291e';
+const PAYLOAD_SHA256='cfacb448784a06b67bf3515cb3dfbf7c63d6c1be153645fdc3e3687dff8b7e8b';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=cfacb448784a06b67bf3515cb3dfbf7c63d6c1be153645fdc3e3687dff8b7e8b';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=cfacb448784a06b67bf3515cb3dfbf7c63d6c1be153645fdc3e3687dff8b7e8b';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -4492,8 +4492,9 @@ function renderSPX(){
  const cierre=meta.latest||'s/d',informe=meta.report_date||cierre;
  const fuente=/^https:\/\/advantage\.factset\.com\/hubfs\/Website\/Resources%20Section\/Research%20Desk\/Earnings%20Insight\/EarningsInsight_\d{6}[AB]?\.pdf$/.test(String(meta.source_url||''))
   ?' · <a href="'+meta.source_url+'" target="_blank" rel="noopener">PDF FactSet</a>':'';
+ const tipoFecha=meta.market_date_verified?'Cierre de mercado ':'Fecha del informe ';
  $('spxSubtitle').innerHTML=(meta.latest
-  ?'Cierre de referencia '+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
+  ?tipoFecha+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
   :'Datos no disponibles')+fuente;
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
