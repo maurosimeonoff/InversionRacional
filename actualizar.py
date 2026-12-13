@@ -4947,7 +4947,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <span id="spxUpdated"></span>
 </div>
-<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500 en el eje izquierdo, P/G futura y señales históricas en el eje derecho"></div>
+<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha experimental y tasa UST1Y"></div>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -7264,7 +7264,9 @@ function drawSPX(){
  const entre=(r)=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
- const band=SPX.valuation_band||{},bandRows=(band.series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0).slice().sort((a,b)=>a.date.localeCompare(b.date)),pgRows=rows.filter(r=>entre(r)&&Number.isFinite(Number(r.pe))&&Number(r.pe)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const brechaRows=rows.filter(r=>r.brecha_pp!==null&&r.brecha_pp!==undefined&&Number.isFinite(Number(r.brecha_pp)));
+ const ustRows=(SPX.ust1y_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.ust1y_pct))).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const band=SPX.brecha_band||{},bandRows=(band.series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
  if(!rows.length||!prices.length){
   $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
   Plotly.react('spxCombined',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'},{displayModeBar:false,responsive:true});
@@ -7278,18 +7280,23 @@ function drawSPX(){
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
- $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · P/G futura '+spxFmt(lastPrice/lastEPS,0)+' · Percentil '+(SPX.metrics&&SPX.metrics.pe_rank!=null?spxFmt(SPX.metrics.pe_rank,0):'s/d');
+ const latestSignal=brechaRows.length?brechaRows[brechaRows.length-1]:null;
+ const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1)+' pp':'Brecha s/d';
+ const tasaText=latestSignal?'UST1Y '+spxFmt(Number(latestSignal.ust1y_pct),2)+'%':'UST1Y s/d';
+ $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
+ const positivas=brechaRows.map(r=>Number(r.brecha_pp)>=0?Number(r.brecha_pp):null);
+ const negativas=brechaRows.map(r=>Number(r.brecha_pp)<0?Number(r.brecha_pp):null);
  const traces=[
   {x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)),name:'Precio',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FFFFFF',width:2.5},hovertemplate:'Precio: %{y:,.0f}<extra></extra>'},
   {x:rows.map(r=>r.date),y:rows.map(r=>Number(r.eps)),name:'Ganancia futura',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FF50A0',width:2.5},hovertemplate:'Ganancia futura: %{y:,.0f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'Precio proyectado: %{y:,.0f}<extra></extra>'},
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
- if(pgRows.length){
-  traces.push({x:pgRows.map(r=>r.date),y:pgRows.map(r=>Number(r.pe)),name:'P/G futura',type:'scatter',mode:'lines',connectgaps:true,yaxis:'y2',line:{color:'#A100FF',width:2.5},hovertemplate:'P/G futura: %{y:,.0f}<extra></extra>'});
-  if(projection.length)traces.push({x:projection.map(r=>r.date),y:projection.map(r=>Number(r.pe)),name:'P/G futura proyectada · 12 meses',type:'scatter',mode:'lines',showlegend:false,yaxis:'y2',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'P/G futura proyectada: %{y:,.0f}<extra></extra>'});
-  const desdePG=bandRows.length?bandRows[0].date:pgRows[0].date,hastaPG=xEnd;
+ if(brechaRows.length){
+  traces.push({x:brechaRows.map(r=>r.date),y:positivas,name:'Brecha favorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#45C17A',width:2.5},hovertemplate:'Brecha: %{y:.1f} pp<extra></extra>'});
+  traces.push({x:brechaRows.map(r=>r.date),y:negativas,name:'Brecha desfavorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#EF6262',width:2.5},hovertemplate:'Brecha: %{y:.1f} pp<extra></extra>'});
+  const desdeBrecha=bandRows.length?bandRows[0].date:brechaRows[0].date,hastaBrecha=brechaRows[brechaRows.length-1].date;
   const percentiles=$('spxPercentiles').checked,medias=$('spxMeans').checked;
   const referencias=[
    ['p10','P10', '#8E69B3','dot',percentiles],
@@ -7298,20 +7305,25 @@ function drawSPX(){
    ['mean_5y','Media 5 años', '#53B9A5','dash',medias],
    ['mean_10y','Media 10 años', '#E4AD58','dashdot',medias]
   ];
-  if(bandRows.length)for(const [key,label,color,dash,visible] of referencias){
-   const valor=Number(band[key]);if(!visible||!Number.isFinite(valor)||valor<=0)continue;
-   traces.push({x:[desdePG,hastaPG],y:[valor,valor],name:label+' · '+spxFmt(valor,0),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
+  for(const [key,label,color,dash,visible] of referencias){
+   const valor=Number(band[key]);if(!visible||!Number.isFinite(valor))continue;
+   traces.push({x:[desdeBrecha,hastaBrecha],y:[valor,valor],name:label+' · '+spxFmt(valor,1),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
   }
+  traces.push({x:[desdeBrecha,hastaBrecha],y:[0,0],name:'Cero',type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#B7B0BF',width:1,dash:'solid'},hoverinfo:'skip'});
+ }
+ if(ustRows.length){
+  traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r.ust1y_pct)),name:'UST1Y',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST1Y: %{y:.2f}%<extra></extra>'});
  }
  Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:59,r:66,t:34,b:43},showlegend:true,hovermode:'x unified',
+  margin:{l:59,r:112,t:34,b:43},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'}},
   xaxis:{type:'date',range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'x',title:{text:'P/G futura',font:{size:11,color:'#A100FF'}},tickformat:',.0f',gridcolor:'rgba(0,0,0,0)',linecolor:'#A100FF',tickfont:{size:10,color:'#C58AFF'},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:1,title:{text:'Brecha (pp)',font:{size:11,color:'#45C17A'}},tickformat:'.1f',zeroline:true,zerolinecolor:'#8B8293',zerolinewidth:1,gridcolor:'rgba(0,0,0,0)',linecolor:'#45C17A',tickfont:{size:10,color:'#75D69B'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.91,title:{text:'UST1Y (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.2f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
-  uirevision:'spx-combined-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
+  uirevision:'spx-brecha-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
  },cfg);
 }
 function resizeSPX(){try{Plotly.Plots.resize('spxCombined')}catch(e){}}
@@ -7903,6 +7915,8 @@ SP500_NUM = r"[\d,]+(?:\.\d+)?"
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
+SP500_UST1Y_CSV = os.path.join("data", "sp500_ust1y.csv")
+SP500_UST1Y_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS1&cosd=1979-01-01"
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 # Base histórica consolidada de Ganancias y backfill diario de FactSet.
@@ -7927,6 +7941,7 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
     """Publica todas las observaciones auditables con unidades y metadatos explícitos."""
     columnas = [
         "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
+        "fecha_tasa_ust1y", "rendimiento_ganancias_pct", "ust1y_pct", "brecha_pp",
         "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
     ]
     if datos is None or datos.empty:
@@ -7934,6 +7949,10 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
     if "fecha_informe" not in datos.columns and "fecha" in datos.columns:
         datos = datos.copy()
         datos["fecha_informe"] = datos["fecha"]
+    datos = datos.copy()
+    for opcional in ("fecha_tasa_ust1y", "rendimiento_ganancias_pct", "ust1y_pct", "brecha_pp"):
+        if opcional not in datos.columns:
+            datos[opcional] = np.nan
     faltantes = set(columnas).difference(datos.columns)
     if faltantes:
         raise ValueError("El histórico de auditoría no contiene las columnas: " + ", ".join(sorted(faltantes)))
@@ -7942,6 +7961,9 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
     salida.insert(2, "unidad_precio_indice", "puntos de índice")
     salida.insert(4, "unidad_ganancia_esperada_12m", "USD por unidad del índice")
     salida.insert(6, "unidad_pg_futura", "razón adimensional")
+    salida.insert(8, "unidad_rendimiento_ganancias_pct", "% anual implícito")
+    salida.insert(10, "unidad_ust1y_pct", "% anual")
+    salida.insert(12, "unidad_brecha_pp", "puntos porcentuales")
     destino = destino or SP500_AUDITORIA_PUBLICA_CSV
     os.makedirs(os.path.dirname(destino) or ".", exist_ok=True)
     temporal = destino + ".tmp"
@@ -8029,10 +8051,11 @@ def actualizar_series_valoracion_sp500():
         diario = diario.sort_values("fecha")
         diario["mes"] = diario["fecha"].dt.to_period("M")
         precio = diario.groupby("mes", sort=True, as_index=False).tail(1).copy()
+        precio["fecha_cierre"] = precio["fecha"].dt.strftime("%Y-%m-%d")
         precio["fecha"] = precio["mes"].dt.to_timestamp()
         ultimo_mes_completo = pd.Timestamp(AHORA.date()).to_period("M") - 1
         precio = precio[precio["mes"] <= ultimo_mes_completo]
-        precio = precio[["fecha", "precio"]].sort_values("fecha").reset_index(drop=True)
+        precio = precio[["fecha", "fecha_cierre", "precio"]].sort_values("fecha").reset_index(drop=True)
         precio["fecha"] = precio["fecha"].dt.strftime("%Y-%m-%d")
         precio["fuente"] = "S&P 500 Price Index · Yahoo Finance (^GSPC)"
         precio = precio.drop_duplicates("fecha", keep="last").sort_values("fecha")
@@ -8046,6 +8069,40 @@ def actualizar_series_valoracion_sp500():
         if not os.path.isfile(SP500_PRICE_CSV):
             errores.append("No se pudo obtener el histórico mensual de precio del S&P 500 (^GSPC).")
     return "; ".join(errores) or None
+
+
+
+def actualizar_tasa_ust1y_sp500():
+    """Descarga DGS1 diaria de FRED y conserva el último caché válido si falla."""
+    os.makedirs("data", exist_ok=True)
+    sesion = requests.Session()
+    sesion.headers.update({"User-Agent": UA})
+    try:
+        respuesta = sesion.get(SP500_UST1Y_URL, timeout=30)
+        respuesta.raise_for_status()
+        bruto = pd.read_csv(io.StringIO(respuesta.text))
+        columnas = {str(col).strip().lower(): col for col in bruto.columns}
+        col_fecha = columnas.get("observation_date") or columnas.get("date")
+        col_tasa = columnas.get("dgs1")
+        if col_fecha is None or col_tasa is None:
+            raise ValueError("FRED no devolvió las columnas observation_date y DGS1.")
+        datos = pd.DataFrame({
+            "fecha": pd.to_datetime(bruto[col_fecha], errors="coerce").dt.strftime("%Y-%m-%d"),
+            "ust1y_pct": pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce"),
+        }).dropna(subset=["fecha", "ust1y_pct"])
+        datos = datos[np.isfinite(datos["ust1y_pct"])].sort_values("fecha").drop_duplicates("fecha", keep="last")
+        if len(datos) < 8000 or datos["fecha"].min() > "1980-01-01":
+            raise ValueError("La serie DGS1 está incompleta o no cubre el histórico desde 1979.")
+        temporal = SP500_UST1Y_CSV + ".tmp"
+        datos.to_csv(temporal, index=False, float_format="%.6f")
+        os.replace(temporal, SP500_UST1Y_CSV)
+        print(f"FRED DGS1: {len(datos):,} observaciones, {datos['fecha'].min()}—{datos['fecha'].max()}.")
+        return None
+    except Exception as exc:
+        detalle = f"FRED DGS1: {type(exc).__name__}: {str(exc)[:160]}"
+        if os.path.isfile(SP500_UST1Y_CSV):
+            return detalle + "; se conserva el último histórico validado."
+        return detalle + "; el indicador queda sin datos hasta obtener la fuente."
 
 
 def _fecha_precio_informe_sp500(text, report_date):
@@ -9113,27 +9170,49 @@ def pares_anuales_no_superpuestos_sp500(weekly, tolerancia_dias=14):
 
 
 
+
 def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
-    """Combina Yardeni, FED/LSEG y FactSet en la base auditable sin mezclar definiciones."""
+    """Combina Yardeni, FED/LSEG y FactSet; calcula Brecha solo con fecha de mercado y tasa coincidentes."""
     columnas = [
         "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
-        "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url"
+        "fecha_tasa_ust1y", "rendimiento_ganancias_pct", "ust1y_pct", "brecha_pp",
+        "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
     ]
     if os.path.isfile(SP500_PRICE_CSV):
         precios = pd.read_csv(SP500_PRICE_CSV)
         precios["fecha"] = pd.to_datetime(precios["fecha"], errors="coerce")
+        precios["fecha_cierre"] = pd.to_datetime(precios["fecha_cierre"], errors="coerce") if "fecha_cierre" in precios else pd.NaT
         precios["precio"] = pd.to_numeric(precios["precio"], errors="coerce")
         precios = precios.dropna(subset=["fecha", "precio"]).sort_values("fecha")
     else:
-        precios = pd.DataFrame(columns=["fecha", "precio"])
-    precio_mensual = {
-        pd.Timestamp(fecha).strftime("%Y-%m-%d"): float(precio)
-        for fecha, precio in zip(precios.get("fecha", []), precios.get("precio", []))
-        if pd.notna(fecha) and np.isfinite(precio) and precio > 0
-    }
+        precios = pd.DataFrame(columns=["fecha", "fecha_cierre", "precio"])
+    precio_mensual, fecha_cierre_mensual = {}, {}
+    for fila in precios.to_dict("records"):
+        if pd.isna(fila.get("fecha")) or not np.isfinite(fila.get("precio", np.nan)) or fila["precio"] <= 0:
+            continue
+        clave = pd.Timestamp(fila["fecha"]).strftime("%Y-%m-%d")
+        precio_mensual[clave] = float(fila["precio"])
+        fecha_cierre_mensual[clave] = (
+            pd.Timestamp(fila["fecha_cierre"]).strftime("%Y-%m-%d")
+            if pd.notna(fila.get("fecha_cierre")) else None
+        )
+
+    tasas_ust1y = {}
+    if os.path.isfile(SP500_UST1Y_CSV):
+        try:
+            tasas = pd.read_csv(SP500_UST1Y_CSV)
+            if {"fecha", "ust1y_pct"}.issubset(tasas.columns):
+                tasas["fecha"] = pd.to_datetime(tasas["fecha"], errors="coerce")
+                tasas["ust1y_pct"] = pd.to_numeric(tasas["ust1y_pct"], errors="coerce")
+                tasas = tasas.dropna(subset=["fecha", "ust1y_pct"])
+                tasas_ust1y = {
+                    pd.Timestamp(f.fecha).strftime("%Y-%m-%d"): float(f.ust1y_pct)
+                    for f in tasas.itertuples(index=False) if np.isfinite(f.ust1y_pct)
+                }
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            tasas_ust1y = {}
 
     registros, series = [], []
-
     if os.path.isfile(SP500_YARDENI_CSV):
         yardeni = pd.read_csv(SP500_YARDENI_CSV)
         for fila in yardeni.to_dict("records"):
@@ -9141,14 +9220,17 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             ganancia = pd.to_numeric(pd.Series([fila.get("eps_operativo_forward_yardeni_usd_estimado")]), errors="coerce").iloc[0]
             if pd.isna(fecha) or pd.isna(ganancia) or ganancia <= 0:
                 continue
-            fecha_txt = fecha.strftime("%Y-%m-%d")
-            precio = precio_mensual.get(fecha_txt)
+            fecha_mes = fecha.strftime("%Y-%m-%d")
+            fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+            precio = precio_mensual.get(fecha_mes)
+            fecha_curva = fecha_cierre or fecha_mes
             pg = float(precio / ganancia) if precio is not None else None
             control = fecha >= pd.Timestamp("1988-01-01")
             definicion = "Ganancia operativa esperada a doce meses; promedio temporal del consenso de año corriente y siguiente"
             registro = {
-                "fecha": fecha_txt, "fecha_informe": fecha_txt, "precio_indice": precio,
+                "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": precio,
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": pg,
+                "fecha_tasa_ust1y": None, "rendimiento_ganancias_pct": None, "ust1y_pct": None, "brecha_pp": None,
                 "fuente": "Yardeni", "definicion": definicion,
                 "frecuencia": str(fila.get("frecuencia_muestra") or "trimestral"),
                 "calidad": "aproximado digitalizado · incertidumbre estimada ±USD 1.50",
@@ -9159,12 +9241,13 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             registros.append(registro)
             if not control:
                 series.append({
-                    "date": fecha_txt, "price": precio, "eps": float(ganancia), "pe": pg,
-                    "source": "Yardeni", "definition": definicion,
-                    "frequency": registro["frecuencia"], "quality": registro["calidad"],
+                    "date": fecha_curva, "report_date": fecha_mes, "price": precio,
+                    "eps": float(ganancia), "pe": pg, "source": "Yardeni",
+                    "definition": definicion, "frequency": registro["frecuencia"],
+                    "quality": registro["calidad"],
                 })
 
-    # El archivo previo a FactSet entrega 353 observaciones mensuales desde 1988.
+    # El identificador mensual se conserva por trazabilidad; la curva usa el cierre negociado.
     fed = pd.read_csv(SP500_PRE_FACTSET_CSV) if os.path.isfile(SP500_PRE_FACTSET_CSV) else pd.DataFrame()
     pg_mensual = {}
     if not fed.empty:
@@ -9180,26 +9263,28 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             precio, pg, ganancia = valores
             if any(pd.isna(v) or v <= 0 for v in valores):
                 continue
-            fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            fecha_mes = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+            fecha_curva = fecha_cierre or fecha_mes
             definicion = str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses")
             registros.append({
-                "fecha": fecha_txt, "fecha_informe": fecha_txt, "precio_indice": float(precio),
+                "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": float(precio),
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+                "fecha_tasa_ust1y": fecha_cierre, "rendimiento_ganancias_pct": None, "ust1y_pct": None, "brecha_pp": None,
                 "fuente": "FED / LSEG-I/B/E/S", "definicion": definicion,
                 "frecuencia": str(fila.get("frecuencia") or "mensual"),
-                "calidad": "tabular · ganancia derivada de precio/P-G forward",
+                "calidad": "tabular · ganancia derivada de precio/P-G futura",
                 "tipo_dato": "consenso_tabular_derivado", "rol": "principal",
                 "url": str(fila.get("url_forward_pe") or ""),
             })
             series.append({
-                "date": fecha_txt, "price": float(precio), "eps": float(ganancia), "pe": float(pg),
-                "source": "FED / LSEG", "definition": definicion,
-                "frequency": str(fila.get("frecuencia") or "mensual"),
-                "quality": "tabular · ganancia derivada de precio/P-G forward",
+                "date": fecha_curva, "report_date": fecha_mes, "price": float(precio),
+                "eps": float(ganancia), "pe": float(pg), "source": "FED / LSEG",
+                "definition": definicion, "frequency": str(fila.get("frecuencia") or "mensual"),
+                "quality": "tabular · ganancia derivada de precio/P-G futura", "ust1y_date": fecha_cierre,
             })
             pg_mensual[pd.Timestamp(fecha).to_period("M")] = (float(pg), 1)
 
-    # Solapamiento FED/LSEG desde junio de 2017 hasta la última observación mensual.
     if os.path.isfile(SP500_LSEG_EXTENDIDO_CSV):
         lseg = pd.read_csv(SP500_LSEG_EXTENDIDO_CSV)
         lseg["fecha"] = pd.to_datetime(lseg["fecha"], errors="coerce")
@@ -9214,20 +9299,21 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             precio, pg, ganancia = valores
             if any(pd.isna(v) or v <= 0 for v in valores):
                 continue
-            fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            fecha_mes = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+            fecha_curva = fecha_cierre or fecha_mes
             registros.append({
-                "fecha": fecha_txt, "fecha_informe": fecha_txt, "precio_indice": float(precio),
+                "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": float(precio),
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+                "fecha_tasa_ust1y": fecha_cierre, "rendimiento_ganancias_pct": None, "ust1y_pct": None, "brecha_pp": None,
                 "fuente": "FED / LSEG · control de empalme",
                 "definicion": str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses"),
                 "frecuencia": "mensual", "calidad": "tabular · control de solapamiento",
                 "tipo_dato": "control_empalme", "rol": "control_solapamiento",
                 "url": str(fila.get("url_forward_pe") or ""),
             })
-            periodo = pd.Timestamp(fecha).to_period("M")
-            pg_mensual[periodo] = (float(pg), 1)
+            pg_mensual[pd.Timestamp(fecha).to_period("M")] = (float(pg), 1)
 
-    # FactSet aporta cada informe a la curva. Para el percentil, solo uno por mes.
     factset = factset_df.copy()
     factset["fecha"] = pd.to_datetime(factset["fecha"], errors="coerce")
     factset["fecha_precio"] = pd.to_datetime(factset["fecha_precio"], errors="coerce") if "fecha_precio" in factset else pd.NaT
@@ -9245,26 +9331,29 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         if pd.isna(fecha) or any(pd.isna(v) or v <= 0 for v in valores):
             continue
         fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
-        definicion = "Consenso FactSet de ganancias esperadas a doce meses; ganancia implícita como precio/P-G forward"
+        definicion = "Consenso FactSet de ganancias esperadas a doce meses; ganancia implícita como precio/P-G futura"
         informe_txt = pd.Timestamp(fecha_informe).strftime("%Y-%m-%d") if pd.notna(fecha_informe) else fecha_txt
         fecha_cierre_explicita = pd.notna(fila.get("fecha_precio"))
+        frecuencia = (
+            "cierre de mercado explícito · semanal/bi-semanal"
+            if fecha_cierre_explicita else "fecha de publicación · cierre no identificado"
+        )
         registro = {
             "fecha": fecha_txt, "fecha_informe": informe_txt, "precio_indice": float(precio),
             "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
-            "fuente": "FactSet", "definicion": definicion,
-            "frecuencia": (
-                "cierre de mercado explícito · semanal/bi-semanal"
-                if fecha_cierre_explicita else "fecha de publicación · cierre no identificado"
-            ),
-            "calidad": "informe PDF · ganancia derivada de precio/P-G forward",
+            "fecha_tasa_ust1y": fecha_txt if fecha_cierre_explicita else None,
+            "rendimiento_ganancias_pct": None, "ust1y_pct": None, "brecha_pp": None,
+            "fuente": "FactSet", "definicion": definicion, "frecuencia": frecuencia,
+            "calidad": "informe PDF · ganancia derivada de precio/P-G futura",
             "tipo_dato": "consenso_derivado_factset", "rol": "principal",
             "url": str(fila.get("url") or ""),
         }
         registros.append(registro)
         series.append({
-            "date": fecha_txt, "report_date": informe_txt, "price": float(precio), "eps": float(ganancia), "pe": float(pg),
-            "source": "FactSet", "definition": definicion,
-            "frequency": registro["frecuencia"], "quality": registro["calidad"],
+            "date": fecha_txt, "report_date": informe_txt, "price": float(precio),
+            "eps": float(ganancia), "pe": float(pg), "source": "FactSet",
+            "definition": definicion, "frequency": frecuencia,
+            "quality": registro["calidad"], "ust1y_date": fecha_txt if fecha_cierre_explicita else None,
         })
         periodo = pd.Timestamp(fecha).to_period("M")
         previo = pg_factset_mes.get(periodo)
@@ -9278,15 +9367,37 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         if np.isfinite(dato[0]) and dato[0] > 0
     ]
 
-    # El precio mensual se conserva hasta el mes anterior al primero de FactSet;
-    # desde allí se usan precios de informes, fechados por su publicación real.
+    # La coincidencia es exacta: no se rellena una tasa de otro día.
+    def completar_brecha(fila, fecha_tasa):
+        try:
+            precio = float(fila.get("precio_indice", fila.get("price")))
+            ganancia = float(fila.get("ganancia_esperada_12m", fila.get("eps")))
+        except (TypeError, ValueError):
+            precio = ganancia = np.nan
+        tasa = tasas_ust1y.get(str(fecha_tasa)) if fecha_tasa else None
+        rendimiento = ganancia / precio * 100 if (
+            np.isfinite(precio) and precio > 0 and np.isfinite(ganancia) and ganancia > 0
+        ) else None
+        brecha = rendimiento - tasa if rendimiento is not None and tasa is not None else None
+        fila["fecha_tasa_ust1y"] = fecha_tasa if tasa is not None else None
+        fila["rendimiento_ganancias_pct"] = _numero_sp500(rendimiento, 6) if rendimiento is not None else None
+        fila["ust1y_pct"] = _numero_sp500(tasa, 6) if tasa is not None else None
+        fila["brecha_pp"] = _numero_sp500(brecha, 6) if brecha is not None else None
+
+    for fila in registros:
+        completar_brecha(fila, fila.get("fecha_tasa_ust1y"))
+    for fila in series:
+        completar_brecha(fila, fila.get("ust1y_date"))
+
     fechas_factset = pd.to_datetime(factset_weekly.get("fecha_efectiva", factset_weekly["fecha"]), errors="coerce").dropna()
     primer_factset = fechas_factset.min() if len(fechas_factset) else pd.Timestamp.max
     precio_serie = []
     if not precios.empty:
         antes = precios[precios["fecha"].dt.to_period("M") < primer_factset.to_period("M")]
         precio_serie.extend({
-            "date": pd.Timestamp(r.fecha).strftime("%Y-%m-%d"), "price": float(r.precio)
+            "date": pd.Timestamp(r.fecha_cierre).strftime("%Y-%m-%d")
+            if pd.notna(r.fecha_cierre) else pd.Timestamp(r.fecha).strftime("%Y-%m-%d"),
+            "price": float(r.precio),
         } for r in antes.itertuples(index=False) if r.precio > 0)
     for fila in factset_weekly.itertuples(index=False):
         if np.isfinite(fila.price_clean) and fila.price_clean > 0:
@@ -9304,6 +9415,51 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     series.sort(key=lambda fila: (fila["date"], fila["source"]))
     precio_serie.sort(key=lambda fila: fila["date"])
     return series, precio_serie, percentil_pg
+
+
+def construir_banda_brecha_sp500(series):
+    """Banda mensual experimental de Brecha; excluye Yardeni y prioriza FactSet."""
+    prioridad = {"FED / LSEG": 1, "FactSet": 2}
+    filas = []
+    for fila in series or []:
+        fuente = str(fila.get("source") or "")
+        if fuente not in prioridad:
+            continue
+        try:
+            fecha = pd.to_datetime(fila.get("date"), errors="coerce")
+            brecha = float(fila.get("brecha_pp"))
+        except (TypeError, ValueError):
+            continue
+        if pd.isna(fecha) or not np.isfinite(brecha):
+            continue
+        filas.append({
+            "date": fecha.normalize(), "periodo": fecha.to_period("M"),
+            "priority": prioridad[fuente], "brecha_pp": brecha,
+        })
+    if not filas:
+        return {"count": 0, "from": None, "to": None, "p10": None, "p50": None, "p90": None,
+                "mean_5y": None, "mean_10y": None, "series": []}
+    mensual = pd.DataFrame(filas).sort_values(
+        ["periodo", "priority", "date"], kind="stable"
+    ).drop_duplicates("periodo", keep="last").sort_values("date")
+    valores = mensual["brecha_pp"].to_numpy(dtype=float)
+    fecha_final = mensual["date"].iloc[-1]
+    def media_historica(anios):
+        corte = fecha_final - pd.DateOffset(years=anios)
+        muestra = mensual.loc[
+            (mensual["date"] > corte) & (mensual["date"] <= fecha_final), "brecha_pp"
+        ].to_numpy(dtype=float)
+        return float(np.mean(muestra)) if len(muestra) >= 12 else None
+    p10, p50, p90 = (float(np.quantile(valores, q)) for q in (0.10, 0.50, 0.90))
+    return {
+        "count": int(len(valores)), "from": mensual["date"].iloc[0].strftime("%Y-%m-%d"),
+        "to": fecha_final.strftime("%Y-%m-%d"),
+        "p10": _numero_sp500(p10, 6), "p50": _numero_sp500(p50, 6), "p90": _numero_sp500(p90, 6),
+        "mean_5y": _numero_sp500(media_historica(5), 6),
+        "mean_10y": _numero_sp500(media_historica(10), 6),
+        "series": [{"date": f.date.strftime("%Y-%m-%d"), "brecha_pp": float(f.brecha_pp)}
+                   for f in mensual.itertuples(index=False)],
+    }
 
 
 def procesar_datos_sp500(update_error=None):
@@ -9408,7 +9564,22 @@ def procesar_datos_sp500(update_error=None):
     latest_row = weekly.iloc[-1]
     current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
     valuation_band = construir_banda_pg_forward_sp500(series, current_eps)
+    brecha_band = construir_banda_brecha_sp500(series)
     decomposition = descomponer_precio_eps_pg_sp500(series)
+    ust1y_series = []
+    if os.path.isfile(SP500_UST1Y_CSV):
+        try:
+            tasas_publicadas = pd.read_csv(SP500_UST1Y_CSV)
+            if {"fecha", "ust1y_pct"}.issubset(tasas_publicadas.columns):
+                tasas_publicadas["fecha"] = pd.to_datetime(tasas_publicadas["fecha"], errors="coerce")
+                tasas_publicadas["ust1y_pct"] = pd.to_numeric(tasas_publicadas["ust1y_pct"], errors="coerce")
+                tasas_publicadas = tasas_publicadas.dropna(subset=["fecha", "ust1y_pct"])
+                ust1y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust1y_pct": float(f.ust1y_pct)}
+                                for f in tasas_publicadas.itertuples(index=False) if np.isfinite(f.ust1y_pct)]
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            ust1y_series = []
+    pares_brecha = [f for f in series if f.get("brecha_pp") is not None and f.get("ust1y_pct") is not None]
+    ultimo_brecha = pares_brecha[-1] if pares_brecha else {}
     pe_window = pes[np.isfinite(pes)]
     pe_window_5y = pes[dates > latest_date - pd.Timedelta(days=1826)]
     pe_historical = np.asarray(pe_historical, dtype=float)
@@ -9489,6 +9660,10 @@ def procesar_datos_sp500(update_error=None):
         "pe": _numero_sp500(current_pe, 2), "pe_rank": _numero_sp500(pe_rank, 1),
         "pe_p10": _numero_sp500(pe_p10, 2), "pe_p50": _numero_sp500(pe_p50, 2),
         "pe_p90": _numero_sp500(pe_p90, 2),
+        "brecha_pp": _numero_sp500(ultimo_brecha.get("brecha_pp"), 6),
+        "ust1y_pct": _numero_sp500(ultimo_brecha.get("ust1y_pct"), 6),
+        "rendimiento_ganancias_pct": _numero_sp500(ultimo_brecha.get("rendimiento_ganancias_pct"), 6),
+        "brecha_date": ultimo_brecha.get("date"),
         "target": _numero_sp500(target_now, 2), "target_return": _numero_sp500(target_return, 2),
         "eps_12m": _numero_sp500(eps_future, 2),
         "pe_12m": _numero_sp500(target_now / eps_future, 2) if target_now and eps_future > 0 else None,
@@ -9508,7 +9683,8 @@ def procesar_datos_sp500(update_error=None):
         "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
         "to": latest_date.strftime("%d/%m/%Y"),
         "count": len(series), "updated": checked_date, "metrics": metrics,
-        "series": series, "price_series": price_series, "projection": projection, "pairs": pairs,
+        "series": series, "price_series": price_series, "ust1y_series": ust1y_series,
+        "brecha_band": brecha_band, "projection": projection, "pairs": pairs,
         "annual_pairs": annual_pairs, "annual_stats": annual_stats,
         "annual_lag_stats": annual_lag_stats, "valuation_returns": valuation_returns,
         "valuation_band": valuation_band, "decomposition": decomposition,
@@ -9535,10 +9711,19 @@ def preparar_datos_sp500(refrescar=False):
                     errores.append(avance["error"])
             except Exception as exc:
                 errores.append(f"Backfill FactSet histórico: {type(exc).__name__}: {str(exc)[:180]}")
-    if refrescar or not (os.path.isfile(SP500_FORWARD_PE_CSV) and os.path.isfile(SP500_PRICE_CSV)):
+    falta_fecha_cierre = True
+    if os.path.isfile(SP500_PRICE_CSV):
+        try:
+            falta_fecha_cierre = "fecha_cierre" not in pd.read_csv(SP500_PRICE_CSV, nrows=1).columns
+        except (OSError, ValueError, pd.errors.ParserError):
+            falta_fecha_cierre = True
+    if refrescar or falta_fecha_cierre or not (os.path.isfile(SP500_FORWARD_PE_CSV) and os.path.isfile(SP500_PRICE_CSV)):
         error_series = actualizar_series_valoracion_sp500()
         if error_series:
             errores.append(error_series)
+    error_tasa = actualizar_tasa_ust1y_sp500()
+    if error_tasa:
+        errores.append(error_tasa)
     return procesar_datos_sp500("; ".join(errores) or None)
 
 
@@ -9876,9 +10061,10 @@ def datos_fuentes_ayuda(fragmento):
 
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia prevista:</b> expectativa de ganancia por acción a doce meses; se expresa en nivel y en índice base 100 para comparar su evolución con el precio.</li>"
-        "<li><b>Valuación:</b> P/G futura EPS, calculada con precio y ganancia esperada del mismo informe. Cuando FactSet identifica el cierre de mercado, se usa su fecha efectiva; la fecha de publicación queda como metadato. La unión visual no crea datos ni modifica estadísticas.</li>"
-        "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
+        "<li><b>Ganancia prevista:</b> expectativa de ganancia a doce meses; se muestra en su nivel nominal.</li>"
+        "<li><b>Brecha (experimental):</b> rendimiento de ganancias (ganancia futura / precio) menos UST1Y DGS1 de FRED. Se compara solo cuando el precio, la previsión y la tasa corresponden al mismo cierre de mercado; no se arrastra la tasa entre días. Verde: rendimiento de ganancias superior a UST1Y; rojo: inferior.</li>"
+        "<li><b>Alcance:</b> comienza en 1988 con la serie mensual FED/LSEG y suma FactSet cuando el informe identifica expresamente su cierre. Excluye las muestras Yardeni aproximadas y los informes sin fecha de mercado verificable. No es una prima de riesgo de acciones validada ni un rendimiento prometido: las ganancias pueden no materializarse y la renta variable no equivale a un Treasury.</li>"
+        "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. El P/G futura se conserva en la auditoría de datos, pero la señal visible es Brecha.</li>"
         "</ul>")
 
 def metodologia_salvedades():
