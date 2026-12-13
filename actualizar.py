@@ -7923,7 +7923,7 @@ SP500_BACKFILL_CHECKS = os.path.join("data", "sp500_factset_backfill_checks.csv"
 SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
 SP500_BACKFILL_MIN_DATE = "2007-01-01"
 SP500_BACKFILL_PARSER_VERSION = "v1"
-SP500_DAILY_PARSER_VERSION = "v8"
+SP500_DAILY_PARSER_VERSION = "v9"
 SP500_DAILY_SCAN_DAYS = 42
 SP500_DAILY_RETRY_404_DAYS = 7
 SP500_DAILY_ALWAYS_RETRY_404_DAYS = 3
@@ -7934,7 +7934,7 @@ SP500_BACKFILL_RETRY_COOLDOWN_HOURS = 18
 def exportar_auditoria_ganancias_sp500(datos, destino=None):
     """Publica todas las observaciones auditables con unidades y metadatos explícitos."""
     columnas = [
-        "fecha", "precio_indice", "ganancia_esperada_12m", "pg_futura",
+        "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
         "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
     ]
     if datos is None or datos.empty:
@@ -8051,6 +8051,38 @@ def actualizar_series_valoracion_sp500():
         if not os.path.isfile(SP500_PRICE_CSV):
             errores.append("No se pudo obtener el histórico mensual de precio del S&P 500 (^GSPC).")
     return "; ".join(errores) or None
+
+
+def _fecha_precio_informe_sp500(text, report_date):
+    """Devuelve la fecha de mercado solo si el PDF la identifica expresamente."""
+    meses = (
+        r"January|February|March|April|May|June|July|August|September|October|November|December|"
+        r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
+    )
+    patron = re.compile(
+        rf"\\b(?:on|as of|reflect(?:s|ed)? values as of)\\s+({meses})\\.?\\s+(\\d{{1,2}})(?:,?\\s+(\\d{{4}}))?",
+        re.I,
+    )
+    numero_mes = {
+        "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+        "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+        "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+        "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+    }
+    candidatos = []
+    for match in patron.finditer(text):
+        mes, dia, anio = match.groups()
+        anio = int(anio or report_date.year)
+        try:
+            fecha = date(anio, numero_mes[mes.lower()], int(dia))
+        except (KeyError, ValueError):
+            continue
+        if not anio and fecha > report_date:
+            fecha = fecha.replace(year=fecha.year - 1)
+        diferencia = (report_date - fecha).days
+        if 0 <= diferencia <= 7:
+            candidatos.append(fecha)
+    return max(candidatos).isoformat() if candidatos else None
 
 
 def _parsear_informe_sp500(pdf_bytes, url_date):
@@ -8179,9 +8211,11 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         else:
             return None
     growth = {int(year): float(value) for year, value in growth_rx.findall(text)}
+    fecha_precio = _fecha_precio_informe_sp500(text, report_date)
     calc_return = (target / price - 1) * 100 if target is not None else None
     return {
         "fecha": report_date.isoformat(),
+        "fecha_precio": fecha_precio,
         "sp500_price": price,
         "forward_pe": pe,
         "sp500_fwd_eps": round(price / pe, 2),
@@ -8802,6 +8836,15 @@ def construir_banda_pg_forward_sp500(series, eps_actual):
     mensual = serie_mensual_pg_forward_sp500(series)
     valores = np.asarray([fila["pe"] for fila in mensual], dtype=float)
     valores = valores[np.isfinite(valores) & (valores > 0)]
+    fecha_final = pd.Timestamp(mensual[-1]["date"]) if mensual else pd.NaT
+    def media_historica(anios):
+        if pd.isna(fecha_final):
+            return None, 0
+        corte = fecha_final - pd.DateOffset(years=anios)
+        muestra = [float(f["pe"]) for f in mensual if corte < pd.Timestamp(f["date"]) <= fecha_final]
+        return (float(np.mean(muestra)), len(muestra)) if len(muestra) >= 12 else (None, len(muestra))
+    media_5y, media_5y_n = media_historica(5)
+    media_10y, media_10y_n = media_historica(10)
     try:
         eps = float(eps_actual)
     except (TypeError, ValueError):
@@ -8812,6 +8855,8 @@ def construir_banda_pg_forward_sp500(series, eps_actual):
             "from": mensual[0]["date"] if mensual else None,
             "to": mensual[-1]["date"] if mensual else None,
             "p10": None, "p50": None, "p90": None,
+            "mean_5y": _numero_sp500(media_5y, 2), "mean_5y_count": media_5y_n,
+            "mean_10y": _numero_sp500(media_10y, 2), "mean_10y_count": media_10y_n,
             "eps_constant": _numero_sp500(eps, 2),
             "price_p10": None, "price_p50": None, "price_p90": None,
             "series": mensual,
@@ -8824,6 +8869,8 @@ def construir_banda_pg_forward_sp500(series, eps_actual):
         "p10": _numero_sp500(p10, 2),
         "p50": _numero_sp500(p50, 2),
         "p90": _numero_sp500(p90, 2),
+        "mean_5y": _numero_sp500(media_5y, 2), "mean_5y_count": media_5y_n,
+        "mean_10y": _numero_sp500(media_10y, 2), "mean_10y_count": media_10y_n,
         "eps_constant": _numero_sp500(eps, 2),
         "price_p10": _numero_sp500(p10 * eps, 2),
         "price_p50": _numero_sp500(p50 * eps, 2),
@@ -9072,7 +9119,7 @@ def pares_anuales_no_superpuestos_sp500(weekly, tolerancia_dias=14):
 def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     """Combina Yardeni, FED/LSEG y FactSet en la base auditable sin mezclar definiciones."""
     columnas = [
-        "fecha", "precio_indice", "ganancia_esperada_12m", "pg_futura",
+        "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
         "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url"
     ]
     if os.path.isfile(SP500_PRICE_CSV):
@@ -9103,7 +9150,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             control = fecha >= pd.Timestamp("1988-01-01")
             definicion = "Ganancia operativa esperada a doce meses; promedio temporal del consenso de año corriente y siguiente"
             registro = {
-                "fecha": fecha_txt, "precio_indice": precio,
+                "fecha": fecha_txt, "fecha_informe": fecha_txt, "precio_indice": precio,
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": pg,
                 "fuente": "Yardeni", "definicion": definicion,
                 "frecuencia": str(fila.get("frecuencia_muestra") or "trimestral"),
@@ -9139,7 +9186,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
             definicion = str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses")
             registros.append({
-                "fecha": fecha_txt, "precio_indice": float(precio),
+                "fecha": fecha_txt, "fecha_informe": fecha_txt, "precio_indice": float(precio),
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
                 "fuente": "FED / LSEG-I/B/E/S", "definicion": definicion,
                 "frecuencia": str(fila.get("frecuencia") or "mensual"),
@@ -9172,7 +9219,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
                 continue
             fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
             registros.append({
-                "fecha": fecha_txt, "precio_indice": float(precio),
+                "fecha": fecha_txt, "fecha_informe": fecha_txt, "precio_indice": float(precio),
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
                 "fuente": "FED / LSEG · control de empalme",
                 "definicion": str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses"),
@@ -9186,10 +9233,13 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     # FactSet aporta cada informe a la curva. Para el percentil, solo uno por mes.
     factset = factset_df.copy()
     factset["fecha"] = pd.to_datetime(factset["fecha"], errors="coerce")
-    factset = factset.sort_values("fecha")
+    factset["fecha_precio"] = pd.to_datetime(factset["fecha_precio"], errors="coerce") if "fecha_precio" in factset else pd.NaT
+    factset["fecha_efectiva"] = factset["fecha_precio"].fillna(factset["fecha"])
+    factset = factset.sort_values("fecha_efectiva")
     pg_factset_mes = {}
     for fila in factset.to_dict("records"):
-        fecha = fila.get("fecha")
+        fecha = fila.get("fecha_efectiva")
+        fecha_informe = fila.get("fecha")
         valores = [
             pd.to_numeric(pd.Series([fila.get(col)]), errors="coerce").iloc[0]
             for col in ("price_clean", "forward_pe", "eps")
@@ -9199,8 +9249,9 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             continue
         fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
         definicion = "Consenso FactSet de ganancias esperadas a doce meses; ganancia implícita como precio/P-G forward"
+        informe_txt = pd.Timestamp(fecha_informe).strftime("%Y-%m-%d") if pd.notna(fecha_informe) else fecha_txt
         registro = {
-            "fecha": fecha_txt, "precio_indice": float(precio),
+            "fecha": fecha_txt, "fecha_informe": informe_txt, "precio_indice": float(precio),
             "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
             "fuente": "FactSet", "definicion": definicion,
             "frecuencia": "fecha de informe · semanal/bi-semanal según publicación",
@@ -9210,7 +9261,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         }
         registros.append(registro)
         series.append({
-            "date": fecha_txt, "price": float(precio), "eps": float(ganancia), "pe": float(pg),
+            "date": fecha_txt, "report_date": informe_txt, "price": float(precio), "eps": float(ganancia), "pe": float(pg),
             "source": "FactSet", "definition": definicion,
             "frequency": registro["frecuencia"], "quality": registro["calidad"],
         })
@@ -9228,7 +9279,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
 
     # El precio mensual se conserva hasta el mes anterior al primero de FactSet;
     # desde allí se usan precios de informes, fechados por su publicación real.
-    fechas_factset = pd.to_datetime(factset_weekly["fecha"], errors="coerce").dropna()
+    fechas_factset = pd.to_datetime(factset_weekly.get("fecha_efectiva", factset_weekly["fecha"]), errors="coerce").dropna()
     primer_factset = fechas_factset.min() if len(fechas_factset) else pd.Timestamp.max
     precio_serie = []
     if not precios.empty:
@@ -9239,7 +9290,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     for fila in factset_weekly.itertuples(index=False):
         if np.isfinite(fila.price_clean) and fila.price_clean > 0:
             precio_serie.append({
-                "date": pd.Timestamp(fila.fecha).strftime("%Y-%m-%d"),
+                "date": pd.Timestamp(fila.fecha_efectiva).strftime("%Y-%m-%d"),
                 "price": float(fila.price_clean),
             })
 
@@ -9262,6 +9313,10 @@ def procesar_datos_sp500(update_error=None):
     if missing:
         raise RuntimeError("El histórico de FactSet no contiene las columnas: " + ", ".join(sorted(missing)))
     df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce").dt.normalize()
+    # fecha identifica el informe; fecha_precio solo se usa cuando el PDF declara el cierre de referencia.
+    fecha_precio = pd.to_datetime(df["fecha_precio"], errors="coerce").dt.normalize() if "fecha_precio" in df else pd.Series(pd.NaT, index=df.index)
+    df["fecha_precio"] = fecha_precio
+    df["fecha_efectiva"] = fecha_precio.fillna(df["fecha"])
     numeric = ["sp500_price", "forward_pe", "target_price_12m", "ret_12m_price_pct", "g_cy0", "g_cy1", "target_return_gap_pp"]
     for column in numeric:
         df[column] = pd.to_numeric(df[column], errors="coerce")
@@ -9303,17 +9358,17 @@ def procesar_datos_sp500(update_error=None):
     df.loc[df["price_clean"].isna(), ["eps", "ret_clean"]] = np.nan
     df = df.replace([np.inf, -np.inf], np.nan)
     df.loc[(df["sp500_price"] <= 0) | (df["price_clean"] <= 0), ["sp500_price", "price_clean"]] = np.nan
-    df["wk_end"] = df["fecha"].dt.to_period("W-FRI").dt.end_time.dt.normalize()
+    df["wk_end"] = df["fecha_efectiva"].dt.to_period("W-FRI").dt.end_time.dt.normalize()
     weekly = (
         df.dropna(subset=["price_clean", "forward_pe"])
-        .sort_values(["wk_end", "fecha"])
+        .sort_values(["wk_end", "fecha_efectiva", "fecha"])
         .drop_duplicates("wk_end", keep="last")
-        .sort_values("fecha")
+        .sort_values("fecha_efectiva")
         .reset_index(drop=True)
     )
     if weekly.empty:
         return {"error": "No hay observaciones semanales válidas de FactSet.", "metrics": {}, "series": []}
-    dates = pd.DatetimeIndex(weekly["fecha"])
+    dates = pd.DatetimeIndex(weekly["fecha_efectiva"])
     prices = weekly["price_clean"].to_numpy(dtype=float)
     eps = weekly["eps"].to_numpy(dtype=float)
     pes = weekly["forward_pe"].to_numpy(dtype=float)
@@ -9362,7 +9417,7 @@ def procesar_datos_sp500(update_error=None):
     pe_p50 = float(np.quantile(pe_window_5y, 0.50)) if len(pe_window_5y) >= 52 else None
     pe_p90 = float(np.quantile(pe_window_5y, 0.90)) if len(pe_window_5y) >= 52 else None
     recent_targets = weekly.dropna(subset=["target_price_12m"])
-    if len(recent_targets) and (latest_date - recent_targets.iloc[-1]["fecha"]).days <= 21:
+    if len(recent_targets) and (latest_date - recent_targets.iloc[-1]["fecha_efectiva"]).days <= 21:
         target_now = float(recent_targets.iloc[-1]["target_price_12m"])
     else:
         target_now = None
@@ -9404,7 +9459,7 @@ def procesar_datos_sp500(update_error=None):
     if re.fullmatch(r"https://advantage\.factset\.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_\d{6}[AB]?\.pdf", source_url):
         source_link = f' · <a href="{escape(source_url, quote=True)}" target="_blank" rel="noopener">informe más reciente</a>'
     revisions = []
-    fechas_informes = pd.DatetimeIndex(df["fecha"])
+    fechas_informes = pd.DatetimeIndex(df["fecha_efectiva"])
     ganancias_informes = pd.to_numeric(df["eps"], errors="coerce").to_numpy(dtype=float)
     for horizon in (7, 30, 90, 180, 365):
         cutoff = latest_date - pd.Timedelta(days=horizon)
@@ -9446,6 +9501,7 @@ def procesar_datos_sp500(update_error=None):
         notes += " La actualización diaria no se completó; se conserva el histórico validado."
     return {
         "error": error, "latest": latest_date.strftime("%d/%m/%Y"),
+        "report_date": pd.Timestamp(latest_row["fecha"]).strftime("%d/%m/%Y"),
         "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
         "to": latest_date.strftime("%d/%m/%Y"),
         "count": len(series), "updated": checked_date, "metrics": metrics,
@@ -9818,7 +9874,7 @@ def datos_fuentes_ayuda(fragmento):
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia prevista:</b> expectativa de ganancia por acción a doce meses; se expresa en nivel y en índice base 100 para comparar su evolución con el precio.</li>"
-        "<li><b>Valuación:</b> P/G futura EPS, calculada con precio y ganancia esperada de la misma fecha cuando corresponde. La unión visual de observaciones no crea datos ni modifica las estadísticas.</li>"
+        "<li><b>Valuación:</b> P/G futura EPS, calculada con precio y ganancia esperada del mismo informe. Cuando FactSet identifica el cierre de mercado, se usa su fecha efectiva; la fecha de publicación queda como metadato. La unión visual no crea datos ni modifica estadísticas.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. No se mezclan series de retorno total.</li>"
         "</ul>")
 
