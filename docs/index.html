@@ -2312,9 +2312,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='4e50333331ff753be60c95e22f5d8eeca0c0fe4d6e4ac820d23b8a858d61e83c';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=4e50333331ff753be60c95e22f5d8eeca0c0fe4d6e4ac820d23b8a858d61e83c';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=4e50333331ff753be60c95e22f5d8eeca0c0fe4d6e4ac820d23b8a858d61e83c';
+const PAYLOAD_SHA256='cb16129f6490699e9dee171b15a7d757492a0644c5a27cb59e559a484c77291e';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=cb16129f6490699e9dee171b15a7d757492a0644c5a27cb59e559a484c77291e';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=cb16129f6490699e9dee171b15a7d757492a0644c5a27cb59e559a484c77291e';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -4490,9 +4490,11 @@ function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
  err.hidden=!meta.error;err.textContent=meta.error||'';
  const cierre=meta.latest||'s/d',informe=meta.report_date||cierre;
- $('spxSubtitle').textContent=meta.latest
+ const fuente=/^https:\/\/advantage\.factset\.com\/hubfs\/Website\/Resources%20Section\/Research%20Desk\/Earnings%20Insight\/EarningsInsight_\d{6}[AB]?\.pdf$/.test(String(meta.source_url||''))
+  ?' · <a href="'+meta.source_url+'" target="_blank" rel="noopener">PDF FactSet</a>':'';
+ $('spxSubtitle').innerHTML=(meta.latest
   ?'Cierre de referencia '+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
-  :'Datos no disponibles';
+  :'Datos no disponibles')+fuente;
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
  $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,2)+' · EPS forward 12m '+spxFmt(m.eps,2)+' · P/G futura '+spxFmt(m.pe,1)+' · Percentil '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
