@@ -7939,6 +7939,9 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
     ]
     if datos is None or datos.empty:
         return 0
+    if "fecha_informe" not in datos.columns and "fecha" in datos.columns:
+        datos = datos.copy()
+        datos["fecha_informe"] = datos["fecha"]
     faltantes = set(columnas).difference(datos.columns)
     if faltantes:
         raise ValueError("El histórico de auditoría no contiene las columnas: " + ", ".join(sorted(faltantes)))
@@ -9086,8 +9089,9 @@ def pares_anuales_no_superpuestos_sp500(weekly, tolerancia_dias=14):
     """Cambios interanuales en tramos consecutivos no superpuestos."""
     if weekly.empty or len(weekly) < 2:
         return []
-    ordered = weekly.sort_values("fecha").reset_index(drop=True)
-    dates = pd.DatetimeIndex(ordered["fecha"])
+    columna_fecha = "fecha_efectiva" if "fecha_efectiva" in weekly.columns else "fecha"
+    ordered = weekly.sort_values(columna_fecha).reset_index(drop=True)
+    dates = pd.DatetimeIndex(ordered[columna_fecha])
     prices = pd.to_numeric(ordered["price_clean"], errors="coerce").to_numpy(dtype=float)
     eps = pd.to_numeric(ordered["eps"], errors="coerce").to_numpy(dtype=float)
     total_years = (dates[-1] - dates[0]).days / 365.2425
@@ -9254,7 +9258,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             "fecha": fecha_txt, "fecha_informe": informe_txt, "precio_indice": float(precio),
             "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
             "fuente": "FactSet", "definicion": definicion,
-            "frecuencia": "fecha de informe · semanal/bi-semanal según publicación",
+            "frecuencia": "cierre de mercado identificado en el informe · semanal/bi-semanal",
             "calidad": "informe PDF · ganancia derivada de precio/P-G forward",
             "tipo_dato": "consenso_derivado_factset", "rol": "principal",
             "url": str(fila.get("url") or ""),
@@ -9475,7 +9479,7 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017) y FactSet (fecha efectiva de cada informe semanal o bi-semanal). "
+        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017) y FactSet. En FactSet, la fecha efectiva corresponde al cierre de mercado explícito; la fecha de publicación del PDF se conserva por separado. Si el documento no permite identificar el cierre, no se inventa una fecha. "
         + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG que se solapan con FactSet se conservan como controles, sin duplicar las observaciones principales. "
         + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
         + "El percentil histórico usa una observación mensual de P/G FED/LSEG o FactSet desde 1988; FactSet tiene prioridad cuando ambos aparecen en un mismo mes. Yardeni queda excluido por su definición operativa y la digitalización aproximada. "
