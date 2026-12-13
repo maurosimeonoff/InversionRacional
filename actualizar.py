@@ -7281,7 +7281,7 @@ function drawSPX(){
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const latestSignal=brechaRows.length?brechaRows[brechaRows.length-1]:null;
- const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1)+' pp':'Brecha s/d';
+ const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1)+'%':'Brecha s/d';
  const tasaText=latestSignal?'UST1Y '+spxFmt(Number(latestSignal.ust1y_pct),2)+'%':'UST1Y s/d';
  $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
