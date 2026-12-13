@@ -7254,8 +7254,9 @@ function renderSPX(){
  const cierre=meta.latest||'s/d',informe=meta.report_date||cierre;
  const fuente=/^https:\/\/advantage\.factset\.com\/hubfs\/Website\/Resources%20Section\/Research%20Desk\/Earnings%20Insight\/EarningsInsight_\d{6}[AB]?\.pdf$/.test(String(meta.source_url||''))
   ?' · <a href="'+meta.source_url+'" target="_blank" rel="noopener">PDF FactSet</a>':'';
+ const tipoFecha=meta.market_date_verified?'Cierre de mercado ':'Fecha del informe ';
  $('spxSubtitle').innerHTML=(meta.latest
-  ?'Cierre de referencia '+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
+  ?tipoFecha+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
   :'Datos no disponibles')+fuente;
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
@@ -9257,11 +9258,15 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
         definicion = "Consenso FactSet de ganancias esperadas a doce meses; ganancia implícita como precio/P-G forward"
         informe_txt = pd.Timestamp(fecha_informe).strftime("%Y-%m-%d") if pd.notna(fecha_informe) else fecha_txt
+        fecha_cierre_explicita = pd.notna(fila.get("fecha_precio"))
         registro = {
             "fecha": fecha_txt, "fecha_informe": informe_txt, "precio_indice": float(precio),
             "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
             "fuente": "FactSet", "definicion": definicion,
-            "frecuencia": "cierre de mercado identificado en el informe · semanal/bi-semanal",
+            "frecuencia": (
+                "cierre de mercado explícito · semanal/bi-semanal"
+                if fecha_cierre_explicita else "fecha de publicación · cierre no identificado"
+            ),
             "calidad": "informe PDF · ganancia derivada de precio/P-G forward",
             "tipo_dato": "consenso_derivado_factset", "rol": "principal",
             "url": str(fila.get("url") or ""),
@@ -9482,7 +9487,7 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017) y FactSet. En FactSet, la fecha efectiva corresponde al cierre de mercado explícito; la fecha de publicación del PDF se conserva por separado. Si el documento no permite identificar el cierre, no se inventa una fecha. "
+        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017) y FactSet. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado; si no lo identifica, se conserva la fecha del informe y se declara que el cierre no está verificado. No se inventan fechas. "
         + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG que se solapan con FactSet se conservan como controles, sin duplicar las observaciones principales. "
         + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
         + "El percentil histórico usa una observación mensual de P/G FED/LSEG o FactSet desde 1988; FactSet tiene prioridad cuando ambos aparecen en un mismo mes. Yardeni queda excluido por su definición operativa y la digitalización aproximada. "
@@ -9509,6 +9514,7 @@ def procesar_datos_sp500(update_error=None):
     return {
         "error": error, "latest": latest_date.strftime("%d/%m/%Y"),
         "report_date": pd.Timestamp(latest_row["fecha"]).strftime("%d/%m/%Y"),
+        "market_date_verified": bool(pd.notna(latest_row.get("fecha_precio"))),
         "source_url": source_url,
         "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
         "to": latest_date.strftime("%d/%m/%Y"),
