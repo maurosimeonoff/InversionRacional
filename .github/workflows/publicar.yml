@@ -85,7 +85,7 @@ jobs:
           python actualizar.py --build-from-cache
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git add docs data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv
+          git add docs data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_price_monthly.csv data/sp500_ust1y.csv
           git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"
           for i in 1 2 3; do
             git pull --rebase origin main && git push && exit 0
