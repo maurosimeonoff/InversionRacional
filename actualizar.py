@@ -7181,7 +7181,7 @@ function dateLabelSPX(value){
 }
 function fechasDisponiblesSPX(){
  const fechas=[...(SPX&&SPX.series||[]).map(r=>r.date),...(SPX&&SPX.price_series||[]).map(r=>r.date)]
-  .filter(f=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(f||''))).sort();
+  .filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(String(f||''))).sort();
  return fechas.length?{min:fechas[0],max:fechas[fechas.length-1]}:null;
 }
 function sincronizarFechasSPX(){
@@ -7681,7 +7681,7 @@ function actualizarAntiguedad(){
 actualizarAntiguedad();
 if(typeof Plotly==='undefined'){
   const aviso='<div class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly). Los gráficos no están disponibles en esta sesión.</div>';
-  for(const id of ['g2','g3','cch','brkFlow','spxGrowth','spxValuation']){
+  for(const id of ['g2','g3','cch','brkFlow','spxCombined']){
     const contenedor=$(id);if(contenedor)contenedor.innerHTML=aviso;
   }
   $('st').textContent='Los datos están cargados; falta la biblioteca de gráficos. Recargá la página para reintentar.';
@@ -8060,7 +8060,7 @@ def _fecha_precio_informe_sp500(text, report_date):
         r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
     )
     patron = re.compile(
-        rf"\\b(?:on|as of|reflect(?:s|ed)? values as of)\\s+({meses})\\.?\\s+(\\d{{1,2}})(?:,?\\s+(\\d{{4}}))?",
+        rf"\b(?:on|as of|reflect(?:s|ed)? values as of)\s+({meses})\.?\s+(\d{{1,2}})(?:,?\s+(\d{{4}}))?",
         re.I,
     )
     numero_mes = {
