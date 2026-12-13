@@ -7252,9 +7252,11 @@ function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
  err.hidden=!meta.error;err.textContent=meta.error||'';
  const cierre=meta.latest||'s/d',informe=meta.report_date||cierre;
- $('spxSubtitle').textContent=meta.latest
+ const fuente=/^https:\/\/advantage\.factset\.com\/hubfs\/Website\/Resources%20Section\/Research%20Desk\/Earnings%20Insight\/EarningsInsight_\d{6}[AB]?\.pdf$/.test(String(meta.source_url||''))
+  ?' · <a href="'+meta.source_url+'" target="_blank" rel="noopener">PDF FactSet</a>':'';
+ $('spxSubtitle').innerHTML=(meta.latest
   ?'Cierre de referencia '+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
-  :'Datos no disponibles';
+  :'Datos no disponibles')+fuente;
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
  $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,2)+' · EPS forward 12m '+spxFmt(m.eps,2)+' · P/G futura '+spxFmt(m.pe,1)+' · Percentil '+(m.pe_rank==null?'s/d':spxFmt(m.pe_rank,0));
@@ -8948,8 +8950,9 @@ def variaciones_semanales_sp500(weekly):
     """Variaciones t vs. t-1 de informes FactSet en semanas consecutivas; nunca interpola."""
     if weekly.empty or len(weekly) < 2:
         return []
-    ordered = weekly.sort_values(["wk_end", "fecha"], kind="stable").reset_index(drop=True)
-    dates = pd.to_datetime(ordered["fecha"], errors="coerce")
+    columna_fecha = "fecha_efectiva" if "fecha_efectiva" in weekly.columns else "fecha"
+    ordered = weekly.sort_values(["wk_end", columna_fecha], kind="stable").reset_index(drop=True)
+    dates = pd.to_datetime(ordered[columna_fecha], errors="coerce")
     weeks = pd.to_datetime(ordered["wk_end"], errors="coerce")
     prices = pd.to_numeric(ordered["price_clean"], errors="coerce").to_numpy(dtype=float)
     eps = pd.to_numeric(ordered["eps"], errors="coerce").to_numpy(dtype=float)
@@ -9239,7 +9242,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     factset["fecha"] = pd.to_datetime(factset["fecha"], errors="coerce")
     factset["fecha_precio"] = pd.to_datetime(factset["fecha_precio"], errors="coerce") if "fecha_precio" in factset else pd.NaT
     factset["fecha_efectiva"] = factset["fecha_precio"].fillna(factset["fecha"])
-    factset = factset.sort_values("fecha_efectiva")
+    factset = factset.sort_values(["fecha_efectiva", "fecha"]).drop_duplicates("fecha_efectiva", keep="last")
     pg_factset_mes = {}
     for fila in factset.to_dict("records"):
         fecha = fila.get("fecha_efectiva")
@@ -9506,6 +9509,7 @@ def procesar_datos_sp500(update_error=None):
     return {
         "error": error, "latest": latest_date.strftime("%d/%m/%Y"),
         "report_date": pd.Timestamp(latest_row["fecha"]).strftime("%d/%m/%Y"),
+        "source_url": source_url,
         "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
         "to": latest_date.strftime("%d/%m/%Y"),
         "count": len(series), "updated": checked_date, "metrics": metrics,
