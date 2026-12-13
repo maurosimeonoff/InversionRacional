@@ -501,7 +501,9 @@ class PreciosTests(unittest.TestCase):
             self.assertFalse(llamadas["auto_adjust"])
             self.assertFalse(llamadas["actions"])
             self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
+            self.assertEqual(guardado.iloc[0]["fecha_cierre"], "1979-01-31")
             self.assertEqual(guardado.iloc[-1]["fecha"], (pd.Period(app.AHORA.date(), freq="M") - 1).to_timestamp().strftime("%Y-%m-%d"))
+            self.assertEqual(guardado.iloc[-1]["fecha_cierre"], esperado.index[-1].strftime("%Y-%m-%d"))
             self.assertEqual(len(guardado), len(esperado))
             self.assertAlmostEqual(guardado.iloc[0]["precio"], float(esperado.iloc[0]["Close"]))
             self.assertAlmostEqual(guardado.iloc[-1]["precio"], float(esperado.iloc[-1]["Close"]))
@@ -1996,13 +1998,17 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("separators:'.,'", source)
         self.assertIn("name:'Precio'", source)
         self.assertIn("name:'Ganancia futura'", source)
-        self.assertIn("name:'P/G futura'", source)
-        self.assertIn("hovertemplate:'Precio: %{y:,.0f}<extra></extra>'", source)
+        self.assertIn("name:'Brecha favorable'", source)
+        self.assertIn("name:'Brecha desfavorable'", source)
+        self.assertIn("name:'UST1Y'", source)
+        self.assertIn("yaxis3:{type:'linear'", source)
+        self.assertIn("hovertemplate:'Brecha: %{y:.1f} pp<extra></extra>'", source)
+        self.assertIn("zeroline:true", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
-        self.assertIn("spxFmt(valor,0)", source)
-        self.assertIn("const desdePG=bandRows.length?bandRows[0].date", source)
-        self.assertIn("pgRows=rows.filter", source)
+        self.assertIn("spxFmt(valor,1)", source)
+        self.assertIn("const desdeBrecha=bandRows.length?bandRows[0].date", source)
+        self.assertIn("brechaRows=rows.filter", source)
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", source)
         self.assertNotIn('id="spxLogToggle"', source)
         self.assertNotIn('id="lg"', source)
@@ -3275,6 +3281,67 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 
 class GananciasSP500Tests(unittest.TestCase):
+
+    def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            rutas = {
+                "SP500_PRICE_CSV": os.path.join(directorio, "precios.csv"),
+                "SP500_PRE_FACTSET_CSV": os.path.join(directorio, "fed.csv"),
+                "SP500_LSEG_EXTENDIDO_CSV": os.path.join(directorio, "lseg.csv"),
+                "SP500_HISTORICO_CSV": os.path.join(directorio, "historico.csv"),
+                "SP500_UST1Y_CSV": os.path.join(directorio, "ust.csv"),
+                "SP500_YARDENI_CSV": os.path.join(directorio, "yardeni-no-existe.csv"),
+            }
+            pd.DataFrame([
+                {"fecha": "1988-01-01", "fecha_cierre": "1988-01-29", "precio": 100.0},
+                {"fecha": "1988-02-01", "fecha_cierre": "1988-02-29", "precio": 120.0},
+            ]).to_csv(rutas["SP500_PRICE_CSV"], index=False)
+            pd.DataFrame([
+                {"fecha": "1988-01-01", "precio_indice": 100, "forward_pe": 10, "forward_eps": 10},
+                {"fecha": "1988-02-01", "precio_indice": 120, "forward_pe": 12, "forward_eps": 10},
+            ]).to_csv(rutas["SP500_PRE_FACTSET_CSV"], index=False)
+            pd.DataFrame(columns=["fecha", "precio_indice", "forward_pe", "forward_eps"]).to_csv(
+                rutas["SP500_LSEG_EXTENDIDO_CSV"], index=False
+            )
+            pd.DataFrame([
+                {"fecha": "1988-01-29", "ust1y_pct": 5.0},
+                {"fecha": "1988-03-04", "ust1y_pct": 4.0},
+            ]).to_csv(rutas["SP500_UST1Y_CSV"], index=False)
+            factset = pd.DataFrame([{
+                "fecha": pd.Timestamp("1988-03-04"), "fecha_precio": pd.NaT,
+                "fecha_efectiva": pd.Timestamp("1988-03-04"),
+                "price_clean": 200.0, "forward_pe": 20.0, "eps": 10.0,
+                "url": "https://example.test/report.pdf",
+            }])
+            with patch.multiple(app, **rutas):
+                series, precios, _ = app.compilar_historico_ganancias_sp500(factset, factset)
+            enero = next(f for f in series if f["source"] == "FED / LSEG" and f["report_date"] == "1988-01-01")
+            febrero = next(f for f in series if f["source"] == "FED / LSEG" and f["report_date"] == "1988-02-01")
+            marzo = next(f for f in series if f["source"] == "FactSet")
+            self.assertEqual(enero["date"], "1988-01-29")
+            self.assertEqual(enero["fecha_tasa_ust1y"], "1988-01-29")
+            self.assertAlmostEqual(enero["rendimiento_ganancias_pct"], 10.0)
+            self.assertAlmostEqual(enero["ust1y_pct"], 5.0)
+            self.assertAlmostEqual(enero["brecha_pp"], 5.0)
+            self.assertEqual(febrero["date"], "1988-02-29")
+            self.assertIsNone(febrero["brecha_pp"])
+            self.assertIsNone(marzo["fecha_tasa_ust1y"])
+            self.assertIsNone(marzo["brecha_pp"])
+
+    def test_banda_brecha_excluye_yardeni_y_prioriza_factset_en_el_mes(self):
+        series = [
+            {"date": "1979-01-31", "source": "Yardeni", "brecha_pp": 99.0},
+            {"date": "1988-01-29", "source": "FED / LSEG", "brecha_pp": -1.0},
+            {"date": "1988-01-29", "source": "FactSet", "brecha_pp": -2.0},
+            {"date": "1988-02-29", "source": "FED / LSEG", "brecha_pp": 2.0},
+        ]
+        banda = app.construir_banda_brecha_sp500(series)
+        self.assertEqual(banda["count"], 2)
+        self.assertEqual([r["brecha_pp"] for r in banda["series"]], [-2.0, 2.0])
+        self.assertEqual(banda["from"], "1988-01-29")
+        self.assertEqual(banda["to"], "1988-02-29")
+        self.assertAlmostEqual(banda["p50"], 0.0)
+
     def test_exportacion_auditoria_ganancias_conserva_todas_las_filas_y_metadatos(self):
         base = pd.DataFrame([
             {
@@ -3306,7 +3373,9 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(exportado["unidad_precio_indice"].unique().tolist(), ["puntos de índice"])
         self.assertEqual(exportado["unidad_ganancia_esperada_12m"].unique().tolist(), ["USD por unidad del índice"])
         self.assertEqual(exportado["unidad_pg_futura"].unique().tolist(), ["razón adimensional"])
-        self.assertTrue({"fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "url"}.issubset(exportado.columns))
+        self.assertEqual(exportado["unidad_brecha_pp"].unique().tolist(), ["puntos porcentuales"])
+        self.assertTrue({"fecha_tasa_ust1y", "rendimiento_ganancias_pct", "ust1y_pct", "brecha_pp",
+                         "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "url"}.issubset(exportado.columns))
         self.assertEqual(exportado.iloc[1]["url"], "https://archive.yardeni.com/pub/ts85cc.pdf")
 
 
@@ -3827,6 +3896,7 @@ class GananciasSP500Tests(unittest.TestCase):
         with patch.object(app, "actualizar_informes_sp500", return_value=None), \
              patch.object(app, "actualizar_series_valoracion_sp500", return_value=None), \
              patch.object(app, "procesar_datos_sp500", return_value={"ok": True}), \
+             patch.object(app, "actualizar_tasa_ust1y_sp500", return_value=None), \
              patch.object(app, "actualizar_backfill_factset_historico") as backfill:
             resultado = app.preparar_datos_sp500(refrescar=True)
 
