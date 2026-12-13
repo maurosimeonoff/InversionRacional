@@ -1065,6 +1065,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 brechaScale: graph._fullLayout.yaxis2?.type,
                 ustScale: graph._fullLayout.yaxis3?.type,
                 brechaTickFormat: graph._fullLayout.yaxis2?.tickformat,
+                ustTickFormat: graph._fullLayout.yaxis3?.tickformat,
+                brechaAxisPosition: graph._fullLayout.yaxis2?.position,
+                ustAxisPosition: graph._fullLayout.yaxis3?.position,
                 zeroLine: graph._fullLayout.yaxis2?.zeroline,
                 favorableColor: String(favorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
                 unfavorableColor: String(unfavorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
@@ -1082,12 +1085,14 @@ class TestWelcomeBrowser(unittest.TestCase):
                 hasCompareScaleControl: !!document.getElementById('lg')
             };
         }""")
-        self.assertEqual(datos["firstBrechaDate"][:4], "1988", datos)
+        self.assertEqual(datos["firstBrechaDate"][:4], "1979", datos)
         self.assertAlmostEqual(datos["firstPrice"], 99.93, delta=0.2, msg=str(datos))
         self.assertEqual(datos["leftScale"], "log", datos)
         self.assertEqual(datos["brechaScale"], "linear", datos)
         self.assertEqual(datos["ustScale"], "linear", datos)
-        self.assertEqual(datos["brechaTickFormat"], ".1f", datos)
+        self.assertEqual(datos["brechaTickFormat"], ".0f", datos)
+        self.assertEqual(datos["ustTickFormat"], ".0f", datos)
+        self.assertLess(datos["brechaAxisPosition"], datos["ustAxisPosition"], datos)
         self.assertTrue(datos["zeroLine"], datos)
         self.assertIn(datos["favorableColor"], ("#45c17a", "rgb(69,193,122)"), datos)
         self.assertIn(datos["unfavorableColor"], ("#ef6262", "rgb(239,98,98)"), datos)
@@ -1098,6 +1103,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("Ganancia futura", datos["summary"])
         self.assertIn("Brecha", datos["summary"])
         self.assertIn("UST1Y", datos["summary"])
+        self.assertRegex(datos["summary"], r"UST1Y [0-9,]+\.[0-9]% \([0-9]{2}/[0-9]{2}/[0-9]{4}\)")
         self.assertNotIn("P/G futura", datos["summary"])
         self.assertNotIn("EPS", datos["summary"])
         self.assertNotIn("forward", datos["summary"].lower())
