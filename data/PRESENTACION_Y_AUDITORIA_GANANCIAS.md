@@ -3,36 +3,17 @@
 ## Regla de presentación
 
 La pantalla Ganancias representa el histórico como un recorrido cronológico único por variable:
-- Precio del S&P 500: blanco, índice base 100.
-- Ganancia esperada a 12 meses: rosa, índice base 100.
-- P/G futura EPS: violeta, eje derecho y un decimal.
+- Precio del S&P 500: blanco, valor nominal en puntos del índice.
+- Ganancia futura a doce meses: rosa, valor nominal en dólares por unidad del índice.
+- P/G futura: violeta, eje secundario lineal, valores y rótulos sin decimales.
 
-La curva de expectativas no se divide en trazas, leyendas, estilos o tooltips por proveedor. El selector de período y la escala del gráfico no modifican las observaciones ni el método de cálculo. La proyección a doce meses se distingue con trazo punteado, sin añadir otra entrada de leyenda.
+Precio y ganancia futura se presentan en el eje principal con escala logarítmica fija. La trayectoria de P/G futura utiliza las observaciones principales disponibles desde enero de 1979, incluidas las 36 muestras trimestrales digitalizadas de Yardeni entre 1979 y 1987. Esas muestras se identifican internamente como aproximadas y no se incorporan al universo de percentiles.
 
-## Registro interno obligatorio
+Las medias, percentiles y mediana se calculan únicamente sobre la serie estadística mensual comparable FED/LSEG/FactSet, desde 1988, con prioridad de FactSet en los meses coincidentes. Las señales no se extienden visualmente a fechas anteriores a su cobertura estadística.
 
-La presentación unificada no implica homogeneidad metodológica. Cada fila de `data/sp500_forward_eps_integrado.csv` conserva:
-- `fuente`: procedencia documental.
-- `definicion`: definición económica reportada o reconstruida.
-- `frecuencia`: frecuencia y convención temporal.
-- `calidad`: tabular, derivado o aproximado y sus límites.
-- `tipo_dato`: clasificación del dato.
-- `rol`: principal o control de solapamiento.
-- `url`: documento o ubicación primaria de respaldo.
+El titular presenta precio, ganancia futura y P/G futura sin decimales. Los ejes, señales y etiquetas de múltiplos también se redondean a enteros, sin modificar la precisión de los datos ni los cálculos internos. Las revisiones de ganancias futuras se muestran en porcentajes con un decimal y con la cantidad real de días calendario. El cursor unificado muestra la fecha una sola vez y los valores nominales de cada serie, sin repetirla en cada tooltip.
 
-Las filas de control se mantienen para auditoría y no se incorporan como observaciones principales al gráfico. Los metadatos no se eliminan ni se calibran al unificar la capa visual.
-
-## Exportación auditable
-
-`docs/ganancias_sp500_auditoria.csv` se regenera desde el histórico canónico en cada build. Incluye todas las observaciones, también las filas con `rol=control_solapamiento`, sin incorporarlas a las curvas o estadísticas principales.
-
-El archivo identifica explícitamente las unidades de precio del índice, ganancia esperada a doce meses y P/G futura. Conserva fecha, fuente, definición, frecuencia, calidad, tipo de dato, rol y URL documental. Se publica en UTF-8 con BOM y delimitador `;` para facilitar su apertura en Excel con configuración regional española.
-
-La exportación no modifica la presentación continua ni incorpora selectores por proveedor. El CSV canónico de `data/` sigue siendo la fuente de verdad; el archivo en `docs/` es una vista descargable para auditoría.
-
-## Continuidad y cálculos
-
-Las líneas conectan cronológicamente los registros principales disponibles. La unión es exclusivamente visual: no agrega filas al CSV, no rellena períodos ausentes ni interviene en percentiles, regresiones, variaciones o cualquier estadística. Las muestras digitales conservan su frecuencia original; no se convierten en observaciones mensuales.
+La curva de expectativas no se divide en trazas, leyendas, estilos o tooltips por proveedor. El selector de período no modifica las observaciones ni el método de cálculo. La proyección a doce meses se distingue con trazo punteado, sin añadir otra entrada de leyenda.
 
 ## Fuente de verdad
 
