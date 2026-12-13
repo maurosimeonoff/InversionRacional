@@ -3388,6 +3388,7 @@ class GananciasSP500Tests(unittest.TestCase):
         )
         self.assertEqual(resultado["latest"], "10/12/2026")
         self.assertEqual(resultado["report_date"], "11/12/2026")
+        self.assertTrue(resultado["market_date_verified"])
         self.assertEqual(len({fila["date"] for fila in resultado["series"]}), len(resultado["series"]))
         self.assertEqual(resultado["metrics"]["price"], resultado["series"][-1]["price"])
         self.assertGreater(resultado["metrics"]["pairs"], 300)
