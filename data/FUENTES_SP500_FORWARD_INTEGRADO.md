@@ -7,6 +7,10 @@
 - Yardeni: 36 puntos trimestrales de ganancia operativa esperada a doce meses, 1979–1987. Ocho puntos 1988–1989 se conservan como controles.
 - FED/LSEG-I/B/E/S: 353 observaciones mensuales tabulares, enero de 1988–mayo de 2017; ganancia implícita = precio del índice / P/G forward.
 - FactSet Earnings Insight: cada informe por su fecha efectiva, semanal o bi-semanal.
+- FRED, serie DGS1: rendimiento diario del Treasury estadounidense a un año, porcentaje anual; se descarga desde 1979 y se conserva en `data/sp500_ust1y.csv`.
+- Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS1 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
+- Para FactSet solo se cruza DGS1 cuando el PDF identifica expresamente la fecha de cierre de mercado. La fecha de publicación, por sí sola, no se trata como día de mercado.
+- No se arrastra DGS1 entre días ni se rellenan feriados: sin coincidencia exacta, la Brecha queda vacía.
 - Solapamiento FED/LSEG–FactSet: 113 meses almacenados como controles, sin duplicar la serie principal.
 
 Yardeni tiene una definición operativa y una digitalización aproximada; FED/LSEG y FactSet reflejan consenso agregado forward. No se aplican factores de calibración entre fuentes.
@@ -25,7 +29,10 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 
 - Precio: índice S&P 500 ^GSPC, sin dividendos.
 - Ganancia esperada: consenso forward a doce meses; Yardeni conserva explícitamente la definición Operating.
-- P/G futura: precio / ganancia esperada, observados en la misma fecha.
+- P/G futura: precio / ganancia esperada; se conserva en la auditoría histórica.
+- Brecha experimental: `ganancia_esperada_12m / precio_indice × 100 − UST1Y`, expresada en puntos porcentuales. Se calcula solo en fechas exactas compartidas por precio/ganancias y DGS1.
+- La Brecha comienza en 1988, con FED/LSEG. Excluye Yardeni (muestras trimestrales aproximadas, sin fecha de mercado verificable) y los informes FactSet sin cierre explícito. Para percentiles y medias se usa una observación mensual; FactSet prevalece cuando coincide con FED/LSEG.
+- Brecha positiva: el rendimiento de ganancias implícito supera UST1Y; negativa: UST1Y supera el rendimiento de ganancias. No es una prima de riesgo de acciones validada ni un rendimiento prometido. La ganancia futura puede no materializarse y la renta variable no es comparable en riesgo con un Treasury a un año.
 - Interpolación: unión lineal entre observaciones originales, solo para mostrar líneas. No se crean filas sintéticas ni se usan puntos interpolados en estadísticas.
 - Percentil: una observación mensual FED/LSEG/FactSet desde 1988. FactSet prevalece cuando ambos proveedores tienen un registro en el mismo mes. Yardeni se excluye del percentil por definición y calidad aproximada.
 - Las revisiones indican la diferencia en días calendario reales entre informes.
@@ -37,5 +44,6 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - FED, *Financial Stability Report Accessibility Tables*: https://www.federalreserve.gov/publications/financial-stability-report.htm
 - FactSet Earnings Insight: https://www.factset.com/earningsinsight
 - Yahoo Finance, S&P 500 ^GSPC: https://finance.yahoo.com/quote/%5EGSPC/history/
+- FRED, Market Yield on U.S. Treasury Securities at 1-Year Constant Maturity (DGS1): https://fred.stlouisfed.org/series/DGS1
 
 `docs/index.html` se genera exclusivamente mediante `actualizar.py`.
