@@ -1,0 +1,105 @@
+name: Actualizar noticias oficiales
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - narrativa.py
+      - requirements-narrativa.txt
+      - .github/workflows/actualizar-narrativa.yml
+  schedule:
+    - cron: "0 12 * * *"   # 09:00 en Buenos Aires
+    - cron: "0 21 * * *"   # 18:00 en Buenos Aires
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: noticias-oficiales-v3
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-narrativa.txt
+      - name: Cache del traductor local
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: ir-noticias-traductor-es-v3
+          restore-keys: |
+            ir-noticias-traductor-es-
+      - name: Registrar hora de captura
+        run: |
+          echo "UTC: $(date -u +'%Y-%m-%d %H:%M:%S %Z')"
+          echo "Buenos Aires: $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M:%S %Z')"
+      - name: Instalar capturador y traductor
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements-narrativa.txt
+      - name: Capturar fuentes primarias de cartera
+        run: python narrativa.py
+      - name: Validar publicación
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          path = Path("docs/narrativa.json")
+          assert path.is_file(), "No se generó docs/narrativa.json"
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data.get("schema") == 3, "Esquema de noticias inválido"
+          assert data.get("status") in {"ok", "degraded", "stale", "unavailable"}
+          assert data.get("window_hours") == 24, "La ventana debe ser de 24 horas"
+          feeds = data.get("feeds", {})
+          assert feeds.get("total") == 9, "Se esperaban nueve fuentes oficiales"
+          assert int(feeds.get("active", 0)) >= 4 or data["status"] in {"stale", "unavailable"}
+          items = data.get("items", [])
+          assert isinstance(items, list) and len(items) <= 8, "Cantidad de noticias inválida"
+          for item in items:
+              assert item.get("scope") in {"BRK", "SPY", "SPY · QQQ", "QQQ", "SPY · QQQ · BRK"}
+              assert set(item) == {"scope", "sentence", "source", "title", "url", "published"}, "El JSON público contiene campos no permitidos"
+              sentence = item.get("sentence", "").strip()
+              assert sentence.endswith((".", "!", "?")), "La noticia debe cerrar con puntuación"
+              assert not re.search(r"[.!?]\s+[A-ZÁÉÍÓÚÜ]", sentence), "La noticia debe contener una sola oración"
+              assert item.get("source") and item.get("title"), "Falta procedencia"
+              assert item.get("url", "").startswith("https://"), "El enlace debe ser HTTPS"
+              assert not ({"body", "text", "summary", "content", "source_text"} & set(item)), "No se publica contenido auxiliar"
+          assert path.stat().st_size < 100_000, "El JSON público excede el límite"
+          print(json.dumps({
+              "status": data["status"],
+              "updated": data.get("updated") or data.get("checked"),
+              "feeds": feeds.get("active"),
+              "feeds_total": feeds.get("total"),
+              "feed_details": feeds.get("details", []),
+              "items": len(items),
+              "items_preview": [
+                  {"scope": x["scope"], "sentence": x["sentence"], "source": x["source"]}
+                  for x in items
+              ],
+              "bytes": path.stat().st_size,
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Publicar solo el corte de noticias
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/narrativa.json
+          git commit -m "Actualizar noticias oficiales $(date -u +%F-%H%M)" || echo "Sin cambios"
+          publicado=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push; then publicado=1; break; fi
+            sleep 5
+          done
+          test "$publicado" = "1"
