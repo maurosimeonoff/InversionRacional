@@ -7402,14 +7402,22 @@ function conectarControlesSPX(){
   const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
  }));
  document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);marcarPreferenciaSPX();}));
+ let ultimoCheap=Number($('spxCheapPct').value)||80,ultimoExpensive=Number($('spxExpensivePct').value)||20;
  ['spxCheapPct','spxExpensivePct'].forEach(id=>{
   $(id).addEventListener('input',()=>{
-   const input=$(id),valor=Number(input.value);
-   if(input.value===''||!Number.isFinite(valor))return;
+   const input=$(id);
+   if(input.value===''||!/^\\d+$/.test(input.value))return;
    const cheap=Number($('spxCheapPct').value),expensive=Number($('spxExpensivePct').value);
-   if(id==='spxCheapPct'&&valor<=expensive){input.value=String(Math.min(99,expensive+1));}
-   if(id==='spxExpensivePct'&&valor>=cheap){input.value=String(Math.max(1,cheap-1));}
+   if(cheap<51||cheap>99||expensive<1||expensive>49||cheap<=expensive)return;
+   ultimoCheap=cheap;ultimoExpensive=expensive;
    marcarPreferenciaSPX();if(tab===6)drawSPX();
+  });
+  $(id).addEventListener('change',()=>{
+   const cheap=Number($('spxCheapPct').value),expensive=Number($('spxExpensivePct').value);
+   if(cheap<51||cheap>99||expensive<1||expensive>49||cheap<=expensive){
+    $('spxCheapPct').value=String(ultimoCheap);$('spxExpensivePct').value=String(ultimoExpensive);
+   }
+   if(tab===6)drawSPX();
   });
  });
  ['spxUstTenor','spxStatsWindow'].forEach(id=>$(id).addEventListener('change',()=>{
