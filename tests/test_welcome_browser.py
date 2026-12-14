@@ -778,6 +778,40 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=3000,
         )
 
+        # Pausar y reanudar solo cambia la visibilidad del estado; ningún elemento debe desplazarse.
+        en_marcha = snapshot()
+        pausa.click()
+        page.wait_for_function(
+            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Lectura pausada')",
+            timeout=3000,
+        )
+        en_pausa = snapshot()
+        self.assertEqual(
+            page.locator("#finSplashStatus").evaluate("el => getComputedStyle(el).position"),
+            "static",
+        )
+        for elemento in ("portrait", "pause", "status", "brand", "copy", "kicker", "quote", "source"):
+            for coordenada in ("x", "y", "width", "height"):
+                self.assertAlmostEqual(
+                    en_marcha[elemento][coordenada], en_pausa[elemento][coordenada], delta=1,
+                    msg=f"Al pausar, {elemento}.{coordenada} cambió: "
+                        f"{en_marcha[elemento]} vs {en_pausa[elemento]}"
+                )
+
+        pausa.click()
+        page.wait_for_function(
+            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Ingresás')",
+            timeout=3000,
+        )
+        reanudada = snapshot()
+        for elemento in ("portrait", "pause", "status", "brand", "copy", "kicker", "quote", "source"):
+            for coordenada in ("x", "y", "width", "height"):
+                self.assertAlmostEqual(
+                    en_marcha[elemento][coordenada], reanudada[elemento][coordenada], delta=1,
+                    msg=f"Al reanudar, {elemento}.{coordenada} cambió: "
+                        f"{en_marcha[elemento]} vs {reanudada[elemento]}"
+                )
+
 
     def test_bienvenida_movil_sigue_eje_editorial_y_no_desborda(self):
         context, page = self.new_page(hold_payload=True, viewport={"width": 390, "height": 844})
