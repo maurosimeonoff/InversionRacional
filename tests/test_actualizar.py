@@ -3417,13 +3417,24 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 class GananciasSP500Tests(unittest.TestCase):
 
-    def test_descarga_ust1y_ust10y_y_curva_forward_fed(self):
+    def test_descarga_ust1y_ust10y_y_deriva_forward_desde_curva_par_tesoro(self):
         with tempfile.TemporaryDirectory() as directorio:
             ruta = os.path.join(directorio, "ust.csv")
             ruta_forward = os.path.join(directorio, "forward.csv")
             fechas10 = pd.date_range("1979-01-01", periods=8001, freq="D")
             fechas1 = pd.date_range("1981-01-01", periods=8001, freq="D")
-            fechas_forward = pd.date_range(end="2026-12-11", periods=1001, freq="D")
+            par = {columna: "4.00" for columna in app.SP500_TREASURY_TENORS.values()}
+            nodos = "".join(f"<d:{campo}>{valor}</d:{campo}>" for campo, valor in {
+                "NEW_DATE": "datetime'2026-12-11T00:00:00'",
+                **par,
+            }.items())
+            xml_tesoro = (
+                '<feed xmlns="http://www.w3.org/2005/Atom"><entry><content>'
+                '<m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" '
+                'xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">'
+                + nodos +
+                '</m:properties></content></entry></feed>'
+            )
             respuestas = {
                 "DGS10": pd.DataFrame({
                     "observation_date": fechas10.strftime("%Y-%m-%d"),
@@ -3433,30 +3444,31 @@ class GananciasSP500Tests(unittest.TestCase):
                     "observation_date": fechas1.strftime("%Y-%m-%d"),
                     "DGS1": ["4.00"] * len(fechas1),
                 }).to_csv(index=False),
-                "curve": "\n".join(["Federal Reserve nominal yield curve metadata"] * 9 + [
-                pd.DataFrame({
-                    "Date": fechas_forward.strftime("%Y-%m-%d"),
-                    "SVENY01": [4.0] * len(fechas_forward),
-                    "SVENY02": [4.2] * len(fechas_forward),
-                    "SVENY11": [4.5] * len(fechas_forward),
-                }).to_csv(index=False)
-            ]),
+                "curve": xml_tesoro,
             }
-            def respuesta_para(url, timeout):
+
+            def respuesta_para(url, timeout, params=None):
                 clave = "DGS10" if "id=DGS10" in url else "DGS1" if "id=DGS1" in url else "curve"
                 respuesta = Mock()
                 respuesta.text = respuestas[clave]
+                respuesta.content = respuestas[clave].encode("utf-8")
                 respuesta.raise_for_status = Mock()
                 return respuesta
+
             sesion = Mock()
             sesion.get.side_effect = respuesta_para
             with patch.object(app, "SP500_UST10Y_CSV", ruta), \
                  patch.object(app, "SP500_FORWARD_CURVE_CSV", ruta_forward), \
                  patch.object(app.requests, "Session", return_value=sesion):
                 error = app.actualizar_tasa_ust10y_sp500()
+
             self.assertIsNone(error)
             self.assertEqual(sesion.get.call_count, 3)
             self.assertIn("ust1y_pct", app.SP500_UST_SERIES)
+            self.assertEqual(
+                sesion.get.call_args_list[2].kwargs["params"],
+                {"data": "daily_treasury_yield_curve", "field_tdr_date_value": str(app.AHORA.year)},
+            )
             guardado = pd.read_csv(ruta)
             self.assertGreaterEqual(len(guardado), 8001)
             self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
@@ -3465,8 +3477,24 @@ class GananciasSP500Tests(unittest.TestCase):
             forward = pd.read_csv(ruta_forward)
             ultima = forward.iloc[-1]
             self.assertEqual(ultima["fecha"], "2026-12-11")
-            self.assertAlmostEqual(ultima["fwd_ust1y_1y_pct"], 2*(np.exp(0.044/2)-1)*100, places=5)
-            self.assertAlmostEqual(ultima["fwd_ust10y_1y_pct"], 2*(np.exp(0.0455/2)-1)*100, places=5)
+            self.assertAlmostEqual(ultima["fwd_ust1y_1y_pct"], 4.0, places=8)
+            self.assertAlmostEqual(ultima["fwd_ust10y_1y_pct"], 4.0, places=8)
+            self.assertIn("U.S. Treasury", ultima["curve_source"])
+
+    def test_forward_tesoro_responde_a_la_pendiente_de_la_curva_par(self):
+        curva_plana = {columna: 4.0 for columna in app.SP500_TREASURY_TENORS.values()}
+        forward_1y_plano, forward_10y_plano = app._derivar_forward_tesoro(curva_plana)
+        self.assertAlmostEqual(forward_1y_plano, 4.0, places=8)
+        self.assertAlmostEqual(forward_10y_plano, 4.0, places=8)
+
+        curva_ascendente = {
+            "BC_6MONTH": 3.50, "BC_1YEAR": 3.80, "BC_2YEAR": 4.00,
+            "BC_3YEAR": 4.10, "BC_5YEAR": 4.20, "BC_7YEAR": 4.30,
+            "BC_10YEAR": 4.40, "BC_20YEAR": 4.60, "BC_30YEAR": 4.70,
+        }
+        forward_1y, forward_10y = app._derivar_forward_tesoro(curva_ascendente)
+        self.assertGreater(forward_1y, 3.80)
+        self.assertGreater(forward_10y, forward_1y)
 
     def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
         with tempfile.TemporaryDirectory() as directorio:
