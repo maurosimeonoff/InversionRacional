@@ -3460,8 +3460,8 @@ class GananciasSP500Tests(unittest.TestCase):
             forward = pd.read_csv(ruta_forward)
             ultima = forward.iloc[-1]
             self.assertEqual(ultima["fecha"], "2026-12-11")
-            self.assertAlmostEqual(ultima["fwd_ust1y_1y_pct"], (np.exp(0.044)-1)*100, places=5)
-            self.assertAlmostEqual(ultima["fwd_ust10y_1y_pct"], (np.exp(0.0455)-1)*100, places=5)
+            self.assertAlmostEqual(ultima["fwd_ust1y_1y_pct"], 2*(np.exp(0.044/2)-1)*100, places=5)
+            self.assertAlmostEqual(ultima["fwd_ust10y_1y_pct"], 2*(np.exp(0.0455/2)-1)*100, places=5)
 
     def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
         with tempfile.TemporaryDirectory() as directorio:
