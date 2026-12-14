@@ -322,6 +322,23 @@ class TestWelcomeBrowser(unittest.TestCase):
             self.assertAlmostEqual(actual["y"], referencia["y"], delta=1.0, msg=f"Desplazamiento vertical en {nivel}.")
             self.assertEqual(actual["margin"], referencia["margin"], f"Los márgenes cambiaron en {nivel}.")
 
+        titulo_previo = page.evaluate("""() => {
+            const boton = document.getElementById('drillBack');
+            const titulo = boton.title;
+            boton.click();  // Cancela la transición automática antes de medir el centro.
+            return titulo;
+        }""")
+        if titulo_previo.startswith("Ver distribución por sectores"):
+            page.wait_for_function(
+                "() => document.getElementById('g3')?.data?.[0]?.labels?.some(label => "
+                "['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'].includes(label))",
+                timeout=5000,
+            )
+        else:
+            page.wait_for_function(
+                "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3')?.data?.[0]?.labels?.includes(label))",
+                timeout=5000,
+            )
         macro = page.evaluate(
             "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3').data[0].labels.includes(label))"
         )
