@@ -7608,13 +7608,14 @@ function drawSPX(){
  },cfg);
  if(dibujo&&typeof dibujo.then==='function'){
   dibujo.then(()=>{
-   // Se registra después del primer Plotly.react: antes, el contenedor puede no tener eventos.
+   // La leyenda puede emitir legendclick antes de completar el cambio de visibilidad.
    if(graficoSPX&&!graficoSPX.__spxVisibilityListener&&typeof graficoSPX.on==='function'){
     let actualizacionPendiente=false;
-    graficoSPX.on('plotly_restyle',()=>{
+    const sincronizarVisibilidad=()=>{
      if(actualizacionPendiente)return;
      actualizacionPendiente=true;
-     requestAnimationFrame(()=>{
+     // Dos cuadros permiten que Plotly termine el cambio interno disparado por la leyenda.
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       actualizacionPendiente=false;
       if(!Array.isArray(graficoSPX._fullData))return;
       graficoSPX._fullData.forEach(t=>{
@@ -7623,7 +7624,8 @@ function drawSPX(){
       const estado=graficoSPX.__spxVisibility;
       const esVisible=uid=>estado[uid]!==false&&estado[uid]!=='legendonly';
       const ajustes={};
-      (graficoSPX.layout?.shapes||[]).forEach((sh,i)=>{
+      // _fullLayout contiene las formas efectivas y sus índices reales en Plotly.
+      (graficoSPX._fullLayout?.shapes||[]).forEach((sh,i)=>{
        const objetivo=sh.name==='spx-expensive-band'?esVisible('expensive-band')
         :sh.name==='spx-cheap-band'?esVisible('cheap-band'):null;
        if(objetivo!==null&&(sh.visible!==false)!==objetivo)ajustes['shapes['+i+'].visible']=objetivo;
@@ -7632,8 +7634,10 @@ function drawSPX(){
        const ajuste=Plotly.relayout(graficoSPX,ajustes);
        if(ajuste&&typeof ajuste.catch==='function')ajuste.catch(()=>{});
       }
-     });
-    });
+     }));
+    };
+    graficoSPX.on('plotly_restyle',sincronizarVisibilidad);
+    graficoSPX.on('plotly_legendclick',sincronizarVisibilidad);
     graficoSPX.__spxVisibilityListener=true;
    }
    if(tab===6)requestAnimationFrame(resizeSPX);
