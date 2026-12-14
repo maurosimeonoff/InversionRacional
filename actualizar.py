@@ -5219,7 +5219,7 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li>Modificá la participación de cada vehículo y guardá la configuración con Establecer. «Igual» distribuye el capital en 34/33/33, con suma exacta de 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y residual.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. «Igual» distribuye el capital en 34/33/33, con suma exacta de 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y residual.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> ordena las posiciones por exposición, permite elegir cuántas mostrar y agrega el peso acumulado; el resto agrupa las posiciones no desplegadas.</li><li><b>Consolidado y detalle:</b> agrupan por sector y permiten profundizar por empresa. Los filtros sirven para explorar; no modifican la cartera ni sus porcentajes.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. El residual es una diferencia implícita, no una valuación independiente de los negocios privados.</li></ul>'
   },
@@ -5228,7 +5228,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
     para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al ajuste. El tramo restante funciona como prueba fuera de muestra; con 0% no se optimiza.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
     lectura:'<ul><li>El índice base 100 facilita comparar trayectorias desde un mismo punto; no representa el nivel nominal del activo. La tabla separa rendimiento, volatilidad negativa y diferencias entre las series elegidas.</li><li>La volatilidad negativa mide la dispersión de los retornos diarios inferiores a cero. Un mayor rendimiento no implica mejor resultado ajustado por riesgo ni estabilidad futura.</li></ul>',
-    premisas:'<ul><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El objetivo prioriza rendimiento frente a volatilidad negativa.</li><li>Es una simulación histórica, no una recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; además, el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
+    premisas:'<ul><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El objetivo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; además, el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
   },
   4:{
     titulo:'Privados',
@@ -5285,9 +5285,9 @@ function ayudaFuentes(n){
   if(n===1){
     return '<ul>'+
       '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
-      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaEnlace('https://www.cnbc.com/berkshire-hathaway-portfolio/','cartera pública CNBC')+' y '+ayudaEnlace('https://www.sec.gov/edgar/search/','presentaciones SEC'); efectivo '+ayudaFecha('BRK · efectivo bruto')+' · '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','informes oficiales'); capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
+      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaEnlace('https://www.cnbc.com/berkshire-hathaway-portfolio/','cartera pública CNBC')+' y '+ayudaEnlace('https://www.sec.gov/edgar/search/','presentaciones SEC')+'; efectivo '+ayudaFecha('BRK · efectivo bruto')+' · '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','informes oficiales')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
       '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','estándar GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
-      '</ul><p>El calendario contempla feriados y cierres anticipados de NYSE; cada fuente conserva su propia fecha efectiva.</p>';
+      '</ul><p>El calendario contempla feriados recurrentes y cierres anticipados de NYSE; cada fuente conserva su propia fecha efectiva.</p>';
   }
   if(n===2){
     return '<ul>'+
