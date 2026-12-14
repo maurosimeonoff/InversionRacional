@@ -8,8 +8,8 @@ on:
       - requirements-narrativa.txt
       - .github/workflows/actualizar-narrativa.yml
   schedule:
-    - cron: "0 12 * * *"   # 09:00 en Buenos Aires
-    - cron: "0 21 * * *"   # 18:00 en Buenos Aires
+    - cron: "13 12 * * *"  # 09:13 en Buenos Aires
+    - cron: "13 21 * * *"  # 18:13 en Buenos Aires
   workflow_dispatch:
 
 permissions:
