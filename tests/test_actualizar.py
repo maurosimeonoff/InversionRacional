@@ -3805,8 +3805,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreaterEqual(banda["mean_5y_count"], 52)
         self.assertGreaterEqual(banda["mean_10y_count"], 100)
         banda_brecha = resultado["brecha_band"]
-        self.assertEqual(banda_brecha["count"], 468)
-        self.assertEqual(banda_brecha["from"], "1988-01-29")
+        self.assertEqual(banda_brecha["count"], 504)
+        self.assertEqual(banda_brecha["from"], "1979-01-31")
         self.assertEqual(banda_brecha["to"], "2026-12-10")
         historia_brecha = banda_brecha["series"]
         self.assertEqual(len(historia_brecha), banda_brecha["count"])
