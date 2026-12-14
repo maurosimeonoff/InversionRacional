@@ -759,6 +759,9 @@ class TestWelcomeBrowser(unittest.TestCase):
 
             page.locator("#nav7").click()
             self.assertFalse(page.locator("#p7").evaluate("el => el.hidden"))
+            self.assertTrue(page.evaluate(
+                "() => ['p4','p5','p6','p7'].every(id => document.getElementById('w').contains(document.getElementById(id)))"
+            ), "Privados, Resultados, Ganancias y Noticias deben permanecer dentro del área principal.")
             self.assertIn("Consultando publicaciones oficiales", page.locator("#narrativaState").inner_text())
             medidas_noticias = page.evaluate("""() => {
                 const rect = el => {
