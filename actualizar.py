@@ -52,6 +52,7 @@ from zoneinfo import ZoneInfo
 from io import StringIO
 from urllib.parse import parse_qs, urljoin, urlparse
 import numpy as np, pandas as pd, requests
+import xml.etree.ElementTree as ET
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 try: from IPython.display import HTML, display, clear_output
@@ -5248,7 +5249,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Compará el precio del S&P 500 con su ganancia esperada a doce meses.</li><li>Elegí UST 1Y o 10Y y ajustá los percentiles que delimitan las zonas relativamente caras y baratas.</li></ul>',
     lectura:'<ul><li>Precio y ganancia futura usan escala logarítmica. La Brecha resta a la ganancia esperada la tasa seleccionada.</li><li>Las franjas verdes y rojas marcan señales según percentiles y ventana elegidos. «Estadísticos» muestra medias, mediana y percentiles.</li></ul>',
-    premisas:'<ul><li>La Brecha proyectada interpola la tasa elegida hacia la curva Svensson de la Fed; es un escenario matemático, no un pronóstico oficial.</li><li>El histórico combina datos trimestrales aproximados de Yardeni (1979–1987) con series mensuales FED/LSEG y FactSet desde 1988. Cada fecha usa solo información disponible entonces.</li></ul>'
+    premisas:'<ul><li>La Brecha proyectada interpola la tasa elegida hacia un forward implícito derivado de la curva par diaria del Tesoro mediante bootstrap semestral; es un escenario matemático, no un pronóstico oficial.</li><li>El histórico combina datos trimestrales aproximados de Yardeni (1979–1987) con series mensuales FED/LSEG y FactSet desde 1988. Cada fecha usa solo información disponible entonces.</li></ul>'
   },
   7:{
     titulo:'Noticias de cartera',
@@ -8133,7 +8134,13 @@ SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_UST10Y_CSV = os.path.join("data", "sp500_ust10y.csv")
 SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust10y_pct": "DGS10"}
 SP500_FORWARD_CURVE_CSV = os.path.join("data", "sp500_treasury_forward_curve.csv")
-SP500_FORWARD_CURVE_URL = "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
+SP500_FORWARD_CURVE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+SP500_FORWARD_CURVE_SOURCE = "U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal"
+SP500_TREASURY_TENORS = {
+    0.5: "BC_6MONTH", 1.0: "BC_1YEAR", 2.0: "BC_2YEAR", 3.0: "BC_3YEAR",
+    5.0: "BC_5YEAR", 7.0: "BC_7YEAR", 10.0: "BC_10YEAR",
+    20.0: "BC_20YEAR", 30.0: "BC_30YEAR",
+}
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 # Base histórica consolidada de Ganancias y backfill diario de FactSet.
@@ -8291,8 +8298,72 @@ def actualizar_series_valoracion_sp500():
 
 
 
+def _derivar_forward_tesoro(curva):
+    """Deriva forwards BEY desde tasas par oficiales con bootstrap semestral transparente."""
+    puntos = []
+    for tenor, columna in SP500_TREASURY_TENORS.items():
+        valor = pd.to_numeric(pd.Series([curva.get(columna)]), errors="coerce").iloc[0]
+        if pd.notna(valor) and np.isfinite(valor):
+            puntos.append((float(tenor), float(valor) / 100.0))
+    disponibles = {tenor for tenor, _ in puntos}
+    if not {0.5, 1.0, 2.0, 10.0, 20.0}.issubset(disponibles):
+        raise ValueError("La curva del Tesoro no contiene 6M, 1Y, 2Y, 10Y y 20Y.")
+    puntos.sort()
+    tenores = np.asarray([p[0] for p in puntos], dtype=float)
+    tasas_par = np.asarray([p[1] for p in puntos], dtype=float)
+    vencimientos = np.arange(0.5, 11.0 + 0.25, 0.5)
+    cupones = np.interp(vencimientos, tenores, tasas_par) / 2.0
+    descuentos = []
+    suma_descuentos = 0.0
+    for cupon in cupones:
+        factor = (1.0 - cupon * suma_descuentos) / (1.0 + cupon)
+        if not np.isfinite(factor) or factor <= 0:
+            raise ValueError("La curva par del Tesoro produjo factores de descuento inválidos.")
+        descuentos.append(float(factor))
+        suma_descuentos += float(factor)
+
+    # BEY: tasa nominal anual con capitalización semestral.
+    df_1y, df_2y, df_11y = descuentos[1], descuentos[3], descuentos[21]
+    forward_1y = 2.0 * ((df_1y / df_2y) ** 0.5 - 1.0) * 100.0
+    forward_10y = 2.0 * ((df_1y / df_11y) ** (1.0 / 20.0) - 1.0) * 100.0
+    if not np.isfinite(forward_1y) or not np.isfinite(forward_10y):
+        raise ValueError("No se pudieron derivar forwards finitos desde la curva par del Tesoro.")
+    return float(forward_1y), float(forward_10y)
+
+
+def _leer_curva_par_tesoro(xml):
+    """Lee el feed OData oficial del Tesoro y deriva forwards por fecha."""
+    raiz = ET.fromstring(xml)
+    filas = []
+    for entrada in raiz.iter():
+        if entrada.tag.rsplit("}", 1)[-1].lower() != "entry":
+            continue
+        campos = {
+            nodo.tag.rsplit("}", 1)[-1].upper(): (nodo.text or "").strip()
+            for nodo in entrada.iter()
+        }
+        fecha_bruta = campos.get("NEW_DATE", "")
+        fecha_bruta = re.sub(r"^datetime(?:offset)?'|'$", "", fecha_bruta, flags=re.I)
+        fecha = pd.to_datetime(fecha_bruta, errors="coerce")
+        if pd.isna(fecha):
+            continue
+        try:
+            fwd_1y, fwd_10y = _derivar_forward_tesoro(campos)
+        except (TypeError, ValueError):
+            continue
+        filas.append({
+            "fecha": fecha.strftime("%Y-%m-%d"),
+            "fwd_ust1y_1y_pct": fwd_1y,
+            "fwd_ust10y_1y_pct": fwd_10y,
+            "curve_source": SP500_FORWARD_CURVE_SOURCE,
+        })
+    if not filas:
+        raise ValueError("El XML oficial del Tesoro no contiene curvas par completas y utilizables.")
+    return pd.DataFrame(filas).drop_duplicates("fecha", keep="last").sort_values("fecha")
+
+
 def actualizar_tasa_ust10y_sp500():
-    """Actualiza DGS1/DGS10 y tasas forward implícitas de la curva nominal Svensson de la Fed."""
+    """Actualiza DGS1/DGS10 y forwards derivados de la curva par diaria oficial del Tesoro."""
     os.makedirs("data", exist_ok=True)
     sesion = requests.Session()
     anteriores = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
@@ -8343,60 +8414,36 @@ def actualizar_tasa_ust10y_sp500():
             combinadas.to_csv(temporal, index=False, float_format="%.6f")
             os.replace(temporal, SP500_UST10Y_CSV)
 
-    # La curva Svensson de la Reserva Federal aporta tasas cero cupón continuamente
-    # compuestas. De ella se deriva el forward anual que comienza dentro de un año:
-    # [1y,2y] para UST1Y y [1y,11y] para UST10Y.
     try:
-        respuesta = sesion.get(SP500_FORWARD_CURVE_URL, timeout=(10, 90))
+        respuesta = sesion.get(
+            SP500_FORWARD_CURVE_URL,
+            params={"data": "daily_treasury_yield_curve", "field_tdr_date_value": str(AHORA.year)},
+            timeout=(10, 60),
+        )
         respuesta.raise_for_status()
-        lineas_curva = respuesta.text.splitlines()
-        inicio_tabla = next((
-            i for i, linea in enumerate(lineas_curva)
-            if re.match(r'^\s*"?Date"?\s*,', linea, flags=re.I)
-        ), None)
-        if inicio_tabla is None:
-            raise ValueError("El archivo de la curva Fed no contiene el encabezado Date.")
-        curva = pd.read_csv(io.StringIO("\n".join(lineas_curva[inicio_tabla:])))
-        columnas = {str(col).strip().lower(): col for col in curva.columns}
-        col_fecha = columnas.get("date")
-        requeridas = {f"sveny{n:02d}": columnas.get(f"sveny{n:02d}") for n in (1, 2, 11)}
-        if col_fecha is None or any(v is None for v in requeridas.values()):
-            raise ValueError("La curva Fed no contiene Date, SVENY01, SVENY02 y SVENY11.")
-        fecha_bruta = curva[col_fecha].astype(str).str.strip()
-        formato_iso = fecha_bruta.str.fullmatch(r"\d{4}-\d{2}-\d{2}")
-        fechas_curva = pd.Series(pd.NaT, index=curva.index, dtype="datetime64[ns]")
-        fechas_curva.loc[formato_iso] = pd.to_datetime(
-            fecha_bruta.loc[formato_iso], format="%Y-%m-%d", errors="coerce"
-        )
-        fechas_curva.loc[~formato_iso] = pd.to_datetime(
-            fecha_bruta.loc[~formato_iso], format="%d-%m-%Y", errors="coerce"
-        )
-        datos = pd.DataFrame({
-            "fecha": fechas_curva.dt.strftime("%Y-%m-%d"),
-            "z1": pd.to_numeric(curva[requeridas["sveny01"]], errors="coerce"),
-            "z2": pd.to_numeric(curva[requeridas["sveny02"]], errors="coerce"),
-            "z11": pd.to_numeric(curva[requeridas["sveny11"]], errors="coerce"),
-        }).dropna()
-        datos = datos.sort_values("fecha").drop_duplicates("fecha", keep="last")
-        # Los SVENY son tasas cero cupón continuamente compuestas.
-        # Convertimos el forward a rendimiento equivalente con cupón semestral
-        # (BEY), la misma convención de cotización que DGS1/DGS10.
-        forward_1y_cont = 2 * datos["z2"] - datos["z1"]       # año 1 a 2
-        forward_10y_cont = (11 * datos["z11"] - datos["z1"]) / 10  # año 1 a 11
-        datos["fwd_ust1y_1y_pct"] = 2 * (np.exp(forward_1y_cont / 200) - 1) * 100
-        datos["fwd_ust10y_1y_pct"] = 2 * (np.exp(forward_10y_cont / 200) - 1) * 100
-        datos = datos[["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"]]
-        datos = datos.replace([np.inf, -np.inf], np.nan).dropna()
-        if len(datos) < 1000 or datos["fecha"].max() < (AHORA.date() - timedelta(days=45)).strftime("%Y-%m-%d"):
-            raise ValueError("La curva Svensson no tiene cobertura suficiente o quedó desactualizada.")
+        datos = _leer_curva_par_tesoro(respuesta.content or respuesta.text)
+        fecha_minima = (AHORA.date() - timedelta(days=45)).strftime("%Y-%m-%d")
+        if datos.empty or datos["fecha"].max() < fecha_minima:
+            raise ValueError("La curva par oficial del Tesoro no tiene cobertura reciente.")
         temporal = SP500_FORWARD_CURVE_CSV + ".tmp"
         datos.to_csv(temporal, index=False, float_format="%.8f")
         os.replace(temporal, SP500_FORWARD_CURVE_CSV)
-        print(f"Fed Svensson: {len(datos):,} curvas diarias; último corte {datos['fecha'].max()}.")
+        print(f"U.S. Treasury: {len(datos):,} curvas par diarias; último corte {datos['fecha'].max()}.")
     except Exception as exc:
-        detalle = f"Curva forward Fed: {type(exc).__name__}: {str(exc)[:140]}"
-        errores.append(detalle + ("; se conserva la última curva validada." if os.path.isfile(SP500_FORWARD_CURVE_CSV) else "; proyección de Brecha sin tasa forward hasta obtener la fuente."))
-
+        cache_tesoro_valida = False
+        if os.path.isfile(SP500_FORWARD_CURVE_CSV):
+            try:
+                cache = pd.read_csv(SP500_FORWARD_CURVE_CSV)
+                cache_tesoro_valida = (
+                    {"fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct", "curve_source"}.issubset(cache.columns)
+                    and cache["curve_source"].astype(str).str.startswith("U.S. Treasury").all()
+                    and pd.to_datetime(cache["fecha"], errors="coerce").max() is not pd.NaT
+                    and pd.to_datetime(cache["fecha"], errors="coerce").max() >= pd.Timestamp(fecha_minima)
+                )
+            except Exception:
+                cache_tesoro_valida = False
+        detalle = f"Curva forward Tesoro: {type(exc).__name__}: {str(exc)[:140]}"
+        errores.append(detalle + ("; se conserva la última curva del Tesoro validada." if cache_tesoro_valida else "; proyección de Brecha sin forward oficial reciente."))
     return "; ".join(errores) or None
 
 def _fecha_precio_informe_sp500(text, report_date):
@@ -10062,18 +10109,19 @@ def procesar_datos_sp500(update_error=None):
     if os.path.isfile(SP500_FORWARD_CURVE_CSV):
         try:
             curva_publicada = pd.read_csv(SP500_FORWARD_CURVE_CSV)
-            if {"fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"}.issubset(curva_publicada.columns):
+            if {"fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct", "curve_source"}.issubset(curva_publicada.columns):
                 curva_publicada["fecha"] = pd.to_datetime(curva_publicada["fecha"], errors="coerce")
                 for columna in ("fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"):
                     curva_publicada[columna] = pd.to_numeric(curva_publicada[columna], errors="coerce")
                 curva_publicada = curva_publicada.dropna(subset=["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"])
+                curva_publicada = curva_publicada[curva_publicada["curve_source"].astype(str).str.startswith("U.S. Treasury")]
                 if len(curva_publicada):
                     ultima_curva = curva_publicada.sort_values("fecha").iloc[-1]
                     curva_forward = {
                         "date": ultima_curva["fecha"].strftime("%Y-%m-%d"),
                         "ust1y_pct": float(ultima_curva["fwd_ust1y_1y_pct"]),
                         "ust10y_pct": float(ultima_curva["fwd_ust10y_1y_pct"]),
-                        "source": "Reserva Federal · curva nominal Svensson",
+                        "source": str(ultima_curva["curve_source"]),
                     }
         except (OSError, ValueError, KeyError, pd.errors.ParserError):
             curva_forward = {}
@@ -10175,7 +10223,7 @@ def procesar_datos_sp500(update_error=None):
         + "La clasificación se inicia con las muestras trimestrales aproximadas de Yardeni 1979–1987; desde 1988 usa FED/LSEG y FactSet mensuales, con prioridad FactSet. Los estadísticos empiezan en la primera muestra trimestral aproximada de Yardeni de 1979 y continúan con observaciones mensuales desde 1988; se calculan de forma acumulativa o móvil, sin período de espera. El usuario configura los límites de relativamente caro/barato y elige historia acumulada o ventana móvil de 5/10 años; percentiles, mediana y media se recalculan con datos disponibles hasta cada fecha, sin información futura. "
         + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
-        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses interpolando entre la última DGS1/DGS10 disponible y la tasa forward implícita de la curva nominal Svensson de la Reserva Federal; esa curva es un producto de investigación del personal de la Fed, sujeto a revisión, y no un pronóstico oficial. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
+        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses interpolando la tasa DGS1/DGS10 observada hacia el forward implícito derivado de la curva par diaria del U.S. Treasury. El forward se estima mediante interpolación lineal entre vencimientos oficiales y bootstrap de factores de descuento con cupones semestrales; es un cálculo propio sobre tasas par publicadas, no una tasa forward publicada ni un pronóstico oficial del Tesoro. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
     metrics = {
         "price": _numero_sp500(current_price, 2), "eps": _numero_sp500(current_eps, 2),
