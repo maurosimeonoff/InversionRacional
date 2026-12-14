@@ -872,7 +872,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=10000,
         )
         page.wait_for_function(
-            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Lectura pausada')",
+            "() => document.getElementById('finSplashStatus')?.textContent.trim() === ''",
             timeout=10000,
         )
         cuenta_pausada = page.locator("#finSplashSeconds").inner_text()
@@ -911,13 +911,17 @@ class TestWelcomeBrowser(unittest.TestCase):
         en_marcha = snapshot()
         pausa.click()
         page.wait_for_function(
-            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Lectura pausada')",
+            "() => document.getElementById('finSplashStatus')?.textContent.trim() === ''",
             timeout=3000,
         )
         en_pausa = snapshot()
         self.assertEqual(
             page.locator("#finSplashStatus").evaluate("el => getComputedStyle(el).position"),
             "static",
+        )
+        self.assertEqual(
+            page.locator("#finSplashStatus").evaluate("el => getComputedStyle(el).visibility"),
+            "hidden",
         )
         for elemento in ("portrait", "pause", "status", "brand", "copy", "kicker", "quote", "source"):
             for coordenada in ("x", "y", "width", "height"):
@@ -1626,7 +1630,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=10000,
         )
         page.wait_for_function(
-            "() => document.getElementById('finSplashStatus')?.textContent.startsWith('Lectura pausada')",
+            "() => document.getElementById('finSplashStatus')?.textContent.trim() === ''",
             timeout=10000,
         )
         page.evaluate("""() => {
