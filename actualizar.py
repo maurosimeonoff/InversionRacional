@@ -5232,9 +5232,9 @@ const AYUDA_PANTALLAS={
   4:{
     titulo:'Privados',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
-    para:'<ul><li>Cada nombre abre la referencia corporativa que Berkshire publica en su directorio.</li><li>Una subsidiaria está bajo control de Berkshire, pero no necesariamente le pertenece por completo.</li></ul>',
-    lectura:'<ul><li>Control no equivale a propiedad total ni sigue un porcentaje único para todos los negocios.</li><li>El listado refleja nombres enlazados, no todas las sociedades legales ni cada participación.</li></ul>',
-    premisas:'<ul><li>Quedan fuera las asociadas, los negocios conjuntos y las acciones cotizadas; las casas comerciales japonesas figuran en la cartera pública.</li><li>Es un directorio, no una valuación: no informa ventas, valor de mercado ni porcentaje económico exacto.</li></ul>'
+    para:'<ul><li>Cada nombre abre la referencia corporativa que Berkshire publica en su directorio.</li><li>Una subsidiaria está bajo control de Berkshire y puede compartir su propiedad con otros accionistas.</li></ul>',
+    lectura:'<ul><li>Control no equivale a propiedad total ni se define mediante un porcentaje único.</li><li>El listado refleja nombres enlazados, no todas las sociedades legales ni cada participación.</li></ul>',
+    premisas:'<ul><li>Las asociadas y negocios conjuntos quedan fuera; las casas comerciales japonesas son cotizadas y aparecen entre las inversiones en acciones.</li><li>Es un directorio, no una valuación: no informa ventas, valor de mercado ni porcentaje económico exacto.</li></ul>'
   },
   5:{
     titulo:'Resultados de Berkshire Hathaway',

@@ -3181,7 +3181,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500"):
             self.assertIn("titulo:'" + screen + "'", source)
         self.assertIn("overflow:hidden", source)
-        self.assertIn("grid-template-rows:repeat(2,minmax(0,1fr))", source)
+        self.assertIn("grid-template-rows:repeat(4,max-content)", source)
+        self.assertIn("grid-template-columns:minmax(0,1fr)", source)
+        self.assertIn('class="screen-help-card-body"', source)
         self.assertIn("def datos_fuentes_ayuda(", source)
         self.assertIn("ayudaLinkFuente", source)
         self.assertIn("screenHelpButton').addEventListener('click',abrirAyudaPantalla)", source)
