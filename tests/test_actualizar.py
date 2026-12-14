@@ -3428,12 +3428,14 @@ class GananciasSP500Tests(unittest.TestCase):
                     "observation_date": fechas1.strftime("%Y-%m-%d"),
                     "DGS1": ["4.00"] * len(fechas1),
                 }).to_csv(index=False),
-                "curve": pd.DataFrame({
-                    "Date": fechas_forward.strftime("%d-%m-%Y"),
+                "curve": "\n".join(["Federal Reserve nominal yield curve metadata"] * 9 + [
+                pd.DataFrame({
+                    "Date": fechas_forward.strftime("%Y-%m-%d"),
                     "SVENY01": [4.0] * len(fechas_forward),
                     "SVENY02": [4.2] * len(fechas_forward),
                     "SVENY11": [4.5] * len(fechas_forward),
-                }).to_csv(index=False),
+                }).to_csv(index=False)
+            ]),
             }
             def respuesta_para(url, timeout):
                 clave = "DGS1" if "id=DGS1" in url else "DGS10" if "id=DGS10" in url else "curve"
