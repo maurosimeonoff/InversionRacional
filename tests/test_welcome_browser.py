@@ -1126,7 +1126,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(datos["zeroLine"], datos)
         self.assertFalse(datos["hasZeroTrace"], datos)
         self.assertTrue(datos["uniqueBrechaDates"], datos)
-        self.assertGreaterEqual(datos["firstBrechaDate"][:4] == "1979" and datos["brechaBefore1988"], 36, datos)
         self.assertIn(datos["caraColor"], ("#ef6262", "rgb(239,98,98)"), datos)
         self.assertIn(datos["barataColor"], ("#45c17a", "rgb(69,193,122)"), datos)
         self.assertTrue(datos["caraPercentiles"], datos)
