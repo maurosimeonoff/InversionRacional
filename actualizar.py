@@ -9804,7 +9804,10 @@ def construir_banda_brecha_sp500(series):
                 continue
             try:
                 fecha = pd.to_datetime(fila.get("date"), errors="coerce")
-                brecha = float(fila.get(campo_brecha))
+                valor_bruto = fila.get(campo_brecha)
+                if (valor_bruto is None or pd.isna(valor_bruto)) and campo_brecha == "brecha_ust10y_pp":
+                    valor_bruto = fila.get("brecha_pp")
+                brecha = float(valor_bruto)
             except (TypeError, ValueError):
                 continue
             if pd.isna(fecha) or not np.isfinite(brecha):
