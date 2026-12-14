@@ -1463,8 +1463,8 @@ class TestWelcomeBrowser(unittest.TestCase):
             const projectionPrice=find('Proyección de precio · 12 meses');
             const projectionEarnings=find('Proyección de ganancia · 12 meses');
             const projectionBrecha=find('Proyección de Brecha · 12 meses');
-            const forwardRate=find('UST10Y · forward implícito');
-            const stats=traces.filter(t=>/^(P10|Mediana|P90|Media)/.test(t.name||''));
+            const forwardRate=ust;
+            const stats=traces.filter(t=>/^(P\\d+ histórico|Mediana histórica|Media histórica)/.test(t.name||''));
             const shapes=graph._fullLayout.shapes||[];
             return {
                 firstBrechaDate:String(brecha?.x?.[0]||'').slice(0,10),
@@ -1482,7 +1482,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 redBands:shapes.filter(x=>String(x.fillcolor).replace(/\s/g,'').includes('239,98,98')).length,
                 greenBands:shapes.filter(x=>String(x.fillcolor).replace(/\s/g,'').includes('69,193,122')).length,
                 statsCount:stats.length,
-                firstStatsDate:String(stats.find(t=>(t.name||'').startsWith('P10'))?.x?.[0]||'').slice(0,10),
+                firstStatsDate:String(stats.find(t=>/^P\\d+ histórico/.test(t.name||''))?.x?.[0]||'').slice(0,10),
                 brechaHover:brecha?.hovertemplate||'',
                 priceGroup:price?.legendgroup,
                 projectionPriceGroup:projectionPrice?.legendgroup,
@@ -1513,7 +1513,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["brechaTickFormat"], ".0f", datos)
         self.assertEqual(datos["ustTickFormat"], ".0f", datos)
         self.assertTrue(datos["axisOrder"], datos)
-        self.assertGreater(datos["ustTraceCount"], 1000, datos)
+        self.assertEqual(datos["ustTraceCount"], 13, datos)
         self.assertGreater(datos["shapeCount"], 0, datos)
         self.assertGreater(datos["redBands"], 0, datos)
         self.assertGreater(datos["greenBands"], 0, datos)
@@ -1560,6 +1560,24 @@ class TestWelcomeBrowser(unittest.TestCase):
                 timeout=10000,
             )
 
+        # Desactivar señales y franjas: el estado debe sobrevivir a los redibujados posteriores.
+        page.locator("#spxCombined .legend .traces").filter(has_text="Precio").click()
+        page.wait_for_function(
+            "() => (document.getElementById('spxCombined')._fullData||[])"
+            ".filter(t=>t.legendgroup==='precio').length===2 && "
+            "(document.getElementById('spxCombined')._fullData||[])"
+            ".filter(t=>t.legendgroup==='precio').every(t=>t.visible==='legendonly')",
+            timeout=10000,
+        )
+        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente cara").click()
+        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente barata").click()
+        page.wait_for_function(
+            "() => { const s=document.getElementById('spxCombined')._fullLayout.shapes||[]; "
+            "const r=s.filter(x=>x.name==='spx-expensive-band'),g=s.filter(x=>x.name==='spx-cheap-band'); "
+            "return r.length>0&&g.length>0&&r.every(x=>x.visible===false)&&g.every(x=>x.visible===false); }",
+            timeout=10000,
+        )
+
         # Cambiar vencimiento y umbrales debe recalcular las señales y las franjas.
         page.locator("#spxUstTenor").select_option("1y")
         page.wait_for_function(
@@ -1583,17 +1601,28 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {summary:document.getElementById('spxSummary').textContent,
                 noStats:!t.some(x=>/^(P10|Mediana|P90|Media)/.test(x.name||'')),
                 shapes:(g._fullLayout.shapes||[]).length,
+                priceHidden:t.filter(x=>x.legendgroup==='precio').length===2
+                    &&t.filter(x=>x.legendgroup==='precio').every(x=>x.visible==='legendonly'),
+                expensiveBandsHidden:(g._fullLayout.shapes||[]).filter(x=>x.name==='spx-expensive-band').every(x=>x.visible===false),
+                cheapBandsHidden:(g._fullLayout.shapes||[]).filter(x=>x.name==='spx-cheap-band').every(x=>x.visible===false),
                 pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
         }""")
         self.assertIn("UST1Y", cambios["summary"], cambios)
         self.assertTrue(cambios["noStats"], cambios)
         self.assertGreater(cambios["shapes"], 0, cambios)
+        self.assertTrue(cambios["priceHidden"], cambios)
+        self.assertTrue(cambios["expensiveBandsHidden"], cambios)
+        self.assertTrue(cambios["cheapBandsHidden"], cambios)
         self.assertEqual(cambios["pressed"], "false", cambios)
         page.locator("#spxStatsToggle").click()
         page.wait_for_function(
             "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>(t.name||'').startsWith('Mediana histórica'))",
             timeout=30000,
         )
+        # Restaurar filtros para no dejar dependencias de selección al resto del test.
+        page.locator("#spxCombined .legend .traces").filter(has_text="Precio").click()
+        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente cara").click()
+        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente barata").click()
 
         page.locator("#nav2").click()
         page.wait_for_function(
