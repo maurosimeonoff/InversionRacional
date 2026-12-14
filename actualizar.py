@@ -8295,7 +8295,7 @@ def actualizar_tasa_ust10y_sp500():
                 destino: pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce"),
             }).dropna(subset=["fecha", destino])
             datos = datos[np.isfinite(datos[destino])].sort_values("fecha").drop_duplicates("fecha", keep="last")
-            minimo = "1979-01-01" if serie == "DGS10" else "1981-01-01"
+            minimo = "1980-01-01" if serie == "DGS10" else "1982-01-01"
             if len(datos) < 8000 or datos["fecha"].min() > minimo:
                 raise ValueError(f"La serie {serie} está incompleta.")
             tasas.append(datos)
@@ -8334,8 +8334,17 @@ def actualizar_tasa_ust10y_sp500():
         requeridas = {f"sveny{n:02d}": columnas.get(f"sveny{n:02d}") for n in (1, 2, 11)}
         if col_fecha is None or any(v is None for v in requeridas.values()):
             raise ValueError("La curva Fed no contiene Date, SVENY01, SVENY02 y SVENY11.")
+        fecha_bruta = curva[col_fecha].astype(str).str.strip()
+        formato_iso = fecha_bruta.str.fullmatch(r"\d{4}-\d{2}-\d{2}")
+        fechas_curva = pd.Series(pd.NaT, index=curva.index, dtype="datetime64[ns]")
+        fechas_curva.loc[formato_iso] = pd.to_datetime(
+            fecha_bruta.loc[formato_iso], format="%Y-%m-%d", errors="coerce"
+        )
+        fechas_curva.loc[~formato_iso] = pd.to_datetime(
+            fecha_bruta.loc[~formato_iso], format="%d-%m-%Y", errors="coerce"
+        )
         datos = pd.DataFrame({
-            "fecha": pd.to_datetime(curva[col_fecha], format="%d-%m-%Y", errors="coerce").dt.strftime("%Y-%m-%d"),
+            "fecha": fechas_curva.dt.strftime("%Y-%m-%d"),
             "z1": pd.to_numeric(curva[requeridas["sveny01"]], errors="coerce"),
             "z2": pd.to_numeric(curva[requeridas["sveny02"]], errors="coerce"),
             "z11": pd.to_numeric(curva[requeridas["sveny11"]], errors="coerce"),
