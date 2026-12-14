@@ -1223,6 +1223,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 redBands:shapes.filter(x=>String(x.fillcolor).replace(/\s/g,'').includes('239,98,98')).length,
                 greenBands:shapes.filter(x=>String(x.fillcolor).replace(/\s/g,'').includes('69,193,122')).length,
                 statsCount:stats.length,
+                firstStatsDate:String(stats.find(t=>(t.name||'').startsWith('P10'))?.x?.[0]||'').slice(0,10),
+                brechaHover:brecha?.hovertemplate||'',
                 priceGroup:price?.legendgroup,
                 projectionPriceGroup:projectionPrice?.legendgroup,
                 earningsGroup:earnings?.legendgroup,
@@ -1255,6 +1257,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["redBands"], 0, datos)
         self.assertGreater(datos["greenBands"], 0, datos)
         self.assertGreater(datos["statsCount"], 0, datos)
+        self.assertTrue(datos["firstStatsDate"].startswith("1979"), datos)
+        self.assertIn("Fuente:", datos["brechaHover"], datos)
+        self.assertIn("Calidad:", datos["brechaHover"], datos)
         self.assertEqual(datos["priceGroup"], datos["projectionPriceGroup"], datos)
         self.assertEqual(datos["earningsGroup"], datos["projectionEarningsGroup"], datos)
         self.assertFalse(datos["priceProjectionLegend"], datos)
