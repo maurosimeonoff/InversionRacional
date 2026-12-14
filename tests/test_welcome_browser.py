@@ -632,20 +632,39 @@ class TestWelcomeBrowser(unittest.TestCase):
                 page.locator("#narrativaRows").inner_text(),
             )
 
-        self.assertTrue(page.url.endswith("/cables"))
+        self.assertTrue(page.url.endswith("/noticias"))
         self.assertEqual(page.locator("#nav8").count(), 0)
         self.assertEqual(page.locator("#p8").count(), 0)
 
-        page.evaluate("""() => {
-            history.pushState({}, "", "/InversionRacional/termometro");
-            window.dispatchEvent(new PopStateEvent("popstate"));
-        }""")
-        page.wait_for_function(
-            "() => location.pathname.endsWith('/cables') "
-            "&& document.getElementById('nav7')?.getAttribute('aria-selected') === 'true'",
-            timeout=10000,
-        )
-        self.assertTrue(page.url.endswith("/cables"))
+        # Las rutas antiguas siguen funcionando, pero la URL canónica es /noticias.
+        for legacy in ("cables", "termometro"):
+            page.evaluate("""(legacy) => {
+                history.pushState({}, "", "/InversionRacional/" + legacy);
+                window.dispatchEvent(new PopStateEvent("popstate"));
+            }""", legacy)
+            page.wait_for_function(
+                "() => location.pathname.endsWith('/noticias') "
+                "&& document.getElementById('nav7')?.getAttribute('aria-selected') === 'true'",
+                timeout=10000,
+            )
+            self.assertTrue(page.url.endswith("/noticias"))
+
+        # La navegación por URL y por pestaña debe resolver el mismo panel visible.
+        rutas = (("ganancias", "nav6", "p6"), ("resultados", "nav5", "p5"),
+                 ("privados", "nav4", "p4"), ("noticias", "nav7", "p7"))
+        for ruta, nav, panel in rutas:
+            page.evaluate("""(ruta) => {
+                history.pushState({}, "", "/InversionRacional/" + ruta);
+                window.dispatchEvent(new PopStateEvent("popstate"));
+            }""", ruta)
+            page.wait_for_function(
+                "(ids) => location.pathname.endsWith('/' + ids[0]) "
+                "&& document.getElementById(ids[1])?.getAttribute('aria-selected') === 'true' "
+                "&& document.getElementById(ids[2])?.style.display !== 'none'",
+                arg=[ruta, nav, panel],
+                timeout=10000,
+            )
+        self.assertTrue(page.url.endswith("/noticias"))
 
     def test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados(self):
         context, page = self.new_page(freeze_auto=True, hold_narrative=True)
