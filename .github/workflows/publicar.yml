@@ -89,6 +89,7 @@ jobs:
             $T.test_narrativa_integrada_y_ruta_antigua_redirige \
             $T.test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados \
             $T.test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle \
+            $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion
       - name: Navegador (completa)

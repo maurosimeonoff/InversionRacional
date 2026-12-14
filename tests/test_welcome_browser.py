@@ -418,6 +418,114 @@ class TestWelcomeBrowser(unittest.TestCase):
         comprobar_centro(referencia, "regreso a macrocartera")
 
 
+
+    def test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook(self):
+        context, page = self.new_page(viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        pantallas = (
+            ("nav1", "Cartera"),
+            ("nav2", "Comparativa"),
+            ("nav6", "Ganancias del S&P 500"),
+            ("nav5", "Resultados de Berkshire Hathaway"),
+            ("nav4", "Privados"),
+            ("nav7", "Noticias de cartera"),
+        )
+        encabezados = (
+            "Para qué sirve",
+            "Cómo interpretar la información",
+            "Premisas y limitaciones",
+            "Fuentes y fechas",
+        )
+        viewports = (
+            (1280, 680, "portátil de 14 pulgadas"),
+            (1366, 768, "portátil de 14 pulgadas HD"),
+        )
+
+        for width, height, etiqueta in viewports:
+            page.set_viewport_size({"width": width, "height": height})
+            for nav, titulo in pantallas:
+                with self.subTest(pantalla=etiqueta, seccion=titulo):
+                    page.locator(f"#{nav}").click()
+                    page.wait_for_function(
+                        "(id) => document.getElementById(id)?.getAttribute('aria-selected') === 'true'",
+                        arg=nav,
+                        timeout=5000,
+                    )
+                    page.locator("#screenHelpButton").click()
+                    page.locator("#screenHelpBackdrop").wait_for(state="visible", timeout=3000)
+
+                    medidas = page.evaluate("""() => {
+                        const rect = el => {
+                            const r = el.getBoundingClientRect();
+                            return {left:r.left, top:r.top, right:r.right, bottom:r.bottom,
+                                width:r.width, height:r.height};
+                        };
+                        const backdrop = document.getElementById("screenHelpBackdrop");
+                        const dialog = backdrop.querySelector(".screen-help-dialog");
+                        const grid = dialog.querySelector(".screen-help-grid");
+                        const cards = [...grid.querySelectorAll(".screen-help-card")].map(card => {
+                            const body = card.querySelector(".screen-help-card-body");
+                            return {
+                                title:card.querySelector("h3")?.textContent.trim(),
+                                text:body?.innerText.trim() || "",
+                                rect:rect(card),
+                                overflowX:card.scrollWidth-card.clientWidth,
+                                overflowY:card.scrollHeight-card.clientHeight,
+                                bodyOverflowX:body ? body.scrollWidth-body.clientWidth : 999,
+                                bodyOverflowY:body ? body.scrollHeight-body.clientHeight : 999
+                            };
+                        });
+                        const style = getComputedStyle(backdrop);
+                        return {
+                            backdrop:{...rect(backdrop),position:style.position,
+                                zIndex:Number(style.zIndex),filter:style.backdropFilter || style.webkitBackdropFilter},
+                            dialog:{...rect(dialog),overflowX:dialog.scrollWidth-dialog.clientWidth,
+                                overflowY:dialog.scrollHeight-dialog.clientHeight},
+                            grid:{...rect(grid),overflowX:grid.scrollWidth-grid.clientWidth,
+                                overflowY:grid.scrollHeight-grid.clientHeight},
+                            cards,
+                            title:document.getElementById("screenHelpTitle").textContent.trim()
+                        };
+                    }""")
+
+                    self.assertEqual(medidas["title"], f"Ayuda · {titulo}", medidas)
+                    self.assertEqual([c["title"] for c in medidas["cards"]], list(encabezados), medidas)
+                    self.assertTrue(all(c["text"] for c in medidas["cards"]), medidas)
+                    self.assertEqual(medidas["backdrop"]["position"], "fixed", medidas)
+                    self.assertGreater(medidas["backdrop"]["zIndex"], 1000, medidas)
+                    self.assertAlmostEqual(medidas["backdrop"]["left"], 0, delta=1, msg=str(medidas))
+                    self.assertAlmostEqual(medidas["backdrop"]["top"], 0, delta=1, msg=str(medidas))
+                    self.assertGreaterEqual(medidas["backdrop"]["width"], width-1, medidas)
+                    self.assertGreaterEqual(medidas["backdrop"]["height"], height-1, medidas)
+                    self.assertGreaterEqual(medidas["dialog"]["left"], 0, medidas)
+                    self.assertGreaterEqual(medidas["dialog"]["top"], 0, medidas)
+                    self.assertLessEqual(medidas["dialog"]["right"], width+1, medidas)
+                    self.assertLessEqual(medidas["dialog"]["bottom"], height+1, medidas)
+                    self.assertLessEqual(medidas["dialog"]["overflowX"], 1, medidas)
+                    self.assertLessEqual(medidas["dialog"]["overflowY"], 1, medidas)
+                    self.assertLessEqual(medidas["grid"]["overflowX"], 1, medidas)
+                    self.assertLessEqual(medidas["grid"]["overflowY"], 1, medidas)
+                    for i, card in enumerate(medidas["cards"]):
+                        self.assertGreater(card["rect"]["width"], medidas["dialog"]["width"]*0.94, medidas)
+                        self.assertLessEqual(card["overflowX"], 1, medidas)
+                        self.assertLessEqual(card["overflowY"], 1, medidas)
+                        self.assertLessEqual(card["bodyOverflowX"], 1, medidas)
+                        self.assertLessEqual(card["bodyOverflowY"], 1, medidas)
+                        if i:
+                            self.assertGreaterEqual(
+                                card["rect"]["top"], medidas["cards"][i-1]["rect"]["bottom"]-1, medidas
+                            )
+
+                    page.keyboard.press("Escape")
+                    page.locator("#screenHelpBackdrop").wait_for(state="hidden", timeout=3000)
+                    self.assertEqual(
+                        page.evaluate("() => document.activeElement.id"),
+                        "screenHelpButton",
+                    )
+
+
     def test_establecer_solo_se_habilita_por_diferencias_reales_persistibles(self):
         context, page = self.new_page(
             storage={
