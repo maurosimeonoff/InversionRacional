@@ -4125,7 +4125,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 .screen-help-backdrop[hidden]{display:none!important}
 .screen-help-dialog{
- position:relative;display:flex;flex-direction:column;
+ box-sizing:border-box;position:relative;display:flex;flex-direction:column;
  width:min(1280px,calc(100vw - 32px));
  height:min(760px,calc(100dvh - 32px));min-width:0;min-height:0;overflow:hidden;
  padding:clamp(12px,1.2vw,19px);
