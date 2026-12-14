@@ -24,7 +24,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual BRK" =
 #           capitalización − acciones − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
 # Datos:    SPY/QQQ/BRK sin valores estáticos de respaldo. FactSet conserva su histórico versionado; si falla el informe diario se muestra el error y se mantienen las observaciones válidas.
-#           SPY: archivo diario de State Street; QQQ: página oficial About, clic en See all holdings y captura de la respuesta completa (CSV/Chrome como respaldo); BRK: CNBC (se reabre la
+#           SPY: rutas regionales oficiales de State Street; se elige la fecha efectiva más reciente. QQQ: API, All Holdings y CSV de Invesco se comparan;; BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
@@ -5261,7 +5261,7 @@ function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
-      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/home.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
+      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
       '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+', efectivo '+ayudaFecha('BRK · efectivo bruto')+' y capitalización '+ayudaFecha('BRK · capitalización')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'.</li>'+
       '</ul><p>El calendario considera feriados recurrentes y cierres anticipados de NYSE.</p>';
@@ -10235,8 +10235,8 @@ def metodologia_fechas(fragmento):
     )
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
     enlaces = {
-        "SPY · State Street": "https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy",
-        "QQQ · Invesco": "https://www.invesco.com/qqq-etf/en/home.html",
+        "SPY · State Street": "https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
+        "QQQ · Invesco": "https://www.invesco.com/qqq-etf/en/about.html",
         "BRK · acciones": "https://www.cnbc.com/berkshire-hathaway-portfolio/",
         "S&P 500 · FactSet": "https://www.factset.com/earningsinsight",
     }
