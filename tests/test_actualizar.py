@@ -3602,22 +3602,25 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(banda["from"], "2017-06-30")
             self.assertEqual(banda["to"], "2026-11-30")
 
-    def test_banda_brecha_excluye_yardeni_y_prioriza_factset_en_el_mes(self):
+    def test_banda_brecha_inicia_con_yardeni_y_prioriza_factset_en_el_mes(self):
         series = [
-            {"date": "1979-01-31", "source": "Yardeni", "brecha_pp": 99.0},
+            {"date": "1979-01-31", "source": "Yardeni", "brecha_pp": 99.0,
+             "quality": "aproximado digitalizado", "frequency": "trimestral"},
             {"date": "1988-01-29", "source": "FED / LSEG", "brecha_pp": -1.0},
             {"date": "1988-01-29", "source": "FactSet", "brecha_pp": -2.0},
             {"date": "1988-02-29", "source": "FED / LSEG", "brecha_pp": 2.0},
         ]
         banda = app.construir_banda_brecha_sp500(series)
-        self.assertEqual(banda["count"], 2)
-        self.assertEqual([r["brecha_pp"] for r in banda["series"]], [-2.0, 2.0])
-        self.assertEqual(banda["from"], "1988-01-29")
+        self.assertEqual(banda["count"], 3)
+        self.assertEqual([r["brecha_pp"] for r in banda["series"]], [99.0, -2.0, 2.0])
+        self.assertEqual(banda["from"], "1979-01-31")
         self.assertEqual(banda["to"], "1988-02-29")
+        self.assertEqual(banda["series"][0]["source"], "Yardeni")
+        self.assertIn("aproximado", banda["series"][0]["quality"])
         self.assertAlmostEqual(banda["series"][0]["percentil"], 50.0)
-        self.assertAlmostEqual(banda["series"][-1]["percentil"], 75.0)
+        self.assertAlmostEqual(banda["series"][1]["percentil"], 25.0)
         self.assertEqual(banda["series"][0]["stats_total"]["count"], 1)
-        self.assertEqual(banda["series"][-1]["stats_total"]["count"], 2)
+        self.assertEqual(banda["series"][-1]["stats_total"]["count"], 3)
 
     def test_banda_brecha_expansiva_no_usa_datos_futuros(self):
         meses = pd.period_range("1988-01", periods=123, freq="M")
