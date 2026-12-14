@@ -8061,7 +8061,8 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
     """Publica todas las observaciones auditables con unidades y metadatos explícitos."""
     columnas = [
         "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
-        "fecha_tasa_ust10y", "rendimiento_ganancias_pct", "ust10y_pct", "brecha_pp",
+        "fecha_tasa_ust1y", "fecha_tasa_ust10y", "rendimiento_ganancias_pct",
+        "ust1y_pct", "ust10y_pct", "brecha_ust1y_pp", "brecha_ust10y_pp", "brecha_pp",
         "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
     ]
     if datos is None or datos.empty:
@@ -8070,7 +8071,8 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
         datos = datos.copy()
         datos["fecha_informe"] = datos["fecha"]
     datos = datos.copy()
-    for opcional in ("fecha_tasa_ust10y", "rendimiento_ganancias_pct", "ust10y_pct", "brecha_pp"):
+    for opcional in ("fecha_tasa_ust1y", "fecha_tasa_ust10y", "rendimiento_ganancias_pct",
+                     "ust1y_pct", "ust10y_pct", "brecha_ust1y_pp", "brecha_ust10y_pp", "brecha_pp"):
         if opcional not in datos.columns:
             datos[opcional] = np.nan
     faltantes = set(columnas).difference(datos.columns)
@@ -9357,7 +9359,8 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     """Combina Yardeni, FED/LSEG y FactSet; calcula Brecha solo con fecha de mercado y tasa coincidentes."""
     columnas = [
         "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
-        "fecha_tasa_ust10y", "rendimiento_ganancias_pct", "ust10y_pct", "brecha_pp",
+        "fecha_tasa_ust1y", "fecha_tasa_ust10y", "rendimiento_ganancias_pct",
+        "ust1y_pct", "ust10y_pct", "brecha_ust1y_pp", "brecha_ust10y_pp", "brecha_pp",
         "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
     ]
     if os.path.isfile(SP500_PRICE_CSV):
@@ -9379,20 +9382,26 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             if pd.notna(fila.get("fecha_cierre")) else None
         )
 
-    tasas_ust10y = {}
+    tasas_ust = {}
     if os.path.isfile(SP500_UST10Y_CSV):
         try:
             tasas = pd.read_csv(SP500_UST10Y_CSV)
-            if {"fecha", "ust10y_pct"}.issubset(tasas.columns):
+            if "fecha" in tasas.columns:
                 tasas["fecha"] = pd.to_datetime(tasas["fecha"], errors="coerce")
-                tasas["ust10y_pct"] = pd.to_numeric(tasas["ust10y_pct"], errors="coerce")
-                tasas = tasas.dropna(subset=["fecha", "ust10y_pct"])
-                tasas_ust10y = {
-                    pd.Timestamp(f.fecha).strftime("%Y-%m-%d"): float(f.ust10y_pct)
-                    for f in tasas.itertuples(index=False) if np.isfinite(f.ust10y_pct)
+                for columna in ("ust1y_pct", "ust10y_pct"):
+                    if columna not in tasas.columns:
+                        tasas[columna] = np.nan
+                    tasas[columna] = pd.to_numeric(tasas[columna], errors="coerce")
+                tasas = tasas.dropna(subset=["fecha"])
+                tasas_ust = {
+                    pd.Timestamp(f.fecha).strftime("%Y-%m-%d"): {
+                        "ust1y_pct": float(f.ust1y_pct) if pd.notna(f.ust1y_pct) and np.isfinite(f.ust1y_pct) else None,
+                        "ust10y_pct": float(f.ust10y_pct) if pd.notna(f.ust10y_pct) and np.isfinite(f.ust10y_pct) else None,
+                    }
+                    for f in tasas.itertuples(index=False)
                 }
         except (OSError, ValueError, KeyError, pd.errors.ParserError):
-            tasas_ust10y = {}
+            tasas_ust = {}
 
     registros, series = [], []
     if os.path.isfile(SP500_YARDENI_CSV):
@@ -9472,7 +9481,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     ).dropna()
     meses_factset_con_cierre = {
         fecha.to_period("M") for fecha in fechas_factset_cierre
-        if fecha.strftime("%Y-%m-%d") in tasas_ust10y
+        if fecha.strftime("%Y-%m-%d") in tasas_ust
     }
 
     meses_lseg_con_cierre = set()
@@ -9493,7 +9502,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             fecha_mes = pd.Timestamp(fecha).strftime("%Y-%m-%d")
             fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
             fecha_curva = fecha_cierre or fecha_mes
-            if fecha_cierre and fecha_cierre in tasas_ust10y:
+            if fecha_cierre and fecha_cierre in tasas_ust:
                 meses_lseg_con_cierre.add(pd.Timestamp(fecha).to_period("M"))
             registros.append({
                 "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": float(precio),
@@ -9580,10 +9589,11 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         fecha_mes = periodo.start_time.strftime("%Y-%m-%d")
         fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
         precio = precio_mensual.get(fecha_mes)
-        tasa = tasas_ust10y.get(fecha_cierre) if fecha_cierre else None
+        tasas_fecha = tasas_ust.get(fecha_cierre, {}) if fecha_cierre else {}
+        hay_tasa = any(tasas_fecha.get(k) is not None for k in ("ust1y_pct", "ust10y_pct"))
         ganancia = pd.to_numeric(pd.Series([fila.get("eps")]), errors="coerce").iloc[0]
         if (
-            not fecha_cierre or precio is None or tasa is None
+            not fecha_cierre or precio is None or not hay_tasa
             or not np.isfinite(ganancia) or ganancia <= 0
         ):
             continue
@@ -9625,15 +9635,22 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             ganancia = float(fila.get("ganancia_esperada_12m", fila.get("eps")))
         except (TypeError, ValueError):
             precio = ganancia = np.nan
-        tasa = tasas_ust10y.get(str(fecha_tasa)) if fecha_tasa else None
+        tasas_fecha = tasas_ust.get(str(fecha_tasa), {}) if fecha_tasa else {}
+        tasa1 = tasas_fecha.get("ust1y_pct")
+        tasa10 = tasas_fecha.get("ust10y_pct")
         rendimiento = ganancia / precio * 100 if (
             np.isfinite(precio) and precio > 0 and np.isfinite(ganancia) and ganancia > 0
         ) else None
-        brecha = rendimiento - tasa if rendimiento is not None and tasa is not None else None
-        fila["fecha_tasa_ust10y"] = fecha_tasa if tasa is not None else None
+        brecha1 = rendimiento - tasa1 if rendimiento is not None and tasa1 is not None else None
+        brecha10 = rendimiento - tasa10 if rendimiento is not None and tasa10 is not None else None
+        fila["fecha_tasa_ust1y"] = fecha_tasa if tasa1 is not None else None
+        fila["fecha_tasa_ust10y"] = fecha_tasa if tasa10 is not None else None
         fila["rendimiento_ganancias_pct"] = _numero_sp500(rendimiento, 6) if rendimiento is not None else None
-        fila["ust10y_pct"] = _numero_sp500(tasa, 6) if tasa is not None else None
-        fila["brecha_pp"] = _numero_sp500(brecha, 6) if brecha is not None else None
+        fila["ust1y_pct"] = _numero_sp500(tasa1, 6) if tasa1 is not None else None
+        fila["ust10y_pct"] = _numero_sp500(tasa10, 6) if tasa10 is not None else None
+        fila["brecha_ust1y_pp"] = _numero_sp500(brecha1, 6) if brecha1 is not None else None
+        fila["brecha_ust10y_pp"] = _numero_sp500(brecha10, 6) if brecha10 is not None else None
+        fila["brecha_pp"] = fila["brecha_ust10y_pp"]
 
     for fila in registros:
         completar_brecha(fila, fila.get("fecha_tasa_ust10y"))
@@ -9700,76 +9717,93 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
 
 
 def construir_banda_brecha_sp500(series):
-    """Percentil expansivo de Brecha: compara cada mes solo con meses comparables anteriores."""
+    """Estadísticos expansivos y móviles por separado para UST1Y y UST10Y."""
     prioridad = {"FED / LSEG": 1, "FactSet": 2}
-    filas = []
-    for fila in series or []:
-        fuente = str(fila.get("source") or "")
-        if fuente not in prioridad:
-            continue
-        try:
-            fecha = pd.to_datetime(fila.get("date"), errors="coerce")
-            brecha = float(fila.get("brecha_pp"))
-        except (TypeError, ValueError):
-            continue
-        if pd.isna(fecha) or not np.isfinite(brecha):
-            continue
-        tasa = pd.to_numeric(pd.Series([fila.get("ust10y_pct")]), errors="coerce").iloc[0]
-        filas.append({
-            "date": fecha.normalize(), "periodo": fecha.to_period("M"),
-            "priority": prioridad[fuente], "source": fuente, "brecha_pp": brecha,
-            "ust10y_pct": float(tasa) if pd.notna(tasa) and np.isfinite(tasa) else None,
-        })
-    if not filas:
-        return {
-            "count": 0, "from": None, "to": None, "p10": None, "p50": None, "p90": None,
-            "percentil": None, "categoria": None, "mean_5y": None, "mean_10y": None,
-            "mean_5y_count": 0, "mean_10y_count": 0, "series": [],
-        }
-    mensual = pd.DataFrame(filas).sort_values(
-        ["periodo", "priority", "date"], kind="stable"
-    ).drop_duplicates("periodo", keep="last").sort_values("date").reset_index(drop=True)
-    observaciones = []
-    fechas = mensual["date"]
-    for indice, fila in mensual.iterrows():
-        fecha = fila["date"]
-        valor = float(fila["brecha_pp"])
-        anteriores = mensual.iloc[:indice]
-        historico = anteriores["brecha_pp"].to_numpy(dtype=float)
-        percentil = p10 = p50 = p90 = None
-        if len(historico) >= 120:
-            percentil = float(np.mean(historico <= valor) * 100)
-            p10, p50, p90 = (float(np.quantile(historico, q)) for q in (0.10, 0.50, 0.90))
-        def media_previa(anios):
-            corte = fecha - pd.DateOffset(years=anios)
-            muestra = anteriores.loc[anteriores["date"] > corte, "brecha_pp"].to_numpy(dtype=float)
-            minimo = 52 if anios == 5 else 100
-            return (float(np.mean(muestra)), int(len(muestra))) if len(muestra) >= minimo else (None, int(len(muestra)))
-        media_5y, n_5y = media_previa(5)
-        media_10y, n_10y = media_previa(10)
-        categoria = (
-            "Relativamente cara" if percentil is not None and percentil <= 20
-            else "Relativamente barata" if percentil is not None and percentil >= 80
-            else "Zona intermedia" if percentil is not None else None
-        )
-        observaciones.append({
-            "date": fecha.strftime("%Y-%m-%d"), "brecha_pp": valor,
-            "ust10y_pct": fila["ust10y_pct"], "source": fila["source"],
-            "percentil": _numero_sp500(percentil, 1), "categoria": categoria,
-            "p10": _numero_sp500(p10, 6), "p50": _numero_sp500(p50, 6),
-            "p90": _numero_sp500(p90, 6), "mean_5y": _numero_sp500(media_5y, 6),
-            "mean_10y": _numero_sp500(media_10y, 6),
-            "mean_5y_count": n_5y, "mean_10y_count": n_10y,
-        })
-    ultima = observaciones[-1]
+
+    def construir(campo_brecha, campo_tasa):
+        filas = []
+        for fila in series or []:
+            fuente = str(fila.get("source") or "")
+            if fuente not in prioridad:
+                continue
+            try:
+                fecha = pd.to_datetime(fila.get("date"), errors="coerce")
+                brecha = float(fila.get(campo_brecha))
+            except (TypeError, ValueError):
+                continue
+            if pd.isna(fecha) or not np.isfinite(brecha):
+                continue
+            tasa = pd.to_numeric(pd.Series([fila.get(campo_tasa)]), errors="coerce").iloc[0]
+            filas.append({
+                "date": fecha.normalize(), "periodo": fecha.to_period("M"),
+                "priority": prioridad[fuente], "source": fuente,
+                "brecha_pp": brecha,
+                "ust_pct": float(tasa) if pd.notna(tasa) and np.isfinite(tasa) else None,
+            })
+        if not filas:
+            return []
+        mensual = pd.DataFrame(filas).sort_values(
+            ["periodo", "priority", "date"], kind="stable"
+        ).drop_duplicates("periodo", keep="last").sort_values("date").reset_index(drop=True)
+        observaciones = []
+        for indice, fila in mensual.iterrows():
+            fecha = fila["date"]
+            valor = float(fila["brecha_pp"])
+            disponibles = mensual.iloc[:indice + 1]
+            estadisticos = {}
+            for clave, anios in (("total", None), ("5y", 5), ("10y", 10)):
+                muestra_df = disponibles
+                if anios is not None:
+                    corte = fecha - pd.DateOffset(years=anios)
+                    muestra_df = disponibles.loc[disponibles["date"] > corte]
+                muestra = muestra_df["brecha_pp"].to_numpy(dtype=float)
+                ordenada = np.sort(muestra)
+                menores = int(np.searchsorted(ordenada, valor, side="left"))
+                iguales = int(np.searchsorted(ordenada, valor, side="right") - menores)
+                percentil = 100 * (menores + iguales / 2) / len(ordenada) if len(ordenada) else None
+                estadisticos[clave] = {
+                    "p10": float(np.quantile(muestra, 0.10)) if len(muestra) else None,
+                    "p50": float(np.quantile(muestra, 0.50)) if len(muestra) else None,
+                    "p90": float(np.quantile(muestra, 0.90)) if len(muestra) else None,
+                    "mean": float(np.mean(muestra)) if len(muestra) else None,
+                    "percentil": percentil, "count": int(len(muestra)),
+                }
+            total = estadisticos["total"]
+            observaciones.append({
+                "date": fecha.strftime("%Y-%m-%d"), "brecha_pp": valor,
+                "ust_pct": fila["ust_pct"], "source": fila["source"],
+                "percentil": _numero_sp500(total["percentil"], 1),
+                "categoria": (
+                    "Relativamente cara" if total["percentil"] is not None and total["percentil"] <= 20
+                    else "Relativamente barata" if total["percentil"] is not None and total["percentil"] >= 80
+                    else "Zona intermedia" if total["percentil"] is not None else None
+                ),
+                "stats_total": estadisticos["total"], "stats_5y": estadisticos["5y"],
+                "stats_10y": estadisticos["10y"],
+                "p10": _numero_sp500(total["p10"], 6),
+                "p50": _numero_sp500(total["p50"], 6),
+                "p90": _numero_sp500(total["p90"], 6),
+                "mean": _numero_sp500(total["mean"], 6),
+                "mean_5y": _numero_sp500(estadisticos["5y"]["mean"], 6),
+                "mean_10y": _numero_sp500(estadisticos["10y"]["mean"], 6),
+                "count_total": total["count"], "count_5y": estadisticos["5y"]["count"],
+                "count_10y": estadisticos["10y"]["count"],
+            })
+        return observaciones
+
+    serie_1y = construir("brecha_ust1y_pp", "ust1y_pct")
+    serie_10y = construir("brecha_ust10y_pp", "ust10y_pct")
+    principal = serie_10y or serie_1y
+    ultima = principal[-1] if principal else {}
     return {
-        "count": int(len(observaciones)), "from": fechas.iloc[0].strftime("%Y-%m-%d"),
-        "to": fechas.iloc[-1].strftime("%Y-%m-%d"),
-        "p10": ultima["p10"], "p50": ultima["p50"], "p90": ultima["p90"],
-        "percentil": ultima["percentil"], "categoria": ultima["categoria"],
-        "mean_5y": ultima["mean_5y"], "mean_10y": ultima["mean_10y"],
-        "mean_5y_count": ultima["mean_5y_count"], "mean_10y_count": ultima["mean_10y_count"],
-        "series": observaciones,
+        "count": len(principal),
+        "from": principal[0]["date"] if principal else None,
+        "to": principal[-1]["date"] if principal else None,
+        "p10": ultima.get("p10"), "p50": ultima.get("p50"), "p90": ultima.get("p90"),
+        "percentil": ultima.get("percentil"), "categoria": ultima.get("categoria"),
+        "mean_5y": ultima.get("mean_5y"), "mean_10y": ultima.get("mean_10y"),
+        "mean_5y_count": ultima.get("count_5y", 0), "mean_10y_count": ultima.get("count_10y", 0),
+        "series": serie_10y, "series_ust10y": serie_10y, "series_ust1y": serie_1y,
     }
 
 def procesar_datos_sp500(update_error=None):
