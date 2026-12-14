@@ -38,7 +38,7 @@ permissions:
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'actualizar-v3' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   publicar:
