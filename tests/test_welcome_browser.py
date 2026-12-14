@@ -490,6 +490,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                         };
                     }""")
 
+                    # Cerrar antes de asertar: un fallo visual no debe bloquear las pantallas siguientes.
+                    page.keyboard.press("Escape")
+                    page.locator("#screenHelpBackdrop").wait_for(state="hidden", timeout=3000)
+                    foco_restaurado = page.evaluate("() => document.activeElement.id")
+
                     self.assertEqual(medidas["title"], f"Ayuda · {titulo}", medidas)
                     self.assertEqual([c["title"] for c in medidas["cards"]], list(encabezados), medidas)
                     self.assertTrue(all(c["text"] for c in medidas["cards"]), medidas)
@@ -518,12 +523,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                                 card["rect"]["top"], medidas["cards"][i-1]["rect"]["bottom"]-1, medidas
                             )
 
-                    page.keyboard.press("Escape")
-                    page.locator("#screenHelpBackdrop").wait_for(state="hidden", timeout=3000)
-                    self.assertEqual(
-                        page.evaluate("() => document.activeElement.id"),
-                        "screenHelpButton",
-                    )
+                    self.assertEqual(foco_restaurado, "screenHelpButton")
 
 
     def test_establecer_solo_se_habilita_por_diferencias_reales_persistibles(self):
