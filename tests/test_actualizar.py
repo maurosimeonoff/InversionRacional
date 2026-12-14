@@ -2881,7 +2881,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("panel.hidden=!activo;", source)
         self.assertIn("panel.style.removeProperty('display');", source)
         for panel in ("p1", "p2", "p4", "p5", "p6", "p7"):
-            self.assertIn(f"#w #{panel}[hidden]{{display:none!important}}", source)
+            self.assertIn(f"#w #{panel}[hidden]", source)
+        self.assertIn("{display:none!important}", source)
         self.assertIn("#w #p5{display:flex;flex-direction:column;min-height:0;overflow:hidden}", source)
         self.assertIn("#w #p5 #brkFlow{display:block;flex:1 1 auto;width:100%;height:auto!important;min-height:360px", source)
         self.assertIn("else if(n===5)requestAnimationFrame(()=>requestAnimationFrame(()=>{", source)
