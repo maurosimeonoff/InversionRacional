@@ -23,7 +23,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual BRK" =
 #           capitalización − acciones − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
-# Datos:    SPY/QQQ/BRK sin valores estáticos de respaldo. FactSet conserva su histórico versionado; si falla el informe diario se muestra el error y se mantienen las observaciones válidas.
+# Datos:    SPY y BRK no usan valores estáticos. QQQ puede conservar la última captura oficial validada solo si tiene hasta dos ruedas de antigüedad; se informa el fallo y se reintenta.
 #           SPY: rutas regionales oficiales de State Street; se elige la fecha efectiva más reciente. QQQ: API, All Holdings y CSV de Invesco se comparan;; BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
@@ -368,13 +368,17 @@ async def qqq_web(nav):
         except Exception as e:
             errores.append(f"holdings oficial: {type(e).__name__}: {e}")
     try:
+        # Invesco puede disparar la consulta completa durante la carga inicial,
+        # antes de que se pulse el bloque All Holdings.
+        pg.on("response", on_resp)
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
         boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
         try:
             await boton.scroll_into_view_if_needed(timeout=10000)
-            pg.on("response", on_resp)  # escuchar únicamente las respuestas posteriores al clic
             await boton.click(timeout=15000)
         except Exception as e:
+            if hits:
+                return hits[-1]
             raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
         # El top 10 aparece primero. El botón abre el listado completo y dispara
         # la consulta que contiene todas las posiciones; se valida el total declarado.
@@ -704,10 +708,6 @@ def qqq_selenium():  # último respaldo: navegador real y clic en See all holdin
              "//*[self::button or self::a][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'see all holdings')]")
              if el.is_displayed()), None))
         d.execute_script("arguments[0].scrollIntoView({block:'center'});", boton)
-        try:
-            d.get_log("performance")  # descartar la respuesta inicial del top 10
-        except Exception:
-            pass
         boton.click()
         time.sleep(3)
         pendientes = {}
@@ -859,11 +859,16 @@ async def traer():
         nav = await p.chromium.launch(headless=True, args=["--no-sandbox"])
         try: r = await asyncio.gather(loop.run_in_executor(None, spy_bytes), qqq_total(nav, loop), brk_web(nav), subs_web(nav), loop.run_in_executor(None, descargar_sectores_spdr), return_exceptions=True)
         finally: await nav.close()
-    for n, x in zip(("SPY (State Street)", "QQQ (Invesco)", "BRK (CNBC)"), r[:3]):
-        if isinstance(x, Exception): raise RuntimeError(f"{n}: {x}")
+    for n, x in zip(("SPY (State Street)", "BRK (CNBC)"), (r[0], r[2])):
+        if isinstance(x, Exception):
+            raise RuntimeError(f"{n}: {x}")
+    qqq, qqq_err = r[1], ""
+    if isinstance(qqq, Exception):
+        qqq_err, qqq = str(qqq), None
+        print(f"QQQ (Invesco): no hubo una captura oficial vigente; se intentará conservar la última publicación validada: {qqq_err}")
     sector_map = {} if isinstance(r[4], Exception) else r[4]
     if isinstance(r[4], Exception): print(f"Select Sector SPDR no disponible; se usa fuente secundaria: {r[4]}")
-    return dict(spy=r[0], qqq=r[1], brk=r[2], subs=None if isinstance(r[3], Exception) else r[3], subs_err=str(r[3]) if isinstance(r[3], Exception) else "", sector_map=sector_map)
+    return dict(spy=r[0], qqq=qqq, qqq_err=qqq_err, brk=r[2], subs=None if isinstance(r[3], Exception) else r[3], subs_err=str(r[3]) if isinstance(r[3], Exception) else "", sector_map=sector_map)
 
 # ---------- procesamiento puro (sin red) ----------
 SECTORES_SPDR = {
@@ -10637,9 +10642,69 @@ def construir_desde_cache():
         payload["salvedades"] = payload["salvedades"].replace("</ul>", nota_calendario + "</ul>", 1)
     return renderizar_payload(payload, guardar_publico=True)
 
-async def construir():
+def qqq_desde_cache(payload, error=""):
+    """Usa la última captura QQQ ya publicada solo ante fallo y con hasta dos ruedas de antigüedad."""
+    if not isinstance(payload, dict):
+        raise RuntimeError(f"QQQ no se pudo actualizar y no hay una publicación previa utilizable: {error}")
+    datos = payload.get("D", {})
+    tickers, nombres, valores = datos.get("t"), datos.get("n"), datos.get("q")
+    if not all(isinstance(x, list) for x in (tickers, nombres, valores)) or not tickers:
+        raise RuntimeError(f"QQQ no se pudo actualizar y el caché no contiene posiciones completas: {error}")
+    if not (len(tickers) == len(nombres) == len(valores)) or len(set(tickers)) != len(tickers):
+        raise RuntimeError("QQQ no se pudo actualizar y el caché tiene vectores de posiciones inconsistentes.")
     try:
-        datos_previos = leer_cache().get("D", {})
+        pesos = np.asarray(valores, dtype=float)
+        efectivo = float(datos.get("cq"))
+    except (TypeError, ValueError):
+        raise RuntimeError("QQQ no se pudo actualizar y el caché contiene pesos inválidos.") from None
+    if (not np.isfinite(pesos).all() or (pesos < 0).any()
+            or not np.isfinite(efectivo) or efectivo < 0):
+        raise RuntimeError("QQQ no se pudo actualizar y el caché contiene pesos no finitos o negativos.")
+    bruto = float(pesos.sum() + efectivo)
+    faltante = 100.0 - bruto
+    if bruto > 100.0 + 1e-6 or faltante > TOL_FUENTE + 1e-6:
+        raise RuntimeError(f"QQQ no se pudo actualizar y el caché no concilia al 100% (suma {bruto:.4f}%).")
+    fechas = str(payload.get("fechas", ""))
+    fecha_html = re.search(
+        r"<tr>\s*<td>\s*QQQ\s*·\s*Invesco\s*</td>\s*<td>\s*(\d{2}/\d{2}/\d{2})",
+        fechas, re.I,
+    )
+    if not fecha_html:
+        raise RuntimeError("QQQ no se pudo actualizar y el caché no conserva una fecha efectiva verificable.")
+    fecha = datetime.strptime(fecha_html.group(1), "%d/%m/%y").strftime("%Y-%m-%d")
+    validar_vigencia_holdings(fecha, "QQQ · última captura oficial validada", max_sesiones=2)
+    w = pd.Series(pesos, index=tickers, dtype=float)
+    w = w[w > 0].copy()
+    if w.empty:
+        raise RuntimeError("QQQ no se pudo actualizar y el caché no conserva posiciones positivas.")
+    n = pd.Series([str(x or "") for x in nombres], index=tickers, dtype=object).reindex(w.index)
+    desconocido = float(w[[str(t).startswith("__QQQ_SIN_CLASIFICAR") for t in w.index]].sum())
+    salvedades_previas = str(payload.get("salvedades", ""))
+    m_desconocido = re.search(
+        r"<b>QQQ:</b>\s*([\d.]+)% corresponde a posiciones sin clasificar",
+        salvedades_previas, re.I,
+    )
+    m_sin_tna = re.search(
+        r"<b>QQQ:</b>\s*([\d.]+)% de dividendos pendientes sin %TNA",
+        salvedades_previas, re.I,
+    )
+    if m_desconocido:
+        desconocido = max(desconocido, float(m_desconocido.group(1)))
+    peso_sin_tna = float(m_sin_tna.group(1)) if m_sin_tna else 0.0
+    detalle = re.sub(r"\s+", " ", str(error or "fallo transitorio de Invesco")).strip()[:360]
+    print(f"QQQ: se conserva la última captura oficial validada al {fecha}; la consulta actual falló y se reintentará.")
+    return dict(
+        w=w, n=n, ef=efectivo, bruto=bruto, desconocido=desconocido,
+        peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(w),
+        respaldo_error=detalle,
+    )
+
+
+async def construir():
+    cache_previo, datos_previos = {}, {}
+    try:
+        cache_previo = leer_cache()
+        datos_previos = cache_previo.get("D", {})
         industrias_previas = dict(zip(datos_previos.get("t", []), datos_previos.get("industria", [])))
     except Exception:
         industrias_previas = {}
@@ -10647,11 +10712,13 @@ async def construir():
     loop = asyncio.get_running_loop()
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
-    S, Q, B = proc_spy(raw["spy"]), proc_qqq(*raw["qqq"]), proc_brk(*raw["brk"])
+    S = proc_spy(raw["spy"])
+    Q = proc_qqq(*raw["qqq"]) if raw.get("qqq") is not None else qqq_desde_cache(cache_previo, raw.get("qqq_err"))
+    B = proc_brk(*raw["brk"])
     posiciones_japon = cargar_posiciones_brk_japon()
     tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
-    # Los dos ETF publican posiciones diarias. Si alguna descarga quedó en caché,
-    # no se presenta como vigente: se fuerza una nueva captura en la próxima corrida.
+    # SPY exige una captura actual de State Street. QQQ puede usar el último dato oficial
+    # publicado solo ante fallo y hasta dos ruedas de desfase; cada corrida vuelve a intentarlo.
     validar_vigencia_holdings(S["fecha"], "SPY · State Street")
     cotizaciones_japon = await tarea_cotizaciones_japon
     B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
@@ -10679,7 +10746,8 @@ async def construir():
     cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
     exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
     fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), "Posiciones diarias oficiales") +
-              fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4), "Fecha efectiva informada por la fuente") +
+              fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4),
+                   "Última captura oficial validada; se reintenta en cada actualización" if Q.get("respaldo_error") else "Fecha efectiva informada por la fuente") +
               fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
               fila("BRK · Japón", dmy(B["japon_fecha"]), "Seis posiciones valoradas en JPY y convertidas con USD/JPY en la misma fecha") +
               fila("BRK · efectivo bruto", dmy(B["fecha_efectivo"]) + ant(B["fecha_efectivo"]),
@@ -10727,6 +10795,11 @@ async def construir():
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
         "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario; el remanente se resume como resto. Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
     alertas = []
+    if Q.get("respaldo_error"):
+        alertas.append(
+            f"<li><b>QQQ · Invesco:</b> falló la consulta actual; se conserva la última tabla oficial validada al {dmy(Q['fecha'])}. "
+            f"Motivo: {escape(Q['respaldo_error'])}. Se reintenta automáticamente en cada ejecución.</li>"
+        )
     for alerta_japon in B.get("japon_alertas", []):
         alertas.append(f"<li><b>BRK Japón:</b> {escape(alerta_japon)}</li>")
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
