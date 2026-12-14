@@ -310,6 +310,35 @@ class CarteraInterfazTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), ["sectores", "macro", "sectores", True, True, 3])
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test stable Consolidado donut geometry")
+    def test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas(self):
+        inicio = self.source.index("function donutDomain(id){")
+        fin = self.source.index("\nfunction dibujarConsolidado", inicio)
+        funciones = self.source[inicio:fin]
+        script = (
+            "const $=()=>({clientWidth:420,clientHeight:320});const BG='#09080F';"
+            + funciones
+            + ";const macroLabels=['SPY','QQQ','BRK'];"
+            + "const sectorLabels=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];"
+            + "const dm=donutDomain('g3'),ds=donutDomain('g3');"
+            + "const tm=pie(macroLabels,[60,25,15],['#A100FF','#FF50A0','#E6E6DC'],0,75,dm,macroLabels,donutLabelSize('g3',macroLabels.length,macroLabels));"
+            + "const ts=pie(sectorLabels,Array(11).fill(100/11),Array(11).fill('#777777'),0,75,ds,sectorLabels,donutLabelSize('g3',sectorLabels.length,sectorLabels));"
+            + "console.log(JSON.stringify({dm,ds,macroSize:tm.textfont.size,sectorSize:ts.textfont.size,"
+            + "macroAutomargin:tm.automargin,sectorAutomargin:ts.automargin,"
+            + "macroChars:donutLabelMaxChars('g3',tm.textfont.size),sectorChars:donutLabelMaxChars('g3',ts.textfont.size)}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["dm"], datos["ds"])
+        self.assertAlmostEqual(sum(datos["dm"]["x"]) / 2, 0.5)
+        self.assertAlmostEqual(sum(datos["dm"]["y"]) / 2, 0.5)
+        self.assertFalse(datos["macroAutomargin"])
+        self.assertFalse(datos["sectorAutomargin"])
+        self.assertLess(datos["sectorSize"], datos["macroSize"])
+        self.assertGreaterEqual(datos["sectorChars"], 8)
+        self.assertLessEqual(datos["sectorChars"], 18)
+
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the Consolidado automatic transition")
     def test_consolidado_cambia_automaticamente_solo_con_cartera_visible(self):
         source = self.source

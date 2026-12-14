@@ -85,6 +85,7 @@ jobs:
             $T.test_cita_buffett_cambia_en_cada_visita_sin_repetir_y_musica_arranca_apagada \
             $T.test_establecer_guarda_pesos_y_posiciones_y_vuelve_a_deshabilitarse \
             $T.test_narrativa_integrada_y_ruta_antigua_redirige \
+            $T.test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion
       - name: Navegador (completa)

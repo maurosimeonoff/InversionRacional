@@ -3747,6 +3747,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .graph-head>div{min-width:0}
 #w .graph-head h3,#w .graph-head p{display:block!important;margin:0!important;text-align:left!important}
 #w .graph-head p{margin-top:2px!important}
+#w #p1>.gr>div:nth-child(2)>.graph-head{height:42px;min-height:42px;max-height:42px;align-items:center;overflow:hidden}
+#w #p1>.gr>div:nth-child(2)>.graph-head>div{display:flex;flex-direction:column;justify-content:center;min-width:0;max-height:100%}
+#w #p1>.gr>div:nth-child(2)>.graph-head p{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.3em;line-height:1.15}
 #w .graph-head .drill-back{flex:0 0 27px;width:27px;height:27px;margin:0}
 #w #p1 #g3{opacity:1;transition:opacity .32s ease}
 #w #p1 #g3.consolidado-fade-out{opacity:0}
@@ -5537,16 +5540,25 @@ function calc(){
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id){
-  // Reduce el diámetro para reservar espacio lateral a las etiquetas externas.
+  // Mantiene el anillo centrado respecto del área de trazado en todos los niveles.
   const actual=$(id),margen=64;
   const w=Math.max(1,(actual?.clientWidth||320)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
   const diametro=Math.min(w*.58,h*.68);
   const dx=Math.min(.62,diametro/w),dy=Math.min(.74,diametro/h);
-  return {x:[(1-dx)/2,(1+dx)/2],y:[(1-dy)/2,(1+dy)/2]};
+  return {x:[.5-dx/2,.5+dx/2],y:[.5-dy/2,.5+dy/2]};
 }
 function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
-  return Math.max(9.5,Math.min(11.5,ancho/48));
+  const n=Math.max(1,Number(cantidad)||labels.length||1);
+  const largoMaximo=labels.reduce((m,l)=>Math.max(m,String(l).length),0);
+  const base=Math.max(9.5,Math.min(11.5,ancho/48));
+  const densidad=Math.max(.76,1-Math.max(0,n-4)*.04);
+  const largo=Math.max(.78,1-Math.max(0,largoMaximo-16)*.012);
+  return Math.max(8.2,Math.round(base*densidad*largo*10)/10);
+}
+function donutLabelMaxChars(id,labelSize){
+  const ancho=$(id)?.clientWidth||320;
+  return Math.max(8,Math.min(18,Math.floor(ancho*.25/Math.max(4.2,labelSize*.52))));
 }
 function envolverEtiquetas(etiquetas,maxCaracteres=17){
   return etiquetas.map(etiqueta=>{
@@ -5559,7 +5571,7 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
     return lineas.join('<br>');
   });
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize,color:'#D7B8FF'},
   texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){

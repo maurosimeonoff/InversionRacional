@@ -283,6 +283,118 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(sector_color, "#D7B8FF")
 
+    def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function(
+            "() => document.getElementById('g3')?._fullLayout "
+            "&& document.getElementById('g3')?._fullData?.[0]?.type === 'pie'",
+            timeout=15000,
+        )
+
+        def centro():
+            return page.evaluate("""() => {
+                const gd = document.getElementById('g3');
+                const size = gd?._fullLayout?._size;
+                const domain = gd?._fullData?.[0]?.domain;
+                if (!gd || !size || !domain) return null;
+                const rect = gd.getBoundingClientRect();
+                return {
+                    x: rect.left + size.l + size.w * (domain.x[0] + domain.x[1]) / 2,
+                    y: rect.top + size.t + size.h * (domain.y[0] + domain.y[1]) / 2,
+                    margin: {
+                        l: gd._fullLayout.margin.l,
+                        r: gd._fullLayout.margin.r,
+                        t: gd._fullLayout.margin.t,
+                        b: gd._fullLayout.margin.b,
+                    },
+                };
+            }""")
+
+        def etiquetas():
+            return page.evaluate("() => document.getElementById('g3').data[0].labels")
+
+        def comprobar_centro(referencia, nivel):
+            actual = centro()
+            self.assertIsNotNone(actual, f"No se pudo medir el anillo en {nivel}.")
+            self.assertAlmostEqual(actual["x"], referencia["x"], delta=1.0, msg=f"Desplazamiento horizontal en {nivel}.")
+            self.assertAlmostEqual(actual["y"], referencia["y"], delta=1.0, msg=f"Desplazamiento vertical en {nivel}.")
+            self.assertEqual(actual["margin"], referencia["margin"], f"Los márgenes cambiaron en {nivel}.")
+
+        macro = page.evaluate(
+            "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3').data[0].labels.includes(label))"
+        )
+        if not macro:
+            page.locator("#drillBack").click()
+            page.wait_for_function(
+                "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3')?.data?.[0]?.labels?.includes(label))",
+                timeout=5000,
+            )
+        referencia = centro()
+        self.assertIsNotNone(referencia, "No se pudo medir el centro inicial del anillo.")
+
+        page.locator("#drillBack").click()
+        page.wait_for_function(
+            "() => document.getElementById('g3')?.data?.[0]?.labels?.some(label => "
+            "['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'].includes(label))",
+            timeout=5000,
+        )
+        comprobar_centro(referencia, "vista por sectores")
+        etiquetas_sector = etiquetas()
+
+        sector = page.evaluate("""() => {
+            const gd = document.getElementById('g3');
+            const sectores = ['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
+            const label = gd.data[0].labels.find(value => sectores.includes(value));
+            if (!label || !gd.__finClickAction) throw new Error('No se encontró un sector seleccionable.');
+            gd.__finClickAction({label});
+            return label;
+        }""")
+        page.wait_for_function(
+            "(previas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) !== JSON.stringify(previas)",
+            arg=etiquetas_sector,
+            timeout=5000,
+        )
+        comprobar_centro(referencia, f"detalle de {sector}")
+        etiquetas_industria = etiquetas()
+
+        industria = page.evaluate("""() => {
+            const gd = document.getElementById('g3');
+            const label = gd.data[0].labels.find(value => value !== 'Resto');
+            if (!label || !gd.__finClickAction) throw new Error('No se encontró una industria seleccionable.');
+            gd.__finClickAction({label});
+            return label;
+        }""")
+        page.wait_for_function(
+            "(previas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) !== JSON.stringify(previas)",
+            arg=etiquetas_industria,
+            timeout=5000,
+        )
+        comprobar_centro(referencia, f"detalle de {industria}")
+
+        page.locator("#drillBack").click()
+        page.wait_for_function(
+            "(esperadas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) === JSON.stringify(esperadas)",
+            arg=etiquetas_industria,
+            timeout=5000,
+        )
+        comprobar_centro(referencia, "regreso al sector")
+        page.locator("#drillBack").click()
+        page.wait_for_function(
+            "(esperadas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) === JSON.stringify(esperadas)",
+            arg=etiquetas_sector,
+            timeout=5000,
+        )
+        comprobar_centro(referencia, "regreso a sectores")
+        page.locator("#drillBack").click()
+        page.wait_for_function(
+            "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3')?.data?.[0]?.labels?.includes(label))",
+            timeout=5000,
+        )
+        comprobar_centro(referencia, "regreso a macrocartera")
+
+
     def test_establecer_solo_se_habilita_por_diferencias_reales_persistibles(self):
         context, page = self.new_page(
             storage={
