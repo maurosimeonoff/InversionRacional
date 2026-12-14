@@ -9822,7 +9822,9 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
 
 def construir_banda_brecha_sp500(series):
     """Estadísticos expansivos y móviles por separado para UST1Y y UST10Y."""
-    prioridad = {"FED / LSEG": 1, "FactSet": 2}
+# Yardeni aporta la historia temprana como semilla trimestral aproximada.
+    # Desde 1988 prevalece la serie mensual, con FactSet sobre FED/LSEG.
+    prioridad = {"Yardeni": 0, "FED / LSEG": 1, "FactSet": 2}
 
     def construir(campo_brecha, campo_tasa):
         filas = []
@@ -10153,7 +10155,7 @@ def procesar_datos_sp500(update_error=None):
         + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG solapados con FactSet se conservan como controles; Yardeni 1979–1987 se incorpora a la curva Brecha, pero no a sus estadísticas. "
         + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
         + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y DGS1/DGS10 de la misma fecha. El selector cambia entre UST1Y y UST10Y y recalcula la serie completa. En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC y a las tasas disponibles, con fechas de informe y cierre diferenciadas. "
-        + "La clasificación usa una observación mensual FED/LSEG o FactSet, con prioridad FactSet, y excluye Yardeni. Los estadísticos empiezan desde la primera observación mensual válida y son acumulativos, sin período de espera. El usuario configura los límites de relativamente caro/barato y elige historia acumulada o ventana móvil de 5/10 años; percentiles, mediana y media se recalculan con datos disponibles hasta cada fecha, sin información futura. "
+        + "La clasificación se inicia con las muestras trimestrales aproximadas de Yardeni 1979–1987; desde 1988 usa FED/LSEG y FactSet mensuales, con prioridad FactSet. Los estadísticos empiezan desde la primera observación mensual válida y son acumulativos, sin período de espera. El usuario configura los límites de relativamente caro/barato y elige historia acumulada o ventana móvil de 5/10 años; percentiles, mediana y media se recalculan con datos disponibles hasta cada fecha, sin información futura. "
         + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
         + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses interpolando entre la última DGS1/DGS10 disponible y la tasa forward implícita de la curva nominal Svensson de la Reserva Federal; esa curva es un producto de investigación del personal de la Fed, sujeto a revisión, y no un pronóstico oficial. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
