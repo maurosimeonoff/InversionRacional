@@ -669,10 +669,10 @@ class TestWelcomeBrowser(unittest.TestCase):
                     return paneles.every(id => {
                         const el = document.getElementById(id);
                         if (!el) return false;
-                        const visible = getComputedStyle(el).display !== 'none';
-                        if (id !== activo) return !visible;
+                        if (id !== activo) return el.hidden && getComputedStyle(el).display === 'none';
                         const rect = el.getBoundingClientRect();
-                        return visible && rect.width > 0 && rect.height > 0;
+                        return !el.hidden && getComputedStyle(el).display !== 'none'
+                            && rect.width > 0 && rect.height > 0;
                     });
                 }""",
                 arg=[ruta, nav, panel, list(paneles)],
@@ -709,33 +709,60 @@ class TestWelcomeBrowser(unittest.TestCase):
         # La respuesta de Noticias queda pendiente: las otras pantallas deben arrancar igual.
         self.assertTrue(page.evaluate("typeof window.__irReleaseNarrative === 'function'"))
 
-        page.locator("#nav6").click()
-        page.wait_for_function(
-            "() => document.getElementById('nav6')?.getAttribute('aria-selected') === 'true' "
-            "&& document.getElementById('spxCombined')?._fullLayout "
-            "&& (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha UST10Y')",
-            timeout=30000,
-        )
+        for ancho, alto in ((1762, 854), (926, 854)):
+            page.set_viewport_size({"width": ancho, "height": alto})
 
-        page.locator("#nav5").click()
-        page.wait_for_function(
-            "() => { const flow=document.getElementById('brkFlow'); "
-            "return document.getElementById('nav5')?.getAttribute('aria-selected') === 'true' "
-            "&& (flow?.classList.contains('js-plotly-plot') || flow?.querySelector('.brk-fallback')); }",
-            timeout=20000,
-        )
-        self.assertIn("Margen operativo", page.locator("#brkFinSub").inner_text())
+            page.locator("#nav6").click()
+            page.wait_for_function(
+                "() => document.getElementById('nav6')?.getAttribute('aria-selected') === 'true' "
+                "&& !document.getElementById('p6').hidden "
+                "&& document.getElementById('spxCombined')?._fullLayout "
+                "&& (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha UST10Y')",
+                timeout=30000,
+            )
+            medidas_spx = page.evaluate("""() => {
+                const panel=document.getElementById('p6').getBoundingClientRect();
+                const chart=document.getElementById('spxCombined').getBoundingClientRect();
+                return {panel:{width:panel.width,height:panel.height},chart:{width:chart.width,height:chart.height},
+                    traces:document.getElementById('spxCombined')._fullData?.length||0};
+            }""")
+            self.assertGreater(medidas_spx["chart"]["height"], 180, medidas_spx)
+            self.assertGreater(medidas_spx["chart"]["width"], 300, medidas_spx)
+            self.assertGreater(medidas_spx["traces"], 2, medidas_spx)
 
-        page.locator("#nav4").click()
-        page.wait_for_function(
-            "() => document.getElementById('nav4')?.getAttribute('aria-selected') === 'true' "
-            "&& document.querySelectorAll('#p4 .sb li').length > 0",
-            timeout=10000,
-        )
-        self.assertIn("67 negocios privados", page.locator("#privadosTitle").inner_text())
+            page.locator("#nav5").click()
+            page.wait_for_function(
+                "() => { const flow=document.getElementById('brkFlow'); "
+                "return document.getElementById('nav5')?.getAttribute('aria-selected') === 'true' "
+                "&& !document.getElementById('p5').hidden "
+                "&& (flow?._fullLayout || flow?.querySelector('.brk-fallback')); }",
+                timeout=20000,
+            )
+            self.assertIn("Margen operativo", page.locator("#brkFinSub").inner_text())
+            medidas_brk = page.locator("#brkFlow").evaluate(
+                "el => ({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,"
+                "rendered:el.classList.contains('js-plotly-plot')||!!el.querySelector('.brk-fallback')})"
+            )
+            self.assertGreater(medidas_brk["width"], 300, medidas_brk)
+            self.assertGreater(medidas_brk["height"], 250, medidas_brk)
+            self.assertTrue(medidas_brk["rendered"], medidas_brk)
 
-        page.locator("#nav7").click()
-        self.assertIn("Consultando publicaciones oficiales", page.locator("#narrativaState").inner_text())
+            page.locator("#nav4").click()
+            page.wait_for_function(
+                "() => document.getElementById('nav4')?.getAttribute('aria-selected') === 'true' "
+                "&& !document.getElementById('p4').hidden "
+                "&& document.querySelectorAll('#p4 .sb li').length > 0",
+                timeout=10000,
+            )
+            self.assertIn("67 negocios privados", page.locator("#privadosTitle").inner_text())
+            self.assertGreater(page.locator("#p4 .sb").evaluate("el => el.getBoundingClientRect().height"), 250)
+
+            page.locator("#nav7").click()
+            self.assertFalse(page.locator("#p7").evaluate("el => el.hidden"))
+            self.assertIn("Consultando publicaciones oficiales", page.locator("#narrativaState").inner_text())
+            self.assertGreater(page.locator("#p7 .narrativa-table-wrap").evaluate(
+                "el => el.getBoundingClientRect().height"), 250)
+
         page.evaluate("window.__irReleaseNarrative()")
         page.wait_for_function(
             "() => !document.getElementById('narrativaState')?.textContent.includes('Consultando')",
