@@ -5234,7 +5234,7 @@ const AYUDA_PANTALLAS={
     titulo:'Privados',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
     para:'<ul><li>Reúne los negocios que Berkshire Hathaway enlaza en su directorio corporativo y permite abrir la referencia de cada compañía.</li><li>El conteo corresponde a nombres enlazados únicos; no necesariamente a entidades legales independientes.</li></ul>',
-    lectura:'<ul><li>Una subsidiaria está bajo control de Berkshire y puede compartir su propiedad con otros accionistas; por eso control no equivale a propiedad del 100%. Control no implica propiedad económica del 100%.</li><li>El listado sirve para identificar actividades y marcas del grupo; no ordena las compañías por ingresos, valor ni importancia.</li></ul>',
+    lectura:'<ul><li>Una subsidiaria puede tener accionistas minoritarios y puede compartir su propiedad con otros accionistas. Control no implica propiedad económica del 100%.</li><li>El listado sirve para identificar actividades y marcas del grupo; no ordena las compañías por ingresos, valor ni importancia.</li></ul>',
     premisas:'<ul><li>El directorio no incluye necesariamente todas las asociadas, joint ventures o inversiones cotizadas; las casas comerciales japonesas, por ejemplo, son participaciones bursátiles.</li><li>No es una valuación: no informa porcentaje económico exacto, ventas, activos ni valor de mercado de cada negocio.</li></ul>'
   },
   5:{
