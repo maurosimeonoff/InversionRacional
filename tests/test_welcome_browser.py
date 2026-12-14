@@ -1569,14 +1569,35 @@ class TestWelcomeBrowser(unittest.TestCase):
             ".filter(t=>t.legendgroup==='precio').every(t=>t.visible==='legendonly')",
             timeout=10000,
         )
+        def esperar_banda_oculta(nombre):
+            try:
+                page.wait_for_function(
+                    "(nombre) => { const s=document.getElementById('spxCombined')._fullLayout?.shapes||[]; "
+                    "const banda=s.filter(x=>x.name===nombre); "
+                    "return banda.length>0&&banda.every(x=>x.visible===false); }",
+                    arg=nombre,
+                    timeout=10000,
+                )
+            except Exception as error:
+                diagnostico = page.evaluate("""() => {
+                    const g=document.getElementById('spxCombined');
+                    const filtrar=xs=>(xs||[]).filter(x=>/spx-(expensive|cheap)-band/.test(x.name||''))
+                        .map(x=>({name:x.name,visible:x.visible}));
+                    return {
+                        listener:!!g.__spxVisibilityListener,
+                        estado:g.__spxVisibility,
+                        trazas:(g._fullData||[]).filter(t=>/band/.test(t.uid||''))
+                            .map(t=>({uid:t.uid,visible:t.visible,name:t.name})),
+                        layout:filtrar(g.layout?.shapes),
+                        fullLayout:filtrar(g._fullLayout?.shapes)
+                    };
+                }""")
+                raise AssertionError(f"No se ocultó {nombre}: {diagnostico}") from error
+
         page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente cara").click()
+        esperar_banda_oculta("spx-expensive-band")
         page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente barata").click()
-        page.wait_for_function(
-            "() => { const s=document.getElementById('spxCombined')._fullLayout.shapes||[]; "
-            "const r=s.filter(x=>x.name==='spx-expensive-band'),g=s.filter(x=>x.name==='spx-cheap-band'); "
-            "return r.length>0&&g.length>0&&r.every(x=>x.visible===false)&&g.every(x=>x.visible===false); }",
-            timeout=10000,
-        )
+        esperar_banda_oculta("spx-cheap-band")
 
         # Cambiar vencimiento y umbrales debe recalcular las señales y las franjas.
         page.locator("#spxUstTenor").select_option("1y")
