@@ -7571,6 +7571,33 @@ function drawSPX(){
    line:{color:'#A100FF',width:2,dash:'dot'},
    hovertemplate:'Brecha proyectada: %{y:.1f}%<extra></extra>'});
  }
+ const graficoSPX=$('spxCombined');
+ if(graficoSPX){
+  if(!graficoSPX.__spxVisibility)graficoSPX.__spxVisibility={};
+  const visibilidad=graficoSPX.__spxVisibility;
+  // Captura el estado real antes de reconstruir las series al cambiar ventana, tenor o percentiles.
+  if(Array.isArray(graficoSPX.data)){
+   graficoSPX.data.forEach(t=>{
+    if(t.uid&&t.visible!==undefined)visibilidad[t.uid]=t.visible;
+    else if(t.uid&&!Object.prototype.hasOwnProperty.call(visibilidad,t.uid))visibilidad[t.uid]=true;
+   });
+  }
+  // Plotly emite este evento después de cada clic en la leyenda; persistimos la selección por UID.
+  if(!graficoSPX.__spxVisibilityListener&&typeof graficoSPX.on==='function'){
+   graficoSPX.on('plotly_restyle',()=>{
+    requestAnimationFrame(()=>{
+     if(!Array.isArray(graficoSPX.data))return;
+     graficoSPX.data.forEach(t=>{
+      if(t.uid)visibilidad[t.uid]=t.visible===undefined?true:t.visible;
+     });
+    });
+   });
+   graficoSPX.__spxVisibilityListener=true;
+  }
+  traces.forEach(t=>{
+   if(t.uid&&Object.prototype.hasOwnProperty.call(visibilidad,t.uid))t.visible=visibilidad[t.uid];
+  });
+ }
  const dibujo=Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
   margin:{l:59,r:132,t:34,b:43},showlegend:true,hovermode:'x unified',
