@@ -7,10 +7,10 @@
 - Yardeni: 36 puntos trimestrales de ganancia operativa esperada a doce meses, 1979–1987. Ocho puntos 1988–1989 se conservan como controles.
 - FED/LSEG-I/B/E/S: 353 observaciones mensuales tabulares, enero de 1988–mayo de 2017; ganancia implícita = precio del índice / P/G forward.
 - FactSet Earnings Insight: cada informe por su fecha efectiva, semanal o bi-semanal.
-- FRED, serie DGS100: rendimiento diario del Treasury estadounidense a diez años, porcentaje anual; se descarga desde 1979 y se conserva en `data/sp500_ust10y.csv`.
-- Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS100 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
-- Si FactSet no identifica cierre de mercado y no existe LSEG mensual para ese mes, se toma el EPS del último informe FactSet publicado dentro del mes y se lo ancla al último cierre mensual verificado de ^GSPC y DGS100. La fecha del informe se conserva por separado; es una observación mensual con rezago de publicación explícito, no un cierre FactSet atribuido.
-- No se arrastra DGS100 entre días ni se rellenan feriados: precio y tasa deben coincidir en el mismo cierre mensual; si falta cualquiera de los dos, la Brecha queda vacía.
+- FRED, serie DGS10: rendimiento diario del Treasury estadounidense a diez años, porcentaje anual; se descarga desde 1979 y se conserva en `data/sp500_ust10y.csv`.
+- Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS10 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
+- Si FactSet no identifica cierre de mercado y no existe LSEG mensual para ese mes, se toma el EPS del último informe FactSet publicado dentro del mes y se lo ancla al último cierre mensual verificado de ^GSPC y DGS10. La fecha del informe se conserva por separado; es una observación mensual con rezago de publicación explícito, no un cierre FactSet atribuido.
+- No se arrastra DGS10 entre días ni se rellenan feriados: precio y tasa deben coincidir en el mismo cierre mensual; si falta cualquiera de los dos, la Brecha queda vacía.
 - Solapamiento FED/LSEG–FactSet: 113 meses almacenados como controles, sin duplicar la serie principal.
 
 Yardeni tiene una definición operativa y una digitalización aproximada; FED/LSEG y FactSet reflejan consenso agregado forward. No se aplican factores de calibración entre fuentes.
@@ -30,9 +30,9 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - Precio: índice S&P 500 ^GSPC, sin dividendos.
 - Ganancia esperada: consenso forward a doce meses; Yardeni conserva explícitamente la definición Operating.
 - P/G futura: precio / ganancia esperada; se conserva en la auditoría histórica.
-- Brecha experimental: `ganancia_esperada_12m / precio_indice × 100 − UST10Y`, expresada en puntos porcentuales. Se calcula solo en fechas exactas compartidas por precio/ganancias y DGS100.
-- Brecha se extiende a enero de 1979 con las 36 muestras trimestrales Yardeni disponibles de 1979–1987: EPS operativo digitalizado aproximado, emparejado con el cierre mensual de ^GSPC y DGS100 en la misma fecha. Se visualiza como dato aproximado, no como serie tabular mensual, y no entra en estadísticas.
-- Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre explícito; LSEG mensual completa los meses sin cierre FactSet verificable. Si no hay dato LSEG, el último informe FactSet del mes se ancla al último cierre mensual ^GSPC/DGS100 verificado, manteniendo separada la fecha de publicación. Si FactSet o LSEG ya aporta un cierre válido, no se crea un segundo punto mensual.
+- Brecha experimental: `ganancia_esperada_12m / precio_indice × 100 − UST10Y`, expresada en puntos porcentuales. Se calcula solo en fechas exactas compartidas por precio/ganancias y DGS10.
+- Brecha se extiende a enero de 1979 con las 36 muestras trimestrales Yardeni disponibles de 1979–1987: EPS operativo digitalizado aproximado, emparejado con el cierre mensual de ^GSPC y DGS10 en la misma fecha. Se visualiza como dato aproximado, no como serie tabular mensual, y no entra en estadísticas.
+- Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre explícito; LSEG mensual completa los meses sin cierre FactSet verificable. Si no hay dato LSEG, el último informe FactSet del mes se ancla al último cierre mensual ^GSPC/DGS10 verificado, manteniendo separada la fecha de publicación. Si FactSet o LSEG ya aporta un cierre válido, no se crea un segundo punto mensual.
 - Para percentiles y medias se usa una observación mensual comparable con Brecha válida; FactSet prevalece cuando comparte un mes con FED/LSEG. Yardeni se excluye de las estadísticas. El percentil de cada mes se compara únicamente con observaciones anteriores y comienza tras 120 meses previos; P20/P80 delimitan las zonas relativamente cara/barata. P10/P50/P90 y las medias de 5/10 años también se calculan con datos disponibles hasta la fecha de cada observación.
 - La lectura relativa no depende del signo de Brecha: percentil expansivo ≤20 indica valuación relativamente exigente frente a su historia; ≥80, relativamente holgada; entre ambos, zona intermedia. No es una prima de riesgo de acciones validada ni un pronóstico de retorno a doce meses. La ganancia futura puede no materializarse y la renta variable no es comparable en riesgo con un Treasury a diez años.
 - Interpolación: unión lineal entre observaciones originales, solo para mostrar líneas. En los cruces de signo se agrega únicamente un punto visual de Brecha = 0 para que los tramos verde y rojo se unan sin interrupciones; no se crea una observación histórica ni se usa ese punto en estadísticas.
@@ -48,6 +48,6 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - FED, *Financial Stability Report Accessibility Tables*: https://www.federalreserve.gov/publications/financial-stability-report.htm
 - FactSet Earnings Insight: https://www.factset.com/earningsinsight
 - Yahoo Finance, S&P 500 ^GSPC: https://finance.yahoo.com/quote/%5EGSPC/history/
-- FRED, Market Yield on U.S. Treasury Securities at 1-Year Constant Maturity (DGS100): https://fred.stlouisfed.org/series/DGS100
+- FRED, Market Yield on U.S. Treasury Securities at 1-Year Constant Maturity (DGS10): https://fred.stlouisfed.org/series/DGS10
 
 `docs/index.html` se genera exclusivamente mediante `actualizar.py`.

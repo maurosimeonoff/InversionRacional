@@ -2007,7 +2007,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("zeroline:false", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
-        self.assertIn("spxFmt(valor,0)", source)
+        self.assertIn("spxFmt(percentil,0)", source)
         self.assertIn("const referencia=bandRows.filter", source)
         self.assertIn("trazarBrechaPorPercentil", source)
         self.assertIn("brechaRows=rows.filter", source)
@@ -3301,6 +3301,7 @@ class GananciasSP500Tests(unittest.TestCase):
                  patch.object(app.requests, "Session", return_value=sesion):
                 error = app.actualizar_tasa_ust10y_sp500()
             self.assertIsNone(error)
+            self.assertIn("id=DGS10", app.SP500_UST10Y_URL)
             sesion.get.assert_called_once_with(app.SP500_UST10Y_URL, timeout=(10, 60))
             self.assertFalse(sesion.headers.update.called)
             guardado = pd.read_csv(ruta)

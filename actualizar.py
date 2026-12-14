@@ -7349,13 +7349,13 @@ function drawSPX(){
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
  if(brechaRows.length){
-  traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r.brecha_pp)),name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#80778B',width:1.7},hovertemplate:'Brecha: %{y:.1f}%<extra></extra>'});
+  traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r.brecha_pp)),name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#80778B',width:1.7},hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'});
   const cara=trazarBrechaPorPercentil(bandRows,'cara');
   const intermedia=trazarBrechaPorPercentil(bandRows,'intermedia');
   const barata=trazarBrechaPorPercentil(bandRows,'barata');
-  traces.push({x:cara.x,y:cara.y,customdata:cara.percentiles,name:'Relativamente cara · P≤20',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#EF6262',width:2.8},hovertemplate:'Brecha: %{y:.1f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
-  traces.push({x:intermedia.x,y:intermedia.y,customdata:intermedia.percentiles,name:'Zona intermedia',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#A99EAF',width:2.4},hovertemplate:'Brecha: %{y:.1f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
-  traces.push({x:barata.x,y:barata.y,customdata:barata.percentiles,name:'Relativamente barata · P≥80',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#45C17A',width:2.8},hovertemplate:'Brecha: %{y:.1f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
+  traces.push({x:cara.x,y:cara.y,customdata:cara.percentiles,name:'Relativamente cara · P≤20',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#EF6262',width:2.8},hovertemplate:'Brecha: %{y:.0f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
+  traces.push({x:intermedia.x,y:intermedia.y,customdata:intermedia.percentiles,name:'Zona intermedia',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#A99EAF',width:2.4},hovertemplate:'Brecha: %{y:.0f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
+  traces.push({x:barata.x,y:barata.y,customdata:barata.percentiles,name:'Relativamente barata · P≥80',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#45C17A',width:2.8},hovertemplate:'Brecha: %{y:.0f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
   const percentiles=$('spxPercentiles').checked,medias=$('spxMeans').checked;
   const referencias=[['p10','P10 histórico','#8E69B3','dot',percentiles],['p50','Mediana histórica','#C9B3DD','dash',percentiles],['p90','P90 histórico','#E0B7F3','dot',percentiles],['mean_5y','Media 5 años','#53B9A5','dash',medias],['mean_10y','Media 10 años','#E4AD58','dashdot',medias]];
   for(const [key,label,color,dash,visible] of referencias){
