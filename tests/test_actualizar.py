@@ -3438,7 +3438,7 @@ class GananciasSP500Tests(unittest.TestCase):
             ]),
             }
             def respuesta_para(url, timeout):
-                clave = "DGS1" if "id=DGS1" in url else "DGS10" if "id=DGS10" in url else "curve"
+                clave = "DGS10" if "id=DGS10" in url else "DGS1" if "id=DGS1" in url else "curve"
                 respuesta = Mock()
                 respuesta.text = respuestas[clave]
                 respuesta.raise_for_status = Mock()
