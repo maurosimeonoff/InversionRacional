@@ -1066,6 +1066,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ustScale: graph._fullLayout.yaxis3?.type,
                 brechaTickFormat: graph._fullLayout.yaxis2?.tickformat,
                 ustTickFormat: graph._fullLayout.yaxis3?.tickformat,
+                plotDomainEnd: graph._fullLayout.xaxis?.domain?.[1],
                 brechaAxisPosition: graph._fullLayout.yaxis2?.position,
                 ustAxisPosition: graph._fullLayout.yaxis3?.position,
                 zeroCrossings1998: [favorable,unfavorable].flatMap(t=>(t?.x||[]).map((x,i)=>({x:String(x),y:t.y?.[i]})))
@@ -1094,6 +1095,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ustScale"], "linear", datos)
         self.assertEqual(datos["brechaTickFormat"], ".0f", datos)
         self.assertEqual(datos["ustTickFormat"], ".0f", datos)
+        self.assertLess(datos["plotDomainEnd"], datos["brechaAxisPosition"], datos)
         self.assertLess(datos["brechaAxisPosition"], datos["ustAxisPosition"], datos)
         self.assertTrue(datos["zeroLine"], datos)
         self.assertGreaterEqual(datos["zeroCrossings1998"], 2, datos)
