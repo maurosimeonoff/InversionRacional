@@ -50,14 +50,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         payload_debug = json.loads(payload_path.read_text(encoding="utf-8"))
         spx_debug = payload_debug.get("SPX", {})
         series_debug = spx_debug.get("series") or []
-        ust_debug = spx_debug.get("ust1y_series") or []
+        ust_debug = spx_debug.get("ust10y_series") or []
         brecha_debug = [r for r in series_debug if r.get("brecha_pp") is not None]
         print("IR_SPX_BUILD_DIAGNOSTICO " + json.dumps({
             "error": spx_debug.get("error"),
             "latest": spx_debug.get("latest"),
             "count": spx_debug.get("count"),
             "series": len(series_debug),
-            "ust1y": len(ust_debug),
+            "ust10y": len(ust_debug),
             "brecha": len(brecha_debug),
             "first_brecha": brecha_debug[0] if brecha_debug else None,
             "last_brecha": brecha_debug[-1] if brecha_debug else None,
@@ -1028,8 +1028,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         try:
             page.wait_for_function(
                 "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
-                "return !!g?._fullLayout && t.some(x=>x.name==='Brecha favorable') "
-                "&& t.some(x=>x.name==='UST1Y'); }",
+                "return !!g?._fullLayout && t.some(x=>x.name==='Relativamente cara · P≤20') "
+                "&& t.some(x=>x.name==='Zona intermedia') "
+                "&& t.some(x=>x.name==='Relativamente barata · P≥80') "
+                "&& t.some(x=>x.name==='UST10Y'); }",
                 timeout=30000,
             )
         except Exception:
@@ -1054,26 +1056,35 @@ class TestWelcomeBrowser(unittest.TestCase):
             const find = name => traces.find(t => t.name === name);
             const price = find('Precio');
             const earnings = find('Ganancia futura');
-            const favorable = find('Brecha favorable');
-            const unfavorable = find('Brecha desfavorable');
-            const ust = find('UST1Y');
+            const brecha = find('Brecha');
+            const cara = find('Relativamente cara · P≤20');
+            const intermedia = find('Zona intermedia');
+            const barata = find('Relativamente barata · P≥80');
+            const ust = find('UST10Y');
             const signals = traces.filter(t => /^(P10|Mediana|P90|Media)/.test(t.name || ''));
-            const brechaObservedDates = [...new Set([favorable,unfavorable].flatMap(t=>
-                (t?.x || []).map((x,i)=>({date:String(x).slice(0,10),value:t.y?.[i]}))
-                    .filter(p=>p.value!==null&&p.value!==undefined&&Number.isFinite(Number(p.value)))
-                    .map(p=>p.date)
-            ))].sort();
+            const brechaObservedDates = (brecha?.x || []).map(x => String(x).slice(0,10));
+            const percentileStart = trace => (trace?.x || []).find((x,i) =>
+                trace.y?.[i] !== null && trace.y?.[i] !== undefined && Number.isFinite(Number(trace.y[i]))
+            ) || '';
+            const pctValues = trace => (trace?.customdata || []).filter(Number.isFinite);
             const required1998 = [
                 '1998-01-30','1998-02-27','1998-03-31','1998-04-30',
                 '1998-05-29','1998-06-30','1998-07-31','1998-08-31',
                 '1998-09-30','1998-10-30','1998-11-30','1998-12-31'
             ];
+            const originalDates = typeof SPX !== 'undefined'
+                ? (SPX.series || []).filter(r => r.brecha_pp !== null && r.brecha_pp !== undefined)
+                    .map(r => String(r.date).slice(0,10)).sort()
+                : [];
             return {
                 firstBrechaDate: brechaObservedDates[0] || '',
                 lastBrechaDate: brechaObservedDates.at(-1) || '',
                 brechaBefore1988: brechaObservedDates.filter(date=>date<'1988-01-01').length,
                 brechaAfter2017: brechaObservedDates.filter(date=>date>='2017-06-01').length,
                 brechaMonths1998: required1998.filter(date=>brechaObservedDates.includes(date)).length,
+                originalDateCount: originalDates.length,
+                originalDatesMatch: originalDates.length === brechaObservedDates.length
+                    && originalDates.every((date,i)=>date===brechaObservedDates[i]),
                 firstPrice: Number(price?.y?.[0]),
                 leftScale: graph._fullLayout.yaxis?.type,
                 brechaScale: graph._fullLayout.yaxis2?.type,
@@ -1083,14 +1094,17 @@ class TestWelcomeBrowser(unittest.TestCase):
                 plotDomainEnd: graph._fullLayout.xaxis?.domain?.[1],
                 brechaAxisPosition: graph._fullLayout.yaxis2?.position,
                 ustAxisPosition: graph._fullLayout.yaxis3?.position,
-                zeroCrossings1998: [favorable,unfavorable].flatMap(t=>(t?.x||[]).map((x,i)=>({x:String(x),y:t.y?.[i]})))
-                    .filter(p=>p.y===0&&p.x.startsWith('1998')).length,
                 zeroLine: graph._fullLayout.yaxis2?.zeroline,
-                favorableColor: String(favorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
-                unfavorableColor: String(unfavorable?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
+                hasZeroTrace: traces.some(t=>t.name==='Cero'),
+                caraColor: String(cara?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
+                barataColor: String(barata?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
+                caraPercentiles: pctValues(cara),
+                intermediaPercentiles: pctValues(intermedia),
+                barataPercentiles: pctValues(barata),
+                categoryStarts: [percentileStart(cara),percentileStart(intermedia),percentileStart(barata)],
                 ustTraceCount: ust?.x?.length || 0,
                 hoverMode: graph._fullLayout.hovermode,
-                hoverTemplates: [price?.hovertemplate, earnings?.hovertemplate, favorable?.hovertemplate, ust?.hovertemplate],
+                hoverTemplates: [price?.hovertemplate, earnings?.hovertemplate, brecha?.hovertemplate, ust?.hovertemplate],
                 signalLabels: signals.map(t => t.name),
                 signalStarts: signals.map(t => String(t.x?.[0] || '')),
                 summary: document.getElementById('spxSummary')?.textContent || '',
@@ -1115,18 +1129,27 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ustTickFormat"], ".0f", datos)
         self.assertLess(datos["plotDomainEnd"], datos["brechaAxisPosition"], datos)
         self.assertLess(datos["brechaAxisPosition"], datos["ustAxisPosition"], datos)
-        self.assertTrue(datos["zeroLine"], datos)
-        self.assertGreaterEqual(datos["zeroCrossings1998"], 2, datos)
-        self.assertIn(datos["favorableColor"], ("#45c17a", "rgb(69,193,122)"), datos)
-        self.assertIn(datos["unfavorableColor"], ("#ef6262", "rgb(239,98,98)"), datos)
+        self.assertFalse(datos["zeroLine"], datos)
+        self.assertFalse(datos["hasZeroTrace"], datos)
+        self.assertTrue(datos["originalDatesMatch"], datos)
+        self.assertGreaterEqual(datos["originalDateCount"], 500, datos)
+        self.assertIn(datos["caraColor"], ("#ef6262", "rgb(239,98,98)"), datos)
+        self.assertIn(datos["barataColor"], ("#45c17a", "rgb(69,193,122)"), datos)
+        self.assertTrue(datos["caraPercentiles"], datos)
+        self.assertTrue(datos["intermediaPercentiles"], datos)
+        self.assertTrue(datos["barataPercentiles"], datos)
+        self.assertTrue(all(valor <= 20 for valor in datos["caraPercentiles"]), datos)
+        self.assertTrue(all(20 < valor < 80 for valor in datos["intermediaPercentiles"]), datos)
+        self.assertTrue(all(valor >= 80 for valor in datos["barataPercentiles"]), datos)
+        self.assertTrue(all(fecha >= "1998-01-01" for fecha in datos["categoryStarts"] if fecha), datos)
         self.assertGreater(datos["ustTraceCount"], 1000, datos)
         self.assertEqual(datos["hoverMode"], "x unified", datos)
         self.assertTrue(all(template and "%{x" not in template for template in datos["hoverTemplates"]), datos)
         self.assertTrue(datos["summary"].startswith("S&P 500 "), datos)
         self.assertIn("Ganancia futura", datos["summary"])
         self.assertIn("Brecha", datos["summary"])
-        self.assertIn("UST1Y", datos["summary"])
-        self.assertRegex(datos["summary"], r"UST1Y [0-9,]+\.[0-9]% \([0-9]{2}/[0-9]{2}/[0-9]{4}\)")
+        self.assertIn("UST10Y", datos["summary"])
+        self.assertIn("Percentil", datos["summary"])
         self.assertNotIn("P/G futura", datos["summary"])
         self.assertNotIn("EPS", datos["summary"])
         self.assertNotIn("forward", datos["summary"].lower())
@@ -1158,7 +1181,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST1Y')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST10Y')",
             timeout=30000,
         )
         establecer = page.locator("#spxEstablecer")
@@ -1186,7 +1209,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST1Y')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST10Y')",
             timeout=30000,
         )
         self.assertFalse(page.locator("#spxMeans").is_checked())

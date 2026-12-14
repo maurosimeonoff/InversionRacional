@@ -9623,7 +9623,8 @@ def construir_banda_brecha_sp500(series):
         def media_previa(anios):
             corte = fecha - pd.DateOffset(years=anios)
             muestra = anteriores.loc[anteriores["date"] > corte, "brecha_pp"].to_numpy(dtype=float)
-            return (float(np.mean(muestra)), int(len(muestra))) if len(muestra) >= 12 else (None, int(len(muestra)))
+            minimo = 52 if anios == 5 else 100
+            return (float(np.mean(muestra)), int(len(muestra))) if len(muestra) >= minimo else (None, int(len(muestra)))
         media_5y, n_5y = media_previa(5)
         media_10y, n_10y = media_previa(10)
         categoria = (
