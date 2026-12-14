@@ -3366,6 +3366,8 @@ class GananciasSP500Tests(unittest.TestCase):
                 {"fecha": "1979-01-01", "fecha_cierre": "1979-01-31", "precio": 100.0},
                 {"fecha": "2017-06-01", "fecha_cierre": "2017-06-30", "precio": 300.0},
                 {"fecha": "2017-07-01", "fecha_cierre": "2017-07-31", "precio": 310.0},
+                {"fecha": "2026-11-01", "fecha_cierre": "2026-11-30", "precio": 7344.73},
+                {"fecha": "2026-12-01", "fecha_cierre": "2026-12-31", "precio": 7400.0},
             ]).to_csv(rutas["SP500_PRICE_CSV"], index=False)
             pd.DataFrame(columns=["fecha", "precio_indice", "forward_pe", "forward_eps"]).to_csv(
                 rutas["SP500_PRE_FACTSET_CSV"], index=False
@@ -3384,12 +3386,33 @@ class GananciasSP500Tests(unittest.TestCase):
                 {"fecha": "1979-01-31", "ust1y_pct": 10.0},
                 {"fecha": "2017-06-30", "ust1y_pct": 2.0},
                 {"fecha": "2017-07-31", "ust1y_pct": 2.1},
+                {"fecha": "2026-11-30", "ust1y_pct": 4.64},
             ]).to_csv(rutas["SP500_UST1Y_CSV"], index=False)
             factset = pd.DataFrame([{
                 "fecha": pd.Timestamp("2017-06-30"), "fecha_precio": pd.Timestamp("2017-06-30"),
                 "fecha_efectiva": pd.Timestamp("2017-06-30"),
                 "price_clean": 300.0, "forward_pe": 15.0, "eps": 20.0,
                 "url": "https://example.test/factset.pdf",
+            }, {
+                "fecha": pd.Timestamp("2026-11-06"), "fecha_precio": pd.NaT,
+                "fecha_efectiva": pd.Timestamp("2026-11-06"), "price_clean": 7353.73,
+                "forward_pe": 17.7, "eps": 415.4649717514124,
+                "url": "https://example.test/factset-1106.pdf",
+            }, {
+                "fecha": pd.Timestamp("2026-11-13"), "fecha_precio": pd.NaT,
+                "fecha_efectiva": pd.Timestamp("2026-11-13"), "price_clean": 7592.40,
+                "forward_pe": 18.3, "eps": 414.8852459016393,
+                "url": "https://example.test/factset-1113.pdf",
+            }, {
+                "fecha": pd.Timestamp("2026-11-20"), "fecha_precio": pd.NaT,
+                "fecha_efectiva": pd.Timestamp("2026-11-20"), "price_clean": 7175.83,
+                "forward_pe": 17.1, "eps": 419.6391812865497,
+                "url": "https://example.test/factset-1120.pdf",
+            }, {
+                "fecha": pd.Timestamp("2026-12-18"), "fecha_precio": pd.NaT,
+                "fecha_efectiva": pd.Timestamp("2026-12-18"), "price_clean": 7400.0,
+                "forward_pe": 17.3, "eps": 427.7456647398844,
+                "url": "https://example.test/factset-1218.pdf",
             }])
             with patch.multiple(app, **rutas):
                 series, _, _ = app.compilar_historico_ganancias_sp500(factset, factset)
@@ -3403,13 +3426,24 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertAlmostEqual(yardeni["brecha_pp"], 0.0)
             self.assertAlmostEqual(junio["brecha_pp"], 4.666667, places=5)
             self.assertAlmostEqual(julio["brecha_pp"], 4.351613, places=5)
+            noviembre = next(f for f in series if f["source"] == "FactSet" and f["date"] == "2026-11-30")
+            self.assertEqual(noviembre["report_date"], "2026-11-20")
+            self.assertAlmostEqual(noviembre["price"], 7344.73, places=2)
+            self.assertAlmostEqual(noviembre["eps"], 419.6391812865497, places=6)
+            self.assertAlmostEqual(noviembre["ust1y_pct"], 4.64, places=2)
+            self.assertAlmostEqual(noviembre["brecha_pp"], 1.073473, places=5)
             self.assertFalse(any(f["source"] == "FED / LSEG" and f["date"] == "2017-06-30" for f in series))
+            self.assertFalse(any(f["date"] == "2026-12-31" and f.get("brecha_pp") is not None for f in series))
+            self.assertTrue(any(p["date"] == "2026-11-30" and abs(p["price"] - 7344.73) < 0.01 for p in precios))
             self.assertTrue(((historico["fuente"] == "FED / LSEG · control de empalme")
                              & (historico["fecha"] == "2017-06-30")).any())
+            self.assertTrue(((historico["fuente"] == "FactSet")
+                             & (historico["fecha"] == "2026-11-30")
+                             & (historico["tipo_dato"] == "consenso_factset_anclaje_cierre_mensual")).any())
             banda = app.construir_banda_brecha_sp500(series)
-            self.assertEqual(banda["count"], 2)
+            self.assertEqual(banda["count"], 3)
             self.assertEqual(banda["from"], "2017-06-30")
-            self.assertEqual(banda["to"], "2017-07-31")
+            self.assertEqual(banda["to"], "2026-11-30")
 
     def test_banda_brecha_excluye_yardeni_y_prioriza_factset_en_el_mes(self):
         series = [
@@ -3573,7 +3607,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreaterEqual(banda["mean_5y_count"], 52)
         self.assertGreaterEqual(banda["mean_10y_count"], 100)
         banda_brecha = resultado["brecha_band"]
-        self.assertEqual(banda_brecha["count"], 467)
+        self.assertEqual(banda_brecha["count"], 468)
         self.assertEqual(banda_brecha["from"], "1988-01-29")
         self.assertEqual(banda_brecha["to"], "2026-12-10")
         self.assertAlmostEqual(banda_brecha["p10"], -0.03, places=2)
