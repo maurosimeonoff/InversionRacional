@@ -7,10 +7,11 @@
 - Yardeni: 36 puntos trimestrales de ganancia operativa esperada a doce meses, 1979–1987. Ocho puntos 1988–1989 se conservan como controles.
 - FED/LSEG-I/B/E/S: 353 observaciones mensuales tabulares, enero de 1988–mayo de 2017; ganancia implícita = precio del índice / P/G forward.
 - FactSet Earnings Insight: cada informe por su fecha efectiva, semanal o bi-semanal.
-- FRED, series DGS1 y DGS10: rendimientos diarios de Treasury a uno y diez años; se conservan en `data/sp500_ust10y.csv`. La curva nominal Svensson de la Reserva Federal aporta tasas cero cupón para derivar tasas forward a un año y se conserva en `data/sp500_treasury_forward_curve.csv`.
+- FRED, series DGS1 y DGS10: rendimientos diarios de Treasury a uno y diez años; se conservan en `data/sp500_ust10y.csv`. Para proyectar la tasa de referencia se consulta el feed XML diario oficial del U.S. Treasury (`daily_treasury_yield_curve`) y sus rendimientos par de 6 meses, 1, 2, 3, 5, 7, 10, 20 y 30 años. En `data/sp500_treasury_forward_curve.csv` se guardan los forwards derivados mediante bootstrap semestral, con interpolación lineal entre vencimientos publicados.
 - Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS1/DGS10 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
 - Si FactSet no identifica cierre de mercado y no existe LSEG mensual para ese mes, se toma el EPS del último informe FactSet publicado dentro del mes y se lo ancla al último cierre mensual verificado de ^GSPC y DGS1/DGS10. La fecha del informe se conserva por separado; es una observación mensual con rezago de publicación explícito, no un cierre FactSet atribuido.
 - No se arrastra DGS1/DGS10 entre días ni se rellenan feriados: precio y tasa seleccionada deben coincidir en el mismo cierre; si falta cualquiera, la Brecha correspondiente queda vacía.
+- La curva publicada por el Tesoro es una curva de rendimientos par, no una curva cero cupón ni una previsión. La aplicación obtiene factores de descuento por bootstrap de cupones semestrales y deriva dos tasas forward: 1Y–2Y para UST1Y y 1Y–11Y para UST10Y. Se interpolan linealmente los rendimientos par entre vencimientos publicados; el cálculo es una aproximación transparente propia y no replica exactamente el método monotone-convex del Tesoro.
 - Solapamiento FED/LSEG–FactSet: 113 meses almacenados como controles, sin duplicar la serie principal.
 
 Yardeni tiene una definición operativa y una digitalización aproximada; FED/LSEG y FactSet reflejan consenso agregado forward. No se aplican factores de calibración entre fuentes.
@@ -49,6 +50,7 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - FactSet Earnings Insight: https://www.factset.com/earningsinsight
 - Yahoo Finance, S&P 500 ^GSPC: https://finance.yahoo.com/quote/%5EGSPC/history/
 - FRED, Market Yield on U.S. Treasury Securities at 1-Year Constant Maturity (DGS1): https://fred.stlouisfed.org/series/DGS1; DGS10: https://fred.stlouisfed.org/series/DGS10
-- Reserva Federal, Nominal Yield Curve (Svensson): https://www.federalreserve.gov/data/yield-curve-tables/feds200628_1.html
+- U.S. Treasury, Daily Treasury Par Yield Curve Rates y feed XML: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve y https://home.treasury.gov/treasury-daily-interest-rate-xml-feed
+- U.S. Treasury, Yield Curve Methodology: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/yield-curve-methodology
 
 `docs/index.html` se genera exclusivamente mediante `actualizar.py`.
