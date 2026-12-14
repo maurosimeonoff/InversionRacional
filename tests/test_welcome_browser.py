@@ -760,8 +760,26 @@ class TestWelcomeBrowser(unittest.TestCase):
             page.locator("#nav7").click()
             self.assertFalse(page.locator("#p7").evaluate("el => el.hidden"))
             self.assertIn("Consultando publicaciones oficiales", page.locator("#narrativaState").inner_text())
-            self.assertGreater(page.locator("#p7 .narrativa-table-wrap").evaluate(
-                "el => el.getBoundingClientRect().height"), 250)
+            medidas_noticias = page.evaluate("""() => {
+                const rect = el => {
+                    if (!el) return null;
+                    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+                    return {x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,
+                        position:s.position,minHeight:s.minHeight,heightCSS:s.height,flex:s.flex,
+                        hidden:!!el.hidden,overflow:s.overflow};
+                };
+                const w=document.getElementById('w'), nav=document.querySelector('.nav');
+                const pages=document.querySelector('.pages'), p7=document.getElementById('p7');
+                return {
+                    viewport:{width:innerWidth,height:innerHeight},
+                    root:rect(w),nav:rect(nav),pages:rect(pages),p7:rect(p7),
+                    narrative:rect(p7.querySelector('.narrativa-view')||p7),
+                    children:[...p7.children].map(el=>({tag:el.tagName,id:el.id,cls:el.className,box:rect(el)})),
+                    wrap:rect(p7.querySelector('.narrativa-table-wrap')),
+                    panels:['p1','p2','p4','p5','p6','p7'].map(id=>({id,box:rect(document.getElementById(id))}))
+                };
+            }""")
+            self.assertGreater(medidas_noticias["wrap"]["height"], 250, medidas_noticias)
 
         page.evaluate("window.__irReleaseNarrative()")
         page.wait_for_function(
