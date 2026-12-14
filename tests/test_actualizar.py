@@ -3163,10 +3163,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("AYUDA_PANTALLAS", source)
         self.assertIn("<li><b>Cartera:</b>", source)
         self.assertIn("Igual reparte el capital en 34/33/33.", source)
-        self.assertIn("puede compartir su propiedad con otros accionistas", source)
-        self.assertIn("ni se define mediante un porcentaje único", source)
-        self.assertIn("casas comerciales japonesas son cotizadas", source)
-        self.assertIn("inversiones en acciones", source)
+        self.assertIn("puede tener accionistas minoritarios", source)
+        self.assertIn("Control no implica propiedad económica del 100%", source)
+        self.assertIn("casas comerciales japonesas, por ejemplo, son participaciones bursátiles", source)
         inicio_ayuda = source.index("const AYUDA_PANTALLAS={")
         fin_ayuda = source.index("\n};\nconst ayudaEsc", inicio_ayuda)
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
