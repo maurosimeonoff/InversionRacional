@@ -1129,9 +1129,9 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn("await boton.click(timeout=15000)", source)
         self.assertIn("boton.click()", source)
         self.assertIn("totalNumberOfHoldings", source)
-        self.assertLess(source.index('await pg.goto(LANDINGS[0]'), source.index('pg.on("response", on_resp)'))
-        self.assertLess(source.index('pg.on("response", on_resp)'), source.index('await boton.click(timeout=15000)'))
-        self.assertIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
+        self.assertLess(source.index('pg.on("response", on_resp)'), source.index('await pg.goto(LANDINGS[0]'))
+        self.assertLess(source.index('await pg.goto(LANDINGS[0]'), source.index('await boton.click(timeout=15000)'))
+        self.assertNotIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
 
 class CNBCWebTests(unittest.TestCase):
     def test_espera_y_revalida_hasta_tabla_completa_sin_recargar(self):
@@ -2937,7 +2937,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
-        def evaluar(consulta, momento):
+        def evaluar(consulta, momento, schedule="30 23 * * *"):
             class RelojFijo(DateTime):
                 @classmethod
                 def now(cls, tz=None):
@@ -2959,7 +2959,7 @@ class CacheYRiesgoTests(unittest.TestCase):
                     os.chdir(directorio)
                     with patch.dict(sys.modules, {"datetime": modulo_datetime}), patch.dict(
                         os.environ,
-                        {"EVENT_SCHEDULE": "30 23 * * *", "GITHUB_OUTPUT": salida},
+                        {"EVENT_SCHEDULE": schedule, "GITHUB_OUTPUT": salida},
                     ):
                         exec(script, {})
                 finally:
@@ -2978,6 +2978,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte), "skip=true")
         self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte), "skip=false")
         self.assertEqual(evaluar("11/12/26 21:10 (hora de Buenos Aires)", despues_del_corte), "skip=false")
+        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "30 0 * * *"), "skip=true")
+        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte, "30 0 * * *"), "skip=false")
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.pagina(app.renderizar_payload(app.leer_cache()))
@@ -4321,6 +4323,30 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertEqual(app.validar_vigencia_holdings("2026-12-09", "QQQ"), 2)
             with self.assertRaisesRegex(RuntimeError, "3 ruedas detrás"):
                 app.validar_vigencia_holdings("2026-12-08", "QQQ")
+
+    def test_respaldo_qqq_reconstruye_cache_oficial_y_rechaza_mas_de_dos_ruedas(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        ahora = app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)
+        payload = {
+            "D": {
+                "t": ["AAPL", "MSFT", "__QQQ_SIN_CLASIFICAR_OTRO"],
+                "n": ["Apple Inc", "Microsoft Corp", "QQQ · sin clasificar (otro)"],
+                "q": [60.0, 39.3, 0.5],
+                "cq": 0.2,
+            },
+            "fechas": "<tr><td>QQQ · Invesco</td><td>10/12/26 <span>· 2 d</span></td></tr>",
+            "salvedades": "",
+        }
+        with patch.object(app, "AHORA", ahora):
+            q = app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
+            self.assertEqual(q["fecha"], "2026-12-10")
+            self.assertAlmostEqual(float(q["w"].sum()), 99.8)
+            self.assertAlmostEqual(q["ef"], 0.2)
+            self.assertAlmostEqual(q["desconocido"], 0.5)
+            self.assertIn("fallo transitorio", q["respaldo_error"])
+            payload["fechas"] = "<tr><td>QQQ · Invesco</td><td>08/12/26</td></tr>"
+            with self.assertRaisesRegex(RuntimeError, "3 ruedas detrás"):
+                app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
 
 
 if __name__ == "__main__":
