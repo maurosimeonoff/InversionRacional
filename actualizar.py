@@ -7384,10 +7384,10 @@ function drawSPX(){
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
   margin:{l:59,r:132,t:34,b:43},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'}},
-  xaxis:{type:'date',range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
+  xaxis:{type:'date',domain:[0,0.84],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.91,title:{text:'Brecha (%)',font:{size:11,color:'#45C17A'}},tickformat:'.0f',ticksuffix:'%',zeroline:true,zerolinecolor:'#8B8293',zerolinewidth:1,gridcolor:'rgba(0,0,0,0)',linecolor:'#45C17A',tickfont:{size:10,color:'#75D69B'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:1,title:{text:'UST1Y (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,title:{text:'Brecha (%)',font:{size:11,color:'#45C17A'}},tickformat:'.0f',ticksuffix:'%',zeroline:true,zerolinecolor:'#8B8293',zerolinewidth:1,gridcolor:'rgba(0,0,0,0)',linecolor:'#45C17A',tickfont:{size:10,color:'#75D69B'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,title:{text:'UST1Y (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-brecha-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
  },cfg);
