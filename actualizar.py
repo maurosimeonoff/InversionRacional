@@ -7454,6 +7454,7 @@ function drawSPX(){
  const showProjection=SPX_RANGE.to>=latest;
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const brechaProjection=showProjection?(SPX.brecha_projection||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r[brechaKey]))):[];
+ const forwardRateRows=brechaProjection.filter(r=>r[tasaKey]!==null&&r[tasaKey]!==undefined&&Number.isFinite(Number(r[tasaKey])));
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
@@ -7522,6 +7523,15 @@ function drawSPX(){
  }
  if(ustRows.length){
   traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r[tasaKey])),name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST'+tenor.toUpperCase()+': %{y:.2f}%<extra></extra>'});
+ }
+ if(forwardRateRows.length){
+  const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
+  const fechaForward=SPX.forward_curve?.date||'s/d';
+  traces.push({x:forwardRateRows.map(r=>r.date),y:forwardRateRows.map(r=>Number(r[tasaKey])),
+   customdata:forwardRateRows.map(()=>[fuenteForward,fechaForward]),
+   name:'UST'+tenor.toUpperCase()+' · forward implícito',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',
+   line:{color:'#F2C14E',width:2,dash:'dot'},
+   hovertemplate:'Tasa de referencia proyectada: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
  }
  if(brechaProjection.length){
   traces.push({x:brechaProjection.map(r=>r.date),y:brechaProjection.map(r=>Number(r[brechaKey])),
@@ -8434,11 +8444,13 @@ def actualizar_tasa_ust10y_sp500():
         if os.path.isfile(SP500_FORWARD_CURVE_CSV):
             try:
                 cache = pd.read_csv(SP500_FORWARD_CURVE_CSV)
+                fechas_cache = pd.to_datetime(cache["fecha"], errors="coerce")
+                ultima_cache = fechas_cache.max()
                 cache_tesoro_valida = (
                     {"fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct", "curve_source"}.issubset(cache.columns)
                     and cache["curve_source"].astype(str).str.startswith("U.S. Treasury").all()
-                    and pd.to_datetime(cache["fecha"], errors="coerce").max() is not pd.NaT
-                    and pd.to_datetime(cache["fecha"], errors="coerce").max() >= pd.Timestamp(fecha_minima)
+                    and pd.notna(ultima_cache)
+                    and ultima_cache >= pd.Timestamp(fecha_minima)
                 )
             except Exception:
                 cache_tesoro_valida = False
