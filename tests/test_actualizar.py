@@ -959,22 +959,27 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 {"effectiveDate": self.FECHA, "totalNumberOfHoldings": 106, "holdings": holdings[:10]}
             )
 
-    def test_qqq_prioriza_api_oficial_directa_sobre_navegador(self):
+    def test_qqq_compara_fuentes_oficiales_y_elige_fecha_efectiva_mas_reciente(self):
+        async def web(_nav):
+            return "tabla web", "2026-12-11"
+
         async def run():
             return await app.qqq_total(object(), asyncio.get_running_loop())
 
-        fecha_simulada = app.datetime(2026, 11, 18, 18, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=("tabla", self.FECHA)
+            app, "qqq_api", return_value=("tabla api", "2026-12-10")
         ) as api, patch.object(
-            app, "qqq_web", side_effect=AssertionError("No debe abrir navegador si la API responde")
-        ) as web:
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=("tabla csv", "2026-12-09")
+        ) as csv:
             tabla, fecha = asyncio.run(run())
 
-        self.assertEqual(tabla, "tabla")
-        self.assertEqual(fecha, self.FECHA)
+        self.assertEqual(tabla, "tabla web")
+        self.assertEqual(fecha, "2026-12-11")
         api.assert_called_once()
-        web.assert_not_called()
+        csv.assert_called_once()
 
     def test_api_deriva_dividendos_pendientes_si_los_pesos_conocidos_ya_suman_100(self):
         holdings = [
@@ -2953,12 +2958,17 @@ class CacheYRiesgoTests(unittest.TestCase):
                 with open(salida, encoding="utf-8") as archivo:
                     return archivo.read().strip()
 
-        # El segundo cron puede llegar después de medianoche: se compara con el último corte 18:30 vencido.
-        ahora = DateTime(2026, 12, 10, 3, 5)
-        self.assertEqual(evaluar("10/12/26 02:55 (hora de Buenos Aires)", ahora), "skip=true")
-        self.assertEqual(evaluar("09/12/26 20:00 (hora de Buenos Aires)", ahora), "skip=true")
-        self.assertEqual(evaluar("09/12/26 17:45 (hora de Buenos Aires)", ahora), "skip=false")
-        self.assertEqual(evaluar("10/12/26 03:10 (hora de Buenos Aires)", ahora), "skip=false")
+        # Una publicación matutina o la primera de las 18:30 no omite la segunda consulta.
+        madrugada = DateTime(2026, 12, 10, 3, 5)
+        self.assertEqual(evaluar("10/12/26 02:55 (hora de Buenos Aires)", madrugada), "skip=false")
+        self.assertEqual(evaluar("09/12/26 20:00 (hora de Buenos Aires)", madrugada), "skip=false")
+        self.assertEqual(evaluar("09/12/26 22:00 (hora de Buenos Aires)", madrugada), "skip=false")
+        self.assertEqual(evaluar("10/12/26 03:10 (hora de Buenos Aires)", madrugada), "skip=false")
+
+        despues_del_corte = DateTime(2026, 12, 10, 21, 5)
+        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte), "skip=true")
+        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte), "skip=false")
+        self.assertEqual(evaluar("11/12/26 21:10 (hora de Buenos Aires)", despues_del_corte), "skip=false")
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.pagina(app.renderizar_payload(app.leer_cache()))
@@ -4257,13 +4267,15 @@ class GananciasSP500Tests(unittest.TestCase):
 
 
 class VigenciaHoldingsTests(unittest.TestCase):
-    def test_acepta_el_ultimo_archivo_diario_y_rechaza_dos_ruedas_de_retraso(self):
+    def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         ahora = app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)
         with patch.object(app, "AHORA", ahora):
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-11", "SPY"), 0)
             self.assertEqual(app.validar_vigencia_holdings("2026-12-10", "SPY"), 1)
-            with self.assertRaisesRegex(RuntimeError, "2 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-09", "QQQ")
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-09", "QQQ"), 2)
+            with self.assertRaisesRegex(RuntimeError, "3 ruedas detrás"):
+                app.validar_vigencia_holdings("2026-12-08", "QQQ")
 
 
 if __name__ == "__main__":
