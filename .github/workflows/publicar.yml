@@ -58,6 +58,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-ci.txt
       - run: pip install -q -r requirements-ci.txt
+      - name: Limpiar artefactos previos
+        run: git checkout -- docs data
       - name: Actualizar UST1Y/UST10Y y curva forward
         run: |
           python - <<'PY'
@@ -94,7 +96,6 @@ jobs:
       - name: Regenerar y publicar
         if: github.event_name != 'pull_request'
         run: |
-          git checkout -- docs data   # descarta lo que hayan generado las pruebas
           python actualizar.py --build-from-cache
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
