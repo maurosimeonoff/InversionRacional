@@ -1269,9 +1269,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w #p3 .method-sources td{overflow-wrap:anywhere}
 }
 
-/* Ayuda contextual común: acceso superpuesto y modal de una sola pantalla. */
+/* Ayuda contextual: modal superpuesto con cuatro secciones de altura flexible. */
 #w .pages{position:relative}
-#w .screen-help-button{
+.screen-help-button{
  position:absolute;top:7px;right:10px;z-index:140;
  display:grid;place-items:center;width:32px;height:32px;
  border:1px solid #62447C;border-radius:50%;
@@ -1279,9 +1279,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  font:700 17px/1 Inter,ui-sans-serif,system-ui,sans-serif;
  cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.24);
 }
-#w .screen-help-button:hover{border-color:#C58AFF;background:#271A35;color:#FFF}
-#w .screen-help-button:focus-visible{outline:2px solid #C58AFF;outline-offset:3px}
-#w .screen-help-tooltip{
+.screen-help-button:hover{border-color:#C58AFF;background:#271A35;color:#FFF}
+.screen-help-button:focus-visible{outline:2px solid #C58AFF;outline-offset:3px}
+.screen-help-tooltip{
  position:absolute;top:calc(100% + 8px);right:0;z-index:150;
  width:max-content;max-width:min(260px,80vw);padding:7px 10px;
  border:1px solid #493653;border-radius:7px;background:#15111E;
@@ -1290,105 +1290,109 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-3px);
  transition:opacity .14s ease,transform .14s ease,visibility .14s ease;
 }
-#w .screen-help-button:hover .screen-help-tooltip,
-#w .screen-help-button:focus-visible .screen-help-tooltip{
+.screen-help-button:hover .screen-help-tooltip,
+.screen-help-button:focus-visible .screen-help-tooltip{
  opacity:1;visibility:visible;transform:translateY(0)
 }
 #w .section-head{padding-right:43px}
 #w #p4>h1{max-width:calc(100% - 43px)}
-#w .screen-help-backdrop{
+.screen-help-backdrop{
  position:fixed;inset:0;z-index:100000;display:grid;place-items:center;
- padding:clamp(10px,2vw,24px);background:rgba(5,3,9,.76);
+ padding:clamp(10px,1.5vw,20px);background:rgba(5,3,9,.78);
  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
 }
-#w .screen-help-backdrop[hidden]{display:none!important}
-#w .screen-help-dialog{
- position:relative;display:flex;flex-direction:column;
- width:min(1440px,calc(100vw - 32px));
- height:min(860px,calc(100dvh - 32px));min-height:0;overflow:hidden;
- padding:clamp(13px,2vw,25px);
+.screen-help-backdrop[hidden]{display:none!important}
+.screen-help-dialog{
+ box-sizing:border-box;position:relative;display:flex;flex-direction:column;
+ width:min(1280px,calc(100vw - 32px));
+ height:min(760px,calc(100dvh - 32px));min-width:0;min-height:0;overflow:hidden;
+ padding:clamp(12px,1.2vw,19px);
  border:1px solid #493653;border-radius:15px;
  background:linear-gradient(145deg,#191421 0%,#0C0A11 100%);
  color:#F5F1FA;box-shadow:0 24px 90px rgba(0,0,0,.62);
 }
-#w .screen-help-header{
+.screen-help-header{
  display:flex;flex:0 0 auto;align-items:flex-start;justify-content:space-between;
- gap:18px;min-width:0;padding:0 45px 12px 0;
+ gap:18px;min-width:0;padding:0 47px 10px 0;
  border-bottom:1px solid rgba(197,138,255,.22);
 }
-#w .screen-help-heading{min-width:0}
-#w .screen-help-kicker{
+.screen-help-heading{min-width:0}
+.screen-help-kicker{
  display:block;margin:0 0 4px;color:#C58AFF;
  font:750 9px/1.25 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.18em;
 }
-#w .screen-help-header h2{
- margin:0;color:#FFF;font:650 clamp(18px,2vw,25px)/1.15 Inter,ui-sans-serif,system-ui,sans-serif;
+.screen-help-header h2{
+ margin:0;color:#FFF;font:650 clamp(19px,1.7vw,24px)/1.15 Inter,ui-sans-serif,system-ui,sans-serif;
  letter-spacing:-.025em;text-transform:none;
 }
-#w .screen-help-header p{
+.screen-help-header p{
  margin:5px 0 0;color:#BFB4CC;
- font:400 clamp(10px,.9vw,12px)/1.35 Inter,ui-sans-serif,system-ui,sans-serif;
+ font:400 clamp(11px,.85vw,12px)/1.3 Inter,ui-sans-serif,system-ui,sans-serif;
 }
-#w .screen-help-close{
+.screen-help-close{
  position:absolute;top:11px;right:12px;z-index:2;
  display:grid;place-items:center;width:32px;height:32px;padding:0;
  border:1px solid #62447C;border-radius:50%;background:#21192B;color:#FFF;
  font:400 24px/1 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;
 }
-#w .screen-help-close:hover{background:#A100FF;border-color:#C58AFF}
-#w .screen-help-grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,1.1vw,14px);
- flex:1 1 auto;min-height:0;padding-top:clamp(9px,1.2vw,15px);overflow:hidden;
+.screen-help-close:hover{background:#A100FF;border-color:#C58AFF}
+.screen-help-grid{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,max-content);
+ gap:clamp(6px,.7vh,9px);align-content:start;
+ flex:1 1 auto;min-height:0;padding-top:clamp(8px,1vh,12px);overflow:visible;
 }
-#w .screen-help-card{
- min-width:0;min-height:0;overflow:hidden;padding:clamp(9px,1.15vw,15px);
+.screen-help-card{
+ display:grid;grid-template-columns:minmax(145px,190px) minmax(0,1fr);
+ align-items:start;gap:clamp(12px,1.3vw,18px);
+ min-width:0;min-height:0;overflow:visible;padding:9px clamp(10px,1.1vw,15px);
  border:1px solid #34283F;border-left:2px solid #754A91;border-radius:9px;
  background:rgba(24,19,31,.86);
 }
-#w .screen-help-card h3{
- margin:0 0 7px;color:#D5A9FF;
- font:750 clamp(9px,.82vw,11px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
- letter-spacing:.055em;text-transform:uppercase;
+.screen-help-card h3{
+ align-self:start;margin:2px 0 0;color:#D5A9FF;
+ font:750 clamp(11px,.9vw,12.5px)/1.28 Inter,ui-sans-serif,system-ui,sans-serif;
+ letter-spacing:.025em;text-transform:none;
 }
-#w .screen-help-card p,#w .screen-help-card li{
- margin:0 0 5px;color:#DED7E6;
- font:400 clamp(9px,.82vw,12px)/1.42 Inter,ui-sans-serif,system-ui,sans-serif;
+.screen-help-card-body{min-width:0;color:#DED7E6}
+.screen-help-card-body p,
+.screen-help-card-body li{
+ margin:0;color:#DED7E6;
+ font:400 clamp(11px,.88vw,12px)/1.34 Inter,ui-sans-serif,system-ui,sans-serif;
  overflow-wrap:anywhere;
 }
-#w .screen-help-card ul{margin:0;padding:0 0 0 15px}
-#w .screen-help-card li{padding-left:1px}
-#w .screen-help-card b{color:#FFF;font-weight:700}
-#w .screen-help-card a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.35)}
-#w .screen-help-card a:hover{color:#FFF;border-color:#FFF}
+.screen-help-card-body p{margin-top:5px}
+.screen-help-card-body p:first-child{margin-top:0}
+.screen-help-card-body ul{display:grid;gap:4px;margin:0;padding:0 0 0 16px}
+.screen-help-card-body li{padding-left:1px}
+.screen-help-card-body li::marker{color:#A98BC4}
+.screen-help-card-body b{color:#FFF;font-weight:750}
+.screen-help-card-body a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.35)}
+.screen-help-card-body a:hover{color:#FFF;border-color:#FFF}
+@media(max-height:700px) and (min-width:761px){
+ .screen-help-dialog{height:calc(100dvh - 24px);padding:10px 12px}
+ .screen-help-header{padding-bottom:7px}
+ .screen-help-header h2{font-size:19px}
+ .screen-help-header p{font-size:10.5px}
+ .screen-help-grid{gap:5px;padding-top:7px}
+ .screen-help-card{padding:7px 10px;gap:12px}
+ .screen-help-card h3{font-size:10.8px}
+ .screen-help-card-body p,.screen-help-card-body li{font-size:10.8px;line-height:1.25}
+ .screen-help-card-body ul{gap:3px}
+}
 @media(max-width:760px){
- #w .screen-help-dialog{width:calc(100vw - 20px);height:calc(100dvh - 20px);padding:11px;border-radius:12px}
- #w .screen-help-grid{gap:6px;padding-top:8px}
- #w .screen-help-card{padding:7px}
- #w .screen-help-card h3{font-size:9px;margin-bottom:5px}
- #w .screen-help-card p,#w .screen-help-card li{font-size:9px;line-height:1.32;margin-bottom:4px}
- #w .screen-help-header{padding-bottom:8px}
- #w .screen-help-header h2{font-size:17px}
- #w .screen-help-header p{font-size:9.5px}
+ .screen-help-dialog{
+  width:calc(100vw - 20px);height:calc(100dvh - 20px);padding:11px;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;
+ }
+ .screen-help-header{padding-bottom:8px}
+ .screen-help-header h2{font-size:17px}
+ .screen-help-header p{font-size:9.5px}
+ .screen-help-grid{flex:0 0 auto;gap:7px;padding-top:8px;overflow:visible}
+ .screen-help-card{grid-template-columns:minmax(0,1fr);gap:4px;padding:8px}
+ .screen-help-card h3{font-size:10px;margin:0}
+ .screen-help-card-body p,.screen-help-card-body li{font-size:9.5px;line-height:1.3}
 }
-@media(max-height:560px){
- #w .screen-help-dialog{height:calc(100dvh - 16px);padding:9px}
- #w .screen-help-grid{gap:5px;padding-top:6px}
- #w .screen-help-card{padding:6px}
- #w .screen-help-card h3{font-size:8.5px;margin-bottom:3px}
- #w .screen-help-card p,#w .screen-help-card li{font-size:8.5px;line-height:1.22;margin-bottom:3px}
- #w .screen-help-header{padding-bottom:6px}
- #w .screen-help-header h2{font-size:15px}
- #w .screen-help-header p{font-size:9px}
-}
-@media(prefers-reduced-motion:reduce){
- #w .screen-help-tooltip{transition:none}
-}
-
-/* Ayuda contextual: viñetas legibles y separación uniforme entre conceptos. */
-#w .screen-help-card ul{display:flex;flex-direction:column;gap:8px;margin:0;padding:0 0 0 17px}
-#w .screen-help-card li{margin:0;padding-left:1px}
-#w .screen-help-card li::marker{color:#A98BC4}
+@media(prefers-reduced-motion:reduce){.screen-help-tooltip{transition:none}}
 /* Comparativa: barra de control, gráfico héroe y panel lateral en una sola pantalla. */
 #w .pages{container-type:size;container-name:workspace}
 #w #p2{
@@ -2235,12 +2239,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <button id="screenHelpClose" class="screen-help-close" type="button" aria-label="Cerrar ayuda">×</button>
   </header>
   <div class="screen-help-grid">
-   <article class="screen-help-card"><h3>Para qué sirve</h3><div id="screenHelpPurpose"></div></article>
-   <article class="screen-help-card"><h3>Cómo interpretar la información</h3><div id="screenHelpReading"></div></article>
-   <article class="screen-help-card"><h3>Premisas y limitaciones</h3><div id="screenHelpPremises"></div></article>
-   <article class="screen-help-card"><h3>Fuentes y fechas</h3><div id="screenHelpSources"></div><p><a id="screenHelpMethodLink" href="https://github.com/maurosimeonoff/InversionRacional/blob/main/README.md#metodologia-y-criterios-de-calculo" target="_blank" rel="noopener noreferrer">Metodología completa · fórmulas, fuentes y limitaciones</a></p></article>
-  </div>
- </section>
+   <article class="screen-help-card"><h3>Para qué sirve</h3><div class="screen-help-card-body" id="screenHelpPurpose"></div></article>
+   <article class="screen-help-card"><h3>Cómo interpretar la información</h3><div class="screen-help-card-body" id="screenHelpReading"></div></article>
+   <article class="screen-help-card"><h3>Premisas y limitaciones</h3><div class="screen-help-card-body" id="screenHelpPremises"></div></article>
+   <article class="screen-help-card"><h3>Fuentes y fechas</h3><div class="screen-help-card-body"><div id="screenHelpSources"></div><p><a id="screenHelpMethodLink" href="https://github.com/maurosimeonoff/InversionRacional/blob/main/README.md#metodologia-y-criterios-de-calculo" target="_blank" rel="noopener noreferrer">Metodología completa · fórmulas, fuentes y limitaciones</a></p></div></article>
+  </div> </section>
 </div>
 
 </div>
@@ -2318,9 +2321,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='74de7557bf061a62f970138a4ec4e0f0e8cf747e90983b459e8b7772f4651315';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=74de7557bf061a62f970138a4ec4e0f0e8cf747e90983b459e8b7772f4651315';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=74de7557bf061a62f970138a4ec4e0f0e8cf747e90983b459e8b7772f4651315';
+const PAYLOAD_SHA256='449d9ebc12f20b6fdc00e7e8d743cff5c8ec4910d5c1ff1cd45eec1da772bdc8';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=449d9ebc12f20b6fdc00e7e8d743cff5c8ec4910d5c1ff1cd45eec1da772bdc8';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=449d9ebc12f20b6fdc00e7e8d743cff5c8ec4910d5c1ff1cd45eec1da772bdc8';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2408,9 +2411,9 @@ const AYUDA_PANTALLAS={
   4:{
     titulo:'Privados',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
-    para:'<ul><li>El directorio reúne los negocios que Berkshire identifica y enlaza en su sitio oficial; cada nombre abre su referencia corporativa.</li><li>Una subsidiaria es un negocio bajo control de Berkshire, que puede compartir su propiedad con otros accionistas.</li></ul>',
-    lectura:'<ul><li>Control no significa propiedad total ni se define mediante un porcentaje único aplicable a todos los casos.</li><li>El directorio agrupa nombres enlazados; no equivale a un inventario completo de sociedades legales ni a un mapa de participaciones.</li></ul>',
-    premisas:'<ul><li>Las participaciones sin control, como asociadas, negocios conjuntos y acciones cotizadas, quedan fuera; las casas comerciales japonesas son cotizadas y aparecen entre las inversiones en acciones.</li><li>Es un directorio, no una valuación: no informa ventas, valor de mercado ni el porcentaje económico exacto de Berkshire en cada negocio.</li></ul>'
+    para:'<ul><li>Cada nombre abre la referencia corporativa que Berkshire publica en su directorio.</li><li>Una subsidiaria está bajo control de Berkshire y puede compartir su propiedad con otros accionistas.</li></ul>',
+    lectura:'<ul><li>Control no equivale a propiedad total ni se define mediante un porcentaje único.</li><li>El listado refleja nombres enlazados, no todas las sociedades legales ni cada participación.</li></ul>',
+    premisas:'<ul><li>Las asociadas y negocios conjuntos quedan fuera; las casas comerciales japonesas son cotizadas y aparecen entre las inversiones en acciones.</li><li>Es un directorio, no una valuación: no informa ventas, valor de mercado ni porcentaje económico exacto.</li></ul>'
   },
   5:{
     titulo:'Resultados de Berkshire Hathaway',
@@ -2422,16 +2425,16 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
-    para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>La escala logarítmica del precio y de la ganancia futura permanece fija. El selector de tasa cambia la Brecha entre UST1Y y UST10Y.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura. La Brecha aparece en el segundo eje y la tasa seleccionada en el tercero. Las franjas verticales suaves rojas y verdes señalan zonas relativamente caras/baratas según los percentiles elegidos.</li><li>Configurá límites y ventana acumulada o móvil de 5/10 años; los estadísticos empiezan con la primera observación mensual. «Estadísticos» los muestra u oculta. La Brecha se proyecta a doce meses interpolando hacia la tasa forward implícita de la curva Svensson de la Fed, no como pronóstico oficial.</li></ul>',
-    premisas:'<ul><li>Yardeni 1979–1987 inicia los estadísticos con observaciones trimestrales aproximadas, identificadas en el cursor. Desde 1988 se usa FED/LSEG mensual y FactSet cuando coincide un mes; la frecuencia comparable mensual domina el histórico posterior.</li><li>Todos los cálculos utilizan solo datos disponibles hasta cada fecha. La continuidad visual no agrega observaciones ni introduce información futura.</li></ul>'
+    para:'<ul><li>Compará el precio del S&P 500 con su ganancia esperada a doce meses.</li><li>Elegí UST 1Y o 10Y y ajustá los percentiles que delimitan las zonas relativamente caras y baratas.</li></ul>',
+    lectura:'<ul><li>Precio y ganancia futura usan escala logarítmica. La Brecha resta a la ganancia esperada la tasa seleccionada.</li><li>Las franjas verdes y rojas marcan señales según percentiles y ventana elegidos. «Estadísticos» muestra medias, mediana y percentiles.</li></ul>',
+    premisas:'<ul><li>La Brecha proyectada interpola la tasa elegida hacia un forward implícito derivado de la curva par diaria del Tesoro mediante bootstrap semestral; es un escenario matemático, no un pronóstico oficial.</li><li>El histórico combina datos trimestrales aproximados de Yardeni (1979–1987) con series mensuales FED/LSEG y FactSet desde 1988. Cada fecha usa solo información disponible entonces.</li></ul>'
   },
   7:{
     titulo:'Noticias de cartera',
     bajada:'Publicaciones primarias y oficiales relacionadas con Berkshire, el S&P 500, el Nasdaq-100 y sus principales emisores.',
-    para:'<ul><li>Se siguen comunicados de Berkshire Hathaway, S&P Global, Nasdaq, Reserva Federal y BLS, junto con novedades financieras y de gobierno corporativo de emisores relevantes como NVIDIA, Meta, Apple y Microsoft.</li><li>Cada publicación se resume en una sola oración en castellano, con organismo, fecha y enlace al texto original.</li></ul>',
-    lectura:'<ul><li>BRK identifica noticias de Berkshire; SPY, hechos del S&P 500 o de compañías relevantes de ese universo; QQQ, novedades del Nasdaq-100 o de emisores relevantes de ese índice; las publicaciones macro se vinculan con los tres.</li><li>La lista se ordena cronológicamente y no asigna puntajes de atención ni interpreta movimientos de precios.</li></ul>',
-    premisas:'<ul><li>La ventana es de 24 horas cuando la fuente informa fecha y hora; las publicaciones que solo indican fecha se aceptan únicamente si corresponden al día de la captura y se muestran sin horario.</li><li>Los emisores seguidos son una selección representativa, no todas las tenencias ni sus ponderaciones actuales; una publicación oficial acredita un hecho comunicado, no su impacto futuro en la cotización.</li></ul>'
+    para:'<ul><li>Reúne comunicados de Berkshire, S&P Global, Nasdaq, la Fed y BLS, además de novedades de emisores relevantes.</li><li>Cada fila resume un hecho en castellano e incluye organismo, fecha y enlace al texto original.</li></ul>',
+    lectura:'<ul><li>BRK, SPY y QQQ identifican el ámbito al que se vincula cada hecho; las publicaciones macro pueden aplicar a los tres.</li><li>La lista sigue orden cronológico: no puntúa noticias ni atribuye causalidad a los precios.</li></ul>',
+    premisas:'<ul><li>Se priorizan publicaciones de las últimas 24 horas; las fuentes sin horario se aceptan solo si corresponden al día de captura.</li><li>Los emisores seguidos son una selección representativa. Un comunicado oficial acredita lo publicado, no su impacto bursátil.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -2495,13 +2498,11 @@ function ayudaFuentes(n){
       ['New York Times','https://rss.nytimes.com/services/xml/rss/nyt/Business.xml'],
       ['Federal Reserve','https://www.federalreserve.gov/feeds/press_all.xml']
     ];
+
     return '<ul>'+
-      '<li>'+urls.slice(0,4).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'. '+urls.slice(4,8).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'.</li>'+
-      '<li>'+urls.slice(8).map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'. Son 12 canales de 11 grupos editoriales; WSJ y MarketWatch comparten grupo (Dow Jones).</li>'+
-      '<li>Reuters y AP se identifican por el dominio del editor informado en el RSS de Google News, no por la URL intermediaria ni por una ruta específica del artículo.</li>'+
-      '<li>Se filtran noticias publicadas en las últimas 24 horas. Se intenta leer el cuerpo público de hasta 60 notas, sin eludir bloqueos ni muros de pago; si no está accesible se usa la bajada RSS y, en último término, el titular.</li>'+
-      '<li>C = cuerpo, B = bajada, T = titular. El cuerpo solo se usa en memoria. Se publican conclusiones breves, medios y enlaces, nunca el texto del artículo. La persistencia usa un histórico interno móvil de hasta 30 días.</li>'+
-      '<li>Actualización independiente de la cartera: dos cortes diarios. Último corte: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires).</li>'+
+      '<li>Canales: '+urls.map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'. Son 12 canales de 11 grupos editoriales; WSJ y MarketWatch comparten grupo.</li>'+
+      '<li>Se filtran publicaciones de las últimas 24 horas. Reuters y AP se atribuyen al editor informado en Google News, no al dominio intermediario.</li>'+
+      '<li>Se intenta leer el texto público de hasta 60 notas, sin eludir bloqueos; si no está disponible se usa la bajada RSS o el titular. Se publican síntesis y enlaces, no artículos completos. Último corte: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires).</li>'+
       '</ul>';
   }
   return '<ul>'+
@@ -4631,6 +4632,7 @@ function drawSPX(){
  const showProjection=SPX_RANGE.to>=latest;
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const brechaProjection=showProjection?(SPX.brecha_projection||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r[brechaKey]))):[];
+ const forwardRateRows=brechaProjection.filter(r=>r[tasaKey]!==null&&r[tasaKey]!==undefined&&Number.isFinite(Number(r[tasaKey])));
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
@@ -4699,6 +4701,15 @@ function drawSPX(){
  }
  if(ustRows.length){
   traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r[tasaKey])),name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST'+tenor.toUpperCase()+': %{y:.2f}%<extra></extra>'});
+ }
+ if(forwardRateRows.length){
+  const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
+  const fechaForward=SPX.forward_curve?.date||'s/d';
+  traces.push({x:forwardRateRows.map(r=>r.date),y:forwardRateRows.map(r=>Number(r[tasaKey])),
+   customdata:forwardRateRows.map(()=>[fuenteForward,fechaForward]),
+   name:'UST'+tenor.toUpperCase()+' · forward implícito',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',
+   line:{color:'#F2C14E',width:2,dash:'dot'},
+   hovertemplate:'Tasa de referencia proyectada: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
  }
  if(brechaProjection.length){
   traces.push({x:brechaProjection.map(r=>r.date),y:brechaProjection.map(r=>Number(r[brechaKey])),
