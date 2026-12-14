@@ -3967,7 +3967,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals{display:flex;align-items:center;gap:5px;flex:0 1 auto;flex-wrap:wrap;min-width:0}
 #w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:9.5px;white-space:nowrap}
 #w #p6 .spx-signals input,#w #p6 .spx-signals select{height:22px;min-width:0;padding:2px 4px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#F0EAF5;font:600 9.5px var(--font-ui),sans-serif}
-#w #p6 .spx-signals input[type=number]{width:39px;font-variant-numeric:tabular-nums}
+#w #p6 .spx-signals input[type=number]{width:52px;min-width:52px;font-variant-numeric:tabular-nums}
 #w #p6 .spx-signals select{max-width:142px}
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
@@ -7402,14 +7402,19 @@ function conectarControlesSPX(){
   const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
  }));
  document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);marcarPreferenciaSPX();}));
- ['spxCheapPct','spxExpensivePct','spxUstTenor','spxStatsWindow'].forEach(id=>{
-  $(id).addEventListener('change',()=>{
-   const p=valoresParametrosSPX();
-   if(id==='spxCheapPct'&&p.cheapPct<=p.expensivePct){$('spxCheapPct').value='80';}
-   if(id==='spxExpensivePct'&&p.expensivePct>=p.cheapPct){$('spxExpensivePct').value='20';}
+ ['spxCheapPct','spxExpensivePct'].forEach(id=>{
+  $(id).addEventListener('input',()=>{
+   const input=$(id),valor=Number(input.value);
+   if(input.value===''||!Number.isFinite(valor))return;
+   const cheap=Number($('spxCheapPct').value),expensive=Number($('spxExpensivePct').value);
+   if(id==='spxCheapPct'&&valor<=expensive){input.value=String(Math.min(99,expensive+1));}
+   if(id==='spxExpensivePct'&&valor>=cheap){input.value=String(Math.max(1,cheap-1));}
    marcarPreferenciaSPX();if(tab===6)drawSPX();
   });
  });
+ ['spxUstTenor','spxStatsWindow'].forEach(id=>$(id).addEventListener('change',()=>{
+  marcarPreferenciaSPX();if(tab===6)drawSPX();
+ }));
  $('spxStatsToggle').addEventListener('click',()=>{
   const boton=$('spxStatsToggle'),visible=boton.getAttribute('aria-pressed')!=='true';
   boton.setAttribute('aria-pressed',visible?'true':'false');boton.classList.toggle('on',visible);
@@ -7451,10 +7456,9 @@ function drawSPX(){
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const brechaRows=rows.filter(r=>r[brechaKey]!==null&&r[brechaKey]!==undefined&&Number.isFinite(Number(r[brechaKey])));
- const ustSeries=tenor==='1y'?(SPX.ust1y_series||[]):(SPX.ust10y_series||[]);
- const ustRows=ustSeries.filter(r=>entre(r)&&Number.isFinite(Number(r[tasaKey]))).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const band=SPX.brecha_band||{};
- const bandRows=(band[bandKey]||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const allBandRows=(band[bandKey]||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const bandRows=allBandRows.filter(entre);
  if(!rows.length||!prices.length){
   $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
   Plotly.react('spxCombined',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'},{displayModeBar:false,responsive:true});
@@ -7517,15 +7521,25 @@ function drawSPX(){
   traces.push({x:[],y:[],name:'Relativamente cara ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
   traces.push({x:[],y:[],name:'Relativamente barata ≥P'+parametros.cheapPct,type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#45C17A',width:8},hoverinfo:'skip'});
   if(parametros.showStats){
+   const cuantilo=(valores,p)=>{
+    if(!valores.length)return null;
+    const orden=valores.slice().sort((a,b)=>a-b),pos=(orden.length-1)*p,base=Math.floor(pos),resto=pos-base;
+    return orden[base]+(orden[Math.min(base+1,orden.length-1)]-orden[base])*resto;
+   };
    const referencias=[
-    ['p10','P10 histórico','p10','#8E69B3','dot'],
-    ['p50','Mediana histórica','p50','#C9B3DD','dash'],
-    ['p90','P90 histórico','p90','#E0B7F3','dot'],
+    ['p'+parametros.expensivePct,'P'+parametros.expensivePct+' histórico',parametros.expensivePct/100,'#8E69B3','dot'],
+    ['p50','Mediana histórica · P50',0.5,'#C9B3DD','dash'],
+    ['p'+parametros.cheapPct,'P'+parametros.cheapPct+' histórico',parametros.cheapPct/100,'#E0B7F3','dot'],
     ['mean','Media histórica','mean','#E4AD58','dashdot']
    ];
-   for(const [key,label,statKey,color,dash] of referencias){
-    const puntos=bandRows.map(r=>({date:r.date,stat:r['stats_'+parametros.statsWindow]?.[statKey],count:r['stats_'+parametros.statsWindow]?.count}))
-     .filter(r=>r.stat!==null&&r.stat!==undefined&&Number.isFinite(Number(r.stat)));
+   for(const [key,label,quantile,color,dash] of referencias){
+    const puntos=bandRows.map(r=>{
+     const corte=parametros.statsWindow==='total'?null:new Date(r.date+'T00:00:00Z');
+     if(corte)corte.setUTCFullYear(corte.getUTCFullYear()-(parametros.statsWindow==='5y'?5:10));
+     const muestra=allBandRows.filter(h=>h.date<=r.date&&(!corte||h.date>corte.toISOString().slice(0,10))).map(h=>Number(h.brecha_pp));
+     const stat=quantile==='mean'?(muestra.length?muestra.reduce((a,b)=>a+b,0)/muestra.length:null):cuantilo(muestra,quantile);
+     return {date:r.date,stat,count:muestra.length};
+    }).filter(r=>r.stat!==null&&r.stat!==undefined&&Number.isFinite(Number(r.stat)));
     if(!puntos.length)continue;
     traces.push({x:puntos.map(r=>r.date),y:puntos.map(r=>Number(r.stat)),customdata:puntos.map(r=>r.count),
      name:label+' · '+(parametros.statsWindow==='total'?'total':parametros.statsWindow),
@@ -7534,17 +7548,14 @@ function drawSPX(){
    }
   }
  }
- if(ustRows.length){
-  traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r[tasaKey])),name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST'+tenor.toUpperCase()+': %{y:.2f}%<extra></extra>'});
- }
  if(forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
   const fechaForward=SPX.forward_curve?.date||'s/d';
   traces.push({x:forwardRateRows.map(r=>r.date),y:forwardRateRows.map(r=>Number(r[tasaKey])),
    customdata:forwardRateRows.map(()=>[fuenteForward,fechaForward]),
-   name:'Proyección UST'+tenor.toUpperCase()+' · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',showlegend:false,legendgroup:'tasa',
+   name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
    line:{color:'#F2C14E',width:2,dash:'dot'},
-   hovertemplate:'Tasa de referencia proyectada: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
+   hovertemplate:'UST'+tenor.toUpperCase()+' proyectada: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
  }
  if(brechaProjection.length){
   traces.push({x:brechaProjection.map(r=>r.date),y:brechaProjection.map(r=>Number(r[brechaKey])),
