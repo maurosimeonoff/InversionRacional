@@ -3,7 +3,8 @@ name: Actualizar cartera global
 on:
   schedule:
     - cron: "30 21 * * *"     # 18:30 en Buenos Aires: revisión diaria después del cierre de EE. UU.
-    - cron: "30 23 * * *"     # 20:30 en Buenos Aires: segundo intento si falló la primera actualización
+    - cron: "30 23 * * *"     # 20:30 en Buenos Aires: segundo intento si faltan publicaciones nuevas
+    - cron: "30 0 * * *"      # 21:30 en Buenos Aires: último reintento del día
   workflow_dispatch:           # ejecución manual desde la pestaña Actions; conviene hacerlo después del cierre
   push:
     paths:
@@ -45,7 +46,7 @@ jobs:
           from zoneinfo import ZoneInfo
 
           saltar = False
-          if os.environ.get("EVENT_SCHEDULE") == "30 23 * * *":
+          if os.environ.get("EVENT_SCHEDULE") in ("30 23 * * *", "30 0 * * *"):
               try:
                   with open("docs/ultima_publicacion.json", encoding="utf-8") as archivo:
                       meta = json.load(archivo).get("meta", {})
@@ -102,6 +103,7 @@ jobs:
               ),
               VigenciaHoldingsTests: (
                   "test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso",
+                  "test_respaldo_qqq_reconstruye_cache_oficial_y_rechaza_mas_de_dos_ruedas",
               ),
           }
           for clase, nombres in casos.items():
