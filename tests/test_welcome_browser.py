@@ -759,7 +759,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLessEqual(despues["brand"]["bottom"], despues["portrait"]["top"], despues)
         self.assertGreaterEqual(despues["copy"]["top"], despues["portrait"]["bottom"]-1, despues)
         self.assertGreaterEqual(despues["pause"]["top"], despues["copy"]["bottom"], despues)
-        self.assertLessEqual(despues["status"]["top"], despues["pause"]["bottom"], despues)
+        self.assertGreaterEqual(despues["status"]["top"], despues["pause"]["bottom"]-1, despues)
         self.assertGreaterEqual(despues["status"]["bottom"], despues["pause"]["top"], despues)
         self.assertLessEqual(
             page.locator("#finSplashQuote").evaluate("el => el.scrollHeight-el.clientHeight"),
