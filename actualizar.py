@@ -3633,9 +3633,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-brand::after{display:none}
 #w .fin-splash-main{position:relative}
 #w .fin-splash-portrait-column{flex:0 0 auto;transform:none;transition:none}
-#w .fin-splash-kicker{flex-wrap:nowrap;white-space:nowrap;gap:.65em}
-#w .fin-splash-quote-count{flex:0 0 6.5em;min-width:6.5em;justify-content:center}
-#w .fin-splash-quote-count:empty{visibility:hidden}
+#w .fin-splash-kicker{flex-wrap:nowrap;white-space:nowrap;gap:.3em}
+#w .fin-splash-quote-count{flex:0 0 auto;min-width:0;justify-content:flex-start}
+#w .fin-splash-quote-count:empty{flex:0 0 6.5em;min-width:6.5em;visibility:hidden}
 #w .fin-splash-quote-text{animation-delay:.12s}
 #w .fin-splash-pause{width:240px;min-width:240px;max-width:240px}
 #w #finSplashPauseLabel{flex:0 0 132px;white-space:nowrap}
