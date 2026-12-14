@@ -8034,7 +8034,9 @@ SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_UST10Y_CSV = os.path.join("data", "sp500_ust10y.csv")
-SP500_UST10Y_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=1979-01-01"
+SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust10y_pct": "DGS10"}
+SP500_FORWARD_CURVE_CSV = os.path.join("data", "sp500_treasury_forward_curve.csv")
+SP500_FORWARD_CURVE_URL = "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
 SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
 
 # Base histórica consolidada de Ganancias y backfill diario de FactSet.
@@ -8191,37 +8193,91 @@ def actualizar_series_valoracion_sp500():
 
 
 def actualizar_tasa_ust10y_sp500():
-    """Descarga DGS10 diaria de FRED y conserva el último caché válido si falla."""
+    """Actualiza DGS1/DGS10 y tasas forward implícitas de la curva nominal Svensson de la Fed."""
     os.makedirs("data", exist_ok=True)
-    # FRED responde mejor al User-Agent predeterminado de requests; no simular un navegador.
     sesion = requests.Session()
-    try:
-        respuesta = sesion.get(SP500_UST10Y_URL, timeout=(10, 60))
-        respuesta.raise_for_status()
-        bruto = pd.read_csv(io.StringIO(respuesta.text))
-        columnas = {str(col).strip().lower(): col for col in bruto.columns}
-        col_fecha = columnas.get("observation_date") or columnas.get("date")
-        col_tasa = columnas.get("dgs10")
-        if col_fecha is None or col_tasa is None:
-            raise ValueError("FRED no devolvió las columnas observation_date y DGS10.")
-        datos = pd.DataFrame({
-            "fecha": pd.to_datetime(bruto[col_fecha], errors="coerce").dt.strftime("%Y-%m-%d"),
-            "ust10y_pct": pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce"),
-        }).dropna(subset=["fecha", "ust10y_pct"])
-        datos = datos[np.isfinite(datos["ust10y_pct"])].sort_values("fecha").drop_duplicates("fecha", keep="last")
-        if len(datos) < 8000 or datos["fecha"].min() > "1980-01-01":
-            raise ValueError("La serie DGS10 está incompleta o no cubre el histórico desde 1979.")
-        temporal = SP500_UST10Y_CSV + ".tmp"
-        datos.to_csv(temporal, index=False, float_format="%.6f")
-        os.replace(temporal, SP500_UST10Y_CSV)
-        print(f"FRED DGS10: {len(datos):,} observaciones, {datos['fecha'].min()}—{datos['fecha'].max()}.")
-        return None
-    except Exception as exc:
-        detalle = f"FRED DGS10: {type(exc).__name__}: {str(exc)[:160]}"
-        if os.path.isfile(SP500_UST10Y_CSV):
-            return detalle + "; se conserva el último histórico validado."
-        return detalle + "; el indicador queda sin datos hasta obtener la fuente."
+    anteriores = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
+    if not anteriores.empty and "fecha" in anteriores:
+        anteriores["fecha"] = pd.to_datetime(anteriores["fecha"], errors="coerce").dt.strftime("%Y-%m-%d")
+    tasas = []
+    errores = []
+    for destino, serie in SP500_UST_SERIES.items():
+        try:
+            url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}&cosd=1979-01-01"
+            respuesta = sesion.get(url, timeout=(10, 60))
+            respuesta.raise_for_status()
+            bruto = pd.read_csv(io.StringIO(respuesta.text))
+            columnas = {str(col).strip().lower(): col for col in bruto.columns}
+            col_fecha = columnas.get("observation_date") or columnas.get("date")
+            col_tasa = columnas.get(serie.lower())
+            if col_fecha is None or col_tasa is None:
+                raise ValueError(f"FRED no devolvió fecha y {serie}.")
+            datos = pd.DataFrame({
+                "fecha": pd.to_datetime(bruto[col_fecha], errors="coerce").dt.strftime("%Y-%m-%d"),
+                destino: pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce"),
+            }).dropna(subset=["fecha", destino])
+            datos = datos[np.isfinite(datos[destino])].sort_values("fecha").drop_duplicates("fecha", keep="last")
+            minimo = "1980-01-01" if serie == "DGS10" else "1979-01-01"
+            if len(datos) < 8000 or datos["fecha"].min() > minimo:
+                raise ValueError(f"La serie {serie} está incompleta.")
+            tasas.append(datos)
+            print(f"FRED {serie}: {len(datos):,} observaciones, {datos['fecha'].min()}—{datos['fecha'].max()}.")
+        except Exception as exc:
+            errores.append(f"FRED {serie}: {type(exc).__name__}: {str(exc)[:120]}")
+            if destino in anteriores.columns:
+                tasas.append(anteriores[["fecha", destino]].dropna())
+    if tasas:
+        combinadas = tasas[0]
+        for datos in tasas[1:]:
+            combinadas = combinadas.merge(datos, on="fecha", how="outer", suffixes=("", "_nuevo"))
+            for columna in ("ust1y_pct", "ust10y_pct"):
+                nueva = columna + "_nuevo"
+                if nueva in combinadas:
+                    combinadas[columna] = combinadas[nueva].combine_first(combinadas.get(columna))
+                    combinadas.drop(columns=[nueva], inplace=True)
+        columnas = ["fecha"] + [c for c in SP500_UST_SERIES if c in combinadas]
+        combinadas = combinadas[columnas].sort_values("fecha").drop_duplicates("fecha", keep="last")
+        if "ust10y_pct" not in combinadas or combinadas["ust10y_pct"].count() < 8000:
+            errores.append("FRED: no hay una serie DGS10 histórica validada.")
+        else:
+            temporal = SP500_UST10Y_CSV + ".tmp"
+            combinadas.to_csv(temporal, index=False, float_format="%.6f")
+            os.replace(temporal, SP500_UST10Y_CSV)
 
+    # La curva Svensson de la Reserva Federal aporta tasas cero cupón continuamente
+    # compuestas. De ella se deriva el forward anual que comienza dentro de un año:
+    # [1y,2y] para UST1Y y [1y,11y] para UST10Y.
+    try:
+        respuesta = sesion.get(SP500_FORWARD_CURVE_URL, timeout=(10, 90))
+        respuesta.raise_for_status()
+        curva = pd.read_csv(io.StringIO(respuesta.text))
+        columnas = {str(col).strip().lower(): col for col in curva.columns}
+        col_fecha = columnas.get("date")
+        requeridas = {f"sveny{n:02d}": columnas.get(f"sveny{n:02d}") for n in (1, 2, 11)}
+        if col_fecha is None or any(v is None for v in requeridas.values()):
+            raise ValueError("La curva Fed no contiene Date, SVENY01, SVENY02 y SVENY11.")
+        datos = pd.DataFrame({
+            "fecha": pd.to_datetime(curva[col_fecha], format="%m-%d-%Y", errors="coerce").dt.strftime("%Y-%m-%d"),
+            "z1": pd.to_numeric(curva[requeridas["sveny01"]], errors="coerce"),
+            "z2": pd.to_numeric(curva[requeridas["sveny02"]], errors="coerce"),
+            "z11": pd.to_numeric(curva[requeridas["sveny11"]], errors="coerce"),
+        }).dropna()
+        datos = datos.sort_values("fecha").drop_duplicates("fecha", keep="last")
+        datos["fwd_ust1y_1y_pct"] = (np.exp((2 * datos["z2"] - datos["z1"]) / 100) - 1) * 100
+        datos["fwd_ust10y_1y_pct"] = (np.exp((11 * datos["z11"] - datos["z1"]) / 100 / 10) - 1) * 100
+        datos = datos[["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"]]
+        datos = datos.replace([np.inf, -np.inf], np.nan).dropna()
+        if len(datos) < 1000 or datos["fecha"].max() < (AHORA.date() - timedelta(days=45)).strftime("%Y-%m-%d"):
+            raise ValueError("La curva Svensson no tiene cobertura suficiente o quedó desactualizada.")
+        temporal = SP500_FORWARD_CURVE_CSV + ".tmp"
+        datos.to_csv(temporal, index=False, float_format="%.8f")
+        os.replace(temporal, SP500_FORWARD_CURVE_CSV)
+        print(f"Fed Svensson: {len(datos):,} curvas diarias; último corte {datos['fecha'].max()}.")
+    except Exception as exc:
+        detalle = f"Curva forward Fed: {type(exc).__name__}: {str(exc)[:140]}"
+        errores.append(detalle + ("; se conserva la última curva validada." if os.path.isfile(SP500_FORWARD_CURVE_CSV) else "; proyección de Brecha sin tasa forward hasta obtener la fuente."))
+
+    return "; ".join(errores) or None
 
 def _fecha_precio_informe_sp500(text, report_date):
     """Devuelve la fecha de mercado solo si el PDF la identifica expresamente."""
