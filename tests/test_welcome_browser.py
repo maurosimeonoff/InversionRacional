@@ -1058,8 +1058,22 @@ class TestWelcomeBrowser(unittest.TestCase):
             const unfavorable = find('Brecha desfavorable');
             const ust = find('UST1Y');
             const signals = traces.filter(t => /^(P10|Mediana|P90|Media)/.test(t.name || ''));
+            const brechaObservedDates = [...new Set([favorable,unfavorable].flatMap(t=>
+                (t?.x || []).map((x,i)=>({date:String(x).slice(0,10),value:t.y?.[i]}))
+                    .filter(p=>p.value!==null&&p.value!==undefined&&Number.isFinite(Number(p.value)))
+                    .map(p=>p.date)
+            ))].sort();
+            const required1998 = [
+                '1998-01-30','1998-02-27','1998-03-31','1998-04-30',
+                '1998-05-29','1998-06-30','1998-07-31','1998-08-31',
+                '1998-09-30','1998-10-30','1998-11-30','1998-12-31'
+            ];
             return {
-                firstBrechaDate: String(favorable?.x?.find(Boolean) || unfavorable?.x?.find(Boolean) || ''),
+                firstBrechaDate: brechaObservedDates[0] || '',
+                lastBrechaDate: brechaObservedDates.at(-1) || '',
+                brechaBefore1988: brechaObservedDates.filter(date=>date<'1988-01-01').length,
+                brechaAfter2017: brechaObservedDates.filter(date=>date>='2017-06-01').length,
+                brechaMonths1998: required1998.filter(date=>brechaObservedDates.includes(date)).length,
                 firstPrice: Number(price?.y?.[0]),
                 leftScale: graph._fullLayout.yaxis?.type,
                 brechaScale: graph._fullLayout.yaxis2?.type,
@@ -1089,6 +1103,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             };
         }""")
         self.assertEqual(datos["firstBrechaDate"][:4], "1979", datos)
+        self.assertGreaterEqual(datos["brechaBefore1988"], 36, datos)
+        self.assertEqual(datos["brechaMonths1998"], 12, datos)
+        self.assertGreaterEqual(datos["brechaAfter2017"], 110, datos)
+        self.assertEqual(datos["lastBrechaDate"], "2026-12-10", datos)
         self.assertAlmostEqual(datos["firstPrice"], 99.93, delta=0.2, msg=str(datos))
         self.assertEqual(datos["leftScale"], "log", datos)
         self.assertEqual(datos["brechaScale"], "linear", datos)
