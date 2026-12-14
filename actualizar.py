@@ -5233,23 +5233,23 @@ const AYUDA_PANTALLAS={
   4:{
     titulo:'Privados',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
-    para:'<ul><li>Cada nombre abre la referencia corporativa que Berkshire publica en su directorio.</li><li>Una subsidiaria está bajo control de Berkshire y puede compartir su propiedad con otros accionistas.</li></ul>',
-    lectura:'<ul><li>Control no equivale a propiedad total ni se define mediante un porcentaje único.</li><li>El listado refleja nombres enlazados, no todas las sociedades legales ni cada participación.</li></ul>',
-    premisas:'<ul><li>Las asociadas y negocios conjuntos quedan fuera; las casas comerciales japonesas son cotizadas y aparecen entre las inversiones en acciones.</li><li>Es un directorio, no una valuación: no informa ventas, valor de mercado ni porcentaje económico exacto.</li></ul>'
+    para:'<ul><li>Reúne los negocios que Berkshire Hathaway enlaza en su directorio corporativo y permite abrir la referencia de cada compañía.</li><li>El conteo corresponde a nombres enlazados únicos; no necesariamente a entidades legales independientes.</li></ul>',
+    lectura:'<ul><li>Una subsidiaria está bajo control de Berkshire, pero puede tener accionistas minoritarios. Control no implica propiedad económica del 100%.</li><li>El listado sirve para identificar actividades y marcas del grupo; no ordena las compañías por ingresos, valor ni importancia.</li></ul>',
+    premisas:'<ul><li>El directorio no incluye necesariamente todas las asociadas, joint ventures o inversiones cotizadas; las casas comerciales japonesas, por ejemplo, son participaciones bursátiles.</li><li>No es una valuación: no informa porcentaje económico exacto, ventas, activos ni valor de mercado de cada negocio.</li></ul>'
   },
   5:{
     titulo:'Resultados de Berkshire Hathaway',
     bajada:'Revisá los ingresos, gastos y resultados del último informe trimestral.',
-    para:'<ul><li>La composición muestra el origen de los ingresos.</li><li>La conciliación conecta segmentos y resultado consolidado.</li></ul>',
-    lectura:'<ul><li>El ancho de cada flujo representa su importe.</li><li>Las ganancias de inversión se separan del resultado operativo.</li></ul>',
-    premisas:'<ul><li>Se utiliza el último informe trimestral oficial.</li><li>Las cifras se concilian con el estado consolidado.</li></ul>'
+    para:'<ul><li>El diagrama reconcilia ingresos, gastos y resultado del último trimestre informado.</li><li>La comparación interanual permite distinguir crecimiento de ingresos de cambios en rentabilidad.</li></ul>',
+    lectura:'<ul><li>El ancho de cada flujo representa su importe en miles de millones de USD; las partidas se conectan hasta el resultado consolidado.</li><li>El margen operativo compara ingresos menos gastos operativos con ingresos. Las ganancias o pérdidas de inversiones se muestran separadas: pueden dominar el resultado neto sin reflejar el desempeño operativo recurrente.</li></ul>',
+    premisas:'<ul><li>Se prioriza el último informe trimestral oficial y se lo compara con el mismo trimestre del año anterior.</li><li>La presentación es una conciliación visual de partidas reportadas; no equivale a flujo de caja libre ni a una valuación del negocio.</li></ul>'
   },
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
-    para:'<ul><li>Compará el precio del S&P 500 con su ganancia esperada a doce meses.</li><li>Elegí UST 1Y o 10Y y ajustá los percentiles que delimitan las zonas relativamente caras y baratas.</li></ul>',
-    lectura:'<ul><li>Precio y ganancia futura usan escala logarítmica. La Brecha resta a la ganancia esperada la tasa seleccionada.</li><li>Las franjas verdes y rojas marcan señales según percentiles y ventana elegidos. «Estadísticos» muestra medias, mediana y percentiles.</li></ul>',
-    premisas:'<ul><li>La Brecha proyectada interpola la tasa elegida hacia un forward implícito derivado de la curva par diaria del Tesoro mediante bootstrap semestral; es un escenario matemático, no un pronóstico oficial.</li><li>El histórico combina datos trimestrales aproximados de Yardeni (1979–1987) con series mensuales FED/LSEG y FactSet desde 1988. Cada fecha usa solo información disponible entonces.</li></ul>'
+    para:'<ul><li>Compará el precio del S&P 500 con la ganancia futura estimada a doce meses y su P/G futura.</li><li>Elegí UST 1Y o UST 10Y como tasa de referencia; modificá los percentiles límite de caro y barato (por ejemplo, 90/10 o 80/20).</li></ul>',
+    lectura:'<ul><li>La Brecha es el rendimiento de ganancias (ganancia futura/precio) menos la tasa del Tesoro seleccionada. No es un diferencial de múltiplos ni una señal autónoma de compra.</li><li>Las franjas rojas y verdes identifican observaciones que cruzan los percentiles configurados. «Estadísticos» activa u oculta referencias acumuladas o móviles de 5/10 años.</li></ul>',
+    premisas:'<ul><li>La proyección a 12 meses combina la evolución de la ganancia futura con una tasa implícita derivada de la curva par oficial del U.S. Treasury; el forward se estima mediante bootstrap semestral e interpolación, no es un pronóstico publicado por el Tesoro.</li><li>El histórico comienza en 1979: Yardeni trimestral aproximado hasta 1987; FED/LSEG mensual desde 1988 y FactSet desde 2017. Se preservan fecha efectiva, definición, proveedor y calidad; no se interpolan observaciones faltantes.</li></ul>'
   },
   7:{
     titulo:'Noticias de cartera',
@@ -5306,25 +5306,24 @@ function ayudaFuentes(n){
       '</ul>';
   }
   if(n===7){
+    const anio=new Date().getFullYear();
     const urls=[
-      ['Reuters','https://news.google.com/rss/search?q=when%3A1d%20site%3Areuters.com%20markets'],
-      ['Associated Press','https://news.google.com/rss/search?q=when%3A1d%20site%3Aapnews.com%20business'],
-      ['Bloomberg','https://www.bloomberg.com/feeds/markets/news.rss'],
-      ['WSJ','https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'],
-      ['MarketWatch','https://feeds.content.dowjones.io/public/rss/mw_bulletins'],
-      ['Financial Times','https://www.ft.com/markets?format=rss'],
-      ['Nasdaq','https://www.nasdaq.com/feed/rssoutbound?category=Markets'],
-      ['CNBC','https://www.cnbc.com/id/100003114/device/rss/rss.html'],
-      ['BBC','https://feeds.bbci.co.uk/news/business/rss.xml'],
-      ['Investing.com','https://www.investing.com/rss/news_25.rss'],
-      ['New York Times','https://rss.nytimes.com/services/xml/rss/nyt/Business.xml'],
-      ['Federal Reserve','https://www.federalreserve.gov/feeds/press_all.xml']
+      ['Berkshire Hathaway','https://www.berkshirehathaway.com/news/'+anio+'news.html'],
+      ['S&P Global · IR','https://investor.spglobal.com/rss/pressrelease.aspx'],
+      ['Reserva Federal','https://www.federalreserve.gov/feeds/press_monetary.xml'],
+      ['BLS','https://blsmon1.bls.gov/feed/bls_latest.rss'],
+      ['Nasdaq · IR','https://nasdaqinc.gcs-web.com/news-and-events/press-releases'],
+      ['NVIDIA · IR','https://nvidianews.nvidia.com/cats/press_release.xml'],
+      ['Meta · IR','https://investor.atmeta.com/rss/pressrelease.aspx'],
+      ['Apple Newsroom','https://www.apple.com/newsroom/rss-feed.rss'],
+      ['Microsoft News','https://news.microsoft.com/feed/']
     ];
-
+    const detalle=(NARRATIVA.feeds&&NARRATIVA.feeds.details)||[];
+    const estado=nombre=>{const f=detalle.find(x=>x.name===nombre);return f?' · '+ayudaEsc(f.status)+', '+Number(f.items||0)+' novedades':'';};
     return '<ul>'+
-      '<li>Canales: '+urls.map(([n,u])=>ayudaEnlace(u,n)).join('; ')+'. Son 12 canales de 11 grupos editoriales; WSJ y MarketWatch comparten grupo.</li>'+
-      '<li>Se filtran publicaciones de las últimas 24 horas. Reuters y AP se atribuyen al editor informado en Google News, no al dominio intermediario.</li>'+
-      '<li>Se intenta leer el texto público de hasta 60 notas, sin eludir bloqueos; si no está disponible se usa la bajada RSS o el titular. Se publican síntesis y enlaces, no artículos completos. Último corte: '+ayudaEsc(NARRATIVA.updated||'sin datos')+' (Buenos Aires).</li>'+
+      '<li>Canales primarios: '+urls.map(([nombre,url])=>ayudaEnlace(url,nombre)+estado(nombre.replace(' · IR',' · Relaciones con inversores'))).join('; ')+'. Son nueve fuentes oficiales, no medios ni agregadores.</li>'+
+      '<li>Se filtran comunicados pertinentes publicados en las últimas 24 horas y se muestran hasta ocho. La selección cubre Berkshire, S&P 500, Nasdaq-100, emisores representativos y datos macroeconómicos.</li>'+
+      '<li>Las síntesis se traducen al castellano y enlazan el documento original. Una captura parcial se identifica como tal; la ausencia de novedades no significa ausencia de actividad económica. Último corte: '+ayudaEsc(NARRATIVA.updated||NARRATIVA.checked||'sin datos')+' (Buenos Aires).</li>'+
       '</ul>';
   }
   return '<ul>'+
@@ -6930,10 +6929,10 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'cables'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'noticias'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
-function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;if(p===RUTA_BASE+'termometro'){history.replaceState(null,'',RUTA_BASE+'cables');return 7;}for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
+function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;if(p===RUTA_BASE+'termometro'||p===RUTA_BASE+'cables'){history.replaceState(null,'',RUTA_BASE+'noticias'+location.search+location.hash);return 7;}for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
 const entradaDirectaPrivados=rutaNumero()===4;
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
 const botonReintentoComparativa=$('cmpRetry');
