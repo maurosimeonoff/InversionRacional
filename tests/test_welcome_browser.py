@@ -1434,6 +1434,25 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rangeGap"], 3, datos)
         self.assertTrue(datos["controls"], datos)
 
+        # Ocultar Precio o Ganancia futura también debe ocultar su proyección asociada.
+        for etiqueta, grupo in (("Precio", "precio"), ("Ganancia futura", "ganancia")):
+            leyenda = page.locator("#spxCombined .legend .traces").filter(has_text=etiqueta)
+            leyenda.click()
+            page.wait_for_function(
+                "(grupo) => { const gd=document.getElementById('spxCombined'); "
+                "const ts=(gd?._fullData||[]).filter(t=>t.legendgroup===grupo); "
+                "return ts.length===2 && ts.every(t=>t.visible==='legendonly'); }",
+                arg=grupo,
+                timeout=10000,
+            )
+            leyenda.click()
+            page.wait_for_function(
+                "(grupo) => (document.getElementById('spxCombined')?._fullData||[])"
+                ".filter(t=>t.legendgroup===grupo).every(t=>t.visible!=='legendonly')",
+                arg=grupo,
+                timeout=10000,
+            )
+
         # Cambiar vencimiento y umbrales debe recalcular las señales y las franjas.
         page.locator("#spxUstTenor").select_option("1y")
         page.wait_for_function(
