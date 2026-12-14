@@ -4093,7 +4093,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 /* Ayuda contextual: modal superpuesto con cuatro secciones de altura flexible. */
 #w .pages{position:relative}
-#w .screen-help-button{
+.screen-help-button{
  position:absolute;top:7px;right:10px;z-index:140;
  display:grid;place-items:center;width:32px;height:32px;
  border:1px solid #62447C;border-radius:50%;
@@ -4101,9 +4101,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  font:700 17px/1 Inter,ui-sans-serif,system-ui,sans-serif;
  cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.24);
 }
-#w .screen-help-button:hover{border-color:#C58AFF;background:#271A35;color:#FFF}
-#w .screen-help-button:focus-visible{outline:2px solid #C58AFF;outline-offset:3px}
-#w .screen-help-tooltip{
+.screen-help-button:hover{border-color:#C58AFF;background:#271A35;color:#FFF}
+.screen-help-button:focus-visible{outline:2px solid #C58AFF;outline-offset:3px}
+.screen-help-tooltip{
  position:absolute;top:calc(100% + 8px);right:0;z-index:150;
  width:max-content;max-width:min(260px,80vw);padding:7px 10px;
  border:1px solid #493653;border-radius:7px;background:#15111E;
@@ -4112,19 +4112,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-3px);
  transition:opacity .14s ease,transform .14s ease,visibility .14s ease;
 }
-#w .screen-help-button:hover .screen-help-tooltip,
-#w .screen-help-button:focus-visible .screen-help-tooltip{
+.screen-help-button:hover .screen-help-tooltip,
+.screen-help-button:focus-visible .screen-help-tooltip{
  opacity:1;visibility:visible;transform:translateY(0)
 }
 #w .section-head{padding-right:43px}
 #w #p4>h1{max-width:calc(100% - 43px)}
-#w .screen-help-backdrop{
+.screen-help-backdrop{
  position:fixed;inset:0;z-index:100000;display:grid;place-items:center;
  padding:clamp(10px,1.5vw,20px);background:rgba(5,3,9,.78);
  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
 }
-#w .screen-help-backdrop[hidden]{display:none!important}
-#w .screen-help-dialog{
+.screen-help-backdrop[hidden]{display:none!important}
+.screen-help-dialog{
  position:relative;display:flex;flex-direction:column;
  width:min(1280px,calc(100vw - 32px));
  height:min(760px,calc(100dvh - 32px));min-width:0;min-height:0;overflow:hidden;
@@ -4133,88 +4133,88 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  background:linear-gradient(145deg,#191421 0%,#0C0A11 100%);
  color:#F5F1FA;box-shadow:0 24px 90px rgba(0,0,0,.62);
 }
-#w .screen-help-header{
+.screen-help-header{
  display:flex;flex:0 0 auto;align-items:flex-start;justify-content:space-between;
  gap:18px;min-width:0;padding:0 47px 10px 0;
  border-bottom:1px solid rgba(197,138,255,.22);
 }
-#w .screen-help-heading{min-width:0}
-#w .screen-help-kicker{
+.screen-help-heading{min-width:0}
+.screen-help-kicker{
  display:block;margin:0 0 4px;color:#C58AFF;
  font:750 9px/1.25 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.18em;
 }
-#w .screen-help-header h2{
+.screen-help-header h2{
  margin:0;color:#FFF;font:650 clamp(19px,1.7vw,24px)/1.15 Inter,ui-sans-serif,system-ui,sans-serif;
  letter-spacing:-.025em;text-transform:none;
 }
-#w .screen-help-header p{
+.screen-help-header p{
  margin:5px 0 0;color:#BFB4CC;
  font:400 clamp(11px,.85vw,12px)/1.3 Inter,ui-sans-serif,system-ui,sans-serif;
 }
-#w .screen-help-close{
+.screen-help-close{
  position:absolute;top:11px;right:12px;z-index:2;
  display:grid;place-items:center;width:32px;height:32px;padding:0;
  border:1px solid #62447C;border-radius:50%;background:#21192B;color:#FFF;
  font:400 24px/1 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;
 }
-#w .screen-help-close:hover{background:#A100FF;border-color:#C58AFF}
-#w .screen-help-grid{
+.screen-help-close:hover{background:#A100FF;border-color:#C58AFF}
+.screen-help-grid{
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,max-content);
  gap:clamp(6px,.7vh,9px);align-content:start;
  flex:1 1 auto;min-height:0;padding-top:clamp(8px,1vh,12px);overflow:visible;
 }
-#w .screen-help-card{
+.screen-help-card{
  display:grid;grid-template-columns:minmax(145px,190px) minmax(0,1fr);
  align-items:start;gap:clamp(12px,1.3vw,18px);
  min-width:0;min-height:0;overflow:visible;padding:9px clamp(10px,1.1vw,15px);
  border:1px solid #34283F;border-left:2px solid #754A91;border-radius:9px;
  background:rgba(24,19,31,.86);
 }
-#w .screen-help-card h3{
+.screen-help-card h3{
  align-self:start;margin:2px 0 0;color:#D5A9FF;
  font:750 clamp(11px,.9vw,12.5px)/1.28 Inter,ui-sans-serif,system-ui,sans-serif;
  letter-spacing:.025em;text-transform:none;
 }
-#w .screen-help-card-body{min-width:0;color:#DED7E6}
-#w .screen-help-card-body p,
-#w .screen-help-card-body li{
+.screen-help-card-body{min-width:0;color:#DED7E6}
+.screen-help-card-body p,
+.screen-help-card-body li{
  margin:0;color:#DED7E6;
  font:400 clamp(11px,.88vw,12px)/1.34 Inter,ui-sans-serif,system-ui,sans-serif;
  overflow-wrap:anywhere;
 }
-#w .screen-help-card-body p{margin-top:5px}
-#w .screen-help-card-body p:first-child{margin-top:0}
-#w .screen-help-card-body ul{display:grid;gap:4px;margin:0;padding:0 0 0 16px}
-#w .screen-help-card-body li{padding-left:1px}
-#w .screen-help-card-body li::marker{color:#A98BC4}
-#w .screen-help-card-body b{color:#FFF;font-weight:750}
-#w .screen-help-card-body a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.35)}
-#w .screen-help-card-body a:hover{color:#FFF;border-color:#FFF}
+.screen-help-card-body p{margin-top:5px}
+.screen-help-card-body p:first-child{margin-top:0}
+.screen-help-card-body ul{display:grid;gap:4px;margin:0;padding:0 0 0 16px}
+.screen-help-card-body li{padding-left:1px}
+.screen-help-card-body li::marker{color:#A98BC4}
+.screen-help-card-body b{color:#FFF;font-weight:750}
+.screen-help-card-body a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.35)}
+.screen-help-card-body a:hover{color:#FFF;border-color:#FFF}
 @media(max-height:700px) and (min-width:761px){
- #w .screen-help-dialog{height:calc(100dvh - 24px);padding:10px 12px}
- #w .screen-help-header{padding-bottom:7px}
- #w .screen-help-header h2{font-size:19px}
- #w .screen-help-header p{font-size:10.5px}
- #w .screen-help-grid{gap:5px;padding-top:7px}
- #w .screen-help-card{padding:7px 10px;gap:12px}
- #w .screen-help-card h3{font-size:10.8px}
- #w .screen-help-card-body p,#w .screen-help-card-body li{font-size:10.8px;line-height:1.25}
- #w .screen-help-card-body ul{gap:3px}
+ .screen-help-dialog{height:calc(100dvh - 24px);padding:10px 12px}
+ .screen-help-header{padding-bottom:7px}
+ .screen-help-header h2{font-size:19px}
+ .screen-help-header p{font-size:10.5px}
+ .screen-help-grid{gap:5px;padding-top:7px}
+ .screen-help-card{padding:7px 10px;gap:12px}
+ .screen-help-card h3{font-size:10.8px}
+ .screen-help-card-body p,.screen-help-card-body li{font-size:10.8px;line-height:1.25}
+ .screen-help-card-body ul{gap:3px}
 }
 @media(max-width:760px){
- #w .screen-help-dialog{
+ .screen-help-dialog{
   width:calc(100vw - 20px);height:calc(100dvh - 20px);padding:11px;
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;
  }
- #w .screen-help-header{padding-bottom:8px}
- #w .screen-help-header h2{font-size:17px}
- #w .screen-help-header p{font-size:9.5px}
- #w .screen-help-grid{flex:0 0 auto;gap:7px;padding-top:8px;overflow:visible}
- #w .screen-help-card{grid-template-columns:minmax(0,1fr);gap:4px;padding:8px}
- #w .screen-help-card h3{font-size:10px;margin:0}
- #w .screen-help-card-body p,#w .screen-help-card-body li{font-size:9.5px;line-height:1.3}
+ .screen-help-header{padding-bottom:8px}
+ .screen-help-header h2{font-size:17px}
+ .screen-help-header p{font-size:9.5px}
+ .screen-help-grid{flex:0 0 auto;gap:7px;padding-top:8px;overflow:visible}
+ .screen-help-card{grid-template-columns:minmax(0,1fr);gap:4px;padding:8px}
+ .screen-help-card h3{font-size:10px;margin:0}
+ .screen-help-card-body p,.screen-help-card-body li{font-size:9.5px;line-height:1.3}
 }
-@media(prefers-reduced-motion:reduce){#w .screen-help-tooltip{transition:none}}
+@media(prefers-reduced-motion:reduce){.screen-help-tooltip{transition:none}}
 /* Comparativa: barra de control, gráfico héroe y panel lateral en una sola pantalla. */
 #w .pages{container-type:size;container-name:workspace}
 #w #p2{
