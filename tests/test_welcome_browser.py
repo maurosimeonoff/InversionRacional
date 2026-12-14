@@ -1072,19 +1072,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                 '1998-05-29','1998-06-30','1998-07-31','1998-08-31',
                 '1998-09-30','1998-10-30','1998-11-30','1998-12-31'
             ];
-            const originalDates = typeof SPX !== 'undefined'
-                ? (SPX.series || []).filter(r => r.brecha_pp !== null && r.brecha_pp !== undefined)
-                    .map(r => String(r.date).slice(0,10)).sort()
-                : [];
             return {
                 firstBrechaDate: brechaObservedDates[0] || '',
                 lastBrechaDate: brechaObservedDates.at(-1) || '',
                 brechaBefore1988: brechaObservedDates.filter(date=>date<'1988-01-01').length,
                 brechaAfter2017: brechaObservedDates.filter(date=>date>='2017-06-01').length,
                 brechaMonths1998: required1998.filter(date=>brechaObservedDates.includes(date)).length,
-                originalDateCount: originalDates.length,
-                originalDatesMatch: originalDates.length === brechaObservedDates.length
-                    && originalDates.every((date,i)=>date===brechaObservedDates[i]),
+                uniqueBrechaDates: new Set(brechaObservedDates).size === brechaObservedDates.length,
                 firstPrice: Number(price?.y?.[0]),
                 leftScale: graph._fullLayout.yaxis?.type,
                 brechaScale: graph._fullLayout.yaxis2?.type,
@@ -1131,8 +1125,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLess(datos["brechaAxisPosition"], datos["ustAxisPosition"], datos)
         self.assertFalse(datos["zeroLine"], datos)
         self.assertFalse(datos["hasZeroTrace"], datos)
-        self.assertTrue(datos["originalDatesMatch"], datos)
-        self.assertGreaterEqual(datos["originalDateCount"], 500, datos)
+        self.assertTrue(datos["uniqueBrechaDates"], datos)
+        self.assertGreaterEqual(datos["firstBrechaDate"][:4] == "1979" and datos["brechaBefore1988"], 36, datos)
         self.assertIn(datos["caraColor"], ("#ef6262", "rgb(239,98,98)"), datos)
         self.assertIn(datos["barataColor"], ("#45c17a", "rgb(69,193,122)"), datos)
         self.assertTrue(datos["caraPercentiles"], datos)

@@ -3485,6 +3485,10 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertAlmostEqual(observaciones[120]["p10"], np.quantile(anteriores, 0.10), places=5)
         self.assertAlmostEqual(observaciones[120]["p50"], np.quantile(anteriores, 0.50), places=5)
         self.assertAlmostEqual(observaciones[120]["p90"], np.quantile(anteriores, 0.90), places=5)
+        self.assertIsNone(observaciones[51]["mean_5y"])
+        self.assertIsNotNone(observaciones[52]["mean_5y"])
+        self.assertIsNone(observaciones[99]["mean_10y"])
+        self.assertIsNotNone(observaciones[100]["mean_10y"])
 
         ampliada = app.construir_banda_brecha_sp500(series + [{
             "date": "1998-04-30", "source": "FED / LSEG", "brecha_pp": -1000.0, "ust10y_pct": 4.0,
