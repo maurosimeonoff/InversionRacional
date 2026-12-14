@@ -5188,8 +5188,10 @@ if(!CITA_BUFFETT_ACTUAL&&Array.isArray(payload.CITAS_BUFFETT)){
 finSplashDatosListos=true;
 prepararCuentaInicio();
 async function cargarNarrativa(){
+ const controlador=new AbortController();
+ const limite=window.setTimeout(()=>controlador.abort(),8000);
  try{
-  const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256)+'&t='+Date.now(),{credentials:'same-origin',cache:'no-store'});
+  const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256)+'&t='+Date.now(),{credentials:'same-origin',cache:'no-store',signal:controlador.signal});
   if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
   const datos=await respuesta.json();
   if(!datos||datos.schema!==3||!Array.isArray(datos.items)||!datos.feeds)throw new Error('Estructura no válida');
@@ -5197,9 +5199,17 @@ async function cargarNarrativa(){
  }catch(error){
   console.warn('Noticias oficiales no disponibles:',error);
   return {schema:3,status:'unavailable',updated:null,items:[],feeds:{active:0,total:9,details:[]},window_hours:24};
+ }finally{
+  window.clearTimeout(limite);
  }
 }
-const NARRATIVA=await cargarNarrativa();
+// Noticias es una fuente auxiliar: nunca debe impedir que el resto de la aplicación arranque.
+let NARRATIVA={schema:3,status:'loading',updated:null,items:[],feeds:{active:0,total:9,details:[]},window_hours:24};
+const NARRATIVA_CARGA=cargarNarrativa().then(datos=>{
+ NARRATIVA=datos;
+ if(tab===7)renderNarrativa();
+ return datos;
+});
 const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'':'Ingresás en unos segundos';
 const AYUDA_PANTALLAS={
   1:{
@@ -7005,6 +7015,7 @@ function escaparNarrativa(value){
 }
 function estadoNarrativa(){
  const feeds=NARRATIVA.feeds||{};
+ if(NARRATIVA.status==='loading')return 'Consultando publicaciones oficiales…';
  if(NARRATIVA.status==='unavailable')return 'La captura oficial no está disponible; no se muestran noticias de medios secundarios.';
  if(NARRATIVA.status==='stale')return 'No se pudo actualizar; se conserva el último corte oficial válido.';
  if(NARRATIVA.status==='degraded')return 'Captura parcial: '+Number(feeds.active||0)+' de '+Number(feeds.total||9)+' fuentes oficiales respondieron.';
