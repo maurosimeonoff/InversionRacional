@@ -3415,7 +3415,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "url": "https://example.test/factset-1218.pdf",
             }])
             with patch.multiple(app, **rutas):
-                series, _, _ = app.compilar_historico_ganancias_sp500(factset, factset)
+                series, precios, _ = app.compilar_historico_ganancias_sp500(factset, factset)
                 historico = pd.read_csv(rutas["SP500_HISTORICO_CSV"])
             yardeni = next(f for f in series if f["source"] == "Yardeni")
             junio = next(f for f in series if f["source"] == "FactSet")
