@@ -292,10 +292,9 @@ def spy_bytes():
     # elegido es el que declara la fecha efectiva más nueva, no el primero que responde.
     fin = "library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx"
     rutas = (
+        ("https://www.ssga.com/library-content/products/fund-data/etfs/emea/holdings-daily-emea-en-spy.xlsx", "State Street EMEA · descarga Daily oficial"),
         ("https://www.ssga.com/us/en/intermediary/" + fin, "State Street EE.UU. · intermediario"),
         ("https://www.ssga.com/us/en/individual/" + fin, "State Street EE.UU. · individual"),
-        ("https://www.ssga.com/ch/fr/intermediary/" + fin, "State Street Suiza"),
-        ("https://www.ssga.com/ch/fr/individual/" + fin, "State Street Suiza · individual"),
         ("https://www.ssga.com/uk/en_gb/intermediary/" + fin, "State Street Reino Unido"),
         ("https://www.ssga.com/us/en/institutional/etfs/" + fin, "State Street EE.UU. · institucional"),
         ("https://www.ssga.com/" + fin, "State Street · ruta raíz"),
