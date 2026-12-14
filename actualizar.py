@@ -7527,8 +7527,8 @@ function drawSPX(){
    }
   }
   // Elementos solo de leyenda; las zonas se muestran como bandas de fondo y no como líneas.
-  traces.push({uid:'expensive-band',x:[],y:[],name:'Relativamente cara ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
-  traces.push({uid:'cheap-band',x:[],y:[],name:'Relativamente barata ≥P'+parametros.cheapPct,type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#45C17A',width:8},hoverinfo:'skip'});
+  traces.push({uid:'expensive-band',x:[firstDate],y:[null],name:'Relativamente cara ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
+  traces.push({uid:'cheap-band',x:[firstDate],y:[null],name:'Relativamente barata ≥P'+parametros.cheapPct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#45C17A',width:8},hoverinfo:'skip'});
   if(parametros.showStats){
    const cuantilo=(valores,p)=>{
     if(!valores.length)return null;
@@ -7621,13 +7621,16 @@ function drawSPX(){
       });
       const estado=graficoSPX.__spxVisibility;
       const esVisible=uid=>estado[uid]!==false&&estado[uid]!=='legendonly';
-      const formas=(graficoSPX.layout?.shapes||[]).map(sh=>{
-       if(sh.name==='spx-expensive-band')return {...sh,visible:esVisible('expensive-band')};
-       if(sh.name==='spx-cheap-band')return {...sh,visible:esVisible('cheap-band')};
-       return sh;
+      const ajustes={};
+      (graficoSPX.layout?.shapes||[]).forEach((sh,i)=>{
+       const objetivo=sh.name==='spx-expensive-band'?esVisible('expensive-band')
+        :sh.name==='spx-cheap-band'?esVisible('cheap-band'):null;
+       if(objetivo!==null&&(sh.visible!==false)!==objetivo)ajustes['shapes['+i+'].visible']=objetivo;
       });
-      const ajuste=Plotly.relayout(graficoSPX,{shapes:formas});
-      if(ajuste&&typeof ajuste.catch==='function')ajuste.catch(()=>{});
+      if(Object.keys(ajustes).length){
+       const ajuste=Plotly.relayout(graficoSPX,ajustes);
+       if(ajuste&&typeof ajuste.catch==='function')ajuste.catch(()=>{});
+      }
      });
     });
     graficoSPX.__spxVisibilityListener=true;
