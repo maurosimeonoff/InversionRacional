@@ -34,14 +34,14 @@ jobs:
           echo "Inicio UTC: $(date -u +'%Y-%m-%d %H:%M:%S %Z')"
           echo "Inicio Buenos Aires: $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M:%S %Z')"
           echo "Evento: $GITHUB_EVENT_NAME / ${EVENT_SCHEDULE:-manual o push}"
-      - name: Omitir segundo intento si ya se actualizaron los datos después del último corte de 18:30
+      - name: Omitir solo si ya hubo una publicación después de las 20:30 de hoy
         id: gate
         env:
           EVENT_SCHEDULE: ${{ github.event.schedule || '' }}
         run: |
           python - <<'PY'
           import json, os, re
-          from datetime import datetime, timedelta
+          from datetime import datetime
           from zoneinfo import ZoneInfo
 
           saltar = False
@@ -53,18 +53,20 @@ jobs:
                   coincidencia = re.match(r"(\d{2}/\d{2}/\d{2} \d{2}:\d{2})", consulta)
                   if coincidencia:
                       publicada = datetime.strptime(coincidencia.group(1), "%d/%m/%y %H:%M")
-                      publicada = publicada.replace(tzinfo=ZoneInfo("America/Argentina/Buenos_Aires"))
-                      ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
-                      corte = ahora.replace(hour=18, minute=30, second=0, microsecond=0)
-                      if ahora < corte:
-                          corte -= timedelta(days=1)
-                      saltar = corte <= publicada <= ahora
+                      zona = ZoneInfo("America/Argentina/Buenos_Aires")
+                      publicada = publicada.replace(tzinfo=zona)
+                      ahora = datetime.now(zona)
+                      # Solo se omite si hubo una publicación después de las 20:30
+                      # del mismo día. Una publicación matutina o de las 18:30
+                      # nunca reemplaza la segunda consulta de fuentes.
+                      corte = ahora.replace(hour=20, minute=30, second=0, microsecond=0)
+                      saltar = publicada.date() == ahora.date() and corte <= publicada <= ahora
               except (OSError, ValueError, TypeError, json.JSONDecodeError):
                   saltar = False
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as salida:
-              salida.write(f"skip={'true' if saltar else 'false'}\n")
-          print("Segunda ejecución: datos del día ya publicados; se omite." if saltar
-                else "No hay actualización posterior al cierre de hoy; se ejecutará la descarga.")
+              salida.write("skip=" + ("true" if saltar else "false") + "\n")
+          print("Segunda ejecución: ya hubo una publicación después de las 20:30; se omite." if saltar
+                else "No hubo publicación posterior a las 20:30 de hoy; se volverán a consultar las fuentes.")
           PY
       - name: Dependencias de generación
         if: steps.gate.outputs.skip != 'true'
@@ -96,10 +98,10 @@ jobs:
               ),
               ProcesamientoQqqTests: (
                   "test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion",
-                  "test_qqq_prioriza_api_oficial_directa_sobre_navegador",
+                  "test_qqq_compara_fuentes_oficiales_y_elige_fecha_efectiva_mas_reciente",
               ),
               VigenciaHoldingsTests: (
-                  "test_acepta_el_ultimo_archivo_diario_y_rechaza_dos_ruedas_de_retraso",
+                  "test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso",
               ),
           }
           for clase, nombres in casos.items():
