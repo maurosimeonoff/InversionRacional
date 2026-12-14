@@ -382,6 +382,29 @@ class SectoresGICSTests(unittest.TestCase):
                 self.assertEqual(app.normalizar_sector_gics(entrada), esperado)
         self.assertEqual(len({app.normalizar_sector_gics(nombre) for nombre, _ in casos[:11]}), 11)
 
+    def test_yahoo_sector_preserva_el_sufijo_japones_t_para_los_seis_tickers(self):
+        tickers = ("8058.T", "8001.T", "8031.T", "8002.T", "8053.T", "8766.T")
+        sectores = {ticker: ("Financials" if ticker == "8766.T" else "Industrials") for ticker in tickers}
+        consultados = []
+
+        class FakeTicker:
+            def __init__(self, simbolo):
+                consultados.append(simbolo)
+                self.info = {"sector": sectores[simbolo]}
+
+        fake_yfinance = types.SimpleNamespace(Ticker=FakeTicker)
+        vacio = {"w": pd.Series(dtype=float), "sectores": {}}
+        brk = {"w": pd.Series({ticker: 1.0 for ticker in tickers})}
+
+        with patch.dict(sys.modules, {"yfinance": fake_yfinance}):
+            resultado = app.resolver_sectores(vacio, vacio, brk, {})
+
+        self.assertEqual(set(consultados), set(tickers))
+        self.assertEqual({ticker: resultado[ticker] for ticker in tickers}, {
+            **{ticker: "Industrial" for ticker in tickers if ticker != "8766.T"},
+            "8766.T": "Finanzas",
+        })
+
 
 class IndustriasYahooTests(unittest.TestCase):
     def test_industrias_de_tecnologia_se_muestran_en_castellano(self):

@@ -900,7 +900,8 @@ def resolver_sectores(S, Q, B, sector_map=None):
         alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
         def ticker_yahoo(ticker):
             if ticker in alias_yahoo: return alias_yahoo[ticker]
-            if re.match(r"^\d{4}:TYO$", ticker): return ticker.replace(":TYO", ".T")
+            # No convertir el sufijo de Tokio .T en -T: Yahoo usa NNNN.T.
+            if re.fullmatch(r"\d{4}(?::TYO|\.T)", ticker): return ticker.replace(":TYO", ".T")
             return ticker.replace(".", "-")
         def consultar(ticker):
             simbolo = ticker_yahoo(ticker)
