@@ -4906,6 +4906,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w .narrativa-foot{min-height:14px;padding-top:2px}
 }
 
+/* La selección de pestaña prevalece sobre layouts responsivos con display !important. */
+#w .pages > #p1[style*="display: none"],
+#w .pages > #p2[style*="display: none"],
+#w .pages > #p4[style*="display: none"],
+#w .pages > #p5[style*="display: none"],
+#w .pages > #p6[style*="display: none"],
+#w .pages > #p7[style*="display: none"]{display:none!important}
+
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
