@@ -2313,9 +2313,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='8bf645ac8dcffe1f940490023f43963908b84fad307cda4b426d86eb0bc31cf1';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=8bf645ac8dcffe1f940490023f43963908b84fad307cda4b426d86eb0bc31cf1';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=8bf645ac8dcffe1f940490023f43963908b84fad307cda4b426d86eb0bc31cf1';
+const PAYLOAD_SHA256='f890731baef004bc5a7d334265036cd981f602fe945ca6d19896d7eaffd0895d';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=f890731baef004bc5a7d334265036cd981f602fe945ca6d19896d7eaffd0895d';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=f890731baef004bc5a7d334265036cd981f602fe945ca6d19896d7eaffd0895d';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2444,7 +2444,7 @@ function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
-      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/home.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
+      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
       '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+', efectivo '+ayudaFecha('BRK · efectivo bruto')+' y capitalización '+ayudaFecha('BRK · capitalización')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'.</li>'+
       '</ul><p>El calendario considera feriados recurrentes y cierres anticipados de NYSE.</p>';
