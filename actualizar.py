@@ -5228,9 +5228,9 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
-    para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>Comparativa y Ganancias mantienen escala logarítmica fija; el selector cambia el horizonte.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura. La Brecha se colorea según su percentil histórico: hasta P20, relativamente cara; desde P80, relativamente barata; entre ambos, zona intermedia. La línea amarilla muestra UST10Y en el tercer eje.</li><li>Cada percentil compara la observación con los meses comparables anteriores; se habilita después de 120 meses y no utiliza datos futuros.</li></ul>',
-    premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
+    para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>La escala logarítmica del precio y de la ganancia futura permanece fija. El selector de tasa cambia la Brecha entre UST1Y y UST10Y.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura. La Brecha aparece en el segundo eje y la tasa seleccionada en el tercero. Las franjas verticales rojas/ verdes señalan zonas relativamente caras/baratas según los percentiles elegidos.</li><li>Configurá los límites de caro/barato y elegí estadísticos acumulados o móviles de 5/10 años. Los estadísticos comienzan con la primera observación mensual válida, sin esperar 15 años; «Estadísticos» los muestra u oculta.</li><li>La proyección de Brecha a doce meses interpola la tasa observada hacia la tasa forward implícita de la curva Svensson de la Reserva Federal. Es una estimación de mercado/modelo, no un pronóstico oficial.</li></ul>',
+    premisas:'<ul><li>Las estadísticas usan observaciones mensuales FED/LSEG y FactSet, con prioridad FactSet cuando coinciden; Yardeni queda fuera por su frecuencia trimestral y calidad aproximada.</li><li>Todos los cálculos utilizan solo datos disponibles hasta cada fecha. La continuidad visual no agrega observaciones ni introduce información futura.</li></ul>'
   },
   7:{
     titulo:'Noticias de cartera',
