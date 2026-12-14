@@ -35,7 +35,7 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre explícito; LSEG mensual completa los meses sin cierre FactSet verificable. Si no hay dato LSEG, el último informe FactSet del mes se ancla al último cierre mensual ^GSPC/DGS10 verificado, manteniendo separada la fecha de publicación. Si FactSet o LSEG ya aporta un cierre válido, no se crea un segundo punto mensual.
 - Para percentiles y medias se usa una observación mensual comparable con Brecha válida; FactSet prevalece cuando comparte un mes con FED/LSEG. Yardeni se excluye de las estadísticas. El percentil de cada mes se compara únicamente con observaciones anteriores y comienza tras 120 meses previos; P20/P80 delimitan las zonas relativamente cara/barata. P10/P50/P90 y las medias de 5/10 años también se calculan con datos disponibles hasta la fecha de cada observación.
 - La lectura relativa no depende del signo de Brecha: percentil expansivo ≤20 indica valuación relativamente exigente frente a su historia; ≥80, relativamente holgada; entre ambos, zona intermedia. No es una prima de riesgo de acciones validada ni un pronóstico de retorno a doce meses. La ganancia futura puede no materializarse y la renta variable no es comparable en riesgo con un Treasury a diez años.
-- Interpolación: unión lineal entre observaciones originales, solo para mostrar líneas. En los cruces de signo se agrega únicamente un punto visual de Brecha = 0 para que los tramos verde y rojo se unan sin interrupciones; no se crea una observación histórica ni se usa ese punto en estadísticas.
+- Presentación: se conectan únicamente observaciones originales; la clasificación por percentil colorea los datos mensuales comparables, sin insertar puntos sintéticos ni forzar cruces por cero.
 - Percentil: una observación mensual FED/LSEG/FactSet desde 1988. FactSet prevalece cuando ambos proveedores tienen un registro en el mismo mes. Yardeni se excluye del percentil por definición y calidad aproximada.
 - Las revisiones indican la diferencia en días calendario reales entre informes.
 - El eje de Brecha se ubica a la izquierda del eje UST10Y; ambos porcentajes se rotulan sin decimales. El titular redondea UST10Y a un decimal.
@@ -48,6 +48,6 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - FED, *Financial Stability Report Accessibility Tables*: https://www.federalreserve.gov/publications/financial-stability-report.htm
 - FactSet Earnings Insight: https://www.factset.com/earningsinsight
 - Yahoo Finance, S&P 500 ^GSPC: https://finance.yahoo.com/quote/%5EGSPC/history/
-- FRED, Market Yield on U.S. Treasury Securities at 1-Year Constant Maturity (DGS10): https://fred.stlouisfed.org/series/DGS10
+- FRED, Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity (DGS10): https://fred.stlouisfed.org/series/DGS10
 
 `docs/index.html` se genera exclusivamente mediante `actualizar.py`.

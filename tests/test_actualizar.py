@@ -2010,6 +2010,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("spxFmt(percentil,0)", source)
         self.assertIn("const referencia=bandRows.filter", source)
         self.assertIn("trazarBrechaPorPercentil", source)
+        self.assertNotIn("trazarBrechaPorSigno", source)
+        self.assertNotIn("name:'Cero'", source)
         self.assertIn("brechaRows=rows.filter", source)
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", source)
         self.assertNotIn('id="spxLogToggle"', source)
