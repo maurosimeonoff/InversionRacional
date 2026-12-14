@@ -2086,19 +2086,27 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("separators:'.,'", source)
         self.assertIn("name:'Precio'", source)
         self.assertIn("name:'Ganancia futura'", source)
-        self.assertIn("name:'Relativamente barata · P≥80'", source)
-        self.assertIn("name:'Relativamente cara · P≤20'", source)
-        self.assertIn("name:'UST10Y'", source)
-        self.assertIn("name:'Zona intermedia'", source)
+        self.assertIn("name:'Relativamente cara ≤P'+parametros.expensivePct", source)
+        self.assertIn("name:'Relativamente barata ≥P'+parametros.cheapPct", source)
+        self.assertIn("name:'UST'+tenor.toUpperCase()", source)
+        self.assertIn("name:'Brecha UST'+tenor.toUpperCase()", source)
+        self.assertIn("id=\"spxCheapPct\"", source)
+        self.assertIn("id=\"spxExpensivePct\"", source)
+        self.assertIn("id=\"spxUstTenor\"", source)
+        self.assertIn("id=\"spxStatsWindow\"", source)
+        self.assertIn("id=\"spxStatsToggle\"", source)
         self.assertIn("yaxis3:{type:'linear'", source)
-        self.assertIn("hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'", source)
+        self.assertIn("hovertemplate:'Brecha: %{y:.1f}%<extra></extra>'", source)
         self.assertIn("zeroline:false", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
-        self.assertIn("spxFmt(percentil,0)", source)
-        self.assertIn("const referencia=bandRows.filter", source)
-        self.assertIn("trazarBrechaPorPercentil", source)
-        self.assertNotIn("trazarBrechaPorSigno", source)
+        self.assertIn("groupclick:'togglegroup'", source)
+        self.assertIn("legendgroup:'precio'", source)
+        self.assertIn("legendgroup:'ganancia'", source)
+        self.assertIn("fillcolor:p<=parametros.expensivePct", source)
+        self.assertIn("SPX.brecha_projection", source)
+        self.assertNotIn("spxPercentiles", source)
+        self.assertNotIn("spxMeans", source)
         self.assertNotIn("name:'Cero'", source)
         self.assertIn("brechaRows=rows.filter", source)
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", source)
@@ -2129,9 +2137,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         app.actualizar_fila_fecha_sp500(payload)
 
         self.assertEqual(payload["fechas"].count("S&amp;P 500 · Ganancias esperadas"), 1)
-        self.assertIn("UST10Y DGS10 emparejadas por fecha efectiva", payload["fechas"])
-        self.assertNotIn("UST1Y", payload["fechas"])
-        self.assertNotIn("DGS1 ", payload["fechas"])
+        self.assertIn("UST1Y DGS1 o UST10Y DGS10 emparejadas por fecha efectiva", payload["fechas"])
+        self.assertIn("UST1Y", payload["fechas"])
+        self.assertIn("DGS1", payload["fechas"])
         self.assertNotIn("S&amp;P 500 · FactSet", payload["fechas"])
         self.assertIn("SPY · State Street", payload["fechas"])
         self.assertIn("S&amp;P 500 · valuación y retorno del precio", payload["fechas"])
@@ -3404,30 +3412,54 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 class GananciasSP500Tests(unittest.TestCase):
 
-    def test_descarga_ust10y_usa_user_agent_predeterminado_y_parsea_fred(self):
+    def test_descarga_ust1y_ust10y_y_curva_forward_fed(self):
         with tempfile.TemporaryDirectory() as directorio:
-            ruta = os.path.join(directorio, "ust10y.csv")
-            fechas = pd.date_range("1979-01-01", periods=8001, freq="D")
-            contenido = pd.DataFrame({
-                "observation_date": fechas.strftime("%Y-%m-%d"),
-                "DGS10": ["3.50"] * len(fechas),
-            }).to_csv(index=False)
-            respuesta = Mock()
-            respuesta.text = contenido
-            respuesta.raise_for_status = Mock()
+            ruta = os.path.join(directorio, "ust.csv")
+            ruta_forward = os.path.join(directorio, "forward.csv")
+            fechas10 = pd.date_range("1979-01-01", periods=8001, freq="D")
+            fechas1 = pd.date_range("1981-01-01", periods=8001, freq="D")
+            fechas_forward = pd.date_range(end="2026-12-11", periods=1001, freq="D")
+            respuestas = {
+                "DGS10": pd.DataFrame({
+                    "observation_date": fechas10.strftime("%Y-%m-%d"),
+                    "DGS10": ["3.50"] * len(fechas10),
+                }).to_csv(index=False),
+                "DGS1": pd.DataFrame({
+                    "observation_date": fechas1.strftime("%Y-%m-%d"),
+                    "DGS1": ["4.00"] * len(fechas1),
+                }).to_csv(index=False),
+                "curve": pd.DataFrame({
+                    "Date": fechas_forward.strftime("%d-%m-%Y"),
+                    "SVENY01": [4.0] * len(fechas_forward),
+                    "SVENY02": [4.2] * len(fechas_forward),
+                    "SVENY11": [4.5] * len(fechas_forward),
+                }).to_csv(index=False),
+            }
+            def respuesta_para(url, timeout):
+                clave = "DGS1" if "id=DGS1" in url else "DGS10" if "id=DGS10" in url else "curve"
+                respuesta = Mock()
+                respuesta.text = respuestas[clave]
+                respuesta.raise_for_status = Mock()
+                return respuesta
             sesion = Mock()
-            sesion.get.return_value = respuesta
+            sesion.get.side_effect = respuesta_para
             with patch.object(app, "SP500_UST10Y_CSV", ruta), \
+                 patch.object(app, "SP500_FORWARD_CURVE_CSV", ruta_forward), \
                  patch.object(app.requests, "Session", return_value=sesion):
                 error = app.actualizar_tasa_ust10y_sp500()
             self.assertIsNone(error)
-            self.assertIn("id=DGS10", app.SP500_UST10Y_URL)
-            sesion.get.assert_called_once_with(app.SP500_UST10Y_URL, timeout=(10, 60))
-            self.assertFalse(sesion.headers.update.called)
+            self.assertEqual(sesion.get.call_count, 3)
+            self.assertIn("ust1y_pct", app.SP500_UST_SERIES)
             guardado = pd.read_csv(ruta)
-            self.assertEqual(len(guardado), 8001)
+            self.assertGreaterEqual(len(guardado), 8001)
             self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
-            self.assertAlmostEqual(guardado.iloc[-1]["ust10y_pct"], 3.50)
+            self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
+            self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
+            forward = pd.read_csv(ruta_forward)
+            ultima = forward.iloc[-1]
+            self.assertEqual(ultima["fecha"], "2026-12-11")
+            self.assertAlmostEqual(ultima["fwd_ust1y_1y_pct"], (np.exp(0.044)-1)*100, places=5)
+            self.assertAlmostEqual(ultima["fwd_ust10y_1y_pct"], (np.exp(0.0455)-1)*100, places=5)
 
     def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
         with tempfile.TemporaryDirectory() as directorio:
@@ -3767,8 +3799,12 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(banda_brecha["to"], "2026-12-10")
         historia_brecha = banda_brecha["series"]
         self.assertEqual(len(historia_brecha), banda_brecha["count"])
-        self.assertIsNone(historia_brecha[119]["percentil"])
-        self.assertIsNotNone(historia_brecha[120]["percentil"])
+        self.assertIsNotNone(historia_brecha[0]["percentil"])
+        self.assertAlmostEqual(historia_brecha[0]["percentil"], 50.0)
+        self.assertEqual(historia_brecha[0]["stats_total"]["count"], 1)
+        self.assertIsNotNone(historia_brecha[0]["stats_5y"]["p50"])
+        self.assertIsNotNone(historia_brecha[0]["stats_10y"]["mean"])
+        self.assertIsNotNone(historia_brecha[119]["percentil"])
         self.assertTrue(0 <= historia_brecha[-1]["percentil"] <= 100)
         self.assertIsNotNone(historia_brecha[-1]["p10"])
         self.assertIsNotNone(historia_brecha[-1]["p50"])
