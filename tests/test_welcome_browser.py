@@ -1569,20 +1569,22 @@ class TestWelcomeBrowser(unittest.TestCase):
             ".filter(t=>t.legendgroup==='precio').every(t=>t.visible==='legendonly')",
             timeout=10000,
         )
-        def esperar_banda_oculta(nombre):
+        def esperar_banda_oculta(color):
             try:
                 page.wait_for_function(
-                    "(nombre) => { const s=document.getElementById('spxCombined')._fullLayout?.shapes||[]; "
-                    "const banda=s.filter(x=>x.name===nombre); "
+                    "(color) => { const s=document.getElementById('spxCombined')._fullLayout?.shapes||[]; "
+                    "const banda=s.filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes(color)); "
                     "return banda.length>0&&banda.every(x=>x.visible===false); }",
-                    arg=nombre,
+                    arg=color,
                     timeout=10000,
                 )
             except Exception as error:
                 diagnostico = page.evaluate("""() => {
                     const g=document.getElementById('spxCombined');
-                    const filtrar=xs=>(xs||[]).filter(x=>/spx-(expensive|cheap)-band/.test(x.name||''))
-                        .map(x=>({name:x.name,visible:x.visible}));
+                    const filtrar=xs=>(xs||[]).filter(x=>{
+                        const c=String(x.fillcolor||'').replace(/\\s/g,'');
+                        return c.includes('239,98,98')||c.includes('69,193,122');
+                    }).map(x=>({fillcolor:x.fillcolor,visible:x.visible}));
                     return {
                         listener:!!g.__spxVisibilityListener,
                         estado:g.__spxVisibility,
@@ -1592,12 +1594,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                         fullLayout:filtrar(g._fullLayout?.shapes)
                     };
                 }""")
-                raise AssertionError(f"No se ocultó {nombre}: {diagnostico}") from error
+                raise AssertionError(f"No se ocultó la banda {color}: {diagnostico}") from error
 
         page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente cara").click()
-        esperar_banda_oculta("spx-expensive-band")
+        esperar_banda_oculta("239,98,98")
         page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente barata").click()
-        esperar_banda_oculta("spx-cheap-band")
+        esperar_banda_oculta("69,193,122")
 
         # Cambiar vencimiento y umbrales debe recalcular las señales y las franjas.
         page.locator("#spxUstTenor").select_option("1y")
@@ -1624,8 +1626,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 shapes:(g._fullLayout.shapes||[]).length,
                 priceHidden:t.filter(x=>x.legendgroup==='precio').length===2
                     &&t.filter(x=>x.legendgroup==='precio').every(x=>x.visible==='legendonly'),
-                expensiveBandsHidden:(g._fullLayout.shapes||[]).filter(x=>x.name==='spx-expensive-band').every(x=>x.visible===false),
-                cheapBandsHidden:(g._fullLayout.shapes||[]).filter(x=>x.name==='spx-cheap-band').every(x=>x.visible===false),
+                expensiveBandsHidden:(g._fullLayout.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('239,98,98')).every(x=>x.visible===false),
+                cheapBandsHidden:(g._fullLayout.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('69,193,122')).every(x=>x.visible===false),
                 pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
         }""")
         self.assertIn("UST1Y", cambios["summary"], cambios)

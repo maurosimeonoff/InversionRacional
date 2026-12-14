@@ -7520,7 +7520,7 @@ function drawSPX(){
     x1=fin.toISOString().slice(0,10);
    }
    if(p<=parametros.expensivePct||p>=parametros.cheapPct){
-    shapes.push({type:'rect',name:p<=parametros.expensivePct?'spx-expensive-band':'spx-cheap-band',
+    shapes.push({type:'rect',
      xref:'x',yref:'paper',x0:fila.date,x1,y0:0,y1:1,visible:true,
      fillcolor:p<=parametros.expensivePct?'rgba(239,98,98,0.12)':'rgba(69,193,122,0.12)',
      line:{width:0},layer:'below'});
@@ -7585,10 +7585,11 @@ function drawSPX(){
    });
   }
   const esVisible=uid=>visibilidad[uid]!==false&&visibilidad[uid]!=='legendonly';
-  // Las franjas de fondo no son trazas: se vinculan explícitamente a sus elementos de leyenda.
+  // Las franjas se identifican por su color; Plotly no expone name como ID de shape fuera de plantillas.
   shapes.forEach(sh=>{
-   if(sh.name==='spx-expensive-band')sh.visible=esVisible('expensive-band');
-   else if(sh.name==='spx-cheap-band')sh.visible=esVisible('cheap-band');
+   const colorForma=String(sh.fillcolor||'').replace(/\s/g,'');
+   if(colorForma.includes('239,98,98'))sh.visible=esVisible('expensive-band');
+   else if(colorForma.includes('69,193,122'))sh.visible=esVisible('cheap-band');
   });
   traces.forEach(t=>{
    if(t.uid&&Object.prototype.hasOwnProperty.call(visibilidad,t.uid))t.visible=visibilidad[t.uid];
@@ -7623,10 +7624,11 @@ function drawSPX(){
      const estado=graficoSPX.__spxVisibility;
      const esVisible=uid=>estado[uid]!==false&&estado[uid]!=='legendonly';
      const ajustes={};
-     // Se usan los índices de layout.shapes, que son los que acepta Plotly.relayout.
+     // Se usan los índices de layout.shapes y el color, no el campo name de Plotly.
      (graficoSPX.layout?.shapes||[]).forEach((sh,i)=>{
-      const objetivo=sh.name==='spx-expensive-band'?esVisible('expensive-band')
-       :sh.name==='spx-cheap-band'?esVisible('cheap-band'):null;
+      const colorForma=String(sh.fillcolor||'').replace(/\s/g,'');
+      const objetivo=colorForma.includes('239,98,98')?esVisible('expensive-band')
+       :colorForma.includes('69,193,122')?esVisible('cheap-band'):null;
       if(objetivo!==null)ajustes['shapes['+i+'].visible']=objetivo;
      });
      if(Object.keys(ajustes).length){
