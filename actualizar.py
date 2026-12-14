@@ -9910,19 +9910,46 @@ def procesar_datos_sp500(update_error=None):
     valuation_band = construir_banda_pg_forward_sp500(series, current_eps)
     brecha_band = construir_banda_brecha_sp500(series)
     decomposition = descomponer_precio_eps_pg_sp500(series)
-    ust10y_series = []
+    ust1y_series, ust10y_series = [], []
     if os.path.isfile(SP500_UST10Y_CSV):
         try:
             tasas_publicadas = pd.read_csv(SP500_UST10Y_CSV)
-            if {"fecha", "ust10y_pct"}.issubset(tasas_publicadas.columns):
+            if "fecha" in tasas_publicadas.columns:
                 tasas_publicadas["fecha"] = pd.to_datetime(tasas_publicadas["fecha"], errors="coerce")
-                tasas_publicadas["ust10y_pct"] = pd.to_numeric(tasas_publicadas["ust10y_pct"], errors="coerce")
-                tasas_publicadas = tasas_publicadas.dropna(subset=["fecha", "ust10y_pct"])
+                for columna in ("ust1y_pct", "ust10y_pct"):
+                    if columna not in tasas_publicadas.columns:
+                        tasas_publicadas[columna] = np.nan
+                    tasas_publicadas[columna] = pd.to_numeric(tasas_publicadas[columna], errors="coerce")
+                tasas_publicadas = tasas_publicadas.dropna(subset=["fecha"])
+                ust1y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust1y_pct": float(f.ust1y_pct)}
+                                for f in tasas_publicadas.itertuples(index=False)
+                                if pd.notna(f.ust1y_pct) and np.isfinite(f.ust1y_pct)]
                 ust10y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust10y_pct": float(f.ust10y_pct)}
-                                for f in tasas_publicadas.itertuples(index=False) if np.isfinite(f.ust10y_pct)]
+                                 for f in tasas_publicadas.itertuples(index=False)
+                                 if pd.notna(f.ust10y_pct) and np.isfinite(f.ust10y_pct)]
         except (OSError, ValueError, KeyError, pd.errors.ParserError):
-            ust10y_series = []
+            ust1y_series, ust10y_series = [], []
+    curva_forward = {}
+    if os.path.isfile(SP500_FORWARD_CURVE_CSV):
+        try:
+            curva_publicada = pd.read_csv(SP500_FORWARD_CURVE_CSV)
+            if {"fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"}.issubset(curva_publicada.columns):
+                curva_publicada["fecha"] = pd.to_datetime(curva_publicada["fecha"], errors="coerce")
+                for columna in ("fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"):
+                    curva_publicada[columna] = pd.to_numeric(curva_publicada[columna], errors="coerce")
+                curva_publicada = curva_publicada.dropna(subset=["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"])
+                if len(curva_publicada):
+                    ultima_curva = curva_publicada.sort_values("fecha").iloc[-1]
+                    curva_forward = {
+                        "date": ultima_curva["fecha"].strftime("%Y-%m-%d"),
+                        "ust1y_pct": float(ultima_curva["fwd_ust1y_1y_pct"]),
+                        "ust10y_pct": float(ultima_curva["fwd_ust10y_1y_pct"]),
+                        "source": "Reserva Federal · curva nominal Svensson",
+                    }
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            curva_forward = {}
     ultimo_brecha = brecha_band["series"][-1] if brecha_band.get("series") else {}
+    ultimo_brecha_1y = brecha_band["series_ust1y"][-1] if brecha_band.get("series_ust1y") else {}
     pe_window = pes[np.isfinite(pes)]
     pe_window_5y = pes[dates > latest_date - pd.Timedelta(days=1826)]
     pe_historical = np.asarray(pe_historical, dtype=float)
@@ -9960,6 +9987,28 @@ def procesar_datos_sp500(update_error=None):
                 "price": _numero_sp500(projected_price, 2),
                 "eps": _numero_sp500(projected_eps, 2),
                 "pe": _numero_sp500(projected_price / projected_eps, 2),
+            })
+    brecha_projection = []
+    tasa_actual_1y = next((r.get("ust1y_pct") for r in reversed(series) if r.get("ust1y_pct") is not None), None)
+    tasa_actual_10y = next((r.get("ust10y_pct") for r in reversed(series) if r.get("ust10y_pct") is not None), None)
+    if projection and curva_forward:
+        for punto in projection:
+            fraccion = max(0.0, min(1.0, (pd.Timestamp(punto["date"]) - latest_date).days / 365.25))
+            rendimiento_ganancias = float(punto["eps"]) / float(punto["price"]) * 100
+            tasa1 = (
+                tasa_actual_1y + fraccion * (curva_forward["ust1y_pct"] - tasa_actual_1y)
+                if tasa_actual_1y is not None else None
+            )
+            tasa10 = (
+                tasa_actual_10y + fraccion * (curva_forward["ust10y_pct"] - tasa_actual_10y)
+                if tasa_actual_10y is not None else None
+            )
+            brecha_projection.append({
+                "date": punto["date"],
+                "ust1y_pct": _numero_sp500(tasa1, 6) if tasa1 is not None else None,
+                "ust10y_pct": _numero_sp500(tasa10, 6) if tasa10 is not None else None,
+                "brecha_ust1y_pp": _numero_sp500(rendimiento_ganancias - tasa1, 6) if tasa1 is not None else None,
+                "brecha_ust10y_pp": _numero_sp500(rendimiento_ganancias - tasa10, 6) if tasa10 is not None else None,
             })
     pair_frame = pd.DataFrame(pairs)
     mae = float((pair_frame["actual"] - pair_frame["forecast"]).abs().mean()) if len(pair_frame) else None
@@ -10005,7 +10054,10 @@ def procesar_datos_sp500(update_error=None):
         "pe_p10": _numero_sp500(pe_p10, 2), "pe_p50": _numero_sp500(pe_p50, 2),
         "pe_p90": _numero_sp500(pe_p90, 2),
         "brecha_pp": _numero_sp500(ultimo_brecha.get("brecha_pp"), 6),
-        "ust10y_pct": _numero_sp500(ultimo_brecha.get("ust10y_pct"), 6),
+        "ust1y_pct": _numero_sp500(ultimo_brecha_1y.get("ust_pct"), 6),
+        "ust10y_pct": _numero_sp500(ultimo_brecha.get("ust_pct"), 6),
+        "brecha_ust1y_pp": _numero_sp500(ultimo_brecha_1y.get("brecha_pp"), 6),
+        "brecha_ust10y_pp": _numero_sp500(ultimo_brecha.get("brecha_pp"), 6),
         "brecha_percentil": _numero_sp500(ultimo_brecha.get("percentil"), 1),
         "brecha_categoria": ultimo_brecha.get("categoria"),
         "rendimiento_ganancias_pct": _numero_sp500(ultimo_brecha.get("rendimiento_ganancias_pct"), 6),
@@ -10029,8 +10081,10 @@ def procesar_datos_sp500(update_error=None):
         "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
         "to": latest_date.strftime("%d/%m/%Y"),
         "count": len(series), "updated": checked_date, "metrics": metrics,
-        "series": series, "price_series": price_series, "ust10y_series": ust10y_series,
-        "brecha_band": brecha_band, "projection": projection, "pairs": pairs,
+        "series": series, "price_series": price_series,
+        "ust1y_series": ust1y_series, "ust10y_series": ust10y_series,
+        "brecha_band": brecha_band, "projection": projection,
+        "brecha_projection": brecha_projection, "forward_curve": curva_forward, "pairs": pairs,
         "annual_pairs": annual_pairs, "annual_stats": annual_stats,
         "annual_lag_stats": annual_lag_stats, "valuation_returns": valuation_returns,
         "valuation_band": valuation_band, "decomposition": decomposition,
@@ -10067,7 +10121,8 @@ def preparar_datos_sp500(refrescar=False):
         error_series = actualizar_series_valoracion_sp500()
         if error_series:
             errores.append(error_series)
-    if refrescar or not os.path.isfile(SP500_UST10Y_CSV):
+    if (refrescar or not os.path.isfile(SP500_UST10Y_CSV)
+            or not os.path.isfile(SP500_FORWARD_CURVE_CSV)):
         error_tasa = actualizar_tasa_ust10y_sp500()
         if error_tasa:
             errores.append(error_tasa)
