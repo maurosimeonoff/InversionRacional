@@ -2318,9 +2318,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='bc8f714ff67ffea060989348e67d038f55da2bd9dc700ecb91f9ee3807f53b32';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=bc8f714ff67ffea060989348e67d038f55da2bd9dc700ecb91f9ee3807f53b32';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=bc8f714ff67ffea060989348e67d038f55da2bd9dc700ecb91f9ee3807f53b32';
+const PAYLOAD_SHA256='c7ec446a2c6a1ee7ebd5a6ee22c208e3d6d355cc05f27ea9247a5f959fa39dcc';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=c7ec446a2c6a1ee7ebd5a6ee22c208e3d6d355cc05f27ea9247a5f959fa39dcc';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=c7ec446a2c6a1ee7ebd5a6ee22c208e3d6d355cc05f27ea9247a5f959fa39dcc';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2414,7 +2414,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>La escala logarítmica del precio y de la ganancia futura permanece fija. El selector de tasa cambia la Brecha entre UST1Y y UST10Y.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura. La Brecha aparece en el segundo eje y la tasa seleccionada en el tercero. Las franjas verticales suaves rojas y verdes señalan zonas relativamente caras/baratas según los percentiles elegidos.</li><li>Configurá límites y ventana acumulada o móvil de 5/10 años; los estadísticos empiezan con la primera observación mensual. «Estadísticos» los muestra u oculta. La Brecha se proyecta a doce meses interpolando hacia la tasa forward implícita de la curva Svensson de la Fed, no como pronóstico oficial.</li></ul>',
-    premisas:'<ul><li>Las estadísticas usan observaciones mensuales FED/LSEG y FactSet, con prioridad FactSet cuando coinciden; Yardeni queda fuera por su frecuencia trimestral y calidad aproximada.</li><li>Todos los cálculos utilizan solo datos disponibles hasta cada fecha. La continuidad visual no agrega observaciones ni introduce información futura.</li></ul>'
+    premisas:'<ul><li>Yardeni 1979–1987 inicia los estadísticos con observaciones trimestrales aproximadas, identificadas en el cursor. Desde 1988 se usa FED/LSEG mensual y FactSet cuando coincide un mes; la frecuencia comparable mensual domina el histórico posterior.</li><li>Todos los cálculos utilizan solo datos disponibles hasta cada fecha. La continuidad visual no agrega observaciones ni introduce información futura.</li></ul>'
   },
   7:{
     titulo:'Noticias de cartera',
@@ -4643,7 +4643,11 @@ function drawSPX(){
  ];
  const shapes=[];
  if(brechaRows.length){
-  traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r[brechaKey])),name:'Brecha UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#B8A4C9',width:1.8},hovertemplate:'Brecha: %{y:.1f}%<extra></extra>'});
+  traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r[brechaKey])),
+   customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),
+   name:'Brecha UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',
+   line:{color:'#B8A4C9',width:1.8},
+   hovertemplate:'Brecha: %{y:.1f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'});
   // Franjas verticales codifican la clasificación de cada observación mensual.
   for(let i=0;i<bandRows.length;i++){
    const fila=bandRows[i],stats=fila['stats_'+parametros.statsWindow];
