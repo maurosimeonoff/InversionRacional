@@ -9,8 +9,8 @@
 - FactSet Earnings Insight: cada informe por su fecha efectiva, semanal o bi-semanal.
 - FRED, serie DGS1: rendimiento diario del Treasury estadounidense a un año, porcentaje anual; se descarga desde 1979 y se conserva en `data/sp500_ust1y.csv`.
 - Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS1 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
-- Para FactSet solo se cruza DGS1 cuando el PDF identifica expresamente la fecha de cierre de mercado. La fecha de publicación, por sí sola, no se trata como día de mercado.
-- No se arrastra DGS1 entre días ni se rellenan feriados: sin coincidencia exacta, la Brecha queda vacía.
+- Si FactSet no identifica cierre de mercado y no existe LSEG mensual para ese mes, se toma el EPS del último informe FactSet publicado dentro del mes y se lo ancla al último cierre mensual verificado de ^GSPC y DGS1. La fecha del informe se conserva por separado; es una observación mensual con rezago de publicación explícito, no un cierre FactSet atribuido.
+- No se arrastra DGS1 entre días ni se rellenan feriados: precio y tasa deben coincidir en el mismo cierre mensual; si falta cualquiera de los dos, la Brecha queda vacía.
 - Solapamiento FED/LSEG–FactSet: 113 meses almacenados como controles, sin duplicar la serie principal.
 
 Yardeni tiene una definición operativa y una digitalización aproximada; FED/LSEG y FactSet reflejan consenso agregado forward. No se aplican factores de calibración entre fuentes.
@@ -32,7 +32,7 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - P/G futura: precio / ganancia esperada; se conserva en la auditoría histórica.
 - Brecha experimental: `ganancia_esperada_12m / precio_indice × 100 − UST1Y`, expresada en puntos porcentuales. Se calcula solo en fechas exactas compartidas por precio/ganancias y DGS1.
 - Brecha se extiende a enero de 1979 con las 36 muestras trimestrales Yardeni disponibles de 1979–1987: EPS operativo digitalizado aproximado, emparejado con el cierre mensual de ^GSPC y DGS1 en la misma fecha. Se visualiza como dato aproximado, no como serie tabular mensual, y no entra en estadísticas.
-- Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre de mercado explícito; LSEG mensual de control completa los meses en que FactSet no identifica fecha de mercado. Si FactSet tiene cierre verificable dentro del mes, se prioriza y no se duplica el anclaje LSEG en la curva.
+- Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre explícito; LSEG mensual completa los meses sin cierre FactSet verificable. Si no hay dato LSEG, el último informe FactSet del mes se ancla al último cierre mensual ^GSPC/DGS1 verificado, manteniendo separada la fecha de publicación. Si FactSet o LSEG ya aporta un cierre válido, no se crea un segundo punto mensual.
 - Para percentiles y medias se usa una observación mensual comparable con Brecha válida; FactSet prevalece cuando comparte un mes con FED/LSEG. Yardeni se excluye de las estadísticas.
 - Brecha positiva: el rendimiento de ganancias implícito supera UST1Y; negativa: UST1Y supera el rendimiento de ganancias. No es una prima de riesgo de acciones validada ni un rendimiento prometido. La ganancia futura puede no materializarse y la renta variable no es comparable en riesgo con un Treasury a un año.
 - Interpolación: unión lineal entre observaciones originales, solo para mostrar líneas. En los cruces de signo se agrega únicamente un punto visual de Brecha = 0 para que los tramos verde y rojo se unan sin interrupciones; no se crea una observación histórica ni se usa ese punto en estadísticas.
