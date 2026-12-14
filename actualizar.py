@@ -4906,8 +4906,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w .narrativa-foot{min-height:14px;padding-top:2px}
 }
 
-/* El estado nativo de navegación prevalece sobre cualquier regla de composición. */
-#w .pages > .view[hidden]{display:none!important}
+/* Ocultar paneles inactivos incluso frente a reglas específicas con display !important. */
+#w #p1[hidden],
+#w #p2[hidden],
+#w #p4[hidden],
+#w #p5[hidden],
+#w #p6[hidden],
+#w #p7[hidden]{display:none!important}
 
 </style>
 <div id="w" class="app-preparing">
