@@ -7493,7 +7493,7 @@ function drawSPX(){
  if(brechaRows.length){
   traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r[brechaKey])),
    customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),
-   name:'Brecha UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',
+   name:'Brecha UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'brecha',
    line:{color:'#B8A4C9',width:1.8},
    hovertemplate:'Brecha: %{y:.1f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'});
   // Franjas verticales codifican la clasificación de cada observación mensual.
@@ -7535,20 +7535,20 @@ function drawSPX(){
   }
  }
  if(ustRows.length){
-  traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r[tasaKey])),name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST'+tenor.toUpperCase()+': %{y:.2f}%<extra></extra>'});
+  traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r[tasaKey])),name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST'+tenor.toUpperCase()+': %{y:.2f}%<extra></extra>'});
  }
  if(forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
   const fechaForward=SPX.forward_curve?.date||'s/d';
   traces.push({x:forwardRateRows.map(r=>r.date),y:forwardRateRows.map(r=>Number(r[tasaKey])),
    customdata:forwardRateRows.map(()=>[fuenteForward,fechaForward]),
-   name:'UST'+tenor.toUpperCase()+' · forward implícito',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',
+   name:'Proyección UST'+tenor.toUpperCase()+' · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',showlegend:false,legendgroup:'tasa',
    line:{color:'#F2C14E',width:2,dash:'dot'},
    hovertemplate:'Tasa de referencia proyectada: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
  }
  if(brechaProjection.length){
   traces.push({x:brechaProjection.map(r=>r.date),y:brechaProjection.map(r=>Number(r[brechaKey])),
-   name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',
+   name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',showlegend:false,legendgroup:'brecha',
    line:{color:'#A100FF',width:2,dash:'dot'},
    hovertemplate:'Brecha proyectada: %{y:.1f}%<extra></extra>'});
  }
