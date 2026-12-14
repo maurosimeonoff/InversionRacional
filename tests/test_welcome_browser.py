@@ -665,9 +665,9 @@ class TestWelcomeBrowser(unittest.TestCase):
 
         page.locator("#nav5").click()
         page.wait_for_function(
-            "() => document.getElementById('nav5')?.getAttribute('aria-selected') === 'true' "
-            "&& (document.getElementById('brkFlow')?.querySelector('.js-plotly-plot') "
-            "|| document.getElementById('brkFlow')?.querySelector('.brk-fallback'))",
+            "() => { const flow=document.getElementById('brkFlow'); "
+            "return document.getElementById('nav5')?.getAttribute('aria-selected') === 'true' "
+            "&& (flow?.classList.contains('js-plotly-plot') || flow?.querySelector('.brk-fallback')); }",
             timeout=20000,
         )
         self.assertIn("Margen operativo", page.locator("#brkFinSub").inner_text())
@@ -1361,6 +1361,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const projectionPrice=find('Proyección de precio · 12 meses');
             const projectionEarnings=find('Proyección de ganancia · 12 meses');
             const projectionBrecha=find('Proyección de Brecha · 12 meses');
+            const forwardRate=find('UST10Y · forward implícito');
             const stats=traces.filter(t=>/^(P10|Mediana|P90|Media)/.test(t.name||''));
             const shapes=graph._fullLayout.shapes||[];
             return {
@@ -1389,6 +1390,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 earningsProjectionLegend:projectionEarnings?.showlegend,
                 groupClick:graph._fullLayout.legend?.groupclick,
                 projectionBrechaCount:projectionBrecha?.x?.length||0,
+                forwardRateCount:forwardRate?.x?.length||0,
+                forwardRateSource:String(forwardRate?.customdata?.[0]?.[0]||''),
                 hoverMode:graph._fullLayout.hovermode,
                 summary:document.getElementById('spxSummary')?.textContent||'',
                 revision:document.getElementById('spxRevision')?.textContent||'',
@@ -1422,6 +1425,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(datos["earningsProjectionLegend"], datos)
         self.assertEqual(datos["groupClick"], "togglegroup", datos)
         self.assertGreater(datos["projectionBrechaCount"], 0, datos)
+        self.assertGreater(datos["forwardRateCount"], 0, datos)
+        self.assertTrue(datos["forwardRateSource"].startswith("U.S. Treasury"), datos)
         self.assertEqual(datos["hoverMode"], "x unified", datos)
         self.assertTrue(datos["summary"].startswith("S&P 500 "), datos)
         self.assertIn("Ganancia futura", datos["summary"])
