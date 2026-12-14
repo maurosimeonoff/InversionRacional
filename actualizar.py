@@ -8328,7 +8328,14 @@ def actualizar_tasa_ust10y_sp500():
     try:
         respuesta = sesion.get(SP500_FORWARD_CURVE_URL, timeout=(10, 90))
         respuesta.raise_for_status()
-        curva = pd.read_csv(io.StringIO(respuesta.text))
+        lineas_curva = respuesta.text.splitlines()
+        inicio_tabla = next((
+            i for i, linea in enumerate(lineas_curva)
+            if re.match(r'^\\s*"?Date"?\\s*,', linea, flags=re.I)
+        ), None)
+        if inicio_tabla is None:
+            raise ValueError("El archivo de la curva Fed no contiene el encabezado Date.")
+        curva = pd.read_csv(io.StringIO("\\n".join(lineas_curva[inicio_tabla:])))
         columnas = {str(col).strip().lower(): col for col in curva.columns}
         col_fecha = columnas.get("date")
         requeridas = {f"sveny{n:02d}": columnas.get(f"sveny{n:02d}") for n in (1, 2, 11)}
