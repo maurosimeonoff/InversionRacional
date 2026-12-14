@@ -8357,8 +8357,13 @@ def actualizar_tasa_ust10y_sp500():
             "z11": pd.to_numeric(curva[requeridas["sveny11"]], errors="coerce"),
         }).dropna()
         datos = datos.sort_values("fecha").drop_duplicates("fecha", keep="last")
-        datos["fwd_ust1y_1y_pct"] = (np.exp((2 * datos["z2"] - datos["z1"]) / 100) - 1) * 100
-        datos["fwd_ust10y_1y_pct"] = (np.exp((11 * datos["z11"] - datos["z1"]) / 100 / 10) - 1) * 100
+        # Los SVENY son tasas cero cupón continuamente compuestas.
+        # Convertimos el forward a rendimiento equivalente con cupón semestral
+        # (BEY), la misma convención de cotización que DGS1/DGS10.
+        forward_1y_cont = 2 * datos["z2"] - datos["z1"]       # año 1 a 2
+        forward_10y_cont = (11 * datos["z11"] - datos["z1"]) / 10  # año 1 a 11
+        datos["fwd_ust1y_1y_pct"] = 2 * (np.exp(forward_1y_cont / 200) - 1) * 100
+        datos["fwd_ust10y_1y_pct"] = 2 * (np.exp(forward_10y_cont / 200) - 1) * 100
         datos = datos[["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"]]
         datos = datos.replace([np.inf, -np.inf], np.nan).dropna()
         if len(datos) < 1000 or datos["fecha"].max() < (AHORA.date() - timedelta(days=45)).strftime("%Y-%m-%d"):
