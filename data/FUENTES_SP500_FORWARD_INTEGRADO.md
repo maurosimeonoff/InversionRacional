@@ -40,7 +40,7 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - Percentil: observación trimestral Yardeni aproximada entre 1979 y 1987; observación mensual FED/LSEG/FactSet desde 1988. FactSet prevalece cuando ambos proveedores tienen un registro en el mismo mes. La procedencia y calidad se mantienen visibles para distinguir el tramo aproximado.
 - Las revisiones indican la diferencia en días calendario reales entre informes.
 - El eje de Brecha se ubica a la izquierda del eje de la tasa seleccionada; ambos porcentajes se rotulan sin decimales. El titular redondea la tasa a un decimal.
-- La pantalla Ganancias permite configurar percentiles de barato/caro, vencimiento UST, ventana estadística y visibilidad de «Estadísticos». «Establecer» guarda todos los parámetros y el período en el navegador para próximas sesiones. Las proyecciones de Brecha a doce meses interpolan entre DGS1/DGS10 observada y la tasa forward implícita de la curva Svensson de la Reserva Federal; esa curva es un producto de investigación sujeto a cambios, no un pronóstico oficial.
+- La pantalla Ganancias permite configurar percentiles de barato/caro, vencimiento UST, ventana estadística y visibilidad de «Estadísticos». «Establecer» guarda todos los parámetros y el período en el navegador para próximas sesiones. Las proyecciones de Brecha a doce meses interpolan entre DGS1/DGS10 observada y un forward implícito derivado de la curva par diaria del U.S. Treasury. La aplicación reconstruye factores de descuento mediante bootstrap semestral e interpolación lineal entre vencimientos oficiales; es una aproximación propia, no una tasa forward publicada ni un pronóstico del Tesoro.
 
 ## Fuentes
 
