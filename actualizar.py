@@ -5230,7 +5230,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>La escala logarítmica del precio y de la ganancia futura permanece fija. El selector de tasa cambia la Brecha entre UST1Y y UST10Y.</li></ul>',
     lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura. La Brecha aparece en el segundo eje y la tasa seleccionada en el tercero. Las franjas verticales suaves rojas y verdes señalan zonas relativamente caras/baratas según los percentiles elegidos.</li><li>Configurá límites y ventana acumulada o móvil de 5/10 años; los estadísticos empiezan con la primera observación mensual. «Estadísticos» los muestra u oculta. La Brecha se proyecta a doce meses interpolando hacia la tasa forward implícita de la curva Svensson de la Fed, no como pronóstico oficial.</li></ul>',
-    premisas:'<ul><li>Las estadísticas usan observaciones mensuales FED/LSEG y FactSet, con prioridad FactSet cuando coinciden; Yardeni queda fuera por su frecuencia trimestral y calidad aproximada.</li><li>Todos los cálculos utilizan solo datos disponibles hasta cada fecha. La continuidad visual no agrega observaciones ni introduce información futura.</li></ul>'
+    premisas:'<ul><li>Yardeni 1979–1987 inicia los estadísticos con observaciones trimestrales aproximadas, identificadas en el cursor. Desde 1988 se usa FED/LSEG mensual y FactSet cuando coincide un mes; la frecuencia comparable mensual domina el histórico posterior.</li><li>Todos los cálculos utilizan solo datos disponibles hasta cada fecha. La continuidad visual no agrega observaciones ni introduce información futura.</li></ul>'
   },
   7:{
     titulo:'Noticias de cartera',
@@ -7459,7 +7459,11 @@ function drawSPX(){
  ];
  const shapes=[];
  if(brechaRows.length){
-  traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r[brechaKey])),name:'Brecha UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#B8A4C9',width:1.8},hovertemplate:'Brecha: %{y:.1f}%<extra></extra>'});
+  traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r[brechaKey])),
+   customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),
+   name:'Brecha UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',
+   line:{color:'#B8A4C9',width:1.8},
+   hovertemplate:'Brecha: %{y:.1f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'});
   // Franjas verticales codifican la clasificación de cada observación mensual.
   for(let i=0;i<bandRows.length;i++){
    const fila=bandRows[i],stats=fila['stats_'+parametros.statsWindow];
@@ -9122,7 +9126,10 @@ def _numero_sp500(value, digits=None):
 
 def serie_mensual_pg_forward_sp500(series):
     """Una observación mensual de P/G forward; FactSet prevalece sobre FED/LSEG."""
-    prioridad = {"FED / LSEG": 1, "FactSet": 2}
+    # Yardeni aporta la única observación histórica anterior a 1988.
+    # Se incorpora como semilla aproximada; FED/LSEG y FactSet la reemplazan
+    # en los meses coincidentes y dominan el tramo mensual comparable.
+    prioridad = {"Yardeni": 0, "FED / LSEG": 1, "FactSet": 2}
     registros = []
     for fila in series or []:
         fuente = str(fila.get("source") or "")
@@ -9839,6 +9846,8 @@ def construir_banda_brecha_sp500(series):
                 "priority": prioridad[fuente], "source": fuente,
                 "brecha_pp": brecha,
                 "ust_pct": float(tasa) if pd.notna(tasa) and np.isfinite(tasa) else None,
+                "quality": fila.get("quality") or fila.get("calidad") or "",
+                "frequency": fila.get("frequency") or fila.get("frecuencia") or "",
             })
         if not filas:
             return []
@@ -9872,6 +9881,7 @@ def construir_banda_brecha_sp500(series):
             observaciones.append({
                 "date": fecha.strftime("%Y-%m-%d"), "brecha_pp": valor,
                 "ust_pct": fila["ust_pct"], "source": fila["source"],
+                "quality": fila["quality"], "frequency": fila["frequency"],
                 "percentil": _numero_sp500(total["percentil"], 1),
                 "categoria": (
                     "Relativamente cara" if total["percentil"] is not None and total["percentil"] <= 20
