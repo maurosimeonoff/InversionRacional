@@ -649,22 +649,57 @@ class TestWelcomeBrowser(unittest.TestCase):
             )
             self.assertTrue(page.url.endswith("/noticias"))
 
-        # La navegación por URL y por pestaña debe resolver el mismo panel visible.
+        # Simula el escritorio con DevTools acoplado: el viewport cae bajo 960 px.
+        # Ninguna regla de composición puede volver a mostrar una vista inactiva.
+        page.set_viewport_size({"width": 926, "height": 854})
         rutas = (("ganancias", "nav6", "p6"), ("resultados", "nav5", "p5"),
                  ("privados", "nav4", "p4"), ("noticias", "nav7", "p7"))
+        paneles = ("p1", "p2", "p4", "p5", "p6", "p7")
         for ruta, nav, panel in rutas:
             page.evaluate("""(ruta) => {
                 history.pushState({}, "", "/InversionRacional/" + ruta);
                 window.dispatchEvent(new PopStateEvent("popstate"));
             }""", ruta)
             page.wait_for_function(
-                "(ids) => location.pathname.endsWith('/' + ids[0]) "
-                "&& document.getElementById(ids[1])?.getAttribute('aria-selected') === 'true' "
-                "&& document.getElementById(ids[2])?.style.display !== 'none'",
-                arg=[ruta, nav, panel],
+                """(ids) => {
+                    const [ruta, navId, activo, paneles] = ids;
+                    const boton = document.getElementById(navId);
+                    if (!location.pathname.endsWith('/' + ruta)
+                        || boton?.getAttribute('aria-selected') !== 'true') return false;
+                    return paneles.every(id => {
+                        const el = document.getElementById(id);
+                        if (!el) return false;
+                        const visible = getComputedStyle(el).display !== 'none';
+                        if (id !== activo) return !visible;
+                        const rect = el.getBoundingClientRect();
+                        return visible && rect.width > 0 && rect.height > 0;
+                    });
+                }""",
+                arg=[ruta, nav, panel, list(paneles)],
                 timeout=10000,
             )
-        self.assertTrue(page.url.endswith("/noticias"))
+
+            # La misma garantía debe cumplirse al hacer clic, no solo al cambiar la URL.
+            nav_siguiente = "nav5" if nav == "nav6" else "nav6"
+            page.locator("#" + nav_siguiente).click()
+            panel_siguiente = "p5" if nav_siguiente == "nav5" else "p6"
+            page.wait_for_function(
+                """(ids) => {
+                    const [navId, activo, paneles] = ids;
+                    if (document.getElementById(navId)?.getAttribute('aria-selected') !== 'true') return false;
+                    return paneles.every(id => {
+                        const el = document.getElementById(id);
+                        if (!el) return false;
+                        const visible = getComputedStyle(el).display !== 'none';
+                        if (id !== activo) return !visible;
+                        const rect = el.getBoundingClientRect();
+                        return visible && rect.width > 0 && rect.height > 0;
+                    });
+                }""",
+                arg=[nav_siguiente, panel_siguiente, list(paneles)],
+                timeout=10000,
+            )
+        self.assertTrue(page.url.endswith("/ganancias"))
 
     def test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados(self):
         context, page = self.new_page(freeze_auto=True, hold_narrative=True)
