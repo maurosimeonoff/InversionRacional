@@ -5329,7 +5329,7 @@ function ayudaFuentes(n){
   const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'último informe FactSet'):'último informe FactSet disponible';
   return '<ul>'+
     '<li>Ganancia futura y P/G: '+factset+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+
-    '<li>Tasas observadas: '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS1','FRED DGS1')+' y '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS10','FRED DGS10'); proyección: '+ayudaEnlace('https://home.treasury.gov/resource-center/data-chart-center/interest-rates','curva oficial del U.S. Treasury')+'.</li>'+
+    '<li>Tasas observadas: '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS1','FRED DGS1')+' y '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS10','FRED DGS10')+'; proyección: '+ayudaEnlace('https://home.treasury.gov/resource-center/data-chart-center/interest-rates','curva oficial del U.S. Treasury')+'.</li>'+
     '<li>Auditoría descargable: '+ayudaEnlace('https://github.com/maurosimeonoff/InversionRacional/blob/main/docs/ganancias_sp500_auditoria.csv','observaciones y metadatos por fecha')+'. Cobertura: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
