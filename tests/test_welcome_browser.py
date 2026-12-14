@@ -86,7 +86,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, hold_quotes=False):
+    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, hold_quotes=False, hold_narrative=False):
         context = self.browser.new_context(
             viewport=viewport or {"width": 1280, "height": 680},
             device_scale_factor=1,
@@ -97,6 +97,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         freeze = "true" if freeze_auto else "false"
         hold = "true" if hold_payload else "false"
         hold_quote = "true" if hold_quotes else "false"
+        hold_news = "true" if hold_narrative else "false"
         page.add_init_script(f"""
             const seed = {seed};
             for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
@@ -111,6 +112,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                 if ({hold_quote} && target.includes('buffett_citas.json')) {{
                     return new Promise((resolve, reject) => {{
                         window.__irReleaseQuotes = () => nativeFetch(url, ...args).then(resolve, reject);
+                    }});
+                }}
+                if ({hold_news} && target.includes('narrativa.json')) {{
+                    return new Promise((resolve, reject) => {{
+                        window.__irReleaseNarrative = () => nativeFetch(url, ...args).then(resolve, reject);
                     }});
                 }}
                 if ({hold} && target.includes('ultima_publicacion.json')) {{
@@ -532,6 +538,48 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=10000,
         )
         self.assertTrue(page.url.endswith("/cables"))
+
+    def test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados(self):
+        context, page = self.new_page(freeze_auto=True, hold_narrative=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        # La respuesta de Noticias queda pendiente: las otras pantallas deben arrancar igual.
+        self.assertTrue(page.evaluate("typeof window.__irReleaseNarrative === 'function'"))
+
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('nav6')?.getAttribute('aria-selected') === 'true' "
+            "&& document.getElementById('spxCombined')?._fullLayout "
+            "&& (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha UST10Y')",
+            timeout=30000,
+        )
+
+        page.locator("#nav5").click()
+        page.wait_for_function(
+            "() => document.getElementById('nav5')?.getAttribute('aria-selected') === 'true' "
+            "&& (document.getElementById('brkFlow')?.querySelector('.js-plotly-plot') "
+            "|| document.getElementById('brkFlow')?.querySelector('.brk-fallback'))",
+            timeout=20000,
+        )
+        self.assertIn("Margen operativo", page.locator("#brkFinSub").inner_text())
+
+        page.locator("#nav4").click()
+        page.wait_for_function(
+            "() => document.getElementById('nav4')?.getAttribute('aria-selected') === 'true' "
+            "&& document.querySelectorAll('#p4 .sb li').length > 0",
+            timeout=10000,
+        )
+        self.assertIn("67 negocios privados", page.locator("#privadosTitle").inner_text())
+
+        page.locator("#nav7").click()
+        self.assertIn("Consultando publicaciones oficiales", page.locator("#narrativaState").inner_text())
+        page.evaluate("window.__irReleaseNarrative()")
+        page.wait_for_function(
+            "() => !document.getElementById('narrativaState')?.textContent.includes('Consultando')",
+            timeout=10000,
+        )
+        self.assertIn("0", page.locator("#narrativaFoot").inner_text())
 
     def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
         context, page = self.new_page(
