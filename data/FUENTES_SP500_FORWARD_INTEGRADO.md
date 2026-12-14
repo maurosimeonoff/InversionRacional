@@ -7,10 +7,10 @@
 - Yardeni: 36 puntos trimestrales de ganancia operativa esperada a doce meses, 1979–1987. Ocho puntos 1988–1989 se conservan como controles.
 - FED/LSEG-I/B/E/S: 353 observaciones mensuales tabulares, enero de 1988–mayo de 2017; ganancia implícita = precio del índice / P/G forward.
 - FactSet Earnings Insight: cada informe por su fecha efectiva, semanal o bi-semanal.
-- FRED, serie DGS10: rendimiento diario del Treasury estadounidense a diez años, porcentaje anual; se descarga desde 1979 y se conserva en `data/sp500_ust10y.csv`.
-- Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS10 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
-- Si FactSet no identifica cierre de mercado y no existe LSEG mensual para ese mes, se toma el EPS del último informe FactSet publicado dentro del mes y se lo ancla al último cierre mensual verificado de ^GSPC y DGS10. La fecha del informe se conserva por separado; es una observación mensual con rezago de publicación explícito, no un cierre FactSet atribuido.
-- No se arrastra DGS10 entre días ni se rellenan feriados: precio y tasa deben coincidir en el mismo cierre mensual; si falta cualquiera de los dos, la Brecha queda vacía.
+- FRED, series DGS1 y DGS10: rendimientos diarios de Treasury a uno y diez años; se conservan en `data/sp500_ust10y.csv`. La curva nominal Svensson de la Reserva Federal aporta tasas cero cupón para derivar tasas forward a un año y se conserva en `data/sp500_treasury_forward_curve.csv`.
+- Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS1/DGS10 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
+- Si FactSet no identifica cierre de mercado y no existe LSEG mensual para ese mes, se toma el EPS del último informe FactSet publicado dentro del mes y se lo ancla al último cierre mensual verificado de ^GSPC y DGS1/DGS10. La fecha del informe se conserva por separado; es una observación mensual con rezago de publicación explícito, no un cierre FactSet atribuido.
+- No se arrastra DGS1/DGS10 entre días ni se rellenan feriados: precio y tasa seleccionada deben coincidir en el mismo cierre; si falta cualquiera, la Brecha correspondiente queda vacía.
 - Solapamiento FED/LSEG–FactSet: 113 meses almacenados como controles, sin duplicar la serie principal.
 
 Yardeni tiene una definición operativa y una digitalización aproximada; FED/LSEG y FactSet reflejan consenso agregado forward. No se aplican factores de calibración entre fuentes.
@@ -30,16 +30,16 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - Precio: índice S&P 500 ^GSPC, sin dividendos.
 - Ganancia esperada: consenso forward a doce meses; Yardeni conserva explícitamente la definición Operating.
 - P/G futura: precio / ganancia esperada; se conserva en la auditoría histórica.
-- Brecha experimental: `ganancia_esperada_12m / precio_indice × 100 − UST10Y`, expresada en puntos porcentuales. Se calcula solo en fechas exactas compartidas por precio/ganancias y DGS10.
+- Brecha experimental: `ganancia_esperada_12m / precio_indice × 100 − UST1Y` o `− UST10Y`, expresada en puntos porcentuales. Ambas series se calculan solo en fechas exactas compartidas por precio/ganancias y la tasa respectiva.
 - Brecha se extiende a enero de 1979 con las 36 muestras trimestrales Yardeni disponibles de 1979–1987: EPS operativo digitalizado aproximado, emparejado con el cierre mensual de ^GSPC y DGS10 en la misma fecha. Se visualiza como dato aproximado, no como serie tabular mensual, y no entra en estadísticas.
-- Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre explícito; LSEG mensual completa los meses sin cierre FactSet verificable. Si no hay dato LSEG, el último informe FactSet del mes se ancla al último cierre mensual ^GSPC/DGS10 verificado, manteniendo separada la fecha de publicación. Si FactSet o LSEG ya aporta un cierre válido, no se crea un segundo punto mensual.
-- Para percentiles y medias se usa una observación mensual comparable con Brecha válida; FactSet prevalece cuando comparte un mes con FED/LSEG. Yardeni se excluye de las estadísticas. El percentil de cada mes se compara únicamente con observaciones anteriores y comienza tras 120 meses previos; P20/P80 delimitan las zonas relativamente cara/barata. P10/P50/P90 y las medias de 5/10 años también se calculan con datos disponibles hasta la fecha de cada observación.
-- La lectura relativa no depende del signo de Brecha: percentil expansivo ≤20 indica valuación relativamente exigente frente a su historia; ≥80, relativamente holgada; entre ambos, zona intermedia. No es una prima de riesgo de acciones validada ni un pronóstico de retorno a doce meses. La ganancia futura puede no materializarse y la renta variable no es comparable en riesgo con un Treasury a diez años.
+- Desde enero de 1988, FED/LSEG aporta la serie mensual tabular. Desde junio de 2017, FactSet aporta los informes con cierre explícito; LSEG mensual completa los meses sin cierre FactSet verificable. Si no hay dato LSEG, el último informe FactSet del mes se ancla al último cierre mensual ^GSPC y tasas disponibles verificadas, manteniendo separada la fecha de publicación. Si FactSet o LSEG ya aporta un cierre válido, no se crea un segundo punto mensual.
+- Para estadísticos se usa una observación mensual comparable con Brecha válida; FactSet prevalece cuando comparte un mes con FED/LSEG. Yardeni se excluye. Los estadísticos se calculan desde la primera observación e incluyen el dato corriente, siempre sin observaciones futuras. El usuario define los umbrales de percentil de relativamente caro/barato y elige historia total acumulada o ventana móvil de 5/10 años; P10/P50/P90, mediana y media siguen la misma ventana.
+- La lectura relativa no depende del signo de Brecha: percentil bajo respecto de su propia historia indica Brecha relativamente exigente; percentil alto, relativamente holgada. Los cortes los elige el usuario. No es una prima de riesgo de acciones validada ni un pronóstico de retorno a doce meses. La ganancia futura puede no materializarse y la renta variable no es comparable en riesgo con un Treasury a diez años.
 - Presentación: se conectan únicamente observaciones originales; la clasificación por percentil colorea los datos mensuales comparables, sin insertar puntos sintéticos ni forzar cruces por cero.
 - Percentil: una observación mensual FED/LSEG/FactSet desde 1988. FactSet prevalece cuando ambos proveedores tienen un registro en el mismo mes. Yardeni se excluye del percentil por definición y calidad aproximada.
 - Las revisiones indican la diferencia en días calendario reales entre informes.
-- El eje de Brecha se ubica a la izquierda del eje UST10Y; ambos porcentajes se rotulan sin decimales. El titular redondea UST10Y a un decimal.
-- La pantalla Ganancias permite guardar el período y los indicadores visibles con «Establecer» en el almacenamiento local del navegador para restaurarlos en próximas sesiones.
+- El eje de Brecha se ubica a la izquierda del eje de la tasa seleccionada; ambos porcentajes se rotulan sin decimales. El titular redondea la tasa a un decimal.
+- La pantalla Ganancias permite configurar percentiles de barato/caro, vencimiento UST, ventana estadística y visibilidad de «Estadísticos». «Establecer» guarda todos los parámetros y el período en el navegador para próximas sesiones. Las proyecciones de Brecha a doce meses interpolan entre DGS1/DGS10 observada y la tasa forward implícita de la curva Svensson de la Reserva Federal; esa curva es un producto de investigación sujeto a cambios, no un pronóstico oficial.
 
 ## Fuentes
 
@@ -48,6 +48,7 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - FED, *Financial Stability Report Accessibility Tables*: https://www.federalreserve.gov/publications/financial-stability-report.htm
 - FactSet Earnings Insight: https://www.factset.com/earningsinsight
 - Yahoo Finance, S&P 500 ^GSPC: https://finance.yahoo.com/quote/%5EGSPC/history/
-- FRED, Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity (DGS10): https://fred.stlouisfed.org/series/DGS10
+- FRED, Market Yield on U.S. Treasury Securities at 1-Year Constant Maturity (DGS1): https://fred.stlouisfed.org/series/DGS1; DGS10: https://fred.stlouisfed.org/series/DGS10
+- Reserva Federal, Nominal Yield Curve (Svensson): https://www.federalreserve.gov/data/yield-curve-tables/feds200628_1.html
 
 `docs/index.html` se genera exclusivamente mediante `actualizar.py`.
