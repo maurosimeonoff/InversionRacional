@@ -9922,7 +9922,7 @@ def preparar_datos_sp500(refrescar=False):
 
 def actualizar_fila_fecha_sp500(payload):
     payload["fechas"] = re.sub(
-        r"<tr><td>S(?:&amp;|&)P 500 · FactSet</td>.*?</tr>",
+        r"<tr><td>S(?:&amp;|&)P 500 · (?:FactSet|Ganancias esperadas)</td>.*?</tr>",
         "",
         payload["fechas"],
         flags=re.I,

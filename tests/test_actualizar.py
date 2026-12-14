@@ -2023,6 +2023,31 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("margin:{l:34,r:54,t:14,b:cantidad>80?84:74}", source)
         self.assertIn("valor / 1e9:,.1f", source)
 
+    def test_actualizar_fila_ganancias_limpia_fila_legacy_y_conserva_una_sola_vigente(self):
+        payload = {
+            "fechas": (
+                "<tr><td>S&amp;P 500 · FactSet</td><td>01/12/2026</td><td>Informe</td></tr>"
+                "<tr><td>S&amp;P 500 · Ganancias esperadas</td><td>01/12/2026</td>"
+                "<td>Ganancia esperada a doce meses; Brecha experimental y UST1Y DGS1 emparejadas por fecha efectiva</td></tr>"
+                "<tr><td>SPY · State Street</td><td>10/12/2026</td><td>Fuente oficial</td></tr>"
+            ),
+            "SPX": {
+                "latest": "10/12/2026",
+                "updated": "12/12/2026",
+                "valuation_returns": {"from": "1990-01", "to": "2026-10"},
+            },
+        }
+
+        app.actualizar_fila_fecha_sp500(payload)
+
+        self.assertEqual(payload["fechas"].count("S&amp;P 500 · Ganancias esperadas"), 1)
+        self.assertIn("UST10Y DGS10 emparejadas por fecha efectiva", payload["fechas"])
+        self.assertNotIn("UST1Y", payload["fechas"])
+        self.assertNotIn("DGS1 ", payload["fechas"])
+        self.assertNotIn("S&amp;P 500 · FactSet", payload["fechas"])
+        self.assertIn("SPY · State Street", payload["fechas"])
+        self.assertIn("S&amp;P 500 · valuación y retorno del precio", payload["fechas"])
+
     def test_documento_tiene_idioma_y_metadatos_sociales(self):
         documento = app.pagina("<main>Finanzas</main>")
         self.assertIn('<html lang="es-AR">', documento)
