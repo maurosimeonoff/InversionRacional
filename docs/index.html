@@ -2187,7 +2187,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <span id="spxUpdated"></span>
 </div>
-<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha experimental y tasa UST1Y"></div>
+<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha experimental y tasa UST10Y"></div>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -2312,9 +2312,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='ddee046e16bd9662f44a4f4e7a733e6d34540e67110347af6d01135d08235b0c';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=ddee046e16bd9662f44a4f4e7a733e6d34540e67110347af6d01135d08235b0c';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=ddee046e16bd9662f44a4f4e7a733e6d34540e67110347af6d01135d08235b0c';
+const PAYLOAD_SHA256='b0391173dde16b5ff7cefa577dcc24d8538eceed0178bfe315d8b0c18aee5fc7';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=b0391173dde16b5ff7cefa577dcc24d8538eceed0178bfe315d8b0c18aee5fc7';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=b0391173dde16b5ff7cefa577dcc24d8538eceed0178bfe315d8b0c18aee5fc7';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2407,7 +2407,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Compará la evolución del precio con la ganancia esperada a doce meses.',
     para:'<ul><li>Las curvas muestran valores nominales del precio y de la ganancia esperada a doce meses.</li><li>Comparativa y Ganancias mantienen escala logarítmica fija; el selector cambia el horizonte.</li></ul>',
-    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura; la Brecha verde indica que el rendimiento de ganancias supera UST1Y y la roja, que queda por debajo. La línea amarilla muestra UST1Y en el tercer eje.</li><li>La Brecha solo aparece cuando precio, ganancia y tasa corresponden a la misma fecha efectiva; las referencias históricas usan observaciones comparables desde 1988.</li></ul>',
+    lectura:'<ul><li>La línea blanca representa el precio y la rosa la ganancia futura. La Brecha se colorea según su percentil histórico: hasta P20, relativamente cara; desde P80, relativamente barata; entre ambos, zona intermedia. La línea amarilla muestra UST10Y en el tercer eje.</li><li>Cada percentil compara la observación con los meses comparables anteriores; se habilita después de 120 meses y no utiliza datos futuros.</li></ul>',
     premisas:'<ul><li>La curva conecta las observaciones disponibles en sus fechas originales; la continuidad es visual y no agrega observaciones a los cálculos.</li><li>Las estadísticas se calculan sobre registros originales disponibles. La procedencia y clasificación de cada observación permanecen en la base interna de auditoría.</li></ul>'
   },
   7:{
@@ -4532,7 +4532,9 @@ function renderSPX(){
  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
  $('spxUpdated').textContent=meta.updated?'Revisado: '+meta.updated:'';
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · UST1Y '+spxFmt(m.ust1y_pct,1)+'% ('+fechaBrecha+')';
+ const percentilActual=m.brecha_percentil===null||m.brecha_percentil===undefined?NaN:Number(m.brecha_percentil);
+ const lecturaBrecha=Number.isFinite(percentilActual)?'Percentil '+spxFmt(percentilActual,0)+' · '+(m.brecha_categoria||'zona intermedia'):'Percentil s/d';
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · UST10Y '+spxFmt(m.ust10y_pct,1)+'% · '+lecturaBrecha+' ('+fechaBrecha+')';
  const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
  $('spxRevision').innerHTML='Revisión de ganancias futuras versus informes anteriores: '+(revisions.length?revisions.map(r=>'<b>'+spxSigned(r.change_pct,1)+' ('+Number(r.elapsed_days)+' días)</b>').join(' · '):'s/d');
  if(meta.series&&meta.series.length){
@@ -4540,28 +4542,14 @@ function renderSPX(){
   drawSPX();
  }
 }
-function trazarBrechaPorSigno(filas,positivo){
- const x=[],y=[];
- const pertenece=v=>positivo?v>=0:v<=0;
- for(let i=0;i<filas.length;i++){
-  const actual=filas[i],valor=Number(actual.brecha_pp);
-  if(i===0){x.push(actual.date);y.push(pertenece(valor)?valor:null);continue;}
-  const anterior=filas[i-1],previo=Number(anterior.brecha_pp);
-  const antes=pertenece(previo),ahora=pertenece(valor);
-  if(antes&&ahora){x.push(actual.date);y.push(valor);continue;}
-  if(antes&&!ahora){
-   const t0=Date.parse(anterior.date+'T00:00:00Z'),t1=Date.parse(actual.date+'T00:00:00Z');
-   const fecha=new Date(t0+(t1-t0)*Math.abs(previo)/(Math.abs(previo)+Math.abs(valor))).toISOString();
-   x.push(fecha,actual.date);y.push(0,null);continue;
-  }
-  if(!antes&&ahora){
-   const t0=Date.parse(anterior.date+'T00:00:00Z'),t1=Date.parse(actual.date+'T00:00:00Z');
-   const fecha=new Date(t0+(t1-t0)*Math.abs(previo)/(Math.abs(previo)+Math.abs(valor))).toISOString();
-   x.push(fecha,actual.date);y.push(0,valor);continue;
-  }
-  x.push(actual.date);y.push(null);
+function trazarBrechaPorPercentil(filas,categoria){
+ const x=[],y=[],percentiles=[];
+ for(const fila of filas){
+  const p=fila.percentil===null||fila.percentil===undefined?NaN:Number(fila.percentil);
+  const coincide=Number.isFinite(p)&&(categoria==='cara'?p<=20:categoria==='barata'?p>=80:p>20&&p<80);
+  x.push(fila.date);y.push(coincide?Number(fila.brecha_pp):null);percentiles.push(coincide?p:null);
  }
- return {x,y};
+ return {x,y,percentiles};
 }
 function drawSPX(){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
@@ -4569,7 +4557,7 @@ function drawSPX(){
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const brechaRows=rows.filter(r=>r.brecha_pp!==null&&r.brecha_pp!==undefined&&Number.isFinite(Number(r.brecha_pp)));
- const ustRows=(SPX.ust1y_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.ust1y_pct))).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const ustRows=(SPX.ust10y_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.ust10y_pct))).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const band=SPX.brecha_band||{},bandRows=(band.series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
  if(!rows.length||!prices.length){
   $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
@@ -4584,11 +4572,13 @@ function drawSPX(){
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
- const latestSignal=brechaRows.length?brechaRows[brechaRows.length-1]:null;
+ const latestSignal=bandRows.length?bandRows[bandRows.length-1]:null;
  const fechaSenal=latestSignal?latestSignal.date.split('-').reverse().join('/'):'s/d';
  const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1):'Brecha s/d';
- const tasaText=latestSignal?'UST1Y '+spxFmt(Number(latestSignal.ust1y_pct),1)+'%':'UST1Y s/d';
- $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText+' ('+fechaSenal+')';
+ const tasaText=latestSignal?'UST10Y '+spxFmt(Number(latestSignal.ust10y_pct),1)+'%':'UST10Y s/d';
+ const percentil=latestSignal&&latestSignal.percentil!==null&&latestSignal.percentil!==undefined?Number(latestSignal.percentil):NaN;
+ const lectura=Number.isFinite(percentil)?'Percentil '+spxFmt(percentil,0)+' · '+(percentil<=20?'relativamente cara':percentil>=80?'relativamente barata':'zona intermedia'):'Percentil s/d';
+ $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText+' · '+lectura+' ('+fechaSenal+')';
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
   {x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)),name:'Precio',type:'scatter',mode:'lines',connectgaps:true,line:{color:'#FFFFFF',width:2.5},hovertemplate:'Precio: %{y:,.0f}<extra></extra>'},
@@ -4597,26 +4587,24 @@ function drawSPX(){
   {x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
  if(brechaRows.length){
-  const positiva=trazarBrechaPorSigno(brechaRows,true),negativa=trazarBrechaPorSigno(brechaRows,false);
-  traces.push({x:positiva.x,y:positiva.y,name:'Brecha favorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#45C17A',width:2.5},hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'});
-  traces.push({x:negativa.x,y:negativa.y,name:'Brecha desfavorable',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#EF6262',width:2.5},hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'});
-  const desdeBrecha=bandRows.length?bandRows[0].date:brechaRows[0].date,hastaBrecha=brechaRows[brechaRows.length-1].date;
+  traces.push({x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r.brecha_pp)),name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#80778B',width:1.7},hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'});
+  const cara=trazarBrechaPorPercentil(bandRows,'cara');
+  const intermedia=trazarBrechaPorPercentil(bandRows,'intermedia');
+  const barata=trazarBrechaPorPercentil(bandRows,'barata');
+  traces.push({x:cara.x,y:cara.y,customdata:cara.percentiles,name:'Relativamente cara · P≤20',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#EF6262',width:2.8},hovertemplate:'Brecha: %{y:.0f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
+  traces.push({x:intermedia.x,y:intermedia.y,customdata:intermedia.percentiles,name:'Zona intermedia',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#A99EAF',width:2.4},hovertemplate:'Brecha: %{y:.0f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
+  traces.push({x:barata.x,y:barata.y,customdata:barata.percentiles,name:'Relativamente barata · P≥80',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color:'#45C17A',width:2.8},hovertemplate:'Brecha: %{y:.0f}%<br>Percentil histórico: %{customdata:.0f}<extra></extra>'});
   const percentiles=$('spxPercentiles').checked,medias=$('spxMeans').checked;
-  const referencias=[
-   ['p10','P10', '#8E69B3','dot',percentiles],
-   ['p50','Mediana', '#C9B3DD','dash',percentiles],
-   ['p90','P90', '#E0B7F3','dot',percentiles],
-   ['mean_5y','Media 5 años', '#53B9A5','dash',medias],
-   ['mean_10y','Media 10 años', '#E4AD58','dashdot',medias]
-  ];
+  const referencias=[['p10','P10 histórico','#8E69B3','dot',percentiles],['p50','Mediana histórica','#C9B3DD','dash',percentiles],['p90','P90 histórico','#E0B7F3','dot',percentiles],['mean_5y','Media 5 años','#53B9A5','dash',medias],['mean_10y','Media 10 años','#E4AD58','dashdot',medias]];
   for(const [key,label,color,dash,visible] of referencias){
-   const valor=Number(band[key]);if(!visible||!Number.isFinite(valor))continue;
-   traces.push({x:[desdeBrecha,hastaBrecha],y:[valor,valor],name:label+' · '+spxFmt(valor,0),type:'scatter',mode:'lines',yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
+   if(!visible)continue;
+   const referencia=bandRows.filter(r=>r[key]!==null&&r[key]!==undefined&&Number.isFinite(Number(r[key])));
+   if(!referencia.length)continue;
+   traces.push({x:referencia.map(r=>r.date),y:referencia.map(r=>Number(r[key])),name:label,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color,width:1.35,dash},hoverinfo:'skip'});
   }
-  traces.push({x:[desdeBrecha,hastaBrecha],y:[0,0],name:'Cero',type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#B7B0BF',width:1,dash:'solid'},hoverinfo:'skip'});
  }
  if(ustRows.length){
-  traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r.ust1y_pct)),name:'UST1Y',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST1Y: %{y:.2f}%<extra></extra>'});
+  traces.push({x:ustRows.map(r=>r.date),y:ustRows.map(r=>Number(r.ust10y_pct)),name:'UST10Y',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',line:{color:'#F2C14E',width:1.5},hovertemplate:'UST10Y: %{y:.2f}%<extra></extra>'});
  }
  Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
@@ -4624,8 +4612,8 @@ function drawSPX(){
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'}},
   xaxis:{type:'date',domain:[0,0.84],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,title:{text:'Brecha (%)',font:{size:11,color:'#45C17A'}},tickformat:'.0f',ticksuffix:'%',zeroline:true,zerolinecolor:'#8B8293',zerolinewidth:1,gridcolor:'rgba(0,0,0,0)',linecolor:'#45C17A',tickfont:{size:10,color:'#75D69B'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,title:{text:'UST1Y (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,title:{text:'UST10Y (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-brecha-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+$('spxPercentiles').checked+'-'+$('spxMeans').checked
  },cfg);
