@@ -7520,7 +7520,8 @@ function drawSPX(){
     x1=fin.toISOString().slice(0,10);
    }
    if(p<=parametros.expensivePct||p>=parametros.cheapPct){
-    shapes.push({type:'rect',xref:'x',yref:'paper',x0:fila.date,x1,y0:0,y1:1,
+    shapes.push({type:'rect',name:p<=parametros.expensivePct?'spx-expensive-band':'spx-cheap-band',
+     xref:'x',yref:'paper',x0:fila.date,x1,y0:0,y1:1,visible:true,
      fillcolor:p<=parametros.expensivePct?'rgba(239,98,98,0.12)':'rgba(69,193,122,0.12)',
      line:{width:0},layer:'below'});
    }
@@ -7582,18 +7583,12 @@ function drawSPX(){
     else if(t.uid&&!Object.prototype.hasOwnProperty.call(visibilidad,t.uid))visibilidad[t.uid]=true;
    });
   }
-  // Plotly emite este evento después de cada clic en la leyenda; persistimos la selección por UID.
-  if(!graficoSPX.__spxVisibilityListener&&typeof graficoSPX.on==='function'){
-   graficoSPX.on('plotly_restyle',()=>{
-    requestAnimationFrame(()=>{
-     if(!Array.isArray(graficoSPX.data))return;
-     graficoSPX.data.forEach(t=>{
-      if(t.uid)visibilidad[t.uid]=t.visible===undefined?true:t.visible;
-     });
-    });
-   });
-   graficoSPX.__spxVisibilityListener=true;
-  }
+  const esVisible=uid=>visibilidad[uid]!==false&&visibilidad[uid]!=='legendonly';
+  // Las franjas de fondo no son trazas: se vinculan explícitamente a sus elementos de leyenda.
+  shapes.forEach(sh=>{
+   if(sh.name==='spx-expensive-band')sh.visible=esVisible('expensive-band');
+   else if(sh.name==='spx-cheap-band')sh.visible=esVisible('cheap-band');
+  });
   traces.forEach(t=>{
    if(t.uid&&Object.prototype.hasOwnProperty.call(visibilidad,t.uid))t.visible=visibilidad[t.uid];
   });
@@ -7611,7 +7606,34 @@ function drawSPX(){
   uirevision:'spx-ganancias-v1'
  },cfg);
  if(dibujo&&typeof dibujo.then==='function'){
-  dibujo.then(()=>{if(tab===6)requestAnimationFrame(resizeSPX);}).catch(error=>{
+  dibujo.then(()=>{
+   // Se registra después del primer Plotly.react: antes, el contenedor puede no tener eventos.
+   if(graficoSPX&&!graficoSPX.__spxVisibilityListener&&typeof graficoSPX.on==='function'){
+    let actualizacionPendiente=false;
+    graficoSPX.on('plotly_restyle',()=>{
+     if(actualizacionPendiente)return;
+     actualizacionPendiente=true;
+     requestAnimationFrame(()=>{
+      actualizacionPendiente=false;
+      if(!Array.isArray(graficoSPX.data))return;
+      graficoSPX.data.forEach(t=>{
+       if(t.uid)graficoSPX.__spxVisibility[t.uid]=t.visible===undefined?true:t.visible;
+      });
+      const estado=graficoSPX.__spxVisibility;
+      const esVisible=uid=>estado[uid]!==false&&estado[uid]!=='legendonly';
+      const formas=(graficoSPX.layout?.shapes||[]).map(sh=>{
+       if(sh.name==='spx-expensive-band')return {...sh,visible:esVisible('expensive-band')};
+       if(sh.name==='spx-cheap-band')return {...sh,visible:esVisible('cheap-band')};
+       return sh;
+      });
+      const ajuste=Plotly.relayout(graficoSPX,{shapes:formas});
+      if(ajuste&&typeof ajuste.catch==='function')ajuste.catch(()=>{});
+     });
+    });
+    graficoSPX.__spxVisibilityListener=true;
+   }
+   if(tab===6)requestAnimationFrame(resizeSPX);
+  }).catch(error=>{
    console.error('No se pudo dibujar Ganancias del S&P 500:',error);
    const aviso=$('spxError');if(aviso){aviso.hidden=false;aviso.textContent='No se pudo completar el gráfico. Los controles y datos se conservaron; volvé a seleccionar Ganancias para reintentar.';}
   });
