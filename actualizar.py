@@ -8137,7 +8137,7 @@ def actualizar_tasa_ust10y_sp500():
         bruto = pd.read_csv(io.StringIO(respuesta.text))
         columnas = {str(col).strip().lower(): col for col in bruto.columns}
         col_fecha = columnas.get("observation_date") or columnas.get("date")
-        col_tasa = columnas.get("dgs1")
+        col_tasa = columnas.get("dgs10")
         if col_fecha is None or col_tasa is None:
             raise ValueError("FRED no devolvió las columnas observation_date y DGS10.")
         datos = pd.DataFrame({
