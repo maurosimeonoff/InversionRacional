@@ -4906,13 +4906,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w .narrativa-foot{min-height:14px;padding-top:2px}
 }
 
-/* La selección de pestaña prevalece sobre layouts responsivos con display !important. */
-#w .pages > #p1[style*="display: none"],
-#w .pages > #p2[style*="display: none"],
-#w .pages > #p4[style*="display: none"],
-#w .pages > #p5[style*="display: none"],
-#w .pages > #p6[style*="display: none"],
-#w .pages > #p7[style*="display: none"]{display:none!important}
+/* El estado nativo de navegación prevalece sobre cualquier regla de composición. */
+#w .pages > .view[hidden]{display:none!important}
 
 </style>
 <div id="w" class="app-preparing">
@@ -6987,8 +6982,9 @@ function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
   for(const i of [1,2,4,5,6,7]){
-    const activo=i===n,boton=$('nav'+i);
-    $('p'+i).style.display=activo?(i===5?'flex':''):'none';
+    const activo=i===n,boton=$('nav'+i),panel=$('p'+i);
+    panel.hidden=!activo;
+    panel.style.removeProperty('display');
     boton.className=activo?'on':'';
     boton.setAttribute('aria-selected',activo?'true':'false');
     boton.tabIndex=activo?0:-1;
@@ -7018,7 +7014,11 @@ function show(n,actualizarUrl=true){
       if(flow)flow.innerHTML='<div class="brk-fallback"><p>No se pudo dibujar el Sankey. Volvé a seleccionar Resultados para reintentar.</p></div>';
     }
   }));
-  else if(n===6)renderSPX();
+  else if(n===6)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(tab!==6)return;
+    renderSPX();
+    requestAnimationFrame(resizeSPX);
+  }));
   else if(n===7)renderNarrativa();
 }
 function escaparNarrativa(value){
@@ -7548,7 +7548,7 @@ function drawSPX(){
    line:{color:'#A100FF',width:2,dash:'dot'},
    hovertemplate:'Brecha proyectada: %{y:.1f}%<extra></extra>'});
  }
- Plotly.react('spxCombined',traces,{
+ const dibujo=Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
   margin:{l:59,r:132,t:34,b:43},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
@@ -7560,8 +7560,21 @@ function drawSPX(){
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+tenor+'-'+parametros.expensivePct+'-'+parametros.cheapPct+'-'+parametros.statsWindow+'-'+parametros.showStats
  },cfg);
+ if(dibujo&&typeof dibujo.then==='function'){
+  dibujo.then(()=>{if(tab===6)requestAnimationFrame(resizeSPX);}).catch(error=>{
+   console.error('No se pudo dibujar Ganancias del S&P 500:',error);
+   const aviso=$('spxError');if(aviso){aviso.hidden=false;aviso.textContent='No se pudo completar el gráfico. Los controles y datos se conservaron; volvé a seleccionar Ganancias para reintentar.';}
+  });
+ }
 }
-function resizeSPX(){try{Plotly.Plots.resize('spxCombined')}catch(e){}}
+function resizeSPX(){
+ const graph=$('spxCombined');
+ if(!graph||!graph._fullLayout||typeof Plotly==='undefined'||!Plotly.Plots)return;
+ try{
+  const result=Plotly.Plots.resize(graph);
+  if(result&&typeof result.catch==='function')result.catch(()=>{});
+ }catch(error){console.warn('No se pudo redimensionar el gráfico de Ganancias.',error);}
+}
 
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
 
