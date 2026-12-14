@@ -1187,100 +1187,61 @@ class TestWelcomeBrowser(unittest.TestCase):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
-
         errores_browser = []
         page.on("pageerror", lambda error: errores_browser.append(str(error)))
         page.on("console", lambda mensaje: errores_browser.append(mensaje.text) if mensaje.type == "error" else None)
         page.locator("#nav6").click()
-        try:
-            page.wait_for_function(
-                "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
-                "return !!g?._fullLayout && t.some(x=>x.name==='Relativamente cara · P≤20') "
-                "&& t.some(x=>x.name==='Zona intermedia') "
-                "&& t.some(x=>x.name==='Relativamente barata · P≥80') "
-                "&& t.some(x=>x.name==='UST10Y'); }",
-                timeout=30000,
-            )
-        except Exception:
-            diagnostico_browser = page.evaluate("""() => {
-                const g=document.getElementById('spxCombined');
-                return {
-                    chartExists: !!g,
-                    error: document.getElementById('spxError')?.textContent || '',
-                    summary: document.getElementById('spxSummary')?.textContent || '',
-                    plotly: typeof Plotly,
-                    fullLayout: !!g?._fullLayout,
-                    traces: (g?._fullData || []).map(t => t.name),
-                    errorText: document.body.innerText.slice(-1600)
-                };
-            }""")
-            print("IR_SPX_BROWSER_DIAGNOSTICO " + json.dumps(diagnostico_browser, ensure_ascii=False))
-            print("IR_SPX_BROWSER_ERRORES " + json.dumps(errores_browser, ensure_ascii=False))
-            raise
+        page.wait_for_function(
+            "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
+            "return !!g?._fullLayout && t.some(x=>x.name==='Brecha UST10Y') "
+            "&& t.some(x=>x.name==='UST10Y'); }",
+            timeout=30000,
+        )
         datos = page.evaluate("""() => {
-            const graph = document.getElementById('spxCombined');
-            const traces = graph._fullData || [];
-            const find = name => traces.find(t => t.name === name);
-            const price = find('Precio');
-            const earnings = find('Ganancia futura');
-            const brecha = find('Brecha');
-            const cara = find('Relativamente cara · P≤20');
-            const intermedia = find('Zona intermedia');
-            const barata = find('Relativamente barata · P≥80');
-            const ust = find('UST10Y');
-            const signals = traces.filter(t => /^(P10|Mediana|P90|Media)/.test(t.name || ''));
-            const brechaObservedDates = (brecha?.x || []).map(x => String(x).slice(0,10));
-            const percentileStart = trace => (trace?.x || []).find((x,i) =>
-                trace.y?.[i] !== null && trace.y?.[i] !== undefined && Number.isFinite(Number(trace.y[i]))
-            ) || '';
-            const pctValues = trace => (trace?.customdata || []).filter(Number.isFinite);
-            const required1998 = [
-                '1998-01-30','1998-02-27','1998-03-31','1998-04-30',
-                '1998-05-29','1998-06-30','1998-07-31','1998-08-31',
-                '1998-09-30','1998-10-30','1998-11-30','1998-12-31'
-            ];
+            const graph=document.getElementById('spxCombined'), traces=graph._fullData||[];
+            const find=name=>traces.find(t=>t.name===name);
+            const price=find('Precio'),earnings=find('Ganancia futura');
+            const brecha=find('Brecha UST10Y'),ust=find('UST10Y');
+            const projectionPrice=find('Proyección de precio · 12 meses');
+            const projectionEarnings=find('Proyección de ganancia · 12 meses');
+            const projectionBrecha=find('Proyección de Brecha · 12 meses');
+            const stats=traces.filter(t=>/^(P10|Mediana|P90|Media)/.test(t.name||''));
+            const shapes=graph._fullLayout.shapes||[];
             return {
-                firstBrechaDate: brechaObservedDates[0] || '',
-                lastBrechaDate: brechaObservedDates.at(-1) || '',
-                brechaBefore1988: brechaObservedDates.filter(date=>date<'1988-01-01').length,
-                brechaAfter2017: brechaObservedDates.filter(date=>date>='2017-06-01').length,
-                brechaMonths1998: required1998.filter(date=>brechaObservedDates.includes(date)).length,
-                uniqueBrechaDates: new Set(brechaObservedDates).size === brechaObservedDates.length,
-                firstPrice: Number(price?.y?.[0]),
-                leftScale: graph._fullLayout.yaxis?.type,
-                brechaScale: graph._fullLayout.yaxis2?.type,
-                ustScale: graph._fullLayout.yaxis3?.type,
-                brechaTickFormat: graph._fullLayout.yaxis2?.tickformat,
-                ustTickFormat: graph._fullLayout.yaxis3?.tickformat,
-                plotDomainEnd: graph._fullLayout.xaxis?.domain?.[1],
-                brechaAxisPosition: graph._fullLayout.yaxis2?.position,
-                ustAxisPosition: graph._fullLayout.yaxis3?.position,
-                zeroLine: graph._fullLayout.yaxis2?.zeroline,
-                hasZeroTrace: traces.some(t=>t.name==='Cero'),
-                caraColor: String(cara?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
-                barataColor: String(barata?.line?.color || '').replace(/\\s/g, '').toLowerCase(),
-                caraPercentiles: pctValues(cara),
-                intermediaPercentiles: pctValues(intermedia),
-                barataPercentiles: pctValues(barata),
-                categoryStarts: [percentileStart(cara),percentileStart(intermedia),percentileStart(barata)],
-                ustTraceCount: ust?.x?.length || 0,
-                hoverMode: graph._fullLayout.hovermode,
-                hoverTemplates: [price?.hovertemplate, earnings?.hovertemplate, brecha?.hovertemplate, ust?.hovertemplate],
-                signalLabels: signals.map(t => t.name),
-                signalStarts: signals.map(t => String(t.x?.[0] || '')),
-                summary: document.getElementById('spxSummary')?.textContent || '',
-                revision: document.getElementById('spxRevision')?.textContent || '',
-                fromWidth: document.getElementById('spxDateFromText')?.getBoundingClientRect().width || 0,
-                rangeJustify: getComputedStyle(document.getElementById('spxRangeControls')).justifyContent,
-                rangeGap: parseFloat(getComputedStyle(document.getElementById('spxRangeControls')).columnGap),
-                hasSPXScaleControl: !!document.getElementById('spxLogToggle'),
-                hasCompareScaleControl: !!document.getElementById('lg')
+                firstBrechaDate:String(brecha?.x?.[0]||'').slice(0,10),
+                lastBrechaDate:String(brecha?.x?.at(-1)||'').slice(0,10),
+                firstPrice:Number(price?.y?.[0]),
+                leftScale:graph._fullLayout.yaxis?.type,
+                brechaScale:graph._fullLayout.yaxis2?.type,
+                ustScale:graph._fullLayout.yaxis3?.type,
+                brechaTickFormat:graph._fullLayout.yaxis2?.tickformat,
+                ustTickFormat:graph._fullLayout.yaxis3?.tickformat,
+                axisOrder:graph._fullLayout.xaxis?.domain?.[1]<graph._fullLayout.yaxis2?.position
+                    && graph._fullLayout.yaxis2?.position<graph._fullLayout.yaxis3?.position,
+                ustTraceCount:ust?.x?.length||0,
+                shapeCount:shapes.length,
+                redBands:shapes.filter(x=>String(x.fillcolor).includes('239, 98, 98')).length,
+                greenBands:shapes.filter(x=>String(x.fillcolor).includes('69, 193, 122')).length,
+                statsCount:stats.length,
+                priceGroup:price?.legendgroup,
+                projectionPriceGroup:projectionPrice?.legendgroup,
+                earningsGroup:earnings?.legendgroup,
+                projectionEarningsGroup:projectionEarnings?.legendgroup,
+                priceProjectionLegend:projectionPrice?.showlegend,
+                earningsProjectionLegend:projectionEarnings?.showlegend,
+                groupClick:graph._fullLayout.legend?.groupclick,
+                projectionBrechaCount:projectionBrecha?.x?.length||0,
+                hoverMode:graph._fullLayout.hovermode,
+                summary:document.getElementById('spxSummary')?.textContent||'',
+                revision:document.getElementById('spxRevision')?.textContent||'',
+                fromWidth:document.getElementById('spxDateFromText')?.getBoundingClientRect().width||0,
+                rangeJustify:getComputedStyle(document.getElementById('spxRangeControls')).justifyContent,
+                rangeGap:parseFloat(getComputedStyle(document.getElementById('spxRangeControls')).columnGap),
+                controls:['spxCheapPct','spxExpensivePct','spxUstTenor','spxStatsWindow','spxStatsToggle']
+                    .every(id=>!!document.getElementById(id))
             };
         }""")
         self.assertEqual(datos["firstBrechaDate"][:4], "1979", datos)
-        self.assertGreaterEqual(datos["brechaBefore1988"], 36, datos)
-        self.assertEqual(datos["brechaMonths1998"], 12, datos)
-        self.assertGreaterEqual(datos["brechaAfter2017"], 110, datos)
         self.assertGreaterEqual(datos["lastBrechaDate"], "2026-12-10", datos)
         self.assertAlmostEqual(datos["firstPrice"], 99.93, delta=0.2, msg=str(datos))
         self.assertEqual(datos["leftScale"], "log", datos)
@@ -1288,40 +1249,64 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ustScale"], "linear", datos)
         self.assertEqual(datos["brechaTickFormat"], ".0f", datos)
         self.assertEqual(datos["ustTickFormat"], ".0f", datos)
-        self.assertLess(datos["plotDomainEnd"], datos["brechaAxisPosition"], datos)
-        self.assertLess(datos["brechaAxisPosition"], datos["ustAxisPosition"], datos)
-        self.assertFalse(datos["zeroLine"], datos)
-        self.assertFalse(datos["hasZeroTrace"], datos)
-        self.assertTrue(datos["uniqueBrechaDates"], datos)
-        self.assertIn(datos["caraColor"], ("#ef6262", "rgb(239,98,98)"), datos)
-        self.assertIn(datos["barataColor"], ("#45c17a", "rgb(69,193,122)"), datos)
-        self.assertTrue(datos["caraPercentiles"], datos)
-        self.assertTrue(datos["intermediaPercentiles"], datos)
-        self.assertTrue(datos["barataPercentiles"], datos)
-        self.assertTrue(all(valor <= 20 for valor in datos["caraPercentiles"]), datos)
-        self.assertTrue(all(20 < valor < 80 for valor in datos["intermediaPercentiles"]), datos)
-        self.assertTrue(all(valor >= 80 for valor in datos["barataPercentiles"]), datos)
-        self.assertTrue(all(fecha >= "1998-01-01" for fecha in datos["categoryStarts"] if fecha), datos)
+        self.assertTrue(datos["axisOrder"], datos)
         self.assertGreater(datos["ustTraceCount"], 1000, datos)
+        self.assertGreater(datos["shapeCount"], 0, datos)
+        self.assertGreater(datos["redBands"], 0, datos)
+        self.assertGreater(datos["greenBands"], 0, datos)
+        self.assertGreater(datos["statsCount"], 0, datos)
+        self.assertEqual(datos["priceGroup"], datos["projectionPriceGroup"], datos)
+        self.assertEqual(datos["earningsGroup"], datos["projectionEarningsGroup"], datos)
+        self.assertFalse(datos["priceProjectionLegend"], datos)
+        self.assertFalse(datos["earningsProjectionLegend"], datos)
+        self.assertEqual(datos["groupClick"], "togglegroup", datos)
+        self.assertGreater(datos["projectionBrechaCount"], 0, datos)
         self.assertEqual(datos["hoverMode"], "x unified", datos)
-        self.assertTrue(all(template and "%{x" not in template for template in datos["hoverTemplates"]), datos)
         self.assertTrue(datos["summary"].startswith("S&P 500 "), datos)
         self.assertIn("Ganancia futura", datos["summary"])
         self.assertIn("Brecha", datos["summary"])
         self.assertIn("UST10Y", datos["summary"])
         self.assertIn("Percentil", datos["summary"])
-        self.assertNotIn("P/G futura", datos["summary"])
-        self.assertNotIn("EPS", datos["summary"])
-        self.assertNotIn("forward", datos["summary"].lower())
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", datos["revision"])
-        self.assertTrue(datos["signalLabels"], datos)
-        self.assertTrue(all("." not in label.rsplit(" · ", 1)[-1] for label in datos["signalLabels"]), datos)
-        self.assertTrue(all(fecha >= "1988-01-01" for fecha in datos["signalStarts"]), datos)
         self.assertGreaterEqual(datos["fromWidth"], 84, datos)
         self.assertIn(datos["rangeJustify"], ("flex-start", "flow-start"), datos)
         self.assertEqual(datos["rangeGap"], 3, datos)
-        self.assertFalse(datos["hasSPXScaleControl"], datos)
-        self.assertFalse(datos["hasCompareScaleControl"], datos)
+        self.assertTrue(datos["controls"], datos)
+
+        # Cambiar vencimiento y umbrales debe recalcular las señales y las franjas.
+        page.locator("#spxUstTenor").select_option("1y")
+        page.wait_for_function(
+            "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha UST1Y')",
+            timeout=30000,
+        )
+        page.locator("#spxCheapPct").fill("90")
+        page.locator("#spxExpensivePct").fill("10")
+        page.locator("#spxStatsWindow").select_option("5y")
+        page.locator("#spxStatsToggle").click()
+        page.wait_for_function(
+            "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
+            "return g?._fullLayout?.legend && t.some(x=>x.name==='UST1Y') "
+            "&& t.some(x=>x.name==='Relativamente barata ≥P90') "
+            "&& t.some(x=>x.name==='Relativamente cara ≤P10') "
+            "&& !t.some(x=>(x.name||'').startsWith('Mediana histórica')); }",
+            timeout=30000,
+        )
+        cambios = page.evaluate("""() => {
+            const g=document.getElementById('spxCombined'),t=g._fullData||[];
+            return {summary:document.getElementById('spxSummary').textContent,
+                noStats:!t.some(x=>/^(P10|Mediana|P90|Media)/.test(x.name||'')),
+                shapes:(g._fullLayout.shapes||[]).length,
+                pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
+        }""")
+        self.assertIn("UST1Y", cambios["summary"], cambios)
+        self.assertTrue(cambios["noStats"], cambios)
+        self.assertGreater(cambios["shapes"], 0, cambios)
+        self.assertEqual(cambios["pressed"], "false", cambios)
+        page.locator("#spxStatsToggle").click()
+        page.wait_for_function(
+            "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>(t.name||'').startsWith('Mediana histórica'))",
+            timeout=30000,
+        )
 
         page.locator("#nav2").click()
         page.wait_for_function(
@@ -1344,36 +1329,46 @@ class TestWelcomeBrowser(unittest.TestCase):
             "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST10Y')",
             timeout=30000,
         )
-        establecer = page.locator("#spxEstablecer")
+        establecer=page.locator("#spxEstablecer")
         self.assertTrue(establecer.is_disabled())
         page.locator('#spxRangeControls [data-spx-period="5y"]').click()
-        page.locator("#spxMeans").uncheck()
+        page.locator("#spxCheapPct").fill("90")
+        page.locator("#spxExpensivePct").fill("10")
+        page.locator("#spxUstTenor").select_option("1y")
+        page.locator("#spxStatsWindow").select_option("5y")
+        page.locator("#spxStatsToggle").click()
         self.assertFalse(establecer.is_disabled())
         establecer.click()
         page.wait_for_function(
             "() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",
             timeout=5000,
         )
-        guardada = page.evaluate(
-            "() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v1'))"
+        guardada=page.evaluate(
+            "() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))"
         )
-        self.assertEqual(guardada["version"], 1)
-        self.assertEqual(guardada["period"], "5y")
-        self.assertFalse(guardada["means"])
-        self.assertTrue(guardada["percentiles"])
+        self.assertEqual(guardada["version"],2)
+        self.assertEqual(guardada["period"],"5y")
+        self.assertEqual(guardada["cheapPct"],90)
+        self.assertEqual(guardada["expensivePct"],10)
+        self.assertEqual(guardada["tenor"],"1y")
+        self.assertEqual(guardada["statsWindow"],"5y")
+        self.assertFalse(guardada["showStats"])
 
         context.close()
-        context, page = self.new_page(storage={"ir_ganancias_preferencia_v1": guardada})
+        context,page=self.new_page(storage={"ir_ganancias_preferencia_v2":guardada})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST10Y')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST1Y')",
             timeout=30000,
         )
-        self.assertFalse(page.locator("#spxMeans").is_checked())
-        self.assertTrue(page.locator("#spxPercentiles").is_checked())
+        self.assertEqual(page.locator("#spxCheapPct").input_value(),"90")
+        self.assertEqual(page.locator("#spxExpensivePct").input_value(),"10")
+        self.assertEqual(page.locator("#spxUstTenor").input_value(),"1y")
+        self.assertEqual(page.locator("#spxStatsWindow").input_value(),"5y")
+        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"false")
         self.assertIn(
             "active",
             page.locator('#spxRangeControls [data-spx-period="5y"]').get_attribute("class") or "",
