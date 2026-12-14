@@ -7608,36 +7608,33 @@ function drawSPX(){
  },cfg);
  if(dibujo&&typeof dibujo.then==='function'){
   dibujo.then(()=>{
-   // La leyenda puede emitir legendclick antes de completar el cambio de visibilidad.
+   // plotly_restyle entrega el valor visible aplicado y los índices exactos de las trazas.
    if(graficoSPX&&!graficoSPX.__spxVisibilityListener&&typeof graficoSPX.on==='function'){
-    let actualizacionPendiente=false;
-    const sincronizarVisibilidad=()=>{
-     if(actualizacionPendiente)return;
-     actualizacionPendiente=true;
-     // Dos cuadros permiten que Plotly termine el cambio interno disparado por la leyenda.
-     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      actualizacionPendiente=false;
-      if(!Array.isArray(graficoSPX._fullData))return;
-      graficoSPX._fullData.forEach(t=>{
-       if(t.uid)graficoSPX.__spxVisibility[t.uid]=t.visible===undefined?true:t.visible;
-      });
-      const estado=graficoSPX.__spxVisibility;
-      const esVisible=uid=>estado[uid]!==false&&estado[uid]!=='legendonly';
-      const ajustes={};
-      // _fullLayout contiene las formas efectivas y sus índices reales en Plotly.
-      (graficoSPX._fullLayout?.shapes||[]).forEach((sh,i)=>{
-       const objetivo=sh.name==='spx-expensive-band'?esVisible('expensive-band')
-        :sh.name==='spx-cheap-band'?esVisible('cheap-band'):null;
-       if(objetivo!==null&&(sh.visible!==false)!==objetivo)ajustes['shapes['+i+'].visible']=objetivo;
-      });
-      if(Object.keys(ajustes).length){
-       const ajuste=Plotly.relayout(graficoSPX,ajustes);
-       if(ajuste&&typeof ajuste.catch==='function')ajuste.catch(()=>{});
-      }
-     }));
+    const sincronizarVisibilidad=cambio=>{
+     if(!Array.isArray(cambio)||!cambio[0]||!Array.isArray(cambio[1]))return;
+     const actualizacion=cambio[0],indices=cambio[1];
+     if(!Object.prototype.hasOwnProperty.call(actualizacion,'visible'))return;
+     const valores=actualizacion.visible;
+     indices.forEach((indice,pos)=>{
+      const traza=graficoSPX._fullData?.[indice]||graficoSPX.data?.[indice];
+      if(!traza?.uid)return;
+      graficoSPX.__spxVisibility[traza.uid]=Array.isArray(valores)?valores[pos]:valores;
+     });
+     const estado=graficoSPX.__spxVisibility;
+     const esVisible=uid=>estado[uid]!==false&&estado[uid]!=='legendonly';
+     const ajustes={};
+     // Se usan los índices de layout.shapes, que son los que acepta Plotly.relayout.
+     (graficoSPX.layout?.shapes||[]).forEach((sh,i)=>{
+      const objetivo=sh.name==='spx-expensive-band'?esVisible('expensive-band')
+       :sh.name==='spx-cheap-band'?esVisible('cheap-band'):null;
+      if(objetivo!==null)ajustes['shapes['+i+'].visible']=objetivo;
+     });
+     if(Object.keys(ajustes).length){
+      const ajuste=Plotly.relayout(graficoSPX,ajustes);
+      if(ajuste&&typeof ajuste.catch==='function')ajuste.catch(()=>{});
+     }
     };
     graficoSPX.on('plotly_restyle',sincronizarVisibilidad);
-    graficoSPX.on('plotly_legendclick',sincronizarVisibilidad);
     graficoSPX.__spxVisibilityListener=true;
    }
    if(tab===6)requestAnimationFrame(resizeSPX);
