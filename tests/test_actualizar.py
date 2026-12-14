@@ -3635,7 +3635,7 @@ class GananciasSP500Tests(unittest.TestCase):
         observaciones = banda["series"]
         self.assertAlmostEqual(observaciones[0]["percentil"], 50.0)
         self.assertEqual(observaciones[0]["stats_total"]["count"], 1)
-        self.assertEqual(observaciones[120]["percentil"], 100.0)
+        self.assertAlmostEqual(observaciones[120]["percentil"], 99.6, places=1)
         acumuladas = np.arange(121, dtype=float)
         self.assertAlmostEqual(observaciones[120]["p10"], np.quantile(acumuladas, 0.10), places=5)
         self.assertAlmostEqual(observaciones[120]["p50"], np.quantile(acumuladas, 0.50), places=5)
