@@ -288,34 +288,57 @@ def _elegir_qqq(candidatos):
 
 # ---------- descargas (única parte con red) ----------
 def spy_bytes():
-    # Evita reutilizar una copia vieja del XLSX en CDN/proxy; el contenido se valida
-    # después por su fecha efectiva y no por la fecha de descarga.
-    H = {
+    # Se contrastan las rutas regionales oficiales de State Street. El archivo
+    # elegido es el que declara la fecha efectiva más nueva, no el primero que responde.
+    fin = "library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx"
+    rutas = (
+        ("https://www.ssga.com/us/en/intermediary/" + fin, "State Street EE.UU. · intermediario"),
+        ("https://www.ssga.com/us/en/individual/" + fin, "State Street EE.UU. · individual"),
+        ("https://www.ssga.com/ch/fr/intermediary/" + fin, "State Street Suiza"),
+        ("https://www.ssga.com/ch/fr/individual/" + fin, "State Street Suiza · individual"),
+        ("https://www.ssga.com/uk/en_gb/intermediary/" + fin, "State Street Reino Unido"),
+        ("https://www.ssga.com/us/en/institutional/etfs/" + fin, "State Street EE.UU. · institucional"),
+        ("https://www.ssga.com/" + fin, "State Street · ruta raíz"),
+    )
+    referencia = ult_cierre()
+    cabeceras = {
         "User-Agent": UA, "Accept": "*/*",
         "Referer": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy",
         "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
     }
-    s = requests.Session()
-    s.mount("https://", HTTPAdapter(max_retries=Retry(
-        total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504]
-    )))
-    pre = "https://www.ssga.com/us/en/"
-    fin = "library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx"
-    rutas = (
-        pre + "intermediary/" + fin,
-        pre + "individual/" + fin,
-        pre + "institutional/etfs/" + fin,
-        "https://www.ssga.com/" + fin,
-    )
-    for base in rutas:
+
+    def consultar(ruta):
+        base, nombre = ruta
+        sesion = requests.Session()
+        sesion.mount("https://", HTTPAdapter(max_retries=Retry(
+            total=2, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504]
+        )))
         try:
             url = base + ("&" if "?" in base else "?") + f"_ir_refresh={time.time_ns()}"
-            r = s.get(url, headers=H, timeout=30)
-            if r.status_code == 200 and len(r.content) > 10000 and r.content[:2] == b"PK":
-                return r.content
-        except requests.RequestException:
-            pass
-    raise RuntimeError("SSGA no entregó un .xlsx válido y actualizado (posible bloqueo de IP o cambio de ruta).")
+            respuesta = sesion.get(url, headers=cabeceras, timeout=25)
+            if respuesta.status_code != 200 or len(respuesta.content) <= 10000 or respuesta.content[:2] != b"PK":
+                return None, f"{nombre}: HTTP {respuesta.status_code} o archivo inválido"
+            fecha = proc_spy(respuesta.content)["fecha"]
+            validar_vigencia_holdings(fecha, f"SPY · {nombre}")
+            return (fecha, respuesta.content, nombre), None
+        except Exception as exc:
+            return None, f"{nombre}: {type(exc).__name__}: {str(exc)[:180]}"
+
+    with ThreadPoolExecutor(max_workers=len(rutas)) as pool:
+        resultados = list(pool.map(consultar, rutas))
+    validos = [resultado for resultado, error in resultados if resultado is not None]
+    errores = [error for resultado, error in resultados if error]
+    if not validos:
+        detalle = "; ".join(errores[-8:])
+        raise RuntimeError("State Street no entregó posiciones oficiales completas dentro de la vigencia admitida."
+                           + (f" Detalle: {detalle}" if detalle else ""))
+
+    fecha, contenido, fuente = max(validos, key=lambda x: x[0])
+    comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
+    print(f"SPY: se selecciona {fuente}, al {fecha}; fuentes oficiales comparadas: {comparacion}.")
+    if fecha < referencia:
+        print(f"SPY: no se encontró una publicación más nueva que {fecha}; último cierre: {referencia}.")
+    return contenido
 
 def pw_listo():
     if importlib.util.find_spec("playwright") is None:
@@ -723,25 +746,43 @@ def qqq_selenium():  # último respaldo: navegador real y clic en See all holdin
         d.quit()
 
 async def qqq_total(nav, loop):
-    errs = []
+    # API, All Holdings y CSV son rutas oficiales independientes. Se consultan
+    # en cada ejecución y se elige la tabla con la fecha efectiva más reciente.
+    tareas = (
+        ("API oficial directa", loop.run_in_executor(None, qqq_api)),
+        ("All Holdings · web oficial", qqq_web(nav)),
+        ("CSV oficial", loop.run_in_executor(None, qqq_csv)),
+    )
+    respuestas = await asyncio.gather(*(tarea for _, tarea in tareas), return_exceptions=True)
+    validos, errores = [], []
+    for (nombre, _), respuesta in zip(tareas, respuestas):
+        if isinstance(respuesta, Exception):
+            errores.append(f"{nombre}: {type(respuesta).__name__}: {respuesta}")
+            continue
+        try:
+            tabla, fecha = respuesta
+            validar_vigencia_holdings(fecha, f"QQQ · {nombre}")
+            validos.append((fecha, tabla, nombre))
+        except Exception as exc:
+            errores.append(f"{nombre}: {type(exc).__name__}: {exc}")
 
-    def validar(respuesta, nombre):
-        tabla, fecha = respuesta
-        validar_vigencia_holdings(fecha, nombre)
-        return tabla, fecha
+    # Chrome queda como respaldo si fallan las tres rutas oficiales habituales.
+    if not validos:
+        try:
+            tabla, fecha = await loop.run_in_executor(None, qqq_selenium)
+            validar_vigencia_holdings(fecha, "QQQ · Chrome")
+            validos.append((fecha, tabla, "Chrome · respaldo"))
+        except Exception as exc:
+            errores.append(f"Chrome: {type(exc).__name__}: {exc}")
 
-    # Una respuesta estructuralmente válida pero atrasada tampoco se acepta:
-    # en ese caso se prueban las rutas oficiales alternativas de Invesco.
-    try: return validar(await loop.run_in_executor(None, qqq_api), "QQQ · API oficial Invesco")
-    except Exception as e: errs.append(f"API oficial directa: {e}")
-    try: return validar(await qqq_web(nav), "QQQ · Invesco web")
-    except Exception as e: errs.append(f"API oficial en navegador: {e}")
-    try: return validar(await loop.run_in_executor(None, qqq_csv), "QQQ · CSV oficial Invesco")
-    except Exception as e: errs.append(f"descarga directa: {e}")
-    for nombre, fn in (("Chrome", qqq_selenium),):
-        try: return validar(await loop.run_in_executor(None, fn), f"QQQ · {nombre}")
-        except Exception as e: errs.append(f"{nombre}: {e}")
-    raise RuntimeError(" | ".join(errs))
+    if not validos:
+        raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
+
+    # Si las fechas empatan, se conserva la prioridad declarada: API, web, CSV.
+    fecha, tabla, fuente = max(validos, key=lambda x: x[0])
+    comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
+    print(f"QQQ: se selecciona {fuente}, al {fecha}; fuentes oficiales comparadas: {comparacion}.")
+    return tabla, fecha
 
 def bajar_resultados_brk():
     informes = "https://www.berkshirehathaway.com/reports.html"
@@ -2546,8 +2587,8 @@ def ult_cierre():
             continue
         return d.strftime("%Y-%m-%d")
 
-def validar_vigencia_holdings(fecha, fuente, max_sesiones=1):
-    """Impide publicar posiciones de ETF rezagadas más de una rueda bursátil."""
+def validar_vigencia_holdings(fecha, fuente, max_sesiones=2):
+    """Admite hasta dos ruedas de desfase cuando no hay otra publicación oficial más nueva."""
     try:
         dato = datetime.strptime(str(fecha), "%Y-%m-%d").date()
         referencia = datetime.strptime(ult_cierre(), "%Y-%m-%d").date()
@@ -2567,7 +2608,6 @@ def validar_vigencia_holdings(fecha, fuente, max_sesiones=1):
             f"({referencia:%d/%m/%Y}); se rechaza la captura vieja y se conserva la última publicación válida."
         )
     return sesiones
-
 
 def ant(dato, umbral=None):
     if not dato: return ""
