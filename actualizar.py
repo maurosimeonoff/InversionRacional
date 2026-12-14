@@ -7406,7 +7406,7 @@ function conectarControlesSPX(){
  ['spxCheapPct','spxExpensivePct'].forEach(id=>{
   $(id).addEventListener('input',()=>{
    const input=$(id);
-   if(input.value===''||!/^\\d+$/.test(input.value))return;
+   if(input.value===''||!/^\d+$/.test(input.value))return;
    const cheap=Number($('spxCheapPct').value),expensive=Number($('spxExpensivePct').value);
    if(cheap<51||cheap>99||expensive<1||expensive>49||cheap<=expensive)return;
    ultimoCheap=cheap;ultimoExpensive=expensive;
@@ -7581,7 +7581,7 @@ function drawSPX(){
   yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,title:{text:'UST'+tenor.toUpperCase()+' (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
-  uirevision:'spx-'+SPX_RANGE.period+'-'+SPX_RANGE.from+'-'+SPX_RANGE.to+'-'+tenor+'-'+parametros.expensivePct+'-'+parametros.cheapPct+'-'+parametros.statsWindow+'-'+parametros.showStats
+  uirevision:'spx-ganancias-v1'
  },cfg);
  if(dibujo&&typeof dibujo.then==='function'){
   dibujo.then(()=>{if(tab===6)requestAnimationFrame(resizeSPX);}).catch(error=>{
