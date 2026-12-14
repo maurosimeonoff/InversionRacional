@@ -1580,12 +1580,17 @@ class TestWelcomeBrowser(unittest.TestCase):
                 countTop:count.top,
                 kickerTop:kicker.top,
                 countText:document.getElementById('finSplashQuoteCount').textContent.trim(),
+                kickerGap:parseFloat(getComputedStyle(document.querySelector('.fin-splash-kicker')).columnGap),
+                countGap:parseFloat(getComputedStyle(document.getElementById('finSplashQuoteCount')).columnGap),
+                countFlexBasis:getComputedStyle(document.getElementById('finSplashQuoteCount')).flexBasis,
                 status:document.getElementById('finSplashStatus').textContent.trim()
             };
         }""")
         self.assertLessEqual(geometria["kickerHeight"], 16, geometria)
         self.assertAlmostEqual(geometria["countTop"], geometria["kickerTop"], delta=2, msg=str(geometria))
         self.assertEqual(geometria["countText"], "125 ideas")
+        self.assertEqual(geometria["countFlexBasis"], "auto", geometria)
+        self.assertLess(geometria["kickerGap"], geometria["countGap"], geometria)
         self.assertEqual(geometria["status"], "Ingresás en unos segundos")
 
     def test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje(self):
