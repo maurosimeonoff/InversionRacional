@@ -3958,9 +3958,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 #spxRangeControls{display:flex;align-items:center;justify-content:flex-start;flex:1 1 390px;gap:3px;min-width:0;overflow:hidden;white-space:nowrap}
 #w #p6 #spxRangeControls button{flex:0 1 auto;min-width:22px;height:22px;padding:3px 4px;border:1px solid #493653;border-radius:6px;background:#171321;color:#D6CDDF;font:650 9px/1.1 var(--font-ui),sans-serif;white-space:nowrap}
 #w #p6 #spxRangeControls button:hover,#w #p6 #spxRangeControls button.active{border-color:#A100FF;background:#A100FF;color:#FFF}
-#w #p6 .spx-signals{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-#w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:10px;white-space:nowrap;cursor:pointer}
-#w #p6 .spx-signals input{width:12px;height:12px;margin:0;accent-color:#A100FF}
+#w #p6 .spx-signals{display:flex;align-items:center;gap:5px;flex:0 1 auto;flex-wrap:wrap;min-width:0}
+#w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:9.5px;white-space:nowrap}
+#w #p6 .spx-signals input,#w #p6 .spx-signals select{height:22px;min-width:0;padding:2px 4px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#F0EAF5;font:600 9.5px var(--font-ui),sans-serif}
+#w #p6 .spx-signals input[type=number]{width:39px;font-variant-numeric:tabular-nums}
+#w #p6 .spx-signals select{max-width:142px}
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
@@ -4997,11 +4999,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div id="spxRangeControls" class="range-controls" aria-label="Período analizado">
   <button type="button" data-spx-period="1d">1d</button><button type="button" data-spx-period="1w">1s</button><button type="button" data-spx-period="1m">1m</button><button type="button" data-spx-period="3m">3m</button><button type="button" data-spx-period="6m">6m</button><button type="button" data-spx-period="ytd">Año</button><button type="button" data-spx-period="1y">1a</button><button type="button" data-spx-period="3y">3a</button><button type="button" data-spx-period="5y">5a</button><button type="button" data-spx-period="10y">10a</button><button type="button" data-spx-period="all" class="active">Todo</button>
  </div>
- <div class="spx-signals" role="group" aria-label="Señales de valuación">
-  <label><input type="checkbox" id="spxPercentiles" checked> Percentiles</label>
-  <label><input type="checkbox" id="spxMeans" checked> Medias</label>
-  <button type="button" id="spxEstablecer" disabled title="Guarda el período y las señales como preferencia para próximas sesiones">Establecer</button>
- </div>
+ <div class="spx-signals" role="group" aria-label="Parámetros de Brecha">
+  <label title="Percentil desde el que se considera relativamente barato">Barato ≥ <input type="number" id="spxCheapPct" min="51" max="99" step="1" value="80" aria-label="Percentil límite de relativamente barato"></label>
+  <label title="Percentil desde el que se considera relativamente caro">Caro ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de relativamente caro"></label>
+  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="10y" selected>UST 10Y</option><option value="1y">UST 1Y</option></select></label>
+  <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico acumulado</option><option value="5y">Promedio móvil 5 años</option><option value="10y">Promedio móvil 10 años</option></select></label>
+  <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles, mediana y media">Estadísticos</button>
+  <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
+ </div> </div>
  <span id="spxUpdated"></span>
 </div>
 <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha experimental y tasa UST10Y"></div>
@@ -7235,9 +7240,31 @@ function renderBrkFinanzas(){
   });
 }
 let SPX_RANGE={period:'all',from:null,to:null,initialized:false};
-const SPX_PREF_KEY='ir_ganancias_preferencia_v1';
+const SPX_PREF_KEY='ir_ganancias_preferencia_v2';
 let SPX_PREF_SAVED=null,SPX_PREF_DIRTY=false;
-try{SPX_PREF_SAVED=JSON.parse(localStorage.getItem(SPX_PREF_KEY)||'null');}catch(e){SPX_PREF_SAVED=null;}
+try{
+ SPX_PREF_SAVED=JSON.parse(localStorage.getItem(SPX_PREF_KEY)||'null');
+ if(!SPX_PREF_SAVED)SPX_PREF_SAVED=JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v1')||'null');
+}catch(e){SPX_PREF_SAVED=null;}
+function valoresParametrosSPX(){
+ const entero=(id,def,min,max)=>Math.max(min,Math.min(max,Math.round(Number($(id).value)||def)));
+ let expensive=entero('spxExpensivePct',20,1,49),cheap=entero('spxCheapPct',80,51,99);
+ if(expensive>=cheap){expensive=20;cheap=80;}
+ return {expensivePct:expensive,cheapPct:cheap,tenor:$('spxUstTenor').value==='1y'?'1y':'10y',
+  statsWindow:['total','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
+  showStats:$('spxStatsToggle').getAttribute('aria-pressed')!=='false'};
+}
+function aplicarParametrosSPX(p={}){
+ const expensive=Math.max(1,Math.min(49,Math.round(Number(p.expensivePct)||20)));
+ const cheap=Math.max(51,Math.min(99,Math.round(Number(p.cheapPct)||80)));
+ $('spxExpensivePct').value=String(expensive<cheap?expensive:20);
+ $('spxCheapPct').value=String(expensive<cheap?cheap:80);
+ $('spxUstTenor').value=p.tenor==='1y'?'1y':'10y';
+ $('spxStatsWindow').value=['total','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
+ const show=p.showStats!==false;
+ $('spxStatsToggle').classList.toggle('on',show);
+ $('spxStatsToggle').setAttribute('aria-pressed',show?'true':'false');
+}
 function actualizarEstadoPreferenciaSPX(){
  const boton=$('spxEstablecer');if(!boton)return;
  boton.disabled=!SPX_PREF_DIRTY;
@@ -7246,8 +7273,7 @@ function actualizarEstadoPreferenciaSPX(){
 }
 function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaSPX();}
 function guardarPreferenciaSPX(){
- const preferencia={version:1,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,
-  percentiles:$('spxPercentiles').checked,means:$('spxMeans').checked};
+ const preferencia={version:2,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()};
  const boton=$('spxEstablecer');
  try{
   localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));
@@ -7259,9 +7285,11 @@ function guardarPreferenciaSPX(){
 function restaurarPreferenciaSPX(){
  const rango=fechasDisponiblesSPX();if(!rango)return;
  const p=SPX_PREF_SAVED;
- if(p&&p.version===1){
-  $('spxPercentiles').checked=p.percentiles!==false;
-  $('spxMeans').checked=p.means!==false;
+ if(p&&(p.version===1||p.version===2)){
+  aplicarParametrosSPX(p.version===1?{
+   expensivePct:20,cheapPct:80,tenor:'10y',statsWindow:'total',
+   showStats:p.percentiles!==false||p.means!==false
+  }:p);
   if(p.period==='custom'&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.from||''))&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.to||''))){
    const desde=p.from<rango.min?rango.min:p.from>rango.max?rango.max:p.from;
    const hasta=p.to>rango.max?rango.max:p.to<rango.min?rango.min:p.to;
@@ -7271,7 +7299,10 @@ function restaurarPreferenciaSPX(){
   }
   const validos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];
   aplicarSPXPeriodo(validos.includes(p.period)?p.period:'all',false);
- }else aplicarSPXPeriodo('all',false);
+ }else{
+  aplicarParametrosSPX();
+  aplicarSPXPeriodo('all',false);
+ }
  SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();
 }
 const spxFmt=(v,d=0)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -7340,8 +7371,19 @@ function conectarControlesSPX(){
   const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
  }));
  document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);marcarPreferenciaSPX();}));
- $('spxPercentiles').addEventListener('change',()=>{marcarPreferenciaSPX();if(tab===6)drawSPX();});
- $('spxMeans').addEventListener('change',()=>{marcarPreferenciaSPX();if(tab===6)drawSPX();});
+ ['spxCheapPct','spxExpensivePct','spxUstTenor','spxStatsWindow'].forEach(id=>{
+  $(id).addEventListener('change',()=>{
+   const p=valoresParametrosSPX();
+   if(id==='spxCheapPct'&&p.cheapPct<=p.expensivePct){$('spxCheapPct').value='80';}
+   if(id==='spxExpensivePct'&&p.expensivePct>=p.cheapPct){$('spxExpensivePct').value='20';}
+   marcarPreferenciaSPX();if(tab===6)drawSPX();
+  });
+ });
+ $('spxStatsToggle').addEventListener('click',()=>{
+  const boton=$('spxStatsToggle'),visible=boton.getAttribute('aria-pressed')!=='true';
+  boton.setAttribute('aria-pressed',visible?'true':'false');boton.classList.toggle('on',visible);
+  marcarPreferenciaSPX();if(tab===6)drawSPX();
+ });
  $('spxEstablecer').addEventListener('click',guardarPreferenciaSPX);
 }
 conectarControlesSPX();
