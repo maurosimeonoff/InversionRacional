@@ -1998,16 +1998,18 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("separators:'.,'", source)
         self.assertIn("name:'Precio'", source)
         self.assertIn("name:'Ganancia futura'", source)
-        self.assertIn("name:'Brecha favorable'", source)
-        self.assertIn("name:'Brecha desfavorable'", source)
-        self.assertIn("name:'UST1Y'", source)
+        self.assertIn("name:'Relativamente barata · P≥80'", source)
+        self.assertIn("name:'Relativamente cara · P≤20'", source)
+        self.assertIn("name:'UST10Y'", source)
+        self.assertIn("name:'Zona intermedia'", source)
         self.assertIn("yaxis3:{type:'linear'", source)
         self.assertIn("hovertemplate:'Brecha: %{y:.0f}%<extra></extra>'", source)
-        self.assertIn("zeroline:true", source)
+        self.assertIn("zeroline:false", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("spxFmt(valor,0)", source)
-        self.assertIn("const desdeBrecha=bandRows.length?bandRows[0].date", source)
+        self.assertIn("const referencia=bandRows.filter", source)
+        self.assertIn("trazarBrechaPorPercentil", source)
         self.assertIn("brechaRows=rows.filter", source)
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", source)
         self.assertNotIn('id="spxLogToggle"', source)
@@ -3282,29 +3284,29 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 class GananciasSP500Tests(unittest.TestCase):
 
-    def test_descarga_ust1y_usa_user_agent_predeterminado_y_parsea_fred(self):
+    def test_descarga_ust10y_usa_user_agent_predeterminado_y_parsea_fred(self):
         with tempfile.TemporaryDirectory() as directorio:
-            ruta = os.path.join(directorio, "ust1y.csv")
+            ruta = os.path.join(directorio, "ust10y.csv")
             fechas = pd.date_range("1979-01-01", periods=8001, freq="D")
             contenido = pd.DataFrame({
                 "observation_date": fechas.strftime("%Y-%m-%d"),
-                "DGS1": ["3.50"] * len(fechas),
+                "DGS10": ["3.50"] * len(fechas),
             }).to_csv(index=False)
             respuesta = Mock()
             respuesta.text = contenido
             respuesta.raise_for_status = Mock()
             sesion = Mock()
             sesion.get.return_value = respuesta
-            with patch.object(app, "SP500_UST1Y_CSV", ruta), \
+            with patch.object(app, "SP500_UST10Y_CSV", ruta), \
                  patch.object(app.requests, "Session", return_value=sesion):
-                error = app.actualizar_tasa_ust1y_sp500()
+                error = app.actualizar_tasa_ust10y_sp500()
             self.assertIsNone(error)
-            sesion.get.assert_called_once_with(app.SP500_UST1Y_URL, timeout=(10, 60))
+            sesion.get.assert_called_once_with(app.SP500_UST10Y_URL, timeout=(10, 60))
             self.assertFalse(sesion.headers.update.called)
             guardado = pd.read_csv(ruta)
             self.assertEqual(len(guardado), 8001)
             self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
-            self.assertAlmostEqual(guardado.iloc[-1]["ust1y_pct"], 3.50)
+            self.assertAlmostEqual(guardado.iloc[-1]["ust10y_pct"], 3.50)
 
     def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
         with tempfile.TemporaryDirectory() as directorio:
@@ -3313,7 +3315,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "SP500_PRE_FACTSET_CSV": os.path.join(directorio, "fed.csv"),
                 "SP500_LSEG_EXTENDIDO_CSV": os.path.join(directorio, "lseg.csv"),
                 "SP500_HISTORICO_CSV": os.path.join(directorio, "historico.csv"),
-                "SP500_UST1Y_CSV": os.path.join(directorio, "ust.csv"),
+                "SP500_UST10Y_CSV": os.path.join(directorio, "ust.csv"),
                 "SP500_YARDENI_CSV": os.path.join(directorio, "yardeni-no-existe.csv"),
             }
             pd.DataFrame([
@@ -3328,9 +3330,9 @@ class GananciasSP500Tests(unittest.TestCase):
                 rutas["SP500_LSEG_EXTENDIDO_CSV"], index=False
             )
             pd.DataFrame([
-                {"fecha": "1988-01-29", "ust1y_pct": 5.0},
-                {"fecha": "1988-03-04", "ust1y_pct": 4.0},
-            ]).to_csv(rutas["SP500_UST1Y_CSV"], index=False)
+                {"fecha": "1988-01-29", "ust10y_pct": 5.0},
+                {"fecha": "1988-03-04", "ust10y_pct": 4.0},
+            ]).to_csv(rutas["SP500_UST10Y_CSV"], index=False)
             factset = pd.DataFrame([{
                 "fecha": pd.Timestamp("1988-03-04"), "fecha_precio": pd.NaT,
                 "fecha_efectiva": pd.Timestamp("1988-03-04"),
@@ -3343,13 +3345,13 @@ class GananciasSP500Tests(unittest.TestCase):
             febrero = next(f for f in series if f["source"] == "FED / LSEG" and f["report_date"] == "1988-02-01")
             marzo = next(f for f in series if f["source"] == "FactSet")
             self.assertEqual(enero["date"], "1988-01-29")
-            self.assertEqual(enero["fecha_tasa_ust1y"], "1988-01-29")
+            self.assertEqual(enero["fecha_tasa_ust10y"], "1988-01-29")
             self.assertAlmostEqual(enero["rendimiento_ganancias_pct"], 10.0)
-            self.assertAlmostEqual(enero["ust1y_pct"], 5.0)
+            self.assertAlmostEqual(enero["ust10y_pct"], 5.0)
             self.assertAlmostEqual(enero["brecha_pp"], 5.0)
             self.assertEqual(febrero["date"], "1988-02-29")
             self.assertIsNone(febrero["brecha_pp"])
-            self.assertIsNone(marzo["fecha_tasa_ust1y"])
+            self.assertIsNone(marzo["fecha_tasa_ust10y"])
             self.assertIsNone(marzo["brecha_pp"])
 
     def test_brecha_cubre_yardeni_1979_y_lseg_posterior_a_2017_con_cierres_verificados(self):
@@ -3359,7 +3361,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "SP500_PRE_FACTSET_CSV": os.path.join(directorio, "fed.csv"),
                 "SP500_LSEG_EXTENDIDO_CSV": os.path.join(directorio, "lseg.csv"),
                 "SP500_HISTORICO_CSV": os.path.join(directorio, "historico.csv"),
-                "SP500_UST1Y_CSV": os.path.join(directorio, "ust.csv"),
+                "SP500_UST10Y_CSV": os.path.join(directorio, "ust.csv"),
                 "SP500_YARDENI_CSV": os.path.join(directorio, "yardeni.csv"),
             }
             pd.DataFrame([
@@ -3383,11 +3385,11 @@ class GananciasSP500Tests(unittest.TestCase):
                  "frecuencia_muestra": "trimestral", "url_fuente": "https://example.test/yardeni.pdf"},
             ]).to_csv(rutas["SP500_YARDENI_CSV"], index=False)
             pd.DataFrame([
-                {"fecha": "1979-01-31", "ust1y_pct": 10.0},
-                {"fecha": "2017-06-30", "ust1y_pct": 2.0},
-                {"fecha": "2017-07-31", "ust1y_pct": 2.1},
-                {"fecha": "2026-11-30", "ust1y_pct": 4.64},
-            ]).to_csv(rutas["SP500_UST1Y_CSV"], index=False)
+                {"fecha": "1979-01-31", "ust10y_pct": 10.0},
+                {"fecha": "2017-06-30", "ust10y_pct": 2.0},
+                {"fecha": "2017-07-31", "ust10y_pct": 2.1},
+                {"fecha": "2026-11-30", "ust10y_pct": 4.64},
+            ]).to_csv(rutas["SP500_UST10Y_CSV"], index=False)
             factset = pd.DataFrame([{
                 "fecha": pd.Timestamp("2017-06-30"), "fecha_precio": pd.Timestamp("2017-06-30"),
                 "fecha_efectiva": pd.Timestamp("2017-06-30"),
@@ -3422,7 +3424,7 @@ class GananciasSP500Tests(unittest.TestCase):
             julio = next(f for f in series if f["source"] == "FED / LSEG" and f["date"] == "2017-07-31")
             self.assertEqual(yardeni["date"], "1979-01-31")
             self.assertAlmostEqual(yardeni["rendimiento_ganancias_pct"], 10.0)
-            self.assertAlmostEqual(yardeni["ust1y_pct"], 10.0)
+            self.assertAlmostEqual(yardeni["ust10y_pct"], 10.0)
             self.assertAlmostEqual(yardeni["brecha_pp"], 0.0)
             self.assertAlmostEqual(junio["brecha_pp"], 4.666667, places=5)
             self.assertAlmostEqual(julio["brecha_pp"], 4.351613, places=5)
@@ -3430,7 +3432,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(noviembre["report_date"], "2026-11-20")
             self.assertAlmostEqual(noviembre["price"], 7344.73, places=2)
             self.assertAlmostEqual(noviembre["eps"], 419.6391812865497, places=6)
-            self.assertAlmostEqual(noviembre["ust1y_pct"], 4.64, places=2)
+            self.assertAlmostEqual(noviembre["ust10y_pct"], 4.64, places=2)
             self.assertAlmostEqual(noviembre["brecha_pp"], 1.073473, places=5)
             self.assertFalse(any(f["source"] == "FED / LSEG" and f["date"] == "2017-06-30" for f in series))
             self.assertFalse(any(f["date"] == "2026-12-31" and f.get("brecha_pp") is not None for f in series))
@@ -3457,7 +3459,35 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual([r["brecha_pp"] for r in banda["series"]], [-2.0, 2.0])
         self.assertEqual(banda["from"], "1988-01-29")
         self.assertEqual(banda["to"], "1988-02-29")
-        self.assertAlmostEqual(banda["p50"], 0.0)
+        self.assertIsNone(banda["p50"])
+        self.assertIsNone(banda["series"][-1]["percentil"])
+
+    def test_banda_brecha_expansiva_no_usa_datos_futuros(self):
+        meses = pd.period_range("1988-01", periods=123, freq="M")
+        series = [
+            {
+                "date": periodo.to_timestamp(how="end").strftime("%Y-%m-%d"),
+                "source": "FED / LSEG",
+                "brecha_pp": float(indice),
+                "ust10y_pct": 4.0,
+            }
+            for indice, periodo in enumerate(meses)
+        ]
+
+        banda = app.construir_banda_brecha_sp500(series)
+        observaciones = banda["series"]
+        self.assertTrue(all(fila["percentil"] is None for fila in observaciones[:120]))
+        self.assertEqual(observaciones[120]["percentil"], 100.0)
+        anteriores = np.arange(120, dtype=float)
+        self.assertAlmostEqual(observaciones[120]["p10"], np.quantile(anteriores, 0.10), places=5)
+        self.assertAlmostEqual(observaciones[120]["p50"], np.quantile(anteriores, 0.50), places=5)
+        self.assertAlmostEqual(observaciones[120]["p90"], np.quantile(anteriores, 0.90), places=5)
+
+        ampliada = app.construir_banda_brecha_sp500(series + [{
+            "date": "1998-04-30", "source": "FED / LSEG", "brecha_pp": -1000.0, "ust10y_pct": 4.0,
+        }])
+        self.assertEqual(ampliada["series"][120]["percentil"], observaciones[120]["percentil"])
+        self.assertEqual(ampliada["series"][120]["p10"], observaciones[120]["p10"])
 
     def test_exportacion_auditoria_ganancias_conserva_todas_las_filas_y_metadatos(self):
         base = pd.DataFrame([
@@ -3491,7 +3521,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(exportado["unidad_ganancia_esperada_12m"].unique().tolist(), ["USD por unidad del índice"])
         self.assertEqual(exportado["unidad_pg_futura"].unique().tolist(), ["razón adimensional"])
         self.assertEqual(exportado["unidad_brecha_pp"].unique().tolist(), ["puntos porcentuales"])
-        self.assertTrue({"fecha_tasa_ust1y", "rendimiento_ganancias_pct", "ust1y_pct", "brecha_pp",
+        self.assertTrue({"fecha_tasa_ust10y", "rendimiento_ganancias_pct", "ust10y_pct", "brecha_pp",
                          "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "url"}.issubset(exportado.columns))
         self.assertEqual(exportado.iloc[1]["url"], "https://archive.yardeni.com/pub/ts85cc.pdf")
 
@@ -3610,9 +3640,15 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(banda_brecha["count"], 468)
         self.assertEqual(banda_brecha["from"], "1988-01-29")
         self.assertEqual(banda_brecha["to"], "2026-12-10")
-        self.assertAlmostEqual(banda_brecha["p10"], -0.03, places=2)
-        self.assertAlmostEqual(banda_brecha["p50"], 3.08, places=2)
-        self.assertAlmostEqual(banda_brecha["p90"], 6.90, places=2)
+        historia_brecha = banda_brecha["series"]
+        self.assertEqual(len(historia_brecha), banda_brecha["count"])
+        self.assertIsNone(historia_brecha[119]["percentil"])
+        self.assertIsNotNone(historia_brecha[120]["percentil"])
+        self.assertTrue(0 <= historia_brecha[-1]["percentil"] <= 100)
+        self.assertIsNotNone(historia_brecha[-1]["p10"])
+        self.assertIsNotNone(historia_brecha[-1]["p50"])
+        self.assertIsNotNone(historia_brecha[-1]["p90"])
+        self.assertEqual(banda_brecha["percentil"], historia_brecha[-1]["percentil"])
         eps_constante = banda["eps_constant"]
         for quantil in ("p10", "p50", "p90"):
             self.assertAlmostEqual(
@@ -4020,7 +4056,7 @@ class GananciasSP500Tests(unittest.TestCase):
         with patch.object(app, "actualizar_informes_sp500", return_value=None), \
              patch.object(app, "actualizar_series_valoracion_sp500", return_value=None), \
              patch.object(app, "procesar_datos_sp500", return_value={"ok": True}), \
-             patch.object(app, "actualizar_tasa_ust1y_sp500", return_value=None), \
+             patch.object(app, "actualizar_tasa_ust10y_sp500", return_value=None), \
              patch.object(app, "actualizar_backfill_factset_historico") as backfill:
             resultado = app.preparar_datos_sp500(refrescar=True)
 
