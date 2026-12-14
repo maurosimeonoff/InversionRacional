@@ -5219,7 +5219,7 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. «Igual» distribuye el capital en 34/33/33, con suma exacta de 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y residual.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y residual.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> ordena las posiciones por exposición, permite elegir cuántas mostrar y agrega el peso acumulado; el resto agrupa las posiciones no desplegadas.</li><li><b>Consolidado y detalle:</b> agrupan por sector y permiten profundizar por empresa. Los filtros sirven para explorar; no modifican la cartera ni sus porcentajes.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. El residual es una diferencia implícita, no una valuación independiente de los negocios privados.</li></ul>'
   },
