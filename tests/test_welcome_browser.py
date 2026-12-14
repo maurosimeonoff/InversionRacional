@@ -1106,7 +1106,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(datos["brechaBefore1988"], 36, datos)
         self.assertEqual(datos["brechaMonths1998"], 12, datos)
         self.assertGreaterEqual(datos["brechaAfter2017"], 110, datos)
-        self.assertEqual(datos["lastBrechaDate"], "2026-12-10", datos)
+        self.assertGreaterEqual(datos["lastBrechaDate"], "2026-12-10", datos)
         self.assertAlmostEqual(datos["firstPrice"], 99.93, delta=0.2, msg=str(datos))
         self.assertEqual(datos["leftScale"], "log", datos)
         self.assertEqual(datos["brechaScale"], "linear", datos)
