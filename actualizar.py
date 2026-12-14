@@ -5234,7 +5234,7 @@ const AYUDA_PANTALLAS={
     titulo:'Privados',
     bajada:'Consultá los negocios que Berkshire Hathaway enlaza en su sitio oficial.',
     para:'<ul><li>Reúne los negocios que Berkshire Hathaway enlaza en su directorio corporativo y permite abrir la referencia de cada compañía.</li><li>El conteo corresponde a nombres enlazados únicos; no necesariamente a entidades legales independientes.</li></ul>',
-    lectura:'<ul><li>Una subsidiaria está bajo control de Berkshire, pero puede tener accionistas minoritarios. Control no implica propiedad económica del 100%.</li><li>El listado sirve para identificar actividades y marcas del grupo; no ordena las compañías por ingresos, valor ni importancia.</li></ul>',
+    lectura:'<ul><li>Una subsidiaria está bajo control de Berkshire y puede compartir su propiedad con otros accionistas; por eso control no equivale a propiedad del 100%. Control no implica propiedad económica del 100%.</li><li>El listado sirve para identificar actividades y marcas del grupo; no ordena las compañías por ingresos, valor ni importancia.</li></ul>',
     premisas:'<ul><li>El directorio no incluye necesariamente todas las asociadas, joint ventures o inversiones cotizadas; las casas comerciales japonesas, por ejemplo, son participaciones bursátiles.</li><li>No es una valuación: no informa porcentaje económico exacto, ventas, activos ni valor de mercado de cada negocio.</li></ul>'
   },
   5:{
@@ -5326,9 +5326,11 @@ function ayudaFuentes(n){
       '<li>Las síntesis se traducen al castellano y enlazan el documento original. Una captura parcial se identifica como tal; la ausencia de novedades no significa ausencia de actividad económica. Último corte: '+ayudaEsc(NARRATIVA.updated||NARRATIVA.checked||'sin datos')+' (Buenos Aires).</li>'+
       '</ul>';
   }
+  const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'último informe FactSet'):'último informe FactSet disponible';
   return '<ul>'+
-    '<li>Histórico consolidado: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'. Última observación: '+ayudaEsc((SPX&&SPX.latest)||'s/d')+'.</li>'+
-    '<li>La procedencia, definición, frecuencia, calidad, tipo de dato, rol y documento de respaldo se conservan por observación en los registros internos de auditoría.</li>'+
+    '<li>Ganancia futura y P/G: '+factset+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+
+    '<li>Tasas observadas: '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS1','FRED DGS1')+' y '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS10','FRED DGS10'); proyección: '+ayudaEnlace('https://home.treasury.gov/resource-center/data-chart-center/interest-rates','curva oficial del U.S. Treasury')+'.</li>'+
+    '<li>Auditoría descargable: '+ayudaEnlace('https://github.com/maurosimeonoff/InversionRacional/blob/main/docs/ganancias_sp500_auditoria.csv','observaciones y metadatos por fecha')+'. Cobertura: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
 
