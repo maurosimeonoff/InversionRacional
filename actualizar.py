@@ -7577,8 +7577,9 @@ function drawSPX(){
   if(!graficoSPX.__spxVisibility)graficoSPX.__spxVisibility={};
   const visibilidad=graficoSPX.__spxVisibility;
   // Captura el estado real antes de reconstruir las series al cambiar ventana, tenor o percentiles.
-  if(Array.isArray(graficoSPX.data)){
-   graficoSPX.data.forEach(t=>{
+  // Plotly actualiza la visibilidad efectiva en _fullData; data conserva la definición original.
+  if(Array.isArray(graficoSPX._fullData)){
+   graficoSPX._fullData.forEach(t=>{
     if(t.uid&&t.visible!==undefined)visibilidad[t.uid]=t.visible;
     else if(t.uid&&!Object.prototype.hasOwnProperty.call(visibilidad,t.uid))visibilidad[t.uid]=true;
    });
@@ -7615,8 +7616,8 @@ function drawSPX(){
      actualizacionPendiente=true;
      requestAnimationFrame(()=>{
       actualizacionPendiente=false;
-      if(!Array.isArray(graficoSPX.data))return;
-      graficoSPX.data.forEach(t=>{
+      if(!Array.isArray(graficoSPX._fullData))return;
+      graficoSPX._fullData.forEach(t=>{
        if(t.uid)graficoSPX.__spxVisibility[t.uid]=t.visible===undefined?true:t.visible;
       });
       const estado=graficoSPX.__spxVisibility;
