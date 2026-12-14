@@ -3598,8 +3598,8 @@ class GananciasSP500Tests(unittest.TestCase):
                              & (historico["fecha"] == "2026-11-30")
                              & (historico["tipo_dato"] == "consenso_factset_anclaje_cierre_mensual")).any())
             banda = app.construir_banda_brecha_sp500(series)
-            self.assertEqual(banda["count"], 3)
-            self.assertEqual(banda["from"], "2017-06-30")
+            self.assertEqual(banda["count"], 4)
+            self.assertEqual(banda["from"], "1979-01-31")
             self.assertEqual(banda["to"], "2026-11-30")
 
     def test_banda_brecha_inicia_con_yardeni_y_prioriza_factset_en_el_mes(self):
