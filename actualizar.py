@@ -22,7 +22,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           Ponderación ordena todos los activos por exposición final; el selector permite ajustar cuántas posiciones se muestran. Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual BRK" =
-#           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
+#           capitalización − acciones − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
 # Datos:    SPY/QQQ/BRK sin valores estáticos de respaldo. FactSet conserva su histórico versionado; si falla el informe diario se muestra el error y se mantienen las observaciones válidas.
 #           SPY: archivo diario de State Street; QQQ: página oficial About, clic en See all holdings y captura de la respuesta completa (CSV/Chrome como respaldo); BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
@@ -82,6 +82,10 @@ def canon(x):
     t = str(x).upper().strip()
     if t in ("NAN", "NONE"):
         t = ""
+    # CNBC informa las acciones japonesas como NNNN:TYO; Yahoo Finance usa NNNN.T.
+    mercado_japones = re.fullmatch(r"(\d{4}):TYO", t)
+    if mercado_japones:
+        t = f"{mercado_japones.group(1)}.T"
     return "EFECTIVO" if t in EFEC else UNIF.get(t, t)
 
 def iso(x):
@@ -2015,8 +2019,14 @@ def proc_brk(htmls, cuerpo):
     cash = float(mc.group(1).replace(",", "")) * esc[mc.group(2).lower()]
     f = re.search(r"as of\s+" + FMT_ASOF, mc.group(0), re.I); fc = iso(f.group(1)) if f else None
     if not fc: raise RuntimeError("no se pudo leer la fecha del efectivo bruto de Berkshire en CNBC.")
-    mn = re.search(r"Excluding Rail Cash[^\$]*\$\s*([\d,]+(?:\.\d+)?)\s*" + UN, cuerpo, re.I)   # efectivo neto (sin BNSF, menos letras a pagar)
-    cash_neto = float(mn.group(1).replace(",", "")) * esc[mn.group(2).lower()] if mn else None
+    mn = re.search(r"Excluding Rail Cash[^\$]*\$\s*([\d,]+(?:\.\d+)?)\s*" + UN, cuerpo, re.I)
+    if not mn:
+        raise RuntimeError("no se pudo leer el efectivo neto de Berkshire en CNBC; no se reemplaza por el bruto." + diag())
+    cash_neto = float(mn.group(1).replace(",", "")) * esc[mn.group(2).lower()]
+    if not np.isfinite(cash_neto) or cash_neto <= 0 or cash_neto > cash:
+        raise RuntimeError(
+            f"CNBC: efectivo neto inválido ({cash_neto:,.0f}); debe ser positivo y no superar el bruto ({cash:,.0f})."
+        )
     def variacion(frase):
         patron = re.escape(frase) + r"[^\$]*\$\s*[\d,]+(?:\.\d+)?\s*" + UN + r"\s*\(\s*(Up|Down)\s+([\d.]+)%\s+from\s+" + FMT_ASOF + r"\s*\)"
         m = re.search(patron, cuerpo, re.I)
@@ -2028,7 +2038,7 @@ def proc_brk(htmls, cuerpo):
     m2 = re.search(r"Berkshire Market Capitali[sz]ation:?[^\$]{0,40}\$\s*([\d,]+(?:\.\d+)?)\s*(?:" + UN + r")?", cuerpo, re.I)
     if not m2: raise RuntimeError("no se pudo leer la capitalización de mercado de Berkshire en CNBC." + diag())
     cap = float(m2.group(1).replace(",", "")) * esc[(m2.group(2) or "").lower()] if m2.group(2) else float(m2.group(1).replace(",", ""))
-    if cap < pub + cash: raise RuntimeError(f"inconsistencia: capitalización {cap:,.0f} < acciones {pub:,.0f} + efectivo {cash:,.0f}")
+    if cap < pub + cash_neto: raise RuntimeError(f"inconsistencia: capitalización {cap:,.0f} < acciones {pub:,.0f} + efectivo neto {cash_neto:,.0f}")
     # fechas de las posiciones: 13F base y excepciones con fecha propia, tal como las informa CNBC
     mh = re.search(r"Holdings are as of\s+([A-Za-z]+ \d{1,2}, \d{4}).{0,200}?13F filing on\s+([A-Za-z]+ \d{1,2}, \d{4})", cuerpo, re.I | re.S)
     f13, f13p = (iso(mh.group(1)), iso(mh.group(2))) if mh else (None, None)
@@ -2044,14 +2054,15 @@ def proc_brk(htmls, cuerpo):
     emp["P"] = emp["Value"] / cap * 100
     if (emp["T"] == "BRK").any():
         raise RuntimeError("CNBC incluye Berkshire como posición propia; no puede descomponerse recursivamente sin doble conteo.")
-    return dict(w=emp.groupby("T")["P"].sum(), n=emp.groupby("T")["Company"].first(), ef=cash / cap * 100, pv=(cap - pub - cash) / cap * 100,
+    return dict(w=emp.groupby("T")["P"].sum(), n=emp.groupby("T")["Company"].first(),
+                ef=cash_neto / cap * 100, pv=(cap - pub - cash_neto) / cap * 100,
                 fecha_efectivo=fc, f13=f13, f13p=f13p, exc=exc, cap=cap, pub=pub, cash=cash, cash_neto=cash_neto,
                 cash_cambio=cash_cambio, cash_cambio_desde=cash_cambio_desde,
                 cash_neto_cambio=cash_neto_cambio, cash_neto_cambio_desde=cash_neto_cambio_desde,
                 total_cnbc=total_cnbc, dif_total=dif_total, tipo_control=tipo_control,
                 max_error_valor=max_error_valor, lineas=len(emp),
                 tickers_cnbc=emp["T"].astype(str).tolist(), pub_cnbc=pub,
-                pv_cnbc=(cap - pub - cash) / cap * 100)
+                pv_cnbc=(cap - pub - cash_neto) / cap * 100)
 
 
 BRK_JAPON_ARCHIVO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "brk_japon.json")
@@ -2175,9 +2186,12 @@ def integrar_posiciones_brk_japon(datos_brk, posiciones, cotizaciones):
     pesos = datos_brk["w"].astype(float).copy()
     cap = float(datos_brk["cap"])
     pub_cnbc = float(datos_brk["pub"])
-    efectivo = float(datos_brk["cash"])
-    if cap <= 0 or pub_cnbc < 0 or efectivo < 0:
-        raise RuntimeError("BRK Japón: capitalización, cotizadas o efectivo incompatibles.")
+    efectivo_neto = datos_brk.get("cash_neto")
+    if efectivo_neto is None:
+        raise RuntimeError("BRK Japón: falta el efectivo neto; no se usa el efectivo bruto como sustituto.")
+    efectivo = float(efectivo_neto)
+    if cap <= 0 or pub_cnbc < 0 or not np.isfinite(efectivo) or efectivo <= 0:
+        raise RuntimeError("BRK Japón: capitalización, cotizadas o efectivo neto incompatibles.")
 
     auditoria, alertas = [], []
     delta_publicas = 0.0
@@ -2244,7 +2258,7 @@ def integrar_posiciones_brk_japon(datos_brk, posiciones, cotizaciones):
         raise RuntimeError("BRK Japón: las ponderaciones no concilian con el valor público consolidado.")
     efectivo_pct = efectivo / cap * 100
     if abs(float(pesos.sum()) + efectivo_pct + residual - 100) > 1e-6:
-        raise RuntimeError("BRK Japón: cotizadas + efectivo bruto + residual no cierran en 100%.")
+        raise RuntimeError("BRK Japón: cotizadas + efectivo neto + residual no cierran en 100%.")
 
     datos_brk = dict(datos_brk)
     datos_brk.update(
@@ -10362,10 +10376,10 @@ async def construir():
               fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
               fila("BRK · Japón", dmy(B["japon_fecha"]), "Seis posiciones valoradas en JPY y convertidas con USD/JPY en la misma fecha") +
               fila("BRK · efectivo bruto", dmy(B["fecha_efectivo"]) + ant(B["fecha_efectivo"]),
-                   fmt_mil_millones(B["cash"]) + fmt_variacion(B["cash_cambio"], B["cash_cambio_desde"]) + " · incluye Rail; usado en el desglose") +
+                   fmt_mil_millones(B["cash"]) + fmt_variacion(B["cash_cambio"], B["cash_cambio_desde"]) + " · incluye caja de Rail y T-Bills a pagar; referencia de control, no se descuenta") +
               fila("BRK · efectivo neto", dmy(B["fecha_efectivo"]),
-                   (fmt_mil_millones(B["cash_neto"]) if B["cash_neto"] is not None else "s/d") +
-                   fmt_variacion(B["cash_neto_cambio"], B["cash_neto_cambio_desde"]) + " · excluye Rail y resta T-Bills a pagar") +
+                   fmt_mil_millones(B["cash_neto"]) +
+                   fmt_variacion(B["cash_neto_cambio"], B["cash_neto_cambio_desde"]) + " · excluye Rail y resta T-Bills a pagar; usado en el residual") +
               fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', fmt_mil_millones(B["cap"])) +
               fila("Precios de la comparativa", "Yahoo Finance · ajustados", "Descarga diaria completa; la fecha de consulta figura arriba") +
               fila("S&amp;P 500 · FactSet", SPX.get("latest") or "s/d",
@@ -10401,7 +10415,7 @@ async def construir():
         "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
         "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
-        "<li><b>Residual BRK:</b> capitalización − posiciones públicas (incluidas las seis japonesas) − efectivo bruto; es implícito y puede absorber pasivos, impuestos diferidos y diferencias de medición. No es valor contable ni una valuación independiente de los negocios privados.</li>"
+        "<li><b>Residual BRK:</b> capitalización bursátil (valor del patrimonio) − posiciones públicas (incluidas las seis japonesas) − efectivo neto CNBC, sin caja de Rail y descontando T-Bills a pagar. No se resta deuda aparte: hacerlo duplicaría el descuento de pasivos. Es un residual implícito, no una valuación independiente de los negocios privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
         "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario; el remanente se resume como resto. Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
@@ -10414,7 +10428,7 @@ async def construir():
     if gap["desconocido"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['desconocido']:.2f}% corresponde a posiciones sin clasificar; se conserva aparte del efectivo.</li>")
     if gap["sin_tna_S"] > 0: alertas.append(f"<li><b>SPY:</b> {gap['sin_tna_S']:.4f}% de efectivo o dividendos pendientes se ponderó desde el valor de mercado porque la fuente no informó %TNA; las demás ponderaciones se ajustaron proporcionalmente.</li>")
     if gap["sin_tna_Q"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['sin_tna_Q']:.4f}% de dividendos pendientes sin %TNA se ponderó desde el valor de mercado y se mantiene por separado de efectivo y colaterales; las demás ponderaciones se ajustaron proporcionalmente.</li>")
-    salvedades = ("<ul><li><b>Efectivo BRK:</b> el desglose usa el bruto consolidado (incluye Rail); el neto sin Rail y menos T-Bills a pagar es informativo.</li>"
+    salvedades = ("<ul><li><b>Efectivo BRK:</b> se descuenta el efectivo neto de CNBC, que excluye caja de Rail y resta T-Bills pendientes; el bruto consolidado se conserva solo como control.</li>"
         "<li><b>Japón BRK:</b> las cantidades se contrastan con documentos de National Indemnity y comunicaciones de los emisores; se ajustan por splits y se valoran con cierres en yenes. Solo reemplazan CNBC cuando la fecha oficial es igual o posterior y la diferencia no supera 5%; discrepancias mayores quedan en CNBC y se advierten.</li>"
         "<li><b>Fechas BRK:</b> efectivo del último balance y acciones al último cierre; el residual absorbe el desfase.</li>"
         "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"

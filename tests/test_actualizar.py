@@ -1293,13 +1293,15 @@ class ProcesamientoBrkTests(unittest.TestCase):
         filas = [*posiciones, ["TOTAL", "", total]]
         return pd.DataFrame(filas, columns=["Company", "Symbol", "Value"]).to_html(index=False)
 
-    def test_reconcilia_total_con_diferencia_aceptable_y_conserva_residual_bruto(self):
+    def test_reconcilia_total_y_calcula_residual_con_efectivo_neto_cnbc(self):
         out = app.proc_brk([self.tabla()], self.cuerpo())
 
         self.assertAlmostEqual(out["dif_total"], 0.5)
         self.assertAlmostEqual(out["pub"], 99_500_000_000)
         self.assertEqual(out["cash"], 10_000_000_000)
-        self.assertAlmostEqual(out["pv"], (200_000_000_000 - 99_500_000_000 - 10_000_000_000) / 200_000_000_000 * 100)
+        self.assertEqual(out["cash_neto"], 8_000_000_000)
+        self.assertAlmostEqual(out["ef"], 4.0)
+        self.assertAlmostEqual(out["pv"], 46.25)
         self.assertTrue(any(k.startswith("__BRK_SIN_TICKER_") for k in out["w"].index))
 
     def test_capitalizacion_sin_unidad_no_toma_la_b_de_berkshire_como_billones(self):
@@ -1311,8 +1313,8 @@ class ProcesamientoBrkTests(unittest.TestCase):
         out = app.proc_brk([self.tabla()], cuerpo)
 
         self.assertEqual(out["cap"], 200_000_000_000)
-        self.assertAlmostEqual(out["ef"], 5)
-        self.assertAlmostEqual(out["pv"], 45.25)
+        self.assertAlmostEqual(out["ef"], 4)
+        self.assertAlmostEqual(out["pv"], 46.25)
 
     def test_formatea_capitalizacion_en_mil_millones_legibles(self):
         self.assertEqual(
@@ -1334,6 +1336,8 @@ class ProcesamientoBrkTests(unittest.TestCase):
 
         self.assertEqual(out["fecha_efectivo"], "2026-09-30")
         self.assertEqual(out["cash_neto"], 9_000_000_000)
+        self.assertAlmostEqual(out["ef"], 4.5)
+        self.assertAlmostEqual(out["pv"], 45.75)
         self.assertEqual(out["cash_cambio"], 3.3)
         self.assertEqual(out["cash_cambio_desde"], "2026-06-30")
         self.assertEqual(out["cash_neto_cambio"], -1.9)
@@ -1342,6 +1346,11 @@ class ProcesamientoBrkTests(unittest.TestCase):
             app.fmt_variacion(3.3, "2026-06-30"),
             " · +3.3% vs. 30/06/26",
         )
+
+    def test_falla_si_cnbc_no_informa_efectivo_neto(self):
+        cuerpo = self.cuerpo().replace("Excluding Rail Cash: $8 billion\n", "")
+        with self.assertRaisesRegex(RuntimeError, "efectivo neto"):
+            app.proc_brk([self.tabla()], cuerpo)
 
     def test_rechaza_tabla_parcial_total_ausente_y_diferencia_material(self):
         incompleta = self.tabla().replace("<td>TOTAL</td>", "<td>SUMMARY</td>")
@@ -1428,9 +1437,10 @@ class PosicionesJaponesasBrkTests(unittest.TestCase):
             "pub": 60_000.0,
             "pub_cnbc": 60_000.0,
             "cash": 100_000.0,
-            "ef": 10.0,
-            "pv": 84.0,
-            "pv_cnbc": 84.0,
+            "cash_neto": 80_000.0,
+            "ef": 8.0,
+            "pv": 86.0,
+            "pv_cnbc": 86.0,
             "f13": "2025-09-30",
             "exc": [
                 ("Mitsubishi Corporation", "2026-04-30"),
@@ -1470,6 +1480,20 @@ class PosicionesJaponesasBrkTests(unittest.TestCase):
         self.assertIn("No es confirmación", datos["8766.T"]["calidad_fuente"])
         self.assertTrue(all(str(x["url"]).startswith("https://") for x in posiciones))
 
+    def test_tickers_cnbc_tyo_se_normalizan_y_llegan_a_integracion_japonesa(self):
+        parser = ProcesamientoBrkTests()
+        posiciones_cnbc = [
+            [registro["nombre"], f'{registro["ticker"][:4]}:TYO', 1_000_000]
+            for registro in self.registros()
+        ]
+        tabla = parser.tabla(total=6_000_000, posiciones=posiciones_cnbc)
+        datos = app.proc_brk([tabla], parser.cuerpo())
+
+        self.assertEqual(set(datos["tickers_cnbc"]), set(self.TICKERS))
+        self.assertEqual(set(datos["w"].index) & set(self.TICKERS), set(self.TICKERS))
+        integrado = app.integrar_posiciones_brk_japon(datos, self.registros(), self.cotizaciones())
+        self.assertEqual(set(integrado["w"].index) & set(self.TICKERS), set(self.TICKERS))
+
     def test_sustituye_con_cantidad_oficial_precio_y_fx_del_mismo_cierre(self):
         out = app.integrar_posiciones_brk_japon(self.datos_brk(), self.registros(), self.cotizaciones())
         self.assertAlmostEqual(out["w"]["8058.T"], 1.02)
@@ -1478,7 +1502,8 @@ class PosicionesJaponesasBrkTests(unittest.TestCase):
         self.assertAlmostEqual(out["w"]["8053.T"], 1.03)
         self.assertEqual(out["japon_fecha"], out["japon_fecha_fx"])
         self.assertAlmostEqual(out["pub"], 60_600.0)
-        self.assertAlmostEqual(out["pv"], 83.94)
+        self.assertAlmostEqual(out["ef"], 8.0)
+        self.assertAlmostEqual(out["pv"], 85.94)
         self.assertEqual(out["japon_reemplazos"], 6)
         self.assertAlmostEqual(float(out["w"].sum()) + out["ef"] + out["pv"], 100.0)
         ajustadas = {x["ticker"]: x["acciones_ajustadas"] for x in out["japon"]}
@@ -1502,6 +1527,12 @@ class PosicionesJaponesasBrkTests(unittest.TestCase):
         self.assertAlmostEqual(out["w"]["8058.T"], 1.0)
         self.assertEqual(out["japon"][0]["decision"], "CNBC más reciente")
         self.assertEqual(out["japon_reemplazos"], 5)
+
+    def test_falla_si_no_hay_efectivo_neto_para_el_residual(self):
+        datos = self.datos_brk()
+        datos.pop("cash_neto")
+        with self.assertRaisesRegex(RuntimeError, "efectivo neto"):
+            app.integrar_posiciones_brk_japon(datos, self.registros(), self.cotizaciones())
 
     def test_falla_si_cnbc_omite_o_duplica_un_ticker_japones(self):
         datos = self.datos_brk()
