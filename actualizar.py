@@ -5009,7 +5009,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div> </div>
  <span id="spxUpdated"></span>
 </div>
-<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha experimental y tasa UST10Y"></div>
+<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha con UST1Y o UST10Y y su proyección"></div>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -10115,14 +10115,14 @@ def procesar_datos_sp500(update_error=None):
     notes = (
         "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
         + source_link
-        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales aproximadas desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017), LSEG mensual para meses posteriores sin cierre FactSet verificable y FactSet semanal/bi-semanal. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado. Si no lo identifica y no existe LSEG mensual válido, se usa el EPS del último informe del mes con precio ^GSPC y DGS10 del mismo cierre mensual verificado; la fecha del informe se mantiene separada. "
+        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales aproximadas desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017), LSEG mensual para meses posteriores sin cierre FactSet verificable y FactSet semanal/bi-semanal. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado. Si no lo identifica y no existe LSEG mensual válido, se usa el EPS del último informe del mes con precio ^GSPC y tasas DGS1/DGS10 del mismo cierre mensual verificado; la fecha del informe se mantiene separada. "
         + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG solapados con FactSet se conservan como controles; Yardeni 1979–1987 se incorpora a la curva Brecha, pero no a sus estadísticas. "
         + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
-        + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y DGS10 de la misma fecha. En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC/DGS10, con fechas de informe y cierre diferenciadas. "
-        + "La clasificación usa una observación mensual FED/LSEG o FactSet, con prioridad FactSet, y excluye Yardeni. Cada percentil se compara solo con las observaciones mensuales anteriores; requiere al menos 120 meses. Los niveles P10/P50/P90 y las medias de 5 y 10 años se calculan con historia disponible hasta cada fecha, sin información futura. "
+        + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y DGS1/DGS10 de la misma fecha. El selector cambia entre UST1Y y UST10Y y recalcula la serie completa. En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC y a las tasas disponibles, con fechas de informe y cierre diferenciadas. "
+        + "La clasificación usa una observación mensual FED/LSEG o FactSet, con prioridad FactSet, y excluye Yardeni. Los estadísticos empiezan desde la primera observación mensual válida y son acumulativos, sin período de espera. El usuario configura los límites de relativamente caro/barato y elige historia acumulada o ventana móvil de 5/10 años; percentiles, mediana y media se recalculan con datos disponibles hasta cada fecha, sin información futura. "
         + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
-        + "La proyección futura combina el objetivo de precio vigente (hasta 21 días) con la ganancia por acción prevista. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
+        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses interpolando entre la última DGS1/DGS10 disponible y la tasa forward implícita de la curva nominal Svensson de la Reserva Federal; esa curva es un producto de investigación del personal de la Fed, sujeto a revisión, y no un pronóstico oficial. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
     metrics = {
         "price": _numero_sp500(current_price, 2), "eps": _numero_sp500(current_eps, 2),
@@ -10217,7 +10217,7 @@ def actualizar_fila_fecha_sp500(payload):
     chequeo = escape(str(spx.get("updated") or "s/d"))
     payload["fechas"] += (
         f"<tr><td>S&amp;P 500 · Ganancias esperadas</td><td>{ultima}</td>"
-        f"<td>Ganancia esperada a doce meses; Brecha experimental y UST10Y DGS10 emparejadas por fecha efectiva; último chequeo FactSet {chequeo}</td></tr>"
+        f"<td>Ganancia esperada a doce meses; Brecha experimental con UST1Y DGS1 o UST10Y DGS10 emparejadas por fecha efectiva; último chequeo FactSet {chequeo}</td></tr>"
     )
     analisis = spx.get("valuation_returns", {})
     desde = escape(str(analisis.get("from") or "s/d"))
@@ -10540,8 +10540,8 @@ def datos_fuentes_ayuda(fragmento):
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia prevista:</b> expectativa de ganancia a doce meses; se muestra en su nivel nominal.</li>"
-        "<li><b>Brecha (experimental):</b> rendimiento de ganancias (ganancia futura / precio) menos UST10Y DGS10 de FRED. Se compara solo cuando precio, previsión y tasa coinciden en la fecha efectiva. La clasificación usa el percentil expansivo frente a los meses comparables anteriores: hasta P20, relativamente cara; desde P80, relativamente barata; entre ambos, zona intermedia. Se requieren 120 meses previos y no se utiliza información futura.</li>"
-        "<li><b>Alcance:</b> Brecha se extiende hasta la primera muestra trimestral Yardeni disponible de 1979 (Operating EPS digitalizado y aproximado); desde 1988 usa FED/LSEG mensual. Desde 2017 utiliza FactSet con cierre explícito o LSEG al cierre mensual; si faltan ambos, el último informe FactSet del mes puede combinarse con precio y DGS10 del cierre mensual verificado, conservando la fecha del informe por separado. Yardeni se representa, pero queda fuera de medias y percentiles. No es una prima de riesgo de acciones validada ni un pronóstico de retorno a doce meses.</li>"
+        "<li><b>Brecha (experimental):</b> rendimiento de ganancias (ganancia futura / precio) menos UST1Y DGS1 o UST10Y DGS10 de FRED, según el selector. Los umbrales de caro/barato son configurables; los estadísticos comienzan desde la primera observación mensual válida y admiten historia acumulada o ventana móvil de 5/10 años. Las áreas rojas/verdes clasifican cada mes según su percentil dentro de la ventana elegida. No se utiliza información futura.</li>"
+        "<li><b>Alcance:</b> Brecha se extiende hasta la primera muestra trimestral Yardeni disponible de 1979 (Operating EPS digitalizado y aproximado); desde 1988 usa FED/LSEG mensual. Desde 2017 utiliza FactSet con cierre explícito o LSEG al cierre mensual; si faltan ambos, el último informe FactSet del mes puede combinarse con precio y tasa disponible del cierre mensual verificado, conservando la fecha del informe por separado. Yardeni se representa, pero queda fuera de los estadísticos. La proyección a doce meses interpola hacia la tasa forward implícita de la curva Svensson de la Fed, no un pronóstico oficial. No es una prima de riesgo de acciones validada ni un pronóstico de retorno.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. El P/G futura se conserva en la auditoría de datos, pero la señal visible es Brecha.</li>"
         "</ul>")
 
