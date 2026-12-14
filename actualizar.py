@@ -9362,8 +9362,12 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     fechas_factset_cierre = pd.to_datetime(
         factset_df.get("fecha_precio", pd.Series(dtype="datetime64[ns]")), errors="coerce"
     ).dropna()
-    meses_factset_con_cierre = set(fechas_factset_cierre.dt.to_period("M"))
+    meses_factset_con_cierre = {
+        fecha.to_period("M") for fecha in fechas_factset_cierre
+        if fecha.strftime("%Y-%m-%d") in tasas_ust1y
+    }
 
+    meses_lseg_con_cierre = set()
     if os.path.isfile(SP500_LSEG_EXTENDIDO_CSV):
         lseg = pd.read_csv(SP500_LSEG_EXTENDIDO_CSV)
         lseg["fecha"] = pd.to_datetime(lseg["fecha"], errors="coerce")
@@ -9381,6 +9385,8 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
             fecha_mes = pd.Timestamp(fecha).strftime("%Y-%m-%d")
             fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
             fecha_curva = fecha_cierre or fecha_mes
+            if fecha_cierre and fecha_cierre in tasas_ust1y:
+                meses_lseg_con_cierre.add(pd.Timestamp(fecha).to_period("M"))
             registros.append({
                 "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": float(precio),
                 "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
@@ -9409,6 +9415,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     factset["fecha_efectiva"] = factset["fecha_precio"].fillna(factset["fecha"])
     factset = factset.sort_values(["fecha_efectiva", "fecha"]).drop_duplicates("fecha_efectiva", keep="last")
     pg_factset_mes = {}
+    factset_sin_cierre_mes = {}
     for fila in factset.to_dict("records"):
         fecha = fila.get("fecha_efectiva")
         fecha_informe = fila.get("fecha")
@@ -9423,6 +9430,12 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         definicion = "Consenso FactSet de ganancias esperadas a doce meses; ganancia implícita como precio/P-G futura"
         informe_txt = pd.Timestamp(fecha_informe).strftime("%Y-%m-%d") if pd.notna(fecha_informe) else fecha_txt
         fecha_cierre_explicita = pd.notna(fila.get("fecha_precio"))
+        if not fecha_cierre_explicita:
+            fecha_ref = pd.Timestamp(fecha_informe) if pd.notna(fecha_informe) else pd.Timestamp(fecha)
+            periodo_ref = fecha_ref.to_period("M")
+            previo_mes = factset_sin_cierre_mes.get(periodo_ref)
+            if previo_mes is None or fecha_ref > previo_mes[0]:
+                factset_sin_cierre_mes[periodo_ref] = (fecha_ref, fila)
         frecuencia = (
             "cierre de mercado explícito · semanal/bi-semanal"
             if fecha_cierre_explicita else "fecha de publicación · cierre no identificado"
@@ -9448,6 +9461,47 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         previo = pg_factset_mes.get(periodo)
         if previo is None or pd.Timestamp(fecha) > previo[0]:
             pg_factset_mes[periodo] = (pd.Timestamp(fecha), float(pg))
+
+    # Cuando un mes no tiene cierre FactSet explícito ni dato mensual LSEG,
+    # se usa el último consenso FactSet publicado dentro del mes. El EPS queda
+    # fechado por separado; precio ^GSPC y DGS1 se toman del mismo cierre mensual.
+    # No se arrastra la tasa de otro día ni se inventa un cierre.
+    for periodo, (fecha_informe, fila) in factset_sin_cierre_mes.items():
+        if periodo in meses_factset_con_cierre or periodo in meses_lseg_con_cierre:
+            continue
+        fecha_mes = periodo.start_time.strftime("%Y-%m-%d")
+        fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+        precio = precio_mensual.get(fecha_mes)
+        tasa = tasas_ust1y.get(fecha_cierre) if fecha_cierre else None
+        ganancia = pd.to_numeric(pd.Series([fila.get("eps")]), errors="coerce").iloc[0]
+        if (
+            not fecha_cierre or precio is None or tasa is None
+            or not np.isfinite(ganancia) or ganancia <= 0
+        ):
+            continue
+        pg = float(precio / ganancia)
+        informe_txt = pd.Timestamp(fecha_informe).strftime("%Y-%m-%d")
+        fecha_txt = fecha_cierre
+        definicion = "Consenso FactSet de ganancias esperadas a doce meses; último informe del mes"
+        frecuencia = "último informe disponible del mes · cierre mensual verificable"
+        calidad = "EPS FactSet fechado por informe; precio S&P 500 y DGS1 del mismo cierre mensual"
+        url = str(fila.get("url") or "")
+        registro = {
+            "fecha": fecha_txt, "fecha_informe": informe_txt, "precio_indice": float(precio),
+            "ganancia_esperada_12m": float(ganancia), "pg_futura": pg,
+            "fecha_tasa_ust1y": fecha_txt, "rendimiento_ganancias_pct": None,
+            "ust1y_pct": None, "brecha_pp": None, "fuente": "FactSet",
+            "definicion": definicion, "frecuencia": frecuencia, "calidad": calidad,
+            "tipo_dato": "consenso_factset_anclaje_cierre_mensual", "rol": "principal", "url": url,
+        }
+        registros.append(registro)
+        series.append({
+            "date": fecha_txt, "report_date": informe_txt, "price": float(precio),
+            "eps": float(ganancia), "pe": pg, "source": "FactSet",
+            "definition": definicion, "frequency": frecuencia, "quality": calidad,
+            "ust1y_date": fecha_txt,
+        })
+        pg_factset_mes[periodo] = (pd.Timestamp(fecha_cierre), pg)
 
     for periodo, (fecha, pg) in pg_factset_mes.items():
         pg_mensual[periodo] = (pg, 2)
@@ -9520,6 +9574,19 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
         ):
             unicas[fecha] = fila
     series = sorted(unicas.values(), key=lambda fila: (fila["date"], fila["source"]))
+    # Completa la serie de precio en las fechas con Brecha válida: LSEG y el
+    # anclaje mensual FactSet también aportan un cierre S&P 500 verificable.
+    fechas_precios = {fila["date"] for fila in precio_serie}
+    for fila in series:
+        if fila.get("brecha_pp") is None or fila["date"] in fechas_precios:
+            continue
+        try:
+            precio = float(fila.get("price"))
+        except (TypeError, ValueError):
+            continue
+        if np.isfinite(precio) and precio > 0:
+            precio_serie.append({"date": fila["date"], "price": precio})
+            fechas_precios.add(fila["date"])
     precio_serie.sort(key=lambda fila: fila["date"])
     return series, precio_serie, percentil_pg
 
