@@ -3612,8 +3612,10 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual([r["brecha_pp"] for r in banda["series"]], [-2.0, 2.0])
         self.assertEqual(banda["from"], "1988-01-29")
         self.assertEqual(banda["to"], "1988-02-29")
-        self.assertIsNone(banda["p50"])
-        self.assertIsNone(banda["series"][-1]["percentil"])
+        self.assertAlmostEqual(banda["series"][0]["percentil"], 50.0)
+        self.assertAlmostEqual(banda["series"][-1]["percentil"], 75.0)
+        self.assertEqual(banda["series"][0]["stats_total"]["count"], 1)
+        self.assertEqual(banda["series"][-1]["stats_total"]["count"], 2)
 
     def test_banda_brecha_expansiva_no_usa_datos_futuros(self):
         meses = pd.period_range("1988-01", periods=123, freq="M")
@@ -3629,16 +3631,17 @@ class GananciasSP500Tests(unittest.TestCase):
 
         banda = app.construir_banda_brecha_sp500(series)
         observaciones = banda["series"]
-        self.assertTrue(all(fila["percentil"] is None for fila in observaciones[:120]))
+        self.assertAlmostEqual(observaciones[0]["percentil"], 50.0)
+        self.assertEqual(observaciones[0]["stats_total"]["count"], 1)
         self.assertEqual(observaciones[120]["percentil"], 100.0)
-        anteriores = np.arange(120, dtype=float)
-        self.assertAlmostEqual(observaciones[120]["p10"], np.quantile(anteriores, 0.10), places=5)
-        self.assertAlmostEqual(observaciones[120]["p50"], np.quantile(anteriores, 0.50), places=5)
-        self.assertAlmostEqual(observaciones[120]["p90"], np.quantile(anteriores, 0.90), places=5)
-        self.assertIsNone(observaciones[51]["mean_5y"])
-        self.assertIsNotNone(observaciones[52]["mean_5y"])
-        self.assertIsNone(observaciones[99]["mean_10y"])
-        self.assertIsNotNone(observaciones[100]["mean_10y"])
+        acumuladas = np.arange(121, dtype=float)
+        self.assertAlmostEqual(observaciones[120]["p10"], np.quantile(acumuladas, 0.10), places=5)
+        self.assertAlmostEqual(observaciones[120]["p50"], np.quantile(acumuladas, 0.50), places=5)
+        self.assertAlmostEqual(observaciones[120]["p90"], np.quantile(acumuladas, 0.90), places=5)
+        self.assertEqual(observaciones[51]["stats_5y"]["count"], 52)
+        self.assertIsNotNone(observaciones[51]["mean_5y"])
+        self.assertIsNotNone(observaciones[99]["mean_10y"])
+        self.assertEqual(observaciones[99]["stats_10y"]["count"], 100)
 
         ampliada = app.construir_banda_brecha_sp500(series + [{
             "date": "1998-04-30", "source": "FED / LSEG", "brecha_pp": -1000.0, "ust10y_pct": 4.0,
