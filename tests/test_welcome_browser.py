@@ -1572,7 +1572,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         def esperar_banda_oculta(color):
             try:
                 page.wait_for_function(
-                    "(color) => { const s=document.getElementById('spxCombined')._fullLayout?.shapes||[]; "
+                    "(color) => { const s=document.getElementById('spxCombined').layout?.shapes||[]; "
                     "const banda=s.filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes(color)); "
                     "return banda.length>0&&banda.every(x=>x.visible===false); }",
                     arg=color,
@@ -1623,11 +1623,11 @@ class TestWelcomeBrowser(unittest.TestCase):
             const g=document.getElementById('spxCombined'),t=g._fullData||[];
             return {summary:document.getElementById('spxSummary').textContent,
                 noStats:!t.some(x=>/^(P10|Mediana|P90|Media)/.test(x.name||'')),
-                shapes:(g._fullLayout.shapes||[]).length,
+                shapes:(g.layout?.shapes||[]).length,
                 priceHidden:t.filter(x=>x.legendgroup==='precio').length===2
                     &&t.filter(x=>x.legendgroup==='precio').every(x=>x.visible==='legendonly'),
-                expensiveBandsHidden:(g._fullLayout.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('239,98,98')).every(x=>x.visible===false),
-                cheapBandsHidden:(g._fullLayout.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('69,193,122')).every(x=>x.visible===false),
+                expensiveBandsHidden:(g.layout?.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('239,98,98')).every(x=>x.visible===false),
+                cheapBandsHidden:(g.layout?.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('69,193,122')).every(x=>x.visible===false),
                 pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
         }""")
         self.assertIn("UST1Y", cambios["summary"], cambios)
