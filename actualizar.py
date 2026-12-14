@@ -3642,8 +3642,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-status{visibility:hidden}
 #w .fin-splash.is-finishing .fin-splash-portrait-column,
 #w .fin-splash.is-entering .fin-splash-portrait-column{transform:none;transition:none}
-/* El renglón de estado conserva su lugar tanto visible como oculto: pausar no altera el layout. */
-#w .fin-splash.is-paused .fin-splash-status{visibility:visible}
+/* El renglón permanece reservado, pero sin texto visible durante la pausa. */
+#w .fin-splash.is-paused .fin-splash-status{visibility:hidden}
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
   #w #p3 .mt{padding:9px 11px;font-size:13px;line-height:1.3}
@@ -4880,7 +4880,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    </div>
   </div>
 <div class="fin-splash-controls">
-    <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva" onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||{paused:false,onToggle:null};const s=window.__IR_WELCOME_EARLY;if(typeof s.onToggle==='function'){s.onToggle();}else{s.paused=!s.paused;this.setAttribute('aria-label',s.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');document.getElementById('finSplashPauseLabel').textContent=s.paused?'Reanudar lectura':'Pausar lectura';document.getElementById('finSplashStatus').textContent=s.paused?'Lectura pausada':'Ingresás en unos segundos';}">
+    <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva" onclick="window.__IR_WELCOME_EARLY=window.__IR_WELCOME_EARLY||{paused:false,onToggle:null};const s=window.__IR_WELCOME_EARLY;if(typeof s.onToggle==='function'){s.onToggle();}else{s.paused=!s.paused;this.setAttribute('aria-label',s.paused?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');document.getElementById('finSplashPauseLabel').textContent=s.paused?'Reanudar lectura':'Pausar lectura';document.getElementById('finSplashStatus').textContent=s.paused?'':'Ingresás en unos segundos';}">
      <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
      <span id="finSplashPauseLabel">Pausar lectura</span>
     </button>
@@ -5046,7 +5046,7 @@ finSplashEstadoTemprano.onToggle=()=>{
  finSplashUltimoTick=0;
  pintarCuentaInicio();
  const estado=$('finSplashStatus');
- if(estado)estado.textContent=finSplashPausado?'Lectura pausada':(finSplashListo?'Ingresás en unos segundos':'Cargando…');
+ if(estado)estado.textContent=finSplashPausado?'':(finSplashListo?'Ingresás en unos segundos':'Cargando…');
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
@@ -5061,7 +5061,7 @@ function prepararCuentaInicio(){
  finSplashRestante=finSplashDuracion;
  finSplashListo=true;
  const estado=$('finSplashStatus');
- if(estado)estado.textContent=finSplashPausado?'Lectura pausada':'Ingresás en unos segundos';
+ if(estado)estado.textContent=finSplashPausado?'':'Ingresás en unos segundos';
  pintarCuentaInicio();
  if(finSplashAppInicializada&&!finSplashPausado)window.setTimeout(iniciarCuentaInicio,180);
 }
@@ -5151,7 +5151,7 @@ async function cargarNarrativa(){
  }
 }
 const NARRATIVA=await cargarNarrativa();
-const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'Lectura pausada':'Ingresás en unos segundos';
+const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'':'Ingresás en unos segundos';
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
