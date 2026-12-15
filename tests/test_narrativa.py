@@ -27,7 +27,7 @@ class OfficialNewsTests(unittest.TestCase):
         nasdaq = next(x for x in narrativa.FEEDS if x["name"] == "Nasdaq · Relaciones con inversores")
         self.assertEqual(nasdaq["kind"], "nasdaq_html")
         self.assertEqual(nasdaq["scope"], "QQQ")
-        self.assertEqual(nasdaq["url"], "https://ir.nasdaq.com/news-and-events/press-releases?mobile=1&page=1")
+        self.assertEqual(nasdaq["url"], "https://nasdaqinc.gcs-web.com/news-and-events/press-releases")
         self.assertEqual(
             {feed["scope"] for feed in narrativa.FEEDS},
             {"BRK", "SPY", "SPY · QQQ · BRK", "QQQ", "SPY · QQQ"},
@@ -103,6 +103,7 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual(items[0]["scope"], "QQQ")
         self.assertEqual(items[0]["source"], "Nasdaq · Relaciones con inversores")
         self.assertEqual(items[0]["published"], "12/12/26")
+        self.assertTrue(items[0]["url"].startswith("https://nasdaqinc.gcs-web.com/"))
         self.assertTrue(items[0]["url"].endswith("nasdaq-announces-annual-reconstitution-nasdaq-100-indexr"))
 
     def test_company_rss_requires_material_financial_or_governance_news(self):
