@@ -7451,7 +7451,8 @@ function renderSPX(){
  $('spxSubtitle').innerHTML=(meta.latest
   ?tipoFecha+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
   :'Datos no disponibles')+fuente;
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' observaciones · '+meta.from+'—'+meta.to:'';
+ const retornos=spxRetornosAnualizados(valoresParametrosSPX().tenor),tenorActual=valoresParametrosSPX().tenor;
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+meta.from+'—'+meta.to+' · SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · '+(tenorActual==='0'?'0%':'UST '+tenorActual.toUpperCase()+' '+spxFmtPct(retornos.bonos)):'';
  
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
  const percentilActual=m.brecha_percentil===null||m.brecha_percentil===undefined?NaN:Number(m.brecha_percentil);
@@ -7784,15 +7785,19 @@ function spxPrepararMercado(tenor,precios){
   .map(r=>({date:r.date,rate:Number(r[clave])})).sort((a,b)=>a.date.localeCompare(b.date));
  // Cada tenor comienza cuando existe una tasa observable; el comparador SPY usa exactamente el mismo tramo.
  const inicioTasa=tenor==='0'?null:tasas[0]&&tasas[0].date;
- const serie=precios.filter(r=>!inicioTasa||r.date>=inicioTasa);
+ const serie=precios;
  if(serie.length<2)return null;
  const indiceBonos=[1];
  for(let i=1;i<serie.length;i++){
-  const factor=tenor==='0'?1:spxFactorBono(tasas,serie[i-1].date,serie[i].date);
+  let factor=1;
+  if(tenor!=='0'){
+   const inicio=serie[i-1].date<inicioTasa?inicioTasa:serie[i-1].date;
+   if(serie[i].date>inicio)factor=spxFactorBono(tasas,inicio,serie[i].date);
+  }
   if(!Number.isFinite(factor)||factor<=0)return null;
   indiceBonos.push(indiceBonos[i-1]*factor);
  }
- return {precios:serie,tasas,indiceBonos,tenor};
+ return {precios:serie,tasas,indiceBonos,tenor,inicioTasa};
 }
 function spxBuscarIndicePosterior(precios,fecha){
  let lo=0,hi=precios.length;
@@ -7806,11 +7811,11 @@ function spxVincularEventos(eventos,precios){
 function spxSimularEstrategia(eventos,mercado,compra,venta){
  if(!mercado||!mercado.precios||mercado.precios.length<2)return null;
  const precios=mercado.precios,bonos=mercado.indiceBonos,costo=SPX_FRICCION;
- let patrimonio=1-costo,referencia=1-costo,estado='SPY',cursor=0,operaciones=0,diasBonos=0;
+ let patrimonio=1,referencia=1,estado='SPY',cursor=0,operaciones=0,diasBonos=0;
  const cambios=[],porIndice=new Map();
  for(const evento of eventos){
   const tipo=evento.percentil<=venta?'Venta':evento.percentil>=compra?'Compra':null;
-  if(tipo&&evento.indice>=0)porIndice.set(evento.indice,{...evento,tipo});
+  if(tipo&&evento.indice>=0&&(!mercado.inicioTasa||precios[evento.indice].date>=mercado.inicioTasa))porIndice.set(evento.indice,{...evento,tipo});
  }
  for(const [indice,evento] of Array.from(porIndice.entries()).sort((a,b)=>a[0]-b[0])){
   if(indice<cursor||indice>=precios.length)continue;
@@ -7832,10 +7837,7 @@ function spxSimularEstrategia(eventos,mercado,compra,venta){
   patrimonio*=factor;
   if(estado==='BONO')diasBonos+=(Date.parse(precios[ultimo].date)-Date.parse(precios[cursor].date))/864e5;
  }
- if(estado==='BONO'){patrimonio*=1-costo;operaciones++;}
- else patrimonio*=1-costo;
  referencia*=precios[ultimo].value/precios[0].value;
- referencia*=1-costo;
  if(!(patrimonio>0&&referencia>0))return null;
  const relativo=patrimonio/referencia,detalle=[];
  let ventaAbierta=null;
@@ -7849,7 +7851,21 @@ function spxSimularEstrategia(eventos,mercado,compra,venta){
 }
 
 function spxFmtPct(valor){
- return Number.isFinite(valor)?(valor>0?'+':'')+valor.toFixed(2)+'%':'s/d';
+ return Number.isFinite(valor)?(valor>0?'+':'')+Math.round(valor)+'%':'s/d';
+}
+function spxCagr(inicio,fin,fechaInicio,fechaFin){
+ const a=Number(inicio),b=Number(fin),dias=(Date.parse(fechaFin)-Date.parse(fechaInicio))/864e5;
+ return a>0&&b>0&&dias>0?(Math.pow(b/a,365.25/dias)-1)*100:NaN;
+}
+function spxRetornosAnualizados(tenor){
+ const dentro=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
+ const precios=(SPX.price_series||[]).filter(r=>dentro(r)&&Number(r.price)>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const ganancias=(SPX.series||[]).filter(r=>dentro(r)&&Number(r.eps)>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const mercado=spxPrepararMercado(tenor,spxPrecioBacktest().filter(dentro));
+ const p=precios.length>1?spxCagr(precios[0].price,precios.at(-1).price,precios[0].date,precios.at(-1).date):NaN;
+ const e=ganancias.length>1?spxCagr(ganancias[0].eps,ganancias.at(-1).eps,ganancias[0].date,ganancias.at(-1).date):NaN;
+ const b=mercado&&mercado.precios.length>1?spxCagr(mercado.indiceBonos[0],mercado.indiceBonos.at(-1),mercado.precios[0].date,mercado.precios.at(-1).date):NaN;
+ return {spx:p,ganancias:e,bonos:tenor==='0'?0:b};
 }
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
@@ -7862,17 +7878,12 @@ function renderSPXEfficiency(){
  }
  const celda=(titulo,valor,clase='')=>'<div><span>'+titulo+'</span><b class="'+clase+'">'+valor+'</b></div>';
  const tono=v=>v>0?'positive':v<0?'negative':'';
- const tenor=p.tenor==='0'?'0%':'UST '+p.tenor.toUpperCase();
- const ventana=({total:'Total histórico','1y':'Ventana móvil 1 año','5y':'Ventana móvil 5 años','10y':'Ventana móvil 10 años'})[p.statsWindow];
- const operaciones=r.detalle.map((op,i)=>
-  '<span>'+(i+1)+'. Venta '+dateLabelSPX(op.venta)+' → Compra '+dateLabelSPX(op.compra)+(op.cierreFinal?' · cierre final':'')+'</span>'
- ).join(' · ');
+ const operaciones=r.detalle.map((op,i)=>(i+1)+'. Venta '+dateLabelSPX(op.venta)+' → '+(op.cierreFinal?'posición en bonos al cierre':'compra '+dateLabelSPX(op.compra))).join(' · ');
  nodo.innerHTML=
-  celda('Diferencial compuesto total vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
-  celda('Operaciones completas',String(r.operaciones))+
-  celda('Configuración', 'Compra ≥ '+p.cheapPct+' · Venta ≤ '+p.expensivePct+' · '+tenor+' · '+ventana)+
-  '<div class="eff-note"><b>Operaciones:</b> '+operaciones+'</div>'+
-  '<div class="eff-note">Fuera de los tramos en renta fija, la exposición es igual a SPY; la diferencia surge de los ciclos y sus costos. Cada rotación descuenta 0,1815% por cada compra y venta. Zona intermedia: conserva la posición. Renta fija: capitalización diaria a la tasa UST seleccionada, sin anticipar datos. Óptimo evalúa 38.416 combinaciones y maximiza el diferencial compuesto final frente a SPY en todo el período visible, sin imponer un mínimo de operaciones. No fuerza señales en crisis específicas. SPY reinvierte dividendos netos al 65%; antes de 1993, ^GSPC aproxima solo el precio.</div>';
+  celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
+  celda('Ciclos cerrados',String(r.operaciones))+
+  '<div class="eff-note"><b>Salidas:</b> '+(operaciones||'ninguna')+'</div>'+
+  '<div class="eff-note">La estrategia mantiene SPY por defecto. Ante una señal de Venta pasa a renta fija y permanece allí hasta una señal de Compra; en zona intermedia conserva la posición. La tasa seleccionada se capitaliza diariamente. Óptimo maximiza la diferencia de patrimonio final frente a comprar y mantener SPY en todo el período visible. Es una selección retrospectiva, no un pronóstico. Antes de 1993, ^GSPC aproxima solo el precio.</div>';
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
