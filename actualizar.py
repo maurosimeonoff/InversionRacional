@@ -8484,27 +8484,47 @@ def actualizar_tasa_ust10y_sp500():
     errores = []
     for destino, serie in SP500_UST_SERIES.items():
         try:
-            url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}&cosd=1979-01-01"
-            respuesta = sesion.get(url, timeout=(10, 60))
-            respuesta.raise_for_status()
-            bruto = pd.read_csv(io.StringIO(respuesta.text))
-            columnas = {str(col).strip().lower(): col for col in bruto.columns}
-            col_fecha = columnas.get("observation_date") or columnas.get("date")
-            col_tasa = columnas.get(serie.lower())
-            if col_fecha is None or col_tasa is None:
-                raise ValueError(f"FRED no devolvió fecha y {serie}.")
-            datos = pd.DataFrame({
-                "fecha": pd.to_datetime(bruto[col_fecha], errors="coerce").dt.strftime("%Y-%m-%d"),
-                destino: pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce"),
-            }).dropna(subset=["fecha", destino])
-            datos = datos[np.isfinite(datos[destino])].sort_values("fecha").drop_duplicates("fecha", keep="last")
+            # FRED limita el tamaño de algunas respuestas; descargar ventanas de diez años
+            # evita aceptar silenciosamente un CSV truncado en sus primeras 8.001 filas.
+            bloques = []
+            fecha_inicio = date(1979, 1, 1)
+            fecha_final = AHORA.date()
+            for anio in range(fecha_inicio.year, fecha_final.year + 1, 10):
+                desde = date(anio, 1, 1)
+                hasta = min(date(anio + 9, 12, 31), fecha_final)
+                url = (
+                    f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}"
+                    f"&cosd={desde.isoformat()}&coed={hasta.isoformat()}"
+                )
+                respuesta = sesion.get(url, timeout=(10, 60))
+                respuesta.raise_for_status()
+                bruto = pd.read_csv(io.StringIO(respuesta.text))
+                columnas = {str(col).strip().lower(): col for col in bruto.columns}
+                col_fecha = columnas.get("observation_date") or columnas.get("date")
+                col_tasa = columnas.get(serie.lower())
+                if col_fecha is None or col_tasa is None:
+                    raise ValueError(f"FRED no devolvió fecha y {serie} ({desde}—{hasta}).")
+                bloque = pd.DataFrame({
+                    "fecha": pd.to_datetime(bruto[col_fecha], errors="coerce").dt.strftime("%Y-%m-%d"),
+                    destino: pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce"),
+                }).dropna(subset=["fecha", destino])
+                bloque = bloque[np.isfinite(bloque[destino])]
+                if not bloque.empty:
+                    bloques.append(bloque)
+            if not bloques:
+                raise ValueError(f"FRED no devolvió observaciones para {serie}.")
+            datos = pd.concat(bloques, ignore_index=True).sort_values("fecha").drop_duplicates("fecha", keep="last")
             minimo = "1980-01-01" if serie == "DGS10" else "1982-01-01"
-            if len(datos) < 8000 or datos["fecha"].min() > minimo:
-                raise ValueError(f"La serie {serie} está incompleta.")
+            ultima_admisible = (fecha_final - timedelta(days=10)).isoformat()
+            if len(datos) < 8000 or datos["fecha"].min() > minimo or datos["fecha"].max() < ultima_admisible:
+                raise ValueError(
+                    f"La serie {serie} no supera la validación temporal: "
+                    f"{datos['fecha'].min()}—{datos['fecha'].max()} ({len(datos):,} observaciones)."
+                )
             tasas.append(datos)
             print(f"FRED {serie}: {len(datos):,} observaciones, {datos['fecha'].min()}—{datos['fecha'].max()}.")
         except Exception as exc:
-            errores.append(f"FRED {serie}: {type(exc).__name__}: {str(exc)[:120]}")
+            errores.append(f"FRED {serie}: {type(exc).__name__}: {str(exc)[:160]}")
             if destino in anteriores.columns:
                 tasas.append(anteriores[["fecha", destino]].dropna())
     if tasas:

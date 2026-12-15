@@ -3455,8 +3455,8 @@ class GananciasSP500Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directorio:
             ruta = os.path.join(directorio, "ust.csv")
             ruta_forward = os.path.join(directorio, "forward.csv")
-            fechas10 = pd.date_range("1979-01-01", periods=8001, freq="D")
-            fechas1 = pd.date_range("1981-01-01", periods=8001, freq="D")
+            fechas10 = pd.date_range("1979-01-01", app.AHORA.date(), freq="B")
+            fechas1 = pd.date_range("1981-01-01", app.AHORA.date(), freq="B")
             par = {columna: "4.00" for columna in app.SP500_TREASURY_TENORS.values()}
             nodos = "".join(f"<d:{campo}>{valor}</d:{campo}>" for campo, valor in {
                 "NEW_DATE": "datetime'2026-12-11T00:00:00'",
@@ -3484,8 +3484,17 @@ class GananciasSP500Tests(unittest.TestCase):
             def respuesta_para(url, timeout, params=None):
                 clave = "DGS10" if "id=DGS10" in url else "DGS1" if "id=DGS1" in url else "curve"
                 respuesta = Mock()
-                respuesta.text = respuestas[clave]
-                respuesta.content = respuestas[clave].encode("utf-8")
+                if clave == "curve":
+                    contenido = respuestas[clave]
+                else:
+                    desde = url.split("cosd=", 1)[1].split("&", 1)[0]
+                    hasta = url.split("coed=", 1)[1].split("&", 1)[0]
+                    bloque = pd.read_csv(io.StringIO(respuestas[clave]))
+                    fechas = pd.to_datetime(bloque["observation_date"])
+                    bloque = bloque[(fechas >= desde) & (fechas <= hasta)]
+                    contenido = bloque.to_csv(index=False)
+                respuesta.text = contenido
+                respuesta.content = contenido.encode("utf-8")
                 respuesta.raise_for_status = Mock()
                 return respuesta
 
@@ -3497,15 +3506,16 @@ class GananciasSP500Tests(unittest.TestCase):
                 error = app.actualizar_tasa_ust10y_sp500()
 
             self.assertIsNone(error)
-            self.assertEqual(sesion.get.call_count, 3)
+            self.assertEqual(sesion.get.call_count, 11)
             self.assertIn("ust1y_pct", app.SP500_UST_SERIES)
             self.assertEqual(
-                sesion.get.call_args_list[2].kwargs["params"],
+                sesion.get.call_args_list[-1].kwargs["params"],
                 {"data": "daily_treasury_yield_curve", "field_tdr_date_value": str(app.AHORA.year)},
             )
             guardado = pd.read_csv(ruta)
-            self.assertGreaterEqual(len(guardado), 8001)
+            self.assertGreaterEqual(len(guardado), 8000)
             self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
+            self.assertGreaterEqual(pd.Timestamp(guardado["fecha"].max()), pd.Timestamp(app.AHORA.date()) - pd.Timedelta(days=10))
             self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
             self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
             forward = pd.read_csv(ruta_forward)
