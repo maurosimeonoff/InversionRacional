@@ -1570,13 +1570,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                 arg=grupo,
                 timeout=10000,
             )
-            leyenda.click()
-            page.wait_for_function(
-                "(grupo) => (document.getElementById('spxCombined')?._fullData||[])"
-                ".filter(t=>t.legendgroup===grupo).every(t=>t.visible!=='legendonly')",
-                arg=grupo,
-                timeout=10000,
-            )
+            # Mantener Precio oculto durante los redibujados siguientes y
+            # comprobar que Ganancia futura puede restaurarse normalmente.
+            if grupo == "ganancia":
+                leyenda.click()
+                page.wait_for_function(
+                    "(grupo) => (document.getElementById('spxCombined')?._fullData||[])"
+                    ".filter(t=>t.legendgroup===grupo).every(t=>t.visible!=='legendonly')",
+                    arg=grupo,
+                    timeout=10000,
+                )
 
         # Compra/Venta quedan en la leyenda; no se dibujan rectángulos de fondo.
         for uid, etiqueta in (("expensive-band", "Venta"), ("cheap-band", "Compra")):
