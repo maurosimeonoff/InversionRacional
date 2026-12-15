@@ -1466,11 +1466,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             const brecha=find('Brecha'),ust=find('UST10Y');
             const realRate=traces.find(t=>t.uid==='ust-real');
             const forwardRate=traces.find(t=>t.uid==='ust-projection');
-            const projectionBrecha=traces.find(t=>t.uid==='brecha-projection');
             const projectionPrice=find('Proyección de precio · 12 meses');
             const projectionEarnings=find('Proyección de ganancia · 12 meses');
             const projectionBrecha=find('Proyección de Brecha · 12 meses');
-            const forwardRate=ust;
             const stats=traces.filter(t=>/^(P\\d+ histórico|Mediana histórica|Media histórica)/.test(t.name||''));
             const shapes=graph._fullLayout.shapes||[];
             return {
