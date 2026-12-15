@@ -36,8 +36,8 @@ FEEDS = [
      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"},
     {"name": "BLS · Indicadores", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://blsmon1.bls.gov/feed/bls_latest.rss"},
-    {"name": "Nasdaq · Relaciones con inversores", "kind": "nasdaq_html", "scope": "QQQ",
-     "url": "https://nasdaqinc.gcs-web.com/news-and-events/press-releases"},
+    {"name": "Nasdaq · Relaciones con inversores", "kind": "rss", "scope": "QQQ",
+     "url": "https://ir.nasdaq.com/rss/news-releases.xml?items=15"},
     {"name": "NVIDIA · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
      "url": "https://nvidianews.nvidia.com/cats/press_release.xml"},
     {"name": "Meta · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
@@ -187,7 +187,7 @@ def make_rss_item(entry, feed, now):
     if not within_24h(published, now):
         return None
 
-    if feed["name"] == "Nasdaq" and not NASDAQ_INDEX_RE.search(title):
+    if feed["scope"] == "QQQ" and not NASDAQ_INDEX_RE.search(title):
         return None
     if feed["kind"] == "rss_company":
         if not COMPANY_EVENT_RE.search(title) or COMPANY_NOISE_RE.search(title):
