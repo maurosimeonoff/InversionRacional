@@ -1,3 +1,4 @@
 Migración excepcional para incorporar DGS5 y el forward UST5Y al histórico validado.
 Reintento tras agregar log de errores, reintentos y persistencia parcial de las tasas FRED.
 Reintento tras corregir el mínimo de cobertura DGS5 al primer día hábil de 1979.
+Reintento posterior a corregir el paso git de publicación y forward UST5Y 1Y–6Y.
