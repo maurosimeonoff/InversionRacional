@@ -421,7 +421,8 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["operaciones"], 1)
         self.assertEqual([x["estado"] for x in datos["cambios"]], ["BONO", "SPY"])
         self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-01", "2020-01-03"])
-        self.assertTrue(math.isfinite(datos["diferencial"]))
+        esperado = ((1 - 0.001815) ** 4 - 1) * 100
+        self.assertAlmostEqual(datos["diferencial"], esperado, places=9)
         self.assertEqual(datos["detalle"], [{"venta": "2020-01-01", "compra": "2020-01-03"}])
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test UST daily compounding")
@@ -496,11 +497,16 @@ class GananciasEficienciaTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn('id="spxOptimo"', source)
         self.assertIn('id="spxEfficiency"', source)
-        self.assertIn("Diferencial compuesto total vs. SPY", source)
-        self.assertIn("Operaciones:</b>", source)
-        self.assertIn("0,1815% por cada compra y venta", source)
+        self.assertIn("Δ compuesto vs. SPY", source)
+        self.assertIn("Salidas:</b>", source)
         self.assertIn("SPX_FRICCION", source)
-        self.assertIn("SPY reinvierte dividendos netos al 65%", source)
+        self.assertIn("spxRetornosAnualizados", source)
+        self.assertIn("SPX ", source)
+        self.assertIn("Gan. ", source)
+        self.assertNotIn("0,1815% por cada compra y venta", source)
+        self.assertNotIn("SPY reinvierte dividendos netos al 65%", source)
+        self.assertNotIn("Diferencial compuesto medio por operación", source)
+        self.assertNotIn("Configuración', 'Compra", source)
 
 
 class SectoresGICSTests(unittest.TestCase):
