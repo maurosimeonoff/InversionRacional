@@ -492,7 +492,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn('id="spxOptimo"', source)
         self.assertIn('id="spxEfficiency"', source)
         self.assertIn("spxBuscarFechaAnterior(tasas,fila.date)", source)
-        self.assertIn("SPX/SPY · comprar y mantener (CAGR)", source)
+        self.assertIn("SPX/SPY · comprar y mantener (anualizado)", source)
 
 
 class SectoresGICSTests(unittest.TestCase):
