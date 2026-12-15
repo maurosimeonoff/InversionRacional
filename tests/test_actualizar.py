@@ -3455,7 +3455,8 @@ class GananciasSP500Tests(unittest.TestCase):
         ]
         base = app.construir_banda_brecha_sp500(serie)["series_0"]
         self.assertEqual(len(base), 3)
-        self.assertEqual([r["brecha_pp"] for r in base], [5.0, 6.0, 7.0])
+        for actual, esperado in zip([r["brecha_pp"] for r in base], [5.0, 6.0, 7.0]):
+            self.assertAlmostEqual(actual, esperado, places=12)
         self.assertEqual([r["ust_pct"] for r in base], [0.0, 0.0, 0.0])
         self.assertEqual([r["count_total"] for r in base], [1, 2, 3])
         self.assertEqual(base[-1]["count_1y"], 2)

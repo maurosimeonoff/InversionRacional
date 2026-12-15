@@ -7487,7 +7487,7 @@ function drawSPX(){
   ?projection.map(r=>({date:r.date,brecha_pp:Number(r.eps)/Number(r.price)*100,ust_pct:0}))
   :(SPX.brecha_projection||[]).filter(r=>r&&r.date&&r[brechaKey]!==null&&r[brechaKey]!==undefined&&Number.isFinite(Number(r[brechaKey])))
    .map(r=>({date:r.date,brecha_pp:Number(r[brechaKey]),ust_pct:r[tasaKey]===null||r[tasaKey]===undefined?null:Number(r[tasaKey])}))
-  ):[]);
+  ):[];
  const forwardRateRows=brechaProjection.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&Number.isFinite(Number(r.ust_pct)));
  const rateLabel=tenor==='0'?'0%':'UST'+tenor.toUpperCase();
  const rateSource=tenor==='0'?[]:(tenor==='1y'?(SPX.ust1y_series||[]):(SPX.ust10y_series||[]));
