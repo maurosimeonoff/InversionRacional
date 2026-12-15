@@ -7888,7 +7888,7 @@ function renderSPXEfficiency(){
   celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
   celda('Ciclos cerrados',String(r.operaciones))+
   '<div class="eff-note"><b>Salidas:</b> '+(operaciones||'ninguna')+'</div>'+
-  '<div class="eff-note">La estrategia mantiene SPY por defecto. Ante una señal de Venta pasa a renta fija y permanece allí hasta una señal de Compra; en zona intermedia conserva la posición. La tasa seleccionada se capitaliza diariamente. Óptimo maximiza la diferencia de patrimonio final frente a comprar y mantener SPY en todo el período visible. Es una selección retrospectiva, no un pronóstico. Antes de 1993, ^GSPC aproxima solo el precio.</div>';
+  '<div class="eff-note">La estrategia mantiene SPY por defecto. Ante una señal de Venta pasa a renta fija y permanece allí hasta una señal de Compra; en zona intermedia conserva la posición. La tasa seleccionada se capitaliza diariamente. Óptimo compara 38.416 combinaciones y maximiza la diferencia de patrimonio final frente a comprar y mantener SPY en todo el período visible. Es una selección retrospectiva, no un pronóstico. Antes de 1993, ^GSPC aproxima solo el precio.</div>';
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
