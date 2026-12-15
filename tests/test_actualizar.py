@@ -386,6 +386,68 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(json.loads(resultado.stdout), [True, True, 8000, "sectores", True, 1])
 
 
+class GananciasEficienciaTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the 12-month signal backtest")
+    def test_backtest_agrupa_meses_consecutivos_y_compara_accion_con_spy_y_efectivo(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxEvaluarEventos(eventos,compra,venta){")
+        fin = source.index("\\nfunction spxCagrHistorico", inicio)
+        funcion = source[inicio:fin]
+        eventos = [
+            {"date": "2020-01-31", "percentil": 90, "spy": 15, "cash": 2},
+            {"date": "2020-02-29", "percentil": 92, "spy": 12, "cash": 2},
+            {"date": "2020-03-31", "percentil": 50, "spy": 8, "cash": 2},
+            {"date": "2020-04-30", "percentil": 10, "spy": 10, "cash": 2},
+            {"date": "2020-05-31", "percentil": 8, "spy": 11, "cash": 2},
+            {"date": "2020-06-30", "percentil": 50, "spy": 9, "cash": 2},
+            {"date": "2020-07-31", "percentil": 85, "spy": 20, "cash": 3},
+        ]
+        script = (
+            funcion
+            + ";console.log(JSON.stringify(spxEvaluarEventos("
+            + json.dumps(eventos)
+            + ",80,20)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["n"], 3)
+        self.assertEqual(datos["nCompra"], 2)
+        self.assertEqual(datos["nVenta"], 1)
+        self.assertAlmostEqual(datos["estrategia"], (15 + 2 + 20) / 3)
+        self.assertAlmostEqual(datos["spy"], 15)
+        self.assertAlmostEqual(datos["cash"], 7 / 3)
+        self.assertAlmostEqual(datos["excedente"], (37 / 3) - 15)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test SPX-to-SPY historical stitching")
+    def test_empalma_spx_antes_de_spy_y_rebasa_spy_con_retorno_total(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxPrecioBacktest(){")
+        fin = source.index("\\nfunction spxBuscarFecha", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const SPX={price_series:["
+            "{date:'1992-11-30',price:380},{date:'1992-12-31',price:400},"
+            "{date:'1993-01-31',price:410}]};"
+            "const PX={f:['1993-01-29','1993-02-01','1993-02-02'],"
+            "a:{SPY:{s:0,v:[100,110,121]}}};"
+            + funcion
+            + ";console.log(JSON.stringify(spxPrecioBacktest()));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual([x["date"] for x in datos], ["1992-11-30", "1992-12-31", "1993-01-29", "1993-02-01", "1993-02-02"])
+        self.assertAlmostEqual(datos[2]["value"], 400)
+        self.assertAlmostEqual(datos[3]["value"], 440)
+        self.assertAlmostEqual(datos[4]["value"], 484)
+
+    def test_ganancias_incluye_controles_y_comparativa_de_eficiencia(self):
+        source = leer_fuente_actualizar()
+        self.assertIn('id="spxOptimo"', source)
+        self.assertIn('id="spxEfficiency"', source)
+        self.assertIn("spxBuscarFechaAnterior(tasas,fila.date)", source)
+        self.assertIn("SPX/SPY · comprar y mantener (CAGR)", source)
+
+
 class SectoresGICSTests(unittest.TestCase):
 
     def test_normaliza_los_11_sectores_gics_y_unifica_sus_aliases(self):
