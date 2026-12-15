@@ -601,7 +601,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         encabezado = page.locator("#nav7").evaluate(
             "(el) => el.closest('.nav-group').querySelector('.nav-heading').innerText"
         )
-        self.assertEqual(encabezado, "Narrativa")
+        self.assertEqual(encabezado, "NARRATIVA")
         self.assertEqual(page.locator("#p7 h1").inner_text(), "Noticias de cartera")
         headers = page.locator("#p7 thead th").all_text_contents()
         self.assertEqual(headers, ["Exposición", "Hecho oficial", "Organismo", "Publicado"])
