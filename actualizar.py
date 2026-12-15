@@ -8447,7 +8447,7 @@ def _derivar_forward_tesoro(curva):
         if pd.notna(valor) and np.isfinite(valor):
             puntos.append((float(tenor), float(valor) / 100.0))
     disponibles = {tenor for tenor, _ in puntos}
-    if not {0.5, 1.0, 2.0, 10.0, 20.0}.issubset(disponibles):
+    if not {0.5, 1.0, 2.0, 5.0, 10.0, 20.0}.issubset(disponibles):
         raise ValueError("La curva del Tesoro no contiene 6M, 1Y, 2Y, 10Y y 20Y.")
     puntos.sort()
     tenores = np.asarray([p[0] for p in puntos], dtype=float)
