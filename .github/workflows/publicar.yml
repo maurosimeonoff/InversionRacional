@@ -5,8 +5,8 @@ on:
     branches: [main]
     paths:
       - actualizar.py
-      - narrativa.py
       - tests/**
+      - '!tests/test_narrativa.py'
       - requirements-ci.txt
       - data/buffett_*.json
       - data/sp500_*.csv
@@ -17,8 +17,8 @@ on:
   pull_request:
     paths:
       - actualizar.py
-      - narrativa.py
       - tests/**
+      - '!tests/test_narrativa.py'
       - requirements-ci.txt
       - data/buffett_*.json
       - data/sp500_*.csv

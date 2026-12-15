@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - narrativa.py
+      - tests/test_narrativa.py
       - requirements-narrativa.txt
       - .github/workflows/actualizar-narrativa.yml
   schedule:
@@ -17,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: inversion-racional-escrituras-v1
+  group: noticias-oficiales-v4
   cancel-in-progress: false
 
 jobs:
@@ -48,6 +49,8 @@ jobs:
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r requirements-narrativa.txt
+      - name: Pruebas unitarias de Narrativa
+        run: python -m unittest discover -s tests -p "test_narrativa.py" -v
       - name: Capturar fuentes primarias de cartera
         run: python narrativa.py
       - name: Validar publicación
