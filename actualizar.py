@@ -5029,7 +5029,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
   <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
-  <button type="button" id="spxOptimo" title="Maximiza el excedente medio histórico frente a SPY; selección retrospectiva, no pronóstico">Óptimo</button>
+  <button type="button" id="spxOptimo" title="Maximiza el diferencial compuesto medio por operación frente a SPY; selección retrospectiva, no pronóstico">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div> </div>
@@ -7843,7 +7843,7 @@ function renderSPXEfficiency(){
   celda('Diferencial compuesto vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
   celda('Diferencial compuesto medio por operación',spxFmtPct(r.diferencialMedio),tono(r.diferencialMedio))+
   celda('Operaciones completas',String(r.operaciones))+
-  '<div class="eff-note">Compra inicial de SPY y liquidación final incluidas. Cada rotación descuenta 0,1815% por cada compra y venta. Zona intermedia: mantiene la posición. Renta fija: capitalización diaria a la tasa UST seleccionada, vigente sin anticipar datos. SPY reinvierte dividendos netos al 65%; antes de 1993, ^GSPC aproxima solo el precio.</div>';
+  '<div class="eff-note">Compra inicial de SPY y liquidación final incluidas. Cada rotación descuenta 0,1815% por cada compra y venta. Zona intermedia: mantiene la posición. Renta fija: capitalización diaria a la tasa UST seleccionada, vigente sin anticipar datos. Óptimo es una selección retrospectiva, no un pronóstico. SPY reinvierte dividendos netos al 65%; antes de 1993, ^GSPC aproxima solo el precio.</div>';
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
