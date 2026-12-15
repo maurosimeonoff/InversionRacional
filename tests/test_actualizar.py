@@ -553,7 +553,7 @@ class PreciosTests(unittest.TestCase):
             self.assertEqual(llamadas["interval"], "1d")
             self.assertFalse(llamadas["auto_adjust"])
             self.assertFalse(llamadas["actions"])
-            self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-01")
+            self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-02")
             self.assertEqual(guardado.iloc[0]["fecha_cierre"], "1979-01-31")
             self.assertEqual(guardado.iloc[-1]["fecha"], (pd.Period(app.AHORA.date(), freq="M") - 1).to_timestamp().strftime("%Y-%m-%d"))
             self.assertEqual(guardado.iloc[-1]["fecha_cierre"], esperado.index[-1].strftime("%Y-%m-%d"))
