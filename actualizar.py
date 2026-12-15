@@ -8274,7 +8274,7 @@ SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS
 SP500_UST_MIN_DATES = {"DGS1": "1982-01-01", "DGS5": "1979-01-01", "DGS10": "1980-01-01"}
 SP500_FORWARD_CURVE_CSV = os.path.join("data", "sp500_treasury_forward_curve.csv")
 SP500_FORWARD_CURVE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
-SP500_FORWARD_CURVE_SOURCE = "U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal"
+SP500_FORWARD_CURVE_SOURCE = "U.S. Treasury · curva par diaria; forwards 1Y–2Y, 5Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
 SP500_TREASURY_TENORS = {
     0.5: "BC_6MONTH", 1.0: "BC_1YEAR", 2.0: "BC_2YEAR", 3.0: "BC_3YEAR",
     5.0: "BC_5YEAR", 7.0: "BC_7YEAR", 10.0: "BC_10YEAR",
@@ -8455,7 +8455,7 @@ def _derivar_forward_tesoro(curva):
             puntos.append((float(tenor), float(valor) / 100.0))
     disponibles = {tenor for tenor, _ in puntos}
     if not {0.5, 1.0, 2.0, 5.0, 10.0, 20.0}.issubset(disponibles):
-        raise ValueError("La curva del Tesoro no contiene 6M, 1Y, 2Y, 10Y y 20Y.")
+        raise ValueError("La curva del Tesoro no contiene 6M, 1Y, 2Y, 5Y, 10Y y 20Y.")
     puntos.sort()
     tenores = np.asarray([p[0] for p in puntos], dtype=float)
     tasas_par = np.asarray([p[1] for p in puntos], dtype=float)
