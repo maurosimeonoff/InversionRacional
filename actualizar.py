@@ -7851,7 +7851,7 @@ function spxFmtPct(valor){
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
  const p=valoresParametrosSPX(),precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
- const eventos=spxPrepararEventos(p.tenor,p.statsWindow),mercado=spxPrepararMercado(p.tenor,precios);
+ const mercado=spxPrepararMercado(p.tenor,precios),eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
  if(!r||!r.operaciones){
   nodo.innerHTML='<div><span>Diferencial compuesto vs. SPY</span><b>s/d</b></div><div class="eff-note">No hay operaciones completas con datos de precios y tasas suficientes en el período seleccionado.</div>';
@@ -7875,7 +7875,7 @@ function optimizarParametrosSPX(){
  for(const tenor of tenores){
   const mercado=spxPrepararMercado(tenor,precios);if(!mercado)continue;
   for(const ventana of ventanas){
-   const eventos=spxPrepararEventos(tenor,ventana);
+   const eventos=spxVincularEventos(spxPrepararEventos(tenor,ventana),mercado.precios);
    for(let compra=51;compra<=99;compra++)for(let venta=1;venta<=49;venta++){
     if(venta>=compra)continue;
     const r=spxSimularEstrategia(eventos,mercado,compra,venta);
