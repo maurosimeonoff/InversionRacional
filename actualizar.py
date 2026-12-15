@@ -5018,15 +5018,15 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button type="button" data-spx-period="1d">1d</button><button type="button" data-spx-period="1w">1s</button><button type="button" data-spx-period="1m">1m</button><button type="button" data-spx-period="3m">3m</button><button type="button" data-spx-period="6m">6m</button><button type="button" data-spx-period="ytd">Año</button><button type="button" data-spx-period="1y">1a</button><button type="button" data-spx-period="3y">3a</button><button type="button" data-spx-period="5y">5a</button><button type="button" data-spx-period="10y">10a</button><button type="button" data-spx-period="all" class="active">Todo</button>
  </div>
  <div class="spx-signals" role="group" aria-label="Parámetros de Brecha">
-  <label title="Percentil desde el que se considera relativamente barato">Barato ≥ <input type="number" id="spxCheapPct" min="51" max="99" step="1" value="80" aria-label="Percentil límite de relativamente barato"></label>
-  <label title="Percentil desde el que se considera relativamente caro">Caro ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de relativamente caro"></label>
-  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="10y" selected>UST 10Y</option><option value="1y">UST 1Y</option></select></label>
-  <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico acumulado</option><option value="5y">Promedio móvil 5 años</option><option value="10y">Promedio móvil 10 años</option></select></label>
-  <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles, mediana y media">Estadísticos</button>
+  <label title="Percentil desde el que se activa Compra">Compra ≥ <input type="number" id="spxCheapPct" min="51" max="99" step="1" value="80" aria-label="Percentil límite de Compra"></label>
+  <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
+  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="10y" selected>UST 10Y</option><option value="1y">UST 1Y</option><option value="0">0% · rendimiento de ganancias</option></select></label>
+  <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico acumulado</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
+  <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div> </div>
  <span id="spxUpdated"></span>
-<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha con UST1Y o UST10Y y su proyección"></div>
+<div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha y tasas UST 1Y, UST 10Y o 0%, con proyección"></div>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -7281,8 +7281,9 @@ function valoresParametrosSPX(){
  const entero=(id,def,min,max)=>Math.max(min,Math.min(max,Math.round(Number($(id).value)||def)));
  let expensive=entero('spxExpensivePct',20,1,49),cheap=entero('spxCheapPct',80,51,99);
  if(expensive>=cheap){expensive=20;cheap=80;}
- return {expensivePct:expensive,cheapPct:cheap,tenor:$('spxUstTenor').value==='1y'?'1y':'10y',
-  statsWindow:['total','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
+ const tenor=['0','1y','10y'].includes($('spxUstTenor').value)?$('spxUstTenor').value:'10y';
+ return {expensivePct:expensive,cheapPct:cheap,tenor,
+  statsWindow:['total','1y','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
   showStats:$('spxStatsToggle').getAttribute('aria-pressed')!=='false'};
 }
 function aplicarParametrosSPX(p={}){
@@ -7290,8 +7291,8 @@ function aplicarParametrosSPX(p={}){
  const cheap=Math.max(51,Math.min(99,Math.round(Number(p.cheapPct)||80)));
  $('spxExpensivePct').value=String(expensive<cheap?expensive:20);
  $('spxCheapPct').value=String(expensive<cheap?cheap:80);
- $('spxUstTenor').value=p.tenor==='1y'?'1y':'10y';
- $('spxStatsWindow').value=['total','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
+ $('spxUstTenor').value=p.tenor==='0'?'0':p.tenor==='1y'?'1y':'10y';
+ $('spxStatsWindow').value=['total','1y','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
  const show=p.showStats!==false;
  $('spxStatsToggle').classList.toggle('on',show);
  $('spxStatsToggle').setAttribute('aria-pressed',show?'true':'false');
@@ -7304,7 +7305,7 @@ function actualizarEstadoPreferenciaSPX(){
 }
 function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaSPX();}
 function guardarPreferenciaSPX(){
- const preferencia={version:2,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()};
+ const preferencia={version:3,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()};
  const boton=$('spxEstablecer');
  try{
   localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));
@@ -7316,7 +7317,7 @@ function guardarPreferenciaSPX(){
 function restaurarPreferenciaSPX(){
  const rango=fechasDisponiblesSPX();if(!rango)return;
  const p=SPX_PREF_SAVED;
- if(p&&(p.version===1||p.version===2)){
+ if(p&&(p.version===1||p.version===2||p.version===3)){
   aplicarParametrosSPX(p.version===1?{
    expensivePct:20,cheapPct:80,tenor:'10y',statsWindow:'total',
    showStats:p.percentiles!==false||p.means!==false
@@ -7446,7 +7447,7 @@ function renderSPX(){
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
  const percentilActual=m.brecha_percentil===null||m.brecha_percentil===undefined?NaN:Number(m.brecha_percentil);
  const lecturaBrecha=Number.isFinite(percentilActual)?'Percentil '+spxFmt(percentilActual,0)+' · '+(m.brecha_categoria||'zona intermedia'):'Percentil s/d';
- $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · UST10Y '+spxFmt(m.ust10y_pct,1)+'% · '+lecturaBrecha+' ('+fechaBrecha+')';
+ $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · '+lecturaBrecha+' ('+fechaBrecha+')';
  const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
  $('spxRevision').innerHTML='Revisión de ganancias futuras versus informes anteriores: '+(revisions.length?revisions.map(r=>'<b>'+spxSigned(r.change_pct,1)+' ('+Number(r.elapsed_days)+' días)</b>').join(' · '):'s/d');
  if(meta.series&&meta.series.length){
@@ -7457,15 +7458,18 @@ function renderSPX(){
 function drawSPX(){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
  const parametros=valoresParametrosSPX(),tenor=parametros.tenor;
- const tasaKey=tenor==='1y'?'ust1y_pct':'ust10y_pct';
- const brechaKey=tenor==='1y'?'brecha_ust1y_pp':'brecha_ust10y_pp';
- const bandKey=tenor==='1y'?'series_ust1y':'series_ust10y';
- const entre=(r)=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
+ const tasaKey=tenor==='0'?'ust_pct':tenor==='1y'?'ust1y_pct':'ust10y_pct';
+ const brechaKey=tenor==='0'?'rendimiento_ganancias_pct':tenor==='1y'?'brecha_ust1y_pp':'brecha_ust10y_pp';
+ const bandKey=tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':'series_ust10y';
+ const entre=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
- const brechaRows=rows.filter(r=>r[brechaKey]!==null&&r[brechaKey]!==undefined&&Number.isFinite(Number(r[brechaKey])));
+ const valorBrecha=r=>tenor==='0'
+  ?(Number(r.eps)>0&&Number(r.price)>0?Number(r.eps)/Number(r.price)*100:NaN)
+  :Number(r[brechaKey]);
+ const brechaRows=rows.filter(r=>Number.isFinite(valorBrecha(r)));
  const band=SPX.brecha_band||{};
- const allBandRows=(band[bandKey]||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const allBandRows=(band[bandKey]||[]).filter(r=>r&&r.date&&r.brecha_pp!==null&&r.brecha_pp!==undefined&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const bandRows=allBandRows.filter(entre);
  if(!rows.length||!prices.length){
   $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
@@ -7478,20 +7482,30 @@ function drawSPX(){
  const latest=(SPX.series||[]).filter(r=>r&&r.date).reduce((a,r)=>!a||r.date>a?r.date:a,'');
  const showProjection=SPX_RANGE.to>=latest;
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
- const brechaProjection=showProjection?(SPX.brecha_projection||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r[brechaKey]))):[];
- const forwardRateRows=brechaProjection.filter(r=>r[tasaKey]!==null&&r[tasaKey]!==undefined&&Number.isFinite(Number(r[tasaKey])));
+ const brechaProjection=showProjection?(tenor==='0'
+  ?projection.map(r=>({date:r.date,brecha_pp:Number(r.eps)/Number(r.price)*100,ust_pct:0}))
+  :(SPX.brecha_projection||[]).filter(r=>r&&r.date&&r[brechaKey]!==null&&r[brechaKey]!==undefined&&Number.isFinite(Number(r[brechaKey])))
+   .map(r=>({date:r.date,brecha_pp:Number(r[brechaKey]),ust_pct:r[tasaKey]===null||r[tasaKey]===undefined?null:Number(r[tasaKey])}))
+  ):[]);
+ const forwardRateRows=brechaProjection.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&Number.isFinite(Number(r.ust_pct)));
+ const rateLabel=tenor==='0'?'0%':'UST'+tenor.toUpperCase();
+ const rateSource=tenor==='0'?[]:(tenor==='1y'?(SPX.ust1y_series||[]):(SPX.ust10y_series||[]));
+ const rateRows=tenor==='0'
+  ?[{date:firstDate,ust_pct:0},{date:lastDate,ust_pct:0}]
+  :rateSource.filter(r=>entre(r)&&r.date<=latest&&r[tasaKey]!==null&&r[tasaKey]!==undefined&&Number.isFinite(Number(r[tasaKey])))
+   .map(r=>({date:r.date,ust_pct:Number(r[tasaKey])})).sort((a,b)=>a.date.localeCompare(b.date));
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
  const latestSignal=bandRows.length?bandRows[bandRows.length-1]:null;
  const fechaSenal=latestSignal?latestSignal.date.split('-').reverse().join('/'):'s/d';
- const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1):'Brecha s/d';
+ const brechaText=latestSignal?'Brecha '+spxSigned(valorBrecha(latestSignal),1):'Brecha s/d';
  const tasaActual=latestSignal&&latestSignal.ust_pct!==null&&latestSignal.ust_pct!==undefined?Number(latestSignal.ust_pct):NaN;
- const tasaText=Number.isFinite(tasaActual)?'UST'+tenor.toUpperCase()+' '+spxFmt(tasaActual,1)+'%':'UST'+tenor.toUpperCase()+' s/d';
+ const tasaText=tenor==='0'?'Tasa 0% (rendimiento de ganancias)':Number.isFinite(tasaActual)?rateLabel+' '+spxFmt(tasaActual,1)+'%':rateLabel+' s/d';
  const percentil=statsActual&&statsActual.percentil!==null&&statsActual.percentil!==undefined?Number(statsActual.percentil):NaN;
  let lectura='Percentil s/d';
  if(Number.isFinite(percentil)){
-  lectura='Percentil '+spxFmt(percentil,0)+' · '+(percentil<=parametros.expensivePct?'relativamente cara':percentil>=parametros.cheapPct?'relativamente barata':'zona intermedia');
+  lectura='Percentil '+spxFmt(percentil,0)+' · '+(percentil<=parametros.expensivePct?'Venta':percentil>=parametros.cheapPct?'Compra':'zona intermedia');
  }
  $('spxSummary').textContent='S&P 500 '+spxFmt(lastPrice,0)+' · Ganancia futura '+spxFmt(lastEPS,0)+' · '+brechaText+' · '+tasaText+' · '+lectura+' ('+fechaSenal+')';
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
@@ -7503,32 +7517,26 @@ function drawSPX(){
  ];
  const shapes=[];
  if(brechaRows.length){
-  traces.push({uid:'brecha',x:brechaRows.map(r=>r.date),y:brechaRows.map(r=>Number(r[brechaKey])),
+  traces.push({uid:'brecha',x:brechaRows.map(r=>r.date),y:brechaRows.map(valorBrecha),
    customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),
-   name:'Brecha UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'brecha',
+   name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'brecha',
    line:{color:'#B8A4C9',width:1.8},
    hovertemplate:'Brecha: %{y:.1f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'});
-  // Franjas verticales codifican la clasificación de cada observación mensual.
   for(let i=0;i<bandRows.length;i++){
    const fila=bandRows[i],stats=fila['stats_'+parametros.statsWindow];
    const p=stats&&stats.percentil!==null&&stats.percentil!==undefined?Number(stats.percentil):NaN;
    if(!Number.isFinite(p))continue;
    const siguiente=bandRows[i+1];
    let x1=siguiente?siguiente.date:null;
-   if(!x1){
-    const fin=new Date(fila.date+'T00:00:00Z');fin.setUTCMonth(fin.getUTCMonth()+1);
-    x1=fin.toISOString().slice(0,10);
-   }
+   if(!x1){const fin=new Date(fila.date+'T00:00:00Z');fin.setUTCMonth(fin.getUTCMonth()+1);x1=fin.toISOString().slice(0,10);}
    if(p<=parametros.expensivePct||p>=parametros.cheapPct){
-    shapes.push({type:'rect',
-     xref:'x',yref:'paper',x0:fila.date,x1,y0:0,y1:1,visible:true,
+    shapes.push({type:'rect',xref:'x',yref:'paper',x0:fila.date,x1,y0:0,y1:1,visible:true,
      fillcolor:p<=parametros.expensivePct?'rgba(239,98,98,0.12)':'rgba(69,193,122,0.12)',
      line:{width:0},layer:'below'});
    }
   }
-  // Elementos solo de leyenda; las zonas se muestran como bandas de fondo y no como líneas.
-  traces.push({uid:'expensive-band',x:[firstDate],y:[null],name:'Relativamente cara ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
-  traces.push({uid:'cheap-band',x:[firstDate],y:[null],name:'Relativamente barata ≥P'+parametros.cheapPct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#45C17A',width:8},hoverinfo:'skip'});
+  traces.push({uid:'expensive-band',x:[firstDate],y:[null],name:'Venta ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
+  traces.push({uid:'cheap-band',x:[firstDate],y:[null],name:'Compra ≥P'+parametros.cheapPct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#45C17A',width:8},hoverinfo:'skip'});
   if(parametros.showStats){
    const cuantilo=(valores,p)=>{
     if(!valores.length)return null;
@@ -7536,48 +7544,83 @@ function drawSPX(){
     return orden[base]+(orden[Math.min(base+1,orden.length-1)]-orden[base])*resto;
    };
    const referencias=[
-    ['p'+parametros.expensivePct,'P'+parametros.expensivePct+' histórico',parametros.expensivePct/100,'#8E69B3','dot'],
-    ['p50','Mediana histórica · P50',0.5,'#C9B3DD','dash'],
-    ['p'+parametros.cheapPct,'P'+parametros.cheapPct+' histórico',parametros.cheapPct/100,'#E0B7F3','dot'],
-    ['mean','Media histórica','mean','#E4AD58','dashdot']
+    ['p'+parametros.expensivePct,'P'+parametros.expensivePct+' histórico',parametros.expensivePct/100,'#8E69B3'],
+    ['p50','Mediana histórica · P50',0.5,'#C9B3DD'],
+    ['p'+parametros.cheapPct,'P'+parametros.cheapPct+' histórico',parametros.cheapPct/100,'#E0B7F3']
    ];
-   for(const [key,label,quantile,color,dash] of referencias){
+   const ultimaFechaHistorica=allBandRows.length?allBandRows[allBandRows.length-1].date:'';
+   const futuras=brechaProjection.filter(r=>!ultimaFechaHistorica||r.date>ultimaFechaHistorica);
+   for(const [key,label,cuantil,color] of referencias){
     const puntos=bandRows.map(r=>{
      const corte=parametros.statsWindow==='total'?null:new Date(r.date+'T00:00:00Z');
-     if(corte)corte.setUTCFullYear(corte.getUTCFullYear()-(parametros.statsWindow==='5y'?5:10));
-     const muestra=allBandRows.filter(h=>h.date<=r.date&&(!corte||h.date>corte.toISOString().slice(0,10))).map(h=>Number(h.brecha_pp));
-     const stat=quantile==='mean'?(muestra.length?muestra.reduce((a,b)=>a+b,0)/muestra.length:null):cuantilo(muestra,quantile);
+     if(corte)corte.setUTCFullYear(corte.getUTCFullYear()-(parametros.statsWindow==='1y'?1:parametros.statsWindow==='5y'?5:10));
+     const corteISO=corte?corte.toISOString().slice(0,10):null;
+     const muestra=allBandRows.filter(h=>h.date<=r.date&&(!corteISO||h.date>corteISO)).map(h=>Number(h.brecha_pp));
+     const stat=cuantilo(muestra,cuantil);
      return {date:r.date,stat,count:muestra.length};
     }).filter(r=>r.stat!==null&&r.stat!==undefined&&Number.isFinite(Number(r.stat)));
+    for(const futuro of futuras){
+     const corte=parametros.statsWindow==='total'?null:new Date(futuro.date+'T00:00:00Z');
+     if(corte)corte.setUTCFullYear(corte.getUTCFullYear()-(parametros.statsWindow==='1y'?1:parametros.statsWindow==='5y'?5:10));
+     const corteISO=corte?corte.toISOString().slice(0,10):null;
+     const muestraHistorica=allBandRows.filter(h=>h.date<=futuro.date&&(!corteISO||h.date>corteISO)).map(h=>Number(h.brecha_pp));
+     const muestraProyectada=futuras.filter(h=>h.date<=futuro.date&&(!corteISO||h.date>corteISO)).map(h=>Number(h.brecha_pp));
+     const muestra=muestraHistorica.concat(muestraProyectada);
+     const stat=cuantilo(muestra,cuantil);
+     if(stat!==null&&stat!==undefined&&Number.isFinite(Number(stat)))puntos.push({date:futuro.date,stat,count:muestra.length});
+    }
     if(!puntos.length)continue;
-    traces.push({uid:key==='p'+parametros.expensivePct?'percentile-lower':key==='p'+parametros.cheapPct?'percentile-upper':key==='p50'?'percentile-median':'percentile-mean',x:puntos.map(r=>r.date),y:puntos.map(r=>Number(r.stat)),customdata:puntos.map(r=>r.count),
+    const uid=key==='p'+parametros.expensivePct?'percentile-lower':key==='p'+parametros.cheapPct?'percentile-upper':'percentile-median';
+    traces.push({uid,x:puntos.map(r=>r.date),y:puntos.map(r=>Number(r.stat)),customdata:puntos.map(r=>r.count),
      name:label+' · '+(parametros.statsWindow==='total'?'total':parametros.statsWindow),
-     type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color,width:1.4,dash},
+     type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color,width:1.4,dash:'dot'},
      hovertemplate:label+': %{y:.1f}%<br>Observaciones: %{customdata}<extra></extra>'});
    }
   }
  }
+ if(rateRows.length){
+  traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),
+   name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
+   line:{color:'#F2C14E',width:2},
+   hovertemplate:tenor==='0'?'Tasa base: 0%<extra></extra>':rateLabel+' real: %{y:.2f}%<br>Fuente: FRED DGS'+(tenor==='1y'?'1':'10')+'<extra></extra>'});
+ }
  if(forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
   const fechaForward=SPX.forward_curve?.date||'s/d';
-  traces.push({uid:'ust-projection',x:forwardRateRows.map(r=>r.date),y:forwardRateRows.map(r=>Number(r[tasaKey])),
-   customdata:forwardRateRows.map(()=>[fuenteForward,fechaForward]),
-   name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
-   line:{color:'#F2C14E',width:2,dash:'dot'},
-   hovertemplate:'UST'+tenor.toUpperCase()+' · proyección 12 meses: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
+  const anclaReal=rateRows.length?rateRows[rateRows.length-1]:null;
+  const puntosTasa=[];
+  if(anclaReal)puntosTasa.push({date:anclaReal.date,value:Number(anclaReal.ust_pct)});
+  for(const r of forwardRateRows){
+   if(!puntosTasa.length||r.date>puntosTasa[puntosTasa.length-1].date){
+    puntosTasa.push({date:r.date,value:Number(r.ust_pct)});
+   }
+  }
+  if(puntosTasa.length){
+   traces.push({uid:'ust-projection',x:puntosTasa.map(r=>r.date),y:puntosTasa.map(r=>r.value),
+    customdata:puntosTasa.map(()=>[fuenteForward,fechaForward]),
+    name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',showlegend:false,legendgroup:'tasa',
+    line:{color:'#F2C14E',width:2,dash:'dot'},
+    hovertemplate:rateLabel+' · proyección 12 meses: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
+  }
  }
  if(brechaProjection.length){
-  traces.push({uid:'brecha-projection',x:brechaProjection.map(r=>r.date),y:brechaProjection.map(r=>Number(r[brechaKey])),
+  const puntosBrecha=[];
+  const anclaBrecha=brechaRows.length?brechaRows[brechaRows.length-1]:null;
+  if(anclaBrecha)puntosBrecha.push({date:anclaBrecha.date,value:valorBrecha(anclaBrecha)});
+  for(const r of brechaProjection){
+   if(!puntosBrecha.length||r.date>puntosBrecha[puntosBrecha.length-1].date){
+    puntosBrecha.push({date:r.date,value:Number(r.brecha_pp)});
+   }
+  }
+  traces.push({uid:'brecha-projection',x:puntosBrecha.map(r=>r.date),y:puntosBrecha.map(r=>r.value),
    name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',showlegend:false,legendgroup:'brecha',
-   line:{color:'#A100FF',width:2,dash:'dot'},
+   line:{color:'#B8A4C9',width:1.8,dash:'dot'},
    hovertemplate:'Brecha proyectada: %{y:.1f}%<extra></extra>'});
  }
  const graficoSPX=$('spxCombined');
  if(graficoSPX){
   if(!graficoSPX.__spxVisibility)graficoSPX.__spxVisibility={};
   const visibilidad=graficoSPX.__spxVisibility;
-  // Captura el estado real antes de reconstruir las series al cambiar ventana, tenor o percentiles.
-  // Plotly actualiza la visibilidad efectiva en _fullData; data conserva la definición original.
   if(Array.isArray(graficoSPX._fullData)){
    graficoSPX._fullData.forEach(t=>{
     if(t.uid&&t.visible!==undefined)visibilidad[t.uid]=t.visible;
@@ -7585,7 +7628,6 @@ function drawSPX(){
    });
   }
   const esVisible=uid=>visibilidad[uid]!==false&&visibilidad[uid]!=='legendonly';
-  // Las franjas se identifican por su color; Plotly no expone name como ID de shape fuera de plantillas.
   shapes.forEach(sh=>{
    const colorForma=String(sh.fillcolor||'').replace(/\s/g,'');
    if(colorForma.includes('239,98,98'))sh.visible=esVisible('expensive-band');
@@ -7602,14 +7644,13 @@ function drawSPX(){
   xaxis:{type:'date',domain:[0,0.84],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
   yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,range:[0,10],title:{text:'UST'+tenor.toUpperCase()+' · futura (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.0f',dtick:2,ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,range:tenor==='0'?[-0.5,0.5]:undefined,autorange:tenor!=='0',title:{text:tenor==='0'?'Tasa base (%)':'Tasa '+tenor.toUpperCase()+' (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
-  uirevision:'spx-ganancias-v1'
+  uirevision:'spx-ganancias-v2'
  },cfg);
  if(dibujo&&typeof dibujo.then==='function'){
   dibujo.then(()=>{
-   // plotly_restyle entrega el valor visible aplicado y los índices exactos de las trazas.
    if(graficoSPX&&!graficoSPX.__spxVisibilityListener&&typeof graficoSPX.on==='function'){
     const sincronizarVisibilidad=cambio=>{
      if(!Array.isArray(cambio)||!cambio[0]||!Array.isArray(cambio[1]))return;
@@ -7624,7 +7665,6 @@ function drawSPX(){
      const estado=graficoSPX.__spxVisibility;
      const esVisible=uid=>estado[uid]!==false&&estado[uid]!=='legendonly';
      const ajustes={};
-     // Se usan los índices de layout.shapes y el color, no el campo name de Plotly.
      (graficoSPX.layout?.shapes||[]).forEach((sh,i)=>{
       const colorForma=String(sh.fillcolor||'').replace(/\s/g,'');
       const objetivo=colorForma.includes('239,98,98')?esVisible('expensive-band')
@@ -10018,12 +10058,10 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
 
 
 def construir_banda_brecha_sp500(series):
-    """Estadísticos expansivos y móviles por separado para UST1Y y UST10Y."""
-# Yardeni aporta la historia temprana como semilla trimestral aproximada.
-    # Desde 1988 prevalece la serie mensual, con FactSet sobre FED/LSEG.
+    """Estadísticos expansivos y móviles para UST1Y, UST10Y y tasa base 0%."""
     prioridad = {"Yardeni": 0, "FED / LSEG": 1, "FactSet": 2}
 
-    def construir(campo_brecha, campo_tasa):
+    def construir(campo_brecha=None, campo_tasa=None, rendimiento_base=False):
         filas = []
         for fila in series or []:
             fuente = str(fila.get("source") or "")
@@ -10031,20 +10069,37 @@ def construir_banda_brecha_sp500(series):
                 continue
             try:
                 fecha = pd.to_datetime(fila.get("date"), errors="coerce")
-                valor_bruto = fila.get(campo_brecha)
-                if (valor_bruto is None or pd.isna(valor_bruto)) and campo_brecha == "brecha_ust10y_pp":
-                    valor_bruto = fila.get("brecha_pp")
-                brecha = float(valor_bruto)
+                if rendimiento_base:
+                    precio = float(fila.get("price"))
+                    ganancia = float(fila.get("eps"))
+                    if not np.isfinite(precio) or precio <= 0 or not np.isfinite(ganancia) or ganancia <= 0:
+                        continue
+                    brecha = ganancia / precio * 100
+                    rendimiento = brecha
+                    tasa = 0.0
+                else:
+                    valor_bruto = fila.get(campo_brecha)
+                    if (valor_bruto is None or pd.isna(valor_bruto)) and campo_brecha == "brecha_ust10y_pp":
+                        valor_bruto = fila.get("brecha_pp")
+                    brecha = float(valor_bruto)
+                    tasa_bruta = pd.to_numeric(pd.Series([fila.get(campo_tasa)]), errors="coerce").iloc[0]
+                    tasa = float(tasa_bruta) if pd.notna(tasa_bruta) and np.isfinite(tasa_bruta) else None
+                    precio = pd.to_numeric(pd.Series([fila.get("price")]), errors="coerce").iloc[0]
+                    ganancia = pd.to_numeric(pd.Series([fila.get("eps")]), errors="coerce").iloc[0]
+                    rendimiento = (
+                        float(ganancia) / float(precio) * 100
+                        if pd.notna(precio) and pd.notna(ganancia) and float(precio) > 0 and float(ganancia) > 0
+                        else None
+                    )
             except (TypeError, ValueError):
                 continue
             if pd.isna(fecha) or not np.isfinite(brecha):
                 continue
-            tasa = pd.to_numeric(pd.Series([fila.get(campo_tasa)]), errors="coerce").iloc[0]
             filas.append({
                 "date": fecha.normalize(), "periodo": fecha.to_period("M"),
                 "priority": prioridad[fuente], "source": fuente,
-                "brecha_pp": brecha,
-                "ust_pct": float(tasa) if pd.notna(tasa) and np.isfinite(tasa) else None,
+                "brecha_pp": brecha, "ust_pct": tasa,
+                "rendimiento_ganancias_pct": rendimiento,
                 "quality": fila.get("quality") or fila.get("calidad") or "",
                 "frequency": fila.get("frequency") or fila.get("frecuencia") or "",
             })
@@ -10059,7 +10114,7 @@ def construir_banda_brecha_sp500(series):
             valor = float(fila["brecha_pp"])
             disponibles = mensual.iloc[:indice + 1]
             estadisticos = {}
-            for clave, anios in (("total", None), ("5y", 5), ("10y", 10)):
+            for clave, anios in (("total", None), ("1y", 1), ("5y", 5), ("10y", 10)):
                 muestra_df = disponibles
                 if anios is not None:
                     corte = fecha - pd.DateOffset(years=anios)
@@ -10079,30 +10134,30 @@ def construir_banda_brecha_sp500(series):
             total = estadisticos["total"]
             observaciones.append({
                 "date": fecha.strftime("%Y-%m-%d"), "brecha_pp": valor,
-                "ust_pct": fila["ust_pct"], "source": fila["source"],
-                "quality": fila["quality"], "frequency": fila["frequency"],
+                "ust_pct": fila["ust_pct"], "rendimiento_ganancias_pct": fila["rendimiento_ganancias_pct"],
+                "source": fila["source"], "quality": fila["quality"], "frequency": fila["frequency"],
                 "percentil": _numero_sp500(total["percentil"], 1),
                 "categoria": (
-                    "Relativamente cara" if total["percentil"] is not None and total["percentil"] <= 20
-                    else "Relativamente barata" if total["percentil"] is not None and total["percentil"] >= 80
+                    "Venta" if total["percentil"] is not None and total["percentil"] <= 20
+                    else "Compra" if total["percentil"] is not None and total["percentil"] >= 80
                     else "Zona intermedia" if total["percentil"] is not None else None
                 ),
-                "stats_total": estadisticos["total"], "stats_5y": estadisticos["5y"],
-                "stats_10y": estadisticos["10y"],
-                "p10": _numero_sp500(total["p10"], 6),
-                "p50": _numero_sp500(total["p50"], 6),
-                "p90": _numero_sp500(total["p90"], 6),
-                "mean": _numero_sp500(total["mean"], 6),
+                "stats_total": estadisticos["total"], "stats_1y": estadisticos["1y"],
+                "stats_5y": estadisticos["5y"], "stats_10y": estadisticos["10y"],
+                "p10": _numero_sp500(total["p10"], 6), "p50": _numero_sp500(total["p50"], 6),
+                "p90": _numero_sp500(total["p90"], 6), "mean": _numero_sp500(total["mean"], 6),
+                "mean_1y": _numero_sp500(estadisticos["1y"]["mean"], 6),
                 "mean_5y": _numero_sp500(estadisticos["5y"]["mean"], 6),
                 "mean_10y": _numero_sp500(estadisticos["10y"]["mean"], 6),
-                "count_total": total["count"], "count_5y": estadisticos["5y"]["count"],
-                "count_10y": estadisticos["10y"]["count"],
+                "count_total": total["count"], "count_1y": estadisticos["1y"]["count"],
+                "count_5y": estadisticos["5y"]["count"], "count_10y": estadisticos["10y"]["count"],
             })
         return observaciones
 
     serie_1y = construir("brecha_ust1y_pp", "ust1y_pct")
     serie_10y = construir("brecha_ust10y_pp", "ust10y_pct")
-    principal = serie_10y or serie_1y
+    serie_0 = construir(rendimiento_base=True)
+    principal = serie_10y or serie_1y or serie_0
     ultima = principal[-1] if principal else {}
     return {
         "count": len(principal),
@@ -10110,9 +10165,10 @@ def construir_banda_brecha_sp500(series):
         "to": principal[-1]["date"] if principal else None,
         "p10": ultima.get("p10"), "p50": ultima.get("p50"), "p90": ultima.get("p90"),
         "percentil": ultima.get("percentil"), "categoria": ultima.get("categoria"),
-        "mean_5y": ultima.get("mean_5y"), "mean_10y": ultima.get("mean_10y"),
-        "mean_5y_count": ultima.get("count_5y", 0), "mean_10y_count": ultima.get("count_10y", 0),
-        "series": serie_10y, "series_ust10y": serie_10y, "series_ust1y": serie_1y,
+        "mean_1y": ultima.get("mean_1y"), "mean_5y": ultima.get("mean_5y"), "mean_10y": ultima.get("mean_10y"),
+        "mean_1y_count": ultima.get("count_1y", 0), "mean_5y_count": ultima.get("count_5y", 0),
+        "mean_10y_count": ultima.get("count_10y", 0),
+        "series": serie_10y, "series_ust10y": serie_10y, "series_ust1y": serie_1y, "series_0": serie_0,
     }
 
 def procesar_datos_sp500(update_error=None):
@@ -10229,7 +10285,7 @@ def procesar_datos_sp500(update_error=None):
                     if columna not in tasas_publicadas.columns:
                         tasas_publicadas[columna] = np.nan
                     tasas_publicadas[columna] = pd.to_numeric(tasas_publicadas[columna], errors="coerce")
-                tasas_publicadas = tasas_publicadas.dropna(subset=["fecha"])
+                tasas_publicadas = tasas_publicadas.dropna(subset=["fecha"]).sort_values("fecha")
                 ust1y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust1y_pct": float(f.ust1y_pct)}
                                 for f in tasas_publicadas.itertuples(index=False)
                                 if pd.notna(f.ust1y_pct) and np.isfinite(f.ust1y_pct)]
@@ -10247,7 +10303,10 @@ def procesar_datos_sp500(update_error=None):
                 for columna in ("fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"):
                     curva_publicada[columna] = pd.to_numeric(curva_publicada[columna], errors="coerce")
                 curva_publicada = curva_publicada.dropna(subset=["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"])
-                curva_publicada = curva_publicada[curva_publicada["curve_source"].astype(str).str.startswith("U.S. Treasury")]
+                curva_publicada = curva_publicada[
+                    curva_publicada["curve_source"].astype(str).str.startswith("U.S. Treasury")
+                    & (curva_publicada["fecha"] <= latest_date)
+                ]
                 if len(curva_publicada):
                     ultima_curva = curva_publicada.sort_values("fecha").iloc[-1]
                     curva_forward = {
@@ -10299,8 +10358,18 @@ def procesar_datos_sp500(update_error=None):
                 "pe": _numero_sp500(projected_price / projected_eps, 2),
             })
     brecha_projection = []
-    tasa_actual_1y = next((r.get("ust1y_pct") for r in reversed(series) if r.get("ust1y_pct") is not None), None)
-    tasa_actual_10y = next((r.get("ust10y_pct") for r in reversed(series) if r.get("ust10y_pct") is not None), None)
+    def ultima_tasa_diaria(serie, campo):
+        fecha_maxima = latest_date.strftime("%Y-%m-%d")
+        candidatas = [r for r in serie if r.get("date") and r["date"] <= fecha_maxima]
+        if not candidatas:
+            return None
+        fecha_tasa = pd.Timestamp(candidatas[-1]["date"])
+        if (latest_date - fecha_tasa).days > 5:
+            return None
+        return float(candidatas[-1][campo])
+
+    tasa_actual_1y = ultima_tasa_diaria(ust1y_series, "ust1y_pct")
+    tasa_actual_10y = ultima_tasa_diaria(ust10y_series, "ust10y_pct")
     if projection and curva_forward:
         for punto in projection:
             fraccion = max(0.0, min(1.0, (pd.Timestamp(punto["date"]) - latest_date).days / 365.25))
@@ -10352,11 +10421,11 @@ def procesar_datos_sp500(update_error=None):
         + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales aproximadas desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017), LSEG mensual para meses posteriores sin cierre FactSet verificable y FactSet semanal/bi-semanal. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado. Si no lo identifica y no existe LSEG mensual válido, se usa el EPS del último informe del mes con precio ^GSPC y tasas DGS1/DGS10 del mismo cierre mensual verificado; la fecha del informe se mantiene separada. "
         + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG solapados con FactSet se conservan como controles; Yardeni 1979–1987 aporta la semilla trimestral aproximada de los estadísticos de Brecha. "
         + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
-        + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y DGS1/DGS10 de la misma fecha. El selector cambia entre UST1Y y UST10Y y recalcula la serie completa. En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC y a las tasas disponibles, con fechas de informe y cierre diferenciadas. "
-        + "La clasificación se inicia con las muestras trimestrales aproximadas de Yardeni 1979–1987; desde 1988 usa FED/LSEG y FactSet mensuales, con prioridad FactSet. Los estadísticos empiezan en la primera muestra trimestral aproximada de Yardeni de 1979 y continúan con observaciones mensuales desde 1988; se calculan de forma acumulativa o móvil, sin período de espera. El usuario configura los límites de relativamente caro/barato y elige historia acumulada o ventana móvil de 5/10 años; percentiles, mediana y media se recalculan con datos disponibles hasta cada fecha, sin información futura. "
+        + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y DGS1/DGS10 de la misma fecha. El selector compara Brecha con UST1Y, UST10Y o una tasa base 0% (rendimiento de ganancias). En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC y a las tasas disponibles, con fechas de informe y cierre diferenciadas. "
+        + "La clasificación se inicia con las muestras trimestrales aproximadas de Yardeni 1979–1987; desde 1988 usa FED/LSEG y FactSet mensuales, con prioridad FactSet. Los estadísticos empiezan en la primera muestra trimestral aproximada de Yardeni de 1979 y continúan con observaciones mensuales desde 1988; se calculan de forma acumulativa o móvil, sin período de espera. El usuario configura los límites de Venta y Compra y elige historia total o ventana móvil de 1/5/10 años; percentiles y mediana se calculan con datos disponibles hasta cada fecha. La tasa base 0% define Brecha como EPS/Precio × 100. "
         + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
-        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses interpolando la tasa DGS1/DGS10 observada hacia el forward implícito derivado de la curva par diaria del U.S. Treasury. El forward se estima mediante interpolación lineal entre vencimientos oficiales y bootstrap de factores de descuento con cupones semestrales; es un cálculo propio sobre tasas par publicadas, no una tasa forward publicada ni un pronóstico oficial del Tesoro. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
+        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses desde el precio y EPS actuales; UST1Y/UST10Y conectan el dato real diario con el forward implícito derivado de la curva par diaria del U.S. Treasury. Percentiles y mediana continúan hasta el horizonte usando la trayectoria proyectada de precio, EPS y tasa. El forward se estima mediante interpolación lineal entre vencimientos oficiales y bootstrap de factores de descuento con cupones semestrales; es un cálculo propio sobre tasas par publicadas, no una tasa forward publicada ni un pronóstico oficial del Tesoro. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
     metrics = {
         "price": _numero_sp500(current_price, 2), "eps": _numero_sp500(current_eps, 2),

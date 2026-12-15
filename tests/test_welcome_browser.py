@@ -721,7 +721,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 "() => document.getElementById('nav6')?.getAttribute('aria-selected') === 'true' "
                 "&& !document.getElementById('p6').hidden "
                 "&& document.getElementById('spxCombined')?._fullLayout "
-                "&& (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha UST10Y')",
+                "&& (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha')",
                 timeout=30000,
             )
             medidas_spx = page.evaluate("""() => {
@@ -1455,7 +1455,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
-            "return !!g?._fullLayout && t.some(x=>x.name==='Brecha UST10Y') "
+            "return !!g?._fullLayout && t.some(x=>x.name==='Brecha') "
             "&& t.some(x=>x.name==='UST10Y'); }",
             timeout=30000,
         )
@@ -1463,7 +1463,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             const graph=document.getElementById('spxCombined'), traces=graph._fullData||[];
             const find=name=>traces.find(t=>t.name===name);
             const price=find('Precio'),earnings=find('Ganancia futura');
-            const brecha=find('Brecha UST10Y'),ust=find('UST10Y');
+            const brecha=find('Brecha'),ust=find('UST10Y');
+            const realRate=traces.find(t=>t.uid==='ust-real');
+            const forwardRate=traces.find(t=>t.uid==='ust-projection');
+            const projectionBrecha=traces.find(t=>t.uid==='brecha-projection');
             const projectionPrice=find('Proyección de precio · 12 meses');
             const projectionEarnings=find('Proyección de ganancia · 12 meses');
             const projectionBrecha=find('Proyección de Brecha · 12 meses');
@@ -1483,6 +1486,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                 axisOrder:graph._fullLayout.xaxis?.domain?.[1]<graph._fullLayout.yaxis2?.position
                     && graph._fullLayout.yaxis2?.position<graph._fullLayout.yaxis3?.position,
                 ustTraceCount:ust?.x?.length||0,
+                realRateCount:realRate?.x?.length||0,
+                rateAnchorMatches:!!realRate&&!!forwardRate&&Math.abs(Number(realRate.y.at(-1))-Number(forwardRate.y[0]))<0.000001,
+                rateProjectionSameColor:!!realRate&&!!forwardRate&&realRate.line?.color===forwardRate.line?.color&&forwardRate.line?.dash==='dot',
+                brechaProjectionSameColor:!!brecha&&!!projectionBrecha&&brecha.line?.color===projectionBrecha.line?.color&&projectionBrecha.line?.dash==='dot',
+                statsProjected:stats.length>0&&stats.every(t=>t.line?.dash==='dot'&&String(t.x?.at(-1)||'')>String(brecha?.x?.at(-1)||'')),
                 shapeCount:shapes.length,
                 redBands:shapes.filter(x=>String(x.fillcolor).replace(/\s/g,'').includes('239,98,98')).length,
                 greenBands:shapes.filter(x=>String(x.fillcolor).replace(/\s/g,'').includes('69,193,122')).length,
@@ -1519,7 +1527,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ustTickFormat"], ".0f", datos)
         self.assertEqual(datos["ustRange"], [0, 10], datos)
         self.assertTrue(datos["axisOrder"], datos)
-        self.assertEqual(datos["ustTraceCount"], 13, datos)
+        self.assertGreater(datos["realRateCount"], 1000, datos)
+        self.assertTrue(datos["rateAnchorMatches"], datos)
+        self.assertTrue(datos["rateProjectionSameColor"], datos)
+        self.assertTrue(datos["brechaProjectionSameColor"], datos)
+        self.assertTrue(datos["statsProjected"], datos)
         self.assertGreater(datos["shapeCount"], 0, datos)
         self.assertGreater(datos["redBands"], 0, datos)
         self.assertGreater(datos["greenBands"], 0, datos)
@@ -1602,15 +1614,15 @@ class TestWelcomeBrowser(unittest.TestCase):
                 }""")
                 raise AssertionError(f"No se ocultó la banda {color}: {diagnostico}") from error
 
-        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente cara").click()
+        page.locator("#spxCombined .legend .traces").filter(has_text="Venta").click()
         esperar_banda_oculta("239,98,98")
-        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente barata").click()
+        page.locator("#spxCombined .legend .traces").filter(has_text="Compra").click()
         esperar_banda_oculta("69,193,122")
 
         # Cambiar vencimiento y umbrales debe recalcular las señales y las franjas.
         page.locator("#spxUstTenor").select_option("1y")
         page.wait_for_function(
-            "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha UST1Y')",
+            "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha')",
             timeout=30000,
         )
         page.locator("#spxCheapPct").fill("90")
@@ -1620,8 +1632,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
             "return g?._fullLayout?.legend && t.some(x=>x.name==='UST1Y') "
-            "&& t.some(x=>x.name==='Relativamente barata ≥P90') "
-            "&& t.some(x=>x.name==='Relativamente cara ≤P10') "
+            "&& t.some(x=>x.name==='Compra ≥P90') "
+            "&& t.some(x=>x.name==='Venta ≤P10') "
             "&& !t.some(x=>(x.name||'').startsWith('Mediana histórica')); }",
             timeout=30000,
         )
@@ -1650,8 +1662,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         # Restaurar filtros para no dejar dependencias de selección al resto del test.
         page.locator("#spxCombined .legend .traces").filter(has_text="Precio").click()
-        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente cara").click()
-        page.locator("#spxCombined .legend .traces").filter(has_text="Relativamente barata").click()
+        page.locator("#spxCombined .legend .traces").filter(has_text="Venta").click()
+        page.locator("#spxCombined .legend .traces").filter(has_text="Compra").click()
 
         page.locator("#nav2").click()
         page.wait_for_function(
@@ -1662,6 +1674,46 @@ class TestWelcomeBrowser(unittest.TestCase):
             page.evaluate("() => document.getElementById('cch')._fullLayout.yaxis.type"),
             "log",
         )
+
+
+    def test_ganancias_tasa_cero_y_ventana_movil_un_ano(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('spxCombined')?._fullLayout "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha')",
+            timeout=30000,
+        )
+        page.locator("#spxUstTenor").select_option("0")
+        page.locator("#spxStatsWindow").select_option("1y")
+        page.wait_for_function(
+            "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
+            "return t.some(x=>x.uid==='ust-real'&&x.name==='0%') "
+            "&& t.some(x=>x.name==='Brecha') "
+            "&& t.some(x=>x.uid==='percentile-median'&&String(x.name).endsWith('1y')); }",
+            timeout=30000,
+        )
+        valores=page.evaluate("""() => {
+            const t=document.getElementById('spxCombined')._fullData||[];
+            const real=t.find(x=>x.uid==='ust-real');
+            const brecha=t.find(x=>x.uid==='brecha');
+            const proyectada=t.find(x=>x.uid==='brecha-projection');
+            const mediana=t.find(x=>x.uid==='percentile-median');
+            return {
+                tasaCero:real?.y?.every(v=>Number(v)===0),
+                brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
+                proyeccionBrecha:proyectada?.x?.length>1,
+                medianaExtendida:String(mediana?.x?.at(-1)||'')>String(brecha?.x?.at(-1)||''),
+                resumen:document.getElementById('spxSummary')?.textContent||''
+            };
+        }""")
+        self.assertTrue(valores["tasaCero"], valores)
+        self.assertTrue(valores["brechaFinita"], valores)
+        self.assertTrue(valores["proyeccionBrecha"], valores)
+        self.assertTrue(valores["medianaExtendida"], valores)
+        self.assertIn("0%", valores["resumen"])
 
 
     def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
@@ -1691,7 +1743,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         guardada=page.evaluate(
             "() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))"
         )
-        self.assertEqual(guardada["version"],2)
+        self.assertEqual(guardada["version"],3)
         self.assertEqual(guardada["period"],"5y")
         self.assertEqual(guardada["cheapPct"],90)
         self.assertEqual(guardada["expensivePct"],10)

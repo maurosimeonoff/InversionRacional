@@ -2087,10 +2087,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("separators:'.,'", source)
         self.assertIn("name:'Precio'", source)
         self.assertIn("name:'Ganancia futura'", source)
-        self.assertIn("name:'Relativamente cara ≤P'+parametros.expensivePct", source)
-        self.assertIn("name:'Relativamente barata ≥P'+parametros.cheapPct", source)
-        self.assertIn("name:'UST'+tenor.toUpperCase()", source)
-        self.assertIn("name:'Brecha UST'+tenor.toUpperCase()", source)
+        self.assertIn("name:'Venta ≤P'+parametros.expensivePct", source)
+        self.assertIn("name:'Compra ≥P'+parametros.cheapPct", source)
+        self.assertIn("name:'Brecha'", source)
+        self.assertIn("uid:'ust-real'", source)
+        self.assertIn("uid:'ust-projection'", source)
+        self.assertIn("series_0", source)
+        self.assertIn("stats_1y", source)
+        self.assertIn("<option value=\"0\">0% · rendimiento de ganancias</option>", source)
         self.assertIn("id=\"spxCheapPct\"", source)
         self.assertIn("id=\"spxExpensivePct\"", source)
         self.assertIn("id=\"spxUstTenor\"", source)
@@ -3443,13 +3447,30 @@ class GananciasSP500Tests(unittest.TestCase):
             for campo in ("date", "brecha_pp", "percentil", "p10", "p50", "p90", "mean"):
                 self.assertEqual(antes[campo], despues[campo])
 
+    def test_rendimiento_ganancias_tasa_cero_y_ventana_movil_un_ano(self):
+        serie = [
+            {"date": "1980-01-31", "source": "Yardeni", "price": 100.0, "eps": 5.0},
+            {"date": "1980-07-31", "source": "Yardeni", "price": 100.0, "eps": 6.0},
+            {"date": "1981-01-31", "source": "Yardeni", "price": 100.0, "eps": 7.0},
+        ]
+        base = app.construir_banda_brecha_sp500(serie)["series_0"]
+        self.assertEqual(len(base), 3)
+        self.assertEqual([r["brecha_pp"] for r in base], [5.0, 6.0, 7.0])
+        self.assertEqual([r["ust_pct"] for r in base], [0.0, 0.0, 0.0])
+        self.assertEqual([r["count_total"] for r in base], [1, 2, 3])
+        self.assertEqual(base[-1]["count_1y"], 2)
+        self.assertAlmostEqual(base[-1]["stats_1y"]["p50"], 6.5)
+        self.assertEqual(base[-1]["categoria"], "Compra")
+
+
     def test_eje_ust_muestra_decimales_y_aclara_que_es_proyeccion(self):
         source = leer_fuente_actualizar()
-        self.assertIn("range:[0,10]", source)
-        self.assertIn("tickformat:'.0f',dtick:2", source)
-        self.assertIn("name:'UST'+tenor.toUpperCase(),type:'scatter'", source)
+        self.assertIn("autorange:tenor!=='0'", source)
+        self.assertIn("name:rateLabel,type:'scatter'", source)
+        self.assertIn("uid:'ust-real'", source)
+        self.assertIn("uid:'ust-projection'", source)
         self.assertIn("proyección 12 meses", source)
-        self.assertIn("futura (%)", source)
+        self.assertIn("Tasa '+tenor.toUpperCase()", source)
 
 
     def test_descarga_ust1y_ust10y_y_deriva_forward_desde_curva_par_tesoro(self):
