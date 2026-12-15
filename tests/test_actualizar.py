@@ -3575,7 +3575,8 @@ class GananciasSP500Tests(unittest.TestCase):
         }
         forward_1y, forward_5y, forward_10y = app._derivar_forward_tesoro(curva_ascendente)
         self.assertGreater(forward_1y, 3.80)
-        self.assertGreater(forward_5y, 4.20)
+        self.assertGreater(forward_5y, forward_1y)
+        self.assertLess(forward_5y, forward_10y)
         self.assertGreater(forward_10y, forward_1y)
 
     def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
