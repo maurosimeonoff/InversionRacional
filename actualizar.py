@@ -7841,8 +7841,7 @@ function spxSimularEstrategia(eventos,mercado,compra,venta){
  if(!(patrimonio>0&&referencia>0))return null;
  const relativo=patrimonio/referencia;
  return {patrimonio,referencia,retorno:(patrimonio-1)*100,retornoSpy:(referencia-1)*100,
-  diferencial:(relativo-1)*100,diferencialMedio:operaciones>0?(Math.pow(relativo,1/operaciones)-1)*100:NaN,
-  operaciones,diasBonos,cambios};
+  diferencial:(relativo-1)*100,operaciones,diasBonos,cambios};
 }
 
 function spxFmtPct(valor){
@@ -7853,7 +7852,7 @@ function renderSPXEfficiency(){
  const p=valoresParametrosSPX(),precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  const mercado=spxPrepararMercado(p.tenor,precios),eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
- if(!r||!r.operaciones){
+ if(!r){
   nodo.innerHTML='<div><span>Diferencial compuesto vs. SPY</span><b>s/d</b></div><div class="eff-note">No hay operaciones completas con datos de precios y tasas suficientes en el período seleccionado.</div>';
   return;
  }
@@ -7863,7 +7862,6 @@ function renderSPXEfficiency(){
   celda('Estrategia · retorno compuesto',spxFmtPct(r.retorno))+
   celda('SPY · comprar y mantener',spxFmtPct(r.retornoSpy))+
   celda('Diferencial compuesto vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
-  celda('Diferencial compuesto medio por operación',spxFmtPct(r.diferencialMedio),tono(r.diferencialMedio))+
   celda('Operaciones completas',String(r.operaciones))+
   '<div class="eff-note">Compra inicial de SPY y liquidación final incluidas. Cada rotación descuenta 0,1815% por cada compra y venta. Zona intermedia: mantiene la posición. Renta fija: capitalización diaria a la tasa UST seleccionada, vigente sin anticipar datos. Óptimo es una selección retrospectiva, no un pronóstico. SPY reinvierte dividendos netos al 65%; antes de 1993, ^GSPC aproxima solo el precio.</div>';
 }
@@ -7879,16 +7877,16 @@ function optimizarParametrosSPX(){
    for(let compra=51;compra<=99;compra++)for(let venta=1;venta<=49;venta++){
     if(venta>=compra)continue;
     const r=spxSimularEstrategia(eventos,mercado,compra,venta);
-    if(!r||r.operaciones<2||!Number.isFinite(r.diferencialMedio))continue;
-    if(!mejor||r.diferencialMedio>mejor.diferencialMedio+1e-9||
-      (Math.abs(r.diferencialMedio-mejor.diferencialMedio)<1e-9&&r.diferencial>mejor.diferencial)){
+    if(!r||!Number.isFinite(r.diferencial))continue;
+    // Único objetivo: maximizar el diferencial compuesto final frente a SPY en todo el período.
+    if(!mejor||r.diferencial>mejor.diferencial+1e-9){
      mejor={...r,tenor,ventana,compra,venta};
     }
    }
   }
  }
  if(!mejor){
-  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay al menos dos operaciones completas comparables en el período seleccionado.</div>';
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para comparar la estrategia con SPY en el período seleccionado.</div>';
   return;
  }
  $('spxCheapPct').value=String(mejor.compra);
