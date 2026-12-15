@@ -1531,9 +1531,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["rateProjectionSameColor"], datos)
         self.assertTrue(datos["brechaProjectionSameColor"], datos)
         self.assertTrue(datos["statsProjected"], datos)
-        self.assertEqual(datos["shapeCount"], 0, datos)
-        self.assertEqual(datos["redBands"], 0, datos)
-        self.assertEqual(datos["greenBands"], 0, datos)
+        self.assertGreater(datos["shapeCount"], 0, datos)
+        self.assertGreater(datos["redBands"], 0, datos)
+        self.assertGreater(datos["greenBands"], 0, datos)
         self.assertGreater(datos["statsCount"], 0, datos)
         self.assertTrue(datos["firstStatsDate"].startswith("1979"), datos)
         self.assertIn("Fuente:", datos["brechaHover"], datos)
@@ -1681,7 +1681,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#spxStatsWindow").select_option("1y")
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
-            "return t.some(x=>x.uid==='ust-real'&&x.name==='0%') "
+            "return !t.some(x=>x.uid==='ust-real'||x.uid==='ust-projection') "
             "&& t.some(x=>x.name==='Brecha') "
             "&& t.some(x=>x.uid==='percentile-median'&&String(x.name).endsWith('1y')); }",
             timeout=30000,
@@ -1693,7 +1693,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const proyectada=t.find(x=>x.uid==='brecha-projection');
             const mediana=t.find(x=>x.uid==='percentile-median');
             return {
-                tasaCero:real?.y?.every(v=>Number(v)===0),
+                tasaCero:!real&&!traces.some(x=>x.uid==='ust-projection'),
                 brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
                 proyeccionBrecha:proyectada?.x?.length>1,
                 medianaExtendida:String(mediana?.x?.at(-1)||'')>String(brecha?.x?.at(-1)||''),
@@ -1706,6 +1706,40 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(valores["medianaExtendida"], valores)
         self.assertIn("0%", valores["resumen"])
 
+
+    def test_ganancias_ust5y_grafica_brecha_percentiles_y_senales(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('spxCombined')?._fullLayout "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha')",
+            timeout=30000,
+        )
+        page.locator("#spxUstTenor").select_option("5y")
+        page.wait_for_function(
+            "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
+            "return t.some(x=>x.uid==='ust-real'&&x.name==='UST5Y') "
+            "&& t.some(x=>x.uid==='brecha') "
+            "&& t.some(x=>x.uid==='percentile-median'); }",
+            timeout=30000,
+        )
+        datos=page.evaluate("""() => {
+            const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
+            const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
+            return {
+                real:real?.y?.length||0,brecha:brecha?.y?.length||0,
+                percentiles:t.filter(x=>String(x.uid||'').startsWith('percentile-')).length,
+                red:sh.filter(x=>String(x.fillcolor).replace(/\\s/g,'').includes('239,98,98')).length,
+                green:sh.filter(x=>String(x.fillcolor).replace(/\\s/g,'').includes('69,193,122')).length
+            };
+        }""")
+        self.assertGreater(datos["real"],1000,datos)
+        self.assertGreater(datos["brecha"],100,datos)
+        self.assertGreater(datos["percentiles"],0,datos)
+        self.assertGreater(datos["red"],0,datos)
+        self.assertGreater(datos["green"],0,datos)
 
     def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
         context, page = self.new_page()
