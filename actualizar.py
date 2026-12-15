@@ -5024,7 +5024,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div> </div>
- <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha y tasas UST 1Y, UST 10Y o 0%, con proyección"></div>
+ <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha y tasas UST 1Y, UST 5Y, UST 10Y o 0%, con proyección"></div>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -5252,7 +5252,7 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Evaluá la relación entre el precio del índice, la ganancia futura esperada y la tasa del Tesoro.',
-    para:'<ul><li>La señal compara el rendimiento de ganancias —ganancia esperada a doce meses dividida por el precio— con UST 1Y o UST 10Y. Elegí la tasa y configurá los límites de barato y caro; por ejemplo, 90/10 es más selectivo que 80/20.</li><li>«Estadísticos» muestra u oculta las referencias. «Total histórico», «5 años» y «10 años» cambian la muestra de cálculo; Establecer guarda período, tasa, umbrales y preferencias para la próxima visita.</li></ul>',
+    para:'<ul><li>La señal compara el rendimiento de ganancias —ganancia esperada a doce meses dividida por el precio— con UST 1Y, UST 5Y, UST 10Y o 0%. Elegí la tasa y configurá los límites de barato y caro; por ejemplo, 90/10 es más selectivo que 80/20.</li><li>«Estadísticos» muestra u oculta las referencias. «Total histórico», «5 años» y «10 años» cambian la muestra de cálculo; Establecer guarda período, tasa, umbrales y preferencias para la próxima visita.</li></ul>',
     lectura:'<ul><li>La <b>Brecha</b> es rendimiento de ganancias menos tasa del Tesoro. Un percentil alto indica una brecha históricamente más amplia y se clasifica como relativamente barata; uno bajo, como relativamente cara, según los límites elegidos.</li><li>Las franjas del gráfico, el rótulo de clasificación y las líneas estadísticas responden a esos parámetros. Los percentiles y las medianas se calculan desde las observaciones disponibles en cada fecha, sin esperar 15 años ni utilizar datos futuros.</li></ul>',
     premisas:'<ul><li>La historia comienza en 1979 con muestras trimestrales aproximadas de Yardeni; sigue con FED/LSEG mensual desde 1988 y FactSet desde 2017. Las definiciones entre proveedores no son idénticas y cada observación conserva fecha efectiva, fuente y calidad.</li><li>La proyección a doce meses estima una tasa futura a partir de la curva par oficial del Tesoro mediante interpolación y bootstrap semestral: es un cálculo propio, no una tasa forward publicada. La Brecha es experimental; no es una prima de riesgo validada ni una señal autónoma de compra.</li></ul>'
   },
@@ -10058,7 +10058,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
 
 
 def construir_banda_brecha_sp500(series):
-    """Estadísticos expansivos y móviles para UST1Y, UST10Y y tasa base 0%."""
+    """Estadísticos expansivos y móviles para UST1Y, UST5Y, UST10Y y tasa base 0%."""
     prioridad = {"Yardeni": 0, "FED / LSEG": 1, "FactSet": 2}
 
     def construir(campo_brecha=None, campo_tasa=None, rendimiento_base=False):
@@ -10869,7 +10869,7 @@ def datos_fuentes_ayuda(fragmento):
 def metodologia_criterios():
     return ("<ul>"
         "<li><b>Ganancia prevista:</b> expectativa de ganancia a doce meses; se muestra en su nivel nominal.</li>"
-        "<li><b>Brecha (experimental):</b> rendimiento de ganancias (ganancia futura / precio) menos UST1Y DGS1 o UST10Y DGS10 de FRED, según el selector. Los umbrales de caro/barato son configurables; los estadísticos comienzan con la muestra aproximada de Yardeni de 1979, continúan mensualmente desde 1988 y admiten historia acumulada o ventana móvil de 5/10 años. Las áreas rojas/verdes clasifican cada mes según su percentil dentro de la ventana elegida. No se utiliza información futura.</li>"
+        "<li><b>Brecha (experimental):</b> rendimiento de ganancias (ganancia futura / precio) menos UST1Y DGS1, UST5Y DGS5 o UST10Y DGS10 de FRED, según el selector. Los umbrales de caro/barato son configurables; los estadísticos comienzan con la muestra aproximada de Yardeni de 1979, continúan mensualmente desde 1988 y admiten historia total o ventanas móviles de 1, 5 y 10 años. Las señales se leen con los percentiles y umbrales configurados, sin bandas verticales de fondo. No se utiliza información futura.</li>"
         "<li><b>Alcance:</b> Brecha se extiende hasta la primera muestra trimestral Yardeni disponible de 1979 (Operating EPS digitalizado y aproximado); desde 1988 usa FED/LSEG mensual. Desde 2017 utiliza FactSet con cierre explícito o LSEG al cierre mensual; si faltan ambos, el último informe FactSet del mes puede combinarse con precio y tasa disponible del cierre mensual verificado, conservando la fecha del informe por separado. Yardeni aporta una semilla trimestral aproximada a los estadísticos desde 1979; su procedencia y calidad se identifican en el cursor. La proyección a doce meses interpola hacia un forward implícito derivado de la curva par diaria del Tesoro; es una estimación propia, no un pronóstico oficial. No es una prima de riesgo de acciones validada ni un pronóstico de retorno.</li>"
         "<li><b>Precio:</b> índice S&amp;P 500 de precio, sin reinversión de dividendos. El P/G futura se conserva en la auditoría de datos, pero la señal visible es Brecha.</li>"
         "</ul>")
