@@ -2094,7 +2094,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("uid:'ust-projection'", source)
         self.assertIn("series_0", source)
         self.assertIn("stats_1y", source)
-        self.assertIn("<option value=\"0\">0% · rendimiento de ganancias</option>", source)
+        self.assertIn("<option value=\"0\">0%</option>", source)
         self.assertIn("id=\"spxCheapPct\"", source)
         self.assertIn("id=\"spxExpensivePct\"", source)
         self.assertIn("id=\"spxUstTenor\"", source)
