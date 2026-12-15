@@ -1578,48 +1578,36 @@ class TestWelcomeBrowser(unittest.TestCase):
                 timeout=10000,
             )
 
-        # Desactivar señales y franjas: el estado debe sobrevivir a los redibujados posteriores.
-        page.locator("#spxCombined .legend .traces").filter(has_text="Precio").click()
+        # Compra/Venta quedan en la leyenda; no se dibujan rectángulos de fondo.
+        for uid, etiqueta in (("expensive-band", "Venta"), ("cheap-band", "Compra")):
+            page.locator("#spxCombined .legend .traces").filter(has_text=etiqueta).click()
+            page.wait_for_function(
+                "(uid) => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
+                "const x=t.find(z=>z.uid===uid); "
+                "return !!x&&x.visible==='legendonly'&&(g.layout?.shapes||[]).length===0; }",
+                arg=uid,
+                timeout=10000,
+            )
+            page.locator("#spxCombined .legend .traces").filter(has_text=etiqueta).click()
+            page.wait_for_function(
+                "(uid) => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
+                "const x=t.find(z=>z.uid===uid); "
+                "return !!x&&x.visible!=='legendonly'&&(g.layout?.shapes||[]).length===0; }",
+                arg=uid,
+                timeout=10000,
+            )
+
+        # UST5Y debe mostrar la serie diaria observada y continuar en punteado.
+        page.locator("#spxUstTenor").select_option("5y")
         page.wait_for_function(
-            "() => (document.getElementById('spxCombined')._fullData||[])"
-            ".filter(t=>t.legendgroup==='precio').length===2 && "
-            "(document.getElementById('spxCombined')._fullData||[])"
-            ".filter(t=>t.legendgroup==='precio').every(t=>t.visible==='legendonly')",
-            timeout=10000,
+            "() => { const t=document.getElementById('spxCombined')._fullData||[]; "
+            "const r=t.find(x=>x.uid==='ust-real'),p=t.find(x=>x.uid==='ust-projection'); "
+            "return !!r&&r.name==='UST5Y'&&(r.x||[]).length>0&&!!p "
+            "&&(p.x||[]).length>1&&p.line?.dash==='dot'; }",
+            timeout=30000,
         )
-        def esperar_banda_oculta(color):
-            try:
-                page.wait_for_function(
-                    "(color) => { const s=document.getElementById('spxCombined').layout?.shapes||[]; "
-                    "const banda=s.filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes(color)); "
-                    "return banda.length>0&&banda.every(x=>x.visible===false); }",
-                    arg=color,
-                    timeout=10000,
-                )
-            except Exception as error:
-                diagnostico = page.evaluate("""() => {
-                    const g=document.getElementById('spxCombined');
-                    const filtrar=xs=>(xs||[]).filter(x=>{
-                        const c=String(x.fillcolor||'').replace(/\\s/g,'');
-                        return c.includes('239,98,98')||c.includes('69,193,122');
-                    }).map(x=>({fillcolor:x.fillcolor,visible:x.visible}));
-                    return {
-                        listener:!!g.__spxVisibilityListener,
-                        estado:g.__spxVisibility,
-                        trazas:(g._fullData||[]).filter(t=>/band/.test(t.uid||''))
-                            .map(t=>({uid:t.uid,visible:t.visible,name:t.name})),
-                        layout:filtrar(g.layout?.shapes),
-                        fullLayout:filtrar(g._fullLayout?.shapes)
-                    };
-                }""")
-                raise AssertionError(f"No se ocultó la banda {color}: {diagnostico}") from error
 
-        page.locator("#spxCombined .legend .traces").filter(has_text="Venta").click()
-        esperar_banda_oculta("239,98,98")
-        page.locator("#spxCombined .legend .traces").filter(has_text="Compra").click()
-        esperar_banda_oculta("69,193,122")
-
-        # Cambiar vencimiento y umbrales debe recalcular las señales y las franjas.
+        # Cambiar vencimiento y umbrales debe recalcular las señales y los estadísticos.
         page.locator("#spxUstTenor").select_option("1y")
         page.wait_for_function(
             "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha')",
@@ -1644,16 +1632,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                 shapes:(g.layout?.shapes||[]).length,
                 priceHidden:t.filter(x=>x.legendgroup==='precio').length===2
                     &&t.filter(x=>x.legendgroup==='precio').every(x=>x.visible==='legendonly'),
-                expensiveBandsHidden:(g.layout?.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('239,98,98')).every(x=>x.visible===false),
-                cheapBandsHidden:(g.layout?.shapes||[]).filter(x=>String(x.fillcolor||'').replace(/\\s/g,'').includes('69,193,122')).every(x=>x.visible===false),
+                signalEntries:["expensive-band","cheap-band"].every(uid=>t.some(x=>x.uid===uid)),
+                noSignalBackground:(g.layout?.shapes||[]).length===0,
                 pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
         }""")
         self.assertIn("UST1Y", cambios["summary"], cambios)
         self.assertTrue(cambios["noStats"], cambios)
-        self.assertGreater(cambios["shapes"], 0, cambios)
+        self.assertEqual(cambios["shapes"], 0, cambios)
         self.assertTrue(cambios["priceHidden"], cambios)
-        self.assertTrue(cambios["expensiveBandsHidden"], cambios)
-        self.assertTrue(cambios["cheapBandsHidden"], cambios)
+        self.assertTrue(cambios["signalEntries"], cambios)
+        self.assertTrue(cambios["noSignalBackground"], cambios)
         self.assertEqual(cambios["pressed"], "false", cambios)
         page.locator("#spxStatsToggle").click()
         page.wait_for_function(
