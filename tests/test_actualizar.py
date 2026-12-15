@@ -3449,6 +3449,21 @@ class GananciasSP500Tests(unittest.TestCase):
             for campo in ("date", "brecha_pp", "percentil", "p10", "p50", "p90", "mean"):
                 self.assertEqual(antes[campo], despues[campo])
 
+    def test_brecha_ust5y_construye_percentiles_independientes(self):
+        serie = [
+            {"date": "1980-01-31", "source": "Yardeni", "brecha_ust5y_pp": -2.0, "ust5y_pct": 6.0},
+            {"date": "1980-04-30", "source": "Yardeni", "brecha_ust5y_pp": 1.0, "ust5y_pct": 5.0},
+            {"date": "1980-07-31", "source": "Yardeni", "brecha_ust5y_pp": 3.0, "ust5y_pct": 4.0},
+        ]
+        banda = app.construir_banda_brecha_sp500(serie)["series_ust5y"]
+        self.assertEqual(len(banda), 3)
+        self.assertEqual([r["ust_pct"] for r in banda], [6.0, 5.0, 4.0])
+        self.assertEqual([r["count_total"] for r in banda], [1, 2, 3])
+        self.assertAlmostEqual(banda[-1]["brecha_pp"], 3.0)
+        self.assertIsNotNone(banda[-1]["stats_total"]["p50"])
+        self.assertIsNotNone(banda[-1]["percentil"])
+
+
     def test_rendimiento_ganancias_tasa_cero_y_ventana_movil_un_ano(self):
         serie = [
             {"date": "1980-01-31", "source": "Yardeni", "price": 100.0, "eps": 5.0},
@@ -3474,7 +3489,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("uid:'ust-projection'", source)
         self.assertIn("proyección 12 meses", source)
         self.assertIn("Tasa '+tenor.toUpperCase()", source)
-        self.assertIn('value="5y">UST 5Y', source)
+        self.assertIn('<option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option>', source)
+        self.assertIn('"ust5y_pct": float(f.ust5y_pct)', source)
         self.assertIn("fwd_ust5y_1y_pct", source)
         self.assertIn("series_ust5y", source)
         self.assertIn("const tenor=['0','1y','5y','10y'].includes", source)
@@ -3488,9 +3504,14 @@ class GananciasSP500Tests(unittest.TestCase):
         chart = source[source.index("function drawSPX()"):source.index("function resizeSPX()")]
         self.assertNotIn("type:'bar'", chart)
         self.assertIn("porFecha=new Map()", chart)
-        self.assertIn("uid:'expensive-zone-fill'", chart)
-        self.assertIn("uid:'cheap-zone-fill'", chart)
-        self.assertIn("fill:'tonexty'", chart)
+        self.assertIn("type:'rect',xref:'x',yref:'paper',x0:activa.desde,x1:activa.hasta,y0:0,y1:1", chart)
+        self.assertIn("rgba(239,98,98,0.16)", chart)
+        self.assertIn("rgba(69,193,122,0.16)", chart)
+        self.assertIn("r['stats_'+parametros.statsWindow]", chart)
+        self.assertNotIn("uid:'expensive-zone-fill'", chart)
+        self.assertNotIn("uid:'cheap-zone-fill'", chart)
+        self.assertNotIn("fill:'tonexty'", chart)
+        self.assertIn("if(tenor!=='0'&&rateRows.length)", chart)
         self.assertIn("shape:'linear',simplify:false", chart)
         self.assertNotIn("Revisado: '+meta.updated", source)
 
