@@ -477,16 +477,15 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["r"]["operaciones"], 0)
         self.assertEqual(datos["r"]["cambios"], [])
 
-    def test_optimo_exige_muestra_minima_y_maximiza_diferencial_medio(self):
+    def test_optimo_maximiza_solo_el_diferencial_compuesto_total_vs_spy(self):
         source = leer_fuente_actualizar()
-        self.assertIn("const MIN_OPERACIONES=5", source)
-        self.assertIn("r.operaciones<MIN_OPERACIONES", source)
-        self.assertIn("r.diferencialMedio>mejor.diferencialMedio", source)
+        self.assertIn("r.diferencial>mejor.diferencial", source)
+        self.assertIn("!Number.isFinite(r.diferencial)", source)
+        self.assertNotIn("MIN_OPERACIONES", source)
+        self.assertNotIn("diferencialMedio", source)
         self.assertIn("38.416 combinaciones", source)
         self.assertIn("celda('Diferencial compuesto total vs. SPY'", source)
-        self.assertIn("celda('Diferencial compuesto medio por operación'", source)
-        self.assertNotIn("Estrategia · retorno compuesto", source)
-        self.assertNotIn("SPY · comprar y mantener", source)
+        self.assertNotIn("Diferencial compuesto medio por operación", source)
         self.assertNotIn("spxFechaMas12Meses", source)
         self.assertNotIn("12 meses por episodio", source)
 
@@ -496,7 +495,6 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn('id="spxOptimo"', source)
         self.assertIn('id="spxEfficiency"', source)
         self.assertIn("Diferencial compuesto total vs. SPY", source)
-        self.assertIn("Diferencial compuesto medio por operación", source)
         self.assertIn("Operaciones:</b>", source)
         self.assertIn("0,1815% por cada compra y venta", source)
         self.assertIn("SPX_FRICCION", source)
