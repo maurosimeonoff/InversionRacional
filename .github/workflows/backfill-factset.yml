@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: backfill-factset-v1
+  group: inversion-racional-escrituras-v1
   cancel-in-progress: false
 
 jobs:

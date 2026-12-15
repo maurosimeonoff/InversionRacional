@@ -13,7 +13,7 @@ on:
 permissions:
   contents: write
 concurrency:                   # nunca dos corridas a la vez
-  group: actualizar-datos-v4
+  group: inversion-racional-escrituras-v1
   cancel-in-progress: false
 
 jobs:

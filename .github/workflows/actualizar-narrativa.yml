@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: noticias-oficiales-v3
+  group: inversion-racional-escrituras-v1
   cancel-in-progress: false
 
 jobs:

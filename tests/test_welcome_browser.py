@@ -430,7 +430,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             ("nav6", "Ganancias del S&P 500"),
             ("nav5", "Resultados de Berkshire Hathaway"),
             ("nav4", "Privados"),
-            ("nav7", "Noticias de cartera"),
+            ("nav7", "Narrativa de cartera"),
         )
         encabezados = (
             "Para qué sirve",
