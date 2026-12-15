@@ -36,8 +36,8 @@ FEEDS = [
      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"},
     {"name": "BLS · Indicadores", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://blsmon1.bls.gov/feed/bls_latest.rss"},
-    {"name": "Nasdaq · Relaciones con inversores", "kind": "rss", "scope": "QQQ",
-     "url": "https://ir.nasdaq.com/rss/news-releases.xml?items=15"},
+    {"name": "Nasdaq · Relaciones con inversores", "kind": "nasdaq_html", "scope": "QQQ",
+     "url": "https://ir.nasdaq.com/news-and-events/press-releases?mobile=1&page=1"},
     {"name": "NVIDIA · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
      "url": "https://nvidianews.nvidia.com/cats/press_release.xml"},
     {"name": "Meta · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
@@ -290,7 +290,7 @@ class OfficialListingParser(HTMLParser):
         elif self.kind == "nasdaq_html" and self.pending_date and href:
             title = clean(getattr(self, "pending_title", ""))
             if title:
-                self._append(title, self.pending_date, urljoin("https://nasdaqinc.gcs-web.com", href), "QQQ", "Nasdaq · Relaciones con inversores")
+                self._append(title, self.pending_date, urljoin("https://ir.nasdaq.com", href), "QQQ", "Nasdaq · Relaciones con inversores")
             self.pending_date = None
             self.pending_title = ""
         self.anchor_href = ""

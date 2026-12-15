@@ -25,9 +25,9 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertFalse(any("sec.gov" in feed["url"] for feed in narrativa.FEEDS))
         self.assertEqual(next(x for x in narrativa.FEEDS if x["name"] == "BLS · Indicadores")["url"], "https://blsmon1.bls.gov/feed/bls_latest.rss")
         nasdaq = next(x for x in narrativa.FEEDS if x["name"] == "Nasdaq · Relaciones con inversores")
-        self.assertEqual(nasdaq["kind"], "rss")
+        self.assertEqual(nasdaq["kind"], "nasdaq_html")
         self.assertEqual(nasdaq["scope"], "QQQ")
-        self.assertEqual(nasdaq["url"], "https://ir.nasdaq.com/rss/news-releases.xml?items=15")
+        self.assertEqual(nasdaq["url"], "https://ir.nasdaq.com/news-and-events/press-releases?mobile=1&page=1")
         self.assertEqual(
             {feed["scope"] for feed in narrativa.FEEDS},
             {"BRK", "SPY", "SPY · QQQ · BRK", "QQQ", "SPY · QQQ"},
@@ -86,29 +86,24 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual(items[0]["source"], "BLS · Indicadores")
         self.assertEqual(items[0]["source_text"], "Consumer prices increased modestly in November.")
 
-    def test_nasdaq_official_rss_filters_to_nasdaq100(self):
+    def test_nasdaq_official_press_page_filters_to_nasdaq100(self):
         feed = next(x for x in narrativa.FEEDS if x["name"] == "Nasdaq · Relaciones con inversores")
-        entries = [
-            narrativa.ET.fromstring(f"""<item>
-              <title>Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index®</title>
-              <link>https://ir.nasdaq.com/news-and-events/press-release/nasdaq-reconstitution</link>
-              <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
-              <description>Nasdaq announced the annual reconstitution of the Nasdaq-100 index.</description>
-            </item>"""),
-            narrativa.ET.fromstring(f"""<item>
-              <title>Nasdaq to Launch Issuer-Centric Venue for Tokenized Equities</title>
-              <link>https://ir.nasdaq.com/news-and-events/press-release/tokenized-equities</link>
-              <pubDate>{(self.now - timedelta(hours=1)).strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>
-              <description>Nasdaq announced a new trading venue.</description>
-            </item>"""),
-        ]
-        items = [narrativa.make_rss_item(entry, feed, self.now) for entry in entries]
-        items = [item for item in items if item]
+        html = """
+          <table>
+            <tr><td>Dec 12, 2026</td><td>Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index® NEW YORK, Dec. 12, 2026 (GLOBE NEWSWIRE) -- Nasdaq today announced the annual reconstitution of the Nasdaq-100 Index®.</td>
+            <td><a href="/news-releases/news-release-details/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr">HTML</a></td></tr>
+            <tr><td>Dec 12, 2026</td><td>Nasdaq to Launch Issuer-Centric Venue for Tokenized Equities Announcement of a new venue for tokenized equities.</td>
+            <td><a href="/news-releases/news-release-details/tokenized-equities">HTML</a></td></tr>
+            <tr><td>Dec 11, 2026</td><td>Nasdaq Reports November 2026 Volumes.</td>
+            <td><a href="/news-releases/news-release-details/november-volumes">HTML</a></td></tr>
+          </table>
+        """
+        items = narrativa.parse_official_html(feed, html, self.now)
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["scope"], "QQQ")
         self.assertEqual(items[0]["source"], "Nasdaq · Relaciones con inversores")
-        self.assertEqual(items[0]["published"], "12/12/26 14:00")
-        self.assertTrue(items[0]["url"].endswith("nasdaq-reconstitution"))
+        self.assertEqual(items[0]["published"], "12/12/26")
+        self.assertTrue(items[0]["url"].endswith("nasdaq-announces-annual-reconstitution-nasdaq-100-indexr"))
 
     def test_company_rss_requires_material_financial_or_governance_news(self):
         feed = next(x for x in narrativa.FEEDS if x["kind"] == "rss_company")
