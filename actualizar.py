@@ -4845,7 +4845,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
 }
 
-/* Noticias: publicaciones oficiales de cartera, en una sola pantalla. */
+/* Narrativa: publicaciones oficiales de cartera, en una sola pantalla. */
 #w .narrativa-view{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;padding:2px 3px}
 #w .narrativa-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0 0 6px}
 #w .narrativa-head h1{flex:0 0 auto;margin:0;font-size:25px;line-height:1.05}
@@ -4963,7 +4963,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
  <div class="nav-group"><div class="nav-heading">Narrativa</div>
-  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="consultar publicaciones oficiales relevantes para SPY, QQQ y Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Narrativa</span></button>
+  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="consultar publicaciones oficiales relevantes para SPY, QQQ y Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Noticias</span></button>
  </div>
  <div class="nav-bottom" aria-label="Preferencias">
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
@@ -7567,9 +7567,9 @@ function drawSPX(){
   const fechaForward=SPX.forward_curve?.date||'s/d';
   traces.push({uid:'ust-projection',x:forwardRateRows.map(r=>r.date),y:forwardRateRows.map(r=>Number(r[tasaKey])),
    customdata:forwardRateRows.map(()=>[fuenteForward,fechaForward]),
-   name:'UST'+tenor.toUpperCase()+' · proyección 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
+   name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
    line:{color:'#F2C14E',width:2,dash:'dot'},
-   hovertemplate:'UST'+tenor.toUpperCase()+' proyectada: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
+   hovertemplate:'UST'+tenor.toUpperCase()+' · proyección 12 meses: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
  }
  if(brechaProjection.length){
   traces.push({uid:'brecha-projection',x:brechaProjection.map(r=>r.date),y:brechaProjection.map(r=>Number(r[brechaKey])),

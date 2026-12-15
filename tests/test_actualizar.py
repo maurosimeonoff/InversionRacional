@@ -3445,6 +3445,7 @@ class GananciasSP500Tests(unittest.TestCase):
     def test_eje_ust_muestra_decimales_y_aclara_que_es_proyeccion(self):
         source = leer_fuente_actualizar()
         self.assertIn("tickformat:'.2f',dtick:0.05", source)
+        self.assertIn("name:'UST'+tenor.toUpperCase(),type:'scatter'", source)
         self.assertIn("proyección 12 meses", source)
         self.assertIn("futura (%)", source)
 
