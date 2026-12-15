@@ -2207,7 +2207,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
   <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
-  <button type="button" id="spxOptimo" title="Busca los umbrales, la tasa y la ventana con mayor excedente medio frente a SPY">Óptimo</button>
+  <button type="button" id="spxOptimo" title="Maximiza el excedente medio histórico frente a SPY; selección retrospectiva, no pronóstico">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div> </div>
@@ -4933,6 +4933,11 @@ function spxFechaMas12Meses(fecha){
  const [y,m,d]=fecha.split('-').map(Number),ultimo=new Date(Date.UTC(y+1,m,0)).getUTCDate();
  return new Date(Date.UTC(y+1,m-1,Math.min(d,ultimo))).toISOString().slice(0,10);
 }
+function spxBuscarFechaAnterior(filas,fecha){
+ let lo=0,hi=filas.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(filas[mid].date<=fecha)lo=mid+1;else hi=mid;}
+ return lo>0?filas[lo-1]:null;
+}
 function spxPrepararEventos(tenor,ventana,precios){
  const clave=tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
  const filas=(SPX.brecha_band&&SPX.brecha_band[clave]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
@@ -4943,11 +4948,13 @@ function spxPrepararEventos(tenor,ventana,precios){
   const st=fila['stats_'+ventana],percentil=st&&st.percentil!==null&&st.percentil!==undefined?Number(st.percentil):NaN;
   if(!Number.isFinite(percentil))continue;
   const p0=spxBuscarFecha(precios,fila.date),p1=spxBuscarFecha(precios,spxFechaMas12Meses(fila.date));
-  const tasa=spxBuscarFecha(tasas,fila.date);
-  if(!p0||!p1||!tasa||!(p0.value>0)||!(p1.value>0))continue;
+  const tasa=spxBuscarFechaAnterior(tasas,fila.date);
+  if(!p0||!p1||!tasa||!(p0.value>0)||!(p1.value>0)){
+   salida.push({date:fila.date,percentil,spy:NaN,cash:NaN});continue;
+  }
   // Antes del inicio de SPY se usa el nivel de precio de ^GSPC; desde SPY, su índice de retorno total neto de dividendos.
   const spy=(p1.value/p0.value-1)*100,cash=(Math.pow(1+tasa.rate/100,1)-1)*100;
-  if(Number.isFinite(spy)&&Number.isFinite(cash))salida.push({date:fila.date,percentil,spy,cash});
+  salida.push({date:fila.date,percentil,spy,cash});
  }
  return salida;
 }
@@ -4955,7 +4962,7 @@ function spxEvaluarEventos(eventos,compra,venta){
  let anterior=null,sumaEstrategia=0,sumaSpy=0,sumaCash=0,n=0,nCompra=0,nVenta=0;
  for(const evento of eventos){
   const tipo=evento.percentil>=compra?'Compra':evento.percentil<=venta?'Venta':null;
-  if(tipo&&tipo!==anterior){
+  if(tipo&&tipo!==anterior&&Number.isFinite(evento.spy)&&Number.isFinite(evento.cash)){
    const estrategia=tipo==='Compra'?evento.spy:evento.cash;
    sumaEstrategia+=estrategia;sumaSpy+=evento.spy;sumaCash+=evento.cash;n++;
    if(tipo==='Compra')nCompra++;else nVenta++;
@@ -4990,8 +4997,8 @@ function renderSPXEfficiency(){
   celda('SPY · promedio',spxFmtPct(r.spy))+
   celda('Efectivo · UST 1Y',spxFmtPct(r.cash))+
   celda('Excedente vs. SPY',spxFmtPct(r.excedente),tono(r.excedente))+
-  celda('SPY · comprar y mantener',spxFmtPct(cagr))+
-  '<div class="eff-note">12 meses por episodio · '+r.n+' episodios ('+r.nCompra+' Compra / '+r.nVenta+' Venta) · SPY incluye dividendos reinvertidos netos; antes de 1993, ^GSPC es aproximación de precio.</div>';
+  celda('SPX/SPY · comprar y mantener (anualizado)',spxFmtPct(cagr))+
+  '<div class="eff-note">12 meses por episodio · '+r.n+' episodios ('+r.nCompra+' Compra / '+r.nVenta+' Venta) · efectivo: UST 1Y vigente al inicio. '+(PX&&PX.a&&PX.a.SPY&&Array.isArray(PX.a.SPY.v)&&PX.a.SPY.v.length?'SPY con dividendos reinvertidos netos (65% de la distribución); antes de 1993, ^GSPC es aproximación de precio.':'SPY total no disponible; se conserva ^GSPC como aproximación de precio.')+'</div>';
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
@@ -5010,7 +5017,7 @@ function optimizarParametrosSPX(){
   }
  }
  if(!mejor){
-  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay al menos 8 episodios completos (2 de Compra y 2 de Venta) para comparar sin sesgo de muestra.</div>';
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay una muestra mínima de 8 episodios completos (al menos 2 de Compra y 2 de Venta).</div>';
   return;
  }
  $('spxCheapPct').value=String(mejor.compra);
