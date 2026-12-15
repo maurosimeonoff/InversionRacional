@@ -421,6 +421,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual([x["estado"] for x in datos["cambios"]], ["BONO", "SPY"])
         self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-01", "2020-01-03"])
         self.assertAlmostEqual(datos["diferencialMedio"], datos["diferencial"], places=8)
+        self.assertEqual(datos["detalle"], [{"venta": "2020-01-01", "compra": "2020-01-03"}])
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test UST daily compounding")
     def test_tasa_ust_se_capitaliza_sin_anticipar_observaciones_futuras(self):
@@ -477,23 +478,27 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["r"]["operaciones"], 0)
         self.assertEqual(datos["r"]["cambios"], [])
 
-    def test_optimo_maximiza_solo_el_diferencial_compuesto_total_vs_spy(self):
+    def test_optimo_exige_muestra_minima_y_maximiza_diferencial_medio(self):
         source = leer_fuente_actualizar()
-        self.assertIn("r.diferencial>mejor.diferencial", source)
-        self.assertIn("!Number.isFinite(r.diferencial)", source)
-        self.assertNotIn("r.operaciones<2", source)
-        self.assertNotIn("diferencialMedio", source)
-        self.assertIn("SPX_FRICCION=0.001815", source)
-        self.assertIn("celda('Operaciones completas'", source)
-        self.assertNotIn("Diferencial compuesto medio por operación", source)
+        self.assertIn("const MIN_OPERACIONES=5", source)
+        self.assertIn("r.operaciones<MIN_OPERACIONES", source)
+        self.assertIn("r.diferencialMedio>mejor.diferencialMedio", source)
+        self.assertIn("38.416 combinaciones", source)
+        self.assertIn("celda('Diferencial compuesto total vs. SPY'", source)
+        self.assertIn("celda('Diferencial compuesto medio por operación'", source)
+        self.assertNotIn("Estrategia · retorno compuesto", source)
+        self.assertNotIn("SPY · comprar y mantener", source)
         self.assertNotIn("spxFechaMas12Meses", source)
         self.assertNotIn("12 meses por episodio", source)
+
 
     def test_ganancias_muestra_comparacion_compuesta_neta_de_friccion(self):
         source = leer_fuente_actualizar()
         self.assertIn('id="spxOptimo"', source)
         self.assertIn('id="spxEfficiency"', source)
-        self.assertIn("Diferencial compuesto vs. SPY", source)
+        self.assertIn("Diferencial compuesto total vs. SPY", source)
+        self.assertIn("Diferencial compuesto medio por operación", source)
+        self.assertIn("Operaciones:</b>", source)
         self.assertIn("0,1815% por cada compra y venta", source)
         self.assertIn("SPX_FRICCION", source)
         self.assertIn("SPY reinvierte dividendos netos al 65%", source)
