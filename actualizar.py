@@ -7475,8 +7475,13 @@ function drawSPX(){
  const band=SPX.brecha_band||{};
  const allBandRows=(band[bandKey]||[]).filter(r=>r&&r.date&&r.brecha_pp!==null&&r.brecha_pp!==undefined&&r.brecha_pp!==''&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const bandRows=allBandRows.filter(entre);
- // La banda histórica es la fuente canónica de Brecha; recupera UST5Y si la serie principal no trae el campo.
- if(!brechaRows.length&&tenor!=='0')brechaRows=bandRows.map(r=>({...r,eps:r.eps??null})).filter(r=>Number.isFinite(Number(r.brecha_pp))).map(r=>({...r,[brechaKey]:Number(r.brecha_pp)}));
+ // Para tasas UST se usa la serie mensual consolidada: evita unir observaciones FactSet/LSEG duplicadas
+ // en una misma fecha y dibujarlas como segmentos verticales desde el empalme de 2017.
+ if(tenor!=='0'&&bandRows.length){
+  const porFecha=new Map();
+  bandRows.forEach(r=>porFecha.set(r.date,{...r,[brechaKey]:Number(r.brecha_pp)}));
+  brechaRows=Array.from(porFecha.values()).sort((a,b)=>a.date.localeCompare(b.date));
+ }
  if(!rows.length||!prices.length){
   $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
   Plotly.react('spxCombined',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'},{displayModeBar:false,responsive:true});
@@ -7555,7 +7560,7 @@ function drawSPX(){
   traces.push({uid:'brecha',x:brechaRows.map(r=>r.date),y:brechaRows.map(valorBrecha),
    customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),
    name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'brecha',
-   line:{color:'#B8A4C9',width:1.8},
+   line:{color:'#B8A4C9',width:1.8,shape:'linear',simplify:false},
    hovertemplate:'Brecha: %{y:.1f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'});
 
   traces.push({uid:'expensive-band',x:[firstDate],y:[null],name:'Venta ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',legendgroup:'expensive-band',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
@@ -7604,7 +7609,7 @@ function drawSPX(){
  if(rateRows.length){
   traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),
    name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
-   line:{color:'#F2C14E',width:2},
+   line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},
    hovertemplate:tenor==='0'?'Tasa base: 0%<extra></extra>':rateLabel+' real: %{y:.2f}%<br>Fuente: FRED DGS'+(tenor==='1y'?'1':tenor==='5y'?'5':'10')+'<extra></extra>'});
  }
  if(forwardRateRows.length){
