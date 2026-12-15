@@ -7837,7 +7837,7 @@ function optimizarParametrosSPX(){
   }
  }
  if(!mejor){
-  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay al menos 8 episodios completos (2 de Compra y 2 de Venta) para comparar sin sesgo de muestra.</div>';
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay una muestra mínima de 8 episodios completos (al menos 2 de Compra y 2 de Venta).</div>';
   return;
  }
  $('spxCheapPct').value=String(mejor.compra);
