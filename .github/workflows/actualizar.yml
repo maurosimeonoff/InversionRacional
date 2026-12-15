@@ -184,15 +184,22 @@ jobs:
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
-          git add docs/index.html docs/ganancias_sp500_auditoria.csv docs/ultima_publicacion.json docs/ultima_publicacion.json.gz data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_ust10y.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
-          if [ -s docs/narrativa.json ]; then git add docs/narrativa.json; fi
-          if [ -s data/sp500_forward_pe_lseg.csv ]; then
-            git add data/sp500_forward_pe_lseg.csv
-          fi
+          # Docs contiene artefactos generados (HTML, payload comprimido, auditoría y narrativa).
+          git add -A docs/
+          # Incluir también la curva Treasury: se modifica durante cada refresco de tasas.
+          git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          if [ -s data/sp500_forward_pe_lseg.csv ]; then git add data/sp500_forward_pe_lseg.csv; fi
           git commit -m "Actualización automática $(date -u +%F)" || echo "Sin cambios"
+          echo "Estado después del commit:"
+          git status --short
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Quedaron cambios sin registrar; se cancela el rebase para evitar perder datos."
+            exit 1
+          fi
           publicado=0
           for i in 1 2 3; do
-            if git pull --rebase origin main && git push; then publicado=1; break; fi
+            if git fetch origin main && git rebase origin/main && git push; then publicado=1; break; fi
+            git rebase --abort || true
             sleep 5
           done
           test "$publicado" = "1"
