@@ -7451,8 +7451,7 @@ function renderSPX(){
  $('spxSubtitle').innerHTML=(meta.latest
   ?tipoFecha+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
   :'Datos no disponibles')+fuente;
- const retornos=spxRetornosAnualizados(valoresParametrosSPX().tenor),tenorActual=valoresParametrosSPX().tenor;
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+meta.from+'—'+meta.to+' · SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · '+(tenorActual==='0'?'0%':'UST '+tenorActual.toUpperCase()+' '+spxFmtPct(retornos.bonos)):'';
+
  
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
  const percentilActual=m.brecha_percentil===null||m.brecha_percentil===undefined?NaN:Number(m.brecha_percentil);
@@ -7468,6 +7467,7 @@ function renderSPX(){
 function drawSPX(){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
  const parametros=valoresParametrosSPX(),tenor=parametros.tenor;
+ renderSPXCoverage();
  renderSPXEfficiency();
  const tasaKey=tenor==='0'?'ust_pct':tenor==='1y'?'ust1y_pct':tenor==='5y'?'ust5y_pct':'ust10y_pct';
  const brechaKey=tenor==='0'?'rendimiento_ganancias_pct':tenor==='1y'?'brecha_ust1y_pp':tenor==='5y'?'brecha_ust5y_pp':'brecha_ust10y_pp';
@@ -7862,10 +7862,15 @@ function spxRetornosAnualizados(tenor){
  const precios=(SPX.price_series||[]).filter(r=>dentro(r)&&Number(r.price)>0).sort((a,b)=>a.date.localeCompare(b.date));
  const ganancias=(SPX.series||[]).filter(r=>dentro(r)&&Number(r.eps)>0).sort((a,b)=>a.date.localeCompare(b.date));
  const mercado=spxPrepararMercado(tenor,spxPrecioBacktest().filter(dentro));
- const p=precios.length>1?spxCagr(precios[0].price,precios.at(-1).price,precios[0].date,precios.at(-1).date):NaN;
- const e=ganancias.length>1?spxCagr(ganancias[0].eps,ganancias.at(-1).eps,ganancias[0].date,ganancias.at(-1).date):NaN;
- const b=mercado&&mercado.precios.length>1?spxCagr(mercado.indiceBonos[0],mercado.indiceBonos.at(-1),mercado.precios[0].date,mercado.precios.at(-1).date):NaN;
+ const ultimoP=precios.length-1,ultimoE=ganancias.length-1,ultimoB=mercado?mercado.precios.length-1:-1;
+ const p=ultimoP>0?spxCagr(precios[0].price,precios[ultimoP].price,precios[0].date,precios[ultimoP].date):NaN;
+ const e=ultimoE>0?spxCagr(ganancias[0].eps,ganancias[ultimoE].eps,ganancias[0].date,ganancias[ultimoE].date):NaN;
+ const b=ultimoB>0?spxCagr(mercado.indiceBonos[0],mercado.indiceBonos[ultimoB],mercado.precios[0].date,mercado.precios[ultimoB].date):NaN;
  return {spx:p,ganancias:e,bonos:tenor==='0'?0:b};
+}
+function renderSPXCoverage(){
+ const meta=SPX||{},p=valoresParametrosSPX(),retornos=spxRetornosAnualizados(p.tenor);
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · '+(p.tenor==='0'?'0%':'UST '+p.tenor.toUpperCase()+' '+spxFmtPct(retornos.bonos)):'';
 }
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
