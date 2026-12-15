@@ -418,6 +418,31 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertAlmostEqual(datos["cash"], 7 / 3)
         self.assertAlmostEqual(datos["excedente"], (37 / 3) - 15)
 
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test signal deduplication with missing outcomes")
+    def test_meses_consecutivos_siguen_agrupados_si_falta_el_retorno_de_12_meses(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxEvaluarEventos(eventos,compra,venta){")
+        fin = source.index("\\nfunction spxCagrHistorico", inicio)
+        funcion = source[inicio:fin]
+        eventos = [
+            {"date": "2020-01-31", "percentil": 90, "spy": None, "cash": None},
+            {"date": "2020-02-29", "percentil": 92, "spy": 15, "cash": 2},
+            {"date": "2020-03-31", "percentil": 50, "spy": 8, "cash": 2},
+            {"date": "2020-04-30", "percentil": 10, "spy": 10, "cash": 2},
+        ]
+        script = (
+            funcion
+            + ";console.log(JSON.stringify(spxEvaluarEventos("
+            + json.dumps(eventos)
+            + ",80,20)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["n"], 1)
+        self.assertEqual(datos["nCompra"], 0)
+        self.assertEqual(datos["nVenta"], 1)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test SPX-to-SPY historical stitching")
     def test_empalma_spx_antes_de_spy_y_rebasa_spy_con_retorno_total(self):
         source = leer_fuente_actualizar()
