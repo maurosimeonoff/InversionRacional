@@ -440,6 +440,28 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertAlmostEqual(datos[3]["value"], 440)
         self.assertAlmostEqual(datos[4]["value"], 484)
 
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test non-forward UST 1Y rates")
+    def test_backtest_usa_ultima_ust1y_disponible_sin_datos_futuros(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxBuscarFecha(filas,fecha){")
+        fin = source.index("\\nfunction spxCagrHistorico", inicio)
+        funciones = source[inicio:fin]
+        script = (
+            "const SPX={brecha_band:{series_0:["
+            "{date:'1982-01-15',stats_total:{percentil:90}}]},"
+            "ust1y_series:[{date:'1982-01-01',ust1y_pct:10},"
+            "{date:'1982-02-01',ust1y_pct:20}]};"
+            "const precios=[{date:'1982-01-15',value:100},"
+            "{date:'1983-01-15',value:110}];"
+            + funciones
+            + ";console.log(JSON.stringify(spxPrepararEventos('0','total',precios)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(len(datos), 1)
+        self.assertAlmostEqual(datos[0]["cash"], 10.0)
+
     def test_ganancias_incluye_controles_y_comparativa_de_eficiencia(self):
         source = leer_fuente_actualizar()
         self.assertIn('id="spxOptimo"', source)
