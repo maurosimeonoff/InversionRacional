@@ -409,8 +409,9 @@ class GananciasEficienciaTests(unittest.TestCase):
         mercado = {"precios": precios, "indiceBonos": [1, 1, 1, 1, 1], "tenor": "0"}
         script = (
             funciones
-            + ";const r=spxSimularEstrategia("
-            + json.dumps(eventos) + ","
+            + ";const vinculados=spxVincularEventos("
+            + json.dumps(eventos) + "," + json.dumps(precios) + ");"
+            + "const r=spxSimularEstrategia(vinculados,"
             + json.dumps(mercado)
             + ",80,20);console.log(JSON.stringify(r));"
         )
@@ -418,7 +419,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["operaciones"], 1)
         self.assertEqual([x["estado"] for x in datos["cambios"]], ["BONO", "SPY"])
-        self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-02", "2020-01-04"])
+        self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-01", "2020-01-03"])
         self.assertAlmostEqual(datos["diferencialMedio"], datos["diferencial"], places=8)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test UST daily compounding")
@@ -445,6 +446,36 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertAlmostEqual(datos[1], 1.10 ** (1 / 365.25), places=10)
         self.assertAlmostEqual(datos[2], esperado, places=10)
         self.assertGreater(datos[3], datos[2])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test monthly signal execution")
+    def test_varias_senales_entre_cierres_se_resuelven_con_la_ultima_senal_operable(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("const SPX_FRICCION=")
+        fin = source.index("\\nfunction spxFmtPct", inicio)
+        funciones = source[inicio:fin]
+        precios = [
+            {"date": "2020-01-31", "value": 100},
+            {"date": "2020-02-28", "value": 110},
+            {"date": "2020-03-31", "value": 120},
+        ]
+        eventos = [
+            {"date": "2020-01-10", "percentil": 10},
+            {"date": "2020-01-20", "percentil": 90},
+        ]
+        mercado = {"precios": precios, "indiceBonos": [1, 1, 1], "tenor": "0"}
+        script = (
+            funciones
+            + ";const vinculados=spxVincularEventos("
+            + json.dumps(eventos) + "," + json.dumps(precios) + ");"
+            + "const r=spxSimularEstrategia(vinculados,"
+            + json.dumps(mercado) + ",80,20);"
+            + "console.log(JSON.stringify({vinculados,r}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual([x["indice"] for x in datos["vinculados"]], [0, 0])
+        self.assertEqual(datos["r"]["operaciones"], 0)
+        self.assertEqual(datos["r"]["cambios"], [])
 
     def test_optimo_maximiza_diferencial_compuesto_medio_y_exige_dos_operaciones(self):
         source = leer_fuente_actualizar()
