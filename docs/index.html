@@ -2328,9 +2328,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='0af37b49a853744e4cc64bd7869b7c3d0f598ad45b8aa70924f34cfe4440e51a';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=0af37b49a853744e4cc64bd7869b7c3d0f598ad45b8aa70924f34cfe4440e51a';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=0af37b49a853744e4cc64bd7869b7c3d0f598ad45b8aa70924f34cfe4440e51a';
+const PAYLOAD_SHA256='28cbbb21c7ccd1f05f188b376d9a2284f87fdef2c46edc0c9cdaa6ad2e06941c';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=28cbbb21c7ccd1f05f188b376d9a2284f87fdef2c46edc0c9cdaa6ad2e06941c';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=28cbbb21c7ccd1f05f188b376d9a2284f87fdef2c46edc0c9cdaa6ad2e06941c';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -4678,7 +4678,7 @@ function drawSPX(){
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
  const latestSignal=bandRows.length?bandRows[bandRows.length-1]:null;
  const fechaSenal=latestSignal?latestSignal.date.split('-').reverse().join('/'):'s/d';
- const brechaText=latestSignal?'Brecha '+spxSigned(valorBrecha(latestSignal),1):'Brecha s/d';
+ const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1):'Brecha s/d';
  const tasaActual=latestSignal&&latestSignal.ust_pct!==null&&latestSignal.ust_pct!==undefined?Number(latestSignal.ust_pct):NaN;
  const tasaText=tenor==='0'?'Tasa 0% (rendimiento de ganancias)':Number.isFinite(tasaActual)?rateLabel+' '+spxFmt(tasaActual,1)+'%':rateLabel+' s/d';
  const percentil=statsActual&&statsActual.percentil!==null&&statsActual.percentil!==undefined?Number(statsActual.percentil):NaN;
