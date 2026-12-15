@@ -8507,7 +8507,7 @@ def _leer_curva_par_tesoro(xml):
 
 
 def actualizar_tasa_ust10y_sp500():
-    """Actualiza DGS1/DGS10 y forwards derivados de la curva par diaria oficial del Tesoro."""
+    """Actualiza DGS1/DGS5/DGS10 y forwards derivados de la curva par diaria oficial del Tesoro."""
     os.makedirs("data", exist_ok=True)
     sesion = requests.Session()
     anteriores = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
@@ -10434,11 +10434,11 @@ def procesar_datos_sp500(update_error=None):
         + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales aproximadas desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017), LSEG mensual para meses posteriores sin cierre FactSet verificable y FactSet semanal/bi-semanal. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado. Si no lo identifica y no existe LSEG mensual válido, se usa el EPS del último informe del mes con precio ^GSPC y tasas DGS1/DGS10 del mismo cierre mensual verificado; la fecha del informe se mantiene separada. "
         + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG solapados con FactSet se conservan como controles; Yardeni 1979–1987 aporta la semilla trimestral aproximada de los estadísticos de Brecha. "
         + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
-        + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y DGS1/DGS10 de la misma fecha. El selector compara Brecha con UST1Y, UST10Y o una tasa base 0% (rendimiento de ganancias). En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC y a las tasas disponibles, con fechas de informe y cierre diferenciadas. "
+        + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y DGS1/DGS5/DGS10 de la misma fecha. El selector compara Brecha con UST1Y, UST5Y, UST10Y o una tasa base 0% (rendimiento de ganancias). En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC y a las tasas disponibles, con fechas de informe y cierre diferenciadas. "
         + "La clasificación se inicia con las muestras trimestrales aproximadas de Yardeni 1979–1987; desde 1988 usa FED/LSEG y FactSet mensuales, con prioridad FactSet. Los estadísticos empiezan en la primera muestra trimestral aproximada de Yardeni de 1979 y continúan con observaciones mensuales desde 1988; se calculan de forma acumulativa o móvil, sin período de espera. El usuario configura los límites de Venta y Compra y elige historia total o ventana móvil de 1/5/10 años; percentiles y mediana se calculan con datos disponibles hasta cada fecha. La tasa base 0% define Brecha como EPS/Precio × 100. "
         + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
         + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
-        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses desde el precio y EPS actuales; UST1Y/UST10Y conectan el dato real diario con el forward implícito derivado de la curva par diaria del U.S. Treasury. Percentiles y mediana continúan hasta el horizonte usando la trayectoria proyectada de precio, EPS y tasa. El forward se estima mediante interpolación lineal entre vencimientos oficiales y bootstrap de factores de descuento con cupones semestrales; es un cálculo propio sobre tasas par publicadas, no una tasa forward publicada ni un pronóstico oficial del Tesoro. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
+        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta a doce meses desde el precio y EPS actuales; UST1Y/UST5Y/UST10Y conectan el dato real diario con el forward implícito derivado de la curva par diaria del U.S. Treasury. Percentiles y mediana continúan hasta el horizonte usando la trayectoria proyectada de precio, EPS y tasa. El forward se estima mediante interpolación lineal entre vencimientos oficiales y bootstrap de factores de descuento con cupones semestrales; es un cálculo propio sobre tasas par publicadas, no una tasa forward publicada ni un pronóstico oficial del Tesoro. Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
     metrics = {
         "price": _numero_sp500(current_price, 2), "eps": _numero_sp500(current_eps, 2),
@@ -10520,7 +10520,13 @@ def preparar_datos_sp500(refrescar=False):
             falta_dgs5 = "ust5y_pct" not in pd.read_csv(SP500_UST10Y_CSV, nrows=1).columns
         except (OSError, ValueError, pd.errors.ParserError):
             falta_dgs5 = True
-    if (refrescar or falta_dgs5 or not os.path.isfile(SP500_UST10Y_CSV)
+    falta_forward5 = True
+    if os.path.isfile(SP500_FORWARD_CURVE_CSV):
+        try:
+            falta_forward5 = "fwd_ust5y_1y_pct" not in pd.read_csv(SP500_FORWARD_CURVE_CSV, nrows=1).columns
+        except (OSError, ValueError, pd.errors.ParserError):
+            falta_forward5 = True
+    if (refrescar or falta_dgs5 or falta_forward5 or not os.path.isfile(SP500_UST10Y_CSV)
             or not os.path.isfile(SP500_FORWARD_CURVE_CSV)):
         error_tasa = actualizar_tasa_ust10y_sp500()
         if error_tasa:
@@ -10540,7 +10546,7 @@ def actualizar_fila_fecha_sp500(payload):
     chequeo = escape(str(spx.get("updated") or "s/d"))
     payload["fechas"] += (
         f"<tr><td>S&amp;P 500 · Ganancias esperadas</td><td>{ultima}</td>"
-        f"<td>Ganancia esperada a doce meses; Brecha experimental con UST1Y DGS1 o UST10Y DGS10 emparejadas por fecha efectiva; último chequeo FactSet {chequeo}</td></tr>"
+        f"<td>Ganancia esperada a doce meses; Brecha experimental con UST1Y DGS1, UST5Y DGS5 o UST10Y DGS10 emparejadas por fecha efectiva; último chequeo FactSet {chequeo}</td></tr>"
     )
     analisis = spx.get("valuation_returns", {})
     desde = escape(str(analisis.get("from") or "s/d"))
@@ -11116,6 +11122,7 @@ async def construir():
         "factset_informe": fecha_iso_spx(SPX.get("report_date")),
         "factset_ultimo_chequeo": fecha_iso_spx(SPX.get("updated")),
         "ust1y": (SPX.get("ust1y_series") or [{}])[-1].get("date"),
+        "ust5y": (SPX.get("ust5y_series") or [{}])[-1].get("date"),
         "ust10y": (SPX.get("ust10y_series") or [{}])[-1].get("date"),
         "tesoro_forward": (SPX.get("forward_curve") or {}).get("date"),
     }
