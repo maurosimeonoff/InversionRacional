@@ -423,7 +423,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_meses_consecutivos_siguen_agrupados_si_falta_el_retorno_de_12_meses(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxEvaluarEventos(eventos,compra,venta){")
-        fin = source.index("\\nfunction spxCagrHistorico", inicio)
+        fin = source.index("\nfunction spxCagrHistorico", inicio)
         funcion = source[inicio:fin]
         eventos = [
             {"date": "2020-01-31", "percentil": 90, "spy": None, "cash": None},
