@@ -7617,7 +7617,7 @@ function drawSPX(){
    line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},
    hovertemplate:tenor==='0'?'Tasa base: 0%<extra></extra>':rateLabel+' real: %{y:.2f}%<br>Fuente: FRED DGS'+(tenor==='1y'?'1':tenor==='5y'?'5':'10')+'<extra></extra>'});
  }
- if(forwardRateRows.length){
+ if(tenor!=='0'&&forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
   const fechaForward=SPX.forward_curve?.date||'s/d';
   const anclaReal=rateRows.length?rateRows[rateRows.length-1]:null;
