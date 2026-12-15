@@ -2143,7 +2143,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         app.actualizar_fila_fecha_sp500(payload)
 
         self.assertEqual(payload["fechas"].count("S&amp;P 500 · Ganancias esperadas"), 1)
-        self.assertIn("UST1Y DGS1 o UST10Y DGS10 emparejadas por fecha efectiva", payload["fechas"])
+        self.assertIn("UST1Y DGS1, UST5Y DGS5 o UST10Y DGS10 emparejadas por fecha efectiva", payload["fechas"])
         self.assertIn("UST1Y", payload["fechas"])
         self.assertIn("DGS1", payload["fechas"])
         self.assertNotIn("S&amp;P 500 · FactSet", payload["fechas"])
@@ -3472,6 +3472,11 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("uid:'ust-projection'", source)
         self.assertIn("proyección 12 meses", source)
         self.assertIn("Tasa '+tenor.toUpperCase()", source)
+        self.assertIn("value=\\"5y\\">UST 5Y", source)
+        self.assertIn("fwd_ust5y_1y_pct", source)
+        self.assertIn("series_ust5y", source)
+        self.assertNotIn("shapes.push({type:'rect'", source)
+        self.assertNotIn("Revisado: '+meta.updated", source)
 
 
     def test_descarga_ust1y_ust10y_y_deriva_forward_desde_curva_par_tesoro(self):
@@ -3497,6 +3502,10 @@ class GananciasSP500Tests(unittest.TestCase):
                     "observation_date": fechas10.strftime("%Y-%m-%d"),
                     "DGS10": ["3.50"] * len(fechas10),
                 }).to_csv(index=False),
+                "DGS5": pd.DataFrame({
+                    "observation_date": fechas10.strftime("%Y-%m-%d"),
+                    "DGS5": ["3.75"] * len(fechas10),
+                }).to_csv(index=False),
                 "DGS1": pd.DataFrame({
                     "observation_date": fechas1.strftime("%Y-%m-%d"),
                     "DGS1": ["4.00"] * len(fechas1),
@@ -3505,7 +3514,7 @@ class GananciasSP500Tests(unittest.TestCase):
             }
 
             def respuesta_para(url, timeout, params=None):
-                clave = "DGS10" if "id=DGS10" in url else "DGS1" if "id=DGS1" in url else "curve"
+                clave = "DGS10" if "id=DGS10" in url else "DGS5" if "id=DGS5" in url else "DGS1" if "id=DGS1" in url else "curve"
                 respuesta = Mock()
                 if clave == "curve":
                     contenido = respuestas[clave]
@@ -3529,7 +3538,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 error = app.actualizar_tasa_ust10y_sp500()
 
             self.assertIsNone(error)
-            self.assertEqual(sesion.get.call_count, 11)
+            self.assertEqual(sesion.get.call_count, 16)
             self.assertIn("ust1y_pct", app.SP500_UST_SERIES)
             self.assertEqual(
                 sesion.get.call_args_list[-1].kwargs["params"],
@@ -3541,17 +3550,20 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertGreaterEqual(pd.Timestamp(guardado["fecha"].max()), pd.Timestamp(app.AHORA.date()) - pd.Timedelta(days=10))
             self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
             self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
+            self.assertAlmostEqual(guardado.loc[guardado["ust5y_pct"].notna(), "ust5y_pct"].iloc[0], 3.75)
             forward = pd.read_csv(ruta_forward)
             ultima = forward.iloc[-1]
             self.assertEqual(ultima["fecha"], "2026-12-11")
             self.assertAlmostEqual(ultima["fwd_ust1y_1y_pct"], 4.0, places=8)
+            self.assertAlmostEqual(ultima["fwd_ust5y_1y_pct"], 4.0, places=8)
             self.assertAlmostEqual(ultima["fwd_ust10y_1y_pct"], 4.0, places=8)
             self.assertIn("U.S. Treasury", ultima["curve_source"])
 
     def test_forward_tesoro_responde_a_la_pendiente_de_la_curva_par(self):
         curva_plana = {columna: 4.0 for columna in app.SP500_TREASURY_TENORS.values()}
-        forward_1y_plano, forward_10y_plano = app._derivar_forward_tesoro(curva_plana)
+        forward_1y_plano, forward_5y_plano, forward_10y_plano = app._derivar_forward_tesoro(curva_plana)
         self.assertAlmostEqual(forward_1y_plano, 4.0, places=8)
+        self.assertAlmostEqual(forward_5y_plano, 4.0, places=8)
         self.assertAlmostEqual(forward_10y_plano, 4.0, places=8)
 
         curva_ascendente = {
@@ -3559,8 +3571,9 @@ class GananciasSP500Tests(unittest.TestCase):
             "BC_3YEAR": 4.10, "BC_5YEAR": 4.20, "BC_7YEAR": 4.30,
             "BC_10YEAR": 4.40, "BC_20YEAR": 4.60, "BC_30YEAR": 4.70,
         }
-        forward_1y, forward_10y = app._derivar_forward_tesoro(curva_ascendente)
+        forward_1y, forward_5y, forward_10y = app._derivar_forward_tesoro(curva_ascendente)
         self.assertGreater(forward_1y, 3.80)
+        self.assertGreater(forward_5y, 4.20)
         self.assertGreater(forward_10y, forward_1y)
 
     def test_brecha_empareja_tasa_solo_con_fecha_efectiva_exacta(self):
