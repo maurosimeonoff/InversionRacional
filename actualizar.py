@@ -7500,7 +7500,7 @@ function drawSPX(){
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
  const latestSignal=bandRows.length?bandRows[bandRows.length-1]:null;
  const fechaSenal=latestSignal?latestSignal.date.split('-').reverse().join('/'):'s/d';
- const brechaText=latestSignal?'Brecha '+spxSigned(valorBrecha(latestSignal),1):'Brecha s/d';
+ const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1):'Brecha s/d';
  const tasaActual=latestSignal&&latestSignal.ust_pct!==null&&latestSignal.ust_pct!==undefined?Number(latestSignal.ust_pct):NaN;
  const tasaText=tenor==='0'?'Tasa 0% (rendimiento de ganancias)':Number.isFinite(tasaActual)?rateLabel+' '+spxFmt(tasaActual,1)+'%':rateLabel+' s/d';
  const percentil=statsActual&&statsActual.percentil!==null&&statsActual.percentil!==undefined?Number(statsActual.percentil):NaN;

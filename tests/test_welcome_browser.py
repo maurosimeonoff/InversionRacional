@@ -1550,6 +1550,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["summary"].startswith("S&P 500 "), datos)
         self.assertIn("Ganancia futura", datos["summary"])
         self.assertIn("Brecha", datos["summary"])
+        self.assertNotIn("Brecha s/d", datos["summary"])
         self.assertIn("UST10Y", datos["summary"])
         self.assertIn("Percentil", datos["summary"])
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", datos["revision"])
