@@ -8323,14 +8323,21 @@ def exportar_auditoria_ganancias_sp500(datos, destino=None):
         raise ValueError("El histórico de auditoría no contiene las columnas: " + ", ".join(sorted(faltantes)))
 
     salida = datos.loc[:, columnas].copy()
-    salida.insert(2, "unidad_precio_indice", "puntos de índice")
-    salida.insert(4, "unidad_ganancia_esperada_12m", "USD por unidad del índice")
-    salida.insert(6, "unidad_pg_futura", "razón adimensional")
-    salida.insert(8, "unidad_rendimiento_ganancias_pct", "% anual implícito")
-    salida.insert(10, "unidad_ust1y_pct", "% anual")
-    salida.insert(12, "unidad_ust5y_pct", "% anual")
-    salida.insert(14, "unidad_ust10y_pct", "% anual")
-    salida.insert(16, "unidad_brecha_pp", "puntos porcentuales")
+    unidades = (
+        ("precio_indice", "unidad_precio_indice", "puntos de índice"),
+        ("ganancia_esperada_12m", "unidad_ganancia_esperada_12m", "USD por unidad del índice"),
+        ("pg_futura", "unidad_pg_futura", "razón adimensional"),
+        ("rendimiento_ganancias_pct", "unidad_rendimiento_ganancias_pct", "% anual implícito"),
+        ("ust1y_pct", "unidad_ust1y_pct", "% anual"),
+        ("ust5y_pct", "unidad_ust5y_pct", "% anual"),
+        ("ust10y_pct", "unidad_ust10y_pct", "% anual"),
+        ("brecha_ust1y_pp", "unidad_brecha_ust1y_pp", "puntos porcentuales"),
+        ("brecha_ust5y_pp", "unidad_brecha_ust5y_pp", "puntos porcentuales"),
+        ("brecha_ust10y_pp", "unidad_brecha_ust10y_pp", "puntos porcentuales"),
+        ("brecha_pp", "unidad_brecha_pp", "puntos porcentuales"),
+    )
+    for columna, unidad, valor in unidades:
+        salida.insert(salida.columns.get_loc(columna), unidad, valor)
     destino = destino or SP500_AUDITORIA_PUBLICA_CSV
     os.makedirs(os.path.dirname(destino) or ".", exist_ok=True)
     temporal = destino + ".tmp"
