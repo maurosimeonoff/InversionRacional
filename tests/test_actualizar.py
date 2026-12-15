@@ -2984,6 +2984,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(evaluar("11/12/26 21:10 (hora de Buenos Aires)", despues_del_corte), "skip=false")
         self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "45 0 * * *"), "skip=true")
         self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte, "45 0 * * *"), "skip=false")
+        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "45 12 * * *"), "skip=false")
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.pagina(app.renderizar_payload(app.leer_cache()))
@@ -3426,8 +3427,8 @@ class GananciasSP500Tests(unittest.TestCase):
             {"date": "1980-04-30", "source": "Yardeni", "brecha_ust1y_pp": 3.0, "ust1y_pct": 4.1},
             {"date": "1980-07-31", "source": "Yardeni", "brecha_ust1y_pp": 2.0, "ust1y_pct": 4.2},
         ]
-        original = app.construir_estadisticos_brecha_sp500(serie)["series_ust1y"]
-        ampliada = app.construir_estadisticos_brecha_sp500(
+        original = app.construir_banda_brecha_sp500(serie)["series_ust1y"]
+        ampliada = app.construir_banda_brecha_sp500(
             serie + [
                 {"date": "1980-10-31", "source": "Yardeni", "brecha_ust1y_pp": 100.0, "ust1y_pct": 4.3}
             ]

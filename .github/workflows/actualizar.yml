@@ -121,6 +121,8 @@ jobs:
           import csv
           import gzip
           import json
+          import re
+          from datetime import datetime
           from pathlib import Path
 
           html = Path("docs/index.html")
@@ -162,7 +164,7 @@ jobs:
               ruedas = 2 if campo != "spy_efectiva" else 1
               actualizar.validar_vigencia_holdings(fuentes[campo], fuente, max_sesiones=ruedas)
           for campo, fecha in fuentes.items():
-              if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(fecha or "")):
+              if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(fecha or "")):
                   assert datetime.strptime(fecha, "%Y-%m-%d").date() <= capturado.date(), f"{campo}: fecha futura"
           print(json.dumps({
               "capturado_en": meta["capturado_en"],
