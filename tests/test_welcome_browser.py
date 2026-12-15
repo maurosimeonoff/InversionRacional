@@ -1581,13 +1581,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                     timeout=10000,
                 )
 
-        # Compra/Venta quedan en la leyenda; no se dibujan rectángulos de fondo.
+        # Compra/Venta conservan sus franjas verticales al alternar la leyenda.
         for uid, etiqueta in (("expensive-band", "Venta"), ("cheap-band", "Compra")):
             page.locator("#spxCombined .legend .traces").filter(has_text=etiqueta).click()
             page.wait_for_function(
                 "(uid) => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
                 "const x=t.find(z=>z.uid===uid); "
-                "return !!x&&x.visible==='legendonly'&&(g.layout?.shapes||[]).length===0; }",
+                "return !!x&&x.visible==='legendonly'&&(g.layout?.shapes||[]).length>0; }",
                 arg=uid,
                 timeout=10000,
             )
@@ -1595,7 +1595,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             page.wait_for_function(
                 "(uid) => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
                 "const x=t.find(z=>z.uid===uid); "
-                "return !!x&&x.visible!=='legendonly'&&(g.layout?.shapes||[]).length===0; }",
+                "return !!x&&x.visible!=='legendonly'&&(g.layout?.shapes||[]).length>0; }",
                 arg=uid,
                 timeout=10000,
             )
@@ -1636,15 +1636,15 @@ class TestWelcomeBrowser(unittest.TestCase):
                 priceHidden:t.filter(x=>x.legendgroup==='precio').length===2
                     &&t.filter(x=>x.legendgroup==='precio').every(x=>x.visible==='legendonly'),
                 signalEntries:["expensive-band","cheap-band"].every(uid=>t.some(x=>x.uid===uid)),
-                noSignalBackground:(g.layout?.shapes||[]).length===0,
+                signalBands:(g.layout?.shapes||[]).length>0,
                 pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
         }""")
         self.assertIn("UST1Y", cambios["summary"], cambios)
         self.assertTrue(cambios["noStats"], cambios)
-        self.assertEqual(cambios["shapes"], 0, cambios)
+        self.assertGreater(cambios["shapes"], 0, cambios)
         self.assertTrue(cambios["priceHidden"], cambios)
         self.assertTrue(cambios["signalEntries"], cambios)
-        self.assertTrue(cambios["noSignalBackground"], cambios)
+        self.assertTrue(cambios["signalBands"], cambios)
         self.assertEqual(cambios["pressed"], "false", cambios)
         page.locator("#spxStatsToggle").click()
         page.wait_for_function(
@@ -1693,7 +1693,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const proyectada=t.find(x=>x.uid==='brecha-projection');
             const mediana=t.find(x=>x.uid==='percentile-median');
             return {
-                tasaCero:!real&&!traces.some(x=>x.uid==='ust-projection'),
+                tasaCero:!real&&!t.some(x=>x.uid==='ust-projection'),
                 brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
                 proyeccionBrecha:proyectada?.x?.length>1,
                 medianaExtendida:String(mediana?.x?.at(-1)||'')>String(brecha?.x?.at(-1)||''),
