@@ -1150,7 +1150,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
-#w #p6 #spxCombined{flex:1 1 0%;width:100%;height:100%;min-height:0}
+#w #p6 #spxCombined{flex:1 1 0%;width:calc(100% + 18px);max-width:none;margin-left:-9px;height:100%;min-height:0}
 @media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
 @media(max-width:760px){
  #w #p6{height:auto;min-height:calc(100vh - 120px);overflow:visible;padding:0}
@@ -1163,7 +1163,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 #spxRangeControls{flex:1 1 100%;justify-content:flex-start;gap:3px;overflow-x:auto}
  #w #p6 .spx-signals{width:100%;justify-content:flex-start}
  #w #p6 #spxUpdated{margin-left:auto}
- #w #p6 #spxCombined{height:500px;min-height:500px;flex:0 0 500px}
+ #w #p6 #spxCombined{width:100%;margin-left:0;height:500px;min-height:500px;flex:0 0 500px}
 }
 @media(max-width:460px){
  #w #p6 .spx-date-controls{gap:4px}
@@ -4640,14 +4640,26 @@ function drawSPX(){
  const entre=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
- const valorBrecha=r=>tenor==='0'
-  ?(r.rendimiento_ganancias_pct!==null&&r.rendimiento_ganancias_pct!==undefined&&Number.isFinite(Number(r.rendimiento_ganancias_pct))
-    ?Number(r.rendimiento_ganancias_pct):Number(r.eps)>0&&Number(r.price)>0?Number(r.eps)/Number(r.price)*100:NaN)
-  :Number(r[brechaKey]);
- const brechaRows=rows.filter(r=>Number.isFinite(valorBrecha(r)));
+ const valorBrecha=r=>{
+  if(tenor==='0'){
+   const bruto=r.rendimiento_ganancias_pct;
+   return bruto!==null&&bruto!==undefined&&bruto!==''&&Number.isFinite(Number(bruto))
+    ?Number(bruto):Number(r.eps)>0&&Number(r.price)>0?Number(r.eps)/Number(r.price)*100:NaN;
+  }
+  const bruto=r[brechaKey];
+  return bruto===null||bruto===undefined||bruto===''?NaN:Number.isFinite(Number(bruto))?Number(bruto):NaN;
+ };
+ let brechaRows=rows.filter(r=>Number.isFinite(valorBrecha(r)));
  const band=SPX.brecha_band||{};
- const allBandRows=(band[bandKey]||[]).filter(r=>r&&r.date&&r.brecha_pp!==null&&r.brecha_pp!==undefined&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const allBandRows=(band[bandKey]||[]).filter(r=>r&&r.date&&r.brecha_pp!==null&&r.brecha_pp!==undefined&&r.brecha_pp!==''&&Number.isFinite(Number(r.brecha_pp))).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const bandRows=allBandRows.filter(entre);
+ // Para tasas UST se usa la serie mensual consolidada: evita unir observaciones FactSet/LSEG duplicadas
+ // en una misma fecha y dibujarlas como segmentos verticales desde el empalme de 2017.
+ if(tenor!=='0'&&bandRows.length){
+  const porFecha=new Map();
+  bandRows.forEach(r=>porFecha.set(r.date,{...r,[brechaKey]:Number(r.brecha_pp)}));
+  brechaRows=Array.from(porFecha.values()).sort((a,b)=>a.date.localeCompare(b.date));
+ }
  if(!rows.length||!prices.length){
   $('spxError').hidden=false;$('spxError').textContent='No hay observaciones suficientes para el intervalo elegido.';
   Plotly.react('spxCombined',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'},{displayModeBar:false,responsive:true});
@@ -4667,10 +4679,12 @@ function drawSPX(){
  const forwardRateRows=brechaProjection.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&Number.isFinite(Number(r.ust_pct)));
  const rateLabel=tenor==='0'?'0%':'UST'+tenor.toUpperCase();
  const rateSource=tenor==='0'?[]:tenor==='1y'?(SPX.ust1y_series||[]):tenor==='5y'?(SPX.ust5y_series||[]):(SPX.ust10y_series||[]);
+ const rateRowsDirect=rateSource.filter(r=>entre(r)&&r.date<=latest&&r[tasaKey]!==null&&r[tasaKey]!==undefined&&r[tasaKey]!==''&&Number.isFinite(Number(r[tasaKey])))
+  .map(r=>({date:r.date,ust_pct:Number(r[tasaKey])})).sort((a,b)=>a.date.localeCompare(b.date));
  const rateRows=tenor==='0'
   ?[{date:firstDate,ust_pct:0},{date:lastDate,ust_pct:0}]
-  :rateSource.filter(r=>entre(r)&&r.date<=latest&&r[tasaKey]!==null&&r[tasaKey]!==undefined&&Number.isFinite(Number(r[tasaKey])))
-   .map(r=>({date:r.date,ust_pct:Number(r[tasaKey])})).sort((a,b)=>a.date.localeCompare(b.date));
+  :(rateRowsDirect.length?rateRowsDirect:bandRows.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&r.ust_pct!==''&&Number.isFinite(Number(r.ust_pct)))
+   .map(r=>({date:r.date,ust_pct:Number(r.ust_pct)})).sort((a,b)=>a.date.localeCompare(b.date)));
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
@@ -4693,15 +4707,42 @@ function drawSPX(){
   {uid:'earnings-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'ganancia',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
  const shapes=[];
+ // Sombreado dinámico entre la Brecha y sus umbrales históricos: rojo (Venta) y verde (Compra).
+ const cuantiloZona=(valores,p)=>{
+  if(!valores.length)return null;
+  const orden=valores.slice().sort((a,b)=>a-b),pos=(orden.length-1)*p,base=Math.floor(pos),resto=pos-base;
+  return orden[base]+(orden[Math.min(base+1,orden.length-1)]-orden[base])*resto;
+ };
+ if(bandRows.length>1){
+  const zonas=bandRows.map(r=>{
+   const corte=parametros.statsWindow==='total'?null:new Date(r.date+'T00:00:00Z');
+   if(corte)corte.setUTCFullYear(corte.getUTCFullYear()-(parametros.statsWindow==='1y'?1:parametros.statsWindow==='5y'?5:10));
+   const corteISO=corte?corte.toISOString().slice(0,10):null;
+   const muestra=allBandRows.filter(h=>h.date<=r.date&&(!corteISO||h.date>corteISO)).map(h=>Number(h.brecha_pp));
+   const actual=Number(r.brecha_pp);
+   return {date:r.date,actual,lower:cuantiloZona(muestra,parametros.expensivePct/100),upper:cuantiloZona(muestra,parametros.cheapPct/100)};
+  });
+  const fechasZona=zonas.map(r=>r.date);
+  const baja=zonas.map(r=>r.lower!==null&&r.lower!==undefined&&Number.isFinite(r.lower)&&r.actual<=r.lower);
+  const alta=zonas.map(r=>r.upper!==null&&r.upper!==undefined&&Number.isFinite(r.upper)&&r.actual>=r.upper);
+  if(baja.some(Boolean)){
+   traces.push({uid:'expensive-zone-threshold',x:fechasZona,y:zonas.map((r,i)=>baja[i]?r.lower:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'expensive-band',showlegend:false,connectgaps:false,line:{width:0},hoverinfo:'skip'});
+   traces.push({uid:'expensive-zone-fill',x:fechasZona,y:zonas.map((r,i)=>baja[i]?r.actual:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'expensive-band',showlegend:false,connectgaps:false,fill:'tonexty',fillcolor:'rgba(239,98,98,0.17)',line:{width:0},hoverinfo:'skip'});
+  }
+  if(alta.some(Boolean)){
+   traces.push({uid:'cheap-zone-threshold',x:fechasZona,y:zonas.map((r,i)=>alta[i]?r.upper:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'cheap-band',showlegend:false,connectgaps:false,line:{width:0},hoverinfo:'skip'});
+   traces.push({uid:'cheap-zone-fill',x:fechasZona,y:zonas.map((r,i)=>alta[i]?r.actual:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'cheap-band',showlegend:false,connectgaps:false,fill:'tonexty',fillcolor:'rgba(69,193,122,0.17)',line:{width:0},hoverinfo:'skip'});
+  }
+ }
  if(brechaRows.length){
   traces.push({uid:'brecha',x:brechaRows.map(r=>r.date),y:brechaRows.map(valorBrecha),
    customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),
    name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'brecha',
-   line:{color:'#B8A4C9',width:1.8},
+   line:{color:'#B8A4C9',width:1.8,shape:'linear',simplify:false},
    hovertemplate:'Brecha: %{y:.1f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'});
 
-  traces.push({uid:'expensive-band',x:[firstDate],y:[null],name:'Venta ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
-  traces.push({uid:'cheap-band',x:[firstDate],y:[null],name:'Compra ≥P'+parametros.cheapPct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',line:{color:'#45C17A',width:8},hoverinfo:'skip'});
+  traces.push({uid:'expensive-band',x:[firstDate],y:[null],name:'Venta ≤P'+parametros.expensivePct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',legendgroup:'expensive-band',line:{color:'#EF6262',width:8},hoverinfo:'skip'});
+  traces.push({uid:'cheap-band',x:[firstDate],y:[null],name:'Compra ≥P'+parametros.cheapPct,type:'scatter',mode:'lines',showlegend:true,yaxis:'y2',legendgroup:'cheap-band',line:{color:'#45C17A',width:8},hoverinfo:'skip'});
   if(parametros.showStats){
    const cuantilo=(valores,p)=>{
     if(!valores.length)return null;
@@ -4746,7 +4787,7 @@ function drawSPX(){
  if(rateRows.length){
   traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),
    name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
-   line:{color:'#F2C14E',width:2},
+   line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},
    hovertemplate:tenor==='0'?'Tasa base: 0%<extra></extra>':rateLabel+' real: %{y:.2f}%<br>Fuente: FRED DGS'+(tenor==='1y'?'1':tenor==='5y'?'5':'10')+'<extra></extra>'});
  }
  if(forwardRateRows.length){
@@ -4804,12 +4845,12 @@ function drawSPX(){
  }
  const dibujo=Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:50,r:68,t:18,b:30},showlegend:true,hovermode:'x unified',
+  margin:{l:48,r:48,t:18,b:30},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,0.92],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
+  xaxis:{type:'date',domain:[0,0.94],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.94,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.97,range:tenor==='0'?[-0.5,0.5]:undefined,autorange:tenor!=='0',title:{text:tenor==='0'?'':'Tasa '+tenor.toUpperCase()+' (%)',font:{size:10,color:'#F2C14E'}},tickmode:tenor==='0'?'array':'auto',tickvals:tenor==='0'?[0]:undefined,ticktext:tenor==='0'?['0%']:undefined,tickformat:'.0f',ticksuffix:tenor==='0'?'':'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.965,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.99,range:tenor==='0'?[-0.5,0.5]:undefined,autorange:tenor!=='0',title:{text:tenor==='0'?'':'Tasa '+tenor.toUpperCase()+' (%)',font:{size:10,color:'#F2C14E'}},tickmode:tenor==='0'?'array':'auto',tickvals:tenor==='0'?[0]:undefined,ticktext:tenor==='0'?['0%']:undefined,tickformat:'.0f',ticksuffix:tenor==='0'?'':'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-ganancias-v2'
