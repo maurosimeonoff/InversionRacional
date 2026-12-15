@@ -75,6 +75,7 @@ jobs:
             $T.test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados \
             $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
+            $T.test_ganancias_tasa_cero_y_ventana_movil_un_ano \
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion
       - name: Navegador (completa)
         if: inputs.completa == true
