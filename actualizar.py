@@ -7465,7 +7465,8 @@ function drawSPX(){
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const valorBrecha=r=>tenor==='0'
-  ?(Number(r.eps)>0&&Number(r.price)>0?Number(r.eps)/Number(r.price)*100:NaN)
+  ?(r.rendimiento_ganancias_pct!==null&&r.rendimiento_ganancias_pct!==undefined&&Number.isFinite(Number(r.rendimiento_ganancias_pct))
+    ?Number(r.rendimiento_ganancias_pct):Number(r.eps)>0&&Number(r.price)>0?Number(r.eps)/Number(r.price)*100:NaN)
   :Number(r[brechaKey]);
  const brechaRows=rows.filter(r=>Number.isFinite(valorBrecha(r)));
  const band=SPX.brecha_band||{};
