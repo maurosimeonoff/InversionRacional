@@ -7818,7 +7818,7 @@ function renderSPXEfficiency(){
   celda('Efectivo · UST 1Y',spxFmtPct(r.cash))+
   celda('Excedente vs. SPY',spxFmtPct(r.excedente),tono(r.excedente))+
   celda('SPX/SPY · comprar y mantener (CAGR)',spxFmtPct(cagr))+
-  '<div class="eff-note">12 meses por episodio · '+r.n+' episodios ('+r.nCompra+' Compra / '+r.nVenta+' Venta) · SPY incluye dividendos reinvertidos netos; antes de 1993, ^GSPC es aproximación de precio.</div>';
+  '<div class="eff-note">12 meses por episodio · '+r.n+' episodios ('+r.nCompra+' Compra / '+r.nVenta+' Venta) · efectivo: UST 1Y vigente al inicio. '+(PX&&PX.a&&PX.a.SPY&&Array.isArray(PX.a.SPY.v)&&PX.a.SPY.v.length?'SPY con dividendos reinvertidos netos (65% de la distribución); antes de 1993, ^GSPC es aproximación de precio.':'SPY total no disponible; se conserva ^GSPC como aproximación de precio.')+'</div>';
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
