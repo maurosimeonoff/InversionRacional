@@ -3477,11 +3477,21 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('value="5y">UST 5Y', source)
         self.assertIn("fwd_ust5y_1y_pct", source)
         self.assertIn("series_ust5y", source)
-        self.assertNotIn("shapes.push({type:'rect'", source)
+        self.assertIn("const tenor=['0','1y','5y','10y'].includes", source)
+        self.assertIn("$('spxUstTenor').value=p.tenor==='0'?'0':p.tenor==='1y'?'1y':p.tenor==='5y'?'5y':'10y';", source)
+        self.assertIn("const tasaText=tenor==='0'?'0%'", source)
+        self.assertIn("ticktext:tenor==='0'?['0%']:undefined", source)
+        self.assertIn("width:max-content;min-width:max-content;max-width:100%", source)
+        self.assertIn("domain:[0,0.92]", source)
+        self.assertIn("position:0.94", source)
+        self.assertIn("position:0.97", source)
+        chart = source[source.index("function drawSPX()"):source.index("function resizeSPX()")]
+        self.assertNotIn("type:'bar'", chart)
+        self.assertNotIn("shapes.push({type:'rect'", chart)
         self.assertNotIn("Revisado: '+meta.updated", source)
 
 
-    def test_descarga_ust1y_ust10y_y_deriva_forward_desde_curva_par_tesoro(self):
+    def test_descarga_ust1y_5y_10y_y_deriva_forward_desde_curva_par_tesoro(self):
         with tempfile.TemporaryDirectory() as directorio:
             ruta = os.path.join(directorio, "ust.csv")
             ruta_forward = os.path.join(directorio, "forward.csv")
