@@ -3482,12 +3482,16 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("const tasaText=tenor==='0'?'0%'", source)
         self.assertIn("ticktext:tenor==='0'?['0%']:undefined", source)
         self.assertIn("width:max-content;min-width:max-content;max-width:100%", source)
-        self.assertIn("domain:[0,0.92]", source)
-        self.assertIn("position:0.94", source)
-        self.assertIn("position:0.97", source)
+        self.assertIn("domain:[0,0.94]", source)
+        self.assertIn("position:0.965", source)
+        self.assertIn("position:0.99", source)
         chart = source[source.index("function drawSPX()"):source.index("function resizeSPX()")]
         self.assertNotIn("type:'bar'", chart)
-        self.assertNotIn("shapes.push({type:'rect'", chart)
+        self.assertIn("porFecha=new Map()", chart)
+        self.assertIn("uid:'expensive-zone-fill'", chart)
+        self.assertIn("uid:'cheap-zone-fill'", chart)
+        self.assertIn("fill:'tonexty'", chart)
+        self.assertIn("shape:'linear',simplify:false", chart)
         self.assertNotIn("Revisado: '+meta.updated", source)
 
 
