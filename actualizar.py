@@ -3968,11 +3968,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:9.5px;white-space:nowrap}
 #w #p6 .spx-signals input,#w #p6 .spx-signals select{height:22px;min-width:0;padding:2px 4px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#F0EAF5;font:600 9.5px var(--font-ui),sans-serif}
 #w #p6 .spx-signals input[type=number]{width:52px;min-width:52px;font-variant-numeric:tabular-nums}
-#w #p6 .spx-signals select{width:auto;max-width:none;flex:0 0 auto}
+#w #p6 .spx-signals select{width:max-content;min-width:max-content;max-width:100%;flex:0 0 auto}
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
-#w #p6 #spxCombined{flex:1 1 auto;width:100%;height:0;min-height:0}
+#w #p6 #spxCombined{flex:1 1 0%;width:100%;height:100%;min-height:0}
 @media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
 @media(max-width:760px){
  #w #p6{height:auto;min-height:calc(100vh - 120px);overflow:visible;padding:0}
@@ -7279,7 +7279,7 @@ function valoresParametrosSPX(){
  const entero=(id,def,min,max)=>Math.max(min,Math.min(max,Math.round(Number($(id).value)||def)));
  let expensive=entero('spxExpensivePct',20,1,49),cheap=entero('spxCheapPct',80,51,99);
  if(expensive>=cheap){expensive=20;cheap=80;}
- const tenor=['0','1y','10y'].includes($('spxUstTenor').value)?$('spxUstTenor').value:'10y';
+ const tenor=['0','1y','5y','10y'].includes($('spxUstTenor').value)?$('spxUstTenor').value:'10y';
  return {expensivePct:expensive,cheapPct:cheap,tenor,
   statsWindow:['total','1y','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
   showStats:$('spxStatsToggle').getAttribute('aria-pressed')!=='false'};
@@ -7289,7 +7289,7 @@ function aplicarParametrosSPX(p={}){
  const cheap=Math.max(51,Math.min(99,Math.round(Number(p.cheapPct)||80)));
  $('spxExpensivePct').value=String(expensive<cheap?expensive:20);
  $('spxCheapPct').value=String(expensive<cheap?cheap:80);
- $('spxUstTenor').value=p.tenor==='0'?'0':p.tenor==='1y'?'1y':'10y';
+ $('spxUstTenor').value=p.tenor==='0'?'0':p.tenor==='1y'?'1y':p.tenor==='5y'?'5y':'10y';
  $('spxStatsWindow').value=['total','1y','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
  const show=p.showStats!==false;
  $('spxStatsToggle').classList.toggle('on',show);
@@ -7500,7 +7500,7 @@ function drawSPX(){
  const fechaSenal=latestSignal?latestSignal.date.split('-').reverse().join('/'):'s/d';
  const brechaText=latestSignal?'Brecha '+spxSigned(Number(latestSignal.brecha_pp),1):'Brecha s/d';
  const tasaActual=latestSignal&&latestSignal.ust_pct!==null&&latestSignal.ust_pct!==undefined?Number(latestSignal.ust_pct):NaN;
- const tasaText=tenor==='0'?'Tasa 0% (rendimiento de ganancias)':Number.isFinite(tasaActual)?rateLabel+' '+spxFmt(tasaActual,1)+'%':rateLabel+' s/d';
+ const tasaText=tenor==='0'?'0%':Number.isFinite(tasaActual)?rateLabel+' '+spxFmt(tasaActual,1)+'%':rateLabel+' s/d';
  const percentil=statsActual&&statsActual.percentil!==null&&statsActual.percentil!==undefined?Number(statsActual.percentil):NaN;
  let lectura='Percentil s/d';
  if(Number.isFinite(percentil)){
@@ -7626,12 +7626,12 @@ function drawSPX(){
  }
  const dibujo=Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:54,r:88,t:22,b:32},showlegend:true,hovermode:'x unified',
+  margin:{l:50,r:68,t:18,b:30},showlegend:true,hovermode:'x unified',
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,0.90],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
+  xaxis:{type:'date',domain:[0,0.92],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.925,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.975,range:tenor==='0'?[-0.5,0.5]:undefined,autorange:tenor!=='0',title:{text:tenor==='0'?'Tasa base (%)':'Tasa '+tenor.toUpperCase()+' (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.94,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.97,range:tenor==='0'?[-0.5,0.5]:undefined,autorange:tenor!=='0',title:{text:tenor==='0'?'':'Tasa '+tenor.toUpperCase()+' (%)',font:{size:10,color:'#F2C14E'}},tickmode:tenor==='0'?'array':'auto',tickvals:tenor==='0'?[0]:undefined,ticktext:tenor==='0'?['0%']:undefined,tickformat:'.0f',ticksuffix:tenor==='0'?'':'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-ganancias-v2'
