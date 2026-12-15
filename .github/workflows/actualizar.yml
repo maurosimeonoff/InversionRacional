@@ -147,7 +147,7 @@ jobs:
               "spy_efectiva", "qqq_efectiva", "brk_13f", "brk_13f_presentacion",
               "brk_japon", "brk_efectivo", "brk_valorizacion_cierre",
               "brk_resultados_corte", "factset_mercado", "factset_informe",
-              "factset_ultimo_chequeo", "ust1y", "ust10y", "tesoro_forward",
+              "factset_ultimo_chequeo", "ust1y", "ust5y", "ust10y", "tesoro_forward",
           )
           faltantes = [campo for campo in requeridas if not fuentes.get(campo)]
           assert not faltantes, "Fechas efectivas ausentes: " + ", ".join(faltantes)
@@ -158,6 +158,7 @@ jobs:
               ("spy_efectiva", "SPY · State Street"),
               ("qqq_efectiva", "QQQ · Invesco"),
               ("ust1y", "UST1Y · FRED"),
+              ("ust5y", "UST5Y · FRED"),
               ("ust10y", "UST10Y · FRED"),
               ("tesoro_forward", "Curva forward · U.S. Treasury"),
           ):
