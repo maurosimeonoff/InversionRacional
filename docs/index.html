@@ -1150,7 +1150,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
-#w #p6 .spx-efficiency{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:0 0 auto;padding:5px 7px;border:1px solid #34243F;border-radius:7px;background:rgba(21,17,27,.72);font:10px/1.25 var(--font-ui),sans-serif;color:#D6CDDF}
+#w #p6 .spx-efficiency{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 0 auto;padding:5px 7px;border:1px solid #34243F;border-radius:7px;background:rgba(21,17,27,.72);font:10px/1.25 var(--font-ui),sans-serif;color:#D6CDDF}
 #w #p6 .spx-efficiency>div{min-width:0;display:flex;flex-direction:column;gap:2px}
 #w #p6 .spx-efficiency span{color:#AFA2BA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w #p6 .spx-efficiency b{font-size:12px;color:#F5F0FA;font-variant-numeric:tabular-nums}
@@ -2207,7 +2207,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
   <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
-  <button type="button" id="spxOptimo" title="Maximiza el diferencial compuesto medio por operación frente a SPY; selección retrospectiva, no pronóstico">Óptimo</button>
+  <button type="button" id="spxOptimo" title="Maximiza el diferencial compuesto final frente a SPY en todo el período visible">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div> </div>
@@ -4986,7 +4986,6 @@ function spxSimularEstrategia(eventos,mercado,compra,venta){
  const precios=mercado.precios,bonos=mercado.indiceBonos,costo=SPX_FRICCION;
  let patrimonio=1-costo,referencia=1-costo,estado='SPY',cursor=0,operaciones=0,diasBonos=0;
  const cambios=[],porIndice=new Map();
- // Si varias señales caen entre dos cierres mensuales, se ejecuta la última señal válida en ese cierre.
  for(const evento of eventos){
   const tipo=evento.percentil<=venta?'Venta':evento.percentil>=compra?'Compra':null;
   if(tipo&&evento.indice>=0)porIndice.set(evento.indice,{...evento,tipo});
@@ -5011,16 +5010,21 @@ function spxSimularEstrategia(eventos,mercado,compra,venta){
   patrimonio*=factor;
   if(estado==='BONO')diasBonos+=(Date.parse(precios[ultimo].date)-Date.parse(precios[cursor].date))/864e5;
  }
- // La posición abierta se liquida en la última fecha del período; no queda una operación inconclusa.
+ // Si la última señal deja la cartera en renta fija, se liquida al cierre del período.
  if(estado==='BONO'){patrimonio*=1-costo;operaciones++;}
  else patrimonio*=1-costo;
  referencia*=precios[ultimo].value/precios[0].value;
  referencia*=1-costo;
  if(!(patrimonio>0&&referencia>0))return null;
- const relativo=patrimonio/referencia;
- return {patrimonio,referencia,retorno:(patrimonio-1)*100,retornoSpy:(referencia-1)*100,
-  diferencial:(relativo-1)*100,diferencialMedio:operaciones>0?(Math.pow(relativo,1/operaciones)-1)*100:NaN,
-  operaciones,diasBonos,cambios};
+ const relativo=patrimonio/referencia,detalle=[];
+ let ventaAbierta=null;
+ for(const cambio of cambios){
+  if(cambio.estado==='BONO')ventaAbierta=cambio.date;
+  else if(ventaAbierta){detalle.push({venta:ventaAbierta,compra:cambio.date});ventaAbierta=null;}
+ }
+ if(ventaAbierta)detalle.push({venta:ventaAbierta,compra:precios[ultimo].date,cierreFinal:true});
+ return {diferencial:(relativo-1)*100,
+  operaciones,diasBonos,cambios,detalle};
 }
 
 function spxFmtPct(valor){
@@ -5031,19 +5035,23 @@ function renderSPXEfficiency(){
  const p=valoresParametrosSPX(),precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  const mercado=spxPrepararMercado(p.tenor,precios),eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
- if(!r||!r.operaciones){
-  nodo.innerHTML='<div><span>Diferencial compuesto vs. SPY</span><b>s/d</b></div><div class="eff-note">No hay operaciones completas con datos de precios y tasas suficientes en el período seleccionado.</div>';
+ if(!r){
+  nodo.innerHTML='<div><span>Diferencial compuesto vs. SPY</span><b>s/d</b></div><div class="eff-note">No hay operaciones completas con datos suficientes en el período seleccionado.</div>';
   return;
  }
  const celda=(titulo,valor,clase='')=>'<div><span>'+titulo+'</span><b class="'+clase+'">'+valor+'</b></div>';
  const tono=v=>v>0?'positive':v<0?'negative':'';
+ const tenor=p.tenor==='0'?'0%':'UST '+p.tenor.toUpperCase();
+ const ventana=({total:'Total histórico','1y':'Ventana móvil 1 año','5y':'Ventana móvil 5 años','10y':'Ventana móvil 10 años'})[p.statsWindow];
+ const operaciones=r.detalle.map((op,i)=>
+  '<span>'+(i+1)+'. Venta '+dateLabelSPX(op.venta)+' → Compra '+dateLabelSPX(op.compra)+(op.cierreFinal?' · cierre final':'')+'</span>'
+ ).join(' · ');
  nodo.innerHTML=
-  celda('Estrategia · retorno compuesto',spxFmtPct(r.retorno))+
-  celda('SPY · comprar y mantener',spxFmtPct(r.retornoSpy))+
-  celda('Diferencial compuesto vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
-  celda('Diferencial compuesto medio por operación',spxFmtPct(r.diferencialMedio),tono(r.diferencialMedio))+
+  celda('Diferencial compuesto total vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
   celda('Operaciones completas',String(r.operaciones))+
-  '<div class="eff-note">Compra inicial de SPY y liquidación final incluidas. Cada rotación descuenta 0,1815% por cada compra y venta. Zona intermedia: mantiene la posición. Renta fija: capitalización diaria a la tasa UST seleccionada, vigente sin anticipar datos. Óptimo es una selección retrospectiva, no un pronóstico. SPY reinvierte dividendos netos al 65%; antes de 1993, ^GSPC aproxima solo el precio.</div>';
+  celda('Configuración', 'Compra ≥ '+p.cheapPct+' · Venta ≤ '+p.expensivePct+' · '+tenor+' · '+ventana)+
+  '<div class="eff-note"><b>Operaciones:</b> '+operaciones+'</div>'+
+  '<div class="eff-note">La comparación solo acumula diferencias durante los tramos en renta fija; fuera de ellos permanece 100% en SPY. Cada rotación descuenta 0,1815% por cada compra y venta. Zona intermedia: conserva la posición. Renta fija: capitalización diaria a la tasa UST seleccionada, sin anticipar datos. Óptimo evalúa 38.416 combinaciones y maximiza el diferencial compuesto final frente a SPY en todo el período visible, sin imponer un mínimo de operaciones. No fuerza señales en crisis específicas. SPY reinvierte dividendos netos al 65%; antes de 1993, ^GSPC aproxima solo el precio.</div>';
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
@@ -5057,16 +5065,15 @@ function optimizarParametrosSPX(){
    for(let compra=51;compra<=99;compra++)for(let venta=1;venta<=49;venta++){
     if(venta>=compra)continue;
     const r=spxSimularEstrategia(eventos,mercado,compra,venta);
-    if(!r||r.operaciones<2||!Number.isFinite(r.diferencialMedio))continue;
-    if(!mejor||r.diferencialMedio>mejor.diferencialMedio+1e-9||
-      (Math.abs(r.diferencialMedio-mejor.diferencialMedio)<1e-9&&r.diferencial>mejor.diferencial)){
+    if(!r||!Number.isFinite(r.diferencial))continue;
+    if(!mejor||r.diferencial>mejor.diferencial+1e-9){
      mejor={...r,tenor,ventana,compra,venta};
     }
    }
   }
  }
  if(!mejor){
-  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay al menos dos operaciones completas comparables en el período seleccionado.</div>';
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para comparar la estrategia con SPY en el período seleccionado.</div>';
   return;
  }
  $('spxCheapPct').value=String(mejor.compra);
