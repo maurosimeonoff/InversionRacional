@@ -8517,6 +8517,15 @@ def actualizar_tasa_ust10y_sp500():
     """Actualiza DGS1/DGS5/DGS10 y forwards derivados de la curva par diaria oficial del Tesoro."""
     os.makedirs("data", exist_ok=True)
     sesion = requests.Session()
+    reintentos = Retry(
+        total=3, connect=3, read=3, status=3, backoff_factor=1.0,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset(("GET",)),
+        respect_retry_after_header=True,
+    )
+    adaptador = HTTPAdapter(max_retries=reintentos)
+    sesion.mount("https://", adaptador)
+    sesion.mount("http://", adaptador)
     anteriores = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
     if not anteriores.empty and "fecha" in anteriores:
         anteriores["fecha"] = pd.to_datetime(anteriores["fecha"], errors="coerce").dt.strftime("%Y-%m-%d")
@@ -8564,7 +8573,9 @@ def actualizar_tasa_ust10y_sp500():
             tasas.append(datos)
             print(f"FRED {serie}: {len(datos):,} observaciones, {datos['fecha'].min()}—{datos['fecha'].max()}.")
         except Exception as exc:
-            errores.append(f"FRED {serie}: {type(exc).__name__}: {str(exc)[:160]}")
+            detalle = f"FRED {serie}: {type(exc).__name__}: {str(exc)[:220]}"
+            errores.append(detalle)
+            print(detalle + "; se conserva la última serie validada si existe.")
             if destino in anteriores.columns:
                 tasas.append(anteriores[["fecha", destino]].dropna())
     if tasas:
@@ -8582,7 +8593,9 @@ def actualizar_tasa_ust10y_sp500():
             errores.append("FRED: no hay una serie DGS10 histórica validada.")
         if "ust5y_pct" not in combinadas or combinadas["ust5y_pct"].count() < 8000:
             errores.append("FRED: no hay una serie DGS5 histórica validada.")
-        else:
+        # Una serie secundaria incompleta no debe impedir guardar las otras
+        # series diarias válidas; la validación de publicación exige DGS5.
+        if "ust10y_pct" in combinadas and combinadas["ust10y_pct"].count() >= 8000:
             temporal = SP500_UST10Y_CSV + ".tmp"
             combinadas.to_csv(temporal, index=False, float_format="%.6f")
             os.replace(temporal, SP500_UST10Y_CSV)
