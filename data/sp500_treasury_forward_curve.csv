@@ -1,239 +1,239 @@
-fecha,fwd_ust1y_1y_pct,fwd_ust10y_1y_pct,curve_source
-2026-01-02,3.47000000,4.41599750,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-05,3.44961014,4.39476723,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-06,3.45960847,4.40499947,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-07,3.45960847,4.36759952,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-08,3.50039490,4.41172271,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-09,3.56080391,4.39002951,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-12,3.55040141,4.40054779,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-13,3.55080005,4.39304079,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-14,3.52039719,4.35833778,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-15,3.58080797,4.37073414,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-16,3.63163508,4.44842625,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-20,3.67287529,4.52360609,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-21,3.67287346,4.47576419,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-22,3.69329956,4.46903930,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-23,3.67287529,4.44710598,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-26,3.60161609,4.42325899,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-27,3.56119934,4.45427662,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-28,3.60161504,4.47483530,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-29,3.56119855,4.45854095,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-01-30,3.56159460,4.48807594,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-02,3.65325237,4.51897932,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-03,3.65325237,4.50827114,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-04,3.65325237,4.52038898,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-05,3.50117634,4.43774757,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-06,3.55198317,4.44705556,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-09,3.53196909,4.44961893,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-10,3.50194928,4.38339262,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-11,3.57199594,4.39548195,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-12,3.49078367,4.29607631,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-13,3.37923876,4.24609043,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-17,3.37807997,4.24694001,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-18,3.44921959,4.28884247,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-19,3.43883022,4.27621279,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-20,3.44882678,4.27785241,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-23,3.35732130,4.22674347,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-24,3.33656095,4.23301486,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-25,3.36691836,4.24198627,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-26,3.31619306,4.21062136,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-02-27,3.27624666,4.16298630,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-02,3.39729288,4.24166610,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-03,3.46842724,4.25160530,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-04,3.49841035,4.27899165,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-05,3.54919562,4.32164428,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-06,3.57040214,4.35237556,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-09,3.56000000,4.31446296,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-10,3.58040303,4.35098013,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-11,3.68165491,4.41796917,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-12,3.86431810,4.47125682,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-13,3.80298714,4.48717030,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-16,3.72167328,4.43446308,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-17,3.73209430,4.40047370,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-18,3.84344161,4.45591733,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-19,3.85260010,4.43380154,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-20,3.96356668,4.58686091,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-23,3.90307311,4.53678373,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-24,3.99404285,4.58005444,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-25,3.91308484,4.51854290,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-26,4.09596804,4.60553369,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-27,3.99492503,4.64274644,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-30,3.93483755,4.55042030,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-03-31,3.90479383,4.49834759,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-01,3.94570946,4.53019784,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-02,3.90479383,4.50777797,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-03,3.96531461,4.54505490,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-06,3.96531146,4.53207334,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-07,3.94570605,4.53221144,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-08,3.89435259,4.48594102,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-09,3.88434372,4.48923602,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-10,3.92482490,4.50737121,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-13,3.86346419,4.49777155,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-14,3.81214811,4.45181173,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-15,3.82258099,4.48783805,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-16,3.87390682,4.52519148,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-17,3.78296923,4.46540485,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-20,3.79297360,4.46302082,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-21,3.87390210,4.49863799,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-22,3.89435522,4.49734590,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-23,3.96574619,4.54057205,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-24,3.89478118,4.51233509,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-27,3.87390446,4.55686312,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-28,3.97576456,4.56164070,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-29,4.09774524,4.62078142,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-04-30,4.04720302,4.60623073,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-01,4.03674861,4.59209465,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-04,4.12780398,4.65249610,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-05,4.09729934,4.62739017,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-06,4.01626393,4.55652043,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-07,4.08728092,4.60813933,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-08,4.05677920,4.57462865,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-11,4.11733620,4.61375148,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-12,4.20933438,4.65718279,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-13,4.17880850,4.66109645,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-14,4.21981257,4.66723516,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-15,4.37299925,4.79850592,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-18,4.34243671,4.82270359,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-19,4.44463937,4.88609031,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-20,4.30185818,4.78004467,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-21,4.34198012,4.76982838,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-22,4.41313816,4.74785571,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-26,4.20887418,4.69320119,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-27,4.20932385,4.67152236,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-28,4.18882539,4.63690998,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-05-29,4.17880349,4.64132740,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-01,4.28042447,4.65285989,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-02,4.29091089,4.64095014,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-03,4.33149411,4.67144520,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-04,4.29091089,4.65225570,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-05,4.47427709,4.72733678,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-08,4.46467696,4.74445047,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-09,4.37114742,4.70596934,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-10,4.37114742,4.73036707,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-11,4.25945492,4.62420925,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-12,4.33101700,4.65524822,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-15,4.31095788,4.64853186,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-16,4.26993362,4.60059064,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-17,4.43082260,4.64008525,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-18,4.38929861,4.60360658,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-22,4.44990382,4.65590189,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-23,4.31724435,4.64958776,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-24,4.23570345,4.55170455,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-25,4.22614561,4.54690484,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-26,4.20611223,4.53140670,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-29,4.23614689,4.52433535,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-06-30,4.30766542,4.59273657,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-01,4.34822607,4.63397025,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-02,4.32864805,4.65420747,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-06,4.31862255,4.64724020,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-07,4.32631602,4.71400430,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-08,4.36733876,4.72240588,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-09,4.30675741,4.70826972,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-10,4.36733876,4.72511224,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-13,4.40692997,4.78074869,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-14,4.34778141,4.75160637,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-15,4.29767650,4.72849192,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-16,4.33822888,4.74870332,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-17,4.35826810,4.72093675,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-20,4.39881711,4.77529509,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-21,4.44893522,4.79862058,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-22,4.52006544,4.84001098,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-23,4.60124864,4.87681635,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-24,4.52959559,4.85780531,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-27,4.48851860,4.81187553,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-28,4.43841153,4.77405620,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-29,4.40885689,4.85962236,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-30,4.42937627,4.87084063,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-07-31,4.49001732,4.94472915,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-03,4.43890970,4.88866684,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-04,4.36780566,4.81596232,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-05,4.33727894,4.81748524,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-06,4.44942515,4.87786438,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-07,4.37878509,4.84240892,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-10,4.47042369,4.91583867,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-11,4.41934431,4.89794547,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-12,4.40979566,4.87955706,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-13,4.33869254,4.82857453,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-14,4.36922970,4.88582523,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-17,4.38928356,4.93325772,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-18,4.39978314,4.92100522,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-19,4.38928858,4.84023122,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-20,4.39978314,4.88489745,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-21,4.46042164,4.93840042,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-24,4.44991439,4.88775751,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-25,4.33775874,4.82621057,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-26,4.36830117,4.84459680,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-27,4.36783100,4.85369455,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-28,4.53965272,4.89962555,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-08-31,4.52915384,4.92289073,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-01,4.61084104,4.96239336,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-02,4.63188668,4.96533516,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-03,4.58175378,4.95015684,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-04,4.62235488,4.95516651,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-08,4.64241036,4.97317427,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-09,4.70360037,5.00199879,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-10,4.85513583,5.12027162,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-11,4.92537768,5.11572658,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-14,4.94541273,5.12036780,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-15,4.96549995,5.15185801,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-16,5.04631256,5.14831730,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-17,4.95491702,5.07722840,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-18,5.09810203,5.14856170,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-21,5.08750258,5.08785213,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-22,5.00559242,5.09077827,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-23,5.23080154,5.24535844,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-24,5.25087547,5.32881094,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-25,5.13767401,5.32923725,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-28,5.26928091,5.39299335,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-29,5.21800299,5.42379395,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-09-30,5.23975357,5.46383672,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-01,5.13932288,5.42599694,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-02,5.22132399,5.46496859,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-05,5.23134717,5.50138502,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-06,5.13878327,5.46155926,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-07,5.13984210,5.48274319,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-08,5.07743361,5.40662106,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-09,5.14879514,5.42281298,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-13,5.11757734,5.38204010,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-14,5.12652736,5.34994939,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-15,5.06576469,5.25260089,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-16,5.03565246,5.24714010,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-19,5.05517947,5.31176037,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-20,5.08583705,5.26814795,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-21,5.11650147,5.27612266,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-22,4.90311301,5.10074631,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-23,4.95380231,5.14507541,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-26,4.90151188,5.13459479,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-27,4.91102017,5.11883998,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-28,4.88094542,5.19709251,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-29,4.81025068,5.12665276,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-10-30,4.77066967,5.09890104,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-02,4.81129879,5.05841091,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-03,4.83135295,5.10149639,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-04,4.78018476,5.04727066,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-05,4.64936522,5.00145708,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-06,4.69947400,5.01327599,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-09,4.74958758,5.02739580,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-10,4.90940693,5.11203823,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-12,5.08201112,5.22853227,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-13,5.12323397,5.28756311,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-16,5.05192133,5.26329098,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-17,5.01126770,5.24550701,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-18,4.99012092,5.20314698,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-19,4.90777963,5.17151556,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-20,4.75645220,5.05862596,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-23,4.69320460,5.04691666,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-24,4.67213304,5.03860411,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-25,4.66265618,4.97273803,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-27,4.77434349,5.06800498,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-11-30,4.84549560,5.04827854,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-01,4.99847057,5.18605675,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-02,5.00794169,5.19018985,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-03,5.01851330,5.20251718,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-04,4.91668382,5.13295634,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-07,4.90611487,5.13185839,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-08,4.95674256,5.12715725,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-09,4.86442886,5.02749989,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-10,4.86442886,5.03898547,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-11,4.79273394,4.98255867,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
-2026-12-14,4.75162772,4.96299216,U.S. Treasury · curva par diaria; forward derivado por bootstrap semestral con interpolación lineal
+fecha,fwd_ust1y_1y_pct,fwd_ust5y_1y_pct,fwd_ust10y_1y_pct,curve_source
+2026-01-02,3.47000000,3.94759940,4.41599750,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-05,3.44961014,3.91037189,4.39476723,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-06,3.45960847,3.92044850,4.40499947,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-07,3.45960847,3.89539511,4.36759952,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-08,3.50039490,3.94477952,4.41172271,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-09,3.56080391,3.94044788,4.39002951,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-12,3.55040141,3.96382625,4.40054779,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-13,3.55080005,3.94351931,4.39304079,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-14,3.52039719,3.90815033,4.35833778,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-15,3.58080797,3.95350260,4.37073414,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-16,3.63163508,4.01920161,4.44842625,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-20,3.67287529,4.08718604,4.52360609,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-21,3.67287346,4.04306637,4.47576419,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-22,3.69329956,4.06088852,4.46903930,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-23,3.67287529,4.04204252,4.44710598,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-26,3.60161609,4.02638706,4.42325899,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-27,3.56119934,4.03208949,4.45427662,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-28,3.60161504,4.05249746,4.47483530,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-29,3.56119855,4.01349626,4.45854095,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-01-30,3.56159460,4.01302527,4.48807594,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-02,3.65325237,4.05946079,4.51897932,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-03,3.65325237,4.05277760,4.50827114,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-04,3.65325237,4.05946079,4.52038898,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-05,3.50117634,3.96720779,4.43774757,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-06,3.55198317,3.98262661,4.44705556,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-09,3.53196909,3.97479954,4.44961893,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-10,3.50194928,3.92030776,4.38339262,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-11,3.57199594,3.95953150,4.39548195,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-12,3.49078367,3.85845741,4.29607631,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-13,3.37923876,3.79193064,4.24609043,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-17,3.37807997,3.79613218,4.24694001,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-18,3.44921959,3.83698387,4.28884247,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-19,3.43883022,3.82218637,4.27621279,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-20,3.44882678,3.81994118,4.27785241,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-23,3.35732130,3.74858730,4.22674347,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-24,3.33656095,3.76901600,4.23301486,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-25,3.36691836,3.77246093,4.24198627,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-26,3.31619306,3.72542622,4.21062136,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-02-27,3.27624666,3.66100486,4.16298630,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-02,3.39729288,3.77612285,4.24166610,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-03,3.46842724,3.78571544,4.25160530,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-04,3.49841035,3.82778524,4.27899165,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-05,3.54919562,3.88714939,4.32164428,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-06,3.57040214,3.90231992,4.35237556,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-09,3.56000000,3.87461952,4.31446296,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-10,3.58040303,3.90654419,4.35098013,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-11,3.68165491,3.96428212,4.41796917,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-12,3.86431810,4.05309377,4.47125682,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-13,3.80298714,4.05462472,4.48717030,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-16,3.72167328,3.97257427,4.43446308,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-17,3.73209430,3.95569714,4.40047370,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-18,3.84344161,4.03573890,4.45591733,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-19,3.85260010,4.03623949,4.43380154,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-20,3.96356668,4.18772297,4.58686091,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-23,3.90307311,4.12927730,4.53678373,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-24,3.99404285,4.20279423,4.58005444,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-25,3.91308484,4.13177850,4.51854290,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-26,4.09596804,4.25159191,4.60553369,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-27,3.99492503,4.25611997,4.64274644,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-30,3.93483755,4.15875804,4.55042030,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-03-31,3.90479383,4.10350140,4.49834759,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-01,3.94570946,4.15895961,4.53019784,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-02,3.90479383,4.12188973,4.50777797,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-03,3.96531461,4.17384274,4.54505490,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-06,3.96531146,4.16108044,4.53207334,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-07,3.94570605,4.13430620,4.53221144,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-08,3.89435259,4.09601027,4.48594102,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-09,3.88434372,4.09263691,4.48923602,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-10,3.92482490,4.11822641,4.50737121,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-13,3.86346419,4.09365219,4.49777155,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-14,3.81214811,4.03613404,4.45181173,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-15,3.82258099,4.06849727,4.48783805,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-16,3.87390682,4.08925644,4.52519148,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-17,3.78296923,4.02176284,4.46540485,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-20,3.79297360,4.03121157,4.46302082,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-21,3.87390210,4.08257251,4.49863799,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-22,3.89435522,4.08865907,4.49734590,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-23,3.96574619,4.13498120,4.54057205,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-24,3.89478118,4.09951170,4.51233509,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-27,3.87390446,4.13290733,4.55686312,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-28,3.97576456,4.15798504,4.56164070,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-29,4.09774524,4.24014172,4.62078142,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-04-30,4.04720302,4.21014258,4.60623073,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-01,4.03674861,4.20804513,4.59209465,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-04,4.12780398,4.26986307,4.65249610,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-05,4.09729934,4.26604950,4.62739017,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-06,4.01626393,4.17079639,4.55652043,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-07,4.08728092,4.22527018,4.60813933,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-08,4.05677920,4.19636264,4.57462865,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-11,4.11733620,4.24917141,4.61375148,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-12,4.20933438,4.30784921,4.65718279,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-13,4.17880850,4.30403541,4.66109645,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-14,4.21981257,4.31466386,4.66723516,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-15,4.37299925,4.47527353,4.79850592,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-18,4.34243671,4.48381542,4.82270359,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-19,4.44463937,4.55331575,4.88609031,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-20,4.30185818,4.43263789,4.78004467,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-21,4.34198012,4.45425661,4.76982838,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-22,4.41313816,4.45684243,4.74785571,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-26,4.20887418,4.36872366,4.69320119,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-27,4.20932385,4.35470751,4.67152236,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-28,4.18882539,4.32350701,4.63690998,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-05-29,4.17880349,4.30068268,4.64132740,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-01,4.28042447,4.35358281,4.65285989,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-02,4.29091089,4.34290265,4.64095014,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-03,4.33149411,4.38029831,4.67144520,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-04,4.29091089,4.35523020,4.65225570,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-05,4.47427709,4.46216597,4.72733678,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-08,4.46467696,4.47604102,4.74445047,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-09,4.37114742,4.42981514,4.70596934,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-10,4.37114742,4.44215001,4.73036707,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-11,4.25945492,4.34265739,4.62420925,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-12,4.33101700,4.37682450,4.65524822,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-15,4.31095788,4.35066641,4.64853186,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-16,4.26993362,4.31294319,4.60059064,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-17,4.43082260,4.40107304,4.64008525,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-18,4.38929861,4.35451320,4.60360658,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-22,4.44990382,4.41235749,4.65590189,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-23,4.31724435,4.40266580,4.64958776,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-24,4.23570345,4.28326912,4.55170455,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-25,4.22614561,4.26530844,4.54690484,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-26,4.20611223,4.23339606,4.53140670,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-29,4.23614689,4.24492795,4.52433535,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-06-30,4.30766542,4.31034840,4.59273657,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-01,4.34822607,4.36762974,4.63397025,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-02,4.32864805,4.37189458,4.65420747,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-06,4.31862255,4.34953488,4.64724020,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-07,4.32631602,4.40692286,4.71400430,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-08,4.36733876,4.44960345,4.72240588,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-09,4.30675741,4.41587866,4.70826972,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-10,4.36733876,4.43633856,4.72511224,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-13,4.40692997,4.50187357,4.78074869,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-14,4.34778141,4.46437063,4.75160637,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-15,4.29767650,4.41414409,4.72849192,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-16,4.33822888,4.43405284,4.74870332,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-17,4.35826810,4.42228347,4.72093675,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-20,4.39881711,4.47963137,4.77529509,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-21,4.44893522,4.52330956,4.79862058,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-22,4.52006544,4.55912120,4.84001098,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-23,4.60124864,4.61075640,4.87681635,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-24,4.52959559,4.57709373,4.85780531,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-27,4.48851860,4.53950411,4.81187553,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-28,4.43841153,4.48884427,4.77405620,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-29,4.40885689,4.54018748,4.85962236,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-30,4.42937627,4.55234091,4.87084063,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-07-31,4.49001732,4.63085694,4.94472915,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-03,4.43890970,4.57032630,4.88866684,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-04,4.36780566,4.49119669,4.81596232,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-05,4.33727894,4.49414581,4.81748524,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-06,4.44942515,4.56616199,4.87786438,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-07,4.37878509,4.52333065,4.84240892,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-10,4.47042369,4.59672311,4.91583867,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-11,4.41934431,4.57565715,4.89794547,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-12,4.40979566,4.56372167,4.87955706,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-13,4.33869254,4.50315803,4.82857453,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-14,4.36922970,4.55007542,4.88582523,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-17,4.38928356,4.57743848,4.93325772,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-18,4.39978314,4.56623256,4.92100522,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-19,4.38928858,4.51868953,4.84023122,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-20,4.39978314,4.57837465,4.88489745,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-21,4.46042164,4.61793810,4.93840042,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-24,4.44991439,4.59015686,4.88775751,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-25,4.33775874,4.51695174,4.82621057,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-26,4.36830117,4.54496281,4.84459680,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-27,4.36783100,4.55290878,4.85369455,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-28,4.53965272,4.62973941,4.89962555,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-08-31,4.52915384,4.65450125,4.92289073,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-01,4.61084104,4.70986437,4.96239336,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-02,4.63188668,4.70851459,4.96533516,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-03,4.58175378,4.68954156,4.95015684,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-04,4.62235488,4.70845360,4.95516651,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-08,4.64241036,4.74289760,4.97317427,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-09,4.70360037,4.78003793,5.00199879,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-10,4.85513583,4.92048265,5.12027162,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-11,4.92537768,4.93978373,5.11572658,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-14,4.94541273,4.95199010,5.12036780,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-15,4.96549995,4.98443787,5.15185801,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-16,5.04631256,5.00578730,5.14831730,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-17,4.95491702,4.91843725,5.07722840,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-18,5.09810203,5.00013442,5.14856170,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-21,5.08750258,4.95309148,5.08785213,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-22,5.00559242,4.95886543,5.09077827,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-23,5.23080154,5.14095289,5.24535844,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-24,5.25087547,5.19370038,5.32881094,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-25,5.13767401,5.14208710,5.32923725,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-28,5.26928091,5.22704186,5.39299335,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-29,5.21800299,5.23835732,5.42379395,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-09-30,5.23975357,5.28480580,5.46383672,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-01,5.13932288,5.21648646,5.42599694,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-02,5.22132399,5.27314934,5.46496859,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-05,5.23134717,5.28400414,5.50138502,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-06,5.13878327,5.24646054,5.46155926,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-07,5.13984210,5.25593869,5.48274319,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-08,5.07743361,5.20139433,5.40662106,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-09,5.14879514,5.22372462,5.42281298,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-13,5.11757734,5.19536913,5.38204010,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-14,5.12652736,5.16929252,5.34994939,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-15,5.06576469,5.06637834,5.25260089,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-16,5.03565246,5.04915721,5.24714010,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-19,5.05517947,5.10983381,5.31176037,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-20,5.08583705,5.09306272,5.26814795,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-21,5.11650147,5.10181720,5.27612266,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-22,4.90311301,4.91826682,5.10074631,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-23,4.95380231,4.95423570,5.14507541,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-26,4.90151188,4.97174170,5.13459479,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-27,4.91102017,4.95234364,5.11883998,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-28,4.88094542,5.00479254,5.19709251,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-29,4.81025068,4.92325569,5.12665276,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-10-30,4.77066967,4.85098706,5.09890104,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-02,4.81129879,4.83330406,5.05841091,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-03,4.83135295,4.87858958,5.10149639,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-04,4.78018476,4.81224879,5.04727066,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-05,4.64936522,4.73526322,5.00145708,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-06,4.69947400,4.77816321,5.01327599,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-09,4.74958758,4.79889419,5.02739580,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-10,4.90940693,4.92249292,5.11203823,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-12,5.08201112,5.06583226,5.22853227,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-13,5.12323397,5.10303539,5.28756311,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-16,5.05192133,5.05546968,5.26329098,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-17,5.01126770,5.03008396,5.24550701,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-18,4.99012092,4.99929560,5.20314698,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-19,4.90777963,4.96988770,5.17151556,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-20,4.75645220,4.81788900,5.05862596,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-23,4.69320460,4.82812316,5.04691666,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-24,4.67213304,4.78106389,5.03860411,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-25,4.66265618,4.73117509,4.97273803,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-27,4.77434349,4.82373250,5.06800498,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-11-30,4.84549560,4.83426412,5.04827854,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-01,4.99847057,4.98311505,5.18605675,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-02,5.00794169,5.00051530,5.19018985,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-03,5.01851330,5.01497882,5.20251718,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-04,4.91668382,4.93217583,5.13295634,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-07,4.90611487,4.92558289,5.13185839,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-08,4.95674256,4.92971497,5.12715725,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-09,4.86442886,4.83968813,5.02749989,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-10,4.86442886,4.83917032,5.03898547,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-11,4.79273394,4.78621168,4.98255867,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+2026-12-14,4.75162772,4.74235430,4.96299216,"U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
