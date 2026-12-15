@@ -7801,7 +7801,7 @@ function spxBuscarIndicePosterior(precios,fecha){
 }
 function spxVincularEventos(eventos,precios){
  return eventos.map(evento=>({...evento,indice:spxBuscarIndicePosterior(precios,evento.date)}))
-  .filter(evento=>evento.indice>=0&&evento.date>=precios[0].date);
+  .filter(evento=>evento.indice>=0);
 }
 function spxSimularEstrategia(eventos,mercado,compra,venta){
  if(!mercado||!mercado.precios||mercado.precios.length<2)return null;
