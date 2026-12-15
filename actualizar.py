@@ -8472,9 +8472,10 @@ def _derivar_forward_tesoro(curva):
 
     # BEY: tasa nominal anual con capitalización semestral.
     df_1y, df_2y, df_11y = descuentos[1], descuentos[3], descuentos[21]
-    df_5y, df_6y = descuentos[9], descuentos[11]
+    df_6y = descuentos[11]
     forward_1y = 2.0 * ((df_1y / df_2y) ** 0.5 - 1.0) * 100.0
-    forward_5y = 2.0 * ((df_5y / df_6y) ** 0.5 - 1.0) * 100.0
+    # UST5Y dentro de un año: rendimiento a cinco años entre t=1 y t=6.
+    forward_5y = 2.0 * ((df_1y / df_6y) ** (1.0 / 10.0) - 1.0) * 100.0
     forward_10y = 2.0 * ((df_1y / df_11y) ** (1.0 / 20.0) - 1.0) * 100.0
     if not all(np.isfinite(v) for v in (forward_1y, forward_5y, forward_10y)):
         raise ValueError("No se pudieron derivar forwards finitos desde la curva par del Tesoro.")
