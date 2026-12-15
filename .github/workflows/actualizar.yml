@@ -2,9 +2,9 @@ name: Actualizar cartera global
 
 on:
   schedule:
-    - cron: "30 21 * * *"     # 18:30 en Buenos Aires: revisión diaria después del cierre de EE. UU.
-    - cron: "30 23 * * *"     # 20:30 en Buenos Aires: segundo intento si faltan publicaciones nuevas
-    - cron: "30 0 * * *"      # 21:30 en Buenos Aires: último reintento del día
+    - cron: "45 21 * * *"    # 18:45 en Buenos Aires: primer corte, después del cierre de EE. UU.
+    - cron: "45 0 * * *"      # 21:45 en Buenos Aires: reintento nocturno
+    - cron: "45 12 * * *"     # 09:45 en Buenos Aires: recuperación matutina
   workflow_dispatch:           # ejecución manual desde la pestaña Actions; conviene hacerlo después del cierre
   push:
     paths:
@@ -13,7 +13,7 @@ on:
 permissions:
   contents: write
 concurrency:                   # nunca dos corridas a la vez
-  group: actualizar-v3
+  group: actualizar-datos-v4
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
           from zoneinfo import ZoneInfo
 
           saltar = False
-          if os.environ.get("EVENT_SCHEDULE") in ("30 23 * * *", "30 0 * * *"):
+          if os.environ.get("EVENT_SCHEDULE") == "45 0 * * *":
               try:
                   with open("docs/ultima_publicacion.json", encoding="utf-8") as archivo:
                       meta = json.load(archivo).get("meta", {})
@@ -139,6 +139,38 @@ jobs:
           narrativa = Path("docs/narrativa.json")
           if narrativa.is_file():
               json.loads(narrativa.read_text(encoding="utf-8"))
+          meta = datos.get("meta", {})
+          fuentes = meta.get("fuentes", {})
+          requeridas = (
+              "spy_efectiva", "qqq_efectiva", "brk_13f", "brk_13f_presentacion",
+              "brk_japon", "brk_efectivo", "brk_valorizacion_cierre",
+              "brk_resultados_corte", "factset_mercado", "factset_informe",
+              "factset_ultimo_chequeo", "ust1y", "ust10y", "tesoro_forward",
+          )
+          faltantes = [campo for campo in requeridas if not fuentes.get(campo)]
+          assert not faltantes, "Fechas efectivas ausentes: " + ", ".join(faltantes)
+          capturado = datetime.fromisoformat(meta["capturado_en"])
+          assert capturado.tzinfo is not None, "La captura no conserva zona horaria"
+          import actualizar
+          for campo, fuente in (
+              ("spy_efectiva", "SPY · State Street"),
+              ("qqq_efectiva", "QQQ · Invesco"),
+              ("ust1y", "UST1Y · FRED"),
+              ("ust10y", "UST10Y · FRED"),
+              ("tesoro_forward", "Curva forward · U.S. Treasury"),
+          ):
+              ruedas = 2 if campo != "spy_efectiva" else 1
+              actualizar.validar_vigencia_holdings(fuentes[campo], fuente, max_sesiones=ruedas)
+          for campo, fecha in fuentes.items():
+              if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(fecha or "")):
+                  assert datetime.strptime(fecha, "%Y-%m-%d").date() <= capturado.date(), f"{campo}: fecha futura"
+          print(json.dumps({
+              "capturado_en": meta["capturado_en"],
+              "fuentes": fuentes,
+              "brk_resultados": datos.get("BRK_FIN", {}).get("periodo"),
+              "factset": datos.get("SPX", {}).get("latest"),
+              "validacion": "fechas efectivas y vigencia comprobadas",
+          }, ensure_ascii=False, indent=2))
           print("Artefactos generados: HTML, payload, auditoría y narrativa validados.")
           PY
       - name: Publicar cambios

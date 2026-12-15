@@ -2941,7 +2941,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
-        def evaluar(consulta, momento, schedule="30 23 * * *"):
+        def evaluar(consulta, momento, schedule="45 0 * * *"):
             class RelojFijo(DateTime):
                 @classmethod
                 def now(cls, tz=None):
@@ -2982,8 +2982,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte), "skip=true")
         self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte), "skip=false")
         self.assertEqual(evaluar("11/12/26 21:10 (hora de Buenos Aires)", despues_del_corte), "skip=false")
-        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "30 0 * * *"), "skip=true")
-        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte, "30 0 * * *"), "skip=false")
+        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "45 0 * * *"), "skip=true")
+        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte, "45 0 * * *"), "skip=false")
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.pagina(app.renderizar_payload(app.leer_cache()))
@@ -3419,6 +3419,34 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 
 class GananciasSP500Tests(unittest.TestCase):
+
+    def test_percentiles_de_brecha_no_usan_datos_futuros(self):
+        serie = [
+            {"date": "1980-01-31", "source": "Yardeni", "brecha_ust1y_pp": 1.0, "ust1y_pct": 4.0},
+            {"date": "1980-04-30", "source": "Yardeni", "brecha_ust1y_pp": 3.0, "ust1y_pct": 4.1},
+            {"date": "1980-07-31", "source": "Yardeni", "brecha_ust1y_pp": 2.0, "ust1y_pct": 4.2},
+        ]
+        original = app.construir_estadisticos_brecha_sp500(serie)["series_ust1y"]
+        ampliada = app.construir_estadisticos_brecha_sp500(
+            serie + [
+                {"date": "1980-10-31", "source": "Yardeni", "brecha_ust1y_pp": 100.0, "ust1y_pct": 4.3}
+            ]
+        )["series_ust1y"]
+
+        self.assertEqual(len(original), 3)
+        self.assertEqual([x["count_total"] for x in original], [1, 2, 3])
+        self.assertAlmostEqual(original[1]["stats_total"]["p50"], 2.0)
+        self.assertAlmostEqual(original[1]["percentil"], 75.0)
+        for antes, despues in zip(original, ampliada[:3]):
+            for campo in ("date", "brecha_pp", "percentil", "p10", "p50", "p90", "mean"):
+                self.assertEqual(antes[campo], despues[campo])
+
+    def test_eje_ust_muestra_decimales_y_aclara_que_es_proyeccion(self):
+        source = leer_fuente_actualizar()
+        self.assertIn("tickformat:'.2f',dtick:0.05", source)
+        self.assertIn("proyección 12 meses", source)
+        self.assertIn("futura (%)", source)
+
 
     def test_descarga_ust1y_ust10y_y_deriva_forward_desde_curva_par_tesoro(self):
         with tempfile.TemporaryDirectory() as directorio:

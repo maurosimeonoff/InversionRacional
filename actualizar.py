@@ -4962,8 +4962,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
- <div class="nav-group"><div class="nav-heading">Noticias</div>
-  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="consultar publicaciones oficiales relevantes para SPY, QQQ y Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Noticias</span></button>
+ <div class="nav-group"><div class="nav-heading">Narrativa</div>
+  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="consultar publicaciones oficiales relevantes para SPY, QQQ y Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Narrativa</span></button>
  </div>
  <div class="nav-bottom" aria-label="Preferencias">
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
@@ -5040,7 +5040,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 </section>
 <section id="p7" class="view narrativa-view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
- <div class="narrativa-head"><h1>Noticias de cartera</h1><div class="sub">Publicaciones oficiales · SPY · QQQ · BRK · últimas 24 horas</div></div>
+ <div class="narrativa-head"><h1>Narrativa de cartera</h1><div class="sub">Publicaciones oficiales · SPY · QQQ · BRK · últimas 24 horas</div></div>
  <div id="narrativaState" class="narrativa-state" role="status" aria-live="polite"></div>
  <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Exposición</th><th>Hecho oficial</th><th>Organismo</th><th>Publicado</th></tr></thead><tbody id="narrativaRows"></tbody></table></div>
  <footer id="narrativaFoot" class="narrativa-foot"></footer>
@@ -7480,6 +7480,11 @@ function drawSPX(){
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const brechaProjection=showProjection?(SPX.brecha_projection||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r[brechaKey]))):[];
  const forwardRateRows=brechaProjection.filter(r=>r[tasaKey]!==null&&r[tasaKey]!==undefined&&Number.isFinite(Number(r[tasaKey])));
+ const forwardRateValues=forwardRateRows.map(r=>Number(r[tasaKey])).filter(Number.isFinite);
+ const forwardRateMin=forwardRateValues.length?Math.min(...forwardRateValues):null;
+ const forwardRateMax=forwardRateValues.length?Math.max(...forwardRateValues):null;
+ const forwardRatePad=forwardRateValues.length?Math.max(0.025,(forwardRateMax-forwardRateMin)*0.25):null;
+ const forwardRateRange=forwardRateValues.length?[forwardRateMin-forwardRatePad,forwardRateMax+forwardRatePad]:undefined;
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
@@ -7562,7 +7567,7 @@ function drawSPX(){
   const fechaForward=SPX.forward_curve?.date||'s/d';
   traces.push({uid:'ust-projection',x:forwardRateRows.map(r=>r.date),y:forwardRateRows.map(r=>Number(r[tasaKey])),
    customdata:forwardRateRows.map(()=>[fuenteForward,fechaForward]),
-   name:'UST'+tenor.toUpperCase(),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
+   name:'UST'+tenor.toUpperCase()+' · proyección 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
    line:{color:'#F2C14E',width:2,dash:'dot'},
    hovertemplate:'UST'+tenor.toUpperCase()+' proyectada: %{y:.2f}%<br>Curva al: %{customdata[1]}<br>Fuente: %{customdata[0]}<extra></extra>'});
  }
@@ -7602,7 +7607,7 @@ function drawSPX(){
   xaxis:{type:'date',domain:[0,0.84],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
   yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,title:{text:'UST'+tenor.toUpperCase()+' (%)',font:{size:11,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:10,color:'#F2C14E'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,range:forwardRateRange,title:{text:'UST'+tenor.toUpperCase()+' · futura (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.2f',dtick:0.05,ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-ganancias-v1'
@@ -10421,7 +10426,7 @@ def preparar_datos_sp500(refrescar=False):
 
 def actualizar_fila_fecha_sp500(payload):
     payload["fechas"] = re.sub(
-        r"<tr><td>S(?:&amp;|&)P 500 · (?:FactSet|Ganancias esperadas)</td>.*?</tr>",
+        r"<tr><td>S(?:&amp;|&)P 500 · (?:FactSet|Ganancias esperadas|valuación y retorno del precio)</td>.*?</tr>",
         "",
         payload["fechas"],
         flags=re.I,
@@ -10988,7 +10993,36 @@ async def construir():
         "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
     comparativa = metodologia_comparativa()
-    meta = dict(w=w, consulta=AHORA.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)", otro=(Otro_activo or "").strip().upper())
+    def fecha_iso_spx(valor):
+        try:
+            return datetime.strptime(str(valor), "%d/%m/%Y").date().isoformat() if valor else None
+        except (TypeError, ValueError):
+            return None
+
+    fuentes = {
+        "spy_efectiva": S.get("fecha"),
+        "qqq_efectiva": Q.get("fecha"),
+        "brk_13f": B.get("f13"),
+        "brk_13f_presentacion": B.get("f13p"),
+        "brk_japon": B.get("japon_fecha"),
+        "brk_efectivo": B.get("fecha_efectivo"),
+        "brk_valorizacion_cierre": cierre,
+        "brk_resultados_corte": BRK_FIN.get("corte"),
+        "factset_mercado": fecha_iso_spx(SPX.get("latest")),
+        "factset_informe": fecha_iso_spx(SPX.get("report_date")),
+        "factset_ultimo_chequeo": fecha_iso_spx(SPX.get("updated")),
+        "ust1y": (SPX.get("ust1y_series") or [{}])[-1].get("date"),
+        "ust10y": (SPX.get("ust10y_series") or [{}])[-1].get("date"),
+        "tesoro_forward": (SPX.get("forward_curve") or {}).get("date"),
+    }
+    captura = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
+    meta = dict(
+        w=w,
+        consulta=captura.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)",
+        capturado_en=captura.isoformat(timespec="seconds"),
+        fuentes=fuentes,
+        otro=(Otro_activo or "").strip().upper(),
+    )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, SPX=SPX, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
                     subs=subs_h, titulo_privados=titulo_privados)

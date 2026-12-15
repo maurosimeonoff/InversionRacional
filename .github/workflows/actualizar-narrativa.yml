@@ -1,4 +1,4 @@
-name: Actualizar noticias oficiales
+name: Actualizar Narrativa oficial
 
 on:
   push:
@@ -9,6 +9,7 @@ on:
       - .github/workflows/actualizar-narrativa.yml
   schedule:
     - cron: "13 12 * * *"  # 09:13 en Buenos Aires
+    - cron: "43 13 * * *"  # 10:43 en Buenos Aires: reintento matutino
     - cron: "13 21 * * *"  # 18:13 en Buenos Aires
   workflow_dispatch:
 

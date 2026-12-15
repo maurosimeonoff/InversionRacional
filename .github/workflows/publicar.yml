@@ -37,7 +37,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'actualizar-v3' }}
+  group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'publicar-interfaz-main' }}
   cancel-in-progress: true
 
 jobs:
@@ -60,17 +60,6 @@ jobs:
       - run: pip install -q -r requirements-ci.txt
       - name: Limpiar artefactos previos
         run: git checkout -- docs data
-      - name: Actualizar UST1Y/UST10Y y curva forward
-        run: |
-          python - <<'PY'
-          import os
-          import actualizar
-          error = actualizar.actualizar_tasa_ust10y_sp500()
-          if error and not os.path.isfile(actualizar.SP500_UST10Y_CSV):
-              raise SystemExit(error)
-          if error:
-              print(error)
-          PY
       - name: Pruebas unitarias
         run: python -m unittest discover -s tests -p "test_[!w]*.py"
       - name: Generar sitio antes de las pruebas de navegador
