@@ -7771,10 +7771,12 @@ function spxPrepararEventos(tenor,ventana,precios){
   if(!Number.isFinite(percentil))continue;
   const p0=spxBuscarFecha(precios,fila.date),p1=spxBuscarFecha(precios,spxFechaMas12Meses(fila.date));
   const tasa=spxBuscarFechaAnterior(tasas,fila.date);
-  if(!p0||!p1||!tasa||!(p0.value>0)||!(p1.value>0))continue;
+  if(!p0||!p1||!tasa||!(p0.value>0)||!(p1.value>0)){
+   salida.push({date:fila.date,percentil,spy:NaN,cash:NaN});continue;
+  }
   // Antes del inicio de SPY se usa el nivel de precio de ^GSPC; desde SPY, su índice de retorno total neto de dividendos.
   const spy=(p1.value/p0.value-1)*100,cash=(Math.pow(1+tasa.rate/100,1)-1)*100;
-  if(Number.isFinite(spy)&&Number.isFinite(cash))salida.push({date:fila.date,percentil,spy,cash});
+  salida.push({date:fila.date,percentil,spy,cash});
  }
  return salida;
 }
@@ -7782,7 +7784,7 @@ function spxEvaluarEventos(eventos,compra,venta){
  let anterior=null,sumaEstrategia=0,sumaSpy=0,sumaCash=0,n=0,nCompra=0,nVenta=0;
  for(const evento of eventos){
   const tipo=evento.percentil>=compra?'Compra':evento.percentil<=venta?'Venta':null;
-  if(tipo&&tipo!==anterior){
+  if(tipo&&tipo!==anterior&&Number.isFinite(evento.spy)&&Number.isFinite(evento.cash)){
    const estrategia=tipo==='Compra'?evento.spy:evento.cash;
    sumaEstrategia+=estrategia;sumaSpy+=evento.spy;sumaCash+=evento.cash;n++;
    if(tipo==='Compra')nCompra++;else nVenta++;
