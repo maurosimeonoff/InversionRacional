@@ -487,7 +487,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertNotIn("MIN_OPERACIONES", source)
         self.assertNotIn("diferencialMedio", source)
         self.assertIn("38.416 combinaciones", source)
-        self.assertIn("celda('Diferencial compuesto total vs. SPY'", source)
+        self.assertIn("celda('Δ compuesto vs. SPY'", source)
         self.assertNotIn("Diferencial compuesto medio por operación", source)
         self.assertNotIn("spxFechaMas12Meses", source)
         self.assertNotIn("12 meses por episodio", source)
