@@ -477,12 +477,15 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["r"]["operaciones"], 0)
         self.assertEqual(datos["r"]["cambios"], [])
 
-    def test_optimo_maximiza_diferencial_compuesto_medio_y_exige_dos_operaciones(self):
+    def test_optimo_maximiza_solo_el_diferencial_compuesto_total_vs_spy(self):
         source = leer_fuente_actualizar()
-        self.assertIn("r.operaciones<2", source)
-        self.assertIn("r.diferencialMedio>mejor.diferencialMedio", source)
+        self.assertIn("r.diferencial>mejor.diferencial", source)
+        self.assertIn("!Number.isFinite(r.diferencial)", source)
+        self.assertNotIn("r.operaciones<2", source)
+        self.assertNotIn("diferencialMedio", source)
         self.assertIn("SPX_FRICCION=0.001815", source)
         self.assertIn("celda('Operaciones completas'", source)
+        self.assertNotIn("Diferencial compuesto medio por operación", source)
         self.assertNotIn("spxFechaMas12Meses", source)
         self.assertNotIn("12 meses por episodio", source)
 
