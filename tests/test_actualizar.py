@@ -391,7 +391,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_backtest_agrupa_meses_consecutivos_y_compara_accion_con_spy_y_efectivo(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxEvaluarEventos(eventos,compra,venta){")
-        fin = source.index("\\nfunction spxCagrHistorico", inicio)
+        fin = source.index("\nfunction spxCagrHistorico", inicio)
         funcion = source[inicio:fin]
         eventos = [
             {"date": "2020-01-31", "percentil": 90, "spy": 15, "cash": 2},
@@ -422,7 +422,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_empalma_spx_antes_de_spy_y_rebasa_spy_con_retorno_total(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxPrecioBacktest(){")
-        fin = source.index("\\nfunction spxBuscarFecha", inicio)
+        fin = source.index("\nfunction spxBuscarFecha", inicio)
         funcion = source[inicio:fin]
         script = (
             "const SPX={price_series:["
