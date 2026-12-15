@@ -1150,6 +1150,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
+#w #p6 .spx-efficiency{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:0 0 auto;padding:5px 7px;border:1px solid #34243F;border-radius:7px;background:rgba(21,17,27,.72);font:10px/1.25 var(--font-ui),sans-serif;color:#D6CDDF}
+#w #p6 .spx-efficiency>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+#w #p6 .spx-efficiency span{color:#AFA2BA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#w #p6 .spx-efficiency b{font-size:12px;color:#F5F0FA;font-variant-numeric:tabular-nums}
+#w #p6 .spx-efficiency b.positive{color:#69D69B}
+#w #p6 .spx-efficiency b.negative{color:#FF8585}
+#w #p6 .spx-efficiency .eff-note{grid-column:1/-1;color:#AFA2BA;font-size:9px}
+@media(max-width:760px){#w #p6 .spx-efficiency{grid-template-columns:repeat(2,minmax(0,1fr));font-size:11px}}
 #w #p6 #spxCombined{flex:1 1 0%;width:calc(100% + 18px);max-width:none;margin-left:-9px;height:100%;min-height:0}
 @media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
 @media(max-width:760px){
@@ -2199,9 +2207,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
   <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
+  <button type="button" id="spxOptimo" title="Busca los umbrales, la tasa y la ventana con mayor excedente medio frente a SPY">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div> </div>
+ <div id="spxEfficiency" class="spx-efficiency" aria-live="polite"></div>
  <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia futura del S&amp;P 500, Brecha y tasas UST 1Y, UST 5Y, UST 10Y o 0%, con proyección"></div>
 </section>
 
@@ -4606,6 +4616,7 @@ function conectarControlesSPX(){
   marcarPreferenciaSPX();if(tab===6)drawSPX();
  });
  $('spxEstablecer').addEventListener('click',guardarPreferenciaSPX);
+ $('spxOptimo').addEventListener('click',optimizarParametrosSPX);
 }
 conectarControlesSPX();
 function renderSPX(){
@@ -4634,6 +4645,7 @@ function renderSPX(){
 function drawSPX(){
  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
  const parametros=valoresParametrosSPX(),tenor=parametros.tenor;
+ renderSPXEfficiency();
  const tasaKey=tenor==='0'?'ust_pct':tenor==='1y'?'ust1y_pct':tenor==='5y'?'ust5y_pct':'ust10y_pct';
  const brechaKey=tenor==='0'?'rendimiento_ganancias_pct':tenor==='1y'?'brecha_ust1y_pp':tenor==='5y'?'brecha_ust5y_pp':'brecha_ust10y_pp';
  const bandKey=tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
@@ -4897,6 +4909,118 @@ function drawSPX(){
   });
  }
 }
+
+function spxPrecioBacktest(){
+ const indice=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
+  .map(r=>({date:r.date,value:Number(r.price)})).sort((a,b)=>a.date.localeCompare(b.date));
+ const activo=PX&&PX.a&&PX.a.SPY,fechas=PX&&PX.f;
+ if(!activo||!Array.isArray(activo.v)||!Array.isArray(fechas)||!activo.v.length)return indice;
+ const inicio=fechas[activo.s],base=indice.filter(r=>r.date<inicio).slice(-1)[0],primero=Number(activo.v[0]);
+ if(!base||!(primero>0))return indice;
+ const combinado=indice.filter(r=>r.date<inicio);
+ for(let i=0;i<activo.v.length;i++){
+  const valor=Number(activo.v[i]),fecha=fechas[activo.s+i];
+  if(fecha&&Number.isFinite(valor)&&valor>0)combinado.push({date:fecha,value:base.value*valor/primero});
+ }
+ return combinado.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function spxBuscarFecha(filas,fecha){
+ let lo=0,hi=filas.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(filas[mid].date<fecha)lo=mid+1;else hi=mid;}
+ return lo<filas.length?filas[lo]:null;
+}
+function spxFechaMas12Meses(fecha){
+ const [y,m,d]=fecha.split('-').map(Number),ultimo=new Date(Date.UTC(y+1,m,0)).getUTCDate();
+ return new Date(Date.UTC(y+1,m-1,Math.min(d,ultimo))).toISOString().slice(0,10);
+}
+function spxPrepararEventos(tenor,ventana,precios){
+ const clave=tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
+ const filas=(SPX.brecha_band&&SPX.brecha_band[clave]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const tasas=(SPX.ust1y_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.ust1y_pct)))
+  .map(r=>({date:r.date,rate:Number(r.ust1y_pct)})).sort((a,b)=>a.date.localeCompare(b.date));
+ const salida=[];
+ for(const fila of filas){
+  const st=fila['stats_'+ventana],percentil=st&&st.percentil!==null&&st.percentil!==undefined?Number(st.percentil):NaN;
+  if(!Number.isFinite(percentil))continue;
+  const p0=spxBuscarFecha(precios,fila.date),p1=spxBuscarFecha(precios,spxFechaMas12Meses(fila.date));
+  const tasa=spxBuscarFecha(tasas,fila.date);
+  if(!p0||!p1||!tasa||!(p0.value>0)||!(p1.value>0))continue;
+  // Antes del inicio de SPY se usa el nivel de precio de ^GSPC; desde SPY, su índice de retorno total neto de dividendos.
+  const spy=(p1.value/p0.value-1)*100,cash=(Math.pow(1+tasa.rate/100,1)-1)*100;
+  if(Number.isFinite(spy)&&Number.isFinite(cash))salida.push({date:fila.date,percentil,spy,cash});
+ }
+ return salida;
+}
+function spxEvaluarEventos(eventos,compra,venta){
+ let anterior=null,sumaEstrategia=0,sumaSpy=0,sumaCash=0,n=0,nCompra=0,nVenta=0;
+ for(const evento of eventos){
+  const tipo=evento.percentil>=compra?'Compra':evento.percentil<=venta?'Venta':null;
+  if(tipo&&tipo!==anterior){
+   const estrategia=tipo==='Compra'?evento.spy:evento.cash;
+   sumaEstrategia+=estrategia;sumaSpy+=evento.spy;sumaCash+=evento.cash;n++;
+   if(tipo==='Compra')nCompra++;else nVenta++;
+  }
+  anterior=tipo;
+ }
+ if(!n)return null;
+ const estrategia=sumaEstrategia/n,spy=sumaSpy/n,cash=sumaCash/n;
+ return {n,nCompra,nVenta,estrategia,spy,cash,excedente:estrategia-spy,spyVsCash:spy-cash};
+}
+function spxCagrHistorico(precios){
+ if(precios.length<2)return NaN;
+ const a=precios[0],b=precios[precios.length-1],dias=(Date.parse(b.date)-Date.parse(a.date))/864e5;
+ return dias>0? (Math.pow(b.value/a.value,365.25/dias)-1)*100:NaN;
+}
+function spxFmtPct(valor){
+ return Number.isFinite(valor)?(valor>0?'+':'')+valor.toFixed(1)+'%':'s/d';
+}
+function renderSPXEfficiency(){
+ const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
+ const p=valoresParametrosSPX(),precios=spxPrecioBacktest();
+ const eventos=spxPrepararEventos(p.tenor,p.statsWindow,precios);
+ const r=spxEvaluarEventos(eventos,p.cheapPct,p.expensivePct),cagr=spxCagrHistorico(precios);
+ if(!r){
+  nodo.innerHTML='<div><span>Evaluación a 12 meses</span><b>s/d</b></div><div class="eff-note">No hay episodios con 12 meses completos y tasa UST 1Y disponible.</div>';
+  return;
+ }
+ const celda=(titulo,valor,clase='')=>'<div><span>'+titulo+'</span><b class="'+clase+'">'+valor+'</b></div>';
+ const tono=v=>v>0?'positive':v<0?'negative':'';
+ nodo.innerHTML=
+  celda('Estrategia · promedio',spxFmtPct(r.estrategia))+
+  celda('SPY · promedio',spxFmtPct(r.spy))+
+  celda('Efectivo · UST 1Y',spxFmtPct(r.cash))+
+  celda('Excedente vs. SPY',spxFmtPct(r.excedente),tono(r.excedente))+
+  celda('SPY · comprar y mantener',spxFmtPct(cagr))+
+  '<div class="eff-note">12 meses por episodio · '+r.n+' episodios ('+r.nCompra+' Compra / '+r.nVenta+' Venta) · SPY incluye dividendos reinvertidos netos; antes de 1993, ^GSPC es aproximación de precio.</div>';
+}
+function optimizarParametrosSPX(){
+ if(!SPX||!SPX.brecha_band)return;
+ const precios=spxPrecioBacktest(),tenores=['0','1y','5y','10y'],ventanas=['total','1y','5y','10y'];
+ let mejor=null;
+ for(const tenor of tenores)for(const ventana of ventanas){
+  const eventos=spxPrepararEventos(tenor,ventana,precios);
+  for(let compra=51;compra<=99;compra++)for(let venta=1;venta<=49;venta++){
+   if(venta>=compra)continue;
+   const r=spxEvaluarEventos(eventos,compra,venta);
+   if(!r||r.n<8||r.nCompra<2||r.nVenta<2)continue;
+   if(!mejor||r.excedente>mejor.excedente+1e-9||
+      (Math.abs(r.excedente-mejor.excedente)<1e-9&&r.n>mejor.n)){
+    mejor={...r,tenor,ventana,compra,venta};
+   }
+  }
+ }
+ if(!mejor){
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay al menos 8 episodios completos (2 de Compra y 2 de Venta) para comparar sin sesgo de muestra.</div>';
+  return;
+ }
+ $('spxCheapPct').value=String(mejor.compra);
+ $('spxExpensivePct').value=String(mejor.venta);
+ $('spxUstTenor').value=mejor.tenor;
+ $('spxStatsWindow').value=mejor.ventana;
+ marcarPreferenciaSPX();
+ drawSPX();
+}
+
 function resizeSPX(){
  const graph=$('spxCombined');
  if(!graph||!graph._fullLayout||typeof Plotly==='undefined'||!Plotly.Plots)return;
