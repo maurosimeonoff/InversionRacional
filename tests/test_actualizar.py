@@ -3472,7 +3472,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("uid:'ust-projection'", source)
         self.assertIn("proyección 12 meses", source)
         self.assertIn("Tasa '+tenor.toUpperCase()", source)
-        self.assertIn("value=\\"5y\\">UST 5Y", source)
+        self.assertIn('value="5y">UST 5Y', source)
         self.assertIn("fwd_ust5y_1y_pct", source)
         self.assertIn("series_ust5y", source)
         self.assertNotIn("shapes.push({type:'rect'", source)
