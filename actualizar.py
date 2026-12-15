@@ -7870,7 +7870,7 @@ function spxRetornosAnualizados(tenor){
 }
 function renderSPXCoverage(){
  const meta=SPX||{},p=valoresParametrosSPX(),retornos=spxRetornosAnualizados(p.tenor);
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · '+(p.tenor==='0'?'0%':'UST '+p.tenor.toUpperCase()+' '+spxFmtPct(retornos.bonos)):'';
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · '+(p.tenor==='0'?'0%':'UST '+p.tenor.toUpperCase()+' '+spxFmtPct(retornos.bonos)):'';
 }
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
@@ -7878,7 +7878,7 @@ function renderSPXEfficiency(){
  const mercado=spxPrepararMercado(p.tenor,precios),eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
  if(!r){
-  nodo.innerHTML='<div><span>Diferencial compuesto vs. SPY</span><b>s/d</b></div><div class="eff-note">No hay operaciones completas con datos suficientes en el período seleccionado.</div>';
+  nodo.innerHTML='<div><span>Δ compuesto vs. SPY</span><b>s/d</b></div><div class="eff-note">No hay operaciones completas con datos suficientes en el período seleccionado.</div>';
   return;
  }
  const celda=(titulo,valor,clase='')=>'<div><span>'+titulo+'</span><b class="'+clase+'">'+valor+'</b></div>';
