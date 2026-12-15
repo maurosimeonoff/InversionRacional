@@ -3485,7 +3485,7 @@ class GananciasSP500Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directorio:
             ruta = os.path.join(directorio, "ust.csv")
             ruta_forward = os.path.join(directorio, "forward.csv")
-            fechas10 = pd.date_range("1979-01-01", app.AHORA.date(), freq="B")
+            fechas10 = pd.date_range("1979-01-02", app.AHORA.date(), freq="B")
             fechas1 = pd.date_range("1981-01-01", app.AHORA.date(), freq="B")
             par = {columna: "4.00" for columna in app.SP500_TREASURY_TENORS.values()}
             nodos = "".join(f"<d:{campo}>{valor}</d:{campo}>" for campo, valor in {
