@@ -37,7 +37,7 @@ FEEDS = [
     {"name": "BLS · Indicadores", "kind": "rss", "scope": "SPY · QQQ · BRK",
      "url": "https://blsmon1.bls.gov/feed/bls_latest.rss"},
     {"name": "Nasdaq · Relaciones con inversores", "kind": "nasdaq_html", "scope": "QQQ",
-     "url": "https://ir.nasdaq.com/news-and-events/press-releases?mobile=1&page=1"},
+     "url": "https://nasdaqinc.gcs-web.com/news-and-events/press-releases"},
     {"name": "NVIDIA · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
      "url": "https://nvidianews.nvidia.com/cats/press_release.xml"},
     {"name": "Meta · Relaciones con inversores", "kind": "rss_company", "scope": "SPY · QQQ",
@@ -210,10 +210,11 @@ def make_rss_item(entry, feed, now):
 
 class OfficialListingParser(HTMLParser):
     """Extrae listados de comunicados oficiales con fecha y enlace explícitos."""
-    def __init__(self, kind, now):
+    def __init__(self, kind, now, base_url=""):
         super().__init__(convert_charrefs=True)
         self.kind = kind
         self.now = now
+        self.base_url = base_url
         self.in_anchor = False
         self.anchor_href = ""
         self.anchor_text = []
@@ -290,7 +291,7 @@ class OfficialListingParser(HTMLParser):
         elif self.kind == "nasdaq_html" and self.pending_date and href:
             title = clean(getattr(self, "pending_title", ""))
             if title:
-                self._append(title, self.pending_date, urljoin("https://ir.nasdaq.com", href), "QQQ", "Nasdaq · Relaciones con inversores")
+                self._append(title, self.pending_date, urljoin(self.base_url or "https://nasdaqinc.gcs-web.com/", href), "QQQ", "Nasdaq · Relaciones con inversores")
             self.pending_date = None
             self.pending_title = ""
         self.anchor_href = ""
@@ -317,7 +318,7 @@ class OfficialListingParser(HTMLParser):
 
 
 def parse_official_html(feed, content, now):
-    parser = OfficialListingParser(feed["kind"], now)
+    parser = OfficialListingParser(feed["kind"], now, feed["url"])
     parser.feed(content.decode("utf-8", errors="replace") if isinstance(content, bytes) else content)
     return parser.items
 
