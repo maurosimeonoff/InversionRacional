@@ -21,7 +21,8 @@ import actualizar as app
 
 
 def leer_fuente_actualizar():
-    with open(app.__file__, encoding="utf-8") as archivo:
+    ruta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "actualizar.py")
+    with open(ruta, encoding="utf-8") as archivo:
         return archivo.read()
 
 
