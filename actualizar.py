@@ -7865,7 +7865,7 @@ function renderSPXEfficiency(){
  const celda=(titulo,valor,clase='')=>'<div><span>'+titulo+'</span><b class="'+clase+'">'+valor+'</b></div>';
  const tono=v=>v>0?'positive':v<0?'negative':'';
  const tenor=p.tenor==='0'?'0%':'UST '+p.tenor.toUpperCase();
- const ventana=({total:'Total histórico',1y:'Ventana móvil 1 año',5y:'Ventana móvil 5 años',10y:'Ventana móvil 10 años'})[p.statsWindow];
+ const ventana=({total:'Total histórico','1y':'Ventana móvil 1 año','5y':'Ventana móvil 5 años','10y':'Ventana móvil 10 años'})[p.statsWindow];
  const operaciones=r.detalle.map((op,i)=>
   '<span>'+(i+1)+'. Venta '+dateLabelSPX(op.venta)+' → Compra '+dateLabelSPX(op.compra)+(op.cierreFinal?' · cierre final':'')+'</span>'
  ).join(' · ');
