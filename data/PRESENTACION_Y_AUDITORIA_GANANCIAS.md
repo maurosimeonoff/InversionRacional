@@ -16,7 +16,7 @@ La fecha de precio y tasa siempre es un cierre verificable compartido por ^GSPC 
 
 El cursor unificado muestra una sola fecha y valores nominales. Las proyecciones de precio, ganancia futura, Brecha y tasa se extienden doce meses desde el último dato disponible. Precio y EPS proyectados continúan en punteado con el color de su serie realizada. La tasa UST real diaria continúa desde su último dato observado con el mismo color y pasa a punteado al enlazarse con el forward implícito derivado de la curva par diaria del U.S. Treasury. Este criterio se aplica a UST1Y, UST5Y y UST10Y. La Brecha mantiene el mismo color entre realizado y proyectado; percentiles y mediana se mantienen punteados y extienden su trayectoria calculada con precio, EPS y tasa proyectados. No se muestra media histórica.
 
-La aplicación toma los rendimientos par oficiales, interpola linealmente entre vencimientos y reconstruye factores de descuento por bootstrap con cupones semestrales. Deriva 1Y–2Y para UST1Y, 5Y–6Y para UST5Y y 1Y–11Y para UST10Y. Es una aproximación propia: el Tesoro publica tasas par (no forwards ni una curva diaria cero cupón) y su metodología oficial utiliza una interpolación monotone-convex distinta; la tasa derivada no es una previsión oficial.
+La aplicación toma los rendimientos par oficiales, interpola linealmente entre vencimientos y reconstruye factores de descuento por bootstrap con cupones semestrales. Deriva 1Y–2Y para UST1Y, 1Y–6Y para UST5Y y 1Y–11Y para UST10Y. Es una aproximación propia: el Tesoro publica tasas par (no forwards ni una curva diaria cero cupón) y su metodología oficial utiliza una interpolación monotone-convex distinta; la tasa derivada no es una previsión oficial.
 
 ## Fuente de verdad
 
