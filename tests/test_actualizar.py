@@ -402,9 +402,9 @@ class GananciasEficienciaTests(unittest.TestCase):
         ]
         eventos = [
             {"date": "2019-12-31", "percentil": 95},  # Verde previa: no genera operación.
-            {"date": "2020-01-01", "percentil": 10},  # Primera roja: SPY -> bono al día siguiente.
+            {"date": "2020-01-01", "percentil": 10},  # Primera roja: SPY -> bono al cierre de la señal.
             {"date": "2020-01-02", "percentil": 50},  # Zona intermedia: conserva bono.
-            {"date": "2020-01-03", "percentil": 90},  # Verde: bono -> SPY al día siguiente.
+            {"date": "2020-01-03", "percentil": 90},  # Verde: bono -> SPY al cierre de la señal.
         ]
         mercado = {"precios": precios, "indiceBonos": [1, 1, 1, 1, 1], "tenor": "0"}
         script = (
@@ -451,7 +451,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_varias_senales_entre_cierres_se_resuelven_con_la_ultima_senal_operable(self):
         source = leer_fuente_actualizar()
         inicio = source.index("const SPX_FRICCION=")
-        fin = source.index("\\nfunction spxFmtPct", inicio)
+        fin = source.index("\nfunction spxFmtPct", inicio)
         funciones = source[inicio:fin]
         precios = [
             {"date": "2020-01-31", "value": 100},
