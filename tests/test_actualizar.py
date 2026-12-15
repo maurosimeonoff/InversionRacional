@@ -445,7 +445,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_backtest_usa_ultima_ust1y_disponible_sin_datos_futuros(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxBuscarFecha(filas,fecha){")
-        fin = source.index("\\nfunction spxCagrHistorico", inicio)
+        fin = source.index("\nfunction spxCagrHistorico", inicio)
         funciones = source[inicio:fin]
         script = (
             "const SPX={brecha_band:{series_0:["
