@@ -2197,7 +2197,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="spx-signals" role="group" aria-label="Parámetros de Brecha">
   <label title="Percentil desde el que se activa Compra">Compra ≥ <input type="number" id="spxCheapPct" min="51" max="99" step="1" value="80" aria-label="Percentil límite de Compra"></label>
   <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
-  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="10y" selected>UST 10Y</option><option value="5y">UST 5Y</option><option value="1y">UST 1Y</option><option value="0">0%</option></select></label>
+  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
@@ -2326,9 +2326,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='87035b33242d68e966564215d8cdbe8772d7ec7a31429d7c430de0e5a949cbfd';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=87035b33242d68e966564215d8cdbe8772d7ec7a31429d7c430de0e5a949cbfd';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=87035b33242d68e966564215d8cdbe8772d7ec7a31429d7c430de0e5a949cbfd';
+const PAYLOAD_SHA256='3be451475dafeedab4f03a58f81ae5dc8f6f3412a93d5b615c2df5febceb5d12';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=3be451475dafeedab4f03a58f81ae5dc8f6f3412a93d5b615c2df5febceb5d12';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=3be451475dafeedab4f03a58f81ae5dc8f6f3412a93d5b615c2df5febceb5d12';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -4707,32 +4707,37 @@ function drawSPX(){
   {uid:'earnings-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'ganancia',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
  const shapes=[];
- // Sombreado dinámico entre la Brecha y sus umbrales históricos: rojo (Venta) y verde (Compra).
- const cuantiloZona=(valores,p)=>{
-  if(!valores.length)return null;
-  const orden=valores.slice().sort((a,b)=>a-b),pos=(orden.length-1)*p,base=Math.floor(pos),resto=pos-base;
-  return orden[base]+(orden[Math.min(base+1,orden.length-1)]-orden[base])*resto;
- };
- if(bandRows.length>1){
-  const zonas=bandRows.map(r=>{
-   const corte=parametros.statsWindow==='total'?null:new Date(r.date+'T00:00:00Z');
-   if(corte)corte.setUTCFullYear(corte.getUTCFullYear()-(parametros.statsWindow==='1y'?1:parametros.statsWindow==='5y'?5:10));
-   const corteISO=corte?corte.toISOString().slice(0,10):null;
-   const muestra=allBandRows.filter(h=>h.date<=r.date&&(!corteISO||h.date>corteISO)).map(h=>Number(h.brecha_pp));
-   const actual=Number(r.brecha_pp);
-   return {date:r.date,actual,lower:cuantiloZona(muestra,parametros.expensivePct/100),upper:cuantiloZona(muestra,parametros.cheapPct/100)};
+ // Señales simples: franjas verticales de alto completo cuando el percentil histórico
+ // de la Brecha cruza el umbral configurado. Rojo = Venta; verde = Compra.
+ if(bandRows.length){
+  let activa=null;
+  const cerrarFranja=()=>{
+   if(!activa)return;
+   shapes.push({
+    type:'rect',xref:'x',yref:'paper',x0:activa.desde,x1:activa.hasta,y0:0,y1:1,
+    fillcolor:activa.tipo==='venta'?'rgba(239,98,98,0.16)':'rgba(69,193,122,0.16)',
+    line:{width:0},layer:'below'
+   });
+   activa=null;
+  };
+  bandRows.forEach((r,i)=>{
+   const estadistico=r['stats_'+parametros.statsWindow];
+   const bruto=estadistico&&estadistico.percentil;
+   const percentil=bruto===null||bruto===undefined||bruto===''?NaN:Number(bruto);
+   const tipo=Number.isFinite(percentil)&&percentil<=parametros.expensivePct?'venta'
+    :Number.isFinite(percentil)&&percentil>=parametros.cheapPct?'compra':null;
+   let hasta=bandRows[i+1]?.date;
+   if(!hasta){
+    const fin=new Date(r.date+'T00:00:00Z');fin.setUTCMonth(fin.getUTCMonth()+1);
+    hasta=fin.toISOString().slice(0,10);
+   }
+   if(tipo&&activa&&activa.tipo===tipo&&activa.hasta===r.date)activa.hasta=hasta;
+   else{
+    cerrarFranja();
+    if(tipo)activa={tipo,desde:r.date,hasta};
+   }
   });
-  const fechasZona=zonas.map(r=>r.date);
-  const baja=zonas.map(r=>r.lower!==null&&r.lower!==undefined&&Number.isFinite(r.lower)&&r.actual<=r.lower);
-  const alta=zonas.map(r=>r.upper!==null&&r.upper!==undefined&&Number.isFinite(r.upper)&&r.actual>=r.upper);
-  if(baja.some(Boolean)){
-   traces.push({uid:'expensive-zone-threshold',x:fechasZona,y:zonas.map((r,i)=>baja[i]?r.lower:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'expensive-band',showlegend:false,connectgaps:false,line:{width:0},hoverinfo:'skip'});
-   traces.push({uid:'expensive-zone-fill',x:fechasZona,y:zonas.map((r,i)=>baja[i]?r.actual:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'expensive-band',showlegend:false,connectgaps:false,fill:'tonexty',fillcolor:'rgba(239,98,98,0.17)',line:{width:0},hoverinfo:'skip'});
-  }
-  if(alta.some(Boolean)){
-   traces.push({uid:'cheap-zone-threshold',x:fechasZona,y:zonas.map((r,i)=>alta[i]?r.upper:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'cheap-band',showlegend:false,connectgaps:false,line:{width:0},hoverinfo:'skip'});
-   traces.push({uid:'cheap-zone-fill',x:fechasZona,y:zonas.map((r,i)=>alta[i]?r.actual:null),type:'scatter',mode:'lines',yaxis:'y2',legendgroup:'cheap-band',showlegend:false,connectgaps:false,fill:'tonexty',fillcolor:'rgba(69,193,122,0.17)',line:{width:0},hoverinfo:'skip'});
-  }
+  cerrarFranja();
  }
  if(brechaRows.length){
   traces.push({uid:'brecha',x:brechaRows.map(r=>r.date),y:brechaRows.map(valorBrecha),
@@ -4784,13 +4789,13 @@ function drawSPX(){
    }
   }
  }
- if(rateRows.length){
+ if(tenor!=='0'&&rateRows.length){
   traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),
    name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
    line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},
    hovertemplate:tenor==='0'?'Tasa base: 0%<extra></extra>':rateLabel+' real: %{y:.2f}%<br>Fuente: FRED DGS'+(tenor==='1y'?'1':tenor==='5y'?'5':'10')+'<extra></extra>'});
  }
- if(forwardRateRows.length){
+ if(tenor!=='0'&&forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
   const fechaForward=SPX.forward_curve?.date||'s/d';
   const anclaReal=rateRows.length?rateRows[rateRows.length-1]:null;
