@@ -1479,6 +1479,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ustScale:graph._fullLayout.yaxis3?.type,
                 brechaTickFormat:graph._fullLayout.yaxis2?.tickformat,
                 ustTickFormat:graph._fullLayout.yaxis3?.tickformat,
+                ustRange:graph._fullLayout.yaxis3?.range,
                 axisOrder:graph._fullLayout.xaxis?.domain?.[1]<graph._fullLayout.yaxis2?.position
                     && graph._fullLayout.yaxis2?.position<graph._fullLayout.yaxis3?.position,
                 ustTraceCount:ust?.x?.length||0,
@@ -1516,6 +1517,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ustScale"], "linear", datos)
         self.assertEqual(datos["brechaTickFormat"], ".0f", datos)
         self.assertEqual(datos["ustTickFormat"], ".0f", datos)
+        self.assertEqual(datos["ustRange"], [0, 10], datos)
         self.assertTrue(datos["axisOrder"], datos)
         self.assertEqual(datos["ustTraceCount"], 13, datos)
         self.assertGreater(datos["shapeCount"], 0, datos)

@@ -7480,11 +7480,6 @@ function drawSPX(){
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
  const brechaProjection=showProjection?(SPX.brecha_projection||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r[brechaKey]))):[];
  const forwardRateRows=brechaProjection.filter(r=>r[tasaKey]!==null&&r[tasaKey]!==undefined&&Number.isFinite(Number(r[tasaKey])));
- const forwardRateValues=forwardRateRows.map(r=>Number(r[tasaKey])).filter(Number.isFinite);
- const forwardRateMin=forwardRateValues.length?Math.min(...forwardRateValues):null;
- const forwardRateMax=forwardRateValues.length?Math.max(...forwardRateValues):null;
- const forwardRatePad=forwardRateValues.length?Math.max(0.025,(forwardRateMax-forwardRateMin)*0.25):null;
- const forwardRateRange=forwardRateValues.length?[forwardRateMin-forwardRatePad,forwardRateMax+forwardRatePad]:undefined;
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
@@ -7607,7 +7602,7 @@ function drawSPX(){
   xaxis:{type:'date',domain:[0,0.84],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
   yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,range:forwardRateRange,title:{text:'UST'+tenor.toUpperCase()+' · futura (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.2f',dtick:0.05,ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.96,range:[0,10],title:{text:'UST'+tenor.toUpperCase()+' · futura (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.0f',dtick:2,ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-ganancias-v1'
