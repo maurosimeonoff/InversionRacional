@@ -5259,7 +5259,7 @@ const AYUDA_PANTALLAS={
     premisas:'<ul><li>La historia comienza en 1979 con muestras trimestrales aproximadas de Yardeni; sigue con FED/LSEG mensual desde 1988 y FactSet desde 2017. Las definiciones entre proveedores no son idénticas y cada observación conserva fecha efectiva, fuente y calidad.</li><li>La proyección a doce meses estima una tasa futura a partir de la curva par oficial del Tesoro mediante interpolación y bootstrap semestral: es un cálculo propio, no una tasa forward publicada. La Brecha es experimental; no es una prima de riesgo validada ni una señal autónoma de compra.</li></ul>'
   },
   7:{
-    titulo:'Noticias de cartera',
+    titulo:'Narrativa de cartera',
     bajada:'Revisá publicaciones primarias vinculadas con Berkshire, los índices de referencia y emisores relevantes.',
     para:'<ul><li>Reúne novedades de nueve canales oficiales: Berkshire, S&P Global, Reserva Federal, BLS, Nasdaq y emisores representativos. Cada publicación conserva un enlace al documento original.</li><li>La tabla presenta una síntesis breve en castellano, el ámbito de exposición, el organismo y la fecha de publicación para facilitar una lectura rápida.</li></ul>',
     lectura:'<ul><li>Las etiquetas BRK, SPY y QQQ indican el ámbito al que se vincula el hecho; los comunicados macroeconómicos pueden afectar a los tres. La lista se ordena cronológicamente, no por relevancia estimada.</li><li>Abrí una fila para consultar la fuente primaria. La síntesis resume el hecho publicado; no reemplaza el documento ni atribuye automáticamente causalidad a los precios.</li></ul>',
