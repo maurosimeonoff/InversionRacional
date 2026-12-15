@@ -7763,38 +7763,59 @@ function spxPrepararEventos(tenor,ventana){
   .map(f=>{const st=f['stats_'+ventana],percentil=st&&st.percentil!==null&&st.percentil!==undefined?Number(st.percentil):NaN;return {date:f.date,percentil};})
   .filter(f=>Number.isFinite(f.percentil)).sort((a,b)=>a.date.localeCompare(b.date));
 }
+function spxFactorBono(tasas,inicio,fin){
+ let lo=0,hi=tasas.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(tasas[mid].date<=inicio)lo=mid+1;else hi=mid;}
+ let indice=lo-1;if(indice<0)return NaN;
+ let tasa=tasas[indice],cursor=inicio,factor=1;
+ for(let i=lo;i<tasas.length&&tasas[i].date<fin;i++){
+  const dias=(Date.parse(tasas[i].date)-Date.parse(cursor))/864e5;
+  if(dias>0)factor*=Math.pow(1+tasa.rate/100,dias/365.25);
+  cursor=tasas[i].date;tasa=tasas[i];
+ }
+ const diasFinal=(Date.parse(fin)-Date.parse(cursor))/864e5;
+ if(diasFinal>0)factor*=Math.pow(1+tasa.rate/100,diasFinal/365.25);
+ return factor;
+}
 function spxPrepararMercado(tenor,precios){
  const clave=tenor==='1y'?'ust1y_pct':tenor==='5y'?'ust5y_pct':'ust10y_pct';
  const origen=tenor==='1y'?(SPX.ust1y_series||[]):tenor==='5y'?(SPX.ust5y_series||[]):(SPX.ust10y_series||[]);
  const tasas=tenor==='0'?[]:origen.filter(r=>r&&r.date&&Number.isFinite(Number(r[clave])))
   .map(r=>({date:r.date,rate:Number(r[clave])})).sort((a,b)=>a.date.localeCompare(b.date));
+ // Cada tenor comienza cuando existe una tasa observable; el comparador SPY usa exactamente el mismo tramo.
+ const inicioTasa=tenor==='0'?null:tasas[0]&&tasas[0].date;
+ const serie=precios.filter(r=>!inicioTasa||r.date>=inicioTasa);
+ if(serie.length<2)return null;
  const indiceBonos=[1];
- for(let i=1;i<precios.length;i++){
-  if(tenor==='0'){indiceBonos.push(1);continue;}
-  const tasa=spxBuscarFechaAnterior(tasas,precios[i-1].date);
-  if(!tasa||!(1+tasa.rate/100>0))return null;
-  const dias=(Date.parse(precios[i].date)-Date.parse(precios[i-1].date))/864e5;
-  if(!(dias>=0))return null;
-  indiceBonos.push(indiceBonos[i-1]*Math.pow(1+tasa.rate/100,dias/365.25));
+ for(let i=1;i<serie.length;i++){
+  const factor=tenor==='0'?1:spxFactorBono(tasas,serie[i-1].date,serie[i].date);
+  if(!Number.isFinite(factor)||factor<=0)return null;
+  indiceBonos.push(indiceBonos[i-1]*factor);
  }
- return {precios,tasas,indiceBonos,tenor};
+ return {precios:serie,tasas,indiceBonos,tenor};
 }
 function spxBuscarIndicePosterior(precios,fecha){
  let lo=0,hi=precios.length;
- while(lo<hi){const mid=(lo+hi)>>1;if(precios[mid].date<=fecha)lo=mid+1;else hi=mid;}
+ while(lo<hi){const mid=(lo+hi)>>1;if(precios[mid].date<fecha)lo=mid+1;else hi=mid;}
  return lo<precios.length?lo:-1;
+}
+function spxVincularEventos(eventos,precios){
+ return eventos.map(evento=>({...evento,indice:spxBuscarIndicePosterior(precios,evento.date)}))
+  .filter(evento=>evento.indice>=0&&evento.date>=precios[0].date);
 }
 function spxSimularEstrategia(eventos,mercado,compra,venta){
  if(!mercado||!mercado.precios||mercado.precios.length<2)return null;
  const precios=mercado.precios,bonos=mercado.indiceBonos,costo=SPX_FRICCION;
  let patrimonio=1-costo,referencia=1-costo,estado='SPY',cursor=0,operaciones=0,diasBonos=0;
- const cambios=[];
+ const cambios=[],porIndice=new Map();
+ // Si varias señales caen entre dos cierres mensuales, se ejecuta la última señal válida en ese cierre.
  for(const evento of eventos){
   const tipo=evento.percentil<=venta?'Venta':evento.percentil>=compra?'Compra':null;
-  if(!tipo)continue; // Zona intermedia: se conserva la posición anterior.
-  const indice=spxBuscarIndicePosterior(precios,evento.date);
-  if(indice<=cursor||indice<0||indice>=precios.length)continue;
-  const nuevoEstado=tipo==='Venta'?'BONO':'SPY';
+  if(tipo&&evento.indice>=0)porIndice.set(evento.indice,{...evento,tipo});
+ }
+ for(const [indice,evento] of Array.from(porIndice.entries()).sort((a,b)=>a[0]-b[0])){
+  if(indice<cursor||indice>=precios.length)continue;
+  const nuevoEstado=evento.tipo==='Venta'?'BONO':'SPY';
   if(nuevoEstado===estado)continue;
   const factor=estado==='SPY'?precios[indice].value/precios[cursor].value:bonos[indice]/bonos[cursor];
   if(!Number.isFinite(factor)||factor<=0)return null;
@@ -7823,6 +7844,7 @@ function spxSimularEstrategia(eventos,mercado,compra,venta){
   diferencial:(relativo-1)*100,diferencialMedio:operaciones>0?(Math.pow(relativo,1/operaciones)-1)*100:NaN,
   operaciones,diasBonos,cambios};
 }
+
 function spxFmtPct(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+valor.toFixed(2)+'%':'s/d';
 }
