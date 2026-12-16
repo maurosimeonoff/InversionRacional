@@ -1605,22 +1605,23 @@ class TestWelcomeBrowser(unittest.TestCase):
                 timeout=10000,
             )
 
-        # UST5Y debe mostrar la serie diaria observada y continuar en punteado.
-        page.locator("#spxUstTenor").select_option("5y")
+        # La liquidez del backtest quedó estandarizada en T-Bill 3M; no se ofrecen
+        # vencimientos UST alternativos que contradigan la hipótesis seleccionada.
+        selector_tasa = page.locator("#spxUstTenor")
+        self.assertEqual(selector_tasa.input_value(), "tbill3m")
+        self.assertEqual(
+            selector_tasa.locator("option").evaluate_all("(opciones) => opciones.map(o => o.value)"),
+            ["tbill3m"],
+        )
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')._fullData||[]; "
-            "const r=t.find(x=>x.uid==='ust-real'),p=t.find(x=>x.uid==='ust-projection'); "
-            "return !!r&&r.name==='UST5Y'&&(r.x||[]).length>0&&!!p "
-            "&&(p.x||[]).length>1&&p.line?.dash==='dot'; }",
+            "const r=t.find(x=>x.uid==='ust-real'); "
+            "return !!r&&r.name==='T-Bill 3M'&&(r.x||[]).length>1000 "
+            "&&!t.some(x=>x.uid==='ust-projection'); }",
             timeout=30000,
         )
 
-        # Cambiar vencimiento y umbrales debe recalcular las señales y los estadísticos.
-        page.locator("#spxUstTenor").select_option("1y")
-        page.wait_for_function(
-            "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha')",
-            timeout=30000,
-        )
+        # Cambiar umbrales y ventana debe recalcular las señales y los estadísticos.
         page.locator("#spxCheapPct").fill("90")
         page.locator("#spxExpensivePct").fill("10")
         page.locator("#spxStatsWindow").select_option("5y")
@@ -1644,7 +1645,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 signalBands:(g.layout?.shapes||[]).length>0,
                 pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
         }""")
-        self.assertIn("UST1Y", cambios["summary"], cambios)
+        self.assertIn("T-Bill 3M", cambios["summary"], cambios)
+        self.assertNotIn("UST1Y", cambios["summary"], cambios)
         self.assertTrue(cambios["noStats"], cambios)
         self.assertGreater(cambios["shapes"], 0, cambios)
         self.assertTrue(cambios["priceHidden"], cambios)
