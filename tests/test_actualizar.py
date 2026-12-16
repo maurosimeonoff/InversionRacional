@@ -613,6 +613,38 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertAlmostEqual(datos[4]["value"], 146.41 * factor ** 3, places=9)
 
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the monthly SPY splice")
+    def test_spy_se_empalma_con_cierres_mensuales_y_sin_salto(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxPrecioBacktest(){")
+        fin = source.index("function spxBuscarFecha", inicio)
+        funcion = source[inicio:fin]
+        serie = [
+            {"date": "1992-11-30", "price": 100, "dividend_yield_pct": 6},
+            {"date": "1992-12-31", "price": 110, "dividend_yield_pct": 6},
+            {"date": "1993-01-29", "price": 120, "dividend_yield_pct": 6},
+            {"date": "1993-02-26", "price": 121, "dividend_yield_pct": 6},
+            {"date": "1993-03-31", "price": 122, "dividend_yield_pct": 6},
+        ]
+        fechas = ["1993-01-22", "1993-01-29", "1993-02-05", "1993-02-26", "1993-03-31"]
+        valores = [50, 51, 51.5, 52, 53]
+        script = (
+            "const SPX={price_series:" + json.dumps(serie) + "};"
+            "const PX={f:" + json.dumps(fechas) + ",a:{SPY:{s:0,v:" + json.dumps(valores) + "}}};"
+            + funcion
+            + ";console.log(JSON.stringify(spxPrecioBacktest()));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        factor = 1 + 0.06 * 0.65 / 12
+        self.assertEqual([x["date"] for x in datos], [
+            "1992-11-30", "1992-12-31", "1993-01-29", "1993-02-26", "1993-03-31"
+        ])
+        self.assertAlmostEqual(datos[2]["value"], 120 * factor, places=9)
+        self.assertAlmostEqual(datos[3]["value"], 120 * factor * 52 / 51, places=9)
+        self.assertAlmostEqual(datos[4]["value"], 120 * factor * 53 / 51, places=9)
+
+
     def test_dividendos_shiller_cubren_todos_los_meses_pre_spy(self):
         datos = pd.read_csv(app.SP500_DIVIDENDOS_CSV)
         self.assertEqual(len(datos), 168)
