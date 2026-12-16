@@ -682,8 +682,11 @@ class GananciasEficienciaTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn('id="spxOptimo"', source)
         self.assertIn('id="spxEfficiency"', source)
-        self.assertIn("Δ compuesto vs. SPY", source)
-        self.assertIn("Δ eficiencia vs. SPY", source)
+        self.assertIn("Δ CAGR vs. SPY (anualizado)", source)
+        self.assertIn("Caída máxima · estrategia / SPY", source)
+        self.assertIn("Muestra insuficiente: menos de 10 ciclos cerrados", source)
+        self.assertIn("deltaCagrPP", source)
+        self.assertIn("maxDrawdownEstrategia", source)
         self.assertIn("SPX_FRICCION", source)
         self.assertIn("spxRetornosAnualizados", source)
         self.assertIn("SPX ", source)
@@ -692,6 +695,18 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertNotIn("SPY reinvierte dividendos netos al 65%", source)
         self.assertNotIn("Diferencial compuesto medio por operación", source)
         self.assertNotIn("Configuración', 'Compra", source)
+
+
+    def test_ganancias_encabezado_usa_retorno_total_del_backtest(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxRetornosAnualizados")
+        fin = source.index("\\nfunction renderSPXCoverage", inicio)
+        funcion = source[inicio:fin]
+        self.assertIn("spxPrecioBacktest().filter(dentro)", funcion)
+        self.assertIn("spxCagr(precios[0].value,precios[ip].value", funcion)
+        self.assertNotIn("SPX.price_series", funcion)
+        self.assertIn("S&P 500 total", source)
+
 
 
 class SectoresGICSTests(unittest.TestCase):
@@ -2421,7 +2436,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="spxShowProjection"', source)
         self.assertIn('id="spxStatsWindow"', source)
         self.assertIn('id="spxStatsToggle"', source)
-        self.assertIn("yaxis3:{type:'linear'", source)
+        self.assertIn("yaxis2:{type:'linear'", source)
+        self.assertIn("title:{text:'Brecha / tasa (%)'", source)
+        self.assertIn("tickformat:'.0f'", source)
+        self.assertNotIn("yaxis3:{type:'linear'", source)
+        self.assertIn("yaxis:'y2',legendgroup:'tasa'", source)
+        self.assertIn("Los percentiles son estadísticos de observaciones reales", source)
         self.assertIn("hovertemplate:'Brecha: %{y:.2f}%", source)
         self.assertIn("zeroline:true", source)
         self.assertIn("yaxis:{type:'log'", source)
