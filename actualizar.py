@@ -5025,8 +5025,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button type="button" data-spx-period="1d">1d</button><button type="button" data-spx-period="1w">1s</button><button type="button" data-spx-period="1m">1m</button><button type="button" data-spx-period="3m">3m</button><button type="button" data-spx-period="6m">6m</button><button type="button" data-spx-period="ytd">Año</button><button type="button" data-spx-period="1y">1a</button><button type="button" data-spx-period="3y">3a</button><button type="button" data-spx-period="5y">5a</button><button type="button" data-spx-period="10y">10a</button><button type="button" data-spx-period="all" class="active">Todo</button>
  </div>
  <div class="spx-signals" role="group" aria-label="Parámetros de Brecha">
-  <label title="Percentil desde el que se activa Compra">Compra ≥ <input type="number" id="spxCheapPct" min="51" max="99" step="1" value="80" aria-label="Percentil límite de Compra"></label>
-  <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
+  <label title="Percentil desde el que se activa Compra">Compra ≥ <input type="number" id="spxCheapPct" min="2" max="100" step="1" value="80" aria-label="Percentil límite de Compra"></label>
+  <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="99" step="1" value="20" aria-label="Percentil límite de Venta"></label>
   <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="tbill3m" selected>T-Bill 3M</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
   <button type="button" id="spxOptimo" title="Maximiza el diferencial compuesto final frente a SPY en todo el período visible">Óptimo</button>
@@ -7287,18 +7287,27 @@ try{
 }catch(e){SPX_PREF_SAVED=null;}
 function valoresParametrosSPX(){
  const entero=(id,def,min,max)=>Math.max(min,Math.min(max,Math.round(Number($(id).value)||def)));
- let expensive=entero('spxExpensivePct',20,1,49),cheap=entero('spxCheapPct',80,51,99);
- if(expensive>=cheap){expensive=20;cheap=80;}
+ let cheap=entero('spxCheapPct',80,2,100),expensive=entero('spxExpensivePct',20,1,99);
+ if(expensive>=cheap)expensive=cheap-1;
  const tenor='tbill3m';
  return {expensivePct:expensive,cheapPct:cheap,tenor,
   statsWindow:['total','1y','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
   showStats:$('spxStatsToggle').getAttribute('aria-pressed')!=='false'};
 }
+function actualizarLimitesSPX(){
+ const compra=$('spxCheapPct'),venta=$('spxExpensivePct');
+ const c=Math.max(2,Math.min(100,Math.round(Number(compra.value)||80)));
+ const v=Math.max(1,Math.min(99,Math.round(Number(venta.value)||20)));
+ compra.min=String(v+1);compra.max='100';
+ venta.min='1';venta.max=String(c-1);
+}
 function aplicarParametrosSPX(p={}){
- const expensive=Math.max(1,Math.min(49,Math.round(Number(p.expensivePct)||20)));
- const cheap=Math.max(51,Math.min(99,Math.round(Number(p.cheapPct)||80)));
- $('spxExpensivePct').value=String(expensive<cheap?expensive:20);
- $('spxCheapPct').value=String(expensive<cheap?cheap:80);
+ let cheap=Math.max(2,Math.min(100,Math.round(Number(p.cheapPct)||80)));
+ let expensive=Math.max(1,Math.min(99,Math.round(Number(p.expensivePct)||20)));
+ if(expensive>=cheap)expensive=cheap-1;
+ $('spxExpensivePct').value=String(expensive);
+ $('spxCheapPct').value=String(cheap);
+ actualizarLimitesSPX();
  $('spxUstTenor').value='tbill3m';
  $('spxStatsWindow').value=['total','1y','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
  const show=p.showStats!==false;
@@ -7313,7 +7322,7 @@ function actualizarEstadoPreferenciaSPX(){
 }
 function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaSPX();}
 function guardarPreferenciaSPX(){
- const preferencia={version:3,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()};
+ const preferencia={version:4,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()};
  const boton=$('spxEstablecer');
  try{
   localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));
@@ -7325,7 +7334,7 @@ function guardarPreferenciaSPX(){
 function restaurarPreferenciaSPX(){
  const rango=fechasDisponiblesSPX();if(!rango)return;
  const p=SPX_PREF_SAVED;
- if(p&&(p.version===1||p.version===2||p.version===3)){
+ if(p&&(p.version===1||p.version===2||p.version===3||p.version===4)){
   aplicarParametrosSPX(p.version===1?{
    expensivePct:20,cheapPct:80,tenor:'10y',statsWindow:'total',
    showStats:p.percentiles!==false||p.means!==false
@@ -7411,21 +7420,27 @@ function conectarControlesSPX(){
   const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
  }));
  document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);marcarPreferenciaSPX();}));
- let ultimoCheap=Number($('spxCheapPct').value)||80,ultimoExpensive=Number($('spxExpensivePct').value)||20;
+ actualizarLimitesSPX();
  ['spxCheapPct','spxExpensivePct'].forEach(id=>{
   $(id).addEventListener('input',()=>{
-   const input=$(id);
-   if(input.value===''||!/^\d+$/.test(input.value))return;
-   const cheap=Number($('spxCheapPct').value),expensive=Number($('spxExpensivePct').value);
-   if(cheap<51||cheap>99||expensive<1||expensive>49||cheap<=expensive)return;
-   ultimoCheap=cheap;ultimoExpensive=expensive;
+   const compra=$('spxCheapPct'),venta=$('spxExpensivePct');
+   if(!/^\\d+$/.test($(id).value))return;
+   if(id==='spxCheapPct'){
+    const c=Math.max(2,Math.min(100,Number(compra.value)));
+    compra.value=String(c);
+    if(Number(venta.value)>=c)venta.value=String(c-1);
+   }else{
+    const v=Math.max(1,Math.min(99,Number(venta.value)));
+    venta.value=String(v);
+    if(Number(compra.value)<=v)compra.value=String(v+1);
+   }
+   actualizarLimitesSPX();
    marcarPreferenciaSPX();if(tab===6)drawSPX();
   });
   $(id).addEventListener('change',()=>{
-   const cheap=Number($('spxCheapPct').value),expensive=Number($('spxExpensivePct').value);
-   if(cheap<51||cheap>99||expensive<1||expensive>49||cheap<=expensive){
-    $('spxCheapPct').value=String(ultimoCheap);$('spxExpensivePct').value=String(ultimoExpensive);
-   }
+   const c=Number($('spxCheapPct').value),v=Number($('spxExpensivePct').value);
+   if(!Number.isInteger(c)||!Number.isInteger(v)||c<2||c>100||v<1||v>99||v>=c)aplicarParametrosSPX();
+   actualizarLimitesSPX();
    if(tab===6)drawSPX();
   });
  });
@@ -7761,6 +7776,7 @@ function spxBuscarFechaAnterior(filas,fecha){
 function spxPrepararEventos(tenor,ventana){
  const clave=tenor==='tbill3m'?'series_tbill3m':tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
  return (SPX.brecha_band&&SPX.brecha_band[clave]||[]).filter(f=>f&&f.date&&f.date>=SPX_RANGE.from&&f.date<=SPX_RANGE.to)
+  .filter(f=>Number(f.count_total||f.stats_total&&f.stats_total.count||0)>60)
   .map(f=>{const st=f['stats_'+ventana],percentil=st&&st.percentil!==null&&st.percentil!==undefined?Number(st.percentil):NaN;return {date:f.date,percentil};})
   .filter(f=>Number.isFinite(f.percentil)).sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -7801,7 +7817,7 @@ function spxPrepararMercado(tenor,precios){
 }
 function spxBuscarIndicePosterior(precios,fecha){
  let lo=0,hi=precios.length;
- while(lo<hi){const mid=(lo+hi)>>1;if(precios[mid].date<fecha)lo=mid+1;else hi=mid;}
+ while(lo<hi){const mid=(lo+hi)>>1;if(precios[mid].date<=fecha)lo=mid+1;else hi=mid;}
  return lo<precios.length?lo:-1;
 }
 function spxVincularEventos(eventos,precios){
@@ -7890,6 +7906,23 @@ function renderSPXEfficiency(){
  const celda=(t,v)=>'<div><span>'+t+'</span><b class="'+(v>0?'positive':v<0?'negative':'')+'">'+v+'</b></div>';
  nodo.innerHTML=celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial,0))+'<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+celda('Δ eficiencia vs. SPY',spxFmtPct(spxEficienciaRelativa(r,mercado),0));
 }
+function spxBuscarMejorCombinacion(eventos,mercado){
+ let mejorDiferencial=-Infinity,candidatos=[];
+ for(let compra=2;compra<=100;compra++)for(let venta=1;venta<compra;venta++){
+  const r=spxSimularEstrategia(eventos,mercado,compra,venta);
+  if(!r||!Number.isFinite(r.diferencial))continue;
+  if(r.diferencial>mejorDiferencial+1e-9){mejorDiferencial=r.diferencial;candidatos=[];}
+  if(Math.abs(r.diferencial-mejorDiferencial)<=1e-9)candidatos.push({...r,compra,venta});
+ }
+ if(!candidatos.length)return null;
+ const menosCiclos=Math.min(...candidatos.map(x=>x.operaciones));
+ const empatados=candidatos.filter(x=>x.operaciones===menosCiclos);
+ const centro={compra:empatados.reduce((s,x)=>s+x.compra,0)/empatados.length,
+  venta:empatados.reduce((s,x)=>s+x.venta,0)/empatados.length};
+ empatados.sort((a,b)=>(a.compra-centro.compra)**2+(a.venta-centro.venta)**2-
+  ((b.compra-centro.compra)**2+(b.venta-centro.venta)**2)||a.compra-b.compra||a.venta-b.venta);
+ return empatados[0];
+}
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
  const precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
@@ -7899,14 +7932,9 @@ function optimizarParametrosSPX(){
   const mercado=spxPrepararMercado(tenor,precios);if(!mercado)continue;
   for(const ventana of ventanas){
    const eventos=spxVincularEventos(spxPrepararEventos(tenor,ventana),mercado.precios);
-   for(let compra=51;compra<=99;compra++)for(let venta=1;venta<=49;venta++){
-    if(venta>=compra)continue;
-    const r=spxSimularEstrategia(eventos,mercado,compra,venta);
-    if(!r||!Number.isFinite(r.diferencial))continue;
-    if(!mejor||r.diferencial>mejor.diferencial+1e-9){
-     mejor={...r,tenor,ventana,compra,venta};
-    }
-   }
+   const candidato=spxBuscarMejorCombinacion(eventos,mercado);
+   if(candidato&&(!mejor||candidato.diferencial>mejor.diferencial+1e-9))
+    mejor={...candidato,tenor,ventana};
   }
  }
  if(!mejor){
@@ -7917,6 +7945,7 @@ function optimizarParametrosSPX(){
  $('spxExpensivePct').value=String(mejor.venta);
  $('spxUstTenor').value=mejor.tenor;
  $('spxStatsWindow').value=mejor.ventana;
+ actualizarLimitesSPX();
  marcarPreferenciaSPX();
  drawSPX();
 }
