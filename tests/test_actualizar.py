@@ -541,6 +541,46 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(json.loads(resultado.stdout)["venta"], 50)
 
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test pre-SPY net dividends")
+    def test_reinvierte_dividendos_netos_65_por_ciento_una_vez_por_mes(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxPrecioBacktest(){")
+        fin = source.index("\\nfunction spxBuscarFecha", inicio)
+        funcion = source[inicio:fin]
+        serie = [
+            {"date": "1992-10-02", "price": 100, "dividend_yield_pct": 6},
+            {"date": "1992-10-09", "price": 101, "dividend_yield_pct": 6},
+            {"date": "1992-10-30", "price": 110, "dividend_yield_pct": 6},
+            {"date": "1992-11-30", "price": 121, "dividend_yield_pct": 6},
+            {"date": "1992-12-31", "price": 133.1, "dividend_yield_pct": 6},
+            {"date": "1993-01-29", "price": 146.41, "dividend_yield_pct": 6},
+        ]
+        script = (
+            "const SPX={price_series:" + json.dumps(serie) + "};"
+            "const PX={a:{SPY:null},f:[]};"
+            + funcion
+            + ";console.log(JSON.stringify(spxPrecioBacktest()));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        factor = 1 + 0.06 * 0.65 / 12
+        self.assertAlmostEqual(datos[2]["value"], 110 * factor, places=9)
+        self.assertAlmostEqual(datos[3]["value"], 121 * factor ** 2, places=9)
+        self.assertAlmostEqual(datos[4]["value"], 133.1 * factor ** 3, places=9)
+        self.assertAlmostEqual(datos[5]["value"], 146.41 * factor ** 3, places=9)
+
+
+    def test_dividendos_shiller_cubren_todos_los_meses_pre_spy(self):
+        datos = pd.read_csv(app.SP500_DIVIDENDOS_CSV)
+        self.assertEqual(len(datos), 168)
+        self.assertEqual(datos["fecha"].iloc[0], "1979-01-01")
+        self.assertEqual(datos["fecha"].iloc[-1], "1992-12-01")
+        self.assertTrue((pd.to_numeric(datos["dividendo_anualizado"], errors="coerce") > 0).all())
+        source = leer_fuente_actualizar()
+        self.assertIn("dividend_yield_pct", source)
+        self.assertIn("0.65/12", source)
+
+
     def test_optimo_maximiza_solo_el_diferencial_compuesto_total_vs_spy(self):
         source = leer_fuente_actualizar()
         self.assertIn("for(let compra=2;compra<=100;compra++)for(let venta=1;venta<compra;venta++)", source)
