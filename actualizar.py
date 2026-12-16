@@ -7530,8 +7530,6 @@ function drawSPX(){
  const latest=(SPX.series||[]).filter(r=>r&&r.date).reduce((a,r)=>!a||r.date>a?r.date:a,'');
  const showProjection=SPX_RANGE.to>=latest;
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
- const brechaProjection=[];
- const forwardRateRows=brechaProjection.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&Number.isFinite(Number(r.ust_pct)));
  const rateLabel='T-Bill 3M';
  const rateSource=SPX.tbill3m_series||[];
  const rateRowsDirect=rateSource.filter(r=>entre(r)&&r.date<=latest&&r[tasaKey]!==null&&r[tasaKey]!==undefined&&r[tasaKey]!==''&&Number.isFinite(Number(r[tasaKey])))
@@ -7540,6 +7538,15 @@ function drawSPX(){
   ?[{date:firstDate,ust_pct:0},{date:lastDate,ust_pct:0}]
   :(rateRowsDirect.length?rateRowsDirect:bandRows.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&r.ust_pct!==''&&Number.isFinite(Number(r.ust_pct)))
    .map(r=>({date:r.date,ust_pct:Number(r.ust_pct)})).sort((a,b)=>a.date.localeCompare(b.date)));
+ // No se proyecta una curva de T-Bill 3M. Para extender la Brecha se mantiene
+ // constante el último rendimiento observado y se expone esa hipótesis en el cursor.
+ const tasaAncla=rateRowsDirect.at(-1)||null;
+ const diasTasa=tasaAncla?Math.round((Date.parse(latest)-Date.parse(tasaAncla.date))/864e5):Infinity;
+ const tasaProyeccion=tasaAncla&&diasTasa>=0&&diasTasa<=5?tasaAncla.ust_pct:NaN;
+ const brechaProjection=Number.isFinite(tasaProyeccion)?projection.map(r=>({
+  date:r.date,brecha_pp:Number(r.eps)/Number(r.price)*100-tasaProyeccion,tasa_base_pct:tasaProyeccion
+ })).filter(r=>Number.isFinite(r.brecha_pp)):[];
+ const forwardRateRows=brechaProjection.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&Number.isFinite(Number(r.ust_pct)));
  const xEnd=projection.length?projection[projection.length-1].date:lastDate;
  const lastPrice=Number(prices[prices.length-1].price),lastEPS=Number(rows[rows.length-1].eps);
  const statsActual=bandRows.length?bandRows[bandRows.length-1]['stats_'+parametros.statsWindow]:null;
