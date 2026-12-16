@@ -7695,6 +7695,17 @@ function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
   if((tipo==='Venta'||tipo==='Compra')&&evento.indice>=0&&(!mercado.inicioTasa||precios[evento.indice].date>=mercado.inicioTasa))
    porIndice.set(evento.indice,{...evento,tipo});
  }
+ // Conserva el comportamiento histórico si la primera señal cae en el primer cierre disponible.
+ const inicial=porIndice.get(0);
+ if(inicial){
+  const nuevoEstado=inicial.tipo==='Venta'?'BONO':'SPY';
+  if(nuevoEstado!==estado){
+   patrimonio*=(1-costo)**2;
+   if(estado==='BONO'&&nuevoEstado==='SPY')operaciones++;
+   estado=nuevoEstado;cambios.push({date:precios[0].date,estado});
+   serieEstrategia[0]=patrimonio;
+  }
+ }
  for(let indice=1;indice<precios.length;indice++){
   const anterior=precios[indice-1],actual=precios[indice];
   const factor=estado==='SPY'?actual.value/anterior.value:bonos[indice]/bonos[indice-1];
