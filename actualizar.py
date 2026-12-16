@@ -8332,6 +8332,8 @@ function cerrarBienvenida(){
   let arrancoSonido;
   const inicioSonido=new Promise(r=>arrancoSonido=r);
   // El efecto se dispara siempre al cerrar bienvenida; nunca depende de musicaPreferida.
+  // Cada cierre de bienvenida debe emitir su propio efecto, sin depender de la música.
+  sonidoGuinoEmitido=false;
   const entradaSonido=reproducirSonidoGuino(arrancoSonido);
   const animacionRetrato=Promise.race([inicioSonido,new Promise(r=>window.setTimeout(r,200))]).then(animarRetratoIngreso);
   Promise.all([entradaSonido,animacionRetrato]).then(()=>{
