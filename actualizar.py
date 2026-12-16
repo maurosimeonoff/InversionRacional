@@ -7528,7 +7528,7 @@ function drawSPX(){
   });
   paint(pricesBT.at(-1)?.date);
  }
- if(rateRows.length)traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},hovertemplate:rateLabel+' observada: %{y:.2f}%<extra></extra>'});
+ if(rateRows.length)traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'tasa',line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},hovertemplate:rateLabel+' observada: %{y:.2f}%<extra></extra>'});
  if(brechaProjection.length){
   const anchor=brechaRows.at(-1),points=[{date:anchor.date,value:valorBrecha(anchor),rate:null},...brechaProjection.filter(r=>r.date>anchor.date).map(r=>({date:r.date,value:Number(r.brecha_pp),rate:Number(r.tasa_base_pct)}))];
   traces.push({uid:'brecha-projection',x:points.map(r=>r.date),y:points.map(r=>r.value),customdata:points.map(r=>[r.rate]),name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',showlegend:false,legendgroup:'brecha',line:{color:'#B8A4C9',width:1.8,dash:'dot'},hovertemplate:'Brecha proyectada: %{y:.2f}%<br>Hipótesis: '+rateLabel+' constante en %{customdata[0]:.2f}%<extra></extra>'});
@@ -7539,13 +7539,9 @@ function drawSPX(){
    return ordered[base]+(ordered[Math.min(base+1,ordered.length-1)]-ordered[base])*rest;
   };
   const refs=[['p10','P10 histórico',0.10,'#8E69B3'],['p50','Mediana histórica · P50',0.50,'#C9B3DD'],['p90','P90 histórico',0.90,'#E0B7F3']];
-  const future=brechaProjection.filter(r=>r.date>latest);
   for(const [key,label,q,color] of refs){
+   // Los percentiles son estadísticos de observaciones reales; nunca incorporan proyecciones.
    const points=bandRows.map(r=>{const stats=r['stats_'+p.statsWindow],value=stats&&stats['p'+(q*100)];return {date:r.date,value:value===null||value===undefined?NaN:Number(value)};}).filter(r=>Number.isFinite(r.value));
-   for(const projected of future){
-    const sample=allBandRows.filter(h=>h.date<=latest).map(h=>Number(h.brecha_pp)).concat(future.filter(h=>h.date<=projected.date).map(h=>Number(h.brecha_pp)));
-    const value=quantile(sample,q);if(Number.isFinite(value))points.push({date:projected.date,value});
-   }
    if(!points.length)continue;
    const uid=key==='p10'?'percentile-lower':key==='p90'?'percentile-upper':'percentile-median';
    traces.push({uid,x:points.map(r=>r.date),y:points.map(r=>r.value),name:label+' · '+(p.statsWindow==='total'?'Total histórico':p.statsWindow),type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',line:{color,width:1.4,dash:'dot'},hovertemplate:label+': %{y:.2f}%<extra></extra>'});
@@ -7562,8 +7558,7 @@ function drawSPX(){
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
   xaxis:{type:'date',domain:[0,0.94],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.965,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.1f',ticksuffix:'%',zeroline:true,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.99,title:{text:rateLabel+' (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.1f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.965,title:{text:'Brecha / tasa (%)',font:{size:11,color:'#D8CEE1'}},tickformat:'.0f',ticksuffix:'%',zeroline:true,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
  if(drawing&&typeof drawing.then==='function')drawing.then(()=>{
@@ -7693,33 +7688,46 @@ function spxVincularEventos(eventos,precios){
 function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
  if(!mercado||!mercado.precios||mercado.precios.length<2)return null;
  const precios=mercado.precios,bonos=mercado.indiceBonos,costo=SPX_FRICCION;
- let patrimonio=1,referencia=1,estado=estadoInicial,cursor=0,operaciones=0,diasBonos=0;
- const cambios=[],porIndice=new Map();
+ let patrimonio=1,referencia=1,estado=estadoInicial,operaciones=0,diasBonos=0;
+ const cambios=[],porIndice=new Map(),serieEstrategia=[1],serieSPY=[1];
  for(const evento of eventos){
   const tipo=evento.tipo;
   if((tipo==='Venta'||tipo==='Compra')&&evento.indice>=0&&(!mercado.inicioTasa||precios[evento.indice].date>=mercado.inicioTasa))
    porIndice.set(evento.indice,{...evento,tipo});
  }
- for(const [indice,evento] of Array.from(porIndice.entries()).sort((a,b)=>a[0]-b[0])){
-  if(indice<cursor||indice>=precios.length)continue;
-  const nuevoEstado=evento.tipo==='Venta'?'BONO':'SPY';if(nuevoEstado===estado)continue;
-  const factor=estado==='SPY'?precios[indice].value/precios[cursor].value:bonos[indice]/bonos[cursor];
-  if(!Number.isFinite(factor)||factor<=0)return null;
-  patrimonio*=factor;if(estado==='BONO')diasBonos+=(Date.parse(precios[indice].date)-Date.parse(precios[cursor].date))/864e5;
-  patrimonio*=1-costo;patrimonio*=1-costo;if(estado==='BONO'&&nuevoEstado==='SPY')operaciones++;
-  estado=nuevoEstado;cursor=indice;cambios.push({date:precios[indice].date,estado});
+ for(let indice=1;indice<precios.length;indice++){
+  const anterior=precios[indice-1],actual=precios[indice];
+  const factor=estado==='SPY'?actual.value/anterior.value:bonos[indice]/bonos[indice-1];
+  const factorSpy=actual.value/anterior.value;
+  if(!Number.isFinite(factor)||factor<=0||!Number.isFinite(factorSpy)||factorSpy<=0)return null;
+  patrimonio*=factor;referencia*=factorSpy;
+  if(estado==='BONO')diasBonos+=(Date.parse(actual.date)-Date.parse(anterior.date))/864e5;
+  const evento=porIndice.get(indice);
+  if(evento){
+   const nuevoEstado=evento.tipo==='Venta'?'BONO':'SPY';
+   if(nuevoEstado!==estado){
+    patrimonio*=(1-costo)**2;
+    if(estado==='BONO'&&nuevoEstado==='SPY')operaciones++;
+    estado=nuevoEstado;cambios.push({date:actual.date,estado});
+   }
+  }
+  serieEstrategia.push(patrimonio);serieSPY.push(referencia);
  }
- const ultimo=precios.length-1;
- if(ultimo>cursor){
-  const factor=estado==='SPY'?precios[ultimo].value/precios[cursor].value:bonos[ultimo]/bonos[cursor];
-  if(!Number.isFinite(factor)||factor<=0)return null;
-  patrimonio*=factor;if(estado==='BONO')diasBonos+=(Date.parse(precios[ultimo].date)-Date.parse(precios[cursor].date))/864e5;
- }
- referencia*=precios[ultimo].value/precios[0].value;if(!(patrimonio>0&&referencia>0))return null;
+ const ultimo=precios.length-1,dias=(Date.parse(precios[ultimo].date)-Date.parse(precios[0].date))/864e5;
+ if(!(patrimonio>0&&referencia>0&&dias>0))return null;
+ const maxCaida=serie=>{
+  let maximo=serie[0],caida=0;
+  for(const valor of serie){if(valor>maximo)maximo=valor;if(maximo>0)caida=Math.max(caida,(maximo-valor)/maximo);}
+  return caida*100;
+ };
  const relativo=patrimonio/referencia,detalle=[];let ventaAbierta=null;
  for(const cambio of cambios){if(cambio.estado==='BONO')ventaAbierta=cambio.date;else if(ventaAbierta){detalle.push({venta:ventaAbierta,compra:cambio.date});ventaAbierta=null;}}
  if(ventaAbierta)detalle.push({venta:ventaAbierta,compra:precios[ultimo].date,cierreFinal:true});
- return {diferencial:(relativo-1)*100,operaciones,diasBonos,cambios,detalle,estadoFinal:estado};
+ const cagrEstrategia=(Math.pow(patrimonio,365.25/dias)-1)*100;
+ const cagrSPY=(Math.pow(referencia,365.25/dias)-1)*100;
+ return {diferencial:(relativo-1)*100,deltaCagrPP:cagrEstrategia-cagrSPY,cagrEstrategia,cagrSPY,
+  maxDrawdownEstrategia:maxCaida(serieEstrategia),maxDrawdownSPY:maxCaida(serieSPY),
+  operaciones,diasBonos,cambios,detalle,estadoFinal:estado};
 }
 function spxFmtPct(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Math.round(valor)+'%':'s/d';
@@ -7730,18 +7738,18 @@ function spxCagr(inicio,fin,fechaInicio,fechaFin){
 }
 function spxRetornosAnualizados(tenor='tbill3m'){
  const dentro=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
- const precios=(SPX.price_series||[]).filter(r=>dentro(r)&&Number(r.price)>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const precios=spxPrecioBacktest().filter(dentro).sort((a,b)=>a.date.localeCompare(b.date));
  const ganancias=(SPX.series||[]).filter(r=>dentro(r)&&Number(r.eps)>0).sort((a,b)=>a.date.localeCompare(b.date));
- const mercado=spxPrepararMercado('tbill3m',spxPrecioBacktest().filter(dentro));
+ const mercado=spxPrepararMercado('tbill3m',precios);
  const ip=precios.length-1,ie=ganancias.length-1,ib=mercado?mercado.precios.length-1:-1;
- const p=ip>0?spxCagr(precios[0].price,precios[ip].price,precios[0].date,precios[ip].date):NaN;
+ const p=ip>0?spxCagr(precios[0].value,precios[ip].value,precios[0].date,precios[ip].date):NaN;
  const e=ie>0?spxCagr(ganancias[0].eps,ganancias[ie].eps,ganancias[0].date,ganancias[ie].date):NaN;
  const b=ib>0?spxCagr(mercado.indiceBonos[0],mercado.indiceBonos[ib],mercado.precios[0].date,mercado.precios[ib].date):NaN;
  return {spx:p,ganancias:e,bonos:b};
 }
 function renderSPXCoverage(){
  const meta=SPX||{},retornos=spxRetornosAnualizados('tbill3m');
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · Letra del Tesoro de Estados Unidos a 3 meses '+spxFmtPct(retornos.bonos):'';
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: S&P 500 total '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · Letra del Tesoro de Estados Unidos a 3 meses '+spxFmtPct(retornos.bonos):'';
 }
 function spxEficienciaRelativa(r,mercado){
  if(!r||!mercado||mercado.precios.length<2)return NaN;
@@ -7760,10 +7768,15 @@ function renderSPXEfficiency(){
  const cruces=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
  const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
- if(!r){nodo.innerHTML='<div><span>Δ compuesto vs. SPY</span><b>s/d</b></div>';return;}
+ if(!r){nodo.innerHTML='<div><span>Δ anualizado vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,v)=>'<div><span>'+t+'</span><b class="'+(v>0?'positive':v<0?'negative':'')+'">'+v+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+')':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
- nodo.innerHTML=celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial,0))+'<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+celda('Δ eficiencia vs. SPY',spxFmtPct(spxEficienciaRelativa(r,mercado),0))+'<div class="spx-oos"><span>Fuera de muestra · ajuste hasta 1999 / 2006 / 2013</span><b>'+fuera+'</b></div>';
+ const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
+ const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
+ const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados. El resultado histórico no valida una ventaja repetible.</div>':'';
+ nodo.innerHTML=celda('Δ CAGR vs. SPY (anualizado)',spxFmtPct(r.deltaCagrPP))+
+  '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
+  '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
+  '<div class="spx-oos"><span>Fuera de muestra · ajuste hasta 1999 / 2006 / 2013 (Δ acumulado)</span><b>'+fuera+'</b></div>'+muestra;
 }
 function spxDesempatarCombinaciones(candidatos){
  if(!candidatos.length)return null;
