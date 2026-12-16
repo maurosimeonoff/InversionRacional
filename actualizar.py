@@ -8785,7 +8785,7 @@ def actualizar_tasa_ust10y_sp500():
             # FRED limita el tamaño de algunas respuestas; descargar ventanas de diez años
             # evita aceptar silenciosamente un CSV truncado en sus primeras 8.001 filas.
             bloques = []
-            fecha_inicio = date(1979, 1, 1)
+            fecha_inicio = date.fromisoformat(SP500_UST_MIN_DATES[serie])
             fecha_final = AHORA.date()
             for anio in range(fecha_inicio.year, fecha_final.year + 1, 10):
                 desde = date(anio, 1, 1)
