@@ -484,13 +484,15 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_script_ganancias_compila_sin_errores_sintacticos(self):
         self.assertIn("<script>", app.HTML_T)
         script = app.HTML_T.split("<script>", 1)[1].split("</script>", 1)[0]
-        subprocess.run(
-            ["node", "--check", "-"],
-            input=script,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as archivo:
+            archivo.write(script)
+            archivo.flush()
+            subprocess.run(
+                ["node", "--check", archivo.name],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate percentile boundaries")
