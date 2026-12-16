@@ -3721,7 +3721,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("spxEficienciaRelativa", source)
         self.assertIn("annotations.push", source)
         self.assertIn("T-Bill 3M", source)
-        self.assertIn("FRED DTB3", source)
+        self.assertIn('"tbill3m_pct": "DTB3"', source)
         self.assertNotIn("La estrategia mantiene SPY por defecto", source)
 
 
