@@ -1456,14 +1456,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
             "return !!g?._fullLayout && t.some(x=>x.name==='Brecha') "
-            "&& t.some(x=>x.name==='T-Bill 3M'); }",
+            "&& t.some(x=>x.name==='Letra del Tesoro de Estados Unidos a 3 meses'); }",
             timeout=30000,
         )
         datos = page.evaluate("""() => {
             const graph=document.getElementById('spxCombined'), traces=graph._fullData||[];
             const find=name=>traces.find(t=>t.name===name);
             const price=find('Precio'),earnings=find('Ganancia futura');
-            const brecha=find('Brecha'),ust=find('T-Bill 3M');
+            const brecha=find('Brecha'),ust=find('Letra del Tesoro de Estados Unidos a 3 meses');
             const realRate=traces.find(t=>t.uid==='ust-real');
             const forwardRate=traces.find(t=>t.uid==='ust-projection');
             const projectionPrice=find('Proyección de precio · 12 meses');
@@ -1514,7 +1514,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 fromWidth:document.getElementById('spxDateFromText')?.getBoundingClientRect().width||0,
                 rangeJustify:getComputedStyle(document.getElementById('spxRangeControls')).justifyContent,
                 rangeGap:parseFloat(getComputedStyle(document.getElementById('spxRangeControls')).columnGap),
-                controls:['spxCheapPct','spxExpensivePct','spxUstTenor','spxStatsWindow','spxStatsToggle']
+                controls:['spxCheapPct','spxExpensivePct','spxStatsWindow','spxStatsToggle']
                     .every(id=>!!document.getElementById(id))
             };
         }""")
@@ -1555,7 +1555,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("Ganancia futura", datos["summary"])
         self.assertIn("Brecha", datos["summary"])
         self.assertNotIn("Brecha s/d", datos["summary"])
-        self.assertIn("T-Bill 3M", datos["summary"])
+        self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses", datos["summary"])
         self.assertNotIn("UST10Y", datos["summary"])
         self.assertIn("Percentil", datos["summary"])
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", datos["revision"])
@@ -1605,18 +1605,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                 timeout=10000,
             )
 
-        # La liquidez del backtest quedó estandarizada en T-Bill 3M; no se ofrecen
-        # vencimientos UST alternativos que contradigan la hipótesis seleccionada.
-        selector_tasa = page.locator("#spxUstTenor")
-        self.assertEqual(selector_tasa.input_value(), "tbill3m")
-        self.assertEqual(
-            selector_tasa.locator("option").evaluate_all("(opciones) => opciones.map(o => o.value)"),
-            ["tbill3m"],
-        )
+        # La tasa de referencia es fija: no se muestra un selector redundante.
+        self.assertEqual(page.locator("#spxUstTenor").count(), 0)
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')._fullData||[]; "
             "const r=t.find(x=>x.uid==='ust-real'); "
-            "return !!r&&r.name==='T-Bill 3M'&&(r.x||[]).length>1000 "
+            "return !!r&&r.name==='Letra del Tesoro de Estados Unidos a 3 meses'&&(r.x||[]).length>1000 "
             "&&!t.some(x=>x.uid==='ust-projection'); }",
             timeout=30000,
         )
@@ -1628,7 +1622,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#spxStatsToggle").click()
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
-            "return g?._fullLayout?.legend && t.some(x=>x.name==='T-Bill 3M') "
+            "return g?._fullLayout?.legend && t.some(x=>x.name==='Letra del Tesoro de Estados Unidos a 3 meses') "
             "&& t.some(x=>x.name==='Compra ≥P90') "
             "&& t.some(x=>x.name==='Venta ≤P10') "
             "&& !t.some(x=>(x.name||'').startsWith('Mediana histórica')); }",
@@ -1645,7 +1639,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 signalBands:(g.layout?.shapes||[]).length>0,
                 pressed:document.getElementById('spxStatsToggle').getAttribute('aria-pressed')};
         }""")
-        self.assertIn("T-Bill 3M", cambios["summary"], cambios)
+        self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses", cambios["summary"], cambios)
         self.assertNotIn("UST1Y", cambios["summary"], cambios)
         self.assertTrue(cambios["noStats"], cambios)
         self.assertGreater(cambios["shapes"], 0, cambios)
@@ -1687,7 +1681,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#spxStatsWindow").select_option("1y")
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
-            "return t.some(x=>x.uid==='ust-real'&&x.name==='T-Bill 3M') "
+            "return t.some(x=>x.uid==='ust-real'&&x.name==='Letra del Tesoro de Estados Unidos a 3 meses') "
             "&& t.some(x=>x.name==='Brecha') "
             "&& t.some(x=>x.uid==='percentile-median'&&String(x.name).endsWith('1y')); }",
             timeout=30000,
@@ -1702,7 +1696,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(valores["tasa"],valores)
         self.assertTrue(valores["brechaFinita"],valores)
         self.assertTrue(valores["mediana"],valores)
-        self.assertIn("T-Bill 3M",valores["resumen"])
+        self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses",valores["resumen"])
 
 
     def test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales(self):
@@ -1717,7 +1711,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
-            "return t.some(x=>x.uid==='ust-real'&&x.name==='T-Bill 3M') "
+            "return t.some(x=>x.uid==='ust-real'&&x.name==='Letra del Tesoro de Estados Unidos a 3 meses') "
             "&& t.some(x=>x.uid==='brecha') && t.some(x=>x.uid==='percentile-median'); }",
             timeout=30000,
         )
@@ -1742,7 +1736,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='T-Bill 3M')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Letra del Tesoro de Estados Unidos a 3 meses')",
             timeout=30000,
         )
         establecer=page.locator("#spxEstablecer")
@@ -1777,7 +1771,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='T-Bill 3M')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Letra del Tesoro de Estados Unidos a 3 meses')",
             timeout=30000,
         )
         self.assertEqual(page.locator("#spxCheapPct").input_value(),"90")
