@@ -7759,16 +7759,19 @@ function drawSPX(){
 }
 
 function spxPrecioBacktest(){
- const indice=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
+ const crudos=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
   .map(r=>({date:r.date,value:Number(r.price),dividendYield:Number(r.dividend_yield_pct)})).sort((a,b)=>a.date.localeCompare(b.date));
- // Hasta 1992 se reinvierte el 65% del dividendo anualizado Shiller, prorrateado por mes.
+ // La señal es mensual: se conserva un único cierre por mes para no ejecutar sobre velas semanales.
+ const indice=crudos.filter((r,i)=>i===crudos.length-1||crudos[i+1].date.slice(0,7)!==r.date.slice(0,7));
+ // Hasta 1992 se reinvierte el 65% del dividendo anualizado Shiller, prorrateado por los meses transcurridos.
  let nivel=indice.length?indice[0].value:0,precioAnterior=nivel;
  for(let i=1;i<indice.length;i++){
   const precioActual=indice[i].value;
   const yieldPct=indice[i].dividendYield;
-  const ultimoMes=i===indice.length-1||indice[i+1].date.slice(0,7)!==indice[i].date.slice(0,7);
-  const factorDividendo=ultimoMes&&indice[i].date<'1993-01-01'&&Number.isFinite(yieldPct)&&yieldPct>=0
-   ?1+(yieldPct/100)*0.65/12:1;
+  const meses=(Number(indice[i].date.slice(0,4))-Number(indice[i-1].date.slice(0,4)))*12+
+   Number(indice[i].date.slice(5,7))-Number(indice[i-1].date.slice(5,7));
+  const factorDividendo=indice[i].date<'1993-01-01'&&Number.isFinite(yieldPct)&&yieldPct>=0
+   ?Math.pow(1+(yieldPct/100)*0.65/12,Math.max(1,meses)):1;
   nivel*=precioActual/precioAnterior*factorDividendo;
   indice[i].value=nivel;precioAnterior=precioActual;
  }
