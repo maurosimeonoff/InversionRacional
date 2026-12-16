@@ -541,6 +541,29 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(json.loads(resultado.stdout)["venta"], 50)
 
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test out-of-sample position continuity")
+    def test_fuera_de_muestra_conserva_la_posicion_al_corte(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxSimularEstrategia(")
+        fin = source.index("function spxFmtPct", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const SPX_FRICCION=0;"
+            + funcion
+            + ";const entrenamiento=spxSimularEstrategia([{percentil:10,indice:1,date:'2020-01-01'}],"
+            + "{precios:[{date:'2020-01-01',value:100},{date:'2020-01-02',value:110}],"
+            + "indiceBonos:[1,1.01],inicioTasa:null},80,20);"
+            + "const prueba=spxSimularEstrategia([],"
+            + "{precios:[{date:'2020-01-02',value:110},{date:'2020-01-03',value:121}],"
+            + "indiceBonos:[1,1.02],inicioTasa:null},80,20,entrenamiento.estadoFinal);"
+            + "console.log(JSON.stringify({estado:entrenamiento.estadoFinal,diferencial:prueba.diferencial}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["estado"], "BONO")
+        self.assertAlmostEqual(datos["diferencial"], (1.02 / 1.10 - 1) * 100, places=9)
+
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test pre-SPY net dividends")
     def test_reinvierte_dividendos_netos_65_por_ciento_una_vez_por_mes(self):
         source = leer_fuente_actualizar()
