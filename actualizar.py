@@ -7845,10 +7845,10 @@ function spxVincularEventos(eventos,precios){
  return eventos.map(evento=>({...evento,indice:spxBuscarIndicePosterior(precios,evento.date)}))
   .filter(evento=>evento.indice>=0);
 }
-function spxSimularEstrategia(eventos,mercado,compra,venta){
+function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
  if(!mercado||!mercado.precios||mercado.precios.length<2)return null;
  const precios=mercado.precios,bonos=mercado.indiceBonos,costo=SPX_FRICCION;
- let patrimonio=1,referencia=1,estado='SPY',cursor=0,operaciones=0,diasBonos=0;
+ let patrimonio=1,referencia=1,estado=estadoInicial,cursor=0,operaciones=0,diasBonos=0;
  const cambios=[],porIndice=new Map();
  for(const evento of eventos){
   const tipo=evento.percentil<=venta?'Venta':evento.percentil>=compra?'Compra':null;
@@ -7884,7 +7884,7 @@ function spxSimularEstrategia(eventos,mercado,compra,venta){
  }
  if(ventaAbierta)detalle.push({venta:ventaAbierta,compra:precios[ultimo].date,cierreFinal:true});
  return {diferencial:(relativo-1)*100,
-  operaciones,diasBonos,cambios,detalle};
+  operaciones,diasBonos,cambios,detalle,estadoFinal:estado};
 }
 
 function spxFmtPct(valor){
@@ -7954,10 +7954,14 @@ let SPX_OOS=null;
 function spxValidarFueraMuestra(precios,tenor){
  const cortes=['1999-12-31','2006-12-31','2013-12-31'],ventanas=['total','1y','5y','10y'];
  return cortes.map(corte=>{
-  const entrenamiento=precios.filter(r=>r.date<=corte),prueba=precios.filter(r=>r.date>=corte);
+  const entrenamiento=precios.filter(r=>r.date<=corte);
   const mercadoEntrenamiento=spxPrepararMercado(tenor,entrenamiento);
+  if(!mercadoEntrenamiento||mercadoEntrenamiento.precios.length<2)return {corte,resultado:null};
+  const fechaBase=mercadoEntrenamiento.precios.at(-1).date;
+  // El tramo de prueba comparte el último cierre de entrenamiento para medir también el primer retorno posterior al corte.
+  const prueba=precios.filter(r=>r.date>=fechaBase);
   const mercadoPrueba=spxPrepararMercado(tenor,prueba);
-  if(!mercadoEntrenamiento||!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
+  if(!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
   const candidatos=[];
   for(const ventana of ventanas){
    const eventos=spxPrepararEventos(tenor,ventana,true).filter(e=>e.date<corte);
@@ -7967,10 +7971,12 @@ function spxValidarFueraMuestra(precios,tenor){
   }
   const elegido=spxDesempatarCombinaciones(candidatos);
   if(!elegido)return {corte,resultado:null};
-  const eventosPrueba=spxPrepararEventos(tenor,elegido.ventana,true).filter(e=>e.date>=corte);
+  const eventosTodos=spxPrepararEventos(tenor,elegido.ventana,true);
+  // Una señal previa al corte que aún no tenía cierre ejecutable se aplica en la primera rueda de prueba.
+  const eventosPrueba=eventosTodos.filter(e=>e.date>=corte||(e.date>=fechaBase&&e.date<corte));
   const vinculadosPrueba=spxVincularEventos(eventosPrueba,mercadoPrueba.precios);
-  const resultado=spxSimularEstrategia(vinculadosPrueba,mercadoPrueba,elegido.compra,elegido.venta);
-  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,ventana:elegido.ventana}:null};
+  const resultado=spxSimularEstrategia(vinculadosPrueba,mercadoPrueba,elegido.compra,elegido.venta,elegido.estadoFinal);
+  return {corte,resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,ventana:elegido.ventana}:null};
  });
 }
 function optimizarParametrosSPX(){
