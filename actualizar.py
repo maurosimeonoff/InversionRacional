@@ -7470,7 +7470,9 @@ function renderSPX(){
  
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
  const percentilActual=m.brecha_percentil===null||m.brecha_percentil===undefined?NaN:Number(m.brecha_percentil);
- const lecturaBrecha=Number.isFinite(percentilActual)?'Percentil '+spxFmt(percentilActual,0)+' · '+(m.brecha_categoria||'zona intermedia'):'Percentil s/d';
+ const parametrosLectura=valoresParametrosSPX();
+ const categoriaActual=Number.isFinite(percentilActual)?percentilActual<=parametrosLectura.expensivePct?'Venta':percentilActual>=parametrosLectura.cheapPct?'Compra':'zona intermedia':'s/d';
+ const lecturaBrecha=Number.isFinite(percentilActual)?'Percentil '+spxFmt(percentilActual,0)+' · '+categoriaActual:'Percentil s/d';
  $('spxSummary').textContent='S&P 500 '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1)+' · '+lecturaBrecha+' ('+fechaBrecha+')';
  const revisions=(meta.revisions||[]).filter(r=>Number.isFinite(Number(r.elapsed_days))&&Number(r.elapsed_days)>0&&Number.isFinite(Number(r.change_pct)));
  $('spxRevision').innerHTML='Revisión de ganancias futuras versus informes anteriores: '+(revisions.length?revisions.map(r=>'<b>'+spxSigned(r.change_pct,1)+' ('+Number(r.elapsed_days)+' días)</b>').join(' · '):'s/d');
@@ -7571,6 +7573,7 @@ function drawSPX(){
    activa=null;
   };
   bandRows.forEach((r,i)=>{
+   if(Number(r.count_total||r.stats_total&&r.stats_total.count||0)<=60){cerrarFranja();return;}
    const estadistico=r['stats_'+parametros.statsWindow];
    const bruto=estadistico&&estadistico.percentil;
    const percentil=bruto===null||bruto===undefined||bruto===''?NaN:Number(bruto);
@@ -7773,9 +7776,9 @@ function spxBuscarFechaAnterior(filas,fecha){
  while(lo<hi){const mid=(lo+hi)>>1;if(filas[mid].date<=fecha)lo=mid+1;else hi=mid;}
  return lo>0?filas[lo-1]:null;
 }
-function spxPrepararEventos(tenor,ventana){
+function spxPrepararEventos(tenor,ventana,historico=false){
  const clave=tenor==='tbill3m'?'series_tbill3m':tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
- return (SPX.brecha_band&&SPX.brecha_band[clave]||[]).filter(f=>f&&f.date&&f.date>=SPX_RANGE.from&&f.date<=SPX_RANGE.to)
+ return (SPX.brecha_band&&SPX.brecha_band[clave]||[]).filter(f=>f&&f.date&&(historico||(f.date>=SPX_RANGE.from&&f.date<=SPX_RANGE.to)))
   .filter(f=>Number(f.count_total||f.stats_total&&f.stats_total.count||0)>60)
   .map(f=>{const st=f['stats_'+ventana],percentil=st&&st.percentil!==null&&st.percentil!==undefined?Number(st.percentil):NaN;return {date:f.date,percentil};})
   .filter(f=>Number.isFinite(f.percentil)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -7939,14 +7942,14 @@ function spxValidarFueraMuestra(precios,tenor){
   if(!mercadoEntrenamiento||!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
   const candidatos=[];
   for(const ventana of ventanas){
-   const eventos=spxPrepararEventos(tenor,ventana).filter(e=>e.date<corte);
+   const eventos=spxPrepararEventos(tenor,ventana,true).filter(e=>e.date<corte);
    const vinculados=spxVincularEventos(eventos,mercadoEntrenamiento.precios);
    const r=spxBuscarMejorCombinacion(vinculados,mercadoEntrenamiento);
    if(r)candidatos.push({...r,ventana});
   }
   const elegido=spxDesempatarCombinaciones(candidatos);
   if(!elegido)return {corte,resultado:null};
-  const eventosPrueba=spxPrepararEventos(tenor,elegido.ventana).filter(e=>e.date>=corte);
+  const eventosPrueba=spxPrepararEventos(tenor,elegido.ventana,true).filter(e=>e.date>=corte);
   const vinculadosPrueba=spxVincularEventos(eventosPrueba,mercadoPrueba.precios);
   const resultado=spxSimularEstrategia(vinculadosPrueba,mercadoPrueba,elegido.compra,elegido.venta);
   return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,ventana:elegido.ventana}:null};
