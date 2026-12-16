@@ -7760,7 +7760,7 @@ function drawSPX(){
 
 function spxPrecioBacktest(){
  const crudos=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
-  .map(r=>({date:r.date,value:Number(r.price),dividendYield:Number(r.dividend_yield_pct)})).sort((a,b)=>a.date.localeCompare(b.date));
+  .map(r=>({date:r.date,value:Number(r.price),rawValue:Number(r.price),dividendYield:Number(r.dividend_yield_pct)})).sort((a,b)=>a.date.localeCompare(b.date));
  // La señal es mensual: se conserva un único cierre por mes para no ejecutar sobre velas semanales.
  const indice=crudos.filter((r,i)=>i===crudos.length-1||crudos[i+1].date.slice(0,7)!==r.date.slice(0,7));
  // Hasta 1992 se reinvierte el 65% del dividendo anualizado Shiller, prorrateado por los meses transcurridos.
@@ -7777,13 +7777,22 @@ function spxPrecioBacktest(){
  }
  const activo=PX&&PX.a&&PX.a.SPY,fechas=PX&&PX.f;
  if(!activo||!Array.isArray(activo.v)||!Array.isArray(fechas)||!activo.v.length)return indice;
- const inicio=fechas[activo.s],base=indice.filter(r=>r.date<inicio).slice(-1)[0],primero=Number(activo.v[0]);
- if(!base||!(primero>0))return indice;
- const combinado=indice.filter(r=>r.date<inicio);
+ const limite=indice.length?indice[indice.length-1].date:null,diario=[];
  for(let i=0;i<activo.v.length;i++){
-  const valor=Number(activo.v[i]),fecha=fechas[activo.s+i];
-  if(fecha&&Number.isFinite(valor)&&valor>0)combinado.push({date:fecha,value:base.value*valor/primero});
+  const fecha=fechas[activo.s+i],valor=Number(activo.v[i]);
+  if(fecha&&(!limite||fecha<=limite)&&Number.isFinite(valor)&&valor>0)diario.push({date:fecha,value:valor});
  }
+ const spyMensual=diario.filter((r,i)=>i===diario.length-1||diario[i+1].date.slice(0,7)!==r.date.slice(0,7));
+ const primero=spyMensual.find(r=>indice.some(p=>p.date===r.date));
+ if(!primero)return indice;
+ const precioInicio=indice.find(r=>r.date===primero.date);
+ const base=indice.filter(r=>r.date<primero.date).slice(-1)[0];
+ if(!base||!(base.rawValue>0)||!(precioInicio.rawValue>0))return indice;
+ // Empalma el primer cierre mensual de SPY con el índice previo, conservando el retorno de precio del mes de transición.
+ const nivelInicio=base.value*precioInicio.rawValue/base.rawValue;
+ const combinado=indice.filter(r=>r.date<primero.date),baseSPY=primero.value;
+ for(const r of spyMensual.filter(x=>x.date>=primero.date))
+  combinado.push({date:r.date,value:nivelInicio*r.value/baseSPY});
  return combinado.sort((a,b)=>a.date.localeCompare(b.date));
 }
 function spxBuscarFecha(filas,fecha){
