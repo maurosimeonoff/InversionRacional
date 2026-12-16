@@ -22,7 +22,7 @@ La posición defensiva del backtest se compara con T-Bill a 3 meses, mientras qu
 
 La aplicación toma los rendimientos par oficiales, interpola linealmente entre vencimientos y reconstruye factores de descuento por bootstrap con cupones semestrales. Deriva 1Y–2Y para UST1Y, 1Y–6Y para UST5Y y 1Y–11Y para UST10Y. Es una aproximación propia: el Tesoro publica tasas par (no forwards ni una curva diaria cero cupón) y su metodología oficial utiliza una interpolación monotone-convex distinta; la tasa derivada no es una previsión oficial.
 
-## El resumen de desempeño muestra la diferencia entre CAGR de la estrategia y CAGR de SPY en puntos porcentuales anualizados, los ciclos cerrados y la caída máxima de ambos. El diferencial acumulado relativo se conserva internamente para ordenar el optimizador. Con menos de diez ciclos cerrados, la pantalla advierte que la muestra es insuficiente y no presenta el resultado como evidencia de una ventaja repetible.
+## El optimizador evalúa 10.400 combinaciones de umbrales absolutos y tasa de señal, pero ajusta desde 1988 para excluir la digitalización aproximada de Yardeni. La validación fuera de muestra también parte de 1988. El resumen de desempeño muestra la diferencia entre CAGR de la estrategia y CAGR de SPY en puntos porcentuales anualizados, los ciclos cerrados y la caída máxima de ambos. El diferencial acumulado relativo se conserva internamente para ordenar el optimizador. Con menos de diez ciclos cerrados, la pantalla advierte que la muestra es insuficiente y no presenta el resultado como evidencia de una ventaja repetible.
 
 ## Fuente de verdad
 
