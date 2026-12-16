@@ -586,9 +586,11 @@ class GananciasEficienciaTests(unittest.TestCase):
         fin = source.index("function spxBuscarFecha", inicio)
         funcion = source[inicio:fin]
         serie = [
+            {"date": "1992-09-30", "price": 95, "dividend_yield_pct": 6},
             {"date": "1992-10-02", "price": 100, "dividend_yield_pct": 6},
             {"date": "1992-10-09", "price": 101, "dividend_yield_pct": 6},
             {"date": "1992-10-30", "price": 110, "dividend_yield_pct": 6},
+            {"date": "1992-11-06", "price": 111, "dividend_yield_pct": 6},
             {"date": "1992-11-30", "price": 121, "dividend_yield_pct": 6},
             {"date": "1992-12-31", "price": 133.1, "dividend_yield_pct": 6},
             {"date": "1993-01-29", "price": 146.41, "dividend_yield_pct": 6},
@@ -602,10 +604,13 @@ class GananciasEficienciaTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
         factor = 1 + 0.06 * 0.65 / 12
-        self.assertAlmostEqual(datos[2]["value"], 110 * factor, places=9)
-        self.assertAlmostEqual(datos[3]["value"], 121 * factor ** 2, places=9)
-        self.assertAlmostEqual(datos[4]["value"], 133.1 * factor ** 3, places=9)
-        self.assertAlmostEqual(datos[5]["value"], 146.41 * factor ** 3, places=9)
+        self.assertEqual([x["date"] for x in datos], [
+            "1992-09-30", "1992-10-30", "1992-11-30", "1992-12-31", "1993-01-29"
+        ])
+        self.assertAlmostEqual(datos[1]["value"], 110 * factor, places=9)
+        self.assertAlmostEqual(datos[2]["value"], 121 * factor ** 2, places=9)
+        self.assertAlmostEqual(datos[3]["value"], 133.1 * factor ** 3, places=9)
+        self.assertAlmostEqual(datos[4]["value"], 146.41 * factor ** 3, places=9)
 
 
     def test_dividendos_shiller_cubren_todos_los_meses_pre_spy(self):
