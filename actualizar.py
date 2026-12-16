@@ -5262,9 +5262,9 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará el rendimiento de ganancias del S&P 500 con una alternativa de liquidez de corto plazo.',
-    para:'<ul><li>La señal compara el rendimiento de ganancias futuras con el rendimiento observado de Letras del Tesoro de Estados Unidos a tres meses (DGS3MO). Configurá los percentiles de Compra y Venta; entre ambos se conserva la posición vigente.</li><li>«Óptimo» evalúa 9.604 combinaciones de umbrales y ventanas y elige la que maximiza el diferencial compuesto neto frente a SPY durante todo el período visible. La métrica de eficiencia informa por separado la variación del cociente entre tasa anual compuesta y volatilidad negativa frente a SPY.</li></ul>',
+    para:'<ul><li>La señal compara el rendimiento de ganancias futuras con el rendimiento observado de Letras del Tesoro de Estados Unidos a tres meses (DTB3). Configurá los percentiles de Compra y Venta; entre ambos se conserva la posición vigente.</li><li>«Óptimo» evalúa 9.604 combinaciones de umbrales y ventanas y elige la que maximiza el diferencial compuesto neto frente a SPY durante todo el período visible. La métrica de eficiencia informa por separado la variación del cociente entre tasa anual compuesta y volatilidad negativa frente a SPY.</li></ul>',
     lectura:'<ul><li>El fondo verde indica mantener SPY y el rojo, permanecer en liquidez. Las flechas señalan cada cambio efectivo: venta de SPY o recompra. Posicioná el cursor sobre la fecha para consultar el hito.</li><li>La eficiencia compara el rendimiento anual compuesto con la volatilidad negativa anualizada. Es descriptiva y no reemplaza el objetivo principal de maximizar el diferencial de patrimonio final.</li></ul>',
-    premisas:'<ul><li>DGS3MO es una tasa secundaria de mercado anualizada; capitalizarla entre observaciones aproxima una posición de liquidez renovada, no el retorno total exacto de una letra individual mantenida hasta vencimiento. La serie comienza en octubre de 1981; antes de esa fecha la estrategia permanece en SPY.</li><li>Antes de 1993, el historial aproxima el precio del índice y no incorpora dividendos. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
+    premisas:'<ul><li>DTB3 es una tasa secundaria de mercado anualizada; capitalizarla entre observaciones aproxima una posición de liquidez renovada, no el retorno total exacto de una letra individual mantenida hasta vencimiento. La serie comienza en octubre de 1981; antes de esa fecha la estrategia permanece en SPY.</li><li>Antes de 1993, el historial aproxima el precio del índice y no incorpora dividendos. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
   },
   7:{
     titulo:'Narrativa de cartera',
@@ -5344,7 +5344,7 @@ function ayudaFuentes(n){
   const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'último informe FactSet'):'último informe FactSet disponible';
   return '<ul>'+
     '<li>Ganancia futura y P/G: '+factset+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+
-    '<li>Tasas observadas: '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS3MO','FRED DGS3MO · T-Bill 3 meses')+'; proyección: '+ayudaEnlace('https://home.treasury.gov/resource-center/data-chart-center/interest-rates','curva oficial del U.S. Treasury')+'.</li>'+
+    '<li>Tasas observadas: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED DTB3 · T-Bill 3 meses')+'; proyección: '+ayudaEnlace('https://home.treasury.gov/resource-center/data-chart-center/interest-rates','curva oficial del U.S. Treasury')+'.</li>'+
     '<li>Auditoría descargable: '+ayudaEnlace('https://github.com/maurosimeonoff/InversionRacional/blob/main/docs/ganancias_sp500_auditoria.csv','observaciones y metadatos por fecha')+'. Cobertura: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
@@ -7646,7 +7646,7 @@ function drawSPX(){
   traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),
    name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
    line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},
-   hovertemplate:rateLabel+' observado: %{y:.2f}%<br>Fuente: FRED DGS3MO<extra></extra>'});
+   hovertemplate:rateLabel+' observado: %{y:.2f}%<br>Fuente: FRED DTB3<extra></extra>'});
  }
  if(tenor!=='0'&&tenor!=='tbill3m'&&forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
@@ -8581,8 +8581,8 @@ SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_UST10Y_CSV = os.path.join("data", "sp500_ust10y.csv")
-SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS10", "tbill3m_pct": "DGS3MO"}
-SP500_UST_MIN_DATES = {"DGS1": "1982-01-04", "DGS5": "1979-01-02", "DGS10": "1980-01-02", "DGS3MO": "1981-09-01"}
+SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS10", "tbill3m_pct": "DTB3"}
+SP500_UST_MIN_DATES = {"DGS1": "1982-01-04", "DGS5": "1979-01-02", "DGS10": "1980-01-02", "DTB3": "1954-01-04"}
 SP500_FORWARD_CURVE_CSV = os.path.join("data", "sp500_treasury_forward_curve.csv")
 SP500_FORWARD_CURVE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
 SP500_FORWARD_CURVE_SOURCE = "U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
@@ -8865,9 +8865,14 @@ def actualizar_tasa_ust10y_sp500():
                 col_tasa = columnas.get(serie.lower())
                 if col_fecha is None or col_tasa is None:
                     raise ValueError(f"FRED no devolvió fecha y {serie} ({desde}—{hasta}).")
+                valores = pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce")
+                if serie == "DTB3":
+                    # DTB3 es tasa de descuento; convertir a rendimiento de inversión equivalente.
+                    descuento = valores / 100
+                    valores = 365 * descuento / (360 - 91 * descuento) * 100
                 bloque = pd.DataFrame({
                     "fecha": pd.to_datetime(bruto[col_fecha], errors="coerce").dt.strftime("%Y-%m-%d"),
-                    destino: pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce"),
+                    destino: valores,
                 }).dropna(subset=["fecha", destino])
                 bloque = bloque[np.isfinite(bloque[destino])]
                 if not bloque.empty:
@@ -10873,13 +10878,21 @@ def preparar_datos_sp500(refrescar=False):
             falta_dgs5 = "ust5y_pct" not in pd.read_csv(SP500_UST10Y_CSV, nrows=1).columns
         except (OSError, ValueError, pd.errors.ParserError):
             falta_dgs5 = True
+    falta_tbill3m = True
+    if os.path.isfile(SP500_UST10Y_CSV):
+        try:
+            historico_tbill = pd.read_csv(SP500_UST10Y_CSV, usecols=["fecha", "tbill3m_pct"])
+            fechas_tbill = pd.to_datetime(historico_tbill.loc[pd.to_numeric(historico_tbill["tbill3m_pct"], errors="coerce").notna(), "fecha"], errors="coerce").dropna()
+            falta_tbill3m = len(fechas_tbill) < 8000 or fechas_tbill.min() > pd.Timestamp("1954-01-04")
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            falta_tbill3m = True
     falta_forward5 = True
     if os.path.isfile(SP500_FORWARD_CURVE_CSV):
         try:
             falta_forward5 = "fwd_ust5y_1y_pct" not in pd.read_csv(SP500_FORWARD_CURVE_CSV, nrows=1).columns
         except (OSError, ValueError, pd.errors.ParserError):
             falta_forward5 = True
-    if (refrescar or falta_dgs5 or falta_forward5 or not os.path.isfile(SP500_UST10Y_CSV)
+    if (refrescar or falta_dgs5 or falta_tbill3m or falta_forward5 or not os.path.isfile(SP500_UST10Y_CSV)
             or not os.path.isfile(SP500_FORWARD_CURVE_CSV)):
         error_tasa = actualizar_tasa_ust10y_sp500()
         if error_tasa:
