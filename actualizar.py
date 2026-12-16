@@ -5262,9 +5262,9 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará el rendimiento de ganancias del S&P 500 con una alternativa de liquidez de corto plazo.',
-    para:'<ul><li>La señal compara el rendimiento de ganancias futuras con el rendimiento observado de Letras del Tesoro de Estados Unidos a tres meses (DTB3). Configurá los percentiles de Compra y Venta; entre ambos se conserva la posición vigente.</li><li>«Óptimo» evalúa 9.604 combinaciones de umbrales y ventanas y elige la que maximiza el diferencial compuesto neto frente a SPY durante todo el período visible. La métrica de eficiencia informa por separado la variación del cociente entre tasa anual compuesta y volatilidad negativa frente a SPY.</li></ul>',
+    para:'<ul><li>La señal compara el rendimiento de ganancias futuras con el rendimiento observado de Letras del Tesoro de Estados Unidos a tres meses (DTB3). Configurá los percentiles de Compra y Venta; entre ambos se conserva la posición vigente.</li><li>«Óptimo» evalúa 19.800 combinaciones de umbrales y ventanas y elige la que maximiza el diferencial compuesto neto frente a SPY durante todo el período visible. La métrica de eficiencia informa por separado la variación del cociente entre tasa anual compuesta y volatilidad negativa frente a SPY.</li></ul>',
     lectura:'<ul><li>El fondo verde indica mantener SPY y el rojo, permanecer en liquidez. Las flechas señalan cada cambio efectivo: venta de SPY o recompra. Posicioná el cursor sobre la fecha para consultar el hito.</li><li>La eficiencia compara el rendimiento anual compuesto con la volatilidad negativa anualizada. Es descriptiva y no reemplaza el objetivo principal de maximizar el diferencial de patrimonio final.</li></ul>',
-    premisas:'<ul><li>DTB3 es una tasa secundaria de mercado anualizada; capitalizarla entre observaciones aproxima una posición de liquidez renovada, no el retorno total exacto de una letra individual mantenida hasta vencimiento. La serie comienza en octubre de 1981; antes de esa fecha la estrategia permanece en SPY.</li><li>Antes de 1993, el historial aproxima el precio del índice y no incorpora dividendos. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
+    premisas:'<ul><li>DTB3 publica una tasa de descuento sobre base 360 días. Se convierte a rendimiento equivalente de inversión mediante y = 365d/(360−91d), con d en decimal, y luego se capitaliza entre observaciones. La serie diaria comienza en enero de 1954; el backtest utiliza el tramo común disponible de precios y ganancias. La aproximación representa renovar letras de tres meses, no mantener una letra individual hasta vencimiento.</li><li>Antes de 1993, el historial aproxima el precio del índice y no incorpora dividendos. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
   },
   7:{
     titulo:'Narrativa de cartera',
@@ -7285,10 +7285,16 @@ try{
  SPX_PREF_SAVED=JSON.parse(localStorage.getItem(SPX_PREF_KEY)||'null');
  if(!SPX_PREF_SAVED)SPX_PREF_SAVED=JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v1')||'null');
 }catch(e){SPX_PREF_SAVED=null;}
+function spxNormalizarUmbrales(compra,venta,modificado='compra'){
+ let c=Math.max(2,Math.min(100,Math.round(Number(compra)||80)));
+ let v=Math.max(1,Math.min(99,Math.round(Number(venta)||20)));
+ if(v>=c){if(modificado==='venta')c=v+1;else v=c-1;}
+ return {compra:c,venta:v};
+}
 function valoresParametrosSPX(){
  const entero=(id,def,min,max)=>Math.max(min,Math.min(max,Math.round(Number($(id).value)||def)));
- let cheap=entero('spxCheapPct',80,2,100),expensive=entero('spxExpensivePct',20,1,99);
- if(expensive>=cheap)expensive=cheap-1;
+ const normalizados=spxNormalizarUmbrales(entero('spxCheapPct',80,2,100),entero('spxExpensivePct',20,1,99));
+ const cheap=normalizados.compra,expensive=normalizados.venta;
  const tenor='tbill3m';
  return {expensivePct:expensive,cheapPct:cheap,tenor,
   statsWindow:['total','1y','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
@@ -7302,9 +7308,8 @@ function actualizarLimitesSPX(){
  venta.min='1';venta.max=String(c-1);
 }
 function aplicarParametrosSPX(p={}){
- let cheap=Math.max(2,Math.min(100,Math.round(Number(p.cheapPct)||80)));
- let expensive=Math.max(1,Math.min(99,Math.round(Number(p.expensivePct)||20)));
- if(expensive>=cheap)expensive=cheap-1;
+ const normalizados=spxNormalizarUmbrales(p.cheapPct,p.expensivePct);
+ const cheap=normalizados.compra,expensive=normalizados.venta;
  $('spxExpensivePct').value=String(expensive);
  $('spxCheapPct').value=String(cheap);
  actualizarLimitesSPX();
@@ -7425,15 +7430,8 @@ function conectarControlesSPX(){
   $(id).addEventListener('input',()=>{
    const compra=$('spxCheapPct'),venta=$('spxExpensivePct');
    if(!/^\d+$/.test($(id).value))return;
-   if(id==='spxCheapPct'){
-    const c=Math.max(2,Math.min(100,Number(compra.value)));
-    compra.value=String(c);
-    if(Number(venta.value)>=c)venta.value=String(c-1);
-   }else{
-    const v=Math.max(1,Math.min(99,Number(venta.value)));
-    venta.value=String(v);
-    if(Number(compra.value)<=v)compra.value=String(v+1);
-   }
+   const normalizados=spxNormalizarUmbrales(compra.value,venta.value,id==='spxCheapPct'?'compra':'venta');
+   compra.value=String(normalizados.compra);venta.value=String(normalizados.venta);
    actualizarLimitesSPX();
    marcarPreferenciaSPX();if(tab===6)drawSPX();
   });
