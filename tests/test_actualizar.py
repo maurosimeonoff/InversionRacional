@@ -4812,5 +4812,24 @@ class VigenciaHoldingsTests(unittest.TestCase):
                 app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
 
 
+
+class SonidoBienvenidaTests(unittest.TestCase):
+    def test_guino_suena_al_final_de_bienvenida_con_independencia_de_la_musica(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function cerrarBienvenida()")
+        fin = source.index("function avanzarCuentaInicio(", inicio)
+        cierre = source[inicio:fin]
+        self.assertIn("const entradaSonido=reproducirSonidoGuino(arrancoSonido);", cierre)
+        self.assertNotRegex(cierre, r"if\\s*\\(\\s*musicaPreferida")
+
+        inicio = source.index("function reproducirSonidoGuino(")
+        fin = source.index("const PISTAS_MUSICA=", inicio)
+        sonido = source[inicio:fin]
+        self.assertIn("sonidoGuino.volume=VOLUMEN_FINAL_SONIDO", sonido)
+        self.assertIn("sonidoGuino.muted=false", sonido)
+        self.assertIn("sonidoGuino.loop=false", sonido)
+        self.assertIn("new Audio('/InversionRacional/sounds/cash-register.mp3')", source)
+        self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", source)
+
 if __name__ == "__main__":
     unittest.main()
