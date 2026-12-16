@@ -1482,6 +1482,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 sellLine:sell?.y?.map(Number)||[],
                 noFutureBrecha:!find('brecha-projection'),
                 statsCount:stats.length,
+                statsLastDates:stats.map(x=>String(x.x?.at(-1)||'').slice(0,10)),
+                latestBrecha:String(brecha?.x?.at(-1)||'').slice(0,10),
                 positionFills:(g._fullLayout.shapes||[]).length,
                 projectionPrice:!!t.find(x=>x.uid==='price-projection'),
                 projectionEarnings:!!t.find(x=>x.uid==='earnings-projection'),
@@ -1510,6 +1512,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["sellLine"], [-0.5, -0.5], datos)
         self.assertTrue(datos["noFutureBrecha"], datos)
         self.assertGreater(datos["statsCount"], 0, datos)
+        self.assertTrue(all(fecha <= datos["latestBrecha"] for fecha in datos["statsLastDates"]), datos)
         self.assertGreater(datos["positionFills"], 0, datos)
         self.assertTrue(datos["projectionPrice"], datos)
         self.assertTrue(datos["projectionEarnings"], datos)
