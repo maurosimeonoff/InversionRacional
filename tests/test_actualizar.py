@@ -1780,6 +1780,24 @@ class PosicionesJaponesasBrkTests(unittest.TestCase):
         integrado = app.integrar_posiciones_brk_japon(datos, self.registros(), self.cotizaciones())
         self.assertEqual(set(integrado["w"].index) & set(self.TICKERS), set(self.TICKERS))
 
+    def test_descarta_cierre_de_tokio_si_la_rueda_aun_no_termino(self):
+        fechas = pd.DatetimeIndex(["2026-12-15", "2026-12-16"]).tz_localize("Asia/Tokyo")
+        datos = pd.concat({
+            ticker: pd.DataFrame({"Close": [100.0, 200.0]}, index=fechas)
+            for ticker in self.TICKERS
+        }, axis=1)
+        cambio = pd.DataFrame({"Close": [150.0, 151.0]}, index=fechas)
+        yahoo = Mock()
+        yahoo.download.side_effect = [datos, cambio]
+        captura = DateTime(2026, 12, 15, 21, 45, tzinfo=app.AHORA.tzinfo)
+        with patch.object(app, "_yf", return_value=yahoo), patch.object(app, "AHORA", captura):
+            resultado = app.descargar_cotizaciones_brk_japon(self.registros())
+        self.assertEqual(resultado["fecha"], "2026-12-15")
+        self.assertEqual(resultado["fecha_fx"], "2026-12-15")
+        self.assertEqual(set(resultado["precios"].values()), {100.0})
+        self.assertEqual(resultado["fx"], 150.0)
+
+
     def test_sustituye_con_cantidad_oficial_precio_y_fx_del_mismo_cierre(self):
         out = app.integrar_posiciones_brk_japon(self.datos_brk(), self.registros(), self.cotizaciones())
         self.assertAlmostEqual(out["w"]["8058.T"], 1.02)
