@@ -5344,7 +5344,7 @@ function ayudaFuentes(n){
   const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'último informe FactSet'):'último informe FactSet disponible';
   return '<ul>'+
     '<li>Ganancia futura y P/G: '+factset+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+
-    '<li>Tasas observadas: '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS1','FRED DGS1')+' y '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS10','FRED DGS10')+'; proyección: '+ayudaEnlace('https://home.treasury.gov/resource-center/data-chart-center/interest-rates','curva oficial del U.S. Treasury')+'.</li>'+
+    '<li>Tasas observadas: '+ayudaEnlace('https://fred.stlouisfed.org/series/DGS3MO','FRED DGS3MO · T-Bill 3 meses')+'; proyección: '+ayudaEnlace('https://home.treasury.gov/resource-center/data-chart-center/interest-rates','curva oficial del U.S. Treasury')+'.</li>'+
     '<li>Auditoría descargable: '+ayudaEnlace('https://github.com/maurosimeonoff/InversionRacional/blob/main/docs/ganancias_sp500_auditoria.csv','observaciones y metadatos por fecha')+'. Cobertura: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
@@ -7628,7 +7628,7 @@ function drawSPX(){
   traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),
    name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y3',legendgroup:'tasa',
    line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},
-   hovertemplate:tenor==='0'?'Tasa base: 0%<extra></extra>':rateLabel+' real: %{y:.2f}%<br>Fuente: FRED DGS'+(tenor==='1y'?'1':tenor==='5y'?'5':'10')+'<extra></extra>'});
+   hovertemplate:rateLabel+' observado: %{y:.2f}%<br>Fuente: FRED DGS3MO<extra></extra>'});
  }
  if(tenor!=='0'&&tenor!=='tbill3m'&&forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
@@ -7690,7 +7690,7 @@ function drawSPX(){
   xaxis:{type:'date',domain:[0,0.94],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
   yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.965,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.99,range:tenor==='0'?[-0.5,0.5]:undefined,autorange:tenor!=='0',title:{text:tenor==='0'?'':'Tasa '+tenor.toUpperCase()+' (%)',font:{size:10,color:'#F2C14E'}},tickmode:tenor==='0'?'array':'auto',tickvals:tenor==='0'?[0]:undefined,ticktext:tenor==='0'?['0%']:undefined,tickformat:'.0f',ticksuffix:tenor==='0'?'':'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.99,autorange:true,title:{text:'T-Bill 3M (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-ganancias-v2'
@@ -7888,7 +7888,7 @@ function renderSPXEfficiency(){
  const eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[],r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
  if(!r){nodo.innerHTML='<div><span>Δ compuesto vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,v)=>'<div><span>'+t+'</span><b class="'+(v>0?'positive':v<0?'negative':'')+'">'+v+'</b></div>';
- nodo.innerHTML=celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial))+'<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+celda('Δ eficiencia vs. SPY',spxFmtPct(spxEficienciaRelativa(r,mercado)));
+ nodo.innerHTML=celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial,0))+'<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+celda('Δ eficiencia vs. SPY',spxFmtPct(spxEficienciaRelativa(r,mercado),0));
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
