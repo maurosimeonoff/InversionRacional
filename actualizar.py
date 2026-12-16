@@ -7732,6 +7732,9 @@ function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
 function spxFmtPct(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Math.round(valor)+'%':'s/d';
 }
+function spxFmtPct1(valor){
+ return Number.isFinite(valor)?(valor>0?'+':'')+Number(valor).toFixed(1)+'%':'s/d';
+}
 function spxCagr(inicio,fin,fechaInicio,fechaFin){
  const a=Number(inicio),b=Number(fin),dias=(Date.parse(fechaFin)-Date.parse(fechaInicio))/864e5;
  return a>0&&b>0&&dias>0?(Math.pow(b/a,365.25/dias)-1)*100:NaN;
@@ -7749,7 +7752,7 @@ function spxRetornosAnualizados(tenor='tbill3m'){
 }
 function renderSPXCoverage(){
  const meta=SPX||{},retornos=spxRetornosAnualizados('tbill3m');
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: S&P 500 total '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · Letra del Tesoro de Estados Unidos a 3 meses '+spxFmtPct(retornos.bonos):'';
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: S&P 500 total '+spxFmtPct1(retornos.spx)+' · Gan. '+spxFmtPct1(retornos.ganancias)+' · Letra del Tesoro de Estados Unidos a 3 meses '+spxFmtPct1(retornos.bonos):'';
 }
 function spxEficienciaRelativa(r,mercado){
  if(!r||!mercado||mercado.precios.length<2)return NaN;
@@ -7770,12 +7773,12 @@ function renderSPXEfficiency(){
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Δ anualizado vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,v)=>'<div><span>'+t+'</span><b class="'+(v>0?'positive':v<0?'negative':'')+'">'+v+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
- const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
+ const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct1(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
+ const caidas='Estrategia '+spxFmtPct1(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct1(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados. El resultado histórico no valida una ventaja repetible.</div>':'';
- nodo.innerHTML=celda('Δ CAGR vs. SPY (anualizado)',spxFmtPct(r.deltaCagrPP))+
+ nodo.innerHTML=celda('Δ CAGR vs. SPY (anualizado)',spxFmtPct1(r.deltaCagrPP))+
   '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
-  '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
+  '<div><span>Caída máxima mensual · estrategia / SPY</span><b>'+caidas+'</b></div>'+
   '<div class="spx-oos"><span>Fuera de muestra · ajuste hasta 1999 / 2006 / 2013 (Δ acumulado)</span><b>'+fuera+'</b></div>'+muestra;
 }
 function spxDesempatarCombinaciones(candidatos){
