@@ -5036,7 +5036,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="spx-signals" role="group" aria-label="Parámetros de Brecha">
   <label title="Percentil desde el que se activa Compra">Compra ≥ <input type="number" id="spxCheapPct" min="2" max="100" step="1" value="80" aria-label="Percentil límite de Compra"></label>
   <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="99" step="1" value="20" aria-label="Percentil límite de Venta"></label>
-  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="tbill3m" selected>T-Bill 3M</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
   <button type="button" id="spxOptimo" title="Maximiza el diferencial compuesto final frente a SPY en todo el período visible">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
@@ -7322,7 +7321,6 @@ function aplicarParametrosSPX(p={}){
  $('spxExpensivePct').value=String(expensive);
  $('spxCheapPct').value=String(cheap);
  actualizarLimitesSPX();
- $('spxUstTenor').value='tbill3m';
  $('spxStatsWindow').value=['total','1y','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
  const show=p.showStats!==false;
  $('spxStatsToggle').classList.toggle('on',show);
@@ -7451,9 +7449,9 @@ function conectarControlesSPX(){
    if(tab===6)drawSPX();
   });
  });
- ['spxUstTenor','spxStatsWindow'].forEach(id=>$(id).addEventListener('change',()=>{
+ $('spxStatsWindow').addEventListener('change',()=>{
   marcarPreferenciaSPX();if(tab===6)drawSPX();
- }));
+ });
  $('spxStatsToggle').addEventListener('click',()=>{
   const boton=$('spxStatsToggle'),visible=boton.getAttribute('aria-pressed')!=='true';
   boton.setAttribute('aria-pressed',visible?'true':'false');boton.classList.toggle('on',visible);
@@ -7530,7 +7528,7 @@ function drawSPX(){
  const latest=(SPX.series||[]).filter(r=>r&&r.date).reduce((a,r)=>!a||r.date>a?r.date:a,'');
  const showProjection=SPX_RANGE.to>=latest;
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
- const rateLabel='T-Bill 3M';
+ const rateLabel='Letra del Tesoro de Estados Unidos a 3 meses';
  const rateSource=SPX.tbill3m_series||[];
  const rateRowsDirect=rateSource.filter(r=>entre(r)&&r.date<=latest&&r[tasaKey]!==null&&r[tasaKey]!==undefined&&r[tasaKey]!==''&&Number.isFinite(Number(r[tasaKey])))
   .map(r=>({date:r.date,ust_pct:Number(r[tasaKey])})).sort((a,b)=>a.date.localeCompare(b.date));
@@ -7538,7 +7536,7 @@ function drawSPX(){
   ?[{date:firstDate,ust_pct:0},{date:lastDate,ust_pct:0}]
   :(rateRowsDirect.length?rateRowsDirect:bandRows.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&r.ust_pct!==''&&Number.isFinite(Number(r.ust_pct)))
    .map(r=>({date:r.date,ust_pct:Number(r.ust_pct)})).sort((a,b)=>a.date.localeCompare(b.date)));
- // No se proyecta una curva de T-Bill 3M. Para extender la Brecha se mantiene
+ // No se proyecta una curva de Letra del Tesoro de Estados Unidos a 3 meses. Para extender la Brecha se mantiene
  // constante el último rendimiento observado y se expone esa hipótesis en el cursor.
  const tasaAncla=rateRowsDirect.at(-1)||null;
  const diasTasa=tasaAncla?Math.round((Date.parse(latest)-Date.parse(tasaAncla.date))/864e5):Infinity;
@@ -7694,7 +7692,7 @@ function drawSPX(){
    customdata:puntosBrecha.map(r=>[r.tasa_base_pct]),
    name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',showlegend:false,legendgroup:'brecha',
    line:{color:'#B8A4C9',width:1.8,dash:'dot'},
-   hovertemplate:'Brecha proyectada: %{y:.1f}%<br>Hipótesis: T-Bill 3M constante en %{customdata[0]:.2f}%<extra></extra>'});
+   hovertemplate:'Brecha proyectada: %{y:.1f}%<br>Hipótesis: Letra del Tesoro de Estados Unidos a 3 meses constante en %{customdata[0]:.2f}%<extra></extra>'});
  }
  const graficoSPX=$('spxCombined');
  if(graficoSPX){
@@ -7723,7 +7721,7 @@ function drawSPX(){
   xaxis:{type:'date',domain:[0,0.94],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
   yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.965,title:{text:'Brecha (%)',font:{size:11,color:'#B7A8C7'}},tickformat:'.0f',ticksuffix:'%',zeroline:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.99,autorange:true,title:{text:'T-Bill 3M (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
+  yaxis3:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.99,autorange:true,title:{text:'Letra del Tesoro de Estados Unidos a 3 meses (%)',font:{size:10,color:'#F2C14E'}},tickformat:'.0f',ticksuffix:'%',gridcolor:'rgba(0,0,0,0)',linecolor:'#F2C14E',tickfont:{size:9,color:'#F2C14E'},automargin:true},
   shapes,
   hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},
   uirevision:'spx-ganancias-v2'
@@ -7927,7 +7925,7 @@ function spxRetornosAnualizados(tenor){
 }
 function renderSPXCoverage(){
  const meta=SPX||{},p=valoresParametrosSPX(),retornos=spxRetornosAnualizados(p.tenor);
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · T-Bill 3M '+spxFmtPct(retornos.bonos):'';
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · Letra del Tesoro de Estados Unidos a 3 meses '+spxFmtPct(retornos.bonos):'';
 }
 function spxEficienciaRelativa(r,mercado){
  if(!r||!mercado||mercado.precios.length<2)return NaN;
@@ -8021,7 +8019,6 @@ function optimizarParametrosSPX(){
  SPX_OOS=spxValidarFueraMuestra(preciosCompletos,mejor.tenor);
  $('spxCheapPct').value=String(mejor.compra);
  $('spxExpensivePct').value=String(mejor.venta);
- $('spxUstTenor').value=mejor.tenor;
  $('spxStatsWindow').value=mejor.ventana;
  actualizarLimitesSPX();
  marcarPreferenciaSPX();
