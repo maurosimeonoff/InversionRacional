@@ -5272,7 +5272,7 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Compará el rendimiento de ganancias del S&P 500 con una alternativa de liquidez de corto plazo.',
-    para:'<ul><li>La señal se genera por cruces de la Brecha: Compra cuando cruza hacia arriba el umbral configurable de 0 a 5%; Venta cuando cruza hacia abajo el umbral de -5 a 0%. La separación dinámica impide que ambos niveles coincidan. La tasa elegida (Letra del Tesoro a 3 meses, UST 1, 5 o 10 años) calcula la Brecha; la posición defensiva siempre utiliza la Letra a 3 meses. Las operaciones se ejecutan en el siguiente cierre mensual disponible.</li><li>«Óptimo» evalúa 10.400 combinaciones de umbrales y tasa de señal; elige la de mayor diferencial compuesto neto frente a SPY durante el período visible. No optimiza la ventana estadística ni la tasa defensiva.</li></ul>',
+    para:'<ul><li>La señal se genera por cruces de la Brecha: Compra cuando cruza hacia arriba el umbral configurable de 0 a 5%; Venta cuando cruza hacia abajo el umbral de -5 a 0%. La separación dinámica impide que ambos niveles coincidan. La tasa elegida (Letra del Tesoro a 3 meses, UST 1, 5 o 10 años) calcula la Brecha; la posición defensiva siempre utiliza la Letra a 3 meses. Las operaciones se ejecutan en el siguiente cierre mensual disponible.</li><li>«Óptimo» evalúa 10.400 combinaciones de umbrales y tasa de señal desde 1988, sin usar la digitalización aproximada de Yardeni; elige la de mayor diferencial compuesto neto frente a SPY durante el período visible. No optimiza la ventana estadística ni la tasa defensiva.</li></ul>',
     lectura:'<ul><li>El fondo verde indica mantener SPY y el rojo, permanecer en liquidez. Las flechas señalan cada cambio efectivo: venta de SPY o recompra. Posicioná el cursor sobre la fecha para consultar el hito.</li><li>El resumen compara el CAGR de la estrategia con el de SPY en términos anualizados, informa ciclos cerrados y caída máxima de ambos. Con menos de diez ciclos cerrados, la muestra es insuficiente. P10, P50 y P90 describen la distribución histórica: no disparan operaciones ni se prolongan sobre la proyección.</li></ul>',
     premisas:'<ul><li>DTB3 publica una tasa de descuento sobre base 360 días. Se convierte a rendimiento equivalente de inversión mediante y = 365d/(360−91d), con d en decimal, y luego se capitaliza entre observaciones. La serie diaria comienza en enero de 1954; el backtest utiliza el tramo común disponible de precios y ganancias. La aproximación representa renovar letras de tres meses, no mantener una letra individual hasta vencimiento.</li><li>Antes de enero de 1993, el retorno total se aproxima reinvirtiendo mensualmente el 65% del dividendo anualizado de Shiller; desde el inicio de SPY se usa su serie ajustada con el mismo tratamiento neto. El dato histórico de dividendos es mensual y aproximado. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
   },
@@ -7810,7 +7810,8 @@ function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,inc
   const compra=compraTick/10;
   for(let ventaTick=-50;ventaTick<=0;ventaTick++){
    const venta=ventaTick/10;if(venta>=compra)continue;
-   const cruces=spxCrearSenalesCruce(serieBrecha,compra,venta).filter(e=>(!desde||e.date>=desde)&&(!hasta||(incluirHasta?e.date<=hasta:e.date<hasta)));
+   const muestra=serieBrecha.filter(e=>(!desde||e.date>=desde)&&(!hasta||(incluirHasta?e.date<=hasta:e.date<hasta)));
+   const cruces=spxCrearSenalesCruce(muestra,compra,venta);
    const eventos=spxVincularEventos(cruces,mercado.precios),r=spxSimularEstrategia(eventos,mercado,compra,venta);
    if(!r||!Number.isFinite(r.diferencial))continue;
    if(r.diferencial>mejorDiferencial+1e-9){mejorDiferencial=r.diferencial;candidatos=[];}
@@ -7828,33 +7829,38 @@ function spxValidarFueraMuestra(precios){
   const fechaBase=mercadoEntrenamiento.precios.at(-1).date,prueba=precios.filter(r=>r.date>=fechaBase),mercadoPrueba=spxPrepararMercado('tbill3m',prueba);
   if(!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
   const candidatos=[];
+  const inicioMuestra=precios[0].date;
   for(const tenor of tenores){
-   const empatados=spxBuscarMejorCombinacion(spxPrepararEventos(tenor,true),mercadoEntrenamiento,null,corte,false);
+   const serie=spxPrepararEventos(tenor,true).filter(r=>r.date>=inicioMuestra);
+   const empatados=spxBuscarMejorCombinacion(serie,mercadoEntrenamiento,inicioMuestra,corte,false);
    empatados.forEach(r=>candidatos.push({...r,tenor}));
   }
   const elegido=spxDesempatarCombinaciones(candidatos);if(!elegido)return {corte,resultado:null};
-  const eventos=spxVincularEventos(spxCrearSenalesCruce(spxPrepararEventos(elegido.tenor,true),elegido.compra,elegido.venta)
-   .filter(e=>e.date>=corte||(e.date>=fechaBase&&e.date<corte)),mercadoPrueba.precios);
+  const seriePrueba=spxPrepararEventos(elegido.tenor,true).filter(e=>e.date>=precios[0].date);
+  const eventos=spxVincularEventos(spxCrearSenalesCruce(seriePrueba,elegido.compra,elegido.venta)
+   .filter(e=>e.date>=fechaBase),mercadoPrueba.precios);
   const resultado=spxSimularEstrategia(eventos,mercadoPrueba,elegido.compra,elegido.venta,elegido.estadoFinal);
   return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,tenor:elegido.tenor}:null};
  });
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
- const preciosCompletos=spxPrecioBacktest(),precios=preciosCompletos.filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to),mercado=spxPrepararMercado('tbill3m',precios);
+ const preciosCompletos=spxPrecioBacktest(),inicioOptimo=SPX_RANGE.from<'1988-01-01'?'1988-01-01':SPX_RANGE.from;
+ const precios=preciosCompletos.filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to),mercado=spxPrepararMercado('tbill3m',precios);
  if(!mercado){
   const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes de SPY y T-Bill 3M para optimizar.</div>';return;
  }
  const candidatos=[],tenores=['tbill3m','1y','5y','10y'];
  for(const tenor of tenores){
-  const empatados=spxBuscarMejorCombinacion(spxPrepararEventos(tenor,true),mercado,SPX_RANGE.from,SPX_RANGE.to,true);
+  const serie=spxPrepararEventos(tenor,true).filter(r=>r.date>=inicioOptimo);
+  const empatados=spxBuscarMejorCombinacion(serie,mercado,inicioOptimo,SPX_RANGE.to,true);
   empatados.forEach(c=>candidatos.push({...c,tenor}));
  }
  const mejor=spxDesempatarCombinaciones(candidatos);
  if(!mejor){
   const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para optimizar los umbrales absolutos.</div>';return;
  }
- SPX_OOS=spxValidarFueraMuestra(preciosCompletos);
+ SPX_OOS=spxValidarFueraMuestra(preciosCompletos.filter(r=>r.date>='1988-01-01'));
  $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);$('spxSignalTenor').value=mejor.tenor;
  actualizarLimitesSPX();marcarPreferenciaSPX();drawSPX();
 }
