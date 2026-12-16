@@ -1791,7 +1791,7 @@ class PosicionesJaponesasBrkTests(unittest.TestCase):
         yahoo.download.side_effect = [datos, cambio]
         captura = DateTime(2026, 12, 15, 21, 45, tzinfo=app.AHORA.tzinfo)
         with patch.object(app, "_yf", return_value=yahoo), patch.object(app, "AHORA", captura):
-            resultado = app.descargar_cotizaciones_brk_japon(self.registros())
+            resultado = app.descargar_cotizaciones_brk_japon([{"ticker_yahoo": ticker} for ticker in self.TICKERS])
         self.assertEqual(resultado["fecha"], "2026-12-15")
         self.assertEqual(resultado["fecha_fx"], "2026-12-15")
         self.assertEqual(set(resultado["precios"].values()), {100.0})
