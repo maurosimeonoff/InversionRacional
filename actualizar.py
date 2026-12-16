@@ -2145,6 +2145,13 @@ def descargar_cotizaciones_brk_japon(posiciones):
         progress=False, threads=False,
     )
 
+    japon_ahora = AHORA.astimezone(ZoneInfo("Asia/Tokyo"))
+    fecha_ultimo_cierre = japon_ahora.date()
+    # Antes de las 16:00 JST la rueda japonesa del día aún puede estar abierta.
+    if (japon_ahora.hour, japon_ahora.minute) < (16, 0):
+        fecha_ultimo_cierre -= timedelta(days=1)
+    limite_cierre = fecha_ultimo_cierre.isoformat()
+
     def cierre_diario(tabla, ticker):
         if tabla is None or tabla.empty:
             raise RuntimeError(f"Yahoo Finance no entregó cierres para {ticker}.")
@@ -2169,6 +2176,8 @@ def descargar_cotizaciones_brk_japon(posiciones):
             fechas = fechas.tz_localize(None)
         serie.index = fechas.strftime("%Y-%m-%d")
         serie = serie[~serie.index.duplicated(keep="last")]
+        # Descarta la vela diaria de Tokio mientras el mercado sigue abierto.
+        serie = serie[serie.index <= limite_cierre]
         return serie[serie > 0]
 
     series = {ticker: cierre_diario(datos, ticker) for ticker in tickers}
