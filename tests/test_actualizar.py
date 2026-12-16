@@ -2454,7 +2454,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("yaxis3:{type:'linear'", source)
         self.assertIn("yaxis:'y2',legendgroup:'tasa'", source)
         self.assertIn("Los percentiles son estadísticos de observaciones reales", source)
-        self.assertIn("hovertemplate:'Brecha: %{y:.2f}%", source)
+        self.assertIn("hovertemplate:'Brecha · %{x|%d/%m/%Y}: %{y:.2f}%", source)
         self.assertIn("zeroline:true", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
