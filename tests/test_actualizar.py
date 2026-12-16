@@ -482,16 +482,15 @@ class GananciasEficienciaTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to parse the embedded investment script")
     def test_script_ganancias_compila_sin_errores_sintacticos(self):
-        scripts = re.findall(r"<script>([\\s\\S]*?)</script>", app.HTML_T)
-        self.assertTrue(scripts)
-        for script in scripts:
-            subprocess.run(
-                ["node", "--check", "-"],
-                input=script,
-                capture_output=True,
-                text=True,
-                check=True,
-            )
+        self.assertIn("<script>", app.HTML_T)
+        script = app.HTML_T.split("<script>", 1)[1].split("</script>", 1)[0]
+        subprocess.run(
+            ["node", "--check", "-"],
+            input=script,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate percentile boundaries")
