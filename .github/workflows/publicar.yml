@@ -1,4 +1,4 @@
-name: Publicar web desde datos validados
+name: Validar y publicar desde datos validados
 
 on:
   push:
@@ -33,26 +33,37 @@ on:
         type: boolean
         default: false
 
+# El workflow solo lee el repositorio. El único job con escritura es publicar.
 permissions:
-  contents: write
+  contents: read
 
+# Comparte el mismo cerrojo que las automatizaciones que actualizan datos en main.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'inversion-racional-escrituras-v1' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  publicar:
+  validar:
+    name: CI · pruebas y sitio generado
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.origen.outputs.sha }}
     env:
       IR_SKIP_NARRATIVA: "1"
-      IR_BROWSER_CHANNEL: chrome   # Chrome ya viene en el runner: sin descargar Chromium
+      IR_BROWSER_CHANNEL: chrome
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # siempre el último main: un push pendiente cancelado no pierde cambios
+          # Para un push se valida el último main disponible; en PR se valida el SHA del PR.
           ref: ${{ github.event_name == 'push' && 'main' || github.sha }}
-      - uses: actions/setup-python@v7.1.0
+          persist-credentials: false
+      - name: Identificar el SHA validado
+        id: origen
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: pip
@@ -69,27 +80,111 @@ jobs:
         run: |
           cd tests
           T=test_welcome_browser.TestWelcomeBrowser
-          python -m unittest -v \
-            $T.test_mide_pintado_y_primera_vista_utilizable \
-            $T.test_narrativa_integrada_y_ruta_antigua_redirige \
-            $T.test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados \
-            $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \
-            $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
-            $T.test_ganancias_tbill3m_y_ventana_movil_un_ano \
-            $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \
+          python -m unittest -v \\
+            $T.test_mide_pintado_y_primera_vista_utilizable \\
+            $T.test_narrativa_integrada_y_ruta_antigua_redirige \\
+            $T.test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados \\
+            $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \\
+            $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \\
+            $T.test_comparativa_muestra_reintento_y_recupera_el_grafico \\
+            $T.test_ganancias_tbill3m_y_ventana_movil_un_ano \\
+            $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \\
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion
       - name: Navegador (completa)
         if: inputs.completa == true
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
-      - name: Publicar sitio ya validado
-        if: github.event_name != 'pull_request'
+      - name: Conservar el sitio validado
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sitio-validado-${{ steps.origen.outputs.sha }}
+          path: |
+            docs/index.html
+            docs/ultima_publicacion.json
+            docs/ultima_publicacion.json.gz
+            docs/ganancias_sp500_auditoria.csv
+            data/sp500_forward_eps_full.csv
+            data/sp500_forward_eps_integrado.csv
+            data/sp500_price_monthly.csv
+            data/sp500_ust10y.csv
+            data/sp500_treasury_forward_curve.csv
+          if-no-files-found: error
+          retention-days: 7
+
+  publicar:
+    name: Publicar en GitHub Pages
+    needs: validar
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Recuperar exactamente el artefacto validado
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sitio-validado-${{ needs.validar.outputs.source_sha }}
+          path: .
+      - name: Comprobar el artefacto descargado
+        run: |
+          python - <<'PY'
+          import gzip
+          import json
+          from pathlib import Path
+
+          html = Path("docs/index.html")
+          payload = Path("docs/ultima_publicacion.json")
+          comprimido = Path("docs/ultima_publicacion.json.gz")
+          assert html.is_file() and html.stat().st_size > 1000, "HTML ausente o incompleto"
+          assert payload.is_file() and payload.stat().st_size > 100, "Payload ausente o incompleto"
+          datos = json.loads(payload.read_text(encoding="utf-8"))
+          assert datos.get("schema") == 1 and isinstance(datos.get("D"), dict), "Payload inválido"
+          assert comprimido.is_file(), "Falta el payload comprimido"
+          assert gzip.decompress(comprimido.read_bytes()) == payload.read_bytes(), "JSON y gzip no coinciden"
+          print(json.dumps({
+              "html_bytes": html.stat().st_size,
+              "payload_bytes": payload.stat().st_size,
+              "capturado_en": datos.get("meta", {}).get("capturado_en"),
+          }, ensure_ascii=False))
+          PY
+      - name: Publicar cambios validados
+        env:
+          SHA_VALIDADO: ${{ needs.validar.outputs.source_sha }}
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git add docs data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_price_monthly.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv
-          git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"
+
+          # No incorporar docs/narrativa.json: su actualización es independiente.
+          git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
+          git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_price_monthly.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv
+
+          if git diff --cached --quiet; then
+            echo "No hay cambios generados para publicar." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git commit -m "Publicar cambios de interfaz"
+          publicado=0
           for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              publicado=1
+              break
+            fi
+            git rebase --abort || true
             sleep 5
           done
-          exit 1
+          test "$publicado" = "1"
+
+          {
+            echo "## Publicación validada"
+            echo
+            echo "- SHA de origen probado: `$SHA_VALIDADO`"
+            echo "- Commit publicado: `$(git rev-parse HEAD)`"
+            echo "- HTML: $(stat -c%s docs/index.html) bytes"
+            echo "- Datos: $(stat -c%s docs/ultima_publicacion.json) bytes"
+            echo "- GitHub Pages: https://maurosimeonoff.github.io/InversionRacional/"
+          } >> "$GITHUB_STEP_SUMMARY"
