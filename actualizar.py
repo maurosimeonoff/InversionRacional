@@ -5027,7 +5027,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="spx-signals" role="group" aria-label="Parámetros de Brecha">
   <label title="Percentil desde el que se activa Compra">Compra ≥ <input type="number" id="spxCheapPct" min="51" max="99" step="1" value="80" aria-label="Percentil límite de Compra"></label>
   <label title="Percentil desde el que se activa Venta">Venta ≤ <input type="number" id="spxExpensivePct" min="1" max="49" step="1" value="20" aria-label="Percentil límite de Venta"></label>
-  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option></select></label>
+  <label>Tasa <select id="spxUstTenor" aria-label="Tasa de referencia"><option value="tbill3m" selected>T-Bill 3M</option></select></label>
   <label>Ventana <select id="spxStatsWindow" aria-label="Ventana de estadísticos"><option value="total" selected>Total histórico</option><option value="1y">Ventana móvil 1 año</option><option value="5y">Ventana móvil 5 años</option><option value="10y">Ventana móvil 10 años</option></select></label>
   <button type="button" id="spxOptimo" title="Maximiza el diferencial compuesto final frente a SPY en todo el período visible">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
@@ -7289,7 +7289,7 @@ function valoresParametrosSPX(){
  const entero=(id,def,min,max)=>Math.max(min,Math.min(max,Math.round(Number($(id).value)||def)));
  let expensive=entero('spxExpensivePct',20,1,49),cheap=entero('spxCheapPct',80,51,99);
  if(expensive>=cheap){expensive=20;cheap=80;}
- const tenor=['0','1y','5y','10y'].includes($('spxUstTenor').value)?$('spxUstTenor').value:'10y';
+ const tenor='tbill3m';
  return {expensivePct:expensive,cheapPct:cheap,tenor,
   statsWindow:['total','1y','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
   showStats:$('spxStatsToggle').getAttribute('aria-pressed')!=='false'};
@@ -7299,7 +7299,7 @@ function aplicarParametrosSPX(p={}){
  const cheap=Math.max(51,Math.min(99,Math.round(Number(p.cheapPct)||80)));
  $('spxExpensivePct').value=String(expensive<cheap?expensive:20);
  $('spxCheapPct').value=String(expensive<cheap?cheap:80);
- $('spxUstTenor').value=p.tenor==='0'?'0':p.tenor==='1y'?'1y':p.tenor==='5y'?'5y':'10y';
+ $('spxUstTenor').value='tbill3m';
  $('spxStatsWindow').value=['total','1y','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
  const show=p.showStats!==false;
  $('spxStatsToggle').classList.toggle('on',show);
@@ -7469,9 +7469,9 @@ function drawSPX(){
  const parametros=valoresParametrosSPX(),tenor=parametros.tenor;
  renderSPXCoverage();
  renderSPXEfficiency();
- const tasaKey=tenor==='0'?'ust_pct':tenor==='1y'?'ust1y_pct':tenor==='5y'?'ust5y_pct':'ust10y_pct';
- const brechaKey=tenor==='0'?'rendimiento_ganancias_pct':tenor==='1y'?'brecha_ust1y_pp':tenor==='5y'?'brecha_ust5y_pp':'brecha_ust10y_pp';
- const bandKey=tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
+ const tasaKey='tbill3m_pct';
+ const brechaKey='brecha_tbill3m_pp';
+ const bandKey='series_tbill3m';
  const entre=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
  const rows=SPX.series.filter(r=>entre(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const prices=(SPX.price_series||[]).filter(r=>entre(r)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
@@ -7506,14 +7506,10 @@ function drawSPX(){
  const latest=(SPX.series||[]).filter(r=>r&&r.date).reduce((a,r)=>!a||r.date>a?r.date:a,'');
  const showProjection=SPX_RANGE.to>=latest;
  const projection=showProjection?(SPX.projection||[]).filter(r=>r&&r.date&&Number(r.price)>0&&Number(r.eps)>0):[];
- const brechaProjection=showProjection?(tenor==='0'
-  ?projection.map(r=>({date:r.date,brecha_pp:Number(r.eps)/Number(r.price)*100,ust_pct:0}))
-  :(SPX.brecha_projection||[]).filter(r=>r&&r.date&&r[brechaKey]!==null&&r[brechaKey]!==undefined&&Number.isFinite(Number(r[brechaKey])))
-   .map(r=>({date:r.date,brecha_pp:Number(r[brechaKey]),ust_pct:r[tasaKey]===null||r[tasaKey]===undefined?null:Number(r[tasaKey])}))
-  ):[];
+ const brechaProjection=[];
  const forwardRateRows=brechaProjection.filter(r=>r.ust_pct!==null&&r.ust_pct!==undefined&&Number.isFinite(Number(r.ust_pct)));
- const rateLabel=tenor==='0'?'0%':'UST'+tenor.toUpperCase();
- const rateSource=tenor==='0'?[]:tenor==='1y'?(SPX.ust1y_series||[]):tenor==='5y'?(SPX.ust5y_series||[]):(SPX.ust10y_series||[]);
+ const rateLabel='T-Bill 3M';
+ const rateSource=SPX.tbill3m_series||[];
  const rateRowsDirect=rateSource.filter(r=>entre(r)&&r.date<=latest&&r[tasaKey]!==null&&r[tasaKey]!==undefined&&r[tasaKey]!==''&&Number.isFinite(Number(r[tasaKey])))
   .map(r=>({date:r.date,ust_pct:Number(r[tasaKey])})).sort((a,b)=>a.date.localeCompare(b.date));
  const rateRows=tenor==='0'
@@ -7541,7 +7537,11 @@ function drawSPX(){
   {uid:'price-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'precio',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'Precio proyectado: %{y:,.0f}<extra></extra>'},
   {uid:'earnings-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'ganancia',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada: %{y:,.0f}<extra></extra>'}
  ];
- const shapes=[];
+ const shapes=[],annotations=[];
+ const preciosBT=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to),mercadoBT=spxPrepararMercado(tenor,preciosBT);
+ const eventosBT=mercadoBT?spxVincularEventos(spxPrepararEventos(tenor,parametros.statsWindow),mercadoBT.precios):[],estrategiaBT=spxSimularEstrategia(eventosBT,mercadoBT,parametros.cheapPct,parametros.expensivePct);
+ if(estrategiaBT){let estado='SPY',desde=preciosBT[0]?.date;const pintar=hasta=>{if(desde&&hasta&&hasta>desde)shapes.push({type:'rect',xref:'x',yref:'paper',x0:desde,x1:hasta,y0:0,y1:1,fillcolor:estado==='BONO'?'rgba(239,98,98,0.055)':'rgba(69,193,122,0.035)',line:{width:0},layer:'below'});};
+ estrategiaBT.cambios.forEach(c=>{pintar(c.date);annotations.push({xref:'x',yref:'paper',x:c.date,y:0.015,text:c.estado==='BONO'?'▼':'▲',showarrow:false,font:{size:12,color:c.estado==='BONO'?'#EF6262':'#45C17A'},hovertext:(c.estado==='BONO'?'Venta ':'Compra ')+dateLabelSPX(c.date)});estado=c.estado;desde=c.date;});pintar(preciosBT.at(-1)?.date);}
  // Señales simples: franjas verticales de alto completo cuando el percentil histórico
  // de la Brecha cruza el umbral configurado. Rojo = Venta; verde = Compra.
  if(bandRows.length){
@@ -7630,7 +7630,7 @@ function drawSPX(){
    line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},
    hovertemplate:tenor==='0'?'Tasa base: 0%<extra></extra>':rateLabel+' real: %{y:.2f}%<br>Fuente: FRED DGS'+(tenor==='1y'?'1':tenor==='5y'?'5':'10')+'<extra></extra>'});
  }
- if(tenor!=='0'&&forwardRateRows.length){
+ if(tenor!=='0'&&tenor!=='tbill3m'&&forwardRateRows.length){
   const fuenteForward=SPX.forward_curve?.source||'Fuente Treasury no disponible';
   const fechaForward=SPX.forward_curve?.date||'s/d';
   const anclaReal=rateRows.length?rateRows[rateRows.length-1]:null;
@@ -7685,7 +7685,7 @@ function drawSPX(){
  }
  const dibujo=Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},
-  margin:{l:48,r:48,t:18,b:30},showlegend:true,hovermode:'x unified',
+  margin:{l:48,r:48,t:18,b:48},showlegend:true,hovermode:'x unified',annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
   xaxis:{type:'date',domain:[0,0.94],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
   yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
@@ -7759,7 +7759,7 @@ function spxBuscarFechaAnterior(filas,fecha){
  return lo>0?filas[lo-1]:null;
 }
 function spxPrepararEventos(tenor,ventana){
- const clave=tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
+ const clave=tenor==='tbill3m'?'series_tbill3m':tenor==='0'?'series_0':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
  return (SPX.brecha_band&&SPX.brecha_band[clave]||[]).filter(f=>f&&f.date&&f.date>=SPX_RANGE.from&&f.date<=SPX_RANGE.to)
   .map(f=>{const st=f['stats_'+ventana],percentil=st&&st.percentil!==null&&st.percentil!==undefined?Number(st.percentil):NaN;return {date:f.date,percentil};})
   .filter(f=>Number.isFinite(f.percentil)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -7779,12 +7779,12 @@ function spxFactorBono(tasas,inicio,fin){
  return factor;
 }
 function spxPrepararMercado(tenor,precios){
- const clave=tenor==='1y'?'ust1y_pct':tenor==='5y'?'ust5y_pct':'ust10y_pct';
- const origen=tenor==='1y'?(SPX.ust1y_series||[]):tenor==='5y'?(SPX.ust5y_series||[]):(SPX.ust10y_series||[]);
- const tasas=tenor==='0'?[]:origen.filter(r=>r&&r.date&&Number.isFinite(Number(r[clave])))
+ const clave=tenor==='tbill3m'?'tbill3m_pct':tenor==='1y'?'ust1y_pct':tenor==='5y'?'ust5y_pct':'ust10y_pct';
+ const origen=tenor==='tbill3m'?(SPX.tbill3m_series||[]):tenor==='1y'?(SPX.ust1y_series||[]):tenor==='5y'?(SPX.ust5y_series||[]):(SPX.ust10y_series||[]);
+ const tasas=origen.filter(r=>r&&r.date&&Number.isFinite(Number(r[clave])))
   .map(r=>({date:r.date,rate:Number(r[clave])})).sort((a,b)=>a.date.localeCompare(b.date));
  // Cada tenor comienza cuando existe una tasa observable; el comparador SPY usa exactamente el mismo tramo.
- const inicioTasa=tenor==='0'?null:tasas[0]&&tasas[0].date;
+ const inicioTasa=tasas[0]&&tasas[0].date;
  const serie=precios;
  if(serie.length<2)return null;
  const indiceBonos=[1];
@@ -7870,30 +7870,30 @@ function spxRetornosAnualizados(tenor){
 }
 function renderSPXCoverage(){
  const meta=SPX||{},p=valoresParametrosSPX(),retornos=spxRetornosAnualizados(p.tenor);
- $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · '+(p.tenor==='0'?'0%':'UST '+p.tenor.toUpperCase()+' '+spxFmtPct(retornos.bonos)):'';
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: SPX '+spxFmtPct(retornos.spx)+' · Gan. '+spxFmtPct(retornos.ganancias)+' · T-Bill 3M '+spxFmtPct(retornos.bonos):'';
+}
+function spxEficienciaRelativa(r,mercado){
+ if(!r||!mercado||mercado.precios.length<2)return NaN;
+ const cambios=new Map(r.cambios.map(c=>[c.date,c.estado]));let estado='SPY',pat=1,patSpy=1,down=0,downSpy=0,n=0;
+ for(let i=1;i<mercado.precios.length;i++){const a=mercado.precios[i-1],b=mercado.precios[i],cambio=cambios.get(b.date);
+  const bruto=estado==='SPY'?b.value/a.value:mercado.indiceBonos[i]/mercado.indiceBonos[i-1],factor=bruto*(cambio?(1-SPX_FRICCION)**2:1),ret=factor-1,retSpy=b.value/a.value-1;
+  pat*=factor;patSpy*=1+retSpy;down+=Math.min(0,ret)**2;downSpy+=Math.min(0,retSpy)**2;n++;if(cambio)estado=cambio;}
+ const dias=(Date.parse(mercado.precios.at(-1).date)-Date.parse(mercado.precios[0].date))/864e5,cagr=Math.pow(pat,365.25/dias)-1,cagrSpy=Math.pow(patSpy,365.25/dias)-1;
+ const vol=Math.sqrt(down/n)*Math.sqrt(252),volSpy=Math.sqrt(downSpy/n)*Math.sqrt(252);
+ return vol>0&&volSpy>0?((cagr/vol)/(cagrSpy/volSpy)-1)*100:NaN;
 }
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
- const p=valoresParametrosSPX(),precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
- const mercado=spxPrepararMercado(p.tenor,precios),eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[];
- const r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
- if(!r){
-  nodo.innerHTML='<div><span>Δ compuesto vs. SPY</span><b>s/d</b></div><div class="eff-note">No hay operaciones completas con datos suficientes en el período seleccionado.</div>';
-  return;
- }
- const celda=(titulo,valor,clase='')=>'<div><span>'+titulo+'</span><b class="'+clase+'">'+valor+'</b></div>';
- const tono=v=>v>0?'positive':v<0?'negative':'';
- const operaciones=r.detalle.map((op,i)=>(i+1)+'. Venta '+dateLabelSPX(op.venta)+' → '+(op.cierreFinal?'posición en bonos al cierre':'compra '+dateLabelSPX(op.compra))).join(' · ');
- nodo.innerHTML=
-  celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial),tono(r.diferencial))+
-  celda('Ciclos cerrados',String(r.operaciones))+
-  '<div class="eff-note"><b>Salidas:</b> '+(operaciones||'ninguna')+'</div>'+
-  '<div class="eff-note">La estrategia mantiene SPY por defecto. Ante una señal de Venta pasa a renta fija y permanece allí hasta una señal de Compra; en zona intermedia conserva la posición. La tasa seleccionada se capitaliza diariamente. Óptimo compara 38.416 combinaciones y maximiza la diferencia de patrimonio final frente a comprar y mantener SPY en todo el período visible. Es una selección retrospectiva, no un pronóstico. Antes de 1993, ^GSPC aproxima solo el precio.</div>';
+ const p=valoresParametrosSPX(),precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to),mercado=spxPrepararMercado(p.tenor,precios);
+ const eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[],r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
+ if(!r){nodo.innerHTML='<div><span>Δ compuesto vs. SPY</span><b>s/d</b></div>';return;}
+ const celda=(t,v)=>'<div><span>'+t+'</span><b class="'+(v>0?'positive':v<0?'negative':'')+'">'+v+'</b></div>';
+ nodo.innerHTML=celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial))+'<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+celda('Δ eficiencia vs. SPY',spxFmtPct(spxEficienciaRelativa(r,mercado)));
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
  const precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
- const tenores=['0','1y','5y','10y'],ventanas=['total','1y','5y','10y'];
+ const tenores=['tbill3m'],ventanas=['total','1y','5y','10y'];
  let mejor=null;
  for(const tenor of tenores){
   const mercado=spxPrepararMercado(tenor,precios);if(!mercado)continue;
@@ -8518,8 +8518,8 @@ SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_UST10Y_CSV = os.path.join("data", "sp500_ust10y.csv")
-SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS10"}
-SP500_UST_MIN_DATES = {"DGS1": "1982-01-01", "DGS5": "1979-01-02", "DGS10": "1980-01-01"}
+SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS10", "tbill3m_pct": "DGS3MO"}
+SP500_UST_MIN_DATES = {"DGS1": "1982-01-01", "DGS5": "1979-01-02", "DGS10": "1980-01-01", "DGS3MO": "1981-10-01"}
 SP500_FORWARD_CURVE_CSV = os.path.join("data", "sp500_treasury_forward_curve.csv")
 SP500_FORWARD_CURVE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
 SP500_FORWARD_CURVE_SOURCE = "U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
@@ -8831,7 +8831,7 @@ def actualizar_tasa_ust10y_sp500():
         combinadas = tasas[0]
         for datos in tasas[1:]:
             combinadas = combinadas.merge(datos, on="fecha", how="outer", suffixes=("", "_nuevo"))
-            for columna in ("ust1y_pct", "ust5y_pct", "ust10y_pct"):
+            for columna in SP500_UST_SERIES:
                 nueva = columna + "_nuevo"
                 if nueva in combinadas:
                     combinadas[columna] = combinadas[nueva].combine_first(combinadas.get(columna))
@@ -10327,7 +10327,7 @@ def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
     return series, precio_serie, percentil_pg
 
 
-def construir_banda_brecha_sp500(series):
+def construir_banda_brecha_sp500(series, tasas_tbill3m=None):
     """Estadísticos expansivos y móviles para UST1Y, UST5Y, UST10Y y tasa base 0%."""
     prioridad = {"Yardeni": 0, "FED / LSEG": 1, "FactSet": 2}
 
@@ -10428,6 +10428,22 @@ def construir_banda_brecha_sp500(series):
     serie_5y = construir("brecha_ust5y_pp", "ust5y_pct")
     serie_10y = construir("brecha_ust10y_pp", "ust10y_pct")
     serie_0 = construir(rendimiento_base=True)
+    serie_tbill3m = []
+    if tasas_tbill3m is not None and not tasas_tbill3m.empty and {"fecha", "tbill3m_pct"}.issubset(tasas_tbill3m.columns):
+        tasas = tasas_tbill3m[["fecha", "tbill3m_pct"]].copy()
+        tasas["fecha"] = pd.to_datetime(tasas["fecha"], errors="coerce")
+        tasas["tbill3m_pct"] = pd.to_numeric(tasas["tbill3m_pct"], errors="coerce")
+        tasas = tasas.dropna().sort_values("fecha")
+        base = pd.DataFrame(series or [])
+        if not tasas.empty and not base.empty and {"date", "price", "eps", "source"}.issubset(base.columns):
+            base["fecha"] = pd.to_datetime(base["date"], errors="coerce")
+            base = base.dropna(subset=["fecha"]).sort_values("fecha")
+            unido = pd.merge_asof(base, tasas, on="fecha", direction="backward")
+            unido["brecha_tbill3m_pp"] = pd.to_numeric(unido["eps"], errors="coerce") / pd.to_numeric(unido["price"], errors="coerce") * 100 - unido["tbill3m_pct"]
+            original = series
+            series = unido.dropna(subset=["tbill3m_pct", "brecha_tbill3m_pp"]).to_dict(orient="records")
+            serie_tbill3m = construir("brecha_tbill3m_pp", "tbill3m_pct")
+            series = original
     principal = serie_10y or serie_5y or serie_1y or serie_0
     ultima = principal[-1] if principal else {}
     return {
@@ -10440,7 +10456,7 @@ def construir_banda_brecha_sp500(series):
         "mean_1y_count": ultima.get("count_1y", 0), "mean_5y_count": ultima.get("count_5y", 0),
         "mean_10y_count": ultima.get("count_10y", 0),
         "series": serie_10y, "series_ust10y": serie_10y, "series_ust5y": serie_5y,
-        "series_ust1y": serie_1y, "series_0": serie_0,
+        "series_ust1y": serie_1y, "series_0": serie_0, "series_tbill3m": serie_tbill3m,
     }
 
 def procesar_datos_sp500(update_error=None):
@@ -10545,15 +10561,16 @@ def procesar_datos_sp500(update_error=None):
     latest_row = weekly.iloc[-1]
     current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
     valuation_band = construir_banda_pg_forward_sp500(series, current_eps)
-    brecha_band = construir_banda_brecha_sp500(series)
+    tasas_banda = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
+    brecha_band = construir_banda_brecha_sp500(series, tasas_banda)
     decomposition = descomponer_precio_eps_pg_sp500(series)
-    ust1y_series, ust5y_series, ust10y_series = [], [], []
+    ust1y_series, ust5y_series, ust10y_series, tbill3m_series = [], [], [], []
     if os.path.isfile(SP500_UST10Y_CSV):
         try:
             tasas_publicadas = pd.read_csv(SP500_UST10Y_CSV)
             if "fecha" in tasas_publicadas.columns:
                 tasas_publicadas["fecha"] = pd.to_datetime(tasas_publicadas["fecha"], errors="coerce")
-                for columna in ("ust1y_pct", "ust5y_pct", "ust10y_pct"):
+                for columna in ("ust1y_pct", "ust5y_pct", "ust10y_pct", "tbill3m_pct"):
                     if columna not in tasas_publicadas.columns:
                         tasas_publicadas[columna] = np.nan
                     tasas_publicadas[columna] = pd.to_numeric(tasas_publicadas[columna], errors="coerce")
@@ -10567,6 +10584,9 @@ def procesar_datos_sp500(update_error=None):
                 ust10y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust10y_pct": float(f.ust10y_pct)}
                                  for f in tasas_publicadas.itertuples(index=False)
                                  if pd.notna(f.ust10y_pct) and np.isfinite(f.ust10y_pct)]
+                tbill3m_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "tbill3m_pct": float(f.tbill3m_pct)}
+                                  for f in tasas_publicadas.itertuples(index=False)
+                                  if pd.notna(f.tbill3m_pct) and np.isfinite(f.tbill3m_pct)]
         except (OSError, ValueError, KeyError, pd.errors.ParserError):
             ust1y_series, ust5y_series, ust10y_series = [], [], []
     curva_forward = {}
@@ -10745,7 +10765,7 @@ def procesar_datos_sp500(update_error=None):
         "to": latest_date.strftime("%d/%m/%Y"),
         "count": len(series), "updated": checked_date, "metrics": metrics,
         "series": series, "price_series": price_series,
-        "ust1y_series": ust1y_series, "ust5y_series": ust5y_series, "ust10y_series": ust10y_series,
+        "ust1y_series": ust1y_series, "ust5y_series": ust5y_series, "ust10y_series": ust10y_series, "tbill3m_series": tbill3m_series,
         "brecha_band": brecha_band, "projection": projection,
         "brecha_projection": brecha_projection, "forward_curve": curva_forward, "pairs": pairs,
         "annual_pairs": annual_pairs, "annual_stats": annual_stats,
