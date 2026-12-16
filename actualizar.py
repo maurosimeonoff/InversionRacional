@@ -8046,12 +8046,12 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
-// El primer gesto durante la lectura inicia el reproductor en silencio y en bucle.
-// Al ingresar, se reinicia una sola vez y aumenta suavemente hasta un volumen bajo.
-const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
-sonidoInicio.preload='auto';sonidoInicio.volume=0;sonidoInicio.muted=true;sonidoInicio.load();
+// Efecto sonoro del guiño: se prepara en silencio con el primer gesto y se reproduce al salir de bienvenida.
+// Es independiente de la preferencia de música de fondo.
+const sonidoGuino=new Audio('/InversionRacional/sounds/cash-register.mp3');
+sonidoGuino.preload='auto';sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.load();
 const VOLUMEN_FINAL_SONIDO=.18;
-let sonidoInicioEmitido=false,sonidoInicioHabilitado=false,sonidoInicioPreparando=false,sonidoInicioFadeFrame=0;
+let sonidoGuinoEmitido=false,sonidoGuinoHabilitado=false,sonidoGuinoPreparando=false,sonidoGuinoFadeFrame=0;
 function retirarPreparadoresAudioInicio(){
   window.removeEventListener('pointerdown',prepararAudioLectura,true);
   window.removeEventListener('touchstart',prepararAudioLectura,true);
@@ -8059,40 +8059,40 @@ function retirarPreparadoresAudioInicio(){
 }
 function prepararAudioLectura(event){
   const bienvenida=document.getElementById('finSplash');
-  if(!event.isTrusted||sonidoInicioHabilitado||sonidoInicioPreparando||sonidoInicioEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
-  sonidoInicioPreparando=true;
+  if(!event.isTrusted||sonidoGuinoHabilitado||sonidoGuinoPreparando||sonidoGuinoEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
+  sonidoGuinoPreparando=true;
   try{
-    sonidoInicio.volume=0;
-    sonidoInicio.muted=true;
-    sonidoInicio.loop=true;
-    const preparacion=sonidoInicio.play();
+    sonidoGuino.volume=0;
+    sonidoGuino.muted=true;
+    sonidoGuino.loop=true;
+    const preparacion=sonidoGuino.play();
     if(preparacion&&typeof preparacion.then==='function'){
       preparacion.then(()=>{
-        sonidoInicioPreparando=false;
-        sonidoInicioHabilitado=true;
-        if(!sonidoInicioEmitido)retirarPreparadoresAudioInicio();
+        sonidoGuinoPreparando=false;
+        sonidoGuinoHabilitado=true;
+        if(!sonidoGuinoEmitido)retirarPreparadoresAudioInicio();
       }).catch(()=>{
-        sonidoInicio.loop=false;
-        sonidoInicio.pause();
-        sonidoInicio.currentTime=0;
-        sonidoInicioPreparando=false;
+        sonidoGuino.loop=false;
+        sonidoGuino.pause();
+        sonidoGuino.currentTime=0;
+        sonidoGuinoPreparando=false;
       });
     }else{
-      sonidoInicioPreparando=false;
-      sonidoInicioHabilitado=true;
+      sonidoGuinoPreparando=false;
+      sonidoGuinoHabilitado=true;
       retirarPreparadoresAudioInicio();
     }
   }catch(e){
-    sonidoInicio.loop=false;
-    sonidoInicioPreparando=false;
+    sonidoGuino.loop=false;
+    sonidoGuinoPreparando=false;
   }
 }
 window.addEventListener('pointerdown',prepararAudioLectura,{capture:true,passive:true});
 window.addEventListener('touchstart',prepararAudioLectura,{capture:true,passive:true});
 window.addEventListener('keydown',prepararAudioLectura,true);
-function reproducirSonidoInicio(alArrancar=()=>{}){
-  if(sonidoInicioEmitido)return Promise.resolve();
-  sonidoInicioEmitido=true;
+function reproducirSonidoGuino(alArrancar=()=>{}){
+  if(sonidoGuinoEmitido)return Promise.resolve();
+  sonidoGuinoEmitido=true;
   return new Promise(resolve=>{
     let finalizado=false,temporizador=0;
     const finalizar=()=>{
@@ -8100,28 +8100,28 @@ function reproducirSonidoInicio(alArrancar=()=>{}){
       finalizado=true;
       alArrancar();
       if(temporizador)window.clearTimeout(temporizador);
-      sonidoInicio.removeEventListener('ended',finalizar);
-      sonidoInicio.removeEventListener('error',finalizar);
-      if(sonidoInicioFadeFrame)cancelAnimationFrame(sonidoInicioFadeFrame);
-      sonidoInicioFadeFrame=0;
-      try{sonidoInicio.pause();sonidoInicio.volume=0;sonidoInicio.muted=true;sonidoInicio.currentTime=0;}catch(e){}
+      sonidoGuino.removeEventListener('ended',finalizar);
+      sonidoGuino.removeEventListener('error',finalizar);
+      if(sonidoGuinoFadeFrame)cancelAnimationFrame(sonidoGuinoFadeFrame);
+      sonidoGuinoFadeFrame=0;
+      try{sonidoGuino.pause();sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.currentTime=0;}catch(e){}
       resolve();
     };
-    sonidoInicio.addEventListener('ended',finalizar,{once:true});
-    sonidoInicio.addEventListener('error',finalizar,{once:true});
+    sonidoGuino.addEventListener('ended',finalizar,{once:true});
+    sonidoGuino.addEventListener('error',finalizar,{once:true});
     // El ingreso nunca depende de que el navegador resuelva la promesa de play().
     temporizador=window.setTimeout(finalizar,7000);
     try{
-      sonidoInicio.loop=false;
-      try{sonidoInicio.currentTime=0;}catch(e){}
-      sonidoInicio.volume=VOLUMEN_FINAL_SONIDO;
-      sonidoInicio.muted=false;
-      const reproduccion=sonidoInicio.paused||sonidoInicio.ended?sonidoInicio.play():Promise.resolve();
+      sonidoGuino.loop=false;
+      try{sonidoGuino.currentTime=0;}catch(e){}
+      sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
+      sonidoGuino.muted=false;
+      const reproduccion=sonidoGuino.paused||sonidoGuino.ended?sonidoGuino.play():Promise.resolve();
       Promise.resolve(reproduccion).then(()=>{
         if(finalizado)return;
         alArrancar();
-        const duracion=Number.isFinite(sonidoInicio.duration)&&sonidoInicio.duration>0
-          ?sonidoInicio.duration*1000+350:7000;
+        const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
+          ?sonidoGuino.duration*1000+350:7000;
         window.clearTimeout(temporizador);
         temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
       }).catch(finalizar);
@@ -8331,7 +8331,8 @@ function cerrarBienvenida(){
   }
   let arrancoSonido;
   const inicioSonido=new Promise(r=>arrancoSonido=r);
-  const entradaSonido=reproducirSonidoInicio(arrancoSonido);
+  // El efecto se dispara siempre al cerrar bienvenida; nunca depende de musicaPreferida.
+  const entradaSonido=reproducirSonidoGuino(arrancoSonido);
   const animacionRetrato=Promise.race([inicioSonido,new Promise(r=>window.setTimeout(r,200))]).then(animarRetratoIngreso);
   Promise.all([entradaSonido,animacionRetrato]).then(()=>{
     window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);
