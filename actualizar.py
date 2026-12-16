@@ -7976,7 +7976,7 @@ function spxValidarFueraMuestra(precios,tenor){
   const eventosPrueba=eventosTodos.filter(e=>e.date>=corte||(e.date>=fechaBase&&e.date<corte));
   const vinculadosPrueba=spxVincularEventos(eventosPrueba,mercadoPrueba.precios);
   const resultado=spxSimularEstrategia(vinculadosPrueba,mercadoPrueba,elegido.compra,elegido.venta,elegido.estadoFinal);
-  return {corte,resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,ventana:elegido.ventana}:null};
+  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,ventana:elegido.ventana}:null};
  });
 }
 function optimizarParametrosSPX(){
