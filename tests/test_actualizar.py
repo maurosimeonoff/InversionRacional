@@ -2235,7 +2235,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("fillcolor:p<=parametros.expensivePct", source)
         self.assertIn("percentil<=parametros.expensivePct?'Venta'", source)
         self.assertIn("annotations.push", source)
-        self.assertIn("SPX.brecha_projection", source)
+        self.assertIn("const brechaProjection=[]", source)
         self.assertNotIn("spxPercentiles", source)
         self.assertNotIn("spxMeans", source)
         self.assertNotIn("name:'Cero'", source)
