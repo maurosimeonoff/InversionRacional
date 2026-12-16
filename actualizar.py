@@ -7879,7 +7879,7 @@ function spxEficienciaRelativa(r,mercado){
   const bruto=estado==='SPY'?b.value/a.value:mercado.indiceBonos[i]/mercado.indiceBonos[i-1],factor=bruto*(cambio?(1-SPX_FRICCION)**2:1),ret=factor-1,retSpy=b.value/a.value-1;
   pat*=factor;patSpy*=1+retSpy;down+=Math.min(0,ret)**2;downSpy+=Math.min(0,retSpy)**2;n++;if(cambio)estado=cambio;}
  const dias=(Date.parse(mercado.precios.at(-1).date)-Date.parse(mercado.precios[0].date))/864e5,cagr=Math.pow(pat,365.25/dias)-1,cagrSpy=Math.pow(patSpy,365.25/dias)-1;
- const vol=Math.sqrt(down/n)*Math.sqrt(252),volSpy=Math.sqrt(downSpy/n)*Math.sqrt(252);
+ const anios=dias/365.25,vol=Math.sqrt(down/anios),volSpy=Math.sqrt(downSpy/anios);
  return vol>0&&volSpy>0?((cagr/vol)/(cagrSpy/volSpy)-1)*100:NaN;
 }
 function renderSPXEfficiency(){
