@@ -420,10 +420,10 @@ class GananciasEficienciaTests(unittest.TestCase):
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["operaciones"], 1)
         self.assertEqual([x["estado"] for x in datos["cambios"]], ["BONO", "SPY"])
-        self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-01", "2020-01-03"])
-        esperado = ((1 - 0.001815) ** 4 * 100 / 95 - 1) * 100
+        self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-02", "2020-01-04"])
+        esperado = (0.9 * (1 - 0.001815) ** 4 - 1) * 100
         self.assertAlmostEqual(datos["diferencial"], esperado, places=9)
-        self.assertEqual(datos["detalle"], [{"venta": "2020-01-01", "compra": "2020-01-03"}])
+        self.assertEqual(datos["detalle"], [{"venta": "2020-01-02", "compra": "2020-01-04"}])
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test UST daily compounding")
     def test_tasa_ust_se_capitaliza_sin_anticipar_observaciones_futuras(self):
@@ -480,10 +480,75 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["r"]["operaciones"], 0)
         self.assertEqual(datos["r"]["cambios"], [])
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate percentile boundaries")
+    def test_umbrales_permiten_50_y_100_con_exclusion_dinamica(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxNormalizarUmbrales(")
+        fin = source.index("\\nfunction valoresParametrosSPX", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + ";console.log(JSON.stringify(["
+            + "spxNormalizarUmbrales(50,50,'compra'),"
+            + "spxNormalizarUmbrales(50,50,'venta'),"
+            + "spxNormalizarUmbrales(100,99,'compra'),"
+            + "spxNormalizarUmbrales(2,99,'compra')"
+            + "]));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), [
+            {"compra": 50, "venta": 49},
+            {"compra": 51, "venta": 50},
+            {"compra": 100, "venta": 99},
+            {"compra": 2, "venta": 1},
+        ])
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the 60-observation warm-up")
+    def test_no_hay_senales_hasta_superar_60_observaciones_previas(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxPrepararEventos(")
+        fin = source.index("\\nfunction spxFactorBono", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const SPX_RANGE={from:'1979-01-01',to:'2026-12-31'};"
+            "const SPX={brecha_band:{series_tbill3m:["
+            "{date:'1984-12-01',count_total:60,stats_total:{percentil:10}},"
+            "{date:'1985-01-01',count_total:61,stats_total:{percentil:10}}]}};"
+            + funcion
+            + ";console.log(JSON.stringify(spxPrepararEventos('tbill3m','total')));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual([x["date"] for x in datos], ["1985-01-01"])
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test stable optimizer tie-breaking")
+    def test_desempate_prioriza_menos_ciclos_y_luego_centro(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxDesempatarCombinaciones(")
+        fin = source.index("\\nfunction spxBuscarMejorCombinacion", inicio)
+        funcion = source[inicio:fin]
+        candidatos = [
+            {"compra": 20, "venta": 10, "diferencial": 10, "operaciones": 2},
+            {"compra": 40, "venta": 30, "diferencial": 10, "operaciones": 1},
+            {"compra": 60, "venta": 50, "diferencial": 10, "operaciones": 1},
+            {"compra": 80, "venta": 70, "diferencial": 10, "operaciones": 1},
+        ]
+        script = funcion + ";console.log(JSON.stringify(spxDesempatarCombinaciones(" + json.dumps(candidatos) + ")));"
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout)["compra"], 60)
+        self.assertEqual(json.loads(resultado.stdout)["venta"], 50)
+
+
     def test_optimo_maximiza_solo_el_diferencial_compuesto_total_vs_spy(self):
         source = leer_fuente_actualizar()
-        self.assertIn("r.diferencial>mejor.diferencial", source)
+        self.assertIn("for(let compra=2;compra<=100;compra++)for(let venta=1;venta<compra;venta++)", source)
+        self.assertIn("spxDesempatarCombinaciones", source)
         self.assertIn("!Number.isFinite(r.diferencial)", source)
+        self.assertIn("spxValidarFueraMuestra", source)
+        for corte in ("1999-12-31", "2006-12-31", "2013-12-31"):
+            self.assertIn(corte, source)
         self.assertNotIn("MIN_OPERACIONES", source)
         self.assertNotIn("diferencialMedio", source)
         self.assertIn("const tenores=['tbill3m']", source)
@@ -3693,7 +3758,7 @@ class GananciasSP500Tests(unittest.TestCase):
             )
             guardado = pd.read_csv(ruta)
             self.assertGreaterEqual(len(guardado), 8000)
-            self.assertEqual(guardado.iloc[0]["fecha"], "1979-01-02")
+            self.assertEqual(guardado.iloc[0]["fecha"], "1954-01-04")
             self.assertGreaterEqual(pd.Timestamp(guardado["fecha"].max()), pd.Timestamp(app.AHORA.date()) - pd.Timedelta(days=10))
             self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
             self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
