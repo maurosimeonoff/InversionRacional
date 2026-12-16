@@ -700,7 +700,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_ganancias_encabezado_usa_retorno_total_del_backtest(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxRetornosAnualizados")
-        fin = source.index("\\nfunction renderSPXCoverage", inicio)
+        fin = source.index("\nfunction renderSPXCoverage", inicio)
         funcion = source[inicio:fin]
         self.assertIn("spxPrecioBacktest().filter(dentro)", funcion)
         self.assertIn("spxCagr(precios[0].value,precios[ip].value", funcion)
