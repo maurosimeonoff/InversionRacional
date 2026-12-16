@@ -486,7 +486,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn("!Number.isFinite(r.diferencial)", source)
         self.assertNotIn("MIN_OPERACIONES", source)
         self.assertNotIn("diferencialMedio", source)
-        self.assertIn("38.416 combinaciones", source)
+        self.assertIn("const tenores=['tbill3m']", source)
         self.assertIn("celda('Δ compuesto vs. SPY'", source)
         self.assertNotIn("Diferencial compuesto medio por operación", source)
         self.assertNotIn("spxFechaMas12Meses", source)
@@ -498,7 +498,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn('id="spxOptimo"', source)
         self.assertIn('id="spxEfficiency"', source)
         self.assertIn("Δ compuesto vs. SPY", source)
-        self.assertIn("Salidas:</b>", source)
+        self.assertIn("Δ eficiencia vs. SPY", source)
         self.assertIn("SPX_FRICCION", source)
         self.assertIn("spxRetornosAnualizados", source)
         self.assertIn("SPX ", source)
@@ -2234,7 +2234,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("legendgroup:'ganancia'", source)
         self.assertNotIn("fillcolor:p<=parametros.expensivePct", source)
         self.assertIn("percentil<=parametros.expensivePct?'Venta'", source)
-        self.assertNotIn("shapes.push({type:'rect'", source)
+        self.assertIn("annotations.push", source)
         self.assertIn("SPX.brecha_projection", source)
         self.assertNotIn("spxPercentiles", source)
         self.assertNotIn("spxMeans", source)
@@ -3604,39 +3604,18 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(base[-1]["categoria"], "Compra")
 
 
-    def test_eje_ust_muestra_decimales_y_aclara_que_es_proyeccion(self):
+    def test_eje_tbill3m_y_senales_de_posicion(self):
         source = leer_fuente_actualizar()
-        self.assertIn("autorange:tenor!=='0'", source)
-        self.assertIn("name:rateLabel,type:'scatter'", source)
-        self.assertIn("uid:'ust-real'", source)
-        self.assertIn("uid:'ust-projection'", source)
-        self.assertIn("proyección 12 meses", source)
-        self.assertIn("Tasa '+tenor.toUpperCase()", source)
-        self.assertIn('<option value="0" selected>0%</option><option value="1y">UST 1Y</option><option value="5y">UST 5Y</option><option value="10y">UST 10Y</option>', source)
-        self.assertIn('"ust5y_pct": float(f.ust5y_pct)', source)
-        self.assertIn("fwd_ust5y_1y_pct", source)
-        self.assertIn("series_ust5y", source)
-        self.assertIn("const tenor=['0','1y','5y','10y'].includes", source)
-        self.assertIn("$('spxUstTenor').value=p.tenor==='0'?'0':p.tenor==='1y'?'1y':p.tenor==='5y'?'5y':'10y';", source)
-        self.assertIn("const tasaText=tenor==='0'?'0%'", source)
-        self.assertIn("ticktext:tenor==='0'?['0%']:undefined", source)
-        self.assertIn("width:max-content;min-width:max-content;max-width:100%", source)
-        self.assertIn("domain:[0,0.94]", source)
-        self.assertIn("position:0.965", source)
-        self.assertIn("position:0.99", source)
-        chart = source[source.index("function drawSPX()"):source.index("function resizeSPX()")]
-        self.assertNotIn("type:'bar'", chart)
-        self.assertIn("porFecha=new Map()", chart)
-        self.assertIn("type:'rect',xref:'x',yref:'paper',x0:activa.desde,x1:activa.hasta,y0:0,y1:1", chart)
-        self.assertIn("rgba(239,98,98,0.16)", chart)
-        self.assertIn("rgba(69,193,122,0.16)", chart)
-        self.assertIn("r['stats_'+parametros.statsWindow]", chart)
-        self.assertNotIn("uid:'expensive-zone-fill'", chart)
-        self.assertNotIn("uid:'cheap-zone-fill'", chart)
-        self.assertNotIn("fill:'tonexty'", chart)
-        self.assertIn("if(tenor!=='0'&&rateRows.length)", chart)
-        self.assertIn("shape:'linear',simplify:false", chart)
-        self.assertNotIn("Revisado: '+meta.updated", source)
+        self.assertIn('DGS3MO', source)
+        self.assertIn('<option value="tbill3m" selected>T-Bill 3M</option>', source)
+        self.assertIn('"tbill3m_series": tbill3m_series', source)
+        self.assertIn('"series_tbill3m": serie_tbill3m', source)
+        self.assertIn("const tenores=['tbill3m']", source)
+        self.assertIn("spxEficienciaRelativa", source)
+        self.assertIn("annotations.push", source)
+        self.assertIn("T-Bill 3M", source)
+        self.assertIn("FRED DGS3MO", source)
+        self.assertNotIn("La estrategia mantiene SPY por defecto", source)
 
 
     def test_descarga_ust1y_5y_10y_y_deriva_forward_desde_curva_par_tesoro(self):
@@ -3670,11 +3649,15 @@ class GananciasSP500Tests(unittest.TestCase):
                     "observation_date": fechas1.strftime("%Y-%m-%d"),
                     "DGS1": ["4.00"] * len(fechas1),
                 }).to_csv(index=False),
+                "DGS3MO": pd.DataFrame({
+                    "observation_date": fechas1.strftime("%Y-%m-%d"),
+                    "DGS3MO": ["3.00"] * len(fechas1),
+                }).to_csv(index=False),
                 "curve": xml_tesoro,
             }
 
             def respuesta_para(url, timeout, params=None):
-                clave = "DGS10" if "id=DGS10" in url else "DGS5" if "id=DGS5" in url else "DGS1" if "id=DGS1" in url else "curve"
+                clave = "DGS10" if "id=DGS10" in url else "DGS5" if "id=DGS5" in url else "DGS3MO" if "id=DGS3MO" in url else "DGS1" if "id=DGS1" in url else "curve"
                 respuesta = Mock()
                 if clave == "curve":
                     contenido = respuestas[clave]
@@ -3698,8 +3681,9 @@ class GananciasSP500Tests(unittest.TestCase):
                 error = app.actualizar_tasa_ust10y_sp500()
 
             self.assertIsNone(error)
-            self.assertEqual(sesion.get.call_count, 16)
+            self.assertEqual(sesion.get.call_count, 21)
             self.assertIn("ust1y_pct", app.SP500_UST_SERIES)
+            self.assertIn("tbill3m_pct", app.SP500_UST_SERIES)
             self.assertEqual(
                 sesion.get.call_args_list[-1].kwargs["params"],
                 {"data": "daily_treasury_yield_curve", "field_tdr_date_value": str(app.AHORA.year)},
@@ -3711,6 +3695,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
             self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
             self.assertAlmostEqual(guardado.loc[guardado["ust5y_pct"].notna(), "ust5y_pct"].iloc[0], 3.75)
+            self.assertAlmostEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "tbill3m_pct"].iloc[0], 3.00)
             forward = pd.read_csv(ruta_forward)
             ultima = forward.iloc[-1]
             self.assertEqual(ultima["fecha"], "2026-12-11")
