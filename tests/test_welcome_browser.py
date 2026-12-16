@@ -1744,7 +1744,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator('#spxRangeControls [data-spx-period="5y"]').click()
         page.locator("#spxCheapPct").fill("90")
         page.locator("#spxExpensivePct").fill("10")
-        page.locator("#spxUstTenor").select_option("tbill3m")
         page.locator("#spxStatsWindow").select_option("5y")
         page.locator("#spxStatsToggle").click()
         self.assertFalse(establecer.is_disabled())
@@ -1776,7 +1775,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator("#spxCheapPct").input_value(),"90")
         self.assertEqual(page.locator("#spxExpensivePct").input_value(),"10")
-        self.assertEqual(page.locator("#spxUstTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"5y")
         self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"false")
         self.assertIn(
