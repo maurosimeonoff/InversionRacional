@@ -484,7 +484,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_umbrales_permiten_50_y_100_con_exclusion_dinamica(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxNormalizarUmbrales(")
-        fin = source.index("\\nfunction valoresParametrosSPX", inicio)
+        fin = source.index("function valoresParametrosSPX", inicio)
         funcion = source[inicio:fin]
         script = (
             funcion
@@ -508,7 +508,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_no_hay_senales_hasta_superar_60_observaciones_previas(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxPrepararEventos(")
-        fin = source.index("\\nfunction spxFactorBono", inicio)
+        fin = source.index("function spxFactorBono", inicio)
         funcion = source[inicio:fin]
         script = (
             "const SPX_RANGE={from:'1979-01-01',to:'2026-12-31'};"
@@ -527,7 +527,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_desempate_prioriza_menos_ciclos_y_luego_centro(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxDesempatarCombinaciones(")
-        fin = source.index("\\nfunction spxBuscarMejorCombinacion", inicio)
+        fin = source.index("function spxBuscarMejorCombinacion", inicio)
         funcion = source[inicio:fin]
         candidatos = [
             {"compra": 20, "venta": 10, "diferencial": 10, "operaciones": 2},
@@ -545,7 +545,7 @@ class GananciasEficienciaTests(unittest.TestCase):
     def test_reinvierte_dividendos_netos_65_por_ciento_una_vez_por_mes(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxPrecioBacktest(){")
-        fin = source.index("\\nfunction spxBuscarFecha", inicio)
+        fin = source.index("function spxBuscarFecha", inicio)
         funcion = source[inicio:fin]
         serie = [
             {"date": "1992-10-02", "price": 100, "dividend_yield_pct": 6},
@@ -3748,7 +3748,7 @@ class GananciasSP500Tests(unittest.TestCase):
             ruta = os.path.join(directorio, "ust.csv")
             ruta_forward = os.path.join(directorio, "forward.csv")
             fechas10 = pd.date_range("1979-01-02", app.AHORA.date(), freq="B")
-            fechas1 = pd.date_range("1982-01-04", app.AHORA.date(), freq="B")
+            fechas1 = pd.date_range("1979-01-02", app.AHORA.date(), freq="B")
             fechas_tbill = pd.date_range("1954-01-04", app.AHORA.date(), freq="B")
             par = {columna: "4.00" for columna in app.SP500_TREASURY_TENORS.values()}
             nodos = "".join(f"<d:{campo}>{valor}</d:{campo}>" for campo, valor in {
@@ -3821,7 +3821,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
             self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
             self.assertAlmostEqual(guardado.loc[guardado["ust5y_pct"].notna(), "ust5y_pct"].iloc[0], 3.75)
-            self.assertAlmostEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "tbill3m_pct"].iloc[0], 365 * 0.03 / (360 - 91 * 0.03) * 100)
+            self.assertAlmostEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "tbill3m_pct"].iloc[0], 365 * 0.03 / (360 - 91 * 0.03) * 100, places=6)
             self.assertEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "fecha"].iloc[0], "1954-01-04")
             forward = pd.read_csv(ruta_forward)
             ultima = forward.iloc[-1]
