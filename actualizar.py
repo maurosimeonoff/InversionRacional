@@ -5264,7 +5264,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará el rendimiento de ganancias del S&P 500 con una alternativa de liquidez de corto plazo.',
     para:'<ul><li>La señal compara el rendimiento de ganancias futuras con el rendimiento observado de Letras del Tesoro de Estados Unidos a tres meses (DTB3). Configurá los percentiles de Compra y Venta; entre ambos se conserva la posición vigente.</li><li>«Óptimo» evalúa 19.800 combinaciones de umbrales y ventanas y elige la que maximiza el diferencial compuesto neto frente a SPY durante todo el período visible. La métrica de eficiencia informa por separado la variación del cociente entre tasa anual compuesta y volatilidad negativa frente a SPY.</li></ul>',
     lectura:'<ul><li>El fondo verde indica mantener SPY y el rojo, permanecer en liquidez. Las flechas señalan cada cambio efectivo: venta de SPY o recompra. Posicioná el cursor sobre la fecha para consultar el hito.</li><li>La eficiencia compara el rendimiento anual compuesto con la volatilidad negativa anualizada. Es descriptiva y no reemplaza el objetivo principal de maximizar el diferencial de patrimonio final.</li></ul>',
-    premisas:'<ul><li>DTB3 publica una tasa de descuento sobre base 360 días. Se convierte a rendimiento equivalente de inversión mediante y = 365d/(360−91d), con d en decimal, y luego se capitaliza entre observaciones. La serie diaria comienza en enero de 1954; el backtest utiliza el tramo común disponible de precios y ganancias. La aproximación representa renovar letras de tres meses, no mantener una letra individual hasta vencimiento.</li><li>Antes de 1993, el historial aproxima el precio del índice y no incorpora dividendos. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
+    premisas:'<ul><li>DTB3 publica una tasa de descuento sobre base 360 días. Se convierte a rendimiento equivalente de inversión mediante y = 365d/(360−91d), con d en decimal, y luego se capitaliza entre observaciones. La serie diaria comienza en enero de 1954; el backtest utiliza el tramo común disponible de precios y ganancias. La aproximación representa renovar letras de tres meses, no mantener una letra individual hasta vencimiento.</li><li>Antes de enero de 1993, el retorno total se aproxima reinvirtiendo mensualmente el 65% del dividendo anualizado de Shiller; desde el inicio de SPY se usa su serie ajustada con el mismo tratamiento neto. El dato histórico de dividendos es mensual y aproximado. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
   },
   7:{
     titulo:'Narrativa de cartera',
@@ -7751,7 +7751,17 @@ function drawSPX(){
 
 function spxPrecioBacktest(){
  const indice=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)
-  .map(r=>({date:r.date,value:Number(r.price)})).sort((a,b)=>a.date.localeCompare(b.date));
+  .map(r=>({date:r.date,value:Number(r.price),dividendYield:Number(r.dividend_yield_pct)})).sort((a,b)=>a.date.localeCompare(b.date));
+ // Hasta 1992 se reinvierte el 65% del dividendo anualizado Shiller, prorrateado por mes.
+ let nivel=indice.length?indice[0].value:0,precioAnterior=nivel;
+ for(let i=1;i<indice.length;i++){
+  const precioActual=indice[i].value;
+  const yieldPct=indice[i].dividendYield;
+  const factorDividendo=indice[i].date<'1993-01-01'&&Number.isFinite(yieldPct)&&yieldPct>=0
+   ?1+(yieldPct/100)*0.65/12:1;
+  nivel*=precioActual/precioAnterior*factorDividendo;
+  indice[i].value=nivel;precioAnterior=precioActual;
+ }
  const activo=PX&&PX.a&&PX.a.SPY,fechas=PX&&PX.f;
  if(!activo||!Array.isArray(activo.v)||!Array.isArray(fechas)||!activo.v.length)return indice;
  const inicio=fechas[activo.s],base=indice.filter(r=>r.date<inicio).slice(-1)[0],primero=Number(activo.v[0]);
@@ -8577,6 +8587,7 @@ SP500_NUM = r"[\d,]+(?:\.\d+)?"
 
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
+SP500_DIVIDENDOS_CSV = os.path.join("data", "sp500_dividendos_shiller_1979_1992.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_UST10Y_CSV = os.path.join("data", "sp500_ust10y.csv")
 SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS10", "tbill3m_pct": "DTB3"}
@@ -10607,6 +10618,24 @@ def procesar_datos_sp500(update_error=None):
     series, price_series, pe_historical = compilar_historico_ganancias_sp500(df, df)
     if not series or not price_series:
         return {"error": "No se pudo compilar la base histórica de ganancias esperadas.", "metrics": {}, "series": []}
+    if not os.path.isfile(SP500_DIVIDENDOS_CSV):
+        raise RuntimeError("Falta el histórico de dividendos Shiller para completar el retorno total previo a SPY.")
+    dividendos = pd.read_csv(SP500_DIVIDENDOS_CSV)
+    if not {"fecha", "dividendo_anualizado"}.issubset(dividendos.columns):
+        raise RuntimeError("El histórico de dividendos Shiller no contiene fecha y dividendo anualizado.")
+    dividendos["fecha"] = pd.to_datetime(dividendos["fecha"], errors="coerce")
+    dividendos["dividendo_anualizado"] = pd.to_numeric(dividendos["dividendo_anualizado"], errors="coerce")
+    dividendos = dividendos.dropna(subset=["fecha", "dividendo_anualizado"]).copy()
+    dividendos["periodo"] = dividendos["fecha"].dt.to_period("M")
+    if len(dividendos) != 168 or dividendos["fecha"].min() > pd.Timestamp("1979-01-01") or dividendos["fecha"].max() < pd.Timestamp("1992-12-01"):
+        raise RuntimeError("La serie Shiller de dividendos debe cubrir los 168 meses de 1979–1992.")
+    dividendos_por_mes = dividendos.set_index("periodo")["dividendo_anualizado"].to_dict()
+    for fila in price_series:
+        periodo = pd.Timestamp(fila["date"]).to_period("M")
+        dividendo = dividendos_por_mes.get(periodo)
+        precio = float(fila.get("price") or 0)
+        if dividendo is not None and precio > 0 and pd.Timestamp(fila["date"]) < pd.Timestamp("1993-01-01"):
+            fila["dividend_yield_pct"] = float(dividendo / precio * 100)
     # Conserva los percentiles móviles históricos que consumen otros análisis:
     # se calculan sobre observaciones FactSet reales, nunca sobre líneas interpoladas.
     for observacion in series:
