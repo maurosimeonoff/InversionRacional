@@ -1503,6 +1503,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 earningsProjectionLegend:projectionEarnings?.showlegend,
                 groupClick:graph._fullLayout.legend?.groupclick,
                 projectionBrechaCount:projectionBrecha?.x?.length||0,
+                projectionBrechaUsesFlatTbill:!!projectionBrecha&&!!realRate
+                    &&Math.abs(Number(projectionBrecha.customdata?.[1]?.[0])-Number(realRate.y?.at(-1)))<0.000001
+                    &&Math.abs(Number(projectionBrecha.y?.[1])-(Number(projectionEarnings?.y?.[1])/Number(projectionPrice?.y?.[1])*100-Number(realRate.y?.at(-1))))<0.01,
                 forwardRateCount:forwardRate?.x?.length||0,
                 forwardRateSource:String(forwardRate?.customdata?.[0]?.[0]||''),
                 hoverMode:graph._fullLayout.hovermode,
@@ -1544,6 +1547,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(datos["earningsProjectionLegend"], datos)
         self.assertEqual(datos["groupClick"], "togglegroup", datos)
         self.assertGreater(datos["projectionBrechaCount"], 0, datos)
+        self.assertTrue(datos["projectionBrechaUsesFlatTbill"], datos)
         self.assertEqual(datos["forwardRateCount"], 0, datos)
         self.assertEqual(datos["forwardRateSource"], "", datos)
         self.assertEqual(datos["hoverMode"], "x unified", datos)
@@ -1551,7 +1555,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("Ganancia futura", datos["summary"])
         self.assertIn("Brecha", datos["summary"])
         self.assertNotIn("Brecha s/d", datos["summary"])
-        self.assertIn("UST10Y", datos["summary"])
+        self.assertIn("T-Bill 3M", datos["summary"])
+        self.assertNotIn("UST10Y", datos["summary"])
         self.assertIn("Percentil", datos["summary"])
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", datos["revision"])
         self.assertGreaterEqual(datos["fromWidth"], 84, datos)
