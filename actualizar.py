@@ -7684,16 +7684,17 @@ function drawSPX(){
  if(brechaProjection.length){
   const puntosBrecha=[];
   const anclaBrecha=brechaRows.length?brechaRows[brechaRows.length-1]:null;
-  if(anclaBrecha)puntosBrecha.push({date:anclaBrecha.date,value:valorBrecha(anclaBrecha)});
+  if(anclaBrecha)puntosBrecha.push({date:anclaBrecha.date,value:valorBrecha(anclaBrecha),tasa_base_pct:null});
   for(const r of brechaProjection){
    if(!puntosBrecha.length||r.date>puntosBrecha[puntosBrecha.length-1].date){
-    puntosBrecha.push({date:r.date,value:Number(r.brecha_pp)});
+    puntosBrecha.push({date:r.date,value:Number(r.brecha_pp),tasa_base_pct:Number(r.tasa_base_pct)});
    }
   }
   traces.push({uid:'brecha-projection',x:puntosBrecha.map(r=>r.date),y:puntosBrecha.map(r=>r.value),
+   customdata:puntosBrecha.map(r=>[r.tasa_base_pct]),
    name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',showlegend:false,legendgroup:'brecha',
    line:{color:'#B8A4C9',width:1.8,dash:'dot'},
-   hovertemplate:'Brecha proyectada: %{y:.1f}%<extra></extra>'});
+   hovertemplate:'Brecha proyectada: %{y:.1f}%<br>Hipótesis: T-Bill 3M constante en %{customdata[0]:.2f}%<extra></extra>'});
  }
  const graficoSPX=$('spxCombined');
  if(graficoSPX){
