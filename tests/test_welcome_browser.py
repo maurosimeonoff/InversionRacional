@@ -1463,7 +1463,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const graph=document.getElementById('spxCombined'), traces=graph._fullData||[];
             const find=name=>traces.find(t=>t.name===name);
             const price=find('Precio'),earnings=find('Ganancia futura');
-            const brecha=find('Brecha'),ust=find('UST10Y');
+            const brecha=find('Brecha'),ust=find('T-Bill 3M');
             const realRate=traces.find(t=>t.uid==='ust-real');
             const forwardRate=traces.find(t=>t.uid==='ust-projection');
             const projectionPrice=find('Proyección de precio · 12 meses');
@@ -1485,8 +1485,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                     && graph._fullLayout.yaxis2?.position<graph._fullLayout.yaxis3?.position,
                 ustTraceCount:ust?.x?.length||0,
                 realRateCount:realRate?.x?.length||0,
-                rateAnchorMatches:!!realRate&&!!forwardRate&&Math.abs(Number(realRate.y.at(-1))-Number(forwardRate.y[0]))<0.000001,
-                rateProjectionSameColor:!!realRate&&!!forwardRate&&realRate.line?.color===forwardRate.line?.color&&forwardRate.line?.dash==='dot',
+                rateAnchorMatches:!!realRate&&!!ust&&realRate.x.length===ust.x.length,
+                noForwardRateForTbill3m:!forwardRate,
                 brechaProjectionSameColor:!!brecha&&!!projectionBrecha&&brecha.line?.color===projectionBrecha.line?.color&&projectionBrecha.line?.dash==='dot',
                 statsProjected:stats.length>0&&stats.every(t=>t.line?.dash==='dot'&&String(t.x?.at(-1)||'')>String(brecha?.x?.at(-1)||'')),
                 shapeCount:shapes.length,
@@ -1528,7 +1528,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["axisOrder"], datos)
         self.assertGreater(datos["realRateCount"], 1000, datos)
         self.assertTrue(datos["rateAnchorMatches"], datos)
-        self.assertTrue(datos["rateProjectionSameColor"], datos)
+        self.assertTrue(datos["noForwardRateForTbill3m"], datos)
         self.assertTrue(datos["brechaProjectionSameColor"], datos)
         self.assertTrue(datos["statsProjected"], datos)
         self.assertGreater(datos["shapeCount"], 0, datos)
@@ -1544,8 +1544,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(datos["earningsProjectionLegend"], datos)
         self.assertEqual(datos["groupClick"], "togglegroup", datos)
         self.assertGreater(datos["projectionBrechaCount"], 0, datos)
-        self.assertGreater(datos["forwardRateCount"], 0, datos)
-        self.assertTrue(datos["forwardRateSource"].startswith("U.S. Treasury"), datos)
+        self.assertEqual(datos["forwardRateCount"], 0, datos)
+        self.assertEqual(datos["forwardRateSource"], "", datos)
         self.assertEqual(datos["hoverMode"], "x unified", datos)
         self.assertTrue(datos["summary"].startswith("S&P 500 "), datos)
         self.assertIn("Ganancia futura", datos["summary"])
@@ -1755,7 +1755,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         guardada=page.evaluate(
             "() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))"
         )
-        self.assertEqual(guardada["version"],3)
+        self.assertEqual(guardada["version"],4)
         self.assertEqual(guardada["period"],"5y")
         self.assertEqual(guardada["cheapPct"],90)
         self.assertEqual(guardada["expensivePct"],10)
