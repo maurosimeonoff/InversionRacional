@@ -7703,7 +7703,7 @@ function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
    patrimonio*=(1-costo)**2;
    if(estado==='BONO'&&nuevoEstado==='SPY')operaciones++;
    estado=nuevoEstado;cambios.push({date:precios[0].date,estado});
-   serieEstrategia[0]=patrimonio;
+   serieEstrategia.push(patrimonio);
   }
  }
  for(let indice=1;indice<precios.length;indice++){
