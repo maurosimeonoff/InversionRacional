@@ -7424,7 +7424,7 @@ function conectarControlesSPX(){
  ['spxCheapPct','spxExpensivePct'].forEach(id=>{
   $(id).addEventListener('input',()=>{
    const compra=$('spxCheapPct'),venta=$('spxExpensivePct');
-   if(!/^\\d+$/.test($(id).value))return;
+   if(!/^\d+$/.test($(id).value))return;
    if(id==='spxCheapPct'){
     const c=Math.max(2,Math.min(100,Number(compra.value)));
     compra.value=String(c);
@@ -7904,7 +7904,20 @@ function renderSPXEfficiency(){
  const eventos=mercado?spxVincularEventos(spxPrepararEventos(p.tenor,p.statsWindow),mercado.precios):[],r=spxSimularEstrategia(eventos,mercado,p.cheapPct,p.expensivePct);
  if(!r){nodo.innerHTML='<div><span>Δ compuesto vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,v)=>'<div><span>'+t+'</span><b class="'+(v>0?'positive':v<0?'negative':'')+'">'+v+'</b></div>';
- nodo.innerHTML=celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial,0))+'<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+celda('Δ eficiencia vs. SPY',spxFmtPct(spxEficienciaRelativa(r,mercado),0));
+ const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+')':' '+x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
+ nodo.innerHTML=celda('Δ compuesto vs. SPY',spxFmtPct(r.diferencial,0))+'<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+celda('Δ eficiencia vs. SPY',spxFmtPct(spxEficienciaRelativa(r,mercado),0))+'<div class="spx-oos"><span>Fuera de muestra · ajuste hasta 1999 / 2006 / 2013</span><b>'+fuera+'</b></div>';
+}
+function spxDesempatarCombinaciones(candidatos){
+ if(!candidatos.length)return null;
+ const mejorDiferencial=Math.max(...candidatos.map(x=>x.diferencial));
+ const maximos=candidatos.filter(x=>Math.abs(x.diferencial-mejorDiferencial)<=1e-9);
+ const menosCiclos=Math.min(...maximos.map(x=>x.operaciones));
+ const empatados=maximos.filter(x=>x.operaciones===menosCiclos);
+ const centro={compra:empatados.reduce((s,x)=>s+x.compra,0)/empatados.length,
+  venta:empatados.reduce((s,x)=>s+x.venta,0)/empatados.length};
+ empatados.sort((a,b)=>(a.compra-centro.compra)**2+(a.venta-centro.venta)**2-
+  ((b.compra-centro.compra)**2+(b.venta-centro.venta)**2)||a.compra-b.compra||a.venta-b.venta);
+ return empatados[0];
 }
 function spxBuscarMejorCombinacion(eventos,mercado){
  let mejorDiferencial=-Infinity,candidatos=[];
@@ -7914,33 +7927,51 @@ function spxBuscarMejorCombinacion(eventos,mercado){
   if(r.diferencial>mejorDiferencial+1e-9){mejorDiferencial=r.diferencial;candidatos=[];}
   if(Math.abs(r.diferencial-mejorDiferencial)<=1e-9)candidatos.push({...r,compra,venta});
  }
- if(!candidatos.length)return null;
- const menosCiclos=Math.min(...candidatos.map(x=>x.operaciones));
- const empatados=candidatos.filter(x=>x.operaciones===menosCiclos);
- const centro={compra:empatados.reduce((s,x)=>s+x.compra,0)/empatados.length,
-  venta:empatados.reduce((s,x)=>s+x.venta,0)/empatados.length};
- empatados.sort((a,b)=>(a.compra-centro.compra)**2+(a.venta-centro.venta)**2-
-  ((b.compra-centro.compra)**2+(b.venta-centro.venta)**2)||a.compra-b.compra||a.venta-b.venta);
- return empatados[0];
+ return spxDesempatarCombinaciones(candidatos);
+}
+let SPX_OOS=null;
+function spxValidarFueraMuestra(precios,tenor){
+ const cortes=['1999-12-31','2006-12-31','2013-12-31'],ventanas=['total','1y','5y','10y'];
+ return cortes.map(corte=>{
+  const entrenamiento=precios.filter(r=>r.date<=corte),prueba=precios.filter(r=>r.date>=corte);
+  const mercadoEntrenamiento=spxPrepararMercado(tenor,entrenamiento);
+  const mercadoPrueba=spxPrepararMercado(tenor,prueba);
+  if(!mercadoEntrenamiento||!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
+  const candidatos=[];
+  for(const ventana of ventanas){
+   const eventos=spxPrepararEventos(tenor,ventana).filter(e=>e.date<corte);
+   const vinculados=spxVincularEventos(eventos,mercadoEntrenamiento.precios);
+   const r=spxBuscarMejorCombinacion(vinculados,mercadoEntrenamiento);
+   if(r)candidatos.push({...r,ventana});
+  }
+  const elegido=spxDesempatarCombinaciones(candidatos);
+  if(!elegido)return {corte,resultado:null};
+  const eventosPrueba=spxPrepararEventos(tenor,elegido.ventana).filter(e=>e.date>=corte);
+  const vinculadosPrueba=spxVincularEventos(eventosPrueba,mercadoPrueba.precios);
+  const resultado=spxSimularEstrategia(vinculadosPrueba,mercadoPrueba,elegido.compra,elegido.venta);
+  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,ventana:elegido.ventana}:null};
+ });
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
- const precios=spxPrecioBacktest().filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
+ const preciosCompletos=spxPrecioBacktest();
+ const precios=preciosCompletos.filter(r=>r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  const tenores=['tbill3m'],ventanas=['total','1y','5y','10y'];
- let mejor=null;
+ let mejor=null,candidatos=[];
  for(const tenor of tenores){
   const mercado=spxPrepararMercado(tenor,precios);if(!mercado)continue;
   for(const ventana of ventanas){
    const eventos=spxVincularEventos(spxPrepararEventos(tenor,ventana),mercado.precios);
    const candidato=spxBuscarMejorCombinacion(eventos,mercado);
-   if(candidato&&(!mejor||candidato.diferencial>mejor.diferencial+1e-9))
-    mejor={...candidato,tenor,ventana};
+   if(candidato)candidatos.push({...candidato,tenor,ventana});
   }
  }
+ mejor=spxDesempatarCombinaciones(candidatos);
  if(!mejor){
   const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para comparar la estrategia con SPY en el período seleccionado.</div>';
   return;
  }
+ SPX_OOS=spxValidarFueraMuestra(preciosCompletos,mejor.tenor);
  $('spxCheapPct').value=String(mejor.compra);
  $('spxExpensivePct').value=String(mejor.venta);
  $('spxUstTenor').value=mejor.tenor;
