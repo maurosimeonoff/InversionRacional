@@ -7757,7 +7757,8 @@ function spxPrecioBacktest(){
  for(let i=1;i<indice.length;i++){
   const precioActual=indice[i].value;
   const yieldPct=indice[i].dividendYield;
-  const factorDividendo=indice[i].date<'1993-01-01'&&Number.isFinite(yieldPct)&&yieldPct>=0
+  const ultimoMes=i===indice.length-1||indice[i+1].date.slice(0,7)!==indice[i].date.slice(0,7);
+  const factorDividendo=ultimoMes&&indice[i].date<'1993-01-01'&&Number.isFinite(yieldPct)&&yieldPct>=0
    ?1+(yieldPct/100)*0.65/12:1;
   nivel*=precioActual/precioAnterior*factorDividendo;
   indice[i].value=nivel;precioAnterior=precioActual;
