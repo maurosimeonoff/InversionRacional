@@ -5264,7 +5264,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compará el rendimiento de ganancias del S&P 500 con una alternativa de liquidez de corto plazo.',
     para:'<ul><li>La señal compara el rendimiento de ganancias futuras con el rendimiento observado de Letras del Tesoro de Estados Unidos a tres meses (DGS3MO). Configurá los percentiles de Compra y Venta; entre ambos se conserva la posición vigente.</li><li>«Óptimo» evalúa 9.604 combinaciones de umbrales y ventanas y elige la que maximiza el diferencial compuesto neto frente a SPY durante todo el período visible. La métrica de eficiencia informa por separado la variación del cociente entre tasa anual compuesta y volatilidad negativa frente a SPY.</li></ul>',
     lectura:'<ul><li>El fondo verde indica mantener SPY y el rojo, permanecer en liquidez. Las flechas señalan cada cambio efectivo: venta de SPY o recompra. Posicioná el cursor sobre la fecha para consultar el hito.</li><li>La eficiencia compara el rendimiento anual compuesto con la volatilidad negativa anualizada. Es descriptiva y no reemplaza el objetivo principal de maximizar el diferencial de patrimonio final.</li></ul>',
-    premisas:'<ul><li>DGS3MO es una tasa secundaria de mercado anualizada; capitalizarla entre observaciones aproxima una posición de liquidez renovada, no el retorno total exacto de una letra individual mantenida hasta vencimiento. La serie comienza en octubre de 1981; antes de esa fecha la estrategia permanece en SPY.</li><li>Antes de 1993, el historial aproxima el precio del índice y no incorpora dividendos. Los costos de rotación se contemplan internamente. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
+    premisas:'<ul><li>DGS3MO es una tasa secundaria de mercado anualizada; capitalizarla entre observaciones aproxima una posición de liquidez renovada, no el retorno total exacto de una letra individual mantenida hasta vencimiento. La serie comienza en octubre de 1981; antes de esa fecha la estrategia permanece en SPY.</li><li>Antes de 1993, el historial aproxima el precio del índice y no incorpora dividendos. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
   },
   7:{
     titulo:'Narrativa de cartera',
@@ -8519,7 +8519,7 @@ SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
 SP500_PRICE_MIN_DATE = "1979-01-01"
 SP500_UST10Y_CSV = os.path.join("data", "sp500_ust10y.csv")
 SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS10", "tbill3m_pct": "DGS3MO"}
-SP500_UST_MIN_DATES = {"DGS1": "1982-01-01", "DGS5": "1979-01-02", "DGS10": "1980-01-01", "DGS3MO": "1981-10-01"}
+SP500_UST_MIN_DATES = {"DGS1": "1982-01-04", "DGS5": "1979-01-02", "DGS10": "1980-01-02", "DGS3MO": "1981-09-01"}
 SP500_FORWARD_CURVE_CSV = os.path.join("data", "sp500_treasury_forward_curve.csv")
 SP500_FORWARD_CURVE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
 SP500_FORWARD_CURVE_SOURCE = "U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
