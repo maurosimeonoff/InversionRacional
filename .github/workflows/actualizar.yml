@@ -122,7 +122,7 @@ jobs:
           import gzip
           import json
           import re
-          from datetime import datetime, timezone
+          from datetime import datetime
           from pathlib import Path
 
           html = Path("docs/index.html")
@@ -153,7 +153,6 @@ jobs:
           assert not faltantes, "Fechas efectivas ausentes: " + ", ".join(faltantes)
           capturado = datetime.fromisoformat(meta["capturado_en"])
           assert capturado.tzinfo is not None, "La captura no conserva zona horaria"
-          fecha_captura_utc = capturado.astimezone(timezone.utc).date()
           import actualizar
           for campo, fuente in (
               ("spy_efectiva", "SPY · State Street"),
@@ -168,7 +167,7 @@ jobs:
               actualizar.validar_vigencia_holdings(fuentes[campo], fuente, max_sesiones=ruedas)
           for campo, fecha in fuentes.items():
               if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(fecha or "")):
-                  assert datetime.strptime(fecha, "%Y-%m-%d").date() <= fecha_captura_utc, f"{campo}: fecha futura respecto del instante UTC de captura"
+                  assert datetime.strptime(fecha, "%Y-%m-%d").date() <= capturado.date(), f"{campo}: fecha futura"
           print(json.dumps({
               "capturado_en": meta["capturado_en"],
               "fuentes": fuentes,
