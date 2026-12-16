@@ -11414,6 +11414,7 @@ async def construir():
         "ust1y": (SPX.get("ust1y_series") or [{}])[-1].get("date"),
         "ust5y": (SPX.get("ust5y_series") or [{}])[-1].get("date"),
         "ust10y": (SPX.get("ust10y_series") or [{}])[-1].get("date"),
+        "tbill3m": (SPX.get("tbill3m_series") or [{}])[-1].get("date"),
         "tesoro_forward": (SPX.get("forward_curve") or {}).get("date"),
     }
     captura = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
