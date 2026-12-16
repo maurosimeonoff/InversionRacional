@@ -1471,7 +1471,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                 firstPrice:Number(price?.y?.[0]),
                 leftScale:g._fullLayout.yaxis?.type,
                 brechaScale:g._fullLayout.yaxis2?.type,
-                rateScale:g._fullLayout.yaxis3?.type,
+                rateAxis:cash?.yaxis||'',
+                rateScale:g._fullLayout.yaxis2?.type,
+                rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
+                rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
+                hasThirdRightAxis:!!g._fullLayout.yaxis3,
                 rateCount:cash?.x?.length||0,
                 rateName:cash?.name||'',
                 buyLine:buy?.y?.map(Number)||[],
@@ -1496,6 +1500,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["leftScale"], "log", datos)
         self.assertEqual(datos["brechaScale"], "linear", datos)
         self.assertEqual(datos["rateScale"], "linear", datos)
+        self.assertEqual(datos["rateAxis"], "y2", datos)
+        self.assertEqual(datos["rateTickFormat"], ".0f", datos)
+        self.assertEqual(datos["rateAxisTitle"], "Brecha / tasa (%)", datos)
+        self.assertFalse(datos["hasThirdRightAxis"], datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
         self.assertEqual(datos["buyLine"], [0.5, 0.5], datos)
