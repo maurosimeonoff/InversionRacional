@@ -3977,6 +3977,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:9.5px;white-space:nowrap}
 #w #p6 .spx-signals input,#w #p6 .spx-signals select{height:22px;min-width:0;padding:2px 4px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#F0EAF5;font:600 9.5px var(--font-ui),sans-serif}
 #w #p6 .spx-signals input[type=number]{width:52px;min-width:52px;font-variant-numeric:tabular-nums}
+#w #p6 .spx-signals #spxSellThreshold{width:66px;min-width:66px}
 #w #p6 .spx-signals select{width:max-content;min-width:max-content;max-width:100%;flex:0 0 auto}
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
@@ -7290,7 +7291,7 @@ function renderBrkFinanzas(){
 }
 let SPX_RANGE={period:'all',from:null,to:null,initialized:false};
 const SPX_PREF_KEY='ir_ganancias_preferencia_v2';
-let SPX_PREF_SAVED=null,SPX_PREF_DIRTY=false;
+let SPX_PREF_SAVED=null,SPX_PREF_DIRTY=false,SPX_OPTIMO_APLICADO=null;
 try{
  SPX_PREF_SAVED=JSON.parse(localStorage.getItem(SPX_PREF_KEY)||'null');
  if(!SPX_PREF_SAVED)SPX_PREF_SAVED=JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v1')||'null');
@@ -7327,6 +7328,13 @@ function actualizarEstadoPreferenciaSPX(){
  boton.textContent='Establecer';
 }
 function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaSPX();}
+function actualizarEstadoOptimoSPX(){
+ const boton=$('spxOptimo');if(!boton)return;
+ const p=valoresParametrosSPX(),o=SPX_OPTIMO_APLICADO;
+ const activo=!!o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to&&o.compra===p.buyThreshold&&o.venta===p.sellThreshold&&o.tenor===p.signalTenor;
+ boton.classList.toggle('on',activo);boton.setAttribute('aria-pressed',activo?'true':'false');
+}
+function limpiarOptimoSPX(){SPX_OPTIMO_APLICADO=null;actualizarEstadoOptimoSPX();}
 function guardarPreferenciaSPX(){
  const preferencia={version:5,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()},boton=$('spxEstablecer');
  try{localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));SPX_PREF_SAVED=preferencia;SPX_PREF_DIRTY=false;boton.disabled=true;boton.classList.remove('dirty');boton.textContent='Establecido';}
@@ -7400,32 +7408,32 @@ function aplicarFechasSPX(){
 function conectarControlesSPX(){
  const desde=$('spxDateFrom'),hasta=$('spxDateTo');
  if(!desde||!hasta)return;
- desde.addEventListener('change',()=>{aplicarFechasSPX();marcarPreferenciaSPX();});hasta.addEventListener('change',()=>{aplicarFechasSPX();marcarPreferenciaSPX();});
+ desde.addEventListener('change',()=>{aplicarFechasSPX();limpiarOptimoSPX();marcarPreferenciaSPX();});hasta.addEventListener('change',()=>{aplicarFechasSPX();limpiarOptimoSPX();marcarPreferenciaSPX();});
  $('spxDateFromText').addEventListener('change',()=>{
   const iso=fechaDMYtoISO($('spxDateFromText').value);if(!iso){sincronizarFechasSPX();return;}
-  desde.value=iso;aplicarFechasSPX();marcarPreferenciaSPX();
+  desde.value=iso;aplicarFechasSPX();limpiarOptimoSPX();marcarPreferenciaSPX();
  });
  $('spxDateToText').addEventListener('change',()=>{
   const iso=fechaDMYtoISO($('spxDateToText').value);if(!iso){sincronizarFechasSPX();return;}
-  hasta.value=iso;aplicarFechasSPX();marcarPreferenciaSPX();
+  hasta.value=iso;aplicarFechasSPX();limpiarOptimoSPX();marcarPreferenciaSPX();
  });
  document.querySelectorAll('#p6 .calendar-button').forEach(btn=>btn.addEventListener('click',()=>{
   const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
  }));
- document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);marcarPreferenciaSPX();}));
+ document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);limpiarOptimoSPX();marcarPreferenciaSPX();}));
  actualizarLimitesSPX();
   ['spxBuyThreshold','spxSellThreshold'].forEach(id=>{
    $(id).addEventListener('input',()=>{
     const n=spxNormalizarUmbrales($('spxBuyThreshold').value,$('spxSellThreshold').value,id==='spxBuyThreshold'?'compra':'venta');
     $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);
-    actualizarLimitesSPX();SPX_OOS=null;marcarPreferenciaSPX();if(tab===6)drawSPX();
+    actualizarLimitesSPX();SPX_OOS=null;limpiarOptimoSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();
    });
    $(id).addEventListener('change',()=>{
     const n=spxNormalizarUmbrales($('spxBuyThreshold').value,$('spxSellThreshold').value);
     $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);actualizarLimitesSPX();if(tab===6)drawSPX();
    });
   });
-  $('spxSignalTenor').addEventListener('change',()=>{SPX_OOS=null;marcarPreferenciaSPX();if(tab===6)drawSPX();});
+  $('spxSignalTenor').addEventListener('change',()=>{SPX_OOS=null;limpiarOptimoSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();});
   $('spxShowProjection').addEventListener('change',()=>{marcarPreferenciaSPX();if(tab===6)drawSPX();});
  $('spxStatsWindow').addEventListener('change',()=>{
   marcarPreferenciaSPX();if(tab===6)drawSPX();
@@ -7521,12 +7529,21 @@ function drawSPX(){
  if(strategy){
   let state='SPY',from=pricesBT[0]?.date;
   const paint=to=>{if(from&&to&&to>from)shapes.push({type:'rect',xref:'x',yref:'paper',x0:from,x1:to,y0:0,y1:1,fillcolor:state==='BONO'?'rgba(239,98,98,0.055)':'rgba(69,193,122,0.035)',line:{width:0},layer:'below'});};
+  const precioEnFecha=fecha=>{
+   let lo=0,hi=prices.length;while(lo<hi){const mid=(lo+hi)>>1;if(prices[mid].date<fecha)lo=mid+1;else hi=mid;}
+   return lo<prices.length?prices[lo]:(lo>0?prices[lo-1]:null);
+  };
+  const comprasPrecio=[],ventasPrecio=[];
   strategy.cambios.forEach(change=>{
+   const punto=precioEnFecha(change.date);
+   if(punto)(change.estado==='SPY'?comprasPrecio:ventasPrecio).push({date:punto.date,price:Number(punto.price)});
    paint(change.date);
    annotations.push({xref:'x',yref:'paper',x:change.date,y:0.015,text:change.estado==='BONO'?'▼':'▲',showarrow:false,font:{size:12,color:change.estado==='BONO'?'#EF6262':'#45C17A'},hovertext:(change.estado==='BONO'?'Venta ':'Compra ')+dateLabelSPX(change.date)});
    state=change.estado;from=change.date;
   });
   paint(pricesBT.at(-1)?.date);
+  if(comprasPrecio.length)traces.push({uid:'signal-buy-price',x:comprasPrecio.map(r=>r.date),y:comprasPrecio.map(r=>r.price),name:'Compra en Precio',type:'scatter',mode:'markers',showlegend:false,hovertemplate:'Compra · %{x|%d/%m/%Y}<br>Precio: %{y:,.0f}<extra></extra>',marker:{symbol:'triangle-up',size:10,color:'#45C17A',line:{color:'#10291C',width:1}}});
+  if(ventasPrecio.length)traces.push({uid:'signal-sell-price',x:ventasPrecio.map(r=>r.date),y:ventasPrecio.map(r=>r.price),name:'Venta en Precio',type:'scatter',mode:'markers',showlegend:false,hovertemplate:'Venta · %{x|%d/%m/%Y}<br>Precio: %{y:,.0f}<extra></extra>',marker:{symbol:'triangle-down',size:10,color:'#EF6262',line:{color:'#351919',width:1}}});
  }
  if(rateRows.length)traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'tasa',line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},hovertemplate:rateLabel+' observada: %{y:.2f}%<extra></extra>'});
  if(brechaProjection.length){
@@ -7554,12 +7571,12 @@ function drawSPX(){
   traces.forEach(t=>{if(t.uid&&Object.prototype.hasOwnProperty.call(visibility,t.uid))t.visible=visibility[t.uid];});
  }
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},margin:{l:48,r:48,t:18,b:48},showlegend:true,hovermode:'x unified',annotations,
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},margin:{l:48,r:58,t:18,b:48},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,0.94],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
-  yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.965,title:{text:'Brecha / tasa (%)',font:{size:11,color:'#D8CEE1'}},tickformat:'.0f',ticksuffix:'%',zeroline:true,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true},
-  shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:12}},uirevision:'spx-ganancias-umbrales-'+tenor
+  xaxis:{type:'date',domain:[0,0.94],range:[firstDate,xEnd],gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis:{type:'log',tickformat:',.0f',title:{text:'Precio y ganancia futura',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.965,title:{text:'Brecha / tasa (%)',font:{size:11,color:'#D8CEE1'}},tickformat:'.0f',ticksuffix:'%',zeroline:true,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:10},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
  if(drawing&&typeof drawing.then==='function')drawing.then(()=>{
   if(graph&&!graph.__spxVisibilityListener&&typeof graph.on==='function'){
@@ -7845,6 +7862,7 @@ function spxValidarFueraMuestra(precios){
 }
 function optimizarParametrosSPX(){
  if(!SPX||!SPX.brecha_band)return;
+ limpiarOptimoSPX();
  const preciosCompletos=spxPrecioBacktest(),inicioOptimo=SPX_RANGE.from<'1988-01-01'?'1988-01-01':SPX_RANGE.from;
  const precios=preciosCompletos.filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to),mercado=spxPrepararMercado('tbill3m',precios);
  if(!mercado){
@@ -7862,7 +7880,8 @@ function optimizarParametrosSPX(){
  }
  SPX_OOS=spxValidarFueraMuestra(preciosCompletos.filter(r=>r.date>='1988-01-01'));
  $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);$('spxSignalTenor').value=mejor.tenor;
- actualizarLimitesSPX();marcarPreferenciaSPX();drawSPX();
+ SPX_OPTIMO_APLICADO={from:SPX_RANGE.from,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:mejor.tenor};
+ actualizarLimitesSPX();actualizarEstadoOptimoSPX();marcarPreferenciaSPX();drawSPX();
 }
 function resizeSPX(){
  const graph=$('spxCombined');
