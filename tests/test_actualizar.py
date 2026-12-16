@@ -3606,7 +3606,9 @@ class GananciasSP500Tests(unittest.TestCase):
 
     def test_eje_tbill3m_y_senales_de_posicion(self):
         source = leer_fuente_actualizar()
-        self.assertIn('DGS3MO', source)
+        self.assertIn('"DTB3"', source)
+        self.assertIn('1954-01-04', source)
+        self.assertIn('365 * descuento / (360 - 91 * descuento)', source)
         self.assertIn('<option value="tbill3m" selected>T-Bill 3M</option>', source)
         self.assertIn('"tbill3m_series": tbill3m_series', source)
         self.assertIn('"series_tbill3m": serie_tbill3m', source)
@@ -3614,7 +3616,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("spxEficienciaRelativa", source)
         self.assertIn("annotations.push", source)
         self.assertIn("T-Bill 3M", source)
-        self.assertIn("FRED DGS3MO", source)
+        self.assertIn("FRED DTB3", source)
         self.assertNotIn("La estrategia mantiene SPY por defecto", source)
 
 
@@ -3623,7 +3625,8 @@ class GananciasSP500Tests(unittest.TestCase):
             ruta = os.path.join(directorio, "ust.csv")
             ruta_forward = os.path.join(directorio, "forward.csv")
             fechas10 = pd.date_range("1979-01-02", app.AHORA.date(), freq="B")
-            fechas1 = pd.date_range("1981-01-01", app.AHORA.date(), freq="B")
+            fechas1 = pd.date_range("1982-01-04", app.AHORA.date(), freq="B")
+            fechas_tbill = pd.date_range("1954-01-04", app.AHORA.date(), freq="B")
             par = {columna: "4.00" for columna in app.SP500_TREASURY_TENORS.values()}
             nodos = "".join(f"<d:{campo}>{valor}</d:{campo}>" for campo, valor in {
                 "NEW_DATE": "datetime'2026-12-11T00:00:00'",
@@ -3649,15 +3652,15 @@ class GananciasSP500Tests(unittest.TestCase):
                     "observation_date": fechas1.strftime("%Y-%m-%d"),
                     "DGS1": ["4.00"] * len(fechas1),
                 }).to_csv(index=False),
-                "DGS3MO": pd.DataFrame({
-                    "observation_date": fechas1.strftime("%Y-%m-%d"),
-                    "DGS3MO": ["3.00"] * len(fechas1),
+                "DTB3": pd.DataFrame({
+                    "observation_date": fechas_tbill.strftime("%Y-%m-%d"),
+                    "DTB3": ["3.00"] * len(fechas_tbill),
                 }).to_csv(index=False),
                 "curve": xml_tesoro,
             }
 
             def respuesta_para(url, timeout, params=None):
-                clave = "DGS10" if "id=DGS10" in url else "DGS5" if "id=DGS5" in url else "DGS3MO" if "id=DGS3MO" in url else "DGS1" if "id=DGS1" in url else "curve"
+                clave = "DGS10" if "id=DGS10" in url else "DGS5" if "id=DGS5" in url else "DTB3" if "id=DTB3" in url else "DGS1" if "id=DGS1" in url else "curve"
                 respuesta = Mock()
                 if clave == "curve":
                     contenido = respuestas[clave]
@@ -3681,7 +3684,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 error = app.actualizar_tasa_ust10y_sp500()
 
             self.assertIsNone(error)
-            self.assertEqual(sesion.get.call_count, 21)
+            self.assertEqual(sesion.get.call_count, 24)
             self.assertIn("ust1y_pct", app.SP500_UST_SERIES)
             self.assertIn("tbill3m_pct", app.SP500_UST_SERIES)
             self.assertEqual(
@@ -3695,7 +3698,8 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
             self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
             self.assertAlmostEqual(guardado.loc[guardado["ust5y_pct"].notna(), "ust5y_pct"].iloc[0], 3.75)
-            self.assertAlmostEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "tbill3m_pct"].iloc[0], 3.00)
+            self.assertAlmostEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "tbill3m_pct"].iloc[0], 365 * 0.03 / (360 - 91 * 0.03) * 100)
+            self.assertEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "fecha"].iloc[0], "1954-01-04")
             forward = pd.read_csv(ruta_forward)
             ultima = forward.iloc[-1]
             self.assertEqual(ultima["fecha"], "2026-12-11")
