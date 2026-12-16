@@ -80,15 +80,15 @@ jobs:
         run: |
           cd tests
           T=test_welcome_browser.TestWelcomeBrowser
-          python -m unittest -v \\
-            $T.test_mide_pintado_y_primera_vista_utilizable \\
-            $T.test_narrativa_integrada_y_ruta_antigua_redirige \\
-            $T.test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados \\
-            $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \\
-            $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \\
-            $T.test_comparativa_muestra_reintento_y_recupera_el_grafico \\
-            $T.test_ganancias_tbill3m_y_ventana_movil_un_ano \\
-            $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \\
+          python -m unittest -v \
+            $T.test_mide_pintado_y_primera_vista_utilizable \
+            $T.test_narrativa_integrada_y_ruta_antigua_redirige \
+            $T.test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados \
+            $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \
+            $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
+            $T.test_comparativa_muestra_reintento_y_recupera_el_grafico \
+            $T.test_ganancias_tbill3m_y_ventana_movil_un_ano \
+            $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion
       - name: Navegador (completa)
         if: inputs.completa == true
