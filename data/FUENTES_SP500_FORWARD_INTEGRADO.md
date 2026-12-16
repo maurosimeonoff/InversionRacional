@@ -7,7 +7,7 @@
 - Yardeni: 36 puntos trimestrales de ganancia operativa esperada a doce meses, 1979–1987. Ocho puntos 1988–1989 se conservan como controles.
 - FED/LSEG-I/B/E/S: 353 observaciones mensuales tabulares, enero de 1988–mayo de 2017; ganancia implícita = precio del índice / P/G forward.
 - FactSet Earnings Insight: cada informe por su fecha efectiva, semanal o bi-semanal.
-- FRED, series DGS1, DGS5 y DGS10: rendimientos diarios de Treasury a uno, cinco y diez años; se conservan en `data/sp500_ust10y.csv`. Para proyectar la tasa de referencia se consulta el feed XML diario oficial del U.S. Treasury (`daily_treasury_yield_curve`) y sus rendimientos par de 6 meses, 1, 2, 3, 5, 7, 10, 20 y 30 años. En `data/sp500_treasury_forward_curve.csv` se guardan los forwards derivados mediante bootstrap semestral, con interpolación lineal entre vencimientos publicados.
+- FRED, series DGS1, DGS5 y DGS10: rendimientos diarios de Treasury a uno, cinco y diez años. Para T-Bill 3M se usa DTB3 desde 1954, publicado sobre base de descuento; se convierte a rendimiento de inversión equivalente con `y = 365d / (360 - 91d)`, con `d` en decimal. Todas las series se conservan en `data/sp500_ust10y.csv`. Para proyectar la tasa de referencia se consulta el feed XML diario oficial del U.S. Treasury (`daily_treasury_yield_curve`) y sus rendimientos par de 6 meses, 1, 2, 3, 5, 7, 10, 20 y 30 años. En `data/sp500_treasury_forward_curve.csv` se guardan los forwards derivados mediante bootstrap semestral, con interpolación lineal entre vencimientos publicados.
 - Para las observaciones mensuales FED/LSEG, la fecha nominal del primer día identifica el mes; la fecha efectiva de precio y de cruce con DGS1/DGS5/DGS10 es el último cierre negociado de ese mes, conservado como `fecha_cierre` en `data/sp500_price_monthly.csv`.
 - Si FactSet no identifica cierre de mercado y no existe LSEG mensual para ese mes, se toma el EPS del último informe FactSet publicado dentro del mes y se lo ancla al último cierre mensual verificado de ^GSPC y DGS1/DGS10. La fecha del informe se conserva por separado; es una observación mensual con rezago de publicación explícito, no un cierre FactSet atribuido.
 - No se arrastra DGS1/DGS10 entre días ni se rellenan feriados: precio y tasa seleccionada deben coincidir en el mismo cierre; si falta cualquiera, la Brecha correspondiente queda vacía.
@@ -54,3 +54,9 @@ La auditoría del histórico crudo FactSet, con 509 filas, 430 fechas únicas y 
 - U.S. Treasury, Yield Curve Methodology: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/yield-curve-methodology
 
 `docs/index.html` se genera exclusivamente mediante `actualizar.py`.
+
+## Retorno total previo a SPY
+
+El índice de precios ^GSPC no incluye dividendos. Para que la comparación histórica no trate las salidas de SPY como si fueran gratuitas antes de su lanzamiento, el backtest incorpora la serie mensual de dividendos anualizados de Robert Shiller (1979–1992), disponible en `data/sp500_dividendos_shiller_1979_1992.csv`. Se aproxima el retorno mensual bruto como variación del precio más dividendo anualizado dividido por doce; se reinvierte el 65% neto, consistente con el tratamiento aplicado a SPY. La serie Shiller interpola dividendos móviles de cuatro trimestres y sus precios son promedios mensuales; por eso la reconstrucción sobre cierres ^GSPC es una aproximación mensual, no un historial exacto de pagos ni un ETF sintético negociable.
+
+Fuente primaria: Robert J. Shiller, Yale University, [Online Data](https://www.econ.yale.edu/~shiller/data.htm). Copia CSV estructurada: [datasets/s-and-p-500](https://github.com/datasets/s-and-p-500), licencia ODC-PDDL para la copia mantenida.
