@@ -402,10 +402,10 @@ class GananciasEficienciaTests(unittest.TestCase):
             {"date": "2020-01-05", "value": 105},
         ]
         eventos = [
-            {"date": "2019-12-31", "percentil": 95},  # Verde previa: no genera operación.
-            {"date": "2020-01-01", "percentil": 10},  # Primera roja: SPY -> bono al cierre de la señal.
-            {"date": "2020-01-02", "percentil": 50},  # Zona intermedia: conserva bono.
-            {"date": "2020-01-03", "percentil": 90},  # Verde: bono -> SPY al cierre de la señal.
+            {"date": "2019-12-31", "tipo": "Compra"},  # Verde previa: no genera operación.
+            {"date": "2020-01-01", "tipo": "Venta"},  # Primera roja: SPY -> bono al cierre de la señal.
+            {"date": "2020-01-02", "tipo": None},  # Zona intermedia: conserva bono.
+            {"date": "2020-01-03", "tipo": "Compra"},  # Verde: bono -> SPY al cierre de la señal.
         ]
         mercado = {"precios": precios, "indiceBonos": [1, 1, 1, 1, 1], "tenor": "0"}
         script = (
@@ -462,8 +462,8 @@ class GananciasEficienciaTests(unittest.TestCase):
             {"date": "2020-03-31", "value": 120},
         ]
         eventos = [
-            {"date": "2020-01-10", "percentil": 10},
-            {"date": "2020-01-20", "percentil": 90},
+            {"date": "2020-01-10", "tipo": "Venta"},
+            {"date": "2020-01-20", "tipo": "Compra"},
         ]
         mercado = {"precios": precios, "indiceBonos": [1, 1, 1], "tenor": "0"}
         script = (
@@ -495,8 +495,8 @@ class GananciasEficienciaTests(unittest.TestCase):
             )
 
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate percentile boundaries")
-    def test_umbrales_permiten_50_y_100_con_exclusion_dinamica(self):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate absolute signal thresholds")
+    def test_umbrales_absolutos_admiten_decimales_y_exclusion_dinamica(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxNormalizarUmbrales(")
         fin = source.index("function valoresParametrosSPX", inicio)
@@ -504,38 +504,41 @@ class GananciasEficienciaTests(unittest.TestCase):
         script = (
             funcion
             + ";console.log(JSON.stringify(["
-            + "spxNormalizarUmbrales(50,50,'compra'),"
-            + "spxNormalizarUmbrales(50,50,'venta'),"
-            + "spxNormalizarUmbrales(100,99,'compra'),"
-            + "spxNormalizarUmbrales(2,99,'compra')"
+            + "spxNormalizarUmbrales(0.5,-0.5),"
+            + "spxNormalizarUmbrales(0,0,'compra'),"
+            + "spxNormalizarUmbrales(0,0,'venta'),"
+            + "spxNormalizarUmbrales(9,-9)"
             + "]));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), [
-            {"compra": 50, "venta": 49},
-            {"compra": 51, "venta": 50},
-            {"compra": 100, "venta": 99},
-            {"compra": 2, "venta": 1},
+            {"compra": 0.5, "venta": -0.5},
+            {"compra": 0, "venta": -0.1},
+            {"compra": 0.1, "venta": 0},
+            {"compra": 5, "venta": -5},
         ])
 
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the 60-observation warm-up")
-    def test_no_hay_senales_hasta_superar_60_observaciones_previas(self):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test absolute breach crossings")
+    def test_senales_por_cruce_no_exigen_60_observaciones(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxPrepararEventos(")
         fin = source.index("function spxFactorBono", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const SPX_RANGE={from:'1979-01-01',to:'2026-12-31'};"
             "const SPX={brecha_band:{series_tbill3m:["
-            "{date:'1984-12-01',count_total:60,stats_total:{percentil:10}},"
-            "{date:'1985-01-01',count_total:61,stats_total:{percentil:10}}]}};"
+            "{date:'2020-01-31',brecha_pp:1.0,count_total:1},"
+            "{date:'2020-02-28',brecha_pp:-0.7,count_total:2},"
+            "{date:'2020-03-31',brecha_pp:0.6,count_total:3}]}};"
             + funcion
-            + ";console.log(JSON.stringify(spxPrepararEventos('tbill3m','total')));"
+            + ";const eventos=spxCrearSenalesCruce(spxPrepararEventos('tbill3m'),0.5,-0.5);"
+            + "console.log(JSON.stringify(eventos.map(x=>({date:x.date,tipo:x.tipo}))));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        datos = json.loads(resultado.stdout)
-        self.assertEqual([x["date"] for x in datos], ["1985-01-01"])
+        self.assertEqual(json.loads(resultado.stdout), [
+            {"date": "2020-02-28", "tipo": "Venta"},
+            {"date": "2020-03-31", "tipo": "Compra"},
+        ])
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test stable optimizer tie-breaking")
@@ -565,7 +568,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         script = (
             "const SPX_FRICCION=0;"
             + funcion
-            + ";const entrenamiento=spxSimularEstrategia([{percentil:10,indice:1,date:'2020-01-01'}],"
+            + ";const entrenamiento=spxSimularEstrategia([{tipo:'Venta',indice:1,date:'2020-01-01'}],"
             + "{precios:[{date:'2020-01-01',value:100},{date:'2020-01-02',value:110}],"
             + "indiceBonos:[1,1.01],inicioTasa:null},80,20);"
             + "const prueba=spxSimularEstrategia([],"
@@ -656,17 +659,19 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn("0.65/12", source)
 
 
-    def test_optimo_maximiza_solo_el_diferencial_compuesto_total_vs_spy(self):
+    def test_optimo_maximiza_diferencial_neto_con_umbrales_absolutos_y_cuatro_tasas(self):
         source = leer_fuente_actualizar()
-        self.assertIn("for(let compra=2;compra<=100;compra++)for(let venta=1;venta<compra;venta++)", source)
+        self.assertIn("for(let compraTick=0;compraTick<=50;compraTick++)", source)
+        self.assertIn("for(let ventaTick=-50;ventaTick<=0;ventaTick++)", source)
+        self.assertIn("spxCrearSenalesCruce", source)
         self.assertIn("spxDesempatarCombinaciones", source)
-        self.assertIn("!Number.isFinite(r.diferencial)", source)
         self.assertIn("spxValidarFueraMuestra", source)
         for corte in ("1999-12-31", "2006-12-31", "2013-12-31"):
             self.assertIn(corte, source)
+        self.assertIn("const candidatos=[],tenores=['tbill3m','1y','5y','10y']", source)
+        self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
         self.assertNotIn("MIN_OPERACIONES", source)
         self.assertNotIn("diferencialMedio", source)
-        self.assertIn("const tenores=['tbill3m']", source)
         self.assertIn("celda('Δ compuesto vs. SPY'", source)
         self.assertNotIn("Diferencial compuesto medio por operación", source)
         self.assertNotIn("spxFechaMas12Meses", source)
@@ -2404,54 +2409,37 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(app.fmt_mil_millones(1_234_567_890_000), "US$ 1,234.6 mil millones")
         source = leer_fuente_actualizar()
         self.assertIn("new Intl.NumberFormat('en-US'", source)
-        self.assertIn("locale:'en'", source)
-        self.assertIn("separators:'.,'", source)
         self.assertIn("name:'Precio'", source)
         self.assertIn("name:'Ganancia futura'", source)
-        self.assertIn("name:'Venta ≤P'+parametros.expensivePct", source)
-        self.assertIn("name:'Compra ≥P'+parametros.cheapPct", source)
+        self.assertIn("name:'Venta ≤ '+spxSigned(p.sellThreshold,1)", source)
+        self.assertIn("name:'Compra ≥ '+spxSigned(p.buyThreshold,1)", source)
         self.assertIn("name:'Brecha'", source)
         self.assertIn("uid:'ust-real'", source)
-        self.assertIn("uid:'ust-projection'", source)
-        self.assertIn("series_0", source)
-        self.assertIn("stats_1y", source)
-        self.assertIn("<option value=\"0\">0%</option>", source)
-        self.assertIn("id=\"spxCheapPct\"", source)
-        self.assertIn("id=\"spxExpensivePct\"", source)
-        self.assertIn("id=\"spxStatsWindow\"", source)
-        self.assertIn("id=\"spxStatsToggle\"", source)
+        self.assertIn('id="spxBuyThreshold"', source)
+        self.assertIn('id="spxSellThreshold"', source)
+        self.assertIn('id="spxSignalTenor"', source)
+        self.assertIn('id="spxShowProjection"', source)
+        self.assertIn('id="spxStatsWindow"', source)
+        self.assertIn('id="spxStatsToggle"', source)
         self.assertIn("yaxis3:{type:'linear'", source)
-        self.assertIn("hovertemplate:'Brecha: %{y:.1f}%<br>Fuente: %{customdata[0]}", source)
-        self.assertIn("Calidad: %{customdata[1]}", source)
-        self.assertIn("zeroline:false", source)
+        self.assertIn("hovertemplate:'Brecha: %{y:.2f}%", source)
+        self.assertIn("zeroline:true", source)
         self.assertIn("yaxis:{type:'log'", source)
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("groupclick:'togglegroup'", source)
-        self.assertIn("legendgroup:'precio'", source)
-        self.assertIn("legendgroup:'ganancia'", source)
-        self.assertNotIn("fillcolor:p<=parametros.expensivePct", source)
-        self.assertIn("percentil<=parametros.expensivePct?'Venta'", source)
-        self.assertIn("annotations.push", source)
-        self.assertIn("const tasaAncla=rateRowsDirect.at(-1)||null", source)
-        self.assertIn("const tasaProyeccion=tasaAncla&&diasTasa>=0&&diasTasa<=5?tasaAncla.ust_pct:NaN", source)
-        self.assertIn("const brechaProjection=Number.isFinite(tasaProyeccion)?projection.map", source)
-        self.assertIn("brecha_pp:Number(r.eps)/Number(r.price)*100-tasaProyeccion", source)
-        self.assertIn("tasa_base_pct:tasaProyeccion", source)
-        self.assertIn("Hipótesis: Letra del Tesoro de Estados Unidos a 3 meses constante en", source)
-        self.assertNotIn("const brechaProjection=[]", source)
-        self.assertNotIn("spxPercentiles", source)
-        self.assertNotIn("spxMeans", source)
-        self.assertNotIn("name:'Cero'", source)
-        self.assertIn("brechaRows=rows.filter", source)
+        self.assertIn("spxCrearSenalesCruce", source)
+        self.assertIn("const brechaProjection=p.showProjection&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate", source)
+        self.assertIn("brecha_pp:Number(r.eps)/Number(r.price)*100-flatRate", source)
+        self.assertIn("spxPrepararMercado('tbill3m',pricesBT)", source)
+        self.assertNotIn('id="spxCheapPct"', source)
+        self.assertNotIn('id="spxExpensivePct"', source)
+        self.assertNotIn("percentil<=parametros.expensivePct", source)
+        self.assertNotIn("evento.percentil<=venta", source)
+        self.assertNotIn("const brechaProjection=Number.isFinite", source)
         self.assertIn("Revisión de ganancias futuras versus informes anteriores:", source)
         self.assertNotIn('id="spxLogToggle"', source)
-        self.assertNotIn('id="lg"', source)
-        self.assertNotIn("Precio · base 100", source)
-        self.assertNotIn("EPS forward base 100", source)
         self.assertIn("ticksuffix:'%'", source)
-        self.assertIn("symbol:'cross'", source)
-        self.assertIn("margin:{l:34,r:54,t:14,b:cantidad>80?84:74}", source)
-        self.assertIn("valor / 1e9:,.1f", source)
+
 
     def test_actualizar_fila_ganancias_limpia_fila_legacy_y_conserva_una_sola_vigente(self):
         payload = {
@@ -3807,19 +3795,25 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(base[-1]["categoria"], "Compra")
 
 
-    def test_eje_tbill3m_y_senales_de_posicion(self):
+    def test_tasas_de_senal_independientes_y_liquidez_fija_tbill3m(self):
         source = leer_fuente_actualizar()
         self.assertIn('"DTB3"', source)
         self.assertIn('1954-01-04', source)
-        self.assertIn('365 * descuento / (360 - 91 * descuento)', source)
-        self.assertNotIn('id="spxUstTenor"', source)
         self.assertIn('"tbill3m_series": tbill3m_series', source)
         self.assertIn('"series_tbill3m": serie_tbill3m', source)
-        self.assertIn("const tenores=['tbill3m']", source)
+        self.assertIn('id="spxSignalTenor"', source)
+        self.assertIn('value="1y"', source)
+        self.assertIn('value="5y"', source)
+        self.assertIn('value="10y"', source)
+        self.assertIn("const candidatos=[],tenores=['tbill3m','1y','5y','10y']", source)
+        self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
+        self.assertIn("spxPrepararMercado('tbill3m',pricesBT)", source)
         self.assertIn("spxEficienciaRelativa", source)
         self.assertIn("annotations.push", source)
         self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses", source)
         self.assertIn('"tbill3m_pct": "DTB3"', source)
+        self.assertIn('id="spxShowProjection"', source)
+        self.assertNotIn("const tenores=['tbill3m']", source)
         self.assertNotIn("La estrategia mantiene SPY por defecto", source)
 
 
