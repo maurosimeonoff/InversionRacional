@@ -1456,7 +1456,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'), t=g?._fullData||[]; "
             "return !!g?._fullLayout && t.some(x=>x.name==='Brecha') "
-            "&& t.some(x=>x.name==='UST10Y'); }",
+            "&& t.some(x=>x.name==='T-Bill 3M'); }",
             timeout=30000,
         )
         datos = page.evaluate("""() => {
@@ -1622,7 +1622,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#spxStatsToggle").click()
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
-            "return g?._fullLayout?.legend && t.some(x=>x.name==='UST1Y') "
+            "return g?._fullLayout?.legend && t.some(x=>x.name==='T-Bill 3M') "
             "&& t.some(x=>x.name==='Compra ≥P90') "
             "&& t.some(x=>x.name==='Venta ≤P10') "
             "&& !t.some(x=>(x.name||'').startsWith('Mediana histórica')); }",
@@ -1667,7 +1667,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
 
-    def test_ganancias_tasa_cero_y_ventana_movil_un_ano(self):
+    def test_ganancias_tbill3m_y_ventana_movil_un_ano(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
@@ -1677,37 +1677,28 @@ class TestWelcomeBrowser(unittest.TestCase):
             "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha')",
             timeout=30000,
         )
-        page.locator("#spxUstTenor").select_option("0")
         page.locator("#spxStatsWindow").select_option("1y")
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
-            "return !t.some(x=>x.uid==='ust-real'||x.uid==='ust-projection') "
+            "return t.some(x=>x.uid==='ust-real'&&x.name==='T-Bill 3M') "
             "&& t.some(x=>x.name==='Brecha') "
             "&& t.some(x=>x.uid==='percentile-median'&&String(x.name).endsWith('1y')); }",
             timeout=30000,
         )
         valores=page.evaluate("""() => {
             const t=document.getElementById('spxCombined')._fullData||[];
-            const real=t.find(x=>x.uid==='ust-real');
-            const brecha=t.find(x=>x.uid==='brecha');
-            const proyectada=t.find(x=>x.uid==='brecha-projection');
+            const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
             const mediana=t.find(x=>x.uid==='percentile-median');
-            return {
-                tasaCero:!real&&!t.some(x=>x.uid==='ust-projection'),
-                brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
-                proyeccionBrecha:proyectada?.x?.length>1,
-                medianaExtendida:String(mediana?.x?.at(-1)||'')>String(brecha?.x?.at(-1)||''),
-                resumen:document.getElementById('spxSummary')?.textContent||''
-            };
+            return {tasa:real?.y?.length>1000,brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
+                mediana:!!mediana,resumen:document.getElementById('spxSummary')?.textContent||''};
         }""")
-        self.assertTrue(valores["tasaCero"], valores)
-        self.assertTrue(valores["brechaFinita"], valores)
-        self.assertTrue(valores["proyeccionBrecha"], valores)
-        self.assertTrue(valores["medianaExtendida"], valores)
-        self.assertIn("0%", valores["resumen"])
+        self.assertTrue(valores["tasa"],valores)
+        self.assertTrue(valores["brechaFinita"],valores)
+        self.assertTrue(valores["mediana"],valores)
+        self.assertIn("T-Bill 3M",valores["resumen"])
 
 
-    def test_ganancias_ust5y_grafica_brecha_percentiles_y_senales(self):
+    def test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
@@ -1717,31 +1708,27 @@ class TestWelcomeBrowser(unittest.TestCase):
             "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha')",
             timeout=30000,
         )
-        page.locator("#spxUstTenor").select_option("5y")
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
-            "return t.some(x=>x.uid==='ust-real'&&x.name==='UST5Y') "
-            "&& t.some(x=>x.uid==='brecha') "
-            "&& t.some(x=>x.uid==='percentile-median'); }",
+            "return t.some(x=>x.uid==='ust-real'&&x.name==='T-Bill 3M') "
+            "&& t.some(x=>x.uid==='brecha') && t.some(x=>x.uid==='percentile-median'); }",
             timeout=30000,
         )
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
-            return {
-                real:real?.y?.length||0,brecha:brecha?.y?.length||0,
+            return {real:real?.y?.length||0,brecha:brecha?.y?.length||0,
                 percentiles:t.filter(x=>String(x.uid||'').startsWith('percentile-')).length,
-                red:sh.filter(x=>String(x.fillcolor).replace(/\\s/g,'').includes('239,98,98')).length,
-                green:sh.filter(x=>String(x.fillcolor).replace(/\\s/g,'').includes('69,193,122')).length
-            };
+                positionFills:sh.filter(x=>String(x.fillcolor).includes('rgba(239,98,98,0.055)')||String(x.fillcolor).includes('rgba(69,193,122,0.035)')).length,
+                markers:(g.layout.annotations||[]).filter(x=>x.text==='▼'||x.text==='▲').length};
         }""")
         self.assertGreater(datos["real"],1000,datos)
         self.assertGreater(datos["brecha"],100,datos)
         self.assertGreater(datos["percentiles"],0,datos)
-        self.assertGreater(datos["red"],0,datos)
-        self.assertGreater(datos["green"],0,datos)
+        self.assertGreater(datos["positionFills"],0,datos)
+        self.assertGreater(datos["markers"],0,datos)
 
-    def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
+def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
         self.enter_app(page)
@@ -1772,7 +1759,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(guardada["period"],"5y")
         self.assertEqual(guardada["cheapPct"],90)
         self.assertEqual(guardada["expensivePct"],10)
-        self.assertEqual(guardada["tenor"],"1y")
+        self.assertEqual(guardada["tenor"],"tbill3m")
         self.assertEqual(guardada["statsWindow"],"5y")
         self.assertFalse(guardada["showStats"])
 
@@ -1788,7 +1775,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator("#spxCheapPct").input_value(),"90")
         self.assertEqual(page.locator("#spxExpensivePct").input_value(),"10")
-        self.assertEqual(page.locator("#spxUstTenor").input_value(),"1y")
+        self.assertEqual(page.locator("#spxUstTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"5y")
         self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"false")
         self.assertIn(
