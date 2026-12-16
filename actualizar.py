@@ -7548,7 +7548,7 @@ function drawSPX(){
  if(rateRows.length)traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',legendgroup:'tasa',line:{color:'#F2C14E',width:2,shape:'linear',simplify:false},hovertemplate:rateLabel+' · %{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>'});
  if(brechaProjection.length){
   const anchor=brechaRows.at(-1),points=[{date:anchor.date,value:valorBrecha(anchor),rate:null},...brechaProjection.filter(r=>r.date>anchor.date).map(r=>({date:r.date,value:Number(r.brecha_pp),rate:Number(r.tasa_base_pct)}))];
-  traces.push({uid:'brecha-projection',x:points.map(r=>r.date),y:points.map(r=>r.value),customdata:points.map(r=>[r.rate]),name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',showlegend:false,legendgroup:'brecha',line:{color:'#B8A4C9',width:1.8,dash:'dot'},hovertemplate:'Brecha proyectada: %{y:.2f}%<br>Hipótesis: '+rateLabel+' constante en %{customdata[0]:.2f}%<extra></extra>'});
+  traces.push({uid:'brecha-projection',x:points.map(r=>r.date),y:points.map(r=>r.value),customdata:points.map(r=>[r.rate]),name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,yaxis:'y2',showlegend:false,legendgroup:'brecha',line:{color:'#B8A4C9',width:1.8,dash:'dot'},hovertemplate:'Brecha proyectada · %{x|%d/%m/%Y}: %{y:.2f}%<br>Hipótesis: '+rateLabel+' constante en %{customdata[0]:.2f}%<extra></extra>'});
  }
  if(p.showStats){
   const quantile=(values,q)=>{
