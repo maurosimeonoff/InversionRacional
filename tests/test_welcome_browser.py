@@ -1476,6 +1476,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
                 hasThirdRightAxis:!!g._fullLayout.yaxis3,
+                hovermode:g._fullLayout.hovermode,
+                xSpike:g._fullLayout.xaxis?.showspikes,
+                ySpike:g._fullLayout.yaxis?.showspikes,
+                y2Spike:g._fullLayout.yaxis2?.showspikes,
+                buyMarkers:find('signal-buy-price')?.x?.length||0,
+                sellMarkers:find('signal-sell-price')?.x?.length||0,
+                sellWidth:parseFloat(getComputedStyle(document.getElementById('spxSellThreshold')).width),
                 rateCount:cash?.x?.length||0,
                 rateName:cash?.name||'',
                 buyLine:buy?.y?.map(Number)||[],
@@ -1506,6 +1513,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rateTickFormat"], ".0f", datos)
         self.assertEqual(datos["rateAxisTitle"], "Brecha / tasa (%)", datos)
         self.assertFalse(datos["hasThirdRightAxis"], datos)
+        self.assertEqual(datos["hovermode"], "closest", datos)
+        self.assertTrue(datos["xSpike"] and datos["ySpike"] and datos["y2Spike"], datos)
+        self.assertGreater(datos["buyMarkers"], 0, datos)
+        self.assertGreater(datos["sellMarkers"], 0, datos)
+        self.assertGreaterEqual(datos["sellWidth"], 60, datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
         self.assertEqual(datos["buyLine"], [0.5, 0.5], datos)
@@ -1547,6 +1559,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator("#spxShowProjection").input_value(), "no")
         page.locator("#spxShowProjection").select_option("yes")
+        page.wait_for_function(
+            "() => (document.getElementById('spxCombined')._fullData||[]).some(x=>x.uid==='brecha-projection')",
+            timeout=30000,
+        )
         self.assertEqual(page.locator("#spxShowProjection").input_value(), "yes")
         page.locator("#spxSignalTenor").select_option("1y")
         page.wait_for_function(
