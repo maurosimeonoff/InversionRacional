@@ -666,6 +666,9 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn("spxCrearSenalesCruce", source)
         self.assertIn("spxDesempatarCombinaciones", source)
         self.assertIn("spxValidarFueraMuestra", source)
+        self.assertIn("inicioOptimo=SPX_RANGE.from<'1988-01-01'?'1988-01-01':SPX_RANGE.from", source)
+        self.assertIn("SPX_OOS=spxValidarFueraMuestra(preciosCompletos.filter(r=>r.date>='1988-01-01'))", source)
+        self.assertIn("const serie=spxPrepararEventos(tenor,true).filter(r=>r.date>=inicioOptimo)", source)
         for corte in ("1999-12-31", "2006-12-31", "2013-12-31"):
             self.assertIn(corte, source)
         self.assertIn("const candidatos=[],tenores=['tbill3m','1y','5y','10y']", source)
