@@ -1728,496 +1728,496 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["positionFills"],0,datos)
         self.assertGreater(datos["markers"],0,datos)
 
-def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
-        context, page = self.new_page()
-        self.addCleanup(context.close)
-        self.enter_app(page)
-        page.locator("#nav6").click()
-        page.wait_for_function(
-            "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST10Y')",
-            timeout=30000,
-        )
-        establecer=page.locator("#spxEstablecer")
-        self.assertTrue(establecer.is_disabled())
-        page.locator('#spxRangeControls [data-spx-period="5y"]').click()
-        page.locator("#spxCheapPct").fill("90")
-        page.locator("#spxExpensivePct").fill("10")
-        page.locator("#spxUstTenor").select_option("1y")
-        page.locator("#spxStatsWindow").select_option("5y")
-        page.locator("#spxStatsToggle").click()
-        self.assertFalse(establecer.is_disabled())
-        establecer.click()
-        page.wait_for_function(
-            "() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",
-            timeout=5000,
-        )
-        guardada=page.evaluate(
-            "() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))"
-        )
-        self.assertEqual(guardada["version"],3)
-        self.assertEqual(guardada["period"],"5y")
-        self.assertEqual(guardada["cheapPct"],90)
-        self.assertEqual(guardada["expensivePct"],10)
-        self.assertEqual(guardada["tenor"],"tbill3m")
-        self.assertEqual(guardada["statsWindow"],"5y")
-        self.assertFalse(guardada["showStats"])
-
-        context.close()
-        context,page=self.new_page(storage={"ir_ganancias_preferencia_v2":guardada})
-        self.addCleanup(context.close)
-        self.enter_app(page)
-        page.locator("#nav6").click()
-        page.wait_for_function(
-            "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST1Y')",
-            timeout=30000,
-        )
-        self.assertEqual(page.locator("#spxCheapPct").input_value(),"90")
-        self.assertEqual(page.locator("#spxExpensivePct").input_value(),"10")
-        self.assertEqual(page.locator("#spxUstTenor").input_value(),"tbill3m")
-        self.assertEqual(page.locator("#spxStatsWindow").input_value(),"5y")
-        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"false")
-        self.assertIn(
-            "active",
-            page.locator('#spxRangeControls [data-spx-period="5y"]').get_attribute("class") or "",
-        )
-        self.assertTrue(page.locator("#spxEstablecer").is_disabled())
-
-
-    def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
-        context, page = self.new_page(freeze_auto=True)
-        self.addCleanup(context.close)
-        self.enter_app(page)
-
-        page.locator("#nav2").click()
-        page.wait_for_function(
-            "() => document.getElementById('cch')?._fullLayout",
-            timeout=20000,
-        )
-        retry = page.locator("#cmpRetry")
-        self.assertFalse(retry.is_visible())
-
-        page.evaluate("""() => {
-            window.__cmpRetryOriginal = {react: Plotly.react, newPlot: Plotly.newPlot};
-            window.__cmpRetrySuccesses = 0;
-            window.__cmpRetryFail = true;
-            Plotly.react = function(id, ...args) {
-                if (id === 'cch' && window.__cmpRetryFail) {
-                    return Promise.reject(new Error('Fallo forzado de Plotly.react'));
-                }
-                if (id === 'cch') window.__cmpRetrySuccesses++;
-                return window.__cmpRetryOriginal.react.call(Plotly, id, ...args);
-            };
-            Plotly.newPlot = function(id, ...args) {
-                if (id === 'cch' && window.__cmpRetryFail) {
-                    return Promise.reject(new Error('Fallo forzado de Plotly.newPlot'));
-                }
-                return window.__cmpRetryOriginal.newPlot.call(Plotly, id, ...args);
-            };
-        }""")
-        page.locator('#rangeControls [data-period="1m"]').click()
-        page.wait_for_function(
-            "() => !document.getElementById('cmpRetry').hidden "
-            "&& document.getElementById('cs').textContent.includes('Falló el render')",
-            timeout=15000,
-        )
-        diagnostico = retry.evaluate("""el => {
-            const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-            return {display:s.display,visibility:s.visibility,width:r.width,height:r.height,
-                x:r.x,y:r.y,viewport:[innerWidth,innerHeight],
-                parent:getComputedStyle(el.parentElement).display};
-        }""")
-        self.assertTrue(retry.is_visible(), f"El botón no es visible: {diagnostico}")
-        self.assertFalse(retry.is_disabled())
-        self.assertIn("Las métricas se conservaron", page.locator("#cs").inner_text())
-
-        page.evaluate("""() => {
-            window.__cmpRetryFail = false;
-            Plotly.react = function(id, ...args) {
-                if (id === 'cch') window.__cmpRetrySuccesses++;
-                return window.__cmpRetryOriginal.react.call(Plotly, id, ...args);
-            };
-            Plotly.newPlot = window.__cmpRetryOriginal.newPlot;
-        }""")
-        retry.click(timeout=5000)
-        page.wait_for_function(
-            "() => window.__cmpRetrySuccesses >= 1 "
-            "&& document.getElementById('cch')?._fullLayout "
-            "&& document.getElementById('cmpRetry').hidden",
-            timeout=15000,
-        )
-        self.assertGreater(page.locator("#cch .main-svg").count(), 0)
-        self.assertFalse(retry.is_visible())
-        self.assertFalse(retry.is_disabled())
-
-
-    def test_cartera_y_resultados_muestran_tablas_utiles_en_movil(self):
-        context, page = self.new_page(
-            freeze_auto=True, viewport={"width": 390, "height": 844}
-        )
-        self.addCleanup(context.close)
-        self.enter_app(page)
-
-        page.wait_for_function(
-            "() => document.querySelectorAll('#tf tbody tr').length > 0",
-            timeout=15000,
-        )
-        toggle = page.locator("#tfExtraColumnsToggle")
-        visibility = page.evaluate("""() => {
-            const e = document.getElementById('tfExtraColumnsToggle');
-            const p = document.getElementById('p1');
-            const r = e?.getBoundingClientRect();
-            return {
-                exists: !!e, width: innerWidth, mobile: matchMedia('(max-width:760px)').matches,
-                display: e ? getComputedStyle(e).display : null,
-                visibility: e ? getComputedStyle(e).visibility : null,
-                rect: r ? {x:r.x,y:r.y,width:r.width,height:r.height} : null,
-                p1Display: getComputedStyle(p).display,
-                p1Visibility: getComputedStyle(p).visibility
-            };
-        }""")
-        self.assertTrue(toggle.is_visible(), visibility)
-        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
-        visible_headers = [value.strip() for value in page.locator("#tf thead th:visible").all_inner_texts()]
-        self.assertEqual(len(visible_headers), 4, visible_headers)
-        self.assertTrue(any(value.startswith("Símbolo") for value in visible_headers), visible_headers)
-        self.assertTrue(any(value.startswith("Empresa") for value in visible_headers), visible_headers)
-        self.assertTrue(any(value.startswith("Final") for value in visible_headers), visible_headers)
-        self.assertTrue(any(value.startswith("Fuentes") for value in visible_headers), visible_headers)
-
-        toggle.click()
-        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
-        self.assertEqual(toggle.inner_text(), "Menos columnas")
-        self.assertEqual(page.locator("#tf thead th:visible").count(), 10)
-        toggle.click()
-        self.assertEqual(page.locator("#tf thead th:visible").count(), 4)
-
-        page.locator("#nav5").click()
-        page.wait_for_function(
-            "() => document.getElementById('nav5').getAttribute('aria-selected') === 'true' "
-            "&& document.querySelector('#brkFlow .brk-fallback table tbody tr')",
-            timeout=15000,
-        )
-        brk = page.evaluate("""() => {
-            const flow = document.getElementById('brkFlow');
-            const table = flow.querySelector('.brk-fallback table');
-            const rect = flow.getBoundingClientRect();
-            return {
-                width: rect.width, height: rect.height,
-                rows: table.querySelectorAll('tbody tr').length,
-                hasPlotly: !!flow.querySelector('.js-plotly-plot'),
-                documentWidth: document.documentElement.scrollWidth
-            };
-        }""")
-        self.assertGreaterEqual(brk["width"], 340, brk)
-        self.assertGreaterEqual(brk["height"], 350, brk)
-        self.assertGreaterEqual(brk["rows"], 6, brk)
-        self.assertFalse(brk["hasPlotly"], brk)
-        self.assertLessEqual(brk["documentWidth"], 391, brk)
-
-    def test_mide_pintado_y_primera_vista_utilizable(self):
-        context, page = self.new_page()
-        self.addCleanup(context.close)
-        page.wait_for_function(
-            "() => window.__irTimings?.firstUsableFrameMs !== null",
-            timeout=30000,
-        )
-        metricas = page.evaluate("""() => {
-            const navegacion = performance.getEntriesByType('navigation')[0];
-            const fcp = performance.getEntriesByName('first-contentful-paint')[0];
-            const payload = performance.getEntriesByType('resource').find(
-                x => x.name.includes('ultima_publicacion.json')
-            );
-            const timing = window.__irTimings;
-            const estado = document.getElementById('finSplashStatus');
-            return {
-                first_contentful_paint_ms: fcp ? Math.round(fcp.startTime) : null,
-                payload_url: payload ? payload.name : null,
-                payload_uses_gzip: payload ? payload.name.includes('ultima_publicacion.json.gz') : false,
-                payload_response_end_ms: payload ? Math.round(payload.responseEnd) : null,
-                payload_encoded_body_bytes: payload ? payload.encodedBodySize : null,
-                payload_decoded_body_bytes: payload ? payload.decodedBodySize : null,
-                payload_duration_ms: payload ? Math.round(payload.duration) : null,
-                welcome_ready_ms: timing?.welcomeReadyMs === null ? null : Math.round(timing.welcomeReadyMs),
-                app_content_ready_ms: timing?.appContentReadyMs === null ? null : Math.round(timing.appContentReadyMs),
-                first_usable_frame_ms: timing?.firstUsableFrameMs === null ? null : Math.round(timing.firstUsableFrameMs),
-                welcome_to_app_content_ms: timing?.welcomeReadyMs !== null && timing?.appContentReadyMs !== null
-                    ? Math.round(timing.appContentReadyMs - timing.welcomeReadyMs) : null,
-                html_encoded_body_bytes: navegacion ? navegacion.encodedBodySize : null,
-                table_rows: document.querySelectorAll('#tf tbody tr').length,
-                controls_ready: ['topN', 'topCoverage', 'es'].every(id => !!document.getElementById(id)),
-                behind_splash: timing?.firstUsableBehindSplash === true && !!document.getElementById('finSplash'),
-                welcome_ready: estado?.textContent.trim() === 'Ingresás en unos segundos'
-            };
-        }""")
-        print("IR_WELCOME_METRICS " + json.dumps(metricas, sort_keys=True))
-        self.assertTrue(metricas["welcome_ready"], metricas)
-        self.assertIsNotNone(metricas["first_contentful_paint_ms"], metricas)
-        self.assertIsNotNone(metricas["payload_response_end_ms"], metricas)
-        self.assertTrue(metricas["payload_uses_gzip"], metricas)
-        self.assertIsNotNone(metricas["welcome_ready_ms"], metricas)
-        self.assertIsNotNone(metricas["app_content_ready_ms"], metricas)
-        self.assertIsNotNone(metricas["first_usable_frame_ms"], metricas)
-        self.assertGreater(metricas["table_rows"], 0, metricas)
-        self.assertTrue(metricas["controls_ready"], metricas)
-        self.assertTrue(metricas["behind_splash"], metricas)
-        self.assertGreaterEqual(
-            metricas["first_usable_frame_ms"], metricas["app_content_ready_ms"], metricas
-        )
-        self.assertGreaterEqual(metricas["welcome_to_app_content_ms"], 0, metricas)
-
-    def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
-        context, page = self.new_page()
-        self.addCleanup(context.close)
-        page.evaluate("""() => {
-            window.__winkTimeline = {sound: null, start: null, end: null, hidden: null};
-            const timeline = window.__winkTimeline;
-            const portrait = document.getElementById('finSplashPortrait');
-            const splash = document.getElementById('finSplash');
-            new MutationObserver(() => {
-                const now = performance.now();
-                if (portrait.classList.contains('is-winking') && window.__winkTimeline.start === null) {
-                    window.__winkTimeline.start = now;
-                } else if (!portrait.classList.contains('is-winking') && window.__winkTimeline.start !== null && window.__winkTimeline.end === null) {
-                    window.__winkTimeline.end = now;
-                }
-            }).observe(portrait, {attributes: true, attributeFilter: ['class']});
-            new MutationObserver(() => {
-                if (splash.classList.contains('is-hidden') && window.__winkTimeline.hidden === null) {
-                    window.__winkTimeline.hidden = performance.now();
-                }
-            }).observe(splash, {attributes: true, attributeFilter: ['class']});
-            HTMLMediaElement.prototype.play = function() {
-                if (String(this.src).includes('cash-register.mp3')
-                    && !this.muted && !this.loop) {
-                    timeline.sound = performance.now();
-                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
-                    return Promise.resolve();
-                }
-                return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
-            };
-        }""")
-        page.wait_for_function(
-            "() => !document.getElementById('w').classList.contains('app-preparing')",
-            timeout=30000,
-        )
-        observed = page.evaluate("window.__welcomeTexts")
-        timeline = page.evaluate("window.__winkTimeline")
-        self.assertIn("Ingresando", observed)
-        self.assertEqual(page.evaluate("window.__entryClicks"), 0)
-        self.assertIsNotNone(timeline["sound"], timeline)
-        self.assertIsNotNone(timeline["start"], timeline)
-        self.assertIsNotNone(timeline["end"], timeline)
-        self.assertIsNotNone(timeline["hidden"], timeline)
-        inicio_guino = timeline["start"] - timeline["sound"]
-        self.assertGreaterEqual(inicio_guino, 0, timeline)
-        self.assertLessEqual(inicio_guino, 200, timeline)
-        pausa = timeline["hidden"] - timeline["end"]
-        self.assertGreaterEqual(pausa, 70, timeline)
-        self.assertLessEqual(pausa, 450, timeline)
-        self.assertFalse(page.locator(".nav").get_attribute("inert"))
-        self.assertFalse(page.locator(".pages").get_attribute("inert"))
-
-
-    def test_reanudacion_sincroniza_sonido_guino_y_fundido_final(self):
-        context, page = self.new_page(freeze_auto=True, hold_payload=True)
-        self.addCleanup(context.close)
-        capturas = ROOT / "artifacts"
-        capturas.mkdir(parents=True, exist_ok=True)
-        page.locator("#finSplashPause").click()
-        self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Reanudar lectura")
-        page.evaluate("window.__irReleasePayload()")
-        page.wait_for_function(
-            "() => document.getElementById('finSplashQuote')?.textContent.trim() "
-            "&& !document.getElementById('finSplashQuote').classList.contains('is-loading')",
-            timeout=10000,
-        )
-        page.wait_for_function(
-            "() => document.getElementById('finSplashStatus')?.textContent.trim() === ''",
-            timeout=10000,
-        )
-        page.evaluate("""() => {
-            window.__resumeTimeline = {
-                sound: null, winkStart: null, winkEnd: null, hidden: null, frames: []
-            };
-            const timeline = window.__resumeTimeline;
-            const portrait = document.getElementById('finSplashPortrait');
-            const splash = document.getElementById('finSplash');
-            new MutationObserver(() => {
-                const now = performance.now();
-                if (portrait.classList.contains('is-winking') && timeline.winkStart === null) {
-                    timeline.winkStart = now;
-                } else if (!portrait.classList.contains('is-winking')
-                           && timeline.winkStart !== null && timeline.winkEnd === null) {
-                    timeline.winkEnd = now;
-                }
-            }).observe(portrait, {attributes: true, attributeFilter: ['class']});
-            new MutationObserver(() => {
-                if (splash.classList.contains('is-hidden') && timeline.hidden === null) {
-                    timeline.hidden = performance.now();
-                }
-            }).observe(splash, {attributes: true, attributeFilter: ['class']});
-            const sprite = document.getElementById('finGuino');
-            new MutationObserver(() => {
-                const frame = sprite.getAttribute('viewBox');
-                if (sprite.getAttribute('visibility') === 'visible'
-                    && timeline.frames.at(-1) !== frame) {
-                    timeline.frames.push(frame);
-                }
-            }).observe(sprite, {attributes: true, attributeFilter: ['viewBox', 'visibility']});
-            HTMLMediaElement.prototype.play = function() {
-                if (String(this.src).includes('cash-register.mp3')
-                    && !this.muted && !this.loop) {
-                    timeline.sound = performance.now();
-                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
-                    return Promise.resolve();
-                }
-                return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
-            };
-        }""")
-        page.locator("#finSplashPause").click()
-        self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Pausar lectura")
-        page.wait_for_function(
-            "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
-            timeout=30000,
-        )
-        page.wait_for_function(
-            "() => document.getElementById('finGuino')?.getAttribute('visibility') === 'visible'",
-            timeout=3000,
-        )
-        # Una captura de evidencia; el resto de los cuadros se registra sin frenar
-        # los temporizadores reales de 90 ms de la animación.
-        page.screenshot(path=str(capturas / "welcome_wink_1.png"))
-        page.wait_for_function(
-            "() => !document.getElementById('finSplash')",
-            timeout=30000,
-        )
-        timeline = page.evaluate("window.__resumeTimeline")
-        self.assertEqual(
-            timeline["frames"],
-            [f"{frame * 48} 0 48 84" for frame in range(5)],
-            timeline,
-        )
-        self.assertIsNotNone(timeline["sound"], timeline)
-        self.assertIsNotNone(timeline["winkStart"], timeline)
-        self.assertIsNotNone(timeline["winkEnd"], timeline)
-        self.assertIsNotNone(timeline["hidden"], timeline)
-        inicio_guino = timeline["winkStart"] - timeline["sound"]
-        self.assertGreaterEqual(inicio_guino, 0, timeline)
-        self.assertLessEqual(inicio_guino, 200, timeline)
-        pausa_final = timeline["hidden"] - timeline["winkEnd"]
-        self.assertGreaterEqual(pausa_final, 70, timeline)
-        self.assertLessEqual(pausa_final, 450, timeline)
-        self.assertEqual(page.evaluate("window.__entryClicks"), 0)
-        self.assertEqual(page.locator("#finSplashEnter").count(), 0)
-        self.assertFalse(page.locator(".nav").get_attribute("inert"))
-        self.assertFalse(page.locator(".pages").get_attribute("inert"))
-
-
-
-    def test_bienvenida_mantiene_control_unico_estado_accesible_y_kicker_en_una_linea(self):
-        context, page = self.new_page(hold_payload=True, hold_quotes=True, viewport={"width":1366,"height":768})
-        self.addCleanup(context.close)
-        page.wait_for_function(
-            "() => typeof window.__irReleaseQuotes === 'function' && typeof window.__irReleasePayload === 'function'",
-            timeout=10000,
-        )
-        self.assertTrue(page.locator("#finSplashQuote .fin-splash-loader").is_visible())
-        self.assertEqual(page.locator("#finSplashLoader .fin-splash-loader-label").inner_text(), "Consultando al Oráculo de Omaha…")
-        estado = page.locator("#finSplashStatus")
-        self.assertEqual(estado.get_attribute("aria-live"), "polite")
-        self.assertAlmostEqual(estado.bounding_box()["height"], 12, delta=0.5)
-        boton = page.locator("#finSplashPause")
-        self.assertEqual(boton.count(), 1)
-        self.assertAlmostEqual(boton.bounding_box()["height"], 44, delta=0.5)
-
-        page.evaluate("window.__irReleaseQuotes()")
-        page.wait_for_function(
-            "() => document.querySelector('#finSplashQuote .fin-splash-quote-text')?.textContent.trim() "
-            "&& !document.getElementById('finSplashQuote').classList.contains('is-loading')",
-            timeout=10000,
-        )
-        page.evaluate("window.__irReleasePayload()")
-        page.wait_for_function(
-            "() => document.getElementById('finSplashQuoteCount')?.textContent.trim()",
-            timeout=10000,
-        )
-        geometria = page.evaluate("""() => {
-            const kicker=document.querySelector('.fin-splash-kicker').getBoundingClientRect();
-            const count=document.getElementById('finSplashQuoteCount').getBoundingClientRect();
-            return {
-                kickerHeight:kicker.height,
-                countTop:count.top,
-                kickerTop:kicker.top,
-                countText:document.getElementById('finSplashQuoteCount').textContent.trim(),
-                kickerGap:parseFloat(getComputedStyle(document.querySelector('.fin-splash-kicker')).columnGap),
-                countGap:parseFloat(getComputedStyle(document.getElementById('finSplashQuoteCount')).columnGap),
-                countFlexBasis:getComputedStyle(document.getElementById('finSplashQuoteCount')).flexBasis,
-                status:document.getElementById('finSplashStatus').textContent.trim()
-            };
-        }""")
-        self.assertLessEqual(geometria["kickerHeight"], 16, geometria)
-        self.assertAlmostEqual(geometria["countTop"], geometria["kickerTop"], delta=2, msg=str(geometria))
-        self.assertEqual(geometria["countText"], "125 ideas")
-        self.assertEqual(geometria["countFlexBasis"], "auto", geometria)
-        self.assertLess(geometria["kickerGap"], geometria["countGap"], geometria)
-        self.assertEqual(geometria["status"], "Ingresás en unos segundos")
-
-    def test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje(self):
-        context, page = self.new_page(freeze_auto=True, viewport={"width":1762,"height":768})
-        self.addCleanup(context.close)
-        page.wait_for_function(
-            "() => document.getElementById('finSplashQuote')?.textContent.trim() "
-            "&& !document.getElementById('finSplashQuote').classList.contains('is-loading') "
-            "&& document.getElementById('finSplashSource')?.textContent.trim()",
-            timeout=10000,
-        )
-        captures = ROOT / "artifacts"
-        captures.mkdir(parents=True, exist_ok=True)
-        for viewport in (
-            {"width":1762,"height":768},
-            {"width":1280,"height":650},
-            {"width":900,"height":480},
-        ):
-            page.set_viewport_size(viewport)
-            page.screenshot(path=str(captures / f"welcome_{viewport['width']}x{viewport['height']}.png"))
-            geometry = page.evaluate("""() => {
-                const rect = selector => {
-                    const r=document.querySelector(selector).getBoundingClientRect();
-                    return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom,centerX:r.x+r.width/2};
+    def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
+            context, page = self.new_page()
+            self.addCleanup(context.close)
+            self.enter_app(page)
+            page.locator("#nav6").click()
+            page.wait_for_function(
+                "() => document.getElementById('spxCombined')?._fullLayout "
+                "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST10Y')",
+                timeout=30000,
+            )
+            establecer=page.locator("#spxEstablecer")
+            self.assertTrue(establecer.is_disabled())
+            page.locator('#spxRangeControls [data-spx-period="5y"]').click()
+            page.locator("#spxCheapPct").fill("90")
+            page.locator("#spxExpensivePct").fill("10")
+            page.locator("#spxUstTenor").select_option("1y")
+            page.locator("#spxStatsWindow").select_option("5y")
+            page.locator("#spxStatsToggle").click()
+            self.assertFalse(establecer.is_disabled())
+            establecer.click()
+            page.wait_for_function(
+                "() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",
+                timeout=5000,
+            )
+            guardada=page.evaluate(
+                "() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))"
+            )
+            self.assertEqual(guardada["version"],3)
+            self.assertEqual(guardada["period"],"5y")
+            self.assertEqual(guardada["cheapPct"],90)
+            self.assertEqual(guardada["expensivePct"],10)
+            self.assertEqual(guardada["tenor"],"tbill3m")
+            self.assertEqual(guardada["statsWindow"],"5y")
+            self.assertFalse(guardada["showStats"])
+    
+            context.close()
+            context,page=self.new_page(storage={"ir_ganancias_preferencia_v2":guardada})
+            self.addCleanup(context.close)
+            self.enter_app(page)
+            page.locator("#nav6").click()
+            page.wait_for_function(
+                "() => document.getElementById('spxCombined')?._fullLayout "
+                "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='UST1Y')",
+                timeout=30000,
+            )
+            self.assertEqual(page.locator("#spxCheapPct").input_value(),"90")
+            self.assertEqual(page.locator("#spxExpensivePct").input_value(),"10")
+            self.assertEqual(page.locator("#spxUstTenor").input_value(),"tbill3m")
+            self.assertEqual(page.locator("#spxStatsWindow").input_value(),"5y")
+            self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"false")
+            self.assertIn(
+                "active",
+                page.locator('#spxRangeControls [data-spx-period="5y"]').get_attribute("class") or "",
+            )
+            self.assertTrue(page.locator("#spxEstablecer").is_disabled())
+    
+    
+        def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
+            context, page = self.new_page(freeze_auto=True)
+            self.addCleanup(context.close)
+            self.enter_app(page)
+    
+            page.locator("#nav2").click()
+            page.wait_for_function(
+                "() => document.getElementById('cch')?._fullLayout",
+                timeout=20000,
+            )
+            retry = page.locator("#cmpRetry")
+            self.assertFalse(retry.is_visible())
+    
+            page.evaluate("""() => {
+                window.__cmpRetryOriginal = {react: Plotly.react, newPlot: Plotly.newPlot};
+                window.__cmpRetrySuccesses = 0;
+                window.__cmpRetryFail = true;
+                Plotly.react = function(id, ...args) {
+                    if (id === 'cch' && window.__cmpRetryFail) {
+                        return Promise.reject(new Error('Fallo forzado de Plotly.react'));
+                    }
+                    if (id === 'cch') window.__cmpRetrySuccesses++;
+                    return window.__cmpRetryOriginal.react.call(Plotly, id, ...args);
                 };
-                return {
-                    portrait:rect('.fin-splash-portrait'),stage:rect('.fin-splash-main'),
-                    copy:rect('.fin-splash-copy'),kicker:rect('.fin-splash-kicker'),
-                    quote:rect('#finSplashQuote'),source:rect('#finSplashSource'),
-                    pause:rect('#finSplashPause'),status:rect('#finSplashStatus'),
-                    legal:rect('.fin-splash-legal'),
-                    quoteOverflow:document.getElementById('finSplashQuote').scrollHeight-document.getElementById('finSplashQuote').clientHeight,
-                    copyTransform:getComputedStyle(document.querySelector('.fin-splash-copy')).transform,
-                    viewportCenter:innerWidth/2,documentWidth:document.documentElement.scrollWidth,
-                    documentHeight:document.documentElement.scrollHeight,
-                    legalDisplay:getComputedStyle(document.querySelector('.fin-splash-legal')).display
+                Plotly.newPlot = function(id, ...args) {
+                    if (id === 'cch' && window.__cmpRetryFail) {
+                        return Promise.reject(new Error('Fallo forzado de Plotly.newPlot'));
+                    }
+                    return window.__cmpRetryOriginal.newPlot.call(Plotly, id, ...args);
                 };
             }""")
-            self.assertAlmostEqual(geometry["portrait"]["centerX"],geometry["viewportCenter"],delta=1,msg=(viewport,geometry))
-            for element in ("copy","kicker","quote","source","pause","status"):
-                self.assertAlmostEqual(geometry[element]["centerX"],geometry["viewportCenter"],delta=2,msg=(viewport,element,geometry))
-            self.assertGreaterEqual(geometry["copy"]["y"],geometry["portrait"]["bottom"],(viewport,geometry))
-            self.assertGreaterEqual(geometry["quote"]["y"],geometry["kicker"]["bottom"]-1,(viewport,geometry))
-            self.assertGreaterEqual(geometry["source"]["y"],geometry["quote"]["bottom"]-1,(viewport,geometry))
-            self.assertGreaterEqual(geometry["pause"]["y"],geometry["source"]["bottom"]-1,(viewport,geometry))
-            self.assertGreaterEqual(geometry["status"]["y"],geometry["pause"]["bottom"],(viewport,geometry))
-            self.assertGreaterEqual(geometry["status"]["bottom"],geometry["pause"]["y"],(viewport,geometry))
-            self.assertEqual(geometry["copyTransform"],"none",(viewport,geometry))
-            self.assertLessEqual(geometry["quoteOverflow"],1,(viewport,geometry))
-            self.assertLessEqual(geometry["documentWidth"],viewport["width"]+1,(viewport,geometry))
-            self.assertLessEqual(geometry["documentHeight"],viewport["height"]+1,(viewport,geometry))
-            if viewport["height"]<=620:
-                self.assertEqual(geometry["legalDisplay"],"none",(viewport,geometry))
-            else:
-                self.assertLessEqual(geometry["legal"]["bottom"],viewport["height"]+1,(viewport,geometry))
-
+            page.locator('#rangeControls [data-period="1m"]').click()
+            page.wait_for_function(
+                "() => !document.getElementById('cmpRetry').hidden "
+                "&& document.getElementById('cs').textContent.includes('Falló el render')",
+                timeout=15000,
+            )
+            diagnostico = retry.evaluate("""el => {
+                const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+                return {display:s.display,visibility:s.visibility,width:r.width,height:r.height,
+                    x:r.x,y:r.y,viewport:[innerWidth,innerHeight],
+                    parent:getComputedStyle(el.parentElement).display};
+            }""")
+            self.assertTrue(retry.is_visible(), f"El botón no es visible: {diagnostico}")
+            self.assertFalse(retry.is_disabled())
+            self.assertIn("Las métricas se conservaron", page.locator("#cs").inner_text())
+    
+            page.evaluate("""() => {
+                window.__cmpRetryFail = false;
+                Plotly.react = function(id, ...args) {
+                    if (id === 'cch') window.__cmpRetrySuccesses++;
+                    return window.__cmpRetryOriginal.react.call(Plotly, id, ...args);
+                };
+                Plotly.newPlot = window.__cmpRetryOriginal.newPlot;
+            }""")
+            retry.click(timeout=5000)
+            page.wait_for_function(
+                "() => window.__cmpRetrySuccesses >= 1 "
+                "&& document.getElementById('cch')?._fullLayout "
+                "&& document.getElementById('cmpRetry').hidden",
+                timeout=15000,
+            )
+            self.assertGreater(page.locator("#cch .main-svg").count(), 0)
+            self.assertFalse(retry.is_visible())
+            self.assertFalse(retry.is_disabled())
+    
+    
+        def test_cartera_y_resultados_muestran_tablas_utiles_en_movil(self):
+            context, page = self.new_page(
+                freeze_auto=True, viewport={"width": 390, "height": 844}
+            )
+            self.addCleanup(context.close)
+            self.enter_app(page)
+    
+            page.wait_for_function(
+                "() => document.querySelectorAll('#tf tbody tr').length > 0",
+                timeout=15000,
+            )
+            toggle = page.locator("#tfExtraColumnsToggle")
+            visibility = page.evaluate("""() => {
+                const e = document.getElementById('tfExtraColumnsToggle');
+                const p = document.getElementById('p1');
+                const r = e?.getBoundingClientRect();
+                return {
+                    exists: !!e, width: innerWidth, mobile: matchMedia('(max-width:760px)').matches,
+                    display: e ? getComputedStyle(e).display : null,
+                    visibility: e ? getComputedStyle(e).visibility : null,
+                    rect: r ? {x:r.x,y:r.y,width:r.width,height:r.height} : null,
+                    p1Display: getComputedStyle(p).display,
+                    p1Visibility: getComputedStyle(p).visibility
+                };
+            }""")
+            self.assertTrue(toggle.is_visible(), visibility)
+            self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+            visible_headers = [value.strip() for value in page.locator("#tf thead th:visible").all_inner_texts()]
+            self.assertEqual(len(visible_headers), 4, visible_headers)
+            self.assertTrue(any(value.startswith("Símbolo") for value in visible_headers), visible_headers)
+            self.assertTrue(any(value.startswith("Empresa") for value in visible_headers), visible_headers)
+            self.assertTrue(any(value.startswith("Final") for value in visible_headers), visible_headers)
+            self.assertTrue(any(value.startswith("Fuentes") for value in visible_headers), visible_headers)
+    
+            toggle.click()
+            self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+            self.assertEqual(toggle.inner_text(), "Menos columnas")
+            self.assertEqual(page.locator("#tf thead th:visible").count(), 10)
+            toggle.click()
+            self.assertEqual(page.locator("#tf thead th:visible").count(), 4)
+    
+            page.locator("#nav5").click()
+            page.wait_for_function(
+                "() => document.getElementById('nav5').getAttribute('aria-selected') === 'true' "
+                "&& document.querySelector('#brkFlow .brk-fallback table tbody tr')",
+                timeout=15000,
+            )
+            brk = page.evaluate("""() => {
+                const flow = document.getElementById('brkFlow');
+                const table = flow.querySelector('.brk-fallback table');
+                const rect = flow.getBoundingClientRect();
+                return {
+                    width: rect.width, height: rect.height,
+                    rows: table.querySelectorAll('tbody tr').length,
+                    hasPlotly: !!flow.querySelector('.js-plotly-plot'),
+                    documentWidth: document.documentElement.scrollWidth
+                };
+            }""")
+            self.assertGreaterEqual(brk["width"], 340, brk)
+            self.assertGreaterEqual(brk["height"], 350, brk)
+            self.assertGreaterEqual(brk["rows"], 6, brk)
+            self.assertFalse(brk["hasPlotly"], brk)
+            self.assertLessEqual(brk["documentWidth"], 391, brk)
+    
+        def test_mide_pintado_y_primera_vista_utilizable(self):
+            context, page = self.new_page()
+            self.addCleanup(context.close)
+            page.wait_for_function(
+                "() => window.__irTimings?.firstUsableFrameMs !== null",
+                timeout=30000,
+            )
+            metricas = page.evaluate("""() => {
+                const navegacion = performance.getEntriesByType('navigation')[0];
+                const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+                const payload = performance.getEntriesByType('resource').find(
+                    x => x.name.includes('ultima_publicacion.json')
+                );
+                const timing = window.__irTimings;
+                const estado = document.getElementById('finSplashStatus');
+                return {
+                    first_contentful_paint_ms: fcp ? Math.round(fcp.startTime) : null,
+                    payload_url: payload ? payload.name : null,
+                    payload_uses_gzip: payload ? payload.name.includes('ultima_publicacion.json.gz') : false,
+                    payload_response_end_ms: payload ? Math.round(payload.responseEnd) : null,
+                    payload_encoded_body_bytes: payload ? payload.encodedBodySize : null,
+                    payload_decoded_body_bytes: payload ? payload.decodedBodySize : null,
+                    payload_duration_ms: payload ? Math.round(payload.duration) : null,
+                    welcome_ready_ms: timing?.welcomeReadyMs === null ? null : Math.round(timing.welcomeReadyMs),
+                    app_content_ready_ms: timing?.appContentReadyMs === null ? null : Math.round(timing.appContentReadyMs),
+                    first_usable_frame_ms: timing?.firstUsableFrameMs === null ? null : Math.round(timing.firstUsableFrameMs),
+                    welcome_to_app_content_ms: timing?.welcomeReadyMs !== null && timing?.appContentReadyMs !== null
+                        ? Math.round(timing.appContentReadyMs - timing.welcomeReadyMs) : null,
+                    html_encoded_body_bytes: navegacion ? navegacion.encodedBodySize : null,
+                    table_rows: document.querySelectorAll('#tf tbody tr').length,
+                    controls_ready: ['topN', 'topCoverage', 'es'].every(id => !!document.getElementById(id)),
+                    behind_splash: timing?.firstUsableBehindSplash === true && !!document.getElementById('finSplash'),
+                    welcome_ready: estado?.textContent.trim() === 'Ingresás en unos segundos'
+                };
+            }""")
+            print("IR_WELCOME_METRICS " + json.dumps(metricas, sort_keys=True))
+            self.assertTrue(metricas["welcome_ready"], metricas)
+            self.assertIsNotNone(metricas["first_contentful_paint_ms"], metricas)
+            self.assertIsNotNone(metricas["payload_response_end_ms"], metricas)
+            self.assertTrue(metricas["payload_uses_gzip"], metricas)
+            self.assertIsNotNone(metricas["welcome_ready_ms"], metricas)
+            self.assertIsNotNone(metricas["app_content_ready_ms"], metricas)
+            self.assertIsNotNone(metricas["first_usable_frame_ms"], metricas)
+            self.assertGreater(metricas["table_rows"], 0, metricas)
+            self.assertTrue(metricas["controls_ready"], metricas)
+            self.assertTrue(metricas["behind_splash"], metricas)
+            self.assertGreaterEqual(
+                metricas["first_usable_frame_ms"], metricas["app_content_ready_ms"], metricas
+            )
+            self.assertGreaterEqual(metricas["welcome_to_app_content_ms"], 0, metricas)
+    
+        def test_cuenta_regresiva_automatica_no_simula_click_manual(self):
+            context, page = self.new_page()
+            self.addCleanup(context.close)
+            page.evaluate("""() => {
+                window.__winkTimeline = {sound: null, start: null, end: null, hidden: null};
+                const timeline = window.__winkTimeline;
+                const portrait = document.getElementById('finSplashPortrait');
+                const splash = document.getElementById('finSplash');
+                new MutationObserver(() => {
+                    const now = performance.now();
+                    if (portrait.classList.contains('is-winking') && window.__winkTimeline.start === null) {
+                        window.__winkTimeline.start = now;
+                    } else if (!portrait.classList.contains('is-winking') && window.__winkTimeline.start !== null && window.__winkTimeline.end === null) {
+                        window.__winkTimeline.end = now;
+                    }
+                }).observe(portrait, {attributes: true, attributeFilter: ['class']});
+                new MutationObserver(() => {
+                    if (splash.classList.contains('is-hidden') && window.__winkTimeline.hidden === null) {
+                        window.__winkTimeline.hidden = performance.now();
+                    }
+                }).observe(splash, {attributes: true, attributeFilter: ['class']});
+                HTMLMediaElement.prototype.play = function() {
+                    if (String(this.src).includes('cash-register.mp3')
+                        && !this.muted && !this.loop) {
+                        timeline.sound = performance.now();
+                        window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
+                        return Promise.resolve();
+                    }
+                    return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
+                };
+            }""")
+            page.wait_for_function(
+                "() => !document.getElementById('w').classList.contains('app-preparing')",
+                timeout=30000,
+            )
+            observed = page.evaluate("window.__welcomeTexts")
+            timeline = page.evaluate("window.__winkTimeline")
+            self.assertIn("Ingresando", observed)
+            self.assertEqual(page.evaluate("window.__entryClicks"), 0)
+            self.assertIsNotNone(timeline["sound"], timeline)
+            self.assertIsNotNone(timeline["start"], timeline)
+            self.assertIsNotNone(timeline["end"], timeline)
+            self.assertIsNotNone(timeline["hidden"], timeline)
+            inicio_guino = timeline["start"] - timeline["sound"]
+            self.assertGreaterEqual(inicio_guino, 0, timeline)
+            self.assertLessEqual(inicio_guino, 200, timeline)
+            pausa = timeline["hidden"] - timeline["end"]
+            self.assertGreaterEqual(pausa, 70, timeline)
+            self.assertLessEqual(pausa, 450, timeline)
+            self.assertFalse(page.locator(".nav").get_attribute("inert"))
+            self.assertFalse(page.locator(".pages").get_attribute("inert"))
+    
+    
+        def test_reanudacion_sincroniza_sonido_guino_y_fundido_final(self):
+            context, page = self.new_page(freeze_auto=True, hold_payload=True)
+            self.addCleanup(context.close)
+            capturas = ROOT / "artifacts"
+            capturas.mkdir(parents=True, exist_ok=True)
+            page.locator("#finSplashPause").click()
+            self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Reanudar lectura")
+            page.evaluate("window.__irReleasePayload()")
+            page.wait_for_function(
+                "() => document.getElementById('finSplashQuote')?.textContent.trim() "
+                "&& !document.getElementById('finSplashQuote').classList.contains('is-loading')",
+                timeout=10000,
+            )
+            page.wait_for_function(
+                "() => document.getElementById('finSplashStatus')?.textContent.trim() === ''",
+                timeout=10000,
+            )
+            page.evaluate("""() => {
+                window.__resumeTimeline = {
+                    sound: null, winkStart: null, winkEnd: null, hidden: null, frames: []
+                };
+                const timeline = window.__resumeTimeline;
+                const portrait = document.getElementById('finSplashPortrait');
+                const splash = document.getElementById('finSplash');
+                new MutationObserver(() => {
+                    const now = performance.now();
+                    if (portrait.classList.contains('is-winking') && timeline.winkStart === null) {
+                        timeline.winkStart = now;
+                    } else if (!portrait.classList.contains('is-winking')
+                               && timeline.winkStart !== null && timeline.winkEnd === null) {
+                        timeline.winkEnd = now;
+                    }
+                }).observe(portrait, {attributes: true, attributeFilter: ['class']});
+                new MutationObserver(() => {
+                    if (splash.classList.contains('is-hidden') && timeline.hidden === null) {
+                        timeline.hidden = performance.now();
+                    }
+                }).observe(splash, {attributes: true, attributeFilter: ['class']});
+                const sprite = document.getElementById('finGuino');
+                new MutationObserver(() => {
+                    const frame = sprite.getAttribute('viewBox');
+                    if (sprite.getAttribute('visibility') === 'visible'
+                        && timeline.frames.at(-1) !== frame) {
+                        timeline.frames.push(frame);
+                    }
+                }).observe(sprite, {attributes: true, attributeFilter: ['viewBox', 'visibility']});
+                HTMLMediaElement.prototype.play = function() {
+                    if (String(this.src).includes('cash-register.mp3')
+                        && !this.muted && !this.loop) {
+                        timeline.sound = performance.now();
+                        window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
+                        return Promise.resolve();
+                    }
+                    return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
+                };
+            }""")
+            page.locator("#finSplashPause").click()
+            self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Pausar lectura")
+            page.wait_for_function(
+                "() => document.getElementById('finSplashPortrait')?.classList.contains('is-winking')",
+                timeout=30000,
+            )
+            page.wait_for_function(
+                "() => document.getElementById('finGuino')?.getAttribute('visibility') === 'visible'",
+                timeout=3000,
+            )
+            # Una captura de evidencia; el resto de los cuadros se registra sin frenar
+            # los temporizadores reales de 90 ms de la animación.
+            page.screenshot(path=str(capturas / "welcome_wink_1.png"))
+            page.wait_for_function(
+                "() => !document.getElementById('finSplash')",
+                timeout=30000,
+            )
+            timeline = page.evaluate("window.__resumeTimeline")
+            self.assertEqual(
+                timeline["frames"],
+                [f"{frame * 48} 0 48 84" for frame in range(5)],
+                timeline,
+            )
+            self.assertIsNotNone(timeline["sound"], timeline)
+            self.assertIsNotNone(timeline["winkStart"], timeline)
+            self.assertIsNotNone(timeline["winkEnd"], timeline)
+            self.assertIsNotNone(timeline["hidden"], timeline)
+            inicio_guino = timeline["winkStart"] - timeline["sound"]
+            self.assertGreaterEqual(inicio_guino, 0, timeline)
+            self.assertLessEqual(inicio_guino, 200, timeline)
+            pausa_final = timeline["hidden"] - timeline["winkEnd"]
+            self.assertGreaterEqual(pausa_final, 70, timeline)
+            self.assertLessEqual(pausa_final, 450, timeline)
+            self.assertEqual(page.evaluate("window.__entryClicks"), 0)
+            self.assertEqual(page.locator("#finSplashEnter").count(), 0)
+            self.assertFalse(page.locator(".nav").get_attribute("inert"))
+            self.assertFalse(page.locator(".pages").get_attribute("inert"))
+    
+    
+    
+        def test_bienvenida_mantiene_control_unico_estado_accesible_y_kicker_en_una_linea(self):
+            context, page = self.new_page(hold_payload=True, hold_quotes=True, viewport={"width":1366,"height":768})
+            self.addCleanup(context.close)
+            page.wait_for_function(
+                "() => typeof window.__irReleaseQuotes === 'function' && typeof window.__irReleasePayload === 'function'",
+                timeout=10000,
+            )
+            self.assertTrue(page.locator("#finSplashQuote .fin-splash-loader").is_visible())
+            self.assertEqual(page.locator("#finSplashLoader .fin-splash-loader-label").inner_text(), "Consultando al Oráculo de Omaha…")
+            estado = page.locator("#finSplashStatus")
+            self.assertEqual(estado.get_attribute("aria-live"), "polite")
+            self.assertAlmostEqual(estado.bounding_box()["height"], 12, delta=0.5)
+            boton = page.locator("#finSplashPause")
+            self.assertEqual(boton.count(), 1)
+            self.assertAlmostEqual(boton.bounding_box()["height"], 44, delta=0.5)
+    
+            page.evaluate("window.__irReleaseQuotes()")
+            page.wait_for_function(
+                "() => document.querySelector('#finSplashQuote .fin-splash-quote-text')?.textContent.trim() "
+                "&& !document.getElementById('finSplashQuote').classList.contains('is-loading')",
+                timeout=10000,
+            )
+            page.evaluate("window.__irReleasePayload()")
+            page.wait_for_function(
+                "() => document.getElementById('finSplashQuoteCount')?.textContent.trim()",
+                timeout=10000,
+            )
+            geometria = page.evaluate("""() => {
+                const kicker=document.querySelector('.fin-splash-kicker').getBoundingClientRect();
+                const count=document.getElementById('finSplashQuoteCount').getBoundingClientRect();
+                return {
+                    kickerHeight:kicker.height,
+                    countTop:count.top,
+                    kickerTop:kicker.top,
+                    countText:document.getElementById('finSplashQuoteCount').textContent.trim(),
+                    kickerGap:parseFloat(getComputedStyle(document.querySelector('.fin-splash-kicker')).columnGap),
+                    countGap:parseFloat(getComputedStyle(document.getElementById('finSplashQuoteCount')).columnGap),
+                    countFlexBasis:getComputedStyle(document.getElementById('finSplashQuoteCount')).flexBasis,
+                    status:document.getElementById('finSplashStatus').textContent.trim()
+                };
+            }""")
+            self.assertLessEqual(geometria["kickerHeight"], 16, geometria)
+            self.assertAlmostEqual(geometria["countTop"], geometria["kickerTop"], delta=2, msg=str(geometria))
+            self.assertEqual(geometria["countText"], "125 ideas")
+            self.assertEqual(geometria["countFlexBasis"], "auto", geometria)
+            self.assertLess(geometria["kickerGap"], geometria["countGap"], geometria)
+            self.assertEqual(geometria["status"], "Ingresás en unos segundos")
+    
+        def test_bienvenida_escritorio_equilibra_retrato_cita_y_controles_en_un_eje(self):
+            context, page = self.new_page(freeze_auto=True, viewport={"width":1762,"height":768})
+            self.addCleanup(context.close)
+            page.wait_for_function(
+                "() => document.getElementById('finSplashQuote')?.textContent.trim() "
+                "&& !document.getElementById('finSplashQuote').classList.contains('is-loading') "
+                "&& document.getElementById('finSplashSource')?.textContent.trim()",
+                timeout=10000,
+            )
+            captures = ROOT / "artifacts"
+            captures.mkdir(parents=True, exist_ok=True)
+            for viewport in (
+                {"width":1762,"height":768},
+                {"width":1280,"height":650},
+                {"width":900,"height":480},
+            ):
+                page.set_viewport_size(viewport)
+                page.screenshot(path=str(captures / f"welcome_{viewport['width']}x{viewport['height']}.png"))
+                geometry = page.evaluate("""() => {
+                    const rect = selector => {
+                        const r=document.querySelector(selector).getBoundingClientRect();
+                        return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom,centerX:r.x+r.width/2};
+                    };
+                    return {
+                        portrait:rect('.fin-splash-portrait'),stage:rect('.fin-splash-main'),
+                        copy:rect('.fin-splash-copy'),kicker:rect('.fin-splash-kicker'),
+                        quote:rect('#finSplashQuote'),source:rect('#finSplashSource'),
+                        pause:rect('#finSplashPause'),status:rect('#finSplashStatus'),
+                        legal:rect('.fin-splash-legal'),
+                        quoteOverflow:document.getElementById('finSplashQuote').scrollHeight-document.getElementById('finSplashQuote').clientHeight,
+                        copyTransform:getComputedStyle(document.querySelector('.fin-splash-copy')).transform,
+                        viewportCenter:innerWidth/2,documentWidth:document.documentElement.scrollWidth,
+                        documentHeight:document.documentElement.scrollHeight,
+                        legalDisplay:getComputedStyle(document.querySelector('.fin-splash-legal')).display
+                    };
+                }""")
+                self.assertAlmostEqual(geometry["portrait"]["centerX"],geometry["viewportCenter"],delta=1,msg=(viewport,geometry))
+                for element in ("copy","kicker","quote","source","pause","status"):
+                    self.assertAlmostEqual(geometry[element]["centerX"],geometry["viewportCenter"],delta=2,msg=(viewport,element,geometry))
+                self.assertGreaterEqual(geometry["copy"]["y"],geometry["portrait"]["bottom"],(viewport,geometry))
+                self.assertGreaterEqual(geometry["quote"]["y"],geometry["kicker"]["bottom"]-1,(viewport,geometry))
+                self.assertGreaterEqual(geometry["source"]["y"],geometry["quote"]["bottom"]-1,(viewport,geometry))
+                self.assertGreaterEqual(geometry["pause"]["y"],geometry["source"]["bottom"]-1,(viewport,geometry))
+                self.assertGreaterEqual(geometry["status"]["y"],geometry["pause"]["bottom"],(viewport,geometry))
+                self.assertGreaterEqual(geometry["status"]["bottom"],geometry["pause"]["y"],(viewport,geometry))
+                self.assertEqual(geometry["copyTransform"],"none",(viewport,geometry))
+                self.assertLessEqual(geometry["quoteOverflow"],1,(viewport,geometry))
+                self.assertLessEqual(geometry["documentWidth"],viewport["width"]+1,(viewport,geometry))
+                self.assertLessEqual(geometry["documentHeight"],viewport["height"]+1,(viewport,geometry))
+                if viewport["height"]<=620:
+                    self.assertEqual(geometry["legalDisplay"],"none",(viewport,geometry))
+                else:
+                    self.assertLessEqual(geometry["legal"]["bottom"],viewport["height"]+1,(viewport,geometry))
+    
 
 if __name__ == "__main__":
     unittest.main()
