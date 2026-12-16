@@ -7783,11 +7783,11 @@ function renderSPXEfficiency(){
  const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Δ anualizado vs. SPY</span><b>s/d</b></div>';return;}
- const celda=(t,v)=>'<div><span>'+t+'</span><b class="'+(v>0?'positive':v<0?'negative':'')+'">'+v+'</b></div>';
+ const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
  const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct1(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
  const caidas='Estrategia '+spxFmtPct1(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct1(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados. El resultado histórico no valida una ventaja repetible.</div>':'';
- nodo.innerHTML=celda('Δ CAGR vs. SPY (anualizado)',spxFmtPct1(r.deltaCagrPP))+
+ nodo.innerHTML=celda('Δ CAGR vs. SPY (anualizado)',r.deltaCagrPP,spxFmtPct1(r.deltaCagrPP))+
   '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
   '<div><span>Caída máxima mensual · estrategia / SPY</span><b>'+caidas+'</b></div>'+
   '<div class="spx-oos"><span>Fuera de muestra · ajuste hasta 1999 / 2006 / 2013 (Δ acumulado)</span><b>'+fuera+'</b></div>'+muestra;
