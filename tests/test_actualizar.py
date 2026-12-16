@@ -480,6 +480,20 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["r"]["operaciones"], 0)
         self.assertEqual(datos["r"]["cambios"], [])
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to parse the embedded investment script")
+    def test_script_ganancias_compila_sin_errores_sintacticos(self):
+        scripts = re.findall(r"<script>([\\s\\S]*?)</script>", app.HTML_T)
+        self.assertTrue(scripts)
+        for script in scripts:
+            subprocess.run(
+                ["node", "--check", "-"],
+                input=script,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate percentile boundaries")
     def test_umbrales_permiten_50_y_100_con_exclusion_dinamica(self):
         source = leer_fuente_actualizar()
