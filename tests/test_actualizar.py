@@ -4814,7 +4814,7 @@ class SonidoBienvenidaTests(unittest.TestCase):
         fin = source.index("function avanzarCuentaInicio(", inicio)
         cierre = source[inicio:fin]
         self.assertIn("const entradaSonido=reproducirSonidoGuino(arrancoSonido);", cierre)
-        self.assertNotRegex(cierre, r"if\\s*\\(\\s*musicaPreferida")
+        self.assertNotRegex(cierre, r"if\s*\(\s*musicaPreferida")
 
         inicio = source.index("function reproducirSonidoGuino(")
         fin = source.index("const PISTAS_MUSICA=", inicio)
