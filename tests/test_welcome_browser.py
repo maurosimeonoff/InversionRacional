@@ -225,7 +225,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         url_antes = page.url
         simbolo.click()
         page.wait_for_function(
-            "() => document.getElementById("nav4")?.getAttribute("aria-selected") === "true'",
+            "() => document.getElementById('nav4')?.getAttribute('aria-selected') === 'true'",
             timeout=3000,
         )
         self.assertEqual(page.url, url_antes)
