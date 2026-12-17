@@ -2,28 +2,41 @@
 
 ## Regla de presentación
 
-La pantalla Ganancias presenta un recorrido cronológico único por variable:
+La pantalla Ganancias presenta una única serie de ganancias por vez:
 - Precio del S&P 500: blanco, puntos nominales del índice.
-- Ganancia futura a doce meses: rosa, dólares por unidad del índice.
-- Brecha: oscilador en el segundo eje, expresado en porcentaje.
-- Tasa de referencia para la Brecha: Letra del Tesoro de Estados Unidos a 3 meses (FRED DTB3), UST1Y (DGS1), UST5Y (DGS5) o UST10Y (DGS10). La posición defensiva del backtest usa siempre la Letra a 3 meses.
+- Ganancia futura a doce meses: violeta Accenture, dólares por unidad del índice.
+- Ganancia pasada: EPS trailing reportado por FactSet, también violeta; solo se muestra cuando existe una observación publicada.
+- Brecha y tasa: tonos violetas en el eje derecho compartido, expresado en porcentaje sin decimales en sus marcas.
+- Señales: compra verde y venta roja.
 
-Precio y ganancia futura conservan escala logarítmica en el eje principal. La Brecha compara el rendimiento de ganancias con la tasa seleccionada: EPS / Precio × 100 − UST; con la Letra a 3 meses, se resta su rendimiento equivalente de inversión; con UST se resta el rendimiento de ese vencimiento. Las operaciones no se disparan por percentiles: Compra ocurre al cruzar la Brecha hacia arriba del umbral absoluto configurable (0 a 5), y Venta al cruzar hacia abajo del umbral absoluto configurable (-5 a 0). La normalización impide que ambos umbrales se superpongan. Los percentiles P10/P50/P90 son referencias descriptivas de la distribución histórica y no intervienen en las señales. Es una regla experimental, no una prima de riesgo accionaria validada ni un pronóstico del retorno a doce meses.
+El eje principal presenta Precio y Ganancia con escala logarítmica. La opción Futura utiliza el consenso de EPS a doce meses. La opción Pasada utiliza el EPS trailing que FactSet informa en sus reportes; su cobertura disponible es irregular y comienza en 2021. Los faltantes se conservan como faltantes: no se interpolan, no se reconstruyen y no se extiende esa serie a décadas sin datos. Al elegir Pasada, el gráfico, las señales, el backtest y el optimizador utilizan exclusivamente su tramo observable.
 
-Los umbrales de Compra y Venta son configurables. Mediana y percentiles se calculan desde la primera observación disponible, sin período de espera, y pueden usar historia total o ventanas móviles de 1, 5 y 10 años. Yardeni 1979–1987 inicia los estadísticos con sus 36 observaciones trimestrales aproximadas. Desde 1988, FED/LSEG y FactSet aportan la historia mensual comparable; cuando coinciden en un mes prevalece FactSet. La ventana afecta las curvas estadísticas de percentiles y mediana. Esas curvas se calculan exclusivamente con observaciones reales hasta cada fecha y terminan en el último dato observado: no incorporan ni se prolongan con proyecciones. La proyección de Brecha, cuando se activa, se muestra separada y no modifica las estadísticas ni el backtest.
+La Brecha se calcula como EPS / Precio × 100 − tasa seleccionada. Con la Letra a 3 meses se resta su rendimiento equivalente de inversión; con UST se resta el rendimiento de ese vencimiento. La tasa elegida determina la señal; la posición defensiva del backtest siempre utiliza la Letra del Tesoro de Estados Unidos a 3 meses. Compra ocurre al cruzar la Brecha hacia arriba el umbral absoluto configurable (0 a 5), y Venta al cruzar hacia abajo el umbral configurable (-5 a 0). La normalización impide que ambos umbrales se superpongan. Los percentiles P10/P50/P90 son referencias descriptivas, no disparan operaciones.
 
-La fecha de precio y tasa siempre es un cierre verificable compartido por ^GSPC y la serie de tasa seleccionada (DTB3, DGS1, DGS5 o DGS10). Para FactSet sin cierre explícito, el consenso del último informe publicado dentro del mes puede anclarse al cierre mensual de ^GSPC y las tasas disponibles solo cuando no existe un cierre FactSet verificable ni una observación LSEG mensual para ese mes; la fecha del informe queda conservada por separado. No se arrastra una tasa entre días ni se interpola en el histórico.
+## Fechas, fuentes y proyecciones
 
-Brecha y tasa de referencia comparten un único eje derecho porque ambas se expresan en porcentaje; sus marcas se muestran sin decimales y el cursor conserva dos decimales. El eje de precio y ganancia futura es logarítmico.
+La ganancia futura integra Yardeni 1979–1987 (36 muestras trimestrales aproximadas), FED/LSEG-I/B/E/S desde enero de 1988 y FactSet desde junio de 2017, priorizando FactSet cuando hay observaciones comparables. La ganancia pasada se obtiene del campo EPS trailing publicado en los informes FactSet; la disponibilidad irregular desde 2021 implica una muestra mucho más corta. No se mezclan ambas definiciones ni se completa el pasado con valores forward.
 
-El cursor unificado muestra una sola fecha y valores nominales. Las proyecciones de precio, ganancia futura, Brecha y tasa se extienden doce meses desde el último dato disponible. Precio y EPS proyectados continúan en punteado con el color de su serie realizada. La tasa UST real diaria continúa desde su último dato observado con el mismo color y pasa a punteado al enlazarse con el forward implícito derivado de la curva par diaria del U.S. Treasury. Este criterio se aplica a UST1Y, UST5Y y UST10Y. La Brecha mantiene el mismo color entre realizado y proyectado; percentiles y mediana se mantienen punteados y extienden su trayectoria calculada con precio, EPS y tasa proyectados. No se muestra media histórica.
+La fecha de precio y tasa debe corresponder a observaciones de mercado verificables. En el histórico de ganancias futuras se conservan por separado la fecha del informe y la fecha efectiva del precio. No se interpolan tasas en el histórico. Para el EPS trailing, las tasas publicadas se emparejan con la observación anterior disponible dentro de cinco días.
 
-La posición defensiva del backtest se compara con T-Bill a 3 meses, mientras que la tasa seleccionada (T-Bill 3M, UST1Y, UST5Y o UST10Y) solo determina la Brecha y las señales. La comparación del encabezado usa el mismo índice de S&P 500 con dividendos netos reinvertidos que la referencia del backtest; no compara el precio desnudo del índice con una estrategia de retorno total.
+Las proyecciones de precio, ganancia futura, Brecha y tasa se conservan en la vista Futura. Son escenarios visuales de doce meses y no intervienen en señales, backtest, percentiles ni optimización. La vista Pasada no proyecta EPS trailing. Las curvas históricas P10/P50/P90 y la mediana terminan en la última observación real y no incorporan proyecciones.
 
-La aplicación toma los rendimientos par oficiales, interpola linealmente entre vencimientos y reconstruye factores de descuento por bootstrap con cupones semestrales. Deriva 1Y–2Y para UST1Y, 1Y–6Y para UST5Y y 1Y–11Y para UST10Y. Es una aproximación propia: el Tesoro publica tasas par (no forwards ni una curva diaria cero cupón) y su metodología oficial utiliza una interpolación monotone-convex distinta; la tasa derivada no es una previsión oficial.
+La posición defensiva del backtest se compara con T-Bill a 3 meses. El índice de referencia utiliza retorno total: antes de enero de 1993 se aproxima reinvirtiendo el 65% neto del dividendo anualizado de Shiller; desde el inicio de SPY se utiliza su serie ajustada con el mismo tratamiento neto. La reconstrucción previa a SPY es mensual y aproximada, no un registro exacto de distribuciones.
 
-## El optimizador evalúa 10.400 combinaciones de umbrales absolutos y tasa de señal, pero ajusta desde 1988 para excluir la digitalización aproximada de Yardeni. La validación fuera de muestra también parte de 1988. El resumen de desempeño muestra la diferencia entre la tasa anual compuesta de la estrategia y la de SPY en puntos porcentuales anualizados, los ciclos cerrados y la caída máxima de ambos. El diferencial acumulado relativo se conserva internamente para ordenar el optimizador. Con menos de diez ciclos cerrados, la pantalla advierte que la muestra es insuficiente y no presenta el resultado como evidencia de una ventaja repetible.
+## Optimización y lectura del resultado
 
-## Fuente de verdad
+El optimizador evalúa 10.400 combinaciones de umbrales absolutos y tasa de señal para la serie de ganancias seleccionada. La vista Futura comienza en 1988 para excluir la digitalización aproximada de Yardeni del ajuste. La vista Pasada comienza en su primera observación trailing válida. No se optimiza la ventana estadística ni la tasa defensiva, que permanece fija en T-Bill a 3 meses.
 
-actualizar.py genera la interfaz y data/sp500_forward_eps_integrado.csv conserva el registro auditable. docs/index.html no se edita manualmente.
+El resultado principal es la diferencia de riqueza frente a SPY: patrimonio final de la estrategia menos patrimonio final de SPY, como porcentaje del capital inicial común. Incluye la fricción del 0,1815% por cada operación de compra o venta y los dividendos netos de SPY. No es la diferencia de CAGR. Se muestran también ciclos cerrados y caída máxima. Con menos de diez ciclos cerrados, la muestra es insuficiente para inferir una ventaja repetible. En la vista Pasada, la cobertura temporal corta exige especial cautela.
+
+## Tasas y limitaciones
+
+DTB3 publica una tasa de descuento sobre base 360 días. Se convierte a rendimiento equivalente de inversión y se capitaliza entre observaciones; esto representa renovar Letras de tres meses, no mantener una letra individual hasta vencimiento.
+
+Para proyectar UST1Y, UST5Y y UST10Y, la aplicación deriva tasas forward desde la curva par diaria del U.S. Treasury mediante bootstrap semestral e interpolación lineal. Es una aproximación propia: el Tesoro publica tasas par, no forwards ni una curva diaria cero cupón, y su metodología oficial utiliza una interpolación monotone-convex distinta. Las tasas derivadas no son previsiones oficiales.
+
+Óptimo es retrospectivo, no un pronóstico. La Brecha es experimental y no constituye una prima de riesgo validada. Los resultados no garantizan resultados futuros ni constituyen asesoramiento financiero.
+
+## Regla de mantenimiento
+
+Antes de cada implementación que modifique una pantalla, actualizar su entrada correspondiente en `AYUDA_PANTALLAS` dentro de `actualizar.py` y la documentación metodológica aplicable. La ayuda y la interfaz deben publicarse en el mismo cambio. `docs/index.html` se genera exclusivamente mediante `actualizar.py`; no se edita manualmente.
