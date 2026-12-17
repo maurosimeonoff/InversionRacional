@@ -155,7 +155,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
 
-                    git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
+          git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
           git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_price_monthly.csv data/sp500_shiller_earnings.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv
 
           if git diff --cached --quiet; then
@@ -178,8 +178,8 @@ jobs:
           {
             echo "## Publicación validada"
             echo
-            echo "- SHA de origen probado: `$SHA_VALIDADO`"
-            echo "- Commit publicado: `$(git rev-parse HEAD)`"
+            echo "- SHA de origen probado: ${SHA_VALIDADO}"
+            echo "- Commit publicado: $(git rev-parse HEAD)"
             echo "- HTML: $(stat -c%s docs/index.html) bytes"
             echo "- Datos: $(stat -c%s docs/ultima_publicacion.json) bytes"
             echo "- GitHub Pages: https://maurosimeonoff.github.io/InversionRacional/"
