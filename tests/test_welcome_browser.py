@@ -430,7 +430,6 @@ class TestWelcomeBrowser(unittest.TestCase):
             ("nav6", "Ganancias del S&P 500"),
             ("nav5", "Resultados de Berkshire Hathaway"),
             ("nav4", "Privados"),
-            ("nav7", "Narrativa de cartera"),
         )
         encabezados = (
             "Para qué sirve",
@@ -585,215 +584,72 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(guardar.is_disabled())
 
 
-    def test_narrativa_integrada_y_ruta_antigua_redirige(self):
+    def test_narrativa_retirada_y_ganancia_pasada_disponible(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
 
-        page.locator("#nav7").click()
-        page.wait_for_function(
-            "() => document.getElementById('nav7')?.getAttribute('aria-selected') === 'true' "
-            "&& document.getElementById('p7')?.style.display !== 'none' "
-            "&& document.getElementById('narrativaRows')",
-            timeout=10000,
-        )
-        self.assertEqual(page.locator("#nav7").inner_text(), "Noticias")
-        encabezado = page.locator("#nav7").evaluate(
-            "(el) => el.closest('.nav-group').querySelector('.nav-heading').innerText"
-        )
-        self.assertEqual(encabezado, "NARRATIVA")
-        self.assertEqual(page.locator("#p7 h1").inner_text(), "Narrativa de cartera")
-        headers = page.locator("#p7 thead th").all_text_contents()
-        self.assertEqual(headers, ["Exposición", "Hecho oficial", "Organismo", "Publicado"])
-        rows = page.locator("#narrativaRows tr[data-narrativa]")
-        self.assertLessEqual(rows.count(), 8)
+        self.assertEqual(page.locator("#nav7").count(), 0)
+        self.assertEqual(page.locator("#p7").count(), 0)
+        self.assertFalse(page.locator(".nav-heading").all_text_contents().__contains__("Narrativa"))
 
-        metrics = page.evaluate("""() => {
-            const panel = document.getElementById('p7');
-            const wrap = panel.querySelector('.narrativa-table-wrap');
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('spxCombined')?._fullLayout "
+            "&& (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Ganancia futura')",
+            timeout=30000,
+        )
+        page.locator("#spxEarningsMode").select_option("past")
+        page.wait_for_function(
+            "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
+            "return !!g?._fullLayout && t.some(x=>x.name==='Ganancia pasada') "
+            "&& t.some(x=>x.name==='Brecha') && !t.some(x=>x.uid==='earnings-projection'); }",
+            timeout=30000,
+        )
+        datos = page.evaluate("""() => {
+            const g=document.getElementById('spxCombined'),t=g._fullData||[];
+            const e=t.find(x=>x.uid==='earnings'),b=t.find(x=>x.uid==='brecha');
             return {
-                panelHeight: panel.clientHeight, panelScrollHeight: panel.scrollHeight,
-                tableHeight: wrap.clientHeight, tableScrollHeight: wrap.scrollHeight,
-                pageHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight
+                first:String(e?.x?.[0]||'').slice(0,10),
+                last:String(e?.x?.at(-1)||'').slice(0,10),
+                count:e?.x?.length||0,
+                axis:g._fullLayout.yaxis?.title?.text||'',
+                rightAxis:g._fullLayout.yaxis2?.title?.text||'',
+                summary:document.getElementById('spxSummary')?.textContent||'',
+                efficiency:document.getElementById('spxEfficiency')?.innerText||'',
+                gapCount:b?.x?.length||0
             };
         }""")
-        self.assertLessEqual(metrics["panelScrollHeight"], metrics["panelHeight"] + 1, metrics)
-        self.assertLessEqual(metrics["tableScrollHeight"], metrics["tableHeight"] + 1, metrics)
-        self.assertLessEqual(metrics["pageHeight"], metrics["viewportHeight"] + 2, metrics)
+        self.assertGreaterEqual(datos["first"], "2021-01-01", datos)
+        self.assertGreater(datos["count"], 50, datos)
+        self.assertGreater(datos["gapCount"], 50, datos)
+        self.assertEqual(datos["axis"], "Precio y ganancia", datos)
+        self.assertEqual(datos["rightAxis"], "Brecha / Tasa", datos)
+        self.assertIn("Ganancia pasada", datos["summary"])
+        self.assertIn("Diferencia de riqueza vs. SPY", datos["efficiency"])
 
-        if rows.count():
-            first_row = rows.first
-            first_row.click()
-            detail = page.locator("#narrativaDetailBackdrop")
-            detail.wait_for(state="visible", timeout=3000)
-            self.assertEqual(page.locator("#narrativaDetailList .narrativa-article").count(), 1)
-            self.assertTrue(page.locator("#narrativaDetailList a").get_attribute("href").startswith("https://"))
-            page.keyboard.press("Escape")
-            detail.wait_for(state="hidden", timeout=3000)
-        else:
-            self.assertIn(
-                "No hubo publicaciones oficiales pertinentes",
-                page.locator("#narrativaRows").inner_text(),
-            )
+        page.locator("#spxEarningsMode").select_option("forward")
+        page.wait_for_function(
+            "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Ganancia futura')",
+            timeout=30000,
+        )
 
-        self.assertTrue(page.url.endswith("/noticias"))
-        self.assertEqual(page.locator("#nav8").count(), 0)
-        self.assertEqual(page.locator("#p8").count(), 0)
-
-        # Las rutas antiguas siguen funcionando, pero la URL canónica es /noticias.
-        for legacy in ("cables", "termometro"):
-            page.evaluate("""(legacy) => {
-                history.pushState({}, "", "/InversionRacional/" + legacy);
-                window.dispatchEvent(new PopStateEvent("popstate"));
-            }""", legacy)
-            page.wait_for_function(
-                "() => location.pathname.endsWith('/noticias') "
-                "&& document.getElementById('nav7')?.getAttribute('aria-selected') === 'true'",
-                timeout=10000,
-            )
-            self.assertTrue(page.url.endswith("/noticias"))
-
-        # Simula el escritorio con DevTools acoplado: el viewport cae bajo 960 px.
-        # Ninguna regla de composición puede volver a mostrar una vista inactiva.
-        page.set_viewport_size({"width": 926, "height": 854})
-        rutas = (("ganancias", "nav6", "p6"), ("resultados", "nav5", "p5"),
-                 ("privados", "nav4", "p4"), ("noticias", "nav7", "p7"))
-        paneles = ("p1", "p2", "p4", "p5", "p6", "p7")
-        for ruta, nav, panel in rutas:
-            page.evaluate("""(ruta) => {
-                history.pushState({}, "", "/InversionRacional/" + ruta);
-                window.dispatchEvent(new PopStateEvent("popstate"));
-            }""", ruta)
-            page.wait_for_function(
-                """(ids) => {
-                    const [ruta, navId, activo, paneles] = ids;
-                    const boton = document.getElementById(navId);
-                    if (!location.pathname.endsWith('/' + ruta)
-                        || boton?.getAttribute('aria-selected') !== 'true') return false;
-                    return paneles.every(id => {
-                        const el = document.getElementById(id);
-                        if (!el) return false;
-                        if (id !== activo) return el.hidden && getComputedStyle(el).display === 'none';
-                        const rect = el.getBoundingClientRect();
-                        return !el.hidden && getComputedStyle(el).display !== 'none'
-                            && rect.width > 0 && rect.height > 0;
-                    });
-                }""",
-                arg=[ruta, nav, panel, list(paneles)],
-                timeout=10000,
-            )
-
-            # La misma garantía debe cumplirse al hacer clic, no solo al cambiar la URL.
-            nav_siguiente = "nav5" if nav == "nav6" else "nav6"
-            page.locator("#" + nav_siguiente).click()
-            panel_siguiente = "p5" if nav_siguiente == "nav5" else "p6"
-            page.wait_for_function(
-                """(ids) => {
-                    const [navId, activo, paneles] = ids;
-                    if (document.getElementById(navId)?.getAttribute('aria-selected') !== 'true') return false;
-                    return paneles.every(id => {
-                        const el = document.getElementById(id);
-                        if (!el) return false;
-                        const visible = getComputedStyle(el).display !== 'none';
-                        if (id !== activo) return !visible;
-                        const rect = el.getBoundingClientRect();
-                        return visible && rect.width > 0 && rect.height > 0;
-                    });
-                }""",
-                arg=[nav_siguiente, panel_siguiente, list(paneles)],
-                timeout=10000,
-            )
-        self.assertTrue(page.url.endswith("/ganancias"))
-
-    def test_noticias_lentas_no_bloquean_ganancias_resultados_ni_privados(self):
+    def test_pantallas_principales_arrancan_sin_servicio_de_noticias(self):
         context, page = self.new_page(freeze_auto=True, hold_narrative=True)
         self.addCleanup(context.close)
         self.enter_app(page)
+        self.assertEqual(page.locator("#nav7").count(), 0)
+        self.assertEqual(page.locator("#p7").count(), 0)
 
-        # La respuesta de Noticias queda pendiente: las otras pantallas deben arrancar igual.
-        self.assertTrue(page.evaluate("typeof window.__irReleaseNarrative === 'function'"))
-
-        for ancho, alto in ((1762, 854), (926, 854)):
-            page.set_viewport_size({"width": ancho, "height": alto})
-
-            page.locator("#nav6").click()
+        for nav, panel in (("nav6", "p6"), ("nav5", "p5"), ("nav4", "p4")):
+            page.locator("#" + nav).click()
             page.wait_for_function(
-                "() => document.getElementById('nav6')?.getAttribute('aria-selected') === 'true' "
-                "&& !document.getElementById('p6').hidden "
-                "&& document.getElementById('spxCombined')?._fullLayout "
-                "&& (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Brecha')",
-                timeout=30000,
-            )
-            medidas_spx = page.evaluate("""() => {
-                const panel=document.getElementById('p6').getBoundingClientRect();
-                const chart=document.getElementById('spxCombined').getBoundingClientRect();
-                return {panel:{width:panel.width,height:panel.height},chart:{width:chart.width,height:chart.height},
-                    traces:document.getElementById('spxCombined')._fullData?.length||0};
-            }""")
-            self.assertGreater(medidas_spx["chart"]["height"], 180, medidas_spx)
-            self.assertGreater(medidas_spx["chart"]["width"], 300, medidas_spx)
-            self.assertGreater(medidas_spx["traces"], 2, medidas_spx)
-
-            page.locator("#nav5").click()
-            page.wait_for_function(
-                "() => { const flow=document.getElementById('brkFlow'); "
-                "return document.getElementById('nav5')?.getAttribute('aria-selected') === 'true' "
-                "&& !document.getElementById('p5').hidden "
-                "&& (flow?._fullLayout || flow?.querySelector('.brk-fallback')); }",
-                timeout=20000,
-            )
-            self.assertIn("Margen operativo", page.locator("#brkFinSub").inner_text())
-            medidas_brk = page.locator("#brkFlow").evaluate(
-                "el => ({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,"
-                "rendered:el.classList.contains('js-plotly-plot')||!!el.querySelector('.brk-fallback')})"
-            )
-            self.assertGreater(medidas_brk["width"], 300, medidas_brk)
-            self.assertGreater(medidas_brk["height"], 250, medidas_brk)
-            self.assertTrue(medidas_brk["rendered"], medidas_brk)
-
-            page.locator("#nav4").click()
-            page.wait_for_function(
-                "() => document.getElementById('nav4')?.getAttribute('aria-selected') === 'true' "
-                "&& !document.getElementById('p4').hidden "
-                "&& document.querySelectorAll('#p4 .sb li').length > 0",
+                "(id) => document.getElementById(id)?.getAttribute('aria-selected') === 'true'",
+                arg=nav,
                 timeout=10000,
             )
-            self.assertIn("67 negocios privados", page.locator("#privadosTitle").inner_text())
-            self.assertGreater(page.locator("#p4 .sb").evaluate("el => el.getBoundingClientRect().height"), 250)
-
-            page.locator("#nav7").click()
-            self.assertFalse(page.locator("#p7").evaluate("el => el.hidden"))
-            self.assertTrue(page.evaluate(
-                "() => ['p4','p5','p6','p7'].every(id => document.getElementById('w').contains(document.getElementById(id)))"
-            ), "Privados, Resultados, Ganancias y Noticias deben permanecer dentro del área principal.")
-            self.assertIn("Consultando publicaciones oficiales", page.locator("#narrativaState").inner_text())
-            medidas_noticias = page.evaluate("""() => {
-                const rect = el => {
-                    if (!el) return null;
-                    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-                    return {x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,
-                        position:s.position,minHeight:s.minHeight,heightCSS:s.height,flex:s.flex,
-                        hidden:!!el.hidden,overflow:s.overflow};
-                };
-                const w=document.getElementById('w'), nav=document.querySelector('.nav');
-                const pages=document.querySelector('.pages'), p7=document.getElementById('p7');
-                return {
-                    viewport:{width:innerWidth,height:innerHeight},
-                    root:rect(w),nav:rect(nav),pages:rect(pages),p7:rect(p7),
-                    narrative:rect(p7.querySelector('.narrativa-view')||p7),
-                    children:[...p7.children].map(el=>({tag:el.tagName,id:el.id,cls:el.className,box:rect(el)})),
-                    wrap:rect(p7.querySelector('.narrativa-table-wrap')),
-                    panels:['p1','p2','p4','p5','p6','p7'].map(id=>({id,box:rect(document.getElementById(id))}))
-                };
-            }""")
-            self.assertGreater(medidas_noticias["wrap"]["height"], 250, medidas_noticias)
-
-        page.evaluate("window.__irReleaseNarrative()")
-        page.wait_for_function(
-            "() => !document.getElementById('narrativaState')?.textContent.includes('Consultando')",
-            timeout=10000,
-        )
-        self.assertIn("0", page.locator("#narrativaFoot").inner_text())
+            self.assertFalse(page.locator("#" + panel).evaluate("el => el.hidden"))
+        self.assertFalse(page.evaluate("performance.getEntriesByType('resource').some(x=>x.name.includes('narrativa.json'))"))
 
     def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
         context, page = self.new_page(
@@ -1498,7 +1354,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 buyValue:document.getElementById('spxBuyThreshold')?.value,
                 sellValue:document.getElementById('spxSellThreshold')?.value,
                 signalRate:document.getElementById('spxSignalTenor')?.value,
-                controls:['spxBuyThreshold','spxSellThreshold','spxSignalTenor','spxShowProjection','spxStatsWindow','spxStatsToggle'].every(id=>!!document.getElementById(id)),
+                controls:['spxBuyThreshold','spxSellThreshold','spxSignalTenor','spxEarningsMode','spxShowProjection','spxStatsWindow','spxStatsToggle'].every(id=>!!document.getElementById(id)),
                 summary:document.getElementById('spxSummary')?.textContent||'',
                 rangeGap:parseFloat(getComputedStyle(document.getElementById('spxRangeControls')).columnGap)
             };
@@ -1511,7 +1367,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rateScale"], "linear", datos)
         self.assertEqual(datos["rateAxis"], "y2", datos)
         self.assertEqual(datos["rateTickFormat"], ".0f", datos)
-        self.assertEqual(datos["rateAxisTitle"], "Brecha / tasa (%)", datos)
+        self.assertEqual(datos["rateAxisTitle"], "Brecha / Tasa", datos)
         self.assertFalse(datos["hasThirdRightAxis"], datos)
         self.assertEqual(datos["hovermode"], "closest", datos)
         self.assertTrue(datos["xSpike"] and datos["ySpike"] and datos["y2Spike"], datos)
