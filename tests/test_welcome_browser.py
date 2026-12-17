@@ -1397,7 +1397,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["signalRate"], "tbill3m", datos)
         self.assertTrue(datos["controls"], datos)
         self.assertIn("Brecha", datos["summary"])
-        self.assertNotIn("Percentil", datos["summary"])
+        self.assertRegex(datos["summary"], r"Percentil \d+")
         self.assertEqual(datos["rangeGap"], 3, datos)
 
         # Los niveles de compra y venta se representan como líneas horizontales editables en el gráfico.
@@ -1479,13 +1479,13 @@ class TestWelcomeBrowser(unittest.TestCase):
             const t=document.getElementById('spxCombined')._fullData||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
             const mediana=t.find(x=>x.uid==='percentile-median');
-            return {tasa:real?.y?.length>1000,brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
+            return {tasa:real?.y?.length>1000,tasaNombre:real?.name||'',brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
                 mediana:!!mediana,resumen:document.getElementById('spxSummary')?.textContent||''};
         }""")
         self.assertTrue(valores["tasa"],valores)
         self.assertTrue(valores["brechaFinita"],valores)
         self.assertTrue(valores["mediana"],valores)
-        self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses",valores["resumen"])
+        self.assertEqual(valores["tasaNombre"],"Letra del Tesoro de Estados Unidos a 3 meses")
 
 
     def test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales(self):
@@ -1544,7 +1544,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=5000,
         )
         guardada=page.evaluate("() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))")
-        self.assertEqual(guardada["version"],5)
+        self.assertEqual(guardada["version"],6)
         self.assertEqual(guardada["period"],"5y")
         self.assertEqual(guardada["buyThreshold"],1.2)
         self.assertEqual(guardada["sellThreshold"],-0.8)
