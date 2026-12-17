@@ -3817,8 +3817,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .tf th:nth-child(3),#w .tf td:nth-child(3){width:16%}
 #w .tf th:nth-child(4),#w .tf td:nth-child(4){width:7%}
 #w .tf th:nth-child(5),#w .tf td:nth-child(5){width:22%}
-#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:8%}
-#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:10%}
+#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:7%}
+#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:14%}
 #w .tf tbody tr{height:31px}
 #w .tf tbody td{box-sizing:border-box;height:31px;padding:5px 5px!important;line-height:1.2;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left}
@@ -5609,7 +5609,7 @@ function renderDetalle(c){
   const selectFuente='<select class="table-filter" data-filter="fuente" aria-label="Filtrar por fuentes">'+fuentes.map(([v,l])=>'<option value="'+v+'"'+(filtrosDetalle.fuente===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   const filasHtml=filas.map((r,i)=>{
     const fuentesFila=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
-    const textoSimbolo=r.l==='Residual BRK'?'Residual':r.t;
+    const textoSimbolo=r.l==='Residual BRK'?'Privados':r.t;
     const tituloEnlace=r.l==='Residual BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
     const simbolo=r.ir?'<a class="ticker-ir" href="'+escHtml(r.ir)+'"'+(String(r.ir).startsWith('https://')?' target="_blank" rel="noopener noreferrer"':'')+' title="'+tituloEnlace+'">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
     const empresa=r.n,sector=sectorClave(r)==='No aplica'?'—':sectorClave(r),industria=r.industria||'—';
@@ -10331,7 +10331,10 @@ def construir_banda_brecha_sp500(series, tasas_tbill3m=None):
         if not tasas.empty and not base.empty and {"date", "price", "eps", "source"}.issubset(base.columns):
             base["fecha"] = pd.to_datetime(base["date"], errors="coerce")
             base = base.dropna(subset=["fecha"]).sort_values("fecha")
-            unido = base.copy() if "tbill3m_pct" in base.columns else pd.merge_asof(base, tasas, on="fecha", direction="backward")
+            base = base.drop(columns=["tbill3m_pct"], errors="ignore")
+            unido = pd.merge_asof(base, tasas, on="fecha", direction="backward")
+            if "tbill3m_pct" not in unido.columns:
+                raise RuntimeError("No se pudo emparejar la tasa DTB3 con las observaciones de Ganancias.")
             unido["brecha_tbill3m_pp"] = pd.to_numeric(unido["eps"], errors="coerce") / pd.to_numeric(unido["price"], errors="coerce") * 100 - unido["tbill3m_pct"]
             original = series
             series = unido.dropna(subset=["tbill3m_pct", "brecha_tbill3m_pp"]).to_dict(orient="records")
@@ -11118,7 +11121,7 @@ def metodologia_criterios():
 
 def metodologia_salvedades():
     return ("<ul>"
-        "<li>SPY y QQQ se contrastan con las posiciones oficiales; las tenencias públicas de BRK, con CNBC y formularios 13F.</li>"
+        "<li>SPY y QQQ se contrastan con las posiciones oficiales; las acciones públicas de BRK usan el último 13F disponible. El 13F es trimestral y puede presentarse hasta 45 días después del cierre del trimestre; su fecha no representa una falla de refresco diario. La valuación de mercado y las posiciones japonesas se actualizan por separado.</li>"
         "<li>Sin datos inventados ni interpolados: ante una fuente inválida se conserva el último conjunto validado. Se contemplan feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios requieren revisión.</li>"
         "</ul>")
 
