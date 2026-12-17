@@ -40,7 +40,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         build = subprocess.run(
             [sys.executable, str(ROOT / "actualizar.py"), "--build-from-cache"],
             cwd=str(ROOT), capture_output=True, text=True,
-            env={**os.environ, "IR_SKIP_NARRATIVA": "1"},
+            env=os.environ.copy(),
         )
         if build.returncode:
             raise RuntimeError("Could not generate current browser-test page: " + build.stdout + build.stderr)
@@ -86,7 +86,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         if getattr(cls, "server_thread", None):
             cls.server_thread.join(timeout=2)
 
-    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, hold_quotes=False, hold_narrative=False):
+    def new_page(self, storage=None, freeze_auto=False, viewport=None, hold_payload=False, hold_quotes=False):
         context = self.browser.new_context(
             viewport=viewport or {"width": 1280, "height": 680},
             device_scale_factor=1,
@@ -97,7 +97,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         freeze = "true" if freeze_auto else "false"
         hold = "true" if hold_payload else "false"
         hold_quote = "true" if hold_quotes else "false"
-        hold_news = "true" if hold_narrative else "false"
         page.add_init_script(f"""
             const seed = {seed};
             for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
@@ -112,11 +111,6 @@ class TestWelcomeBrowser(unittest.TestCase):
                 if ({hold_quote} && target.includes('buffett_citas.json')) {{
                     return new Promise((resolve, reject) => {{
                         window.__irReleaseQuotes = () => nativeFetch(url, ...args).then(resolve, reject);
-                    }});
-                }}
-                if ({hold_news} && target.includes('narrativa.json')) {{
-                    return new Promise((resolve, reject) => {{
-                        window.__irReleaseNarrative = () => nativeFetch(url, ...args).then(resolve, reject);
                     }});
                 }}
                 if ({hold} && target.includes('ultima_publicacion.json')) {{
@@ -584,14 +578,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(guardar.is_disabled())
 
 
-    def test_narrativa_retirada_y_ganancia_pasada_disponible(self):
+    def test_ganancia_pasada_disponible_y_sin_proyecciones(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
-
-        self.assertEqual(page.locator("#nav7").count(), 0)
-        self.assertEqual(page.locator("#p7").count(), 0)
-        self.assertFalse(page.locator(".nav-heading").all_text_contents().__contains__("Narrativa"))
 
         page.locator("#nav6").click()
         page.wait_for_function(
@@ -640,23 +630,6 @@ class TestWelcomeBrowser(unittest.TestCase):
             "() => (document.getElementById('spxCombined')._fullData||[]).some(t=>t.name==='Ganancia futura')",
             timeout=30000,
         )
-
-    def test_pantallas_principales_arrancan_sin_servicio_de_noticias(self):
-        context, page = self.new_page(freeze_auto=True, hold_narrative=True)
-        self.addCleanup(context.close)
-        self.enter_app(page)
-        self.assertEqual(page.locator("#nav7").count(), 0)
-        self.assertEqual(page.locator("#p7").count(), 0)
-
-        for nav, panel in (("nav6", "p6"), ("nav5", "p5"), ("nav4", "p4")):
-            page.locator("#" + nav).click()
-            page.wait_for_function(
-                "(id) => document.getElementById(id)?.getAttribute('aria-selected') === 'true'",
-                arg=nav,
-                timeout=10000,
-            )
-            self.assertFalse(page.locator("#" + panel).evaluate("el => el.hidden"))
-        self.assertFalse(page.evaluate("performance.getEntriesByType('resource').some(x=>x.name.includes('narrativa.json'))"))
 
     def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
         context, page = self.new_page(
