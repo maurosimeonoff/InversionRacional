@@ -90,6 +90,15 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("Sin posiciones para la asignación actual.", detalle)
 
 
+    def test_simbolo_privados_y_ancho_de_fuentes(self):
+        detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
+        self.assertIn("const textoSimbolo=r.l==='Residual BRK'?'Privados':r.t;", detalle)
+        self.assertIn("P={t:'Residual BRK'", self.source)  # El cálculo conserva su identidad económica.
+        self.assertIn("nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9)", self.source)
+        self.assertIn("#w .tf td:nth-child(9){width:7%}", self.source)
+        self.assertIn("#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:14%}", self.source)
+
+
     def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
         class Respuesta:
             status_code = 200
@@ -753,6 +762,21 @@ class GananciaPasadaShillerTests(unittest.TestCase):
         salida = app.construir_banda_brecha_sp500(serie, tasas)
         self.assertEqual(len(salida["series_tbill3m"]), 1)
         self.assertAlmostEqual(salida["series_tbill3m"][0]["brecha_pp"], 2.5)
+
+
+    def test_tbill_reemplaza_columna_embebida_por_la_serie_oficial(self):
+        serie = [{
+            "date": "2020-04-30", "source": "Shiller", "price": 100.0, "eps": 4.0,
+            "tbill3m_pct": 99.0, "ust1y_pct": 1.0, "ust5y_pct": 1.2, "ust10y_pct": 1.4,
+            "brecha_ust1y_pp": 3.0, "brecha_ust5y_pp": 2.8, "brecha_ust10y_pp": 2.6,
+            "quality": "rezago de tres meses",
+        }]
+        tasas = pd.DataFrame([{"fecha": "2020-04-30", "tbill3m_pct": 1.5}])
+        salida = app.construir_banda_brecha_sp500(serie, tasas)
+        self.assertEqual(len(salida["series_tbill3m"]), 1)
+        self.assertAlmostEqual(salida["series_tbill3m"][0]["brecha_pp"], 2.5)
+
+
 
 
 class SectoresGICSTests(unittest.TestCase):
