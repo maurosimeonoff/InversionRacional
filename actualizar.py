@@ -3816,9 +3816,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .tf th:nth-child(2),#w .tf td:nth-child(2){width:7%}
 #w .tf th:nth-child(3),#w .tf td:nth-child(3){width:16%}
 #w .tf th:nth-child(4),#w .tf td:nth-child(4){width:7%}
-#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:22%}
-#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:7%}
-#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:14%}
+#w .tf th:nth-child(5),#w .tf td:nth-child(5){width:20%}
+#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:8%}
+#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:13%}
 #w .tf tbody tr{height:31px}
 #w .tf tbody td{box-sizing:border-box;height:31px;padding:5px 5px!important;line-height:1.2;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left}
@@ -3842,7 +3842,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .tf .th-filter{display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:3px}
 #w .tf .table-filter{box-sizing:border-box;width:100%;max-width:125px;min-width:0;height:23px;padding:3px 5px;border:1px solid #493653;border-radius:5px;background:#0E0B14;color:#F5F1FA;font:500 10px var(--font-ui),sans-serif}
 #w .tf th:nth-child(2) .table-filter,#w .tf th:nth-child(3) .table-filter{max-width:96px}
-#w .tf th:nth-child(6) .table-filter,#w .tf th:nth-child(7) .table-filter,#w .tf th:nth-child(8) .table-filter,#w .tf th:nth-child(9) .table-filter{max-width:62px}
+#w .tf th:nth-child(6) .table-filter,#w .tf th:nth-child(7) .table-filter,#w .tf th:nth-child(8) .table-filter,#w .tf th:nth-child(9) .table-filter{width:100%;min-width:68px;max-width:72px;padding-right:4px;padding-left:4px}
 #w .tf .table-filter:focus{border-color:#C58AFF;outline:1px solid #A100FF}
 @media(max-width:460px){#w .weight-head-side{flex-basis:132px}}
 
