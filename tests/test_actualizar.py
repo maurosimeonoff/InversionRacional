@@ -2497,7 +2497,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("tickformat:',.0f'", source)
         self.assertIn("groupclick:'togglegroup'", source)
         self.assertIn("spxCrearSenalesCruce", source)
-        self.assertIn("const brechaProjection=p.showProjection&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate", source)
+        self.assertIn("const brechaProjection=p.earningsMode==='forward'&&p.showProjection&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate", source)
         self.assertIn("brecha_pp:Number(r.eps)/Number(r.price)*100-flatRate", source)
         self.assertIn("spxPrepararMercado('tbill3m',pricesBT)", source)
         self.assertNotIn('id="spxCheapPct"', source)
