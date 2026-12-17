@@ -2264,9 +2264,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='99d6e8dc1608d986e862c250eaf25d76b528c240945f3b18513900e8679e2d79';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=99d6e8dc1608d986e862c250eaf25d76b528c240945f3b18513900e8679e2d79';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=99d6e8dc1608d986e862c250eaf25d76b528c240945f3b18513900e8679e2d79';
+const PAYLOAD_SHA256='0935a1613ee6e84045e1162943f880fe15247ce8ca5cc76b01e88a48c0fb3174';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=0935a1613ee6e84045e1162943f880fe15247ce8ca5cc76b01e88a48c0fb3174';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=0935a1613ee6e84045e1162943f880fe15247ce8ca5cc76b01e88a48c0fb3174';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2347,7 +2347,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Contrastá precio, ganancias, Brecha y tasa; simulá señales frente a mantener SPY.',
     para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a doce meses) o <b>Ganancia pasada</b> (ganancias reportadas de cuatro trimestres, Shiller). La serie pasada se mensualiza por interpolación y se aplica con tres meses de rezago; no se mezcla con la futura.</li><li>Compra/Venta se activan al cruzar sus umbrales. La tasa elegida (T-Bill 3M o UST 1, 5 o 10 años) calcula la Brecha; la posición defensiva siempre renueva T-Bill 3M. «Óptimo» compara 10.400 combinaciones del mismo período y serie del gráfico e incluye la observación previa para detectar cruces en el borde.</li></ul>',
-    lectura:'<ul><li>El verde indica SPY y el rojo, Letras del Tesoro a 3 meses; flechas y triángulos muestran los cambios. El gráfico separa Precio/Ganancia arriba y Brecha/Tasa abajo. P10, P50 y P90 son referencias descriptivas de datos observados, no señales.</li><li><b>Diferencia de riqueza vs. SPY</b> es el capital adicional acumulado sobre el mismo monto inicial, luego de fricciones y dividendos netos. La diferencia anualizada se consulta al pasar el cursor; también se muestran ciclos cerrados y caída máxima. Menos de diez ciclos implica muestra insuficiente.</li></ul>',
+    lectura:'<ul><li>El encabezado resume precio, ganancia seleccionada, P/G, E/P, Brecha y percentil histórico de la serie activa. El verde indica SPY y el rojo, Letras del Tesoro a 3 meses; flechas y triángulos muestran los cambios. El gráfico separa Precio/Ganancia arriba y Brecha/Tasa abajo. P10, P50 y P90 son referencias descriptivas de datos observados, no señales.</li><li><b>Diferencia de riqueza vs. SPY</b> es el capital adicional acumulado sobre el mismo monto inicial, luego de fricciones y dividendos netos. La diferencia anualizada se consulta al pasar el cursor; también se muestran ciclos cerrados y caída máxima. Menos de diez ciclos implica muestra insuficiente.</li></ul>',
     premisas:'<ul><li>La ganancia futura integra Yardeni, FED/LSEG y FactSet. La pasada usa ganancias reportadas de cuatro trimestres de Shiller, interpoladas mensualmente por la fuente y desplazadas tres meses. Es una definición distinta del consenso futuro y no equivale exactamente a una serie GAAP moderna.</li><li>Las fechas se emparejan con cierres mensuales y tasas disponibles anteriores, sin anticipar datos. DTB3 se convierte de tasa de descuento a rendimiento de inversión; el backtest renueva T-Bill 3M y compara retorno total de SPY con dividendos netos. Óptimo es retrospectivo; la Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
   },
 };
@@ -4488,17 +4488,22 @@ function drawSPX(){
  const currentRate=latestRow&&latestRow.ust_pct!==null&&latestRow.ust_pct!==undefined?Number(latestRow.ust_pct):NaN;
  const peActual=lastEPS>0?lastPrice/lastEPS:NaN,epActual=lastPrice>0?lastEPS/lastPrice*100:NaN;
  const percentilActual=Number.isFinite(Number(latestRow?.percentil))?Math.round(Number(latestRow.percentil))+'':'s/d';
- $('spxSummary').textContent='Precio '+lastPrice.toLocaleString('en-US',{maximumFractionDigits:0})+' · Ganancia '+lastEPS.toLocaleString('en-US',{maximumFractionDigits:0})+' · P/G '+(Number.isFinite(peActual)?peActual.toFixed(1):'s/d')+' · E/P '+(Number.isFinite(epActual)?epActual.toFixed(1)+'%':'s/d')+' · Brecha '+spxSigned(latestRow?.brecha_pp,1)+' · Percentil '+percentilActual;
+ $('spxSummary').textContent='Precio '+lastPrice.toLocaleString('en-US',{maximumFractionDigits:0})+' · '+(p.earningsMode==='past'?'Ganancia pasada ':'Ganancia futura ')+lastEPS.toLocaleString('en-US',{maximumFractionDigits:0})+' · P/G '+(Number.isFinite(peActual)?peActual.toFixed(1):'s/d')+' · E/P '+(Number.isFinite(epActual)?epActual.toFixed(1)+'%':'s/d')+' · Brecha '+spxSigned(latestRow?.brecha_pp,1)+' · Percentil '+percentilActual;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
   {uid:'price',x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)),name:'Precio',type:'scatter',mode:'lines',connectgaps:true,legendgroup:'precio',line:{color:'#FFFFFF',width:2.5},hovertemplate:'Precio · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
   {uid:'earnings',x:rows.map(r=>r.date),y:rows.map(r=>Number(r.eps)),name:p.earningsMode==='past'?'Ganancia pasada':'Ganancia futura',type:'scatter',mode:'lines',connectgaps:true,legendgroup:'ganancia',line:{color:'#A100FF',width:2.5},hovertemplate:'Ganancia '+(p.earningsMode==='past'?'pasada':'futura')+' · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
-  {uid:'price-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'precio',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'Precio proyectado · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
-  {uid:'earnings-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'ganancia',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
   {uid:'brecha',x:brechaRows.map(r=>r.date),y:brechaRows.map(valorBrecha),customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',legendgroup:'brecha',line:{color:'#DCAFFF',width:1.8,shape:'linear',simplify:false},hovertemplate:'Brecha · %{x|%d/%m/%Y}: %{y:.2f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'},
   {uid:'expensive-band',x:[firstDate,xEnd],y:[p.sellThreshold,p.sellThreshold],name:'Venta ≤ '+spxSigned(p.sellThreshold,1),type:'scatter',mode:'lines',showlegend:true,xaxis:'x2',yaxis:'y2',legendgroup:'expensive-band',line:{color:'#EF6262',width:1.8,dash:'dash'},hovertemplate:'Umbral de venta: %{y:.1f}%<extra></extra>'},
   {uid:'cheap-band',x:[firstDate,xEnd],y:[p.buyThreshold,p.buyThreshold],name:'Compra ≥ '+spxSigned(p.buyThreshold,1),type:'scatter',mode:'lines',showlegend:true,xaxis:'x2',yaxis:'y2',legendgroup:'cheap-band',line:{color:'#45C17A',width:1.8,dash:'dash'},hovertemplate:'Umbral de compra: %{y:.1f}%<extra></extra>'}
  ];
+ // Las proyecciones solo existen en la vista futura; no se agregan trazas vacías en la vista pasada.
+ if(projection.length){
+  traces.push(
+   {uid:'price-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.price)),name:'Proyección de precio · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'precio',line:{color:'#FFFFFF',width:2,dash:'dot'},hovertemplate:'Precio proyectado · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
+   {uid:'earnings-projection',x:projection.map(r=>r.date),y:projection.map(r=>Number(r.eps)),name:'Proyección de ganancia · 12 meses',type:'scatter',mode:'lines',showlegend:false,legendgroup:'ganancia',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'Ganancia futura proyectada · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'}
+  );
+ }
  const shapes=[],annotations=[],pricesBT=spxPrecioBacktest().filter(r=>r.date>=inicioSerie&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  const defensiveMarket=spxPrepararMercado('tbill3m',pricesBT);
  const crossings=spxCrearSenalesCruce(spxPrepararEventos(tenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
