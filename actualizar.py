@@ -3962,7 +3962,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-card{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:8px 10px;border:1px solid #34243F;border-radius:9px;background:rgba(21,17,27,.72);box-shadow:0 4px 14px rgba(0,0,0,.12)}
 #w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;min-width:0;margin:0;color:#E8E0EE;font-size:11px;line-height:1.2}
 #w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#w #p6 .spx-error{flex:0 0 auto;margin:0;padding:5px 8px;border:1px solid #7B3B42;border-radius:7px;color:#FFD2D5;background:#2C1117;font-size:10px}
+#w #p6 .spx-error{flex:0 0 auto;margin:0;padding:2px 0;border:0;border-radius:0;color:#A2A2A0;background:transparent;font-size:10px}
 #w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;min-width:0;margin:0}
 #w #p6 .spx-date-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 #w #p6 .spx-date-controls label{display:flex;align-items:center;gap:3px;color:#BEB5CA;font-size:9.5px;font-weight:650;white-space:nowrap}
@@ -4973,12 +4973,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="nav-group"><div class="nav-heading">S&amp;P 500</div>
   <button id="nav6" role="tab" aria-selected="false" aria-controls="p6" tabindex="-1" data-purpose="explorar la valuación fundamental, las ganancias forward y las proyecciones del S&amp;P 500."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/><path d="M16 5.5h3v3"/></svg><span>Ganancias</span></button>
  </div>
- <div class="nav-group"><a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Abrir sitio oficial de Berkshire Hathaway">Berkshire<br>Hathaway</a>
-  <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
+ <div class="nav-group"><div class="nav-heading">Privados</div>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V5.5h17V20M2.5 20h19"/><path d="M8 20v-4h8v4M7.5 9h2M14.5 9h2M7.5 12.5h2M14.5 12.5h2"/></svg><span>Privados</span></button>
  </div>
- <div class="nav-group"><div class="nav-heading">Narrativa</div>
-  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="consultar publicaciones oficiales relevantes para SPY, QQQ y Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg><span>Noticias</span></button>
+ <div class="nav-group"><div class="nav-heading">Mercado</div>
+  <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
  </div>
  <div class="nav-bottom" aria-label="Preferencias">
   <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo">
@@ -5058,21 +5057,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div id="brkFlow"></div>
 
 </section>
-<section id="p7" class="view narrativa-view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
- <div class="narrativa-head"><h1>Narrativa de cartera</h1><div class="sub">Publicaciones oficiales · SPY · QQQ · BRK · últimas 24 horas</div></div>
- <div id="narrativaState" class="narrativa-state" role="status" aria-live="polite"></div>
- <div class="narrativa-table-wrap"><table class="narrativa-table"><thead><tr><th>Exposición</th><th>Hecho oficial</th><th>Organismo</th><th>Publicado</th></tr></thead><tbody id="narrativaRows"></tbody></table></div>
- <footer id="narrativaFoot" class="narrativa-foot"></footer>
-</section>
-<div id="narrativaDetailBackdrop" class="narrativa-detail-backdrop" hidden>
- <section class="narrativa-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="narrativaDetailTitle" aria-describedby="narrativaDetailConclusion">
-  <header class="narrativa-detail-head">
-   <div><span class="narrativa-detail-kicker">Fuente primaria</span><h2 id="narrativaDetailTitle" class="narrativa-detail-title">Organismo</h2><p id="narrativaDetailConclusion" class="narrativa-detail-conclusion"></p></div>
-   <button id="narrativaDetailClose" class="narrativa-detail-close" type="button" aria-label="Cerrar fuente">×</button>
-  </header>
-  <div id="narrativaDetailList" class="narrativa-detail"></div>
- </section>
-</div>
+
 
 </main>
 
@@ -5217,30 +5202,8 @@ if(!CITA_BUFFETT_ACTUAL&&Array.isArray(payload.CITAS_BUFFETT)){
 }
 finSplashDatosListos=true;
 prepararCuentaInicio();
-async function cargarNarrativa(){
- const controlador=new AbortController();
- const limite=window.setTimeout(()=>controlador.abort(),8000);
- try{
-  const respuesta=await fetch('/InversionRacional/narrativa.json?v='+encodeURIComponent(PAYLOAD_SHA256)+'&t='+Date.now(),{credentials:'same-origin',cache:'no-store',signal:controlador.signal});
-  if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
-  const datos=await respuesta.json();
-  if(!datos||datos.schema!==3||!Array.isArray(datos.items)||!datos.feeds)throw new Error('Estructura no válida');
-  return datos;
- }catch(error){
-  console.warn('Noticias oficiales no disponibles:',error);
-  return {schema:3,status:'unavailable',updated:null,items:[],feeds:{active:0,total:9,details:[]},window_hours:24};
- }finally{
-  window.clearTimeout(limite);
- }
-}
-// Noticias es una fuente auxiliar: nunca debe impedir que el resto de la aplicación arranque.
-let NARRATIVA={schema:3,status:'loading',updated:null,items:[],feeds:{active:0,total:9,details:[]},window_hours:24};
-const NARRATIVA_CARGA=cargarNarrativa().then(datos=>{
- NARRATIVA=datos;
- if(tab===7)renderNarrativa();
- return datos;
-});
 const estadoInicial=$('finSplashStatus');if(estadoInicial)estadoInicial.textContent=finSplashPausado?'':'Ingresás en unos segundos';
+// Regla de mantenimiento: cada cambio funcional o visual de una pantalla exige actualizar su ayuda antes de publicar.
 const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
@@ -5277,13 +5240,7 @@ const AYUDA_PANTALLAS={
     lectura:'<ul><li>El fondo verde indica mantener SPY y el rojo, permanecer en liquidez. Las flechas señalan cada cambio efectivo: venta de SPY o recompra. Posicioná el cursor sobre la fecha para consultar el hito.</li><li>El resumen compara la tasa anual compuesta de la estrategia con la de SPY, informa ciclos cerrados y caída máxima de ambos. Con menos de diez ciclos cerrados, la muestra es insuficiente. P10, P50 y P90 describen la distribución histórica: no disparan operaciones ni se prolongan sobre la proyección.</li></ul>',
     premisas:'<ul><li>DTB3 publica una tasa de descuento sobre base 360 días. Se convierte a rendimiento equivalente de inversión mediante y = 365d/(360−91d), con d en decimal, y luego se capitaliza entre observaciones. La serie diaria comienza en enero de 1954; el backtest utiliza el tramo común disponible de precios y ganancias. La aproximación representa renovar letras de tres meses, no mantener una letra individual hasta vencimiento.</li><li>Antes de enero de 1993, el retorno total se aproxima reinvirtiendo mensualmente el 65% del dividendo anualizado de Shiller; desde el inicio de SPY se usa su serie ajustada con el mismo tratamiento neto. El dato histórico de dividendos es mensual y aproximado. Óptimo es retrospectivo, no un pronóstico; la brecha es experimental y no constituye una prima de riesgo validada.</li></ul>'
   },
-  7:{
-    titulo:'Narrativa de cartera',
-    bajada:'Revisá publicaciones primarias vinculadas con Berkshire, los índices de referencia y emisores relevantes.',
-    para:'<ul><li>Reúne novedades de nueve canales oficiales: Berkshire, S&P Global, Reserva Federal, BLS, Nasdaq y emisores representativos. Cada publicación conserva un enlace al documento original.</li><li>La tabla presenta una síntesis breve en castellano, el ámbito de exposición, el organismo y la fecha de publicación para facilitar una lectura rápida.</li></ul>',
-    lectura:'<ul><li>Las etiquetas BRK, SPY y QQQ indican el ámbito al que se vincula el hecho; los comunicados macroeconómicos pueden afectar a los tres. La lista se ordena cronológicamente, no por relevancia estimada.</li><li>Abrí una fila para consultar la fuente primaria. La síntesis resume el hecho publicado; no reemplaza el documento ni atribuye automáticamente causalidad a los precios.</li></ul>',
-    premisas:'<ul><li>El corte prioriza publicaciones de las últimas 24 horas y muestra hasta ocho novedades. Cuando una fuente no informa hora, se verifica que corresponda al día de captura.</li><li>La selección de emisores es representativa, no exhaustiva. Una fuente sin novedades no implica ausencia de actividad y un feed con error puede dejar la captura degradada; el estado de los canales se informa en la ayuda.</li></ul>'
-  }
+
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 function ayudaEnlace(url,texto){
