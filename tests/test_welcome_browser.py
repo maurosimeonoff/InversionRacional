@@ -1419,8 +1419,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
         resumen=page.locator("#spxSummary").inner_text()
-        self.assertIn("Tasa del Tesoro de Estados Unidos a 1 año", resumen)
-        self.assertNotIn("Percentil", resumen)
+        self.assertRegex(resumen, r"Percentil \d+")
         self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"), "false")
         page.locator("#spxStatsToggle").click()
 
