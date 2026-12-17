@@ -7625,7 +7625,7 @@ function renderSPXEfficiency(){
  const p=valoresParametrosSPX(),bandaActiva=p.earningsMode==='past'?SPX.past_brecha_band:SPX.brecha_band;
  if(!bandaActiva){nodo.innerHTML='<div><span>Ganancia pasada</span><b>s/d</b></div>';return;}
  const serieActiva=p.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
- const inicio=Math.max(SPX_RANGE.from||'0000-00-00',serieActiva[0]?.date||'0000-00-00');
+ const inicio=SPX_RANGE.from>(serieActiva[0]?.date||'0000-00-00')?SPX_RANGE.from:(serieActiva[0]?.date||SPX_RANGE.from);
  const precios=spxPrecioBacktest().filter(r=>r.date>=inicio&&r.date<=SPX_RANGE.to);
  const mercado=spxPrepararMercado('tbill3m',precios);
  const cruces=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
@@ -7633,7 +7633,7 @@ function renderSPXEfficiency(){
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Diferencia de riqueza vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct1(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
+ const fuera=p.earningsMode==='past'?'No disponible · cobertura trailing desde 2021':SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
  const caidas='Estrategia '+spxFmtPct1(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct1(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados. El resultado histórico no valida una ventaja repetible.</div>':'';
  nodo.innerHTML=celda('Diferencia de riqueza vs. SPY',r.diferencial,spxFmtPct(r.diferencial))+
