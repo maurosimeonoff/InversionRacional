@@ -2144,10 +2144,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label>Ganancia <select id="spxEarningsMode" aria-label="Tipo de ganancia"><option value="forward" selected>Futura</option><option value="past">Pasada</option></select></label>
   <label title="Compra cuando la Brecha cruza hacia arriba este nivel">Compra ≥ <input type="number" id="spxBuyThreshold" min="0" max="5" step="0.1" value="0.5" aria-label="Umbral absoluto de compra en puntos porcentuales"></label>
   <label title="Venta cuando la Brecha cruza hacia abajo este nivel">Venta ≤ <input type="number" id="spxSellThreshold" min="-5" max="0" step="0.1" value="-0.5" aria-label="Umbral absoluto de venta en puntos porcentuales"></label>
-  <label title="Esta tasa genera la señal; la posición defensiva siempre usa T-Bill 3M">Tasa de señal <select id="spxSignalTenor" aria-label="Tasa utilizada para calcular la Brecha"><option value="tbill3m" selected>Letra 3 meses</option><option value="1y">UST 1 año</option><option value="5y">UST 5 años</option><option value="10y">UST 10 años</option></select></label>
+  <label title="Esta tasa genera la señal; la posición defensiva siempre usa la Letra del Tesoro de Estados Unidos a 3 meses">Tasa de señal <select id="spxSignalTenor" aria-label="Tasa utilizada para calcular la Brecha"><option value="tbill3m" selected>Letra 3 meses</option><option value="1y">Tesoro 1 año</option><option value="5y">Tesoro 5 años</option><option value="10y">Tesoro 10 años</option></select></label>
   <label>Ventana estadística <select id="spxStatsWindow" aria-label="Ventana de estadísticas históricas"><option value="total" selected>Total histórico</option><option value="1y">1 año</option><option value="5y">5 años</option><option value="10y">10 años</option></select></label>
   <label title="Solo muestra la proyección; nunca interviene en el optimizador ni en el backtest">Brecha futura <select id="spxShowProjection" aria-label="Mostrar proyección futura de la Brecha"><option value="no" selected>No</option><option value="yes">Sí</option></select></label>
-  <button type="button" id="spxOptimo" aria-pressed="false" title="Optimiza umbrales absolutos y tasa de señal frente a SPY; la liquidez siempre usa T-Bill 3M">Óptimo</button>
+  <button type="button" id="spxOptimo" aria-pressed="false" title="Optimiza umbrales absolutos y tasa de señal frente a SPY; la posición defensiva siempre usa la Letra del Tesoro de Estados Unidos a 3 meses">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
@@ -2264,9 +2264,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='0935a1613ee6e84045e1162943f880fe15247ce8ca5cc76b01e88a48c0fb3174';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=0935a1613ee6e84045e1162943f880fe15247ce8ca5cc76b01e88a48c0fb3174';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=0935a1613ee6e84045e1162943f880fe15247ce8ca5cc76b01e88a48c0fb3174';
+const PAYLOAD_SHA256='f331219c1118256413dd4ea22c5f8dd12687ca7eae0f69a11a790430402d2e4c';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=f331219c1118256413dd4ea22c5f8dd12687ca7eae0f69a11a790430402d2e4c';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=f331219c1118256413dd4ea22c5f8dd12687ca7eae0f69a11a790430402d2e4c';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2346,9 +2346,9 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Contrastá precio, ganancias, Brecha y tasa; simulá señales frente a mantener SPY.',
-    para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a doce meses) o <b>Ganancia pasada</b> (ganancias reportadas de cuatro trimestres, Shiller). La serie pasada se mensualiza por interpolación y se aplica con tres meses de rezago; no se mezcla con la futura.</li><li>Compra/Venta se activan al cruzar sus umbrales. La tasa elegida (T-Bill 3M o UST 1, 5 o 10 años) calcula la Brecha; la posición defensiva siempre renueva T-Bill 3M. «Óptimo» compara 10.400 combinaciones del mismo período y serie del gráfico e incluye la observación previa para detectar cruces en el borde.</li></ul>',
-    lectura:'<ul><li>El encabezado resume precio, ganancia seleccionada, P/G, E/P, Brecha y percentil histórico de la serie activa. El verde indica SPY y el rojo, Letras del Tesoro a 3 meses; flechas y triángulos muestran los cambios. El gráfico separa Precio/Ganancia arriba y Brecha/Tasa abajo. P10, P50 y P90 son referencias descriptivas de datos observados, no señales.</li><li><b>Diferencia de riqueza vs. SPY</b> es el capital adicional acumulado sobre el mismo monto inicial, luego de fricciones y dividendos netos. La diferencia anualizada se consulta al pasar el cursor; también se muestran ciclos cerrados y caída máxima. Menos de diez ciclos implica muestra insuficiente.</li></ul>',
-    premisas:'<ul><li>La ganancia futura integra Yardeni, FED/LSEG y FactSet. La pasada usa ganancias reportadas de cuatro trimestres de Shiller, interpoladas mensualmente por la fuente y desplazadas tres meses. Es una definición distinta del consenso futuro y no equivale exactamente a una serie GAAP moderna.</li><li>Las fechas se emparejan con cierres mensuales y tasas disponibles anteriores, sin anticipar datos. DTB3 se convierte de tasa de descuento a rendimiento de inversión; el backtest renueva T-Bill 3M y compara retorno total de SPY con dividendos netos. Óptimo es retrospectivo; la Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
+    para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago).</li><li>Compra/Venta se activan al cruzar sus umbrales. La tasa elegida (Letra a 3 meses o bonos del Tesoro a 1, 5 o 10 años) calcula la Brecha; la posición defensiva renueva Letras del Tesoro a 3 meses. «Óptimo» evalúa 10.400 combinaciones sobre el mismo período y serie, incluyendo la observación previa.</li></ul>',
+    lectura:'<ul><li>El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico. SPY se marca en verde y la Letra del Tesoro a 3 meses en rojo; flechas y triángulos indican operaciones. P10/P50/P90 son referencias, no señales.</li><li><b>Diferencia de riqueza vs. SPY</b> es el capital adicional acumulado sobre igual monto inicial, neto de fricciones y dividendos. También se informan diferencia anualizada, ciclos y caída máxima. Menos de 10 ciclos: muestra insuficiente.</li></ul>',
+    premisas:'<ul><li>Futura: Yardeni, FED/LSEG y FactSet. Pasada: Shiller, cuatro trimestres reportados, mensualizada y desplazada 3 meses; no equivale exactamente a una serie GAAP moderna.</li><li>Se emparejan cierres mensuales y tasas disponibles, sin anticipar datos. DTB3 se convierte de tasa de descuento a rendimiento de inversión. La posición defensiva renueva Letras del Tesoro a 3 meses. Óptimo es retrospectivo; Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
   },
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -2400,7 +2400,7 @@ function ayudaFuentes(n){
   const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'último informe FactSet'):'último informe FactSet disponible';
   return '<ul>'+
     '<li>Ganancia futura y P/G: '+factset+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+
-    '<li>Tasa de liquidez: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED DTB3 · T-Bill 3 meses')+'. La proyección de Brecha mantiene constante durante 12 meses el último rendimiento observado; no representa una curva de futuros ni un pronóstico de tasa.</li>' +
+    '<li>Tasa de liquidez: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED DTB3 · Letra del Tesoro de Estados Unidos a 3 meses')+'. La proyección de Brecha mantiene constante durante 12 meses el último rendimiento observado; no representa una curva de futuros ni un pronóstico de tasa.</li>' +
     '<li>Auditoría descargable: '+ayudaEnlace('https://github.com/maurosimeonoff/InversionRacional/blob/main/docs/ganancias_sp500_auditoria.csv','observaciones y metadatos por fecha')+'. Cobertura: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
   }
@@ -4862,7 +4862,7 @@ function optimizarParametrosSPX(){
  const inicioOptimo=SPX_RANGE.from<inicioDisponible?inicioDisponible:SPX_RANGE.from;
  const precios=spxPrecioBacktest().filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to),mercado=spxPrepararMercado('tbill3m',precios);
  if(!mercado){
-  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes de SPY y T-Bill 3M para optimizar.</div>';return;
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes de SPY y Letras del Tesoro a 3 meses para optimizar.</div>';return;
  }
  const candidatos=[],tenores=['tbill3m','1y','5y','10y'];
  for(const tenor of tenores){
