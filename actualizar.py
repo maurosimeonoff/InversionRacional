@@ -4861,6 +4861,21 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
 }
 
+/* Escala tipográfica coherente: prioridad a lectura en notebooks de 14" (1280×680). */
+@media(min-width:761px){
+  #w{font-size:15px}
+  #w .nav button{font-size:14.5px}
+  #w .nav-heading{font-size:11px;line-height:1.3}
+  #w .view>.sub,#w .sub{font-size:15px;line-height:1.4}
+  #w h2{font-size:15px}
+  #w .ctl .it,#w .ctl input[type=number],#w .ctl select{font-size:15px}
+  #w .ctl button{font-size:14px}
+  #w table,#w td{font-size:14.5px}
+  #w th{font-size:14px}
+  #w .weight-head-side>label{font-size:11.5px}
+  #w .coverage-control{font-size:11.5px}
+  #w #p1 #tableTitle small{font-size:11px}
+}
 /* Ocultar paneles inactivos incluso frente a reglas específicas con display !important. */
 #w #p1[hidden],
 #w #p2[hidden],
@@ -5514,10 +5529,11 @@ function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
   const n=Math.max(1,Number(cantidad)||labels.length||1);
   const largoMaximo=labels.reduce((m,l)=>Math.max(m,String(l).length),0);
-  const base=Math.max(9.5,Math.min(11.5,ancho/48));
-  const densidad=Math.max(.76,1-Math.max(0,n-4)*.04);
-  const largo=Math.max(.78,1-Math.max(0,largoMaximo-16)*.012);
-  return Math.max(8.2,Math.round(base*densidad*largo*10)/10);
+  // La etiqueta debe seguir siendo legible en el panel derecho de una pantalla de 14".
+  const base=Math.max(12.5,Math.min(14.5,ancho/32));
+  const densidad=Math.max(.90,1-Math.max(0,n-4)*.01);
+  const largo=Math.max(.92,1-Math.max(0,largoMaximo-16)*.004);
+  return Math.round(base*densidad*largo*10)/10;
 }
 function donutLabelMaxChars(id,labelSize){
   const ancho=$(id)?.clientWidth||320;
@@ -5534,8 +5550,8 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
     return lineas.join('<br>');
   });
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
-  textfont:{size:labelSize,color:'#D7B8FF'},
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
+  textfont:{size:labelSize,color:'#E0C9FF'},
   texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
@@ -5689,7 +5705,7 @@ function render(){
   const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25));
   const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
-  const fuenteEje=cantidad>80?9:10;
+  const fuenteEje=cantidad>80?10:11;
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
