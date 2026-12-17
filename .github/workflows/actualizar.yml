@@ -113,7 +113,21 @@ jobs:
           PY
       - name: Generar página
         if: steps.gate.outputs.skip != 'true'
-        run: python actualizar.py --refresh
+        run: |
+          for intento in 1 2; do
+            echo "Actualización completa de fuentes: intento ${intento}/2"
+            if python actualizar.py --refresh; then
+              exit 0
+            else
+              estado=$?
+            fi
+            if [ "$intento" -eq 1 ]; then
+              echo "::warning::Falló la captura completa; se reintenta una vez en 90 segundos."
+              sleep 90
+            fi
+          done
+          echo "::error::La actualización falló en los dos intentos."
+          exit "$estado"
       - name: Validar artefactos generados
         if: steps.gate.outputs.skip != 'true'
         run: |
