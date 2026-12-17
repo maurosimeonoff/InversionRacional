@@ -2505,7 +2505,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("percentil<=parametros.expensivePct", source)
         self.assertNotIn("evento.percentil<=venta", source)
         self.assertNotIn("const brechaProjection=Number.isFinite", source)
-        self.assertIn("Revisión de ganancias futuras versus informes anteriores:", source)
+        self.assertIn("Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación.", source)
         self.assertNotIn('id="spxLogToggle"', source)
         self.assertIn("ticksuffix:'%'", source)
 
