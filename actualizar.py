@@ -7305,6 +7305,7 @@ function spxNormalizarUmbrales(compra,venta,modificado='compra'){
 function valoresParametrosSPX(){
  const n=spxNormalizarUmbrales($('spxBuyThreshold').value,$('spxSellThreshold').value);
  return {buyThreshold:n.compra,sellThreshold:n.venta,
+  earningsMode:$('spxEarningsMode')?.value==='past'?'past':'forward',
   signalTenor:['tbill3m','1y','5y','10y'].includes($('spxSignalTenor').value)?$('spxSignalTenor').value:'tbill3m',
   defensiveTenor:'tbill3m',showProjection:$('spxShowProjection').value==='yes',
   statsWindow:['total','1y','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
@@ -7317,7 +7318,8 @@ function aplicarParametrosSPX(p={}){
  const n=spxNormalizarUmbrales(p.buyThreshold,p.sellThreshold);
  $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);
  $('spxSignalTenor').value=['tbill3m','1y','5y','10y'].includes(p.signalTenor)?p.signalTenor:'tbill3m';
- $('spxShowProjection').value=p.showProjection===true?'yes':'no';actualizarLimitesSPX();
+ $('spxShowProjection').value=p.showProjection===true?'yes':'no';
+ $('spxEarningsMode').value=p.earningsMode==='past'?'past':'forward';actualizarLimitesSPX();
  $('spxStatsWindow').value=['total','1y','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
  const show=p.showStats!==false;$('spxStatsToggle').classList.toggle('on',show);$('spxStatsToggle').setAttribute('aria-pressed',show?'true':'false');
 }
@@ -7336,16 +7338,16 @@ function actualizarEstadoOptimoSPX(){
 }
 function limpiarOptimoSPX(){SPX_OPTIMO_APLICADO=null;actualizarEstadoOptimoSPX();}
 function guardarPreferenciaSPX(){
- const preferencia={version:5,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()},boton=$('spxEstablecer');
+ const preferencia={version:6,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()},boton=$('spxEstablecer');
  try{localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));SPX_PREF_SAVED=preferencia;SPX_PREF_DIRTY=false;boton.disabled=true;boton.classList.remove('dirty');boton.textContent='Establecido';}
  catch(error){boton.textContent='No guardado';}
  window.setTimeout(()=>{if(boton&&boton.isConnected)actualizarEstadoPreferenciaSPX();},1600);
 }
 function restaurarPreferenciaSPX(){
  const rango=fechasDisponiblesSPX();if(!rango)return;const p=SPX_PREF_SAVED;
- if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5)){
+ if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5||p.version===6)){
   // Las preferencias anteriores guardaban percentiles; no se reinterpretan como niveles absolutos.
-  aplicarParametrosSPX(p.version===5?p:{});
+  aplicarParametrosSPX(p.version===5||p.version===6?p:{});
   if(p.period==='custom'&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.from||''))&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.to||''))){
    const desde=p.from<rango.min?rango.min:p.from>rango.max?rango.max:p.from,hasta=p.to>rango.max?rango.max:p.to<rango.min?rango.min:p.to;
    SPX_RANGE=desde<=hasta?{period:'custom',from:desde,to:hasta,initialized:true}:{period:'all',from:rango.min,to:rango.max,initialized:true};
@@ -7362,7 +7364,9 @@ function dateLabelSPX(value){
  return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'s/d';
 }
 function fechasDisponiblesSPX(){
- const fechas=[...(SPX&&SPX.series||[]).map(r=>r.date),...(SPX&&SPX.price_series||[]).map(r=>r.date)]
+ const modo=valoresParametrosSPX().earningsMode,serie=modo==='past'?(SPX&&SPX.past_series||[]):(SPX&&SPX.series||[]);
+ const minimo=serie[0]?.date||null;
+ const fechas=[...serie.map(r=>r.date),...(SPX&&SPX.price_series||[]).filter(r=>!minimo||r.date>=minimo).map(r=>r.date)]
   .filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(String(f||''))).sort();
  return fechas.length?{min:fechas[0],max:fechas[fechas.length-1]}:null;
 }
@@ -7637,9 +7641,10 @@ function spxBuscarFechaAnterior(filas,fecha){
  while(lo<hi){const mid=(lo+hi)>>1;if(filas[mid].date<=fecha)lo=mid+1;else hi=mid;}
  return lo>0?filas[lo-1]:null;
 }
-function spxPrepararEventos(tenor,historico=false){
+function spxPrepararEventos(tenor,historico=false,modo=valoresParametrosSPX().earningsMode){
  const clave=tenor==='tbill3m'?'series_tbill3m':tenor==='1y'?'series_ust1y':tenor==='5y'?'series_ust5y':'series_ust10y';
- return (SPX.brecha_band&&SPX.brecha_band[clave]||[])
+ const banda=modo==='past'?SPX.past_brecha_band:SPX.brecha_band;
+ return (banda&&banda[clave]||[])
   .filter(f=>f&&f.date&&f.brecha_pp!==null&&f.brecha_pp!==undefined&&f.brecha_pp!==''&&Number.isFinite(Number(f.brecha_pp)))
   .map(f=>({date:f.date,brecha:Number(f.brecha_pp),source:f.source||'',quality:f.quality||''}))
   .sort((a,b)=>a.date.localeCompare(b.date));
@@ -7753,7 +7758,7 @@ function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
  if(ventaAbierta)detalle.push({venta:ventaAbierta,compra:precios[ultimo].date,cierreFinal:true});
  const cagrEstrategia=(Math.pow(patrimonio,365.25/dias)-1)*100;
  const cagrSPY=(Math.pow(referencia,365.25/dias)-1)*100;
- return {diferencial:(relativo-1)*100,deltaCagrPP:cagrEstrategia-cagrSPY,cagrEstrategia,cagrSPY,
+ return {diferencial:(patrimonio-referencia)*100,diferencialRelativo:(relativo-1)*100,deltaCagrPP:cagrEstrategia-cagrSPY,cagrEstrategia,cagrSPY,
   maxDrawdownEstrategia:maxCaida(serieEstrategia),maxDrawdownSPY:maxCaida(serieSPY),
   operaciones,diasBonos,cambios,detalle,estadoFinal:estado};
 }
@@ -7770,7 +7775,8 @@ function spxCagr(inicio,fin,fechaInicio,fechaFin){
 function spxRetornosAnualizados(tenor='tbill3m'){
  const dentro=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
  const precios=spxPrecioBacktest().filter(dentro).sort((a,b)=>a.date.localeCompare(b.date));
- const ganancias=(SPX.series||[]).filter(r=>dentro(r)&&Number(r.eps)>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const serieActiva=valoresParametrosSPX().earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
+ const ganancias=serieActiva.filter(r=>dentro(r)&&Number(r.eps)>0).sort((a,b)=>a.date.localeCompare(b.date));
  const mercado=spxPrepararMercado('tbill3m',precios);
  const ip=precios.length-1,ie=ganancias.length-1,ib=mercado?mercado.precios.length-1:-1;
  const p=ip>0?spxCagr(precios[0].value,precios[ip].value,precios[0].date,precios[ip].date):NaN;
@@ -10579,7 +10585,8 @@ def procesar_datos_sp500(update_error=None):
         past_frame = pd.merge_asof(past_frame.sort_values("fecha"), tasas_past, on="fecha", direction="backward", tolerance=pd.Timedelta(days=5))
         for plazo in ("1y", "5y", "10y"):
             past_frame[f"brecha_ust{plazo}_pp"] = past_frame["eps"] / past_frame["price"] * 100 - past_frame[f"ust{plazo}_pct"]
-        past_series = past_frame.drop(columns=["fecha"]).where(pd.notna(past_frame), None).to_dict(orient="records")
+        past_frame = past_frame.drop(columns=["fecha"]).astype(object)
+        past_series = past_frame.where(pd.notna(past_frame), None).to_dict(orient="records")
         past_brecha_band = construir_banda_brecha_sp500(past_series, tasas_banda)
     decomposition = descomponer_precio_eps_pg_sp500(series)
     ust1y_series, ust5y_series, ust10y_series, tbill3m_series = [], [], [], []
