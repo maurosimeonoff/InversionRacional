@@ -10445,6 +10445,8 @@ def procesar_datos_sp500(update_error=None):
     numeric = ["sp500_price", "forward_pe", "target_price_12m", "ret_12m_price_pct", "g_cy0", "g_cy1", "target_return_gap_pp"]
     for column in numeric:
         df[column] = pd.to_numeric(df[column], errors="coerce")
+    # EPS trailing publicado por FactSet; los faltantes permanecen ausentes.
+    df["sp500_actual_eps"] = pd.to_numeric(df.get("sp500_actual_eps", pd.Series(np.nan, index=df.index)), errors="coerce")
     df = df.dropna(subset=["fecha"]).copy()
     bad_price = (
         df["target_price_12m"].notna()
@@ -10512,6 +10514,18 @@ def procesar_datos_sp500(update_error=None):
     series, price_series, pe_historical = compilar_historico_ganancias_sp500(df, df)
     if not series or not price_series:
         return {"error": "No se pudo compilar la base histórica de ganancias esperadas.", "metrics": {}, "series": []}
+    # Ganancia pasada: EPS trailing observado, con cobertura irregular; no se interpola.
+    past_df = (df.dropna(subset=["sp500_actual_eps", "sp500_price"])
+        .loc[(df["sp500_actual_eps"] > 0) & (df["sp500_price"] > 0)]
+        .sort_values(["wk_end", "fecha_efectiva", "fecha"])
+        .drop_duplicates("wk_end", keep="last").sort_values("fecha_efectiva"))
+    past_series = [{
+        "date": row.fecha_efectiva.strftime("%Y-%m-%d"), "report_date": row.fecha.strftime("%Y-%m-%d"),
+        "price": float(row.sp500_price), "eps": float(row.sp500_actual_eps),
+        "pe": float(row.sp500_price / row.sp500_actual_eps), "source": "FactSet",
+        "definition": "Ganancia por acción trailing reportada por FactSet",
+        "frequency": "semanal / bi-semanal", "quality": "observado · sin completar faltantes",
+    } for row in past_df.itertuples(index=False)]
     if not os.path.isfile(SP500_DIVIDENDOS_CSV):
         raise RuntimeError("Falta el histórico de dividendos Shiller para completar el retorno total previo a SPY.")
     dividendos = pd.read_csv(SP500_DIVIDENDOS_CSV)
@@ -10552,6 +10566,21 @@ def procesar_datos_sp500(update_error=None):
     valuation_band = construir_banda_pg_forward_sp500(series, current_eps)
     tasas_banda = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
     brecha_band = construir_banda_brecha_sp500(series, tasas_banda)
+    # Empareja el EPS trailing con tasas publicadas previas, sin interpolar ni arrastrar más de cinco días.
+    past_brecha_band = {"series_ust1y": [], "series_ust5y": [], "series_ust10y": [], "series_tbill3m": []}
+    if past_series and not tasas_banda.empty and {"fecha", "ust1y_pct", "ust5y_pct", "ust10y_pct", "tbill3m_pct"}.issubset(tasas_banda.columns):
+        past_frame = pd.DataFrame(past_series)
+        past_frame["fecha"] = pd.to_datetime(past_frame["date"], errors="coerce")
+        tasas_past = tasas_banda.copy()
+        tasas_past["fecha"] = pd.to_datetime(tasas_past["fecha"], errors="coerce")
+        for campo in ("ust1y_pct", "ust5y_pct", "ust10y_pct", "tbill3m_pct"):
+            tasas_past[campo] = pd.to_numeric(tasas_past[campo], errors="coerce")
+        tasas_past = tasas_past.dropna(subset=["fecha"]).sort_values("fecha")
+        past_frame = pd.merge_asof(past_frame.sort_values("fecha"), tasas_past, on="fecha", direction="backward", tolerance=pd.Timedelta(days=5))
+        for plazo in ("1y", "5y", "10y"):
+            past_frame[f"brecha_ust{plazo}_pp"] = past_frame["eps"] / past_frame["price"] * 100 - past_frame[f"ust{plazo}_pct"]
+        past_series = past_frame.drop(columns=["fecha"]).where(pd.notna(past_frame), None).to_dict(orient="records")
+        past_brecha_band = construir_banda_brecha_sp500(past_series, tasas_banda)
     decomposition = descomponer_precio_eps_pg_sp500(series)
     ust1y_series, ust5y_series, ust10y_series, tbill3m_series = [], [], [], []
     if os.path.isfile(SP500_UST10Y_CSV):
@@ -10753,7 +10782,8 @@ def procesar_datos_sp500(update_error=None):
         "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
         "to": latest_date.strftime("%d/%m/%Y"),
         "count": len(series), "updated": checked_date, "metrics": metrics,
-        "series": series, "price_series": price_series,
+        "series": series, "past_series": past_series, "price_series": price_series,
+        "brecha_band": brecha_band, "past_brecha_band": past_brecha_band,
         "ust1y_series": ust1y_series, "ust5y_series": ust5y_series, "ust10y_series": ust10y_series, "tbill3m_series": tbill3m_series,
         "brecha_band": brecha_band, "projection": projection,
         "brecha_projection": brecha_projection, "forward_curve": curva_forward, "pairs": pairs,
