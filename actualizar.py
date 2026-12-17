@@ -6852,10 +6852,10 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'noticias'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
-function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;if(p===RUTA_BASE+'termometro'||p===RUTA_BASE+'cables'){history.replaceState(null,'',RUTA_BASE+'noticias'+location.search+location.hash);return 7;}for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
+function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
 const entradaDirectaPrivados=rutaNumero()===4;
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
 const botonReintentoComparativa=$('cmpRetry');
@@ -6899,7 +6899,7 @@ function programarComparativaVisible(redibujar=true){
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,4,5,6,7]){
+  for(const i of [1,2,4,5,6]){
     const activo=i===n,boton=$('nav'+i),panel=$('p'+i);
     panel.hidden=!activo;
     panel.style.removeProperty('display');
@@ -7290,9 +7290,7 @@ function renderSPX(){
 
  
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
- const pLectura=valoresParametrosSPX(),bLectura=Number(m.brecha_pp);
- const categoria=Number.isFinite(bLectura)?bLectura<=pLectura.sellThreshold?'bajo umbral de venta':bLectura>=pLectura.buyThreshold?'sobre umbral de compra':'entre umbrales':'s/d';
- $('spxSummary').textContent='Precio '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1);
+  $('spxSummary').textContent='Precio '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1);
  if(meta.series&&meta.series.length){
   if(!SPX_RANGE.initialized)restaurarPreferenciaSPX();else sincronizarFechasSPX();
   drawSPX();
