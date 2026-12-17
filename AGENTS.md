@@ -1,16 +1,15 @@
 # Reglas de trabajo de Inversión Racional
 
 ## Fuente de verdad
-- La aplicación se genera desde `actualizar.py`; la lógica de Narrativa vive en `narrativa.py`.
+- La aplicación se genera desde `actualizar.py`; los datos, la interfaz y la ayuda se mantienen junto con su método de cálculo.
 - Nunca editar a mano `docs/index.html`, `docs/ultima_publicacion.json` ni otros artefactos generados.
 - Mantener compatibilidad con Colab y los flujos existentes antes de dividir plantillas o cambiar la arquitectura.
 - No agregar históricos, cachés ni consultas externas persistentes si no aportan una mejora verificable.
 
-## Narrativa
-- La captura de noticias es independiente del proceso financiero y se ejecuta desde .github/workflows/actualizar-narrativa.yml.
-- Mantener la lógica de fuentes, filtros, agrupación, traducción y termómetro en narrativa.py; no volver a acoplarla a la descarga de SPY/QQQ/BRK ni a la publicación visual.
-- El histórico es móvil y efímero: máximo 30 días, 300 observaciones y 180 KB. Guardar titulares breves, fechas, palabras clave y fuentes; nunca cuerpos completos ni resúmenes de artículos.
-- La interfaz se genera desde actualizar.py; los artefactos de docs/ no se editan manualmente. Los cambios de navegación deben tener una prueba de navegador que haga clic y confirme el panel visible y sus datos.
+## Ayuda y documentación de pantallas
+- Antes de implementar cualquier cambio funcional o visual, actualizar la entrada correspondiente de `AYUDA_PANTALLAS` en `actualizar.py` y la documentación metodológica de la pantalla afectada.
+- La ayuda debe describir los controles, cálculos, fuentes y limitaciones que realmente se publican.
+- La ayuda, la documentación y la implementación se validan y publican en el mismo cambio.
 
 ## Cambios y pruebas
 - Implementar cambios acotados al pedido; no abrir issues, PR ni auditorías adicionales salvo que se soliciten.

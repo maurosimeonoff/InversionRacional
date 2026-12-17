@@ -617,14 +617,21 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rightAxis:g._fullLayout.yaxis2?.title?.text||'',
                 summary:document.getElementById('spxSummary')?.textContent||'',
                 efficiency:document.getElementById('spxEfficiency')?.innerText||'',
-                gapCount:b?.x?.length||0
+                gapCount:b?.x?.length||0,
+                lowerAxis:g._fullLayout.xaxis2?.matches||'',
+                upperDomain:g._fullLayout.yaxis?.domain||[],
+                lowerDomain:g._fullLayout.yaxis2?.domain||[],
+                emptyError:document.getElementById('spxError')?.hidden===true
             };
         }""")
-        self.assertGreaterEqual(datos["first"], "2021-01-01", datos)
+        self.assertGreaterEqual(datos["first"], "1979-04-30", datos)
         self.assertGreater(datos["count"], 50, datos)
         self.assertGreater(datos["gapCount"], 50, datos)
         self.assertEqual(datos["axis"], "Precio y ganancia", datos)
-        self.assertEqual(datos["rightAxis"], "Brecha / Tasa", datos)
+        self.assertEqual(datos["rightAxis"], "Brecha y tasa", datos)
+        self.assertEqual(datos["lowerAxis"], "x", datos)
+        self.assertGreater(datos["upperDomain"][0], datos["lowerDomain"][1])
+        self.assertTrue(datos["emptyError"], datos)
         self.assertIn("Ganancia pasada", datos["summary"])
         self.assertIn("Diferencia de riqueza vs. SPY", datos["efficiency"])
 
@@ -1366,8 +1373,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["brechaScale"], "linear", datos)
         self.assertEqual(datos["rateScale"], "linear", datos)
         self.assertEqual(datos["rateAxis"], "y2", datos)
-        self.assertEqual(datos["rateTickFormat"], ".0f", datos)
-        self.assertEqual(datos["rateAxisTitle"], "Brecha / Tasa", datos)
+        self.assertEqual(datos["rateTickFormat"], ",.0f", datos)
+        self.assertEqual(datos["rateAxisTitle"], "Brecha y tasa", datos)
         self.assertFalse(datos["hasThirdRightAxis"], datos)
         self.assertEqual(datos["hovermode"], "closest", datos)
         self.assertTrue(datos["xSpike"] and datos["ySpike"] and datos["y2Spike"], datos)

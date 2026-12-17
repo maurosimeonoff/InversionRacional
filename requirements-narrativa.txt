@@ -1,3 +1,0 @@
-requests
-transformers<5
-sentencepiece

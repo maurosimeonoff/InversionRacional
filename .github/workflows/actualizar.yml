@@ -138,9 +138,6 @@ jobs:
           assert ganancias.is_file() and ganancias.stat().st_size > 10, "Auditoría de Ganancias ausente"
           with ganancias.open(encoding="utf-8-sig", newline="") as archivo:
               assert next(csv.reader(archivo), []), "Auditoría de Ganancias sin encabezado"
-          narrativa = Path("docs/narrativa.json")
-          if narrativa.is_file():
-              json.loads(narrativa.read_text(encoding="utf-8"))
           meta = datos.get("meta", {})
           fuentes = meta.get("fuentes", {})
           requeridas = (
@@ -175,7 +172,7 @@ jobs:
               "factset": datos.get("SPX", {}).get("latest"),
               "validacion": "fechas efectivas y vigencia comprobadas",
           }, ensure_ascii=False, indent=2))
-          print("Artefactos generados: HTML, payload, auditoría y narrativa validados.")
+          print("Artefactos generados: HTML, payload y auditoría validados.")
           PY
       - name: Publicar cambios
         if: steps.gate.outputs.skip != 'true'
@@ -185,10 +182,11 @@ jobs:
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git rm -q --ignore-unmatch .github/refresh-now  # elimina el disparador excepcional tras ejecutarlo
           git rm -q --ignore-unmatch data/ultima_publicacion.json  # el caché vive en docs/ y también es el payload público
-          # Docs contiene artefactos generados (HTML, payload comprimido, auditoría y narrativa).
-          git add -A docs/
+          # Publicar solo artefactos financieros generados y versionados.
+          git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
+          git rm -q --ignore-unmatch docs/narrativa.json
           # Incluir también la curva Treasury: se modifica durante cada refresco de tasas.
-          git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json
+          git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json data/sp500_shiller_earnings.csv
           if [ -s data/sp500_forward_pe_lseg.csv ]; then git add data/sp500_forward_pe_lseg.csv; fi
           git commit -m "Actualización automática $(date -u +%F)" || echo "Sin cambios"
           echo "Estado después del commit:"

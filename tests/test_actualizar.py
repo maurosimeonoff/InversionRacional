@@ -421,7 +421,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["operaciones"], 1)
         self.assertEqual([x["estado"] for x in datos["cambios"]], ["BONO", "SPY"])
         self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-02", "2020-01-04"])
-        esperado = (0.9 * (1 - 0.001815) ** 4 - 1) * 100
+        esperado = (0.9 * 1.05 * (1 - 0.001815) ** 4 - 1.05) * 100
         self.assertAlmostEqual(datos["diferencial"], esperado, places=9)
         self.assertEqual(datos["detalle"], [{"venta": "2020-01-02", "compra": "2020-01-04"}])
 
@@ -579,7 +579,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["estado"], "BONO")
-        self.assertAlmostEqual(datos["diferencial"], (1.02 / 1.10 - 1) * 100, places=9)
+        self.assertAlmostEqual(datos["diferencial"], (1.02 - 1.10) * 100, places=9)
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test pre-SPY net dividends")
@@ -672,16 +672,17 @@ class GananciasEficienciaTests(unittest.TestCase):
         inicio_optimo=source.index("function optimizarParametrosSPX")
         fin_optimo=source.index("function resizeSPX",inicio_optimo)
         self.assertNotIn("brechaProjection", source[inicio_optimo:fin_optimo])
-        self.assertIn("inicioOptimo=SPX_RANGE.from<'1988-01-01'?'1988-01-01':SPX_RANGE.from", source)
-        self.assertIn("SPX_OOS=spxValidarFueraMuestra(preciosCompletos.filter(r=>r.date>='1988-01-01'))", source)
-        self.assertIn("const serie=spxPrepararEventos(tenor,true).filter(r=>r.date>=inicioOptimo)", source)
+        self.assertIn("const serieActiva=parametros.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[])", source)
+        self.assertIn("SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode)", source)
+        self.assertIn("const cruces=spxCrearSenalesCruce(muestra,compra,venta).filter", source)
+        self.assertIn("spxPrepararEventos(tenor,true,parametros.earningsMode)", source)
         for corte in ("1999-12-31", "2006-12-31", "2013-12-31"):
             self.assertIn(corte, source)
         self.assertIn("const candidatos=[],tenores=['tbill3m','1y','5y','10y']", source)
         self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
         self.assertNotIn("MIN_OPERACIONES", source)
         self.assertNotIn("diferencialMedio", source)
-        self.assertIn("celda('Diferencia anualizada vs. SPY'", source)
+        self.assertIn("<span>Diferencia de riqueza vs. SPY</span>", source)
         self.assertIn("maxDrawdownEstrategia", source)
         self.assertIn("deltaCagrPP", source)
         self.assertNotIn("Diferencial compuesto medio por operación", source)
@@ -693,8 +694,9 @@ class GananciasEficienciaTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn('id="spxOptimo"', source)
         self.assertIn('id="spxEfficiency"', source)
-        self.assertIn("Diferencia anualizada vs. SPY", source)
-        self.assertIn("Caída máxima mensual · estrategia / SPY", source)
+        self.assertIn("Diferencia de riqueza vs. SPY", source)
+        self.assertIn("Diferencia anualizada vs. SPY:", source)
+        self.assertIn("Caída máxima · estrategia / SPY", source)
         self.assertIn("function spxFmtPct1", source)
         self.assertIn("Muestra insuficiente: menos de 10 ciclos cerrados", source)
         self.assertIn("deltaCagrPP", source)
@@ -719,6 +721,38 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertNotIn("SPX.price_series", funcion)
         self.assertIn("S&P 500 total", source)
 
+
+
+class GananciaPasadaShillerTests(unittest.TestCase):
+
+    def test_shiller_usa_rezago_de_tres_meses_y_cierre_del_mes_efectivo(self):
+        historico = pd.DataFrame([
+            {"fecha": "1979-01-01", "eps": 12.5},
+            {"fecha": "1979-02-01", "eps": 12.8},
+        ])
+        precios = pd.DataFrame([
+            {"fecha": "1979-04-01", "fecha_cierre": "1979-04-30", "precio": 101.0},
+            {"fecha": "1979-05-01", "fecha_cierre": "1979-05-31", "precio": 102.0},
+        ])
+        serie = app.construir_serie_pasada_shiller_sp500(historico, precios)
+        self.assertEqual([x["date"] for x in serie], ["1979-04-30", "1979-05-31"])
+        self.assertEqual(serie[0]["report_date"], "1979-01-01")
+        self.assertEqual(serie[0]["source"], "Shiller")
+        self.assertAlmostEqual(serie[0]["eps"], 12.5)
+        self.assertAlmostEqual(serie[0]["pe"], 101.0 / 12.5)
+        self.assertIn("tres meses", serie[0]["quality"])
+
+    def test_tbill_no_duplica_la_columna_ya_emparejada_en_shiller(self):
+        serie = [{
+            "date": "2020-04-30", "source": "Shiller", "price": 100.0, "eps": 4.0,
+            "tbill3m_pct": 1.5, "ust1y_pct": 1.0, "ust5y_pct": 1.2, "ust10y_pct": 1.4,
+            "brecha_ust1y_pp": 3.0, "brecha_ust5y_pp": 2.8, "brecha_ust10y_pp": 2.6,
+            "quality": "rezago de tres meses",
+        }]
+        tasas = pd.DataFrame([{"fecha": "2020-04-30", "tbill3m_pct": 1.5}])
+        salida = app.construir_banda_brecha_sp500(serie, tasas)
+        self.assertEqual(len(salida["series_tbill3m"]), 1)
+        self.assertAlmostEqual(salida["series_tbill3m"][0]["brecha_pp"], 2.5)
 
 
 class SectoresGICSTests(unittest.TestCase):
@@ -2437,7 +2471,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("name:'Precio'", source)
-        self.assertIn("name:'Ganancia futura'", source)
+        self.assertIn("name:p.earningsMode==='past'?'Ganancia pasada':'Ganancia futura'", source)
         self.assertIn("name:'Venta ≤ '+spxSigned(p.sellThreshold,1)", source)
         self.assertIn("name:'Compra ≥ '+spxSigned(p.buyThreshold,1)", source)
         self.assertIn("name:'Brecha'", source)
@@ -2449,10 +2483,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="spxStatsWindow"', source)
         self.assertIn('id="spxStatsToggle"', source)
         self.assertIn("yaxis2:{type:'linear'", source)
-        self.assertIn("title:{text:'Brecha / tasa (%)'", source)
-        self.assertIn("tickformat:'.0f'", source)
+        self.assertIn("title:{text:'Brecha y tasa'", source)
+        self.assertIn("tickformat:',.0f'", source)
         self.assertNotIn("yaxis3:{type:'linear'", source)
-        self.assertIn("yaxis:'y2',legendgroup:'tasa'", source)
+        self.assertIn("xaxis:'x2',yaxis:'y2',legendgroup:'tasa'", source)
+        self.assertIn("xaxis2:{type:'date'", source)
+        self.assertIn("domain:[0.40,1]", source)
+        self.assertIn("dtick:2", source)
         self.assertIn("Los percentiles son estadísticos de observaciones reales", source)
         self.assertIn("hovertemplate:'Brecha · %{x|%d/%m/%Y}: %{y:.2f}%", source)
         self.assertIn("zeroline:true", source)
@@ -3529,7 +3566,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
         for campo in ("para", "lectura", "premisas"):
             listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
-            self.assertEqual(len(listas), 6)
+            self.assertEqual(len(listas), 5)
             for lista in listas:
                 self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
