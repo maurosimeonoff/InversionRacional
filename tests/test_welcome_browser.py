@@ -208,6 +208,29 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
+    def test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        encabezado = page.locator(".nav-heading-link")
+        self.assertEqual(encabezado.inner_text(), "Berkshire Hathaway")
+        self.assertEqual(encabezado.get_attribute("href"), "https://www.berkshirehathaway.com/")
+        self.assertEqual(page.locator("#nav4").locator("xpath=..").get_attribute("class"), "nav-group")
+        self.assertEqual(page.locator("#nav5").locator("xpath=..").get_attribute("class"), "nav-group")
+        self.assertFalse(page.get_by_text("Mercado", exact=True).count())
+
+        simbolo = page.locator("#tf tbody a.ticker-ir").first
+        simbolo.wait_for(state="visible", timeout=5000)
+        url_antes = page.url
+        simbolo.click()
+        page.wait_for_function(
+            "() => document.getElementById("nav4")?.getAttribute("aria-selected") === "true'",
+            timeout=3000,
+        )
+        self.assertEqual(page.url, url_antes)
+        self.assertTrue(page.locator("#p4").is_visible())
+
     def test_animacion_oraculo_permanece_visible_al_menos_1_8_segundos(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
