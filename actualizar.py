@@ -2653,7 +2653,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             """<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}
 /* Tokens visuales Accenture sobre tema oscuro */
 #w{--bg:#08070D;--sf:#15111E;--bd:#30283E;--tx:#FFFFFF;--t2:#D4CCDE;--t3:#A2A2A0;--ac:#A100FF;--active:#A100FF;--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;--gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;grid-template-columns:158px minmax(0,1fr);gap:10px;padding:10px}
-#w .nav{padding:13px 8px}#w .brand{font-size:22px;padding:4px 8px 15px}#w .nav-heading{font-size:10px;line-height:1.25}
+#w .nav{padding:13px 8px}#w .brand{font-size:22px;padding:4px 8px 15px}#w .nav-heading{font-size:10px;line-height:1.25}#w .nav-heading-link{display:block;color:inherit;text-decoration:none;cursor:pointer}#w .nav-heading-link:hover{color:#D5A9FF}
 #w .nav-bottom{margin-top:7px;padding-top:0;border:0}#w .nav-bottom button{justify-content:flex-start;text-align:left}
 #w .nav-bottom .music-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;border:1px solid rgba(166,157,180,.2);border-radius:8px;background:#15111E;color:#D4CCDE;padding:9px 10px;font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;transition:background .08s,border-color .08s,color .08s}
 #w .nav-bottom .music-toggle .nav-icon{width:16px;height:16px;flex:0 0 16px}
