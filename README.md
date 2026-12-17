@@ -89,8 +89,8 @@ El índice de retorno total se construye con `Close` ajustado por splits y distr
 | `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
 | `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
 | `.github/workflows/backfill-factset.yml` | Backfill histórico manual en tandas pequeñas; se detiene ante HTTP 429 |
-| `data/sp500_forward_eps_full.csv` | Informes FactSet; la pantalla usa solo precio, EPS forward y P/E forward. Las columnas trailing heredadas no se utilizan |
-| `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md` | Regla visual continua y metadatos obligatorios de auditoría |
+| `data/sp500_forward_eps_full.csv` | Informes FactSet; se usan precio y EPS forward para la serie futura, y EPS trailing reportado solo donde existe para la serie pasada |
+| `data/PRESENTACION_Y_AUDITORIA_GANANCIAS.md` | Regla visual, metodología, límites de cobertura y metadatos de auditoría |
 | `docs/ganancias_sp500_auditoria.csv` | Exportación descargable con todas las observaciones de Ganancias, unidades explícitas y metadatos de auditoría |
 | `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
 | `data/sp500_factset_backfill_checks.csv` y `data/sp500_factset_backfill_state.json` | Auditoría del backfill histórico, pendientes HTTP y cursor reanudable |
@@ -112,3 +112,8 @@ La compresión se genera en cada publicación desde el mismo payload validado. E
 
 ## Puesta en marcha (una sola vez)
 Settings → Pages → *Deploy from a branch* → `main`, carpeta `/docs`. Settings → Actions → General → *Read and write permissions*. Luego Actions → *Actualizar cartera global* → **Run workflow**.
+
+
+## Regla obligatoria para cambios de interfaz
+
+Antes de implementar o publicar cualquier cambio funcional o visual de una pantalla, actualizar su sección correspondiente en `AYUDA_PANTALLAS` de `actualizar.py` y la documentación metodológica aplicable. La ayuda debe describir los controles, cálculos, fuentes y limitaciones que realmente estén publicados. La actualización de ayuda forma parte del mismo cambio y debe validarse junto con la pantalla.
