@@ -79,8 +79,7 @@ jobs:
           T=test_welcome_browser.TestWelcomeBrowser
           python -m unittest -v \
             $T.test_mide_pintado_y_primera_vista_utilizable \
-            $T.test_narrativa_retirada_y_ganancia_pasada_disponible \
-            $T.test_pantallas_principales_arrancan_sin_servicio_de_noticias \
+            $T.test_ganancia_pasada_disponible_y_sin_proyecciones \
             $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
             $T.test_comparativa_muestra_reintento_y_recupera_el_grafico \
@@ -156,8 +155,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
 
-          git rm -q --ignore-unmatch docs/narrativa.json
-          git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
+                    git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
           git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_price_monthly.csv data/sp500_shiller_earnings.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv
 
           if git diff --cached --quiet; then
