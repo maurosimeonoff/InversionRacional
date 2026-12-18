@@ -6147,7 +6147,7 @@ function metricasSerie(o,inicio,fin){
     for(let i=desde;i<=fin;i++){const v=p[i];if(v>pk)pk=v;const caida=(v/pk-1)*100;if(caida<mdd)mdd=caida;}
     dist=pk>0?Math.max(0,(pk/p[fin]-1)*100):NaN;
   }
-  return {tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd,mdd:mdd,dist:dist,
+  return {tot:tot*100,ann:ann*100,retorno:(dias>=30?ann:tot)*100,vol:vol*100,dsd:dsd,mdd:mdd,dist:dist,
     rr:rr,start:desde,n:fin-desde,dias:dias};
 }
 function stats(keys,a,b,ref,anchors){
@@ -7264,15 +7264,7 @@ conectarControlesSPX();
 function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
  err.hidden=!meta.error;err.textContent=meta.error||'';
- const cierre=meta.latest||'s/d',informe=meta.report_date||cierre;
- const fuente=/^https:\/\/advantage\.factset\.com\/hubfs\/Website\/Resources%20Section\/Research%20Desk\/Earnings%20Insight\/EarningsInsight_\d{6}[AB]?\.pdf$/.test(String(meta.source_url||''))
-  ?' · <a href="'+meta.source_url+'" target="_blank" rel="noopener">PDF FactSet</a>':'';
- const tipoFecha=meta.market_date_verified?'Cierre de mercado ':'Fecha del informe ';
- $('spxSubtitle').innerHTML=(meta.latest
-  ?tipoFecha+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
-  :'Datos no disponibles')+fuente;
-
- 
+ $('spxSubtitle').textContent='';
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
   $('spxSummary').textContent='Precio '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1);
  if(meta.series&&meta.series.length){
