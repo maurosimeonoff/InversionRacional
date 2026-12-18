@@ -4883,7 +4883,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .stats-overlay #cs{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;letter-spacing:-.015em}
 /* El anillo de distribución del Óptimo no anima ni se redimensiona dos veces. */
 #w #p2 #optWeightDonut,#w #p2 #optWeightDonut .main-svg{animation:none!important;transition:none!important;transform:none!important}
-/* Ganancias: la tarjeta absorbe el alto libre; el gráfico crece con el viewport (14–22 pulgadas). */
+/* Ganancias: tarjeta compacta; el gráfico absorbe el alto libre del viewport (14–22 pulgadas). */
 #w #p6 .spx-card{flex:0 0 auto!important;min-height:0!important;gap:3px!important;padding:5px 7px!important}
 #w #p6 .spx-controls{margin-bottom:0!important}
 #w #p6 #spxCombined{flex:1 1 0!important;height:0!important;min-height:0!important;width:100%!important}
