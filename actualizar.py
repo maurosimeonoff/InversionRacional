@@ -2757,31 +2757,6 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 /* Evita que las reglas responsive de Comparativa muestren una pestaña inactiva. */
 #w #p2[style*="display: none"]{display:none!important}
 
-/* Sistema espacial transversal: 8 px (≈2 mm) entre componentes y dentro de cada panel. */
-#w{--ir-space:8px;--ir-inset:8px}
-#w .pages{padding:8px!important}
-#w #p1>.gr{gap:var(--ir-space)!important;margin-top:var(--ir-space)!important}
-#w #p1>.gr>div{padding:var(--ir-inset)!important;border-radius:8px!important}
-#w #p1>.sc{margin-top:var(--ir-space)!important;border:1px solid #30283E!important;border-radius:8px!important;overflow:auto!important}
-/* Comparativa: una sola línea para fecha, prueba y duración. */
-#w #p2 .stats-overlay #cs{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;letter-spacing:-.015em}
-/* El anillo de distribución del Óptimo no anima ni se redimensiona dos veces. */
-#w #p2 #optWeightDonut,#w #p2 #optWeightDonut .main-svg{animation:none!important;transition:none!important;transform:none!important}
-/* Ganancias: la tarjeta absorbe el alto libre; el gráfico crece con el viewport (14–22 pulgadas). */
-#w #p6 .spx-card{flex:1 1 0!important;min-height:0!important;gap:3px!important;padding:5px 7px!important}
-#w #p6 .spx-controls{margin-bottom:0!important}
-#w #p6 #spxCombined{flex:1 1 0!important;height:0!important;min-height:0!important;width:100%!important}
-#w #p6 .spx-efficiency{padding:4px 6px!important}
-#w #p6 .spx-oos{min-width:0!important}
-#w #p6 .spx-oos b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-@media(max-width:760px){
- #w .pages{padding:7px 4px!important}
- #w #p1>.gr{gap:8px!important}
- #w #p1>.gr>div{border-radius:8px!important}
- #w #p1>.sc{margin-top:8px!important}
- #w #p6 .spx-card{flex:0 0 auto!important;min-height:0!important}
- #w #p6 #spxCombined{height:clamp(300px,58dvh,620px)!important;min-height:300px!important;flex:0 0 auto!important}
-}
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -4898,6 +4873,31 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p6[hidden],
 #w #p7[hidden]{display:none!important}
 
+/* Sistema espacial transversal: 8 px (≈2 mm) entre componentes y dentro de cada panel. */
+#w{--ir-space:8px;--ir-inset:8px}
+#w .pages{padding:8px!important}
+#w #p1>.gr{gap:var(--ir-space)!important;margin-top:var(--ir-space)!important}
+#w #p1>.gr>div{padding:var(--ir-inset)!important;border-radius:8px!important}
+#w #p1>.sc{margin-top:var(--ir-space)!important;border:1px solid #30283E!important;border-radius:8px!important;overflow:auto!important}
+/* Comparativa: una sola línea para fecha, prueba y duración. */
+#w #p2 .stats-overlay #cs{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;letter-spacing:-.015em}
+/* El anillo de distribución del Óptimo no anima ni se redimensiona dos veces. */
+#w #p2 #optWeightDonut,#w #p2 #optWeightDonut .main-svg{animation:none!important;transition:none!important;transform:none!important}
+/* Ganancias: la tarjeta absorbe el alto libre; el gráfico crece con el viewport (14–22 pulgadas). */
+#w #p6 .spx-card{flex:1 1 0!important;min-height:0!important;gap:3px!important;padding:5px 7px!important}
+#w #p6 .spx-controls{margin-bottom:0!important}
+#w #p6 #spxCombined{flex:1 1 0!important;height:0!important;min-height:0!important;width:100%!important}
+#w #p6 .spx-efficiency{padding:4px 6px!important}
+#w #p6 .spx-oos{min-width:0!important}
+#w #p6 .spx-oos b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+@media(max-width:760px){
+ #w .pages{padding:7px 4px!important}
+ #w #p1>.gr{gap:8px!important}
+ #w #p1>.gr>div{border-radius:8px!important}
+ #w #p1>.sc{margin-top:8px!important}
+ #w #p6 .spx-card{flex:0 0 auto!important;min-height:0!important}
+ #w #p6 #spxCombined{height:clamp(300px,58dvh,620px)!important;min-height:300px!important;flex:0 0 auto!important}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -6106,7 +6106,7 @@ const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function formatoTramoComparativa(desde,hasta){
   const dias=(TS[hasta]-TS[desde])/864e5;
-  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+' años';
+  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+'\u00a0años';
 }
 function fm(v,d,u,sg){if(v===Infinity)return '∞';if(v===-Infinity)return '−∞';if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
