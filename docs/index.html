@@ -2207,7 +2207,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <article class="modelo-card"><header><b>2 años</b><span id="modeloN2"></span></header><div id="modeloChart2" class="modelo-chart" role="img" aria-label="Regresiones a dos años por fase"></div><div id="modeloStats2" class="modelo-stats"></div></article>
   <article class="modelo-card"><header><b>3 años</b><span id="modeloN3"></span></header><div id="modeloChart3" class="modelo-chart" role="img" aria-label="Regresiones a tres años por fase"></div><div id="modeloStats3" class="modelo-stats"></div></article>
  </div>
- <p class="modelo-footnote">Cada fase usa cierres de diciembre separados por el horizonte completo. Para 2 y 3 años se muestran todas las fases posibles; no se elige la más favorable. Las fases se superponen entre sí y no deben combinarse: la ausencia de solapamiento se cumple dentro de cada fase. El retorno total es neto: reinvierte el 65% de las distribuciones (retención supuesta del 35%) tanto en la reconstrucción Shiller anterior a 1993 como en el índice de retorno total de SPY desde 1993. No se extrapolan fechas finales faltantes. Los p-valores e intervalos clásicos suponen residuos independientes; no solapar retornos elimina la dependencia mecánica de ventanas, pero no garantiza independencia estadística. Asociación histórica, no causalidad ni regla de inversión.</p>
+ <p class="modelo-footnote">Cada fase usa cierres de diciembre separados por el horizonte completo. Para 2 y 3 años se muestran todas las fases posibles; no se elige la más favorable. Las fases se superponen entre sí y no deben combinarse: la ausencia de solapamiento se cumple dentro de cada fase. El retorno total es neto: reinvierte el 65% de las distribuciones (retención supuesta del 35%) tanto en la reconstrucción Shiller anterior a 1993 como en el índice de retorno total de SPY desde 1993. No se extrapolan fechas finales faltantes y se excluye el último año si todavía no tiene cierre anual completo. Los p-valores e intervalos clásicos suponen residuos independientes; no solapar retornos elimina la dependencia mecánica de ventanas, pero no garantiza independencia estadística. Asociación histórica, no causalidad ni regla de inversión.</p>
  <div id="modeloError" class="modelo-error" role="status" hidden></div>
 </section>
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -2317,9 +2317,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='d7d46a8fccb215be7abafb558b066b2af2501e7f67525b8e662a181bf9348df7';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=d7d46a8fccb215be7abafb558b066b2af2501e7f67525b8e662a181bf9348df7';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=d7d46a8fccb215be7abafb558b066b2af2501e7f67525b8e662a181bf9348df7';
+const PAYLOAD_SHA256='f1501ae9d00e8453b1214ebac90e298262d4d8dd6980410dbcccd5d59ba533f3';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=f1501ae9d00e8453b1214ebac90e298262d4d8dd6980410dbcccd5d59ba533f3';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=f1501ae9d00e8453b1214ebac90e298262d4d8dd6980410dbcccd5d59ba533f3';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2406,9 +2406,9 @@ const AYUDA_PANTALLAS={
   7:{
     titulo:'Modelo',
     bajada:'Evaluá si la Brecha al cierre anual se relaciona con el retorno total posterior del S&P 500.',
-    para:'<ul><li>La variable independiente es la Brecha al último dato disponible de diciembre: rendimiento de ganancias (E/P) menos rendimiento equivalente de la Letra del Tesoro de Estados Unidos a 3 meses.</li><li>La variable dependiente es el retorno total neto acumulado del S&P 500 hasta el cierre de diciembre de uno, dos o tres años después. Se reutilizan las series existentes; no se recalculan señales ni backtest.</li></ul>',
+    para:'<ul><li>La variable independiente es la última Brecha disponible dentro de cada año, tomada como información conocida al cierre de diciembre (en los tramos trimestrales puede provenir de una fecha anterior): rendimiento de ganancias (E/P) menos rendimiento equivalente de la Letra del Tesoro de Estados Unidos a 3 meses.</li><li>La variable dependiente es el retorno total neto acumulado del S&P 500 hasta el cierre de diciembre de uno, dos o tres años después. Se reutilizan las series existentes; no se recalculan señales ni backtest.</li></ul>',
     lectura:'<ul><li>Cada punto representa un año de inicio. La recta es una regresión lineal por mínimos cuadrados. Se informan pendiente, R², error, significancia, correlación de rangos y pruebas de sensibilidad.</li><li>En dos y tres años se presentan todas las fases posibles de muestreo espaciado. Las fases se superponen entre sí: se interpretan por separado y no se combinan ni se elige la más favorable.</li></ul>',
-    premisas:'<ul><li>El retorno total es neto: reinvierte el 65% de las distribuciones (retención supuesta del 35%) tanto en la reconstrucción Shiller anterior a 1993 como en el índice de retorno total de SPY desde 1993. El tramo reconstruido es aproximado.</li><li>Dentro de cada fase no se solapan retornos, pero eso no garantiza residuos estadísticamente independientes. Los p-valores e intervalos clásicos son orientativos; las muestras pequeñas limitan la potencia. El análisis es descriptivo, no produce señales operativas y no garantiza resultados futuros.</li></ul>'
+    premisas:'<ul><li>El retorno total es neto: reinvierte el 65% de las distribuciones (retención supuesta del 35%) tanto en la reconstrucción Shiller anterior a 1993 como en el índice de retorno total de SPY desde 1993. El tramo reconstruido es aproximado. Se excluye el año final si todavía no cuenta con su último cierre hábil de diciembre.</li><li>Dentro de cada fase no se solapan retornos, pero eso no garantiza residuos estadísticamente independientes. Los p-valores e intervalos clásicos son orientativos; las muestras pequeñas limitan la potencia. El análisis es descriptivo, no produce señales operativas y no garantiza resultados futuros.</li></ul>'
   },
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -4498,8 +4498,8 @@ function construirMuestrasModelo(modo){
  const band=(modo==='past'?SPX.past_brecha_band:SPX.brecha_band)?.series_tbill3m||[],brecha=new Map();
  for(const r of band){if(!r?.date||!Number.isFinite(Number(r.brecha_pp)))continue;const y=+r.date.slice(0,4);if(!brecha.has(y)||r.date>brecha.get(y).date)brecha.set(y,{date:r.date,x:+r.brecha_pp});}
  const prices=spxPrecioBacktest(),close=new Map();for(const r of prices){if(!r?.date||!Number.isFinite(+r.value))continue;const y=+r.date.slice(0,4);if(!close.has(y)||r.date>close.get(y).date)close.set(y,{date:r.date,value:+r.value});}
- const years=[...brecha.keys()].filter(y=>close.has(y)&&brecha.get(y).date.slice(5,7)==='12'&&close.get(y).date.slice(5,7)==='12').sort((a,b)=>a-b);if(!years.length)return{years:[],horizons:[]};const first=years[0],last=years.at(-1),horizons=[];
- for(const h of [1,2,3]){const phases=[];for(let phase=0;phase<h;phase++){const rows=[];for(let y=first;y+h<=last;y++){if((y-first)%h!==phase)continue;const x=brecha.get(y),a=close.get(y),z=close.get(y+h);if(!x||!a||!z||a.date.slice(5,7)!=='12'||z.date.slice(5,7)!=='12'||x.date<y+'-12-01'||x.date>a.date)continue;rows.push({year:y,x:x.x,y:(z.value/a.value-1)*100});}if(rows.length)phases.push({phase,rows,fit:modeloFit(rows)});}horizons.push({h,phases});}
+ const years=[...brecha.keys()].filter(y=>{const c=close.get(y);if(!c||c.date.slice(5,7)!=='12')return false;const dias=(Date.UTC(y+1,0,1)-Date.parse(c.date+'T00:00:00Z'))/86400000;return dias>=1&&dias<=4;}).sort((a,b)=>a-b);if(!years.length)return{years:[],horizons:[]};const first=years[0],last=years.at(-1),horizons=[];
+ for(const h of [1,2,3]){const phases=[];for(let phase=0;phase<h;phase++){const rows=[];for(let y=first;y+h<=last;y++){if((y-first)%h!==phase)continue;const x=brecha.get(y),a=close.get(y),z=close.get(y+h);if(!x||!a||!z||a.date.slice(5,7)!=='12'||z.date.slice(5,7)!=='12'||x.date.slice(0,4)!==String(y)||x.date>a.date)continue;rows.push({year:y,x:x.x,y:(z.value/a.value-1)*100});}if(rows.length)phases.push({phase,rows,fit:modeloFit(rows)});}horizons.push({h,phases});}
  return{years:[first,last],horizons};
 }
 function modeloStatsHTML(p){
