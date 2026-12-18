@@ -3860,6 +3860,21 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 class GananciasSP500Tests(unittest.TestCase):
 
+    def test_fecha_forward_fuente_no_se_recorta_por_fecha_factset(self):
+        curva = pd.DataFrame({
+            "fecha": ["2026-12-10", "2026-12-16", "2026-12-17"],
+            "fwd_ust1y_1y_pct": [4.0, 4.1, 4.2],
+            "fwd_ust5y_1y_pct": [4.2, 4.3, 4.4],
+            "fwd_ust10y_1y_pct": [4.4, 4.5, 4.6],
+            "curve_source": ["U.S. Treasury · curva par diaria"] * 3,
+        })
+        resultado = app._curva_forward_tesoro_para_spx(
+            curva, pd.Timestamp("2026-12-10")
+        )
+        self.assertEqual(resultado["date"], "2026-12-10")
+        self.assertEqual(resultado["source_date"], "2026-12-17")
+        self.assertEqual(resultado["ust1y_pct"], 4.0)
+
     def test_percentiles_de_brecha_no_usan_datos_futuros(self):
         serie = [
             {"date": "1980-01-31", "source": "Yardeni", "brecha_ust1y_pp": 1.0, "ust1y_pct": 4.0},
