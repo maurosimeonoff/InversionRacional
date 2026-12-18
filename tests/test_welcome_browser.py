@@ -275,11 +275,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav2").click()
-        page.locator("#rangeControls button[data-period='1m']").click()
-        page.wait_for_function("""() => {
-            const nombres = (document.getElementById('cch')?._fullData || []).map(serie => serie.name);
-            return nombres.includes('Óptimo') && nombres.includes('Igual');
-        }""", timeout=15000)
+        for periodo in ("1d", "1m"):
+            page.locator(f"#rangeControls button[data-period='{periodo}']").click()
+            page.wait_for_function("""() => {
+                const nombres = (document.getElementById('cch')?._fullData || []).map(serie => serie.name);
+                return nombres.includes('Óptimo') && nombres.includes('Igual');
+            }""", timeout=15000)
         estado_optimo = page.evaluate("""() => ({
             optimo: document.querySelector('#chips input[data-k=OPT]')?.checked,
             igual: document.querySelector('#chips input[data-k=EQ]')?.checked,
