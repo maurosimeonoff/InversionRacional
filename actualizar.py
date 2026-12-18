@@ -7384,6 +7384,7 @@ function drawSPX(){
   if(Array.isArray(graph._fullData))graph._fullData.forEach(t=>{if(t.uid&&t.visible!==undefined)visibility[t.uid]=t.visible;else if(t.uid&&!Object.prototype.hasOwnProperty.call(visibility,t.uid))visibility[t.uid]=true;});
   traces.forEach(t=>{if(t.uid&&Object.prototype.hasOwnProperty.call(visibility,t.uid))t.visible=visibility[t.uid];});
  }
+ resizeSPX();
  const drawing=Plotly.react('spxCombined',traces,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},margin:{l:42,r:44,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
