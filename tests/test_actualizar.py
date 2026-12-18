@@ -3860,6 +3860,7 @@ class RegresionesInterfazTests(unittest.TestCase):
 
 class GananciasSP500Tests(unittest.TestCase):
 
+    # La fecha de fuente del Tesoro no debe confundirse con el corte FactSet del gráfico.
     def test_fecha_forward_fuente_no_se_recorta_por_fecha_factset(self):
         curva = pd.DataFrame({
             "fecha": ["2026-12-10", "2026-12-16", "2026-12-17"],
