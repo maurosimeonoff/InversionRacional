@@ -6158,7 +6158,6 @@ function stats(keys,a,b,ref,anchors){
     const o=S[i];
     res[k]=o?metricasSerie(o,Math.max(a,o.s),b):null;
   });
-  if(!Object.values(res).some(Boolean))return null;
   const dias=(TS[b]-TS[a])/864e5;
   return {a2:a,res,dias,n:b-a,start:a,end:b};
 }
@@ -6347,8 +6346,7 @@ function renderEstadisticos(result,st){
   visibles.forEach(k=>{
     const valores=st&&st.res&&st.res[k]?st.res[k]:null;
     const nombre=nmK(k),color=typeof chartColor==='function'?chartColor(k):colK(k);
-    const detalle=valores?' · datos desde '+fd(valores.start)+' hasta '+fd(st.end):' · sin datos en el rango';
-    html+='<tr><td class="series-name" title="'+nombre+detalle+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
+    html+='<tr><td class="series-name" title="'+nombre+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
       metricas.map(([label,key,d,u],j)=>{
         const valor=valores?valores[key]:NaN;
         const clase=(escalas[j].get(k)||'metric-cell')+(key==='rr'?' metric-highlight':'');
