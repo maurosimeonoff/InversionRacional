@@ -1359,19 +1359,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 .screen-help-card h3{
  align-self:start;margin:2px 0 0;color:#D5A9FF;
- font:750 clamp(11px,.9vw,12.5px)/1.28 Inter,ui-sans-serif,system-ui,sans-serif;
+ font:750 clamp(12px,.95vw,13.5px)/1.28 Inter,ui-sans-serif,system-ui,sans-serif;
  letter-spacing:.025em;text-transform:none;
 }
 .screen-help-card-body{min-width:0;color:#DED7E6}
 .screen-help-card-body p,
 .screen-help-card-body li{
  margin:0;color:#DED7E6;
- font:400 clamp(11.2px,.9vw,12.3px)/1.36 Inter,ui-sans-serif,system-ui,sans-serif;
+ font:400 clamp(12px,1vw,13.5px)/1.38 Inter,ui-sans-serif,system-ui,sans-serif;
  overflow-wrap:anywhere;
 }
 .screen-help-card-body p{margin-top:5px}
 .screen-help-card-body p:first-child{margin-top:0}
-.screen-help-card-body ul{display:grid;gap:4px;margin:0;padding:0 0 0 16px}
+.screen-help-card-body ul{display:grid;gap:2px;margin:0;padding:0 0 0 16px}
 .screen-help-card-body li{padding-left:1px}
 .screen-help-card-body li::marker{color:#A98BC4}
 .screen-help-card-body b{color:#FFF;font-weight:750}
@@ -1385,7 +1385,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  .screen-help-grid{gap:5px;padding-top:7px}
  .screen-help-card{padding:7px 10px;gap:12px}
  .screen-help-card h3{font-size:10.8px}
-  .screen-help-card-body p,.screen-help-card-body li{font-size:11px;line-height:1.27}
+   .screen-help-card-body p,.screen-help-card-body li{font-size:12px;line-height:1.3}
  .screen-help-card-body ul{gap:3px}
 }
 @media(max-width:760px){
@@ -1396,7 +1396,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  .screen-help-header{padding-bottom:8px}
  .screen-help-header h2{font-size:17px}
  .screen-help-header p{font-size:9.5px}
- .screen-help-grid{flex:0 0 auto;gap:7px;padding-top:8px;overflow:visible}
+ .screen-help-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;flex:0 0 auto;gap:7px;padding-top:8px;overflow:visible}
  .screen-help-card{grid-template-columns:minmax(0,1fr);gap:4px;padding:8px}
  .screen-help-card h3{font-size:10px;margin:0}
  .screen-help-card-body p,.screen-help-card-body li{font-size:9.5px;line-height:1.3}
@@ -2174,7 +2174,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label title="Venta cuando la Brecha cruza hacia abajo este nivel">Venta ≤ <input type="number" id="spxSellThreshold" min="-5" max="0" step="0.1" value="-0.5" aria-label="Umbral absoluto de venta en puntos porcentuales"></label>
   <span class="spx-fixed-setting" title="La tasa de señal y la posición defensiva usan la Letra del Tesoro de Estados Unidos a 3 meses">Letra 3 meses</span><input type="hidden" id="spxSignalTenor" value="tbill3m">
   <input type="hidden" id="spxStatsWindow" value="total">
-  <label title="Solo muestra la proyección; nunca interviene en el optimizador ni en el backtest">Brecha futura <select id="spxShowProjection" aria-label="Mostrar proyección futura de la Brecha"><option value="yes" selected>Sí</option><option value="no">No</option></select></label>
+  
   <button type="button" id="spxOptimo" aria-pressed="false" title="Optimiza los umbrales absolutos con la tasa fija de la Letra del Tesoro de Estados Unidos a 3 meses frente a SPY">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
@@ -2346,7 +2346,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y residual.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> ordena las posiciones por exposición, permite elegir cuántas mostrar y agrega el peso acumulado; el resto agrupa las posiciones no desplegadas.</li><li><b>Consolidado y detalle:</b> agrupan por sector y permiten profundizar por empresa. Los filtros sirven para explorar; no modifican la cartera ni sus porcentajes.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. El residual es una diferencia implícita, no una valuación independiente de los negocios privados.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. El residual implícito de BRK se calcula por diferencia: capitalización bursátil menos valor de las posiciones públicas y liquidez neta a la fecha de referencia; no es una evaluación ni una valuación independiente de los negocios privados.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -2423,9 +2423,13 @@ function ayudaFuentes(n){
       '<li>Índice de informes: '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '</ul>';
   }
-  const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'último informe FactSet'):'último informe FactSet disponible';
+  const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'PDF FactSet'):'último informe FactSet disponible';
+  const fechaInforme=ayudaEsc((SPX&&SPX.report_date)||'s/d');
+  const partesFecha=String((SPX&&SPX.report_date)||'').split('/');
+  const anioInforme=Number(partesFecha[2])<100?2000+Number(partesFecha[2]):Number(partesFecha[2]);
+  const antiguedadInforme=partesFecha.length===3&&partesFecha.every(x=>Number.isFinite(Number(x)))?Math.max(0,Math.floor((Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-Date.UTC(anioInforme,Number(partesFecha[1])-1,Number(partesFecha[0])))/86400000)):null;
   return '<ul>'+
-    '<li>Ganancia futura y P/G: '+factset+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+
+    '<li>Informe utilizado: '+factset+' · '+fechaInforme+(antiguedadInforme===null?'':' · '+antiguedadInforme+' días')+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+ 
     '<li>Tasa de liquidez: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED DTB3 · Letra del Tesoro de Estados Unidos a 3 meses')+'. La proyección de Brecha mantiene constante durante 12 meses el último rendimiento observado; no representa una curva de futuros ni un pronóstico de tasa.</li>' +
     '<li>Auditoría descargable: '+ayudaEnlace('https://github.com/maurosimeonoff/InversionRacional/blob/main/docs/ganancias_sp500_auditoria.csv','observaciones y metadatos por fecha')+'. Cobertura: '+ayudaEsc((SPX&&SPX.from)||'s/d')+' a '+ayudaEsc((SPX&&SPX.to)||'s/d')+'.</li>'+
     '</ul>';
@@ -2689,7 +2693,7 @@ function seleccionarFuenteMacro(etiqueta){
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
   for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Residual implícito de BRK; no es una valuación de negocios privados',sector:'Residual BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Residual implícito de BRK',sector:'Residual BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -2700,10 +2704,10 @@ function calc(){
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id){
   // Mantiene el anillo centrado respecto del área de trazado en todos los niveles.
-  const actual=$(id),margen=64;
+  const actual=$(id),margen=48;
   const w=Math.max(1,(actual?.clientWidth||320)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
-  const diametro=Math.min(w*.58,h*.68);
-  const dx=Math.min(.62,diametro/w),dy=Math.min(.74,diametro/h);
+  const diametro=Math.min(w*.50,h*.60);
+  const dx=Math.min(.56,diametro/w),dy=Math.min(.66,diametro/h);
   return {x:[.5-dx/2,.5+dx/2],y:[.5-dy/2,.5+dy/2]};
 }
 function donutLabelSize(id,cantidad=1,labels=[]){
@@ -2711,14 +2715,14 @@ function donutLabelSize(id,cantidad=1,labels=[]){
   const n=Math.max(1,Number(cantidad)||labels.length||1);
   const largoMaximo=labels.reduce((m,l)=>Math.max(m,String(l).length),0);
   // Prioriza lectura real; el ancho disponible se amplía desde la grilla de paneles.
-  const base=Math.max(13.5,Math.min(15.5,ancho/28));
+  const base=Math.max(12.5,Math.min(14,ancho/30));
   const densidad=Math.max(.97,1-Math.max(0,n-4)*.004);
   const largo=Math.max(.98,1-Math.max(0,largoMaximo-16)*.002);
   return Math.round(base*densidad*largo*10)/10;
 }
 function donutLabelMaxChars(id,labelSize){
   const ancho=$(id)?.clientWidth||320;
-  return Math.max(10,Math.min(20,Math.floor(ancho*.32/Math.max(4.2,labelSize*.52))));
+  return Math.max(10,Math.min(18,Math.floor(ancho*.32/Math.max(4.2,labelSize*.52))));
 }
 function envolverEtiquetas(etiquetas,maxCaracteres=17){
   return etiquetas.map(etiqueta=>{
@@ -2733,7 +2737,7 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
 }
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize,color:'#E0C9FF'},
-  texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+  texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'auto',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
   if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
@@ -2805,7 +2809,7 @@ function renderDetalle(c){
   const selectFuente='<select class="table-filter" data-filter="fuente" aria-label="Filtrar por fuentes">'+fuentes.map(([v,l])=>'<option value="'+v+'"'+(filtrosDetalle.fuente===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   const filasHtml=filas.map((r,i)=>{
     const fuentesFila=['S','Q','B'].filter(k=>r[k]>1e-10).map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])).join(' + ')||'—';
-    const textoSimbolo=r.l==='Residual BRK'?'Privados':r.t;
+    const textoSimbolo=r.l==='Residual BRK'?'Residual implícito de BRK':r.t.startsWith('__SPY_DIVIDENDOS')?'SPY dividendos':r.t.startsWith('__SPY_')?'SPY especial':r.t.startsWith('__QQQ_DIVIDENDOS')?'QQQ dividendos':r.t.startsWith('__QQQ_COLATERALES')?'QQQ colaterales':r.t.startsWith('__QQQ_')?'QQQ '+String(r.n||'instrumento').replace(/^QQQ\s*[·-]\s*/i,'').toLowerCase():r.t;
     const tituloEnlace=r.l==='Residual BRK'?'Abrir negocios privados de Berkshire Hathaway':'Abrir relaciones con inversores oficiales';
     const simbolo=r.ir?'<a class="ticker-ir" href="'+escHtml(r.ir)+'"'+(String(r.ir).startsWith('https://')?' target="_blank" rel="noopener noreferrer"':'')+' title="'+tituloEnlace+'">'+escHtml(textoSimbolo)+'</a>':escHtml(textoSimbolo);
     const empresa=r.n,sector=sectorClave(r)==='No aplica'?'—':sectorClave(r),industria=r.industria||'—';
@@ -2813,7 +2817,7 @@ function renderDetalle(c){
   }).join('');
   const vacio='<tr><td colspan="10">'+(baseRows.length?'No hay activos que coincidan con los filtros.':'Sin posiciones para la asignación actual.')+'</td></tr>';
   const hayAlgoParaLimpiar=Boolean(filtrosDetalle.q.trim()||filtrosDetalle.empresa.trim()||filtrosDetalle.sector||filtrosDetalle.industria||filtrosDetalle.fuente!=='all'||['S','Q','B','T'].some(k=>filtrosDetalle['min'+k]!=='')||navStack.length||sectorDrill||industryDrill);
-  tabla.innerHTML='<thead><tr><th><div class="table-index-head"><span># '+filas.length+'</span><button id="resetTableFilters" type="button" title="Quita los filtros y vuelve al universo completo"'+(hayAlgoParaLimpiar?'':' disabled')+'>Limpiar</button></div></th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Empresa','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
+  tabla.innerHTML='<thead><tr><th><div class="table-index-head"><span># '+filas.length+'</span><button id="resetTableFilters" type="button" title="Quita los filtros y vuelve al universo completo"'+(hayAlgoParaLimpiar?'':' disabled')+'>Limpiar</button></div></th>'+thTexto('Símbolo','q','Filtrar')+thTexto('Descripción','empresa','Filtrar')+thSelect('Sector',selectSector)+thSelect('Industria',selectIndustria)+thOrden('S','SPY')+thOrden('Q','QQQ')+thOrden('B','BRK')+thOrden('T','Final')+thSelect('Fuentes',selectFuente)+'</tr></thead><tbody>'+(filasHtml||vacio)+'</tbody>';
   $('resetTableFilters').onclick=()=>{Object.assign(filtrosDetalle,{q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1});navStack.length=0;sectorDrill=null;industryDrill=null;go();};
   return {baseRows,filas};
 }
@@ -2847,7 +2851,7 @@ function render(){
   else if(navStack.length){botonConsolidado.textContent='←';botonConsolidado.title='Volver a la cartera anterior';botonConsolidado.setAttribute('aria-label','Volver a la cartera anterior');}
   else if(vistaConsolidado==='macro'){botonConsolidado.textContent='→';botonConsolidado.title='Ver distribución por sectores, efectivo y privados';botonConsolidado.setAttribute('aria-label','Ver distribución por sectores, efectivo y privados');}
   else{botonConsolidado.textContent='←';botonConsolidado.title='Volver a macrocartera SPY, QQQ y BRK';botonConsolidado.setAttribute('aria-label','Volver a macrocartera SPY, QQQ y BRK');}
-  $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
+  $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
   const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
   const maxPosiciones=Math.max(1,visibleRows.length);
@@ -3311,7 +3315,7 @@ function metricasSerie(o,inicio,fin){
     for(let i=desde;i<=fin;i++){const v=p[i];if(v>pk)pk=v;const caida=(v/pk-1)*100;if(caida<mdd)mdd=caida;}
     dist=pk>0?Math.max(0,(pk/p[fin]-1)*100):NaN;
   }
-  return {tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd,mdd:mdd,dist:dist,
+  return {tot:tot*100,ann:ann*100,retorno:(dias>=30?ann:tot)*100,vol:vol*100,dsd:dsd,mdd:mdd,dist:dist,
     rr:rr,start:desde,n:fin-desde,dias:dias};
 }
 function stats(keys,a,b,ref,anchors){
@@ -3485,7 +3489,7 @@ function repartirPorcentajeDecimal(pesos){
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const metricas=[
-    ['Retorno','ann',0,'%','Rendimiento anualizado compuesto',1],
+    ['Retorno','retorno',0,'%','Rendimiento compuesto del período; anualizado solo en ventanas de 30 días o más.',1],
     ['Riesgo','dsd',0,'%','Volatilidad negativa anualizada',-1],
     ['Eficiencia','rr',0,'%','Retorno adicional por cada unidad de riesgo, expresado como porcentaje sobre una relación 1 a 1. Se calcula como (rendimiento anualizado compuesto / volatilidad negativa anualizada − 1) × 100.',1],
     ['Máx. caída','mdd',0,'%','Máxima caída desde un máximo previo',1]
@@ -3554,10 +3558,10 @@ function actualizarPanelOptimo(result){
       '<span class="opt-w-swatch" style="background:'+colores[i]+'"></span>'+
       '<span class="opt-w-label">'+x.label+'</span>'+
       '<span class="opt-w-value">'+fm(x.valor,0,'%')+'</span>'+
-      '<span class="opt-w-track"><i style="width:'+valor.toFixed(1)+'%;background:'+colores[i]+'"></i></span>'+
+      
       '</div>';
   }).join('');
-  panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b><span>Ponderaciones</span></div>'+
+  panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+ 
     '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
     '<div class="opt-w-grid'+(partes.length>3?' many':'')+'">'+leyenda+'</div></div>';
   panel.hidden=false;
@@ -3570,8 +3574,7 @@ function actualizarPanelOptimo(result){
     hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
     autosize:true,margin:{l:3,r:3,t:3,b:3},transition:{duration:0},uirevision:'opt-weight-static',showlegend:false,
-    annotations:[{x:.5,y:.5,text:'Óptimo<br><b>100%</b>',showarrow:false,
-      font:{family:'Inter, sans-serif',size:10,color:'#D9D0E5'}}]
+    annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
   // Plotly administra el tamaño responsive; evitar un segundo resize que hace vibrar el anillo.
 }
@@ -3922,7 +3925,7 @@ function drawC(){
     }
   }
   const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
-  const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));
+  const fuenteGrafico=13;
   const annotations=mostrarCorte?[{x:PX.f[splitIdx],y:.96,xref:'x',yref:'paper',text:'Base 100 · arrastrar',showarrow:false,xanchor:'center',yanchor:'top',yshift:0,bgcolor:'rgba(16,13,23,.88)',bordercolor:'#BE82FF',borderwidth:1,borderpad:3,font:{color:'#D9B8F5',size:fuenteGrafico}}]:[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
@@ -4282,7 +4285,7 @@ function valoresParametrosSPX(){
  return {buyThreshold:n.compra,sellThreshold:n.venta,
   earningsMode:$('spxEarningsMode')?.value==='past'?'past':'forward',
   signalTenor:'tbill3m',
-  defensiveTenor:'tbill3m',showProjection:$('spxShowProjection').value==='yes',
+  defensiveTenor:'tbill3m',
   statsWindow:'total',
   showStats:true};
 }
@@ -4293,7 +4296,7 @@ function aplicarParametrosSPX(p={}){
  const n=spxNormalizarUmbrales(p.buyThreshold,p.sellThreshold);
  $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);
  $('spxSignalTenor').value='tbill3m';
- $('spxShowProjection').value=p.showProjection===false?'no':'yes';
+ 
  $('spxEarningsMode').value=p.earningsMode==='past'?'past':'forward';actualizarLimitesSPX();
  $('spxStatsWindow').value='total';
  const show=true;$('spxStatsToggle').classList.add('on');$('spxStatsToggle').setAttribute('aria-pressed','true');
@@ -4419,7 +4422,7 @@ function conectarControlesSPX(){
   const rango=fechasDisponiblesSPX();if(rango){SPX_RANGE={period:'all',from:rango.min,to:rango.max,initialized:true};sincronizarFechasSPX();}
   marcarPreferenciaSPX();if(tab===6)drawSPX();
  });
-  $('spxShowProjection').addEventListener('change',()=>{marcarPreferenciaSPX();if(tab===6)drawSPX();});
+  
  $('spxStatsWindow').value='total';
  $('spxStatsToggle').setAttribute('aria-pressed','true');
  $('spxEstablecer').addEventListener('click',guardarPreferenciaSPX);
@@ -4429,15 +4432,7 @@ conectarControlesSPX();
 function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
  err.hidden=!meta.error;err.textContent=meta.error||'';
- const cierre=meta.latest||'s/d',informe=meta.report_date||cierre;
- const fuente=/^https:\/\/advantage\.factset\.com\/hubfs\/Website\/Resources%20Section\/Research%20Desk\/Earnings%20Insight\/EarningsInsight_\d{6}[AB]?\.pdf$/.test(String(meta.source_url||''))
-  ?' · <a href="'+meta.source_url+'" target="_blank" rel="noopener">PDF FactSet</a>':'';
- const tipoFecha=meta.market_date_verified?'Cierre de mercado ':'Fecha del informe ';
- $('spxSubtitle').innerHTML=(meta.latest
-  ?tipoFecha+cierre+(informe!==cierre?' · informe FactSet '+informe:'')
-  :'Datos no disponibles')+fuente;
-
- 
+ $('spxSubtitle').textContent='';
  const fechaBrecha=m.brecha_date?String(m.brecha_date).split('-').reverse().join('/'):'s/d';
   $('spxSummary').textContent='Precio '+spxFmt(m.price,0)+' · Ganancia futura '+spxFmt(m.eps,0)+' · Brecha '+spxSigned(m.brecha_pp,1);
  if(meta.series&&meta.series.length){
@@ -4480,7 +4475,7 @@ function drawSPX(){
  const rateRows=rateRowsDirect.filter(dentro),rateAnchor=rateRowsDirect.at(-1)||null;
  const rateAge=rateAnchor?Math.round((Date.parse(latest)-Date.parse(rateAnchor.date))/864e5):Infinity;
  const flatRate=rateAnchor&&rateAge>=0&&rateAge<=5?rateAnchor.ust_pct:NaN;
- const brechaProjection=p.earningsMode==='forward'&&p.showProjection&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate)
+ const brechaProjection=p.earningsMode==='forward'&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate)
   ?projection.map(r=>({date:r.date,brecha_pp:Number(r.eps)/Number(r.price)*100-flatRate,tasa_base_pct:flatRate})).filter(r=>Number.isFinite(r.brecha_pp)):[];
  const xEnd=projection.length?projection.at(-1).date:lastDate;
  const lastPrice=Number(prices.at(-1).price),lastEPS=Number(rows.at(-1).eps),latestRow=bandRows.at(-1);
@@ -4554,13 +4549,13 @@ function drawSPX(){
  }
  resizeSPX();
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},margin:{l:42,r:44,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
-  legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,1],range:[firstDate,xEnd],anchor:'y',showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis:{type:'log',domain:[0,1],tickformat:',.0f',title:{text:'Precio y ganancia',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:42,r:44,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
+  legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'},groupclick:'togglegroup'},
+  xaxis:{type:'date',domain:[0,1],range:[firstDate,xEnd],anchor:'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis:{type:'log',domain:[0,1],tickformat:',.0f',title:{text:'Precio y ganancia',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'x2',title:{text:'Brecha y tasa',font:{size:11,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,gridcolor:'rgba(52,43,64,.35)',linecolor:'#9A8EA4',tickfont:{size:10,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:10},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'x2',title:{text:'Brecha y tasa',font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,gridcolor:'rgba(52,43,64,.35)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
  if(drawing&&typeof drawing.then==='function')drawing.then(()=>{
   if(graph&&!graph.__spxVisibilityListener&&typeof graph.on==='function'){
