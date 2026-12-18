@@ -5712,7 +5712,7 @@ function render(){
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
     hovertemplate:'<b>%{customdata[0]}</b><br>'+{S:'SPY',Q:'QQQ',B:'BRK'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
   tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#D7B8FF',width:2},marker:{symbol:'cross',color:'#D7B8FF',size:cantidad>100?5:7,line:{color:'#D7B8FF',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
-  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?13:12},showlegend:false,hoverinfo:'skip',cliponaxis:true});
+  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad>80?10:11},showlegend:false,hoverinfo:'skip',cliponaxis:true});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
   const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25));
