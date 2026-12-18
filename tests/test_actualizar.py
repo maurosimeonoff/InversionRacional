@@ -85,7 +85,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
         self.assertIn("toFixed(1)+'\\u00a0años'", source)
         self.assertIn("fmtN(margenActual,0)+'%'", source)
-        self.assertIn("fmtN(Math.abs(deltaMargen),0)+'%'", source)
+        self.assertIn("fmtN(Math.abs(deltaMargen),0)+'%)'", source)
 
 
     def test_presets_de_cartera_siguen_el_orden_de_comparativa(self):
