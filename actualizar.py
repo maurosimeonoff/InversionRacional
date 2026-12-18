@@ -4964,6 +4964,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div id="spxError" class="spx-error" role="status" hidden></div>
 <div class="spx-card">
 <div class="spx-intro"><span id="spxSummary"></span></div>
+<div id="spxEfficiency" class="spx-efficiency" aria-live="polite"></div>
 <div class="spx-controls">
  <div class="date-controls spx-date-controls">
   <label>Desde <span class="date-field"><input type="text" id="spxDateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="spxDateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="spxDateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label>
@@ -4983,8 +4984,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
- </div>
- <div id="spxEfficiency" class="spx-efficiency" aria-live="polite"></div>
  </div>
  <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 arriba; Brecha y tasa abajo; selector de ganancias futuras o pasadas"></div>
 </section>
@@ -7123,10 +7122,10 @@ function aplicarParametrosSPX(p={}){
  const n=spxNormalizarUmbrales(p.buyThreshold,p.sellThreshold);
  $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);
  $('spxSignalTenor').value=['tbill3m','1y','5y','10y'].includes(p.signalTenor)?p.signalTenor:'tbill3m';
- $('spxShowProjection').value=p.showProjection===true?'yes':'no';
+ $('spxShowProjection').value=p.showProjection===false?'no':'yes';
  $('spxEarningsMode').value=p.earningsMode==='past'?'past':'forward';actualizarLimitesSPX();
- $('spxStatsWindow').value=['total','1y','5y','10y'].includes(p.statsWindow)?p.statsWindow:'total';
- const show=p.showStats!==false;$('spxStatsToggle').classList.toggle('on',show);$('spxStatsToggle').setAttribute('aria-pressed',show?'true':'false');
+ $('spxStatsWindow').value='total';
+ const show=true;$('spxStatsToggle').classList.add('on');$('spxStatsToggle').setAttribute('aria-pressed','true');
 }
 function actualizarEstadoPreferenciaSPX(){
  const boton=$('spxEstablecer');if(!boton)return;
@@ -7250,14 +7249,8 @@ function conectarControlesSPX(){
   marcarPreferenciaSPX();if(tab===6)drawSPX();
  });
   $('spxShowProjection').addEventListener('change',()=>{marcarPreferenciaSPX();if(tab===6)drawSPX();});
- $('spxStatsWindow').addEventListener('change',()=>{
-  marcarPreferenciaSPX();if(tab===6)drawSPX();
- });
- $('spxStatsToggle').addEventListener('click',()=>{
-  const boton=$('spxStatsToggle'),visible=boton.getAttribute('aria-pressed')!=='true';
-  boton.setAttribute('aria-pressed',visible?'true':'false');boton.classList.toggle('on',visible);
-  marcarPreferenciaSPX();if(tab===6)drawSPX();
- });
+ $('spxStatsWindow').value='total';
+ $('spxStatsToggle').setAttribute('aria-pressed','true');
  $('spxEstablecer').addEventListener('click',guardarPreferenciaSPX);
  $('spxOptimo').addEventListener('click',optimizarParametrosSPX);
 }
