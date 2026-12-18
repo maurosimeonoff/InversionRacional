@@ -4886,7 +4886,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 /* Ganancias: tarjeta compacta; el gráfico absorbe el alto libre del viewport (14–22 pulgadas). */
 #w #p6 .spx-card{flex:0 0 auto!important;min-height:0!important;gap:3px!important;padding:5px 7px!important}
 #w #p6 .spx-controls{margin-bottom:0!important}
-#w #p6 #spxCombined{flex:1 1 0!important;height:auto!important;min-height:0!important;width:100%!important}
+#w #p6 #spxCombined{flex:0 0 auto!important;height:auto!important;min-height:0!important;width:100%!important}
 #w #p6 .spx-efficiency{padding:4px 6px!important}
 #w #p6 .spx-oos{min-width:0!important}
 #w #p6 .spx-oos b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
@@ -7721,8 +7721,14 @@ function optimizarParametrosSPX(){
  actualizarLimitesSPX();actualizarEstadoOptimoSPX();marcarPreferenciaSPX();drawSPX();
 }
 function resizeSPX(){
- const graph=$('spxCombined');
- if(!graph||!graph._fullLayout||typeof Plotly==='undefined'||!Plotly.Plots)return;
+ const graph=$('spxCombined'),page=$('p6');
+ if(!graph||!page)return;
+ if(window.innerWidth>760){
+  const pageRect=page.getBoundingClientRect(),graphRect=graph.getBoundingClientRect();
+  const alto=Math.max(180,Math.floor(pageRect.bottom-graphRect.top-4));
+  graph.style.setProperty('height',alto+'px','important');
+ }else graph.style.removeProperty('height');
+ if(!graph._fullLayout||typeof Plotly==='undefined'||!Plotly.Plots)return;
  try{
   const result=Plotly.Plots.resize(graph);
   if(result&&typeof result.catch==='function')result.catch(()=>{});
