@@ -5282,6 +5282,13 @@ function ayudaFuentes(n){
   if(n===4){
     return '<ul><li>Fuente: '+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','directorio oficial de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li></ul>';
   }
+  if(n===7){
+    return '<ul>'+
+      '<li>Brecha futura: '+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+', '+ayudaEnlace('https://www.yardeni.com/','Yardeni')+' y '+ayudaEnlace('https://www.federalreserve.gov/','Reserva Federal / LSEG-I/B/E/S')+'. Brecha pasada: '+ayudaEnlace('https://shillerdata.com/','Shiller Data')+'.</li>'+
+      '<li>Letra del Tesoro a 3 meses: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED · DTB3')+'. Retorno total: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · SPY ajustado')+' desde 1993 y dividendos Shiller reconstruidos antes de SPY.</li>'+
+      '<li>Se reutilizan los históricos auditables de la pantalla Ganancias; la fecha y calidad de cada observación dependen de su fuente original.</li>'+
+      '</ul>';
+  }
   if(n===5){
     const url=BF&&BF.fuente?BF.fuente:'https://www.berkshirehathaway.com/reports.html';
     return '<ul>'+
