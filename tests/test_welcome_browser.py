@@ -282,6 +282,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             posiciones: document.getElementById('topN')?.value,
             cobertura: document.getElementById('topCoverage')?.value
         })""")
+        self.assertEqual(controles_antes, {"posiciones": "10", "cobertura": "44"})
         boton.click()
         page.wait_for_function("""() => {
             const valores = ['nS', 'nQ', 'nB'].map(id => Number(document.getElementById(id)?.value));
