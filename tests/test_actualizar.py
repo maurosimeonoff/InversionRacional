@@ -2534,6 +2534,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("ticksuffix:'%'", source)
 
 
+    def test_fuentes_de_cartera_enlazan_documentacion_oficial_directa(self):
+        source = leer_fuente_actualizar()
+        self.assertIn("https://www.ssga.com/ch/fr/intermediary/etfs/state-street-sp-500-etf-trust-spy", source)
+        self.assertIn("https://www.invesco.com/qqq-etf/en/about.html", source)
+        self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html", source)
+        self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html", source)
+        self.assertIn("30/09/2026; presentado 16/11/2026", source)
+
     def test_actualizar_fila_ganancias_limpia_fila_legacy_y_conserva_una_sola_vigente(self):
         payload = {
             "fechas": (
