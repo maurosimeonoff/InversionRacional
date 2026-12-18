@@ -3906,7 +3906,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses", source)
         self.assertIn('"tbill3m_pct": "DTB3"', source)
         self.assertIn('id="spxShowProjection"', source)
-        self.assertIn("const tenores=['tbill3m']", source)
+        self.assertIn("const candidatos=[],tenores=['tbill3m']", source)
         self.assertNotIn("La estrategia mantiene SPY por defecto", source)
 
 
