@@ -274,6 +274,25 @@ class TestWelcomeBrowser(unittest.TestCase):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
+        page.locator("#nav2").click()
+        page.locator("#trainPct").select_option("0")
+        page.wait_for_function(
+            "() => document.getElementById('trainPct')?.value==='0' "
+            "&& document.querySelector('#chips input[data-k=OPT]') "
+            "&& !document.querySelector('#chips input[data-k=OPT]').disabled "
+            "&& document.querySelector('#da option[value=OPT]') "
+            "&& !document.querySelector('#da option[value=OPT]').disabled "
+            "&& document.querySelector('#db option[value=OPT]') "
+            "&& !document.querySelector('#db option[value=OPT]').disabled",
+            timeout=10000,
+        )
+        estado_optimo = page.evaluate("""() => ({
+            marcado: document.querySelector('#chips input[data-k=OPT]')?.checked,
+            ajuste: document.getElementById('trainPct')?.value
+        })""")
+        self.assertTrue(estado_optimo["marcado"], estado_optimo)
+        self.assertEqual(estado_optimo["ajuste"], "0")
+        page.locator("#nav1").click()
 
         boton = page.locator("#applyOpt")
         boton.wait_for(state="visible", timeout=5000)
