@@ -4488,11 +4488,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 
 /* Cartera: dos gráficos, sin el anillo redundante de asignaciones. */
-#w #p1>.gr{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;gap:14px}
+/* Más superficie útil para Consolidado: 62% Ponderación / 38% Consolidado. */
+#w #p1>.gr{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr)!important;gap:14px}
 #w #p1>.gr>div{min-width:0;overflow:visible}
-#w #p1>.gr>div:nth-child(2){overflow:hidden}
+#w #p1>.gr>div:nth-child(2){overflow:visible}
 #w #p1 #g2{width:100%;min-width:0;max-width:100%;overflow:visible}
-#w #p1 #g3{width:100%;min-width:0;max-width:100%;overflow:hidden}
+#w #p1 #g3{width:100%;min-width:0;max-width:100%;overflow:visible}
 @media(max-width:760px){#w #p1>.gr{grid-template-columns:1fr!important}#w #p1>.gr>div{min-height:340px}}
 
 /* Cartera: controles gemelos y tabla con mayor jerarquía visual. */
@@ -4861,21 +4862,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p5 #brkFlow .brk-fallback td:not(:first-child){width:19%;text-align:right}
 }
 
-/* Escala tipográfica coherente: prioridad a lectura en notebooks de 14" (1280×680). */
-@media(min-width:761px){
-  #w{font-size:15px}
-  #w .nav button{font-size:14.5px}
-  #w .nav-heading{font-size:11px;line-height:1.3}
-  #w .view>.sub,#w .sub{font-size:15px;line-height:1.4}
-  #w h2{font-size:15px}
-  #w .ctl .it,#w .ctl input[type=number],#w .ctl select{font-size:15px}
-  #w .ctl button{font-size:14px}
-  #w table,#w td{font-size:14.5px}
-  #w th{font-size:14px}
-  #w .weight-head-side>label{font-size:11.5px}
-  #w .coverage-control{font-size:11.5px}
-  #w #p1 #tableTitle small{font-size:11px}
-}
 /* Ocultar paneles inactivos incluso frente a reglas específicas con display !important. */
 #w #p1[hidden],
 #w #p2[hidden],
@@ -5529,15 +5515,15 @@ function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
   const n=Math.max(1,Number(cantidad)||labels.length||1);
   const largoMaximo=labels.reduce((m,l)=>Math.max(m,String(l).length),0);
-  // La etiqueta debe seguir siendo legible en el panel derecho de una pantalla de 14".
-  const base=Math.max(12.5,Math.min(14.5,ancho/32));
-  const densidad=Math.max(.90,1-Math.max(0,n-4)*.01);
-  const largo=Math.max(.92,1-Math.max(0,largoMaximo-16)*.004);
+  // Prioriza lectura real; el ancho disponible se amplía desde la grilla de paneles.
+  const base=Math.max(13.5,Math.min(15.5,ancho/28));
+  const densidad=Math.max(.97,1-Math.max(0,n-4)*.004);
+  const largo=Math.max(.98,1-Math.max(0,largoMaximo-16)*.002);
   return Math.round(base*densidad*largo*10)/10;
 }
 function donutLabelMaxChars(id,labelSize){
   const ancho=$(id)?.clientWidth||320;
-  return Math.max(8,Math.min(18,Math.floor(ancho*.25/Math.max(4.2,labelSize*.52))));
+  return Math.max(10,Math.min(20,Math.floor(ancho*.32/Math.max(4.2,labelSize*.52))));
 }
 function envolverEtiquetas(etiquetas,maxCaracteres=17){
   return etiquetas.map(etiqueta=>{
