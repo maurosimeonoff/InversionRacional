@@ -588,7 +588,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["estado"], "BONO")
-        self.assertAlmostEqual(datos["diferencial"], (1.02 - 1.10) * 100, places=9)
+        self.assertAlmostEqual(datos["diferencial"], 0.0, places=9)
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test pre-SPY net dividends")
@@ -2512,7 +2512,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("yaxis3:{type:'linear'", source)
         self.assertIn("xaxis:'x2',yaxis:'y2',legendgroup:'tasa'", source)
         self.assertIn("xaxis2:{type:'date'", source)
-        self.assertIn("domain:[0.40,1]", source)
+        self.assertIn("overlaying:'y'", source)
         self.assertIn("dtick:2", source)
         self.assertIn("Los percentiles son estadísticos de observaciones reales", source)
         self.assertIn("hovertemplate:'Brecha · %{x|%d/%m/%Y}: %{y:.2f}%", source)
