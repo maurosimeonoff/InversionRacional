@@ -2198,6 +2198,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 points:t.filter(x=>x.mode==='markers').reduce((n,x)=>n+(x.x?.length||0),0),
                 phases:t.filter(x=>x.mode==='markers').length,
+                starts:t.filter(x=>x.mode==='markers').map(x=>(x.text||[]).map(Number)),
                 equations:(g._fullLayout.annotations||[]).map(a=>a.text),
                 chart:g.getBoundingClientRect().toJSON()
             };
@@ -2205,10 +2206,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos[0]["points"], 20, datos)
         self.assertGreaterEqual(datos[1]["phases"], 2, datos)
         self.assertGreaterEqual(datos[2]["phases"], 3, datos)
-        for item in datos:
+        for horizonte, item in enumerate(datos, start=1):
             self.assertGreater(item["points"], 0, datos)
             self.assertTrue(any("Y =" in equation for equation in item["equations"]), datos)
             self.assertGreater(item["chart"]["width"], 200, datos)
+            for fase in item["starts"]:
+                self.assertTrue(all(b - a >= horizonte for a, b in zip(fase, fase[1:])), (horizonte, fase, datos))
         page.locator("#modeloModo").select_option("past")
         page.wait_for_function(
             "() => document.getElementById('modeloCobertura')?.textContent.includes('pasada')",
