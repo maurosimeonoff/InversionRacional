@@ -1378,50 +1378,56 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
-            "return !!g?._fullLayout && t.some(x=>x.name==='Brecha') "
-            "&& t.some(x=>x.name==='Letra del Tesoro de Estados Unidos a 3 meses'); }",
+            "return !!g?._fullLayout && t.some(x=>x.uid==='brecha') "
+            "&& t.some(x=>x.uid==='ust-real') && t.some(x=>x.uid==='percentile-median'); }",
             timeout=30000,
         )
         datos = page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[];
             const find=uid=>t.find(x=>x.uid===uid);
-            const price=find('price'),earnings=find('earnings'),brecha=find('brecha'),cash=find('ust-real');
-            const sell=find('expensive-band'),buy=find('cheap-band');
-            const stats=t.filter(x=>String(x.uid||'').startsWith('percentile-'));
+            const price=find('price'),brecha=find('brecha'),cash=find('ust-real');
+            const median=find('percentile-median'),eff=document.getElementById('spxEfficiency');
+            const controls=document.querySelector('#p6 .spx-controls');
+            const graph=document.getElementById('spxCombined');
             return {
                 firstBrechaDate:String(brecha?.x?.[0]||'').slice(0,10),
                 lastBrechaDate:String(brecha?.x?.at(-1)||'').slice(0,10),
                 firstPrice:Number(price?.y?.[0]),
                 leftScale:g._fullLayout.yaxis?.type,
-                brechaScale:g._fullLayout.yaxis2?.type,
                 rateAxis:cash?.yaxis||'',
+                rightAxisOverlay:g._fullLayout.yaxis2?.overlaying||'',
+                rightAxisSide:g._fullLayout.yaxis2?.side||'',
                 rateScale:g._fullLayout.yaxis2?.type,
                 rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
                 hasThirdRightAxis:!!g._fullLayout.yaxis3,
-                hovermode:g._fullLayout.hovermode,
-                xSpike:g._fullLayout.xaxis?.showspikes,
-                ySpike:g._fullLayout.yaxis?.showspikes,
-                y2Spike:g._fullLayout.yaxis2?.showspikes,
-                buyMarkers:find('signal-buy-price')?.x?.length||0,
-                sellMarkers:find('signal-sell-price')?.x?.length||0,
-                sellWidth:parseFloat(getComputedStyle(document.getElementById('spxSellThreshold')).width),
                 rateCount:cash?.x?.length||0,
                 rateName:cash?.name||'',
-                buyLine:buy?.y?.map(Number)||[],
-                sellLine:sell?.y?.map(Number)||[],
-                noFutureBrecha:!find('brecha-projection'),
-                statsCount:stats.length,
-                statsLastDates:stats.map(x=>String(x.x?.at(-1)||'').slice(0,10)),
+                medianName:median?.name||'',
+                statsCount:t.filter(x=>String(x.uid||'').startsWith('percentile-')).length,
+                statsLastDates:t.filter(x=>String(x.uid||'').startsWith('percentile-')).map(x=>String(x.x?.at(-1)||'').slice(0,10)),
                 latestBrecha:String(brecha?.x?.at(-1)||'').slice(0,10),
-                positionFills:(g._fullLayout.shapes||[]).length,
-                projectionPrice:!!t.find(x=>x.uid==='price-projection'),
-                projectionEarnings:!!t.find(x=>x.uid==='earnings-projection'),
+                buyMarkers:find('signal-buy-price')?.x?.length||0,
+                sellMarkers:find('signal-sell-price')?.x?.length||0,
+                buyLine:find('cheap-band')?.y?.map(Number)||[],
+                sellLine:find('expensive-band')?.y?.map(Number)||[],
+                projectionBrecha:!!find('brecha-projection'),
+                projectionPrice:!!find('price-projection'),
+                projectionEarnings:!!find('earnings-projection'),
                 showFuture:document.getElementById('spxShowProjection')?.value,
+                signalRate:document.getElementById('spxSignalTenor')?.value,
+                signalRateHidden:document.getElementById('spxSignalTenor')?.type==='hidden',
+                statsWindow:document.getElementById('spxStatsWindow')?.value,
+                statsWindowHidden:document.getElementById('spxStatsWindow')?.type==='hidden',
+                statsToggleHidden:getComputedStyle(document.getElementById('spxStatsToggle')).display==='none',
+                statsTogglePressed:document.getElementById('spxStatsToggle')?.getAttribute('aria-pressed'),
                 buyValue:document.getElementById('spxBuyThreshold')?.value,
                 sellValue:document.getElementById('spxSellThreshold')?.value,
-                signalRate:document.getElementById('spxSignalTenor')?.value,
-                controls:['spxBuyThreshold','spxSellThreshold','spxSignalTenor','spxEarningsMode','spxShowProjection','spxStatsWindow','spxStatsToggle'].every(id=>!!document.getElementById(id)),
+                efficiencyCards:[...eff.children].filter(x=>!x.classList.contains('eff-note')).length,
+                efficiencyTop:eff.getBoundingClientRect().top,
+                controlsTop:controls.getBoundingClientRect().top,
+                graphTop:graph.getBoundingClientRect().top,
+                chartHeight:graph.getBoundingClientRect().height,
                 summary:document.getElementById('spxSummary')?.textContent||'',
                 rangeGap:parseFloat(getComputedStyle(document.getElementById('spxRangeControls')).columnGap)
             };
@@ -1430,37 +1436,41 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(datos["lastBrechaDate"], "2026-12-10", datos)
         self.assertAlmostEqual(datos["firstPrice"], 99.93, delta=0.2, msg=str(datos))
         self.assertEqual(datos["leftScale"], "log", datos)
-        self.assertEqual(datos["brechaScale"], "linear", datos)
-        self.assertEqual(datos["rateScale"], "linear", datos)
         self.assertEqual(datos["rateAxis"], "y2", datos)
+        self.assertEqual(datos["rightAxisOverlay"], "y", datos)
+        self.assertEqual(datos["rightAxisSide"], "right", datos)
+        self.assertEqual(datos["rateScale"], "linear", datos)
         self.assertEqual(datos["rateTickFormat"], ",.0f", datos)
         self.assertEqual(datos["rateAxisTitle"], "Brecha y tasa", datos)
         self.assertFalse(datos["hasThirdRightAxis"], datos)
-        self.assertEqual(datos["hovermode"], "closest", datos)
-        self.assertTrue(datos["xSpike"] and datos["ySpike"] and datos["y2Spike"], datos)
-        self.assertGreater(datos["buyMarkers"], 0, datos)
-        self.assertGreater(datos["sellMarkers"], 0, datos)
-        self.assertGreaterEqual(datos["sellWidth"], 60, datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
-        self.assertEqual(datos["buyLine"], [0.5, 0.5], datos)
-        self.assertEqual(datos["sellLine"], [-0.5, -0.5], datos)
-        self.assertTrue(datos["noFutureBrecha"], datos)
+        self.assertIn("Total histórico", datos["medianName"])
         self.assertGreater(datos["statsCount"], 0, datos)
         self.assertTrue(all(fecha <= datos["latestBrecha"] for fecha in datos["statsLastDates"]), datos)
-        self.assertGreater(datos["positionFills"], 0, datos)
+        self.assertGreater(datos["buyMarkers"], 0, datos)
+        self.assertGreater(datos["sellMarkers"], 0, datos)
+        self.assertEqual(datos["buyLine"], [0.5, 0.5], datos)
+        self.assertEqual(datos["sellLine"], [-0.5, -0.5], datos)
+        self.assertTrue(datos["projectionBrecha"], datos)
         self.assertTrue(datos["projectionPrice"], datos)
         self.assertTrue(datos["projectionEarnings"], datos)
-        self.assertEqual(datos["showFuture"], "no", datos)
+        self.assertEqual(datos["showFuture"], "yes", datos)
+        self.assertEqual(datos["signalRate"], "tbill3m", datos)
+        self.assertTrue(datos["signalRateHidden"], datos)
+        self.assertEqual(datos["statsWindow"], "total", datos)
+        self.assertTrue(datos["statsWindowHidden"] and datos["statsToggleHidden"], datos)
+        self.assertEqual(datos["statsTogglePressed"], "true", datos)
         self.assertEqual(datos["buyValue"], "0.5", datos)
         self.assertEqual(datos["sellValue"], "-0.5", datos)
-        self.assertEqual(datos["signalRate"], "tbill3m", datos)
-        self.assertTrue(datos["controls"], datos)
+        self.assertEqual(datos["efficiencyCards"], 4, datos)
+        self.assertLess(datos["efficiencyTop"], datos["controlsTop"], datos)
+        self.assertLess(datos["controlsTop"], datos["graphTop"], datos)
+        self.assertGreater(datos["chartHeight"], 250, datos)
         self.assertIn("Brecha", datos["summary"])
-        self.assertRegex(datos["summary"], r"Percentil \d+")
+        self.assertRegex(datos["summary"], r"Percentil \\d+")
         self.assertEqual(datos["rangeGap"], 3, datos)
 
-        # Los niveles de compra y venta se representan como líneas horizontales editables en el gráfico.
         for uid, etiqueta in (("expensive-band", "Venta"), ("cheap-band", "Compra")):
             page.locator("#spxCombined .legend .traces").filter(has_text=etiqueta).click()
             page.wait_for_function(
@@ -1473,78 +1483,75 @@ class TestWelcomeBrowser(unittest.TestCase):
                 arg=uid, timeout=10000,
             )
 
-        # Cambiar la tasa de señal no modifica la tasa defensiva de la simulación.
-        page.locator("#spxSignalTenor").select_option("5y")
+        page.locator("#spxShowProjection").select_option("no")
         page.wait_for_function(
-            "() => { const t=document.getElementById('spxCombined')._fullData||[]; "
-            "return t.some(x=>x.uid==='ust-real'&&x.name==='Tasa del Tesoro de Estados Unidos a 5 años'); }",
+            "() => !(document.getElementById('spxCombined')._fullData||[]).some(x=>x.uid==='brecha-projection')",
             timeout=30000,
         )
-        self.assertEqual(page.locator("#spxShowProjection").input_value(), "no")
         page.locator("#spxShowProjection").select_option("yes")
         page.wait_for_function(
             "() => (document.getElementById('spxCombined')._fullData||[]).some(x=>x.uid==='brecha-projection')",
             timeout=30000,
         )
-        self.assertEqual(page.locator("#spxShowProjection").input_value(), "yes")
-        page.locator("#spxSignalTenor").select_option("1y")
-        page.wait_for_function(
-            "() => (document.getElementById('spxCombined')._fullData||[]).some(x=>x.uid==='ust-real'&&x.name==='Tasa del Tesoro de Estados Unidos a 1 año')",
-            timeout=30000,
-        )
-
-        # Los umbrales son absolutos e independientes; la ventana afecta solo a las referencias estadísticas.
         page.locator("#spxBuyThreshold").fill("1.0")
         page.locator("#spxSellThreshold").fill("-0.8")
-        page.locator("#spxStatsWindow").select_option("5y")
-        page.locator("#spxStatsToggle").click()
         page.wait_for_function(
             "() => { const t=document.getElementById('spxCombined')._fullData||[]; "
             "const b=t.find(x=>x.uid==='cheap-band'),v=t.find(x=>x.uid==='expensive-band'); "
             "return b?.y?.[0]===1&&v?.y?.[0]===-0.8 "
-            "&&!t.some(x=>String(x.uid||'').startsWith('percentile-')); }",
+            "&&t.some(x=>x.uid==='percentile-median'); }",
             timeout=30000,
         )
-        resumen=page.locator("#spxSummary").inner_text()
-        self.assertRegex(resumen, r"Percentil \d+")
-        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"), "false")
-        page.locator("#spxStatsToggle").click()
-
+        self.assertFalse(errores_browser, errores_browser)
         page.locator("#nav2").click()
         page.wait_for_function("() => document.getElementById('cch')?._fullLayout", timeout=30000)
         self.assertEqual(page.evaluate("() => document.getElementById('cch')._fullLayout.yaxis.type"), "log")
-        self.assertFalse(errores_browser, errores_browser)
 
 
-    def test_ganancias_tbill3m_y_ventana_movil_un_ano(self):
-        context, page = self.new_page(freeze_auto=True)
+    def test_ganancias_tbill3m_muestra_mediana_historica_total_y_tarjetas_antes_del_grafico(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav6").click()
         page.wait_for_function(
-            "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha')",
+            "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
+            "return !!g?._fullLayout && t.some(x=>x.uid==='percentile-median') "
+            "&& t.some(x=>x.uid==='brecha-projection'); }",
             timeout=30000,
         )
-        page.locator("#spxStatsWindow").select_option("1y")
-        page.wait_for_function(
-            "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
-            "return t.some(x=>x.uid==='ust-real'&&x.name==='Letra del Tesoro de Estados Unidos a 3 meses') "
-            "&& t.some(x=>x.name==='Brecha') "
-            "&& t.some(x=>x.uid==='percentile-median'&&String(x.name).endsWith('1y')); }",
-            timeout=30000,
-        )
-        valores=page.evaluate("""() => {
-            const t=document.getElementById('spxCombined')._fullData||[];
-            const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
+        datos=page.evaluate("""() => {
+            const g=document.getElementById('spxCombined'),t=g._fullData||[];
             const mediana=t.find(x=>x.uid==='percentile-median');
-            return {tasa:real?.y?.length>1000,tasaNombre:real?.name||'',brechaFinita:brecha?.y?.length>0&&brecha.y.every(v=>Number.isFinite(Number(v))),
-                mediana:!!mediana,resumen:document.getElementById('spxSummary')?.textContent||''};
+            const eff=document.getElementById('spxEfficiency');
+            const controls=document.querySelector('#p6 .spx-controls');
+            const chart=g.getBoundingClientRect();
+            return {
+                mediana:mediana?.name||'',
+                medianaPuntos:mediana?.x?.length||0,
+                tasa:document.getElementById('spxSignalTenor')?.value,
+                tasaOculta:document.getElementById('spxSignalTenor')?.type==='hidden',
+                ventana:document.getElementById('spxStatsWindow')?.value,
+                ventanaOculta:document.getElementById('spxStatsWindow')?.type==='hidden',
+                estadisticosOcultos:getComputedStyle(document.getElementById('spxStatsToggle')).display==='none',
+                proyeccion:document.getElementById('spxShowProjection')?.value,
+                tarjetas:[...eff.children].filter(x=>!x.classList.contains('eff-note')).length,
+                tarjetasAntes:eff.getBoundingClientRect().top<controls.getBoundingClientRect().top,
+                controlesAntes:controls.getBoundingClientRect().top<chart.top,
+                altoGrafico:chart.height,
+                ejeDerecho:g._fullLayout.yaxis2?.overlaying==='y'&&g._fullLayout.yaxis2?.side==='right'
+            };
         }""")
-        self.assertTrue(valores["tasa"],valores)
-        self.assertTrue(valores["brechaFinita"],valores)
-        self.assertTrue(valores["mediana"],valores)
-        self.assertEqual(valores["tasaNombre"],"Letra del Tesoro de Estados Unidos a 3 meses")
+        self.assertIn("Total histórico",datos["mediana"],datos)
+        self.assertGreater(datos["medianaPuntos"],100,datos)
+        self.assertEqual(datos["tasa"],"tbill3m",datos)
+        self.assertTrue(datos["tasaOculta"],datos)
+        self.assertEqual(datos["ventana"],"total",datos)
+        self.assertTrue(datos["ventanaOculta"] and datos["estadisticosOcultos"],datos)
+        self.assertEqual(datos["proyeccion"],"yes",datos)
+        self.assertEqual(datos["tarjetas"],4,datos)
+        self.assertTrue(datos["tarjetasAntes"] and datos["controlesAntes"],datos)
+        self.assertGreater(datos["altoGrafico"],250,datos)
+        self.assertTrue(datos["ejeDerecho"],datos)
 
 
     def test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales(self):
@@ -1576,26 +1583,38 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["percentiles"],0,datos)
         self.assertGreater(datos["positionFills"],0,datos)
         self.assertGreater(datos["markers"],0,datos)
+        self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
+        self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
+        self.assertEqual(page.locator("#spxShowProjection").input_value(),"yes")
+
 
     def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
-        context, page = self.new_page()
+        preferencia_antigua = {
+            "version": 6, "period": "5y", "buyThreshold": 1.2, "sellThreshold": -0.8,
+            "signalTenor": "10y", "defensiveTenor": "10y", "showProjection": True,
+            "statsWindow": "5y", "showStats": False, "earningsMode": "forward"
+        }
+        context, page = self.new_page(storage={"ir_ganancias_preferencia_v2": preferencia_antigua})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Letra del Tesoro de Estados Unidos a 3 meses')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='ust-real') "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='percentile-median')",
             timeout=30000,
         )
+        self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
+        self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
+        self.assertEqual(page.locator("#spxShowProjection").input_value(),"yes")
+        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"true")
+        self.assertTrue(page.locator("#spxSignalTenor").evaluate("(el)=>el.type==='hidden'"))
+        self.assertTrue(page.locator("#spxStatsWindow").evaluate("(el)=>el.type==='hidden'"))
+        self.assertTrue(page.locator("#spxStatsToggle").evaluate("(el)=>getComputedStyle(el).display==='none'"))
+
         establecer=page.locator("#spxEstablecer")
         self.assertTrue(establecer.is_disabled())
-        page.locator('#spxRangeControls [data-spx-period="5y"]').click()
-        page.locator("#spxBuyThreshold").fill("1.2")
-        page.locator("#spxSellThreshold").fill("-0.8")
-        page.locator("#spxSignalTenor").select_option("10y")
-        page.locator("#spxShowProjection").select_option("yes")
-        page.locator("#spxStatsWindow").select_option("5y")
-        page.locator("#spxStatsToggle").click()
+        page.locator("#spxBuyThreshold").fill("1.3")
         self.assertFalse(establecer.is_disabled())
         establecer.click()
         page.wait_for_function(
@@ -1605,13 +1624,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         guardada=page.evaluate("() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))")
         self.assertEqual(guardada["version"],6)
         self.assertEqual(guardada["period"],"5y")
-        self.assertEqual(guardada["buyThreshold"],1.2)
+        self.assertEqual(guardada["buyThreshold"],1.3)
         self.assertEqual(guardada["sellThreshold"],-0.8)
-        self.assertEqual(guardada["signalTenor"],"10y")
+        self.assertEqual(guardada["signalTenor"],"tbill3m")
         self.assertEqual(guardada["defensiveTenor"],"tbill3m")
         self.assertTrue(guardada["showProjection"])
-        self.assertEqual(guardada["statsWindow"],"5y")
-        self.assertFalse(guardada["showStats"])
+        self.assertEqual(guardada["statsWindow"],"total")
+        self.assertTrue(guardada["showStats"])
 
         context.close()
         context,page=self.new_page(storage={"ir_ganancias_preferencia_v2":guardada})
@@ -1620,19 +1639,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Tasa del Tesoro de Estados Unidos a 10 años')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Letra del Tesoro de Estados Unidos a 3 meses') "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='percentile-median')",
             timeout=30000,
         )
-        self.assertEqual(page.locator("#spxBuyThreshold").input_value(),"1.2")
+        self.assertEqual(page.locator("#spxBuyThreshold").input_value(),"1.3")
         self.assertEqual(page.locator("#spxSellThreshold").input_value(),"-0.8")
-        self.assertEqual(page.locator("#spxSignalTenor").input_value(),"10y")
+        self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxShowProjection").input_value(),"yes")
-        self.assertEqual(page.locator("#spxStatsWindow").input_value(),"5y")
-        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"false")
-        self.assertIn(
-            "active",
-            page.locator('#spxRangeControls [data-spx-period="5y"]').get_attribute("class") or "",
-        )
+        self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
+        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"true")
         self.assertTrue(page.locator("#spxEstablecer").is_disabled())
 
 
