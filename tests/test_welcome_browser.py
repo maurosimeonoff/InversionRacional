@@ -329,6 +329,15 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         self.assertTrue(tabla_corta["retorno"] not in (None, "-"), tabla_corta)
         self.assertIn("variación del período", tabla_corta["rango"])
+        page.locator("#trainPct").evaluate("""el => {
+            el.value = '70';
+            el.dispatchEvent(new Event('input', {bubbles:true}));
+            el.dispatchEvent(new Event('change', {bubbles:true}));
+        }""")
+        page.wait_for_function("""() => {
+            const nombres = (document.getElementById('cch')?._fullData || []).map(serie => serie.name);
+            return nombres.includes('Óptimo') && nombres.includes('Igual');
+        }""", timeout=15000)
         estado_optimo = page.evaluate("""() => ({
             optimo: document.querySelector('#chips input[data-k=OPT]')?.checked,
             igual: document.querySelector('#chips input[data-k=EQ]')?.checked,
