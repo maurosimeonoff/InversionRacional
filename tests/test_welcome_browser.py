@@ -2198,7 +2198,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 points:t.filter(x=>x.mode==='markers').reduce((n,x)=>n+(x.x?.length||0),0),
                 phases:t.filter(x=>x.mode==='markers').length,
-                equations:(g.layout.annotations||[]).map(a=>a.text),
+                equations:(g._fullLayout.annotations||[]).map(a=>a.text),
                 chart:g.getBoundingClientRect().toJSON()
             };
         })""")
