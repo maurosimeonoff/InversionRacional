@@ -42,7 +42,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
 #           (parámetro Otro_activo). Sin recorte de historia para los activos del catálogo. El selector y la comparativa guardan su estado con "Establecer".
-# Interfaz: cinco pantallas operativas; la metodología se presenta como ayuda contextual por pantalla, sin pestaña independiente. Gráficos de cartera sin zoom; comparativa y ganancias permiten explorar períodos.
+# Interfaz: seis pantallas operativas; la metodología se presenta como ayuda contextual por pantalla, sin pestaña independiente. Gráficos de cartera sin zoom; comparativa y ganancias permiten explorar períodos.
 # =====================================================================================================
 
 import asyncio, glob, gzip, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
