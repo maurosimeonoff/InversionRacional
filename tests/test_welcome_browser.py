@@ -208,32 +208,35 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
-    def test_reintenta_sonido_si_autoplay_fue_bloqueado_hasta_el_primer_gesto(self):
+    def test_sonido_bloqueado_no_se_reproduce_tardiamente_al_navegar(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
-
-        # Dejar que la cuenta regresiva cierre la bienvenida sin interacción previa:
-        # el navegador simulado rechaza el primer play() por política de autoplay.
-        self.enter_app(page)
-
-        # En el primer gesto posterior, el efecto debe reproducirse una sola vez.
         page.evaluate("""() => {
-            window.__irSoundRetryCalls = 0;
+            window.__irSoundAttempts = [];
+            window.__winkStartedAt = null;
+            const portrait = document.getElementById('finSplashPortrait');
+            new MutationObserver(() => {
+                if (portrait.classList.contains('is-winking') && window.__winkStartedAt === null) {
+                    window.__winkStartedAt = performance.now();
+                }
+            }).observe(portrait, {attributes: true, attributeFilter: ['class']});
             HTMLMediaElement.prototype.play = function() {
                 if (String(this.src).includes('cash-register.mp3') && !this.muted && !this.loop) {
-                    window.__irSoundRetryCalls += 1;
-                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 40);
-                    return Promise.resolve();
+                    window.__irSoundAttempts.push(performance.now());
+                    return Promise.reject(new DOMException('Autoplay blocked', 'NotAllowedError'));
                 }
                 return Promise.reject(new DOMException('Autoplay blocked', 'NotAllowedError'));
             };
         }""")
+        self.enter_app(page)
+        page.wait_for_function("() => window.__winkStartedAt !== null", timeout=5000)
+        intentos = page.evaluate("window.__irSoundAttempts")
+        self.assertEqual(len(intentos), 1, intentos)
+        self.assertLessEqual(abs(intentos[0] - page.evaluate("window.__winkStartedAt")), 200, intentos)
+        # El primer clic posterior a la bienvenida no debe disparar audio atrasado.
         page.locator("#nav2").click()
-        page.wait_for_function("() => window.__irSoundRetryCalls === 1", timeout=3000)
-        # Otro gesto sobre el mismo control no debe volver a disparar el efecto.
-        page.locator("#nav2").click()
-        page.wait_for_timeout(100)
-        self.assertEqual(page.evaluate("window.__irSoundRetryCalls"), 1)
+        page.wait_for_timeout(150)
+        self.assertEqual(page.evaluate("window.__irSoundAttempts.length"), 1)
 
     def test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar(self):
         context, page = self.new_page(freeze_auto=True)
