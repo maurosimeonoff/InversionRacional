@@ -7337,7 +7337,7 @@ function construirMuestrasModelo(modo){
 }
 function modeloStatsHTML(p){
  const f=p.fit;if(!f)return'<div class="modelo-phase"><b>Fase '+(p.phase+1)+'</b> · n='+p.rows.length+' · insuficiente para regresión (mínimo 3 puntos).</div>';
- const sign=v=>v===null?'s/d':v>0?'positivo':v<0?'negativo':'cero',rows=[['Pendiente b',modeloFmt(f.b,3)],['Intercepto a',modeloFmt(f.a,2)+'%'],['R² / ajustado',modeloFmt(f.r2,3)+' / '+modeloFmt(f.r2adj,3)],['Error estándar b',modeloFmt(f.se,3)],['t / p MCO',modeloFmt(f.t,2)+' / '+modeloFmtP(f.p)],['IC 95% pendiente',modeloFmt(f.ci[0],3)+' a '+modeloFmt(f.ci[1],3)],['Spearman ρ / p',modeloFmt(f.rho,3)+' / '+modeloFmtP(f.pRho)],['b sin 2 Cook mayores',modeloFmt(f.bNoCook,3)],['Signo 1.ª / 2.ª mitad',sign(f.h1)+' / '+sign(f.h2)],['Error estándar regresión',modeloFmt(f.see,2)+' pp']];
+ const sign=v=>v===null?'s/d':v>0?'positivo':v<0?'negativo':'cero',rows=[['Pendiente b',modeloFmt(f.b,3)],['Intercepto a',modeloFmt(f.a,2)+'%'],['R² / ajustado',modeloFmt(f.r2,3)+' / '+modeloFmt(f.r2adj,3)],['Error estándar b',modeloFmt(f.se,3)],['t / p MCO',modeloFmt(f.t,2)+' / '+modeloFmtP(f.p)],['IC 95% pendiente',modeloFmt(f.ci[0],3)+' a '+modeloFmt(f.ci[1],3)],['Spearman ρ / p',modeloFmt(f.rho,3)+' / '+modeloFmtP(f.pRho)],['b sin 2 Cook mayores',modeloFmt(f.bNoCook,3)],['Signo 1.ª / 2.ª mitad',sign(f.h1)+' / '+sign(f.h2)],['Error estándar regresión',modeloFmt(f.see,2)+'%']];
  return'<div class="modelo-phase"><b>Fase '+(p.phase+1)+'</b> · n='+f.n+'<table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table></div>';
 }
 function renderModeloBrecha(){
