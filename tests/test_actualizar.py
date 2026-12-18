@@ -3895,6 +3895,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('"tbill3m_series": tbill3m_series', source)
         self.assertIn('"series_tbill3m": serie_tbill3m', source)
         self.assertIn('id="spxSignalTenor"', source)
+        self.assertIn("$('spxSignalTenor').value='tbill3m';", source)
+        self.assertIn("$('spxStatsWindow').value='total';", source)
         self.assertNotIn('value="1y"', source)
         self.assertNotIn('value="5y"', source)
         self.assertNotIn('value="10y"', source)
