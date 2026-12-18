@@ -3817,8 +3817,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .tf th:nth-child(3),#w .tf td:nth-child(3){width:16%}
 #w .tf th:nth-child(4),#w .tf td:nth-child(4){width:7%}
 #w .tf th:nth-child(5),#w .tf td:nth-child(5){width:20%}
-#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:8%}
-#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:13%}
+#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:7.25%}
+#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:16%}
 #w .tf tbody tr{height:31px}
 #w .tf tbody td{box-sizing:border-box;height:31px;padding:5px 5px!important;line-height:1.2;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w .tf td:nth-child(4),#w .tf td:nth-child(5){text-align:left}
