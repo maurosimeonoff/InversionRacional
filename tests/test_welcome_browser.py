@@ -1468,7 +1468,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLess(datos["controlsTop"], datos["graphTop"], datos)
         self.assertGreater(datos["chartHeight"], 250, datos)
         self.assertIn("Brecha", datos["summary"])
-        self.assertRegex(datos["summary"], r"Percentil \\d+")
+        self.assertRegex(datos["summary"], r"Percentil \d+")
         self.assertEqual(datos["rangeGap"], 3, datos)
 
         for uid, etiqueta in (("expensive-band", "Venta"), ("cheap-band", "Compra")):
