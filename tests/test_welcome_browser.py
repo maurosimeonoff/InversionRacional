@@ -220,7 +220,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#nav5").locator("xpath=..").get_attribute("class"), "nav-group")
         self.assertFalse(page.get_by_text("Mercado", exact=True).count())
 
-        simbolo = page.locator("#tf tbody a.ticker-ir").first
+        simbolo = page.locator('#tf tbody a.ticker-ir[href="/InversionRacional/privados"]').first
         simbolo.wait_for(state="visible", timeout=5000)
         url_antes = page.url
         simbolo.click()
