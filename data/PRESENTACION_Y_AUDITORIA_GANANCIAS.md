@@ -52,7 +52,7 @@ Antes de cada implementación que modifique una pantalla, actualizar su entrada 
 
 ## Modelo de Brecha
 
-La pantalla «Modelo», debajo de Ganancias, contrasta la Brecha al último registro disponible de diciembre de cada año con el retorno total acumulado del S&P 500 hasta diciembre de uno, dos o tres años después. Reutiliza la serie de Brecha seleccionada (Futura o Pasada) y la referencia fija DTB3; no recalcula señales ni altera el backtest.
+La pantalla «Modelo», debajo de Ganancias, contrasta la última Brecha disponible dentro de cada año (sin usar datos posteriores al cierre de diciembre) con el retorno total acumulado del S&P 500 hasta diciembre de uno, dos o tres años después. Reutiliza la serie de Brecha seleccionada (Futura o Pasada) y la referencia fija DTB3; no recalcula señales ni altera el backtest. En la reconstrucción forward trimestral, el dato del año puede corresponder al último trimestre publicado antes de diciembre; se toma solo información disponible a esa fecha.
 
 Para cada horizonte H se forman H fases posibles. En cada fase, los años de inicio se separan exactamente H años: dos grillas para H=2 y tres para H=3. Dentro de cada regresión las ventanas de retorno no se solapan. Se muestran todas las fases sin seleccionar retrospectivamente la más favorable. El retorno total es neto: utiliza la serie mensual del backtest, que reinvierte el 65% de las distribuciones (retención supuesta del 35%) tanto en la reconstrucción histórica con dividendos Shiller hasta 1992 como en el índice de retorno total de SPY desde 1993. No se extrapolan fechas faltantes.
 
