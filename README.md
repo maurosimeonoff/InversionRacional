@@ -61,6 +61,14 @@ La presentación utiliza una identidad editorial independiente inspirada en el l
 
 La bienvenida selecciona la entrada aleatoria antes de hacerse visible: no muestra un texto de respaldo ni permite acceder a la navegación lateral mientras está abierta. El banco distingue las traducciones textuales de las lecciones editoriales no literales y enlaza cada entrada con su fuente primaria. El contador junto al título se calcula directamente sobre el catálogo: al cambiar la página se presenta una idea que todavía no apareció en el ciclo local; una vez recorridas todas, el ciclo vuelve a empezar. El historial se guarda exclusivamente en el navegador; no se consulta la IP pública ni se envían identificadores a terceros. En GitHub Pages, el catálogo también se publica como `docs/buffett_citas.json`, con SHA-256 propio, y se descarga en paralelo con el payload financiero. Mientras llega, un SVG original combina anteojos y pulso de cotización en violeta y rosa; al resolver la fuente, se desvanece y deja visible la frase nítida.
 
+### Criterio espacial transversal
+
+- **Unidad base: 8 px (aprox. 2 mm)** para separar paneles, gráficos, tablas y controles; mantener la misma distancia en horizontal y vertical.
+- Aplicar también **8 px de margen interior** en tarjetas y paneles. Evitar fondos o bordes de subpantallas pegados entre sí: cada bloque debe conservar una separación visible y constante.
+- Se admiten separaciones de 4 px solo entre elementos que formen un mismo grupo compacto (por ejemplo, etiqueta y valor); nunca usar 0 px entre módulos independientes.
+- La grilla debe repartir el espacio según la función de cada módulo, sin sacrificar legibilidad; los ajustes por viewport pueden cambiar proporciones, pero no eliminar la separación base.
+- Este criterio es obligatorio para toda pantalla nueva o modificación de layout en `actualizar.py`; el HTML de `docs/index.html` se regenera y no se edita manualmente.
+
 La navegación sigue una regla común: las cinco vistas permanecen estables; el scroll no cambia de sección ni activa efectos. La metodología no tiene pestaña propia: cada vista incorpora un botón «?» en la esquina superior derecha con una ayuda contextual específica, de una sola pantalla y sin desplazamiento interno. La ayuda resume objetivo, interpretación, premisas, fuentes y fechas de la sección activa. Las secciones se abren mediante clic explícito en la navegación y reciben una transición breve y sutil. La preferencia del sistema por movimiento reducido se respeta.
 
 En **Cartera**, el botón Igual asigna 34% a SPY, 33% a QQQ y 33% a BRK, la aproximación entera disponible a tercios. En **Comparativa**, la serie Igual (1/N) conserva su cálculo independiente sobre el universo de la comparativa.
