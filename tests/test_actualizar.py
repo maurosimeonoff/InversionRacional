@@ -2561,8 +2561,10 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         self.assertEqual(payload["fechas"].count("S&amp;P 500 · Ganancias esperadas"), 1)
         self.assertIn("Brecha experimental con DTB3, convertida a rendimiento equivalente de inversión y emparejada por fecha efectiva", payload["fechas"])
-        self.assertIn("UST1Y", payload["fechas"])
-        self.assertIn("DGS1", payload["fechas"])
+        self.assertNotIn("UST1Y", payload["fechas"])
+        self.assertNotIn("DGS1", payload["fechas"])
+        self.assertNotIn("DGS5", payload["fechas"])
+        self.assertNotIn("DGS10", payload["fechas"])
         self.assertNotIn("S&amp;P 500 · FactSet", payload["fechas"])
         self.assertIn("SPY · State Street", payload["fechas"])
         self.assertIn("S&amp;P 500 · valuación y retorno del precio", payload["fechas"])
