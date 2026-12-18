@@ -36,7 +36,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           Cartera = SPY/QQQ/BRK con los pesos elegidos y rebalanceo anual fijo; el Óptimo optimiza los pesos, no la frecuencia. Precios de retorno total.
 #           Δ por defecto = Cartera menos Óptimo, pero se elige cualquier par o se desactiva. Incluye retornos, riesgos, correlación y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
-#           porcentaje temporal de ajuste (70% por defecto), seleccionable de 0% a 90% en incrementos de 10%; con 0% no se optimiza y se conserva toda la historia.
+#           porcentaje temporal de ajuste (70% por defecto), seleccionable de 0% a 90% en incrementos de 10%; con 0% se optimiza sobre toda la historia disponible.
 #           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
 #           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
