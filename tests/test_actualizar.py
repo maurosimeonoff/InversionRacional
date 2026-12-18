@@ -2939,7 +2939,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(trainPct===0)return null", funciones)
         self.assertIn("short:false", funciones)
         self.assertIn("validationFirst:window.inSample?window.first:window.trainLast", funciones)
-        self.assertIn("En rangos cortos, Óptimo e Igual utilizan el período completo", source)
+        self.assertIn("En rangos más cortos con ajuste positivo, Óptimo e Igual utilizan todo el rango disponible", source)
         self.assertIn("Dentro de muestra · rango completo", source)
         self.assertIn("if(Number(C.trainPct)===0)", funciones)
         optimo = source[source.index("function resultadoOptimizacion(){"):source.index("function serieCombinada", source.index("function resultadoOptimizacion(){"))]
