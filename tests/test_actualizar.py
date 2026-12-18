@@ -668,7 +668,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn("0.65/12", source)
 
 
-    def test_optimo_maximiza_diferencial_neto_con_umbrales_absolutos_y_cuatro_tasas(self):
+    def test_optimo_maximiza_diferencial_neto_con_umbrales_absolutos_y_tbill3m_fija(self):
         source = leer_fuente_actualizar()
         self.assertIn("for(let compraTick=0;compraTick<=50;compraTick++)", source)
         self.assertIn("for(let ventaTick=-50;ventaTick<=0;ventaTick++)", source)
@@ -3888,7 +3888,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(base[-1]["categoria"], "Compra")
 
 
-    def test_tasas_de_senal_independientes_y_liquidez_fija_tbill3m(self):
+    def test_tasa_de_senal_fija_tbill3m(self):
         source = leer_fuente_actualizar()
         self.assertIn('"DTB3"', source)
         self.assertIn('1954-01-04', source)
