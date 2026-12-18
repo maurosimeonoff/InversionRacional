@@ -2943,7 +2943,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Dentro de muestra · rango completo", source)
         self.assertIn("if(Number(C.trainPct)===0)", funciones)
         optimo = source[source.index("function resultadoOptimizacion(){"):source.index("function serieCombinada", source.index("function resultadoOptimizacion(){"))]
-        self.assertNotIn("if(Number(C.trainPct)===0)", optimo)
+        self.assertIn("if(Number(C.trainPct)===0)", optimo)
 
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
         source = leer_fuente_actualizar()
