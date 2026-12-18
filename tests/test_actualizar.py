@@ -76,6 +76,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("#w #p1>.sc{margin-top:var(--ir-space)", source)
         self.assertIn("automargin:false", source)
         self.assertIn("uirevision:'opt-weight-static'", source)
+        self.assertIn("panel.dataset.firma===firma", source)
+        self.assertIn("panel.querySelector('#optWeightDonut')", source)
         self.assertIn("transition:{duration:0}", source)
         self.assertIn("white-space:nowrap!important", source)
         self.assertIn("#w #p6 .spx-card{flex:0 0 auto", source)
