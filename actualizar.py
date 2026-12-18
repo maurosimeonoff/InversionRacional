@@ -6369,12 +6369,15 @@ function renderEstadisticos(result,st){
 function actualizarPanelOptimo(result){
   const panel=$('optWeightsOverlay');if(!panel)return;
   if(!result||result.short||!result.best||!result.keys||!result.keys.length){
-    panel.hidden=true;panel.innerHTML='';return;
+    panel.hidden=true;panel.innerHTML='';panel.dataset.firma='';return;
   }
   const partes=result.keys.map((k,i)=>({
     k,label:OPT_LABELS[k]||nmK(k),valor:Math.max(0,Number(result.best.weights[i])*100)
   })).filter(x=>x.valor>1e-6);
-  if(!partes.length){panel.hidden=true;panel.innerHTML='';return;}
+  if(!partes.length){panel.hidden=true;panel.innerHTML='';panel.dataset.firma='';return;}
+  const firma=partes.map(x=>x.k+':'+x.valor.toFixed(8)).join('|');
+  if(!panel.hidden&&panel.dataset.firma===firma&&panel.querySelector('#optWeightDonut'))return;
+  panel.dataset.firma=firma;
   const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
   const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
   const leyenda=partes.map((x,i)=>{
