@@ -68,6 +68,24 @@ class CarteraInterfazTests(unittest.TestCase):
             cls.source = archivo.read()
 
 
+    def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
+        source = leer_fuente_actualizar()
+        self.assertIn("textfont:{color:'#F1ECF6',size:cantidad<=8?13:12}", source)
+        self.assertIn("grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)", source)
+        self.assertIn("--ir-space:8px", source)
+        self.assertIn("#w #p1>.sc{margin-top:var(--ir-space)", source)
+        self.assertIn("automargin:false", source)
+        self.assertIn("uirevision:'opt-weight-static'", source)
+        self.assertIn("transition:{duration:0}", source)
+        self.assertIn("white-space:nowrap!important", source)
+        self.assertIn("#w #p6 .spx-card{flex:1 1 0", source)
+        self.assertIn("margin:{l:42,r:44,t:18,b:30}", source)
+        self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
+        self.assertIn("toFixed(1)+'\\\\u00a0años'", source)
+        self.assertIn("fmtN(margenActual,0)+'%'", source)
+        self.assertIn("fmtN(Math.abs(deltaMargen),0)+'%'", source)
+
+
     def test_presets_de_cartera_siguen_el_orden_de_comparativa(self):
         inicio = self.source.index('<section id="p1"')
         fin = self.source.index('<section id="p2"', inicio)
@@ -343,8 +361,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(datos["dm"], datos["ds"])
         self.assertAlmostEqual(sum(datos["dm"]["x"]) / 2, 0.5)
         self.assertAlmostEqual(sum(datos["dm"]["y"]) / 2, 0.5)
-        self.assertTrue(datos["macroAutomargin"])
-        self.assertTrue(datos["sectorAutomargin"])
+        self.assertFalse(datos["macroAutomargin"])
+        self.assertFalse(datos["sectorAutomargin"])
         self.assertLess(datos["sectorSize"], datos["macroSize"])
         self.assertGreaterEqual(datos["sectorChars"], 8)
         self.assertLessEqual(datos["sectorChars"], 18)
@@ -2764,7 +2782,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
             "const variacion=(BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100-(BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100;"
             "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
-            "if(!delta.textContent.endsWith('%)')||delta.textContent.includes('pp'))throw new Error('El delta del margen debe expresarse como porcentaje con precisión decimal');"
+            "if(!delta.textContent.endsWith('%)')||delta.textContent.includes('pp'))throw new Error('El delta del margen debe expresarse como porcentaje');if(/\\d+\\.\\d+%/.test(elementos.brkFinSub.textContent)||/\\d+\\.\\d+%/.test(delta.textContent))throw new Error('El margen y su diferencial deben mostrarse sin decimales');"
             "if(!elementos.brkFinNote.textContent.startsWith('Variación porcentual interanual.'))throw new Error('Falta aclarar la base interanual');"
         )
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
