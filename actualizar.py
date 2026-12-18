@@ -7121,7 +7121,7 @@ function actualizarLimitesSPX(){
 function aplicarParametrosSPX(p={}){
  const n=spxNormalizarUmbrales(p.buyThreshold,p.sellThreshold);
  $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);
- $('spxSignalTenor').value=['tbill3m','1y','5y','10y'].includes(p.signalTenor)?p.signalTenor:'tbill3m';
+ $('spxSignalTenor').value='tbill3m';
  $('spxShowProjection').value=p.showProjection===false?'no':'yes';
  $('spxEarningsMode').value=p.earningsMode==='past'?'past':'forward';actualizarLimitesSPX();
  $('spxStatsWindow').value='total';
