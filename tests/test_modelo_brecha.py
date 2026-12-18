@@ -54,7 +54,7 @@ class ModeloBrechaTests(unittest.TestCase):
         self.assertIn("SPX.past_brecha_band:SPX.brecha_band", SOURCE)
         self.assertIn("series_tbill3m", SOURCE)
         self.assertIn("if(tab===7)renderModeloBrecha()", SOURCE)
-        self.assertIn("No se elige la más favorable", SOURCE)
+        self.assertIn("no se elige la más favorable", SOURCE)
         self.assertNotIn("docs/index.html", SOURCE[SOURCE.index("function renderModeloBrecha"):SOURCE.index("function renderSPX()")])
 
 
