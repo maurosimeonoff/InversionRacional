@@ -7781,7 +7781,8 @@ function prepararAudioLectura(event){
       try{sonidoGuino.currentTime=0;}catch(e){}
       sonidoGuinoPreparando=false;
       sonidoGuinoHabilitado=true;
-      if(!sonidoGuinoEmitido)retirarPreparadoresAudioInicio();
+      // Mantener el detector hasta que el audio audible arranque; la activación
+      // silenciosa puede no conservar permiso para reproducir sonido más tarde.
     }).catch(()=>{
       sonidoGuino.pause();
       try{sonidoGuino.currentTime=0;}catch(e){}
