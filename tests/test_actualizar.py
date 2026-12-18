@@ -2917,7 +2917,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "tres:tres.short,tresCorto:tres.shortSample,cinco:cinco.short,"
             + "uno:uno.short,unoInSample:uno.inSample,tresInSample:tres.inSample,"
             + "cero:cero.short,ceroInSample:cero.inSample,ceroTrainLast:cero.trainLast,"
-            + "ceroFirst:cero.first,ceroValidationFirst:cero.validationFirst,ceroValidationLast:cero.validationLast,"
+            + "ceroValidationFirst:cero.validationFirst,ceroValidationLast:cero.validationLast,"
             + "train:tres.trainDays,test:tres.testDays,"
             + "validationFirst:tres.validationFirst,validationLast:tres.validationLast}));"
         )
@@ -2936,7 +2936,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertFalse(ventana["cero"])
         self.assertTrue(ventana["ceroInSample"])
         self.assertEqual(ventana["ceroTrainLast"], ventana["ceroValidationLast"])
-        self.assertEqual(ventana["ceroValidationFirst"], ventana["ceroFirst"])
+        self.assertEqual(ventana["ceroValidationFirst"], 3651 - 366)
         self.assertGreaterEqual(ventana["train"], 2 * 365)
         self.assertGreaterEqual(ventana["test"], 0.5 * 365)
         self.assertIn("markowitz(window.first,window.trainLast,keys)", funciones)
