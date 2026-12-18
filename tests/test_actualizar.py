@@ -4993,6 +4993,7 @@ class SonidoBienvenidaTests(unittest.TestCase):
         self.assertIn("sonidoGuino.pause();", preparacion)
         self.assertIn("if(finSplashCerrado&&!sonidoGuinoEmitido)", preparacion)
         self.assertIn("reproducirSonidoGuino();", preparacion)
+        self.assertNotIn("retirarPreparadoresAudioInicio();", preparacion)
         self.assertIn("new Audio('/InversionRacional/sounds/cash-register.mp3')", source)
         self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", source)
 
