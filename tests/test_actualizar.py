@@ -95,8 +95,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const textoSimbolo=r.l==='Residual BRK'?'Privados':r.t;", detalle)
         self.assertIn("P={t:'Residual BRK'", self.source)  # El cálculo conserva su identidad económica.
         self.assertIn("nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9)", self.source)
-        self.assertIn("#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:7%}", self.source)
-        self.assertIn("#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:14%}", self.source)
+        self.assertIn("#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:8%}", self.source)
+        self.assertIn("#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:13%}", self.source)
 
 
     def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
