@@ -85,6 +85,7 @@ jobs:
             $T.test_comparativa_muestra_reintento_y_recupera_el_grafico \
             $T.test_ganancias_tbill3m_muestra_mediana_historica_total_y_tarjetas_antes_del_grafico \
             $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \
+            $T.test_modelo_brecha_usa_fases_independientes_y_muestra_tres_horizontes \
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion \
             $T.test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar \
             $T.test_reanudacion_sincroniza_sonido_guino_y_fundido_final \
