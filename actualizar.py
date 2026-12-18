@@ -6106,7 +6106,7 @@ const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function formatoTramoComparativa(desde,hasta){
   const dias=(TS[hasta]-TS[desde])/864e5;
-  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+'\u00a0años';
+  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+' años';
 }
 function fm(v,d,u,sg){if(v===Infinity)return '∞';if(v===-Infinity)return '−∞';if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
