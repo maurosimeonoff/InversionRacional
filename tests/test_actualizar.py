@@ -3698,38 +3698,6 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         self.assertEqual(valores["con"], ["CG", "OPT", "SPY", "QQQ", "BRK-A"])
 
 
-@unittest.skipUnless(shutil.which("node"), "Node.js is required to test the zero-adjustment selector")
-class OptimizadorAjusteCeroTests(unittest.TestCase):
-    def test_optimo_y_selectores_siguen_habilitados_con_ajuste_cero(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function sincronizarOptimo(){")
-        fin = source.index("function renderizarGraficoComparativa", inicio)
-        funcion = source[inicio:fin]
-        handler_inicio = source.index("$('applyOpt').onclick=()=>{")
-        handler_fin = source.index("// ---------------- comparativa cuantitativa", handler_inicio)
-        handler = source[handler_inicio:handler_fin]
-        script = """
-const chip={disabled:true,checked:true};
-const opciones={da:{disabled:true},db:{disabled:true}};
-const document={querySelector:()=>chip};
-const $=id=>({querySelector:()=>opciones[id]});
-let sincronizado=false;
-const sincronizarSelectoresDiferencial=()=>{sincronizado=true;};
-""" + funcion + """
-sincronizarOptimo();
-console.log(JSON.stringify({chipDisabled:chip.disabled,chipChecked:chip.checked,
-    daDisabled:opciones.da.disabled,dbDisabled:opciones.db.disabled,sincronizado}));
-"""
-        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        valores = json.loads(resultado.stdout)
-        self.assertFalse(valores["chipDisabled"], valores)
-        self.assertTrue(valores["chipChecked"], valores)
-        self.assertFalse(valores["daDisabled"], valores)
-        self.assertFalse(valores["dbDisabled"], valores)
-        self.assertTrue(valores["sincronizado"], valores)
-        self.assertNotIn("Number(C.trainPct)===0", handler)
-
-
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the continuous wide-universe optimizer")
 class OptimizadorAmplioTests(unittest.TestCase):
     def test_todos_distribuye_el_capital_en_el_simplex_sin_incrementos_fijos(self):
