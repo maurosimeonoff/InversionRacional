@@ -4491,8 +4491,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 
 /* Cartera: dos gráficos, sin el anillo redundante de asignaciones. */
-/* Más superficie útil para Consolidado: 62% Ponderación / 38% Consolidado. */
-#w #p1>.gr{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)!important;gap:14px}
+/* Reparto aproximado: 58% Ponderación / 42% Consolidado. */
+#w #p1>.gr{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)!important;gap:8px}
 #w #p1>.gr>div{min-width:0;overflow:visible}
 #w #p1>.gr>div:nth-child(2){overflow:visible}
 #w #p1 #g2{width:100%;min-width:0;max-width:100%;overflow:visible}
