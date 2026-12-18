@@ -48,3 +48,12 @@ Antes de cada implementación que modifique una pantalla, actualizar su entrada 
 - Se utiliza la columna de ganancias reportadas del S&P 500, expresada como total de cuatro trimestres. Desde 1926, la propia fuente mensualiza esta serie mediante interpolación lineal entre totales trimestrales; no equivale al consenso de analistas a doce meses ni debe describirse como una serie GAAP perfectamente homogénea.
 - La fecha del dato se desplaza tres meses calendario y se empareja por mes con el cierre negociado de `data/sp500_price_monthly.csv`. El gráfico usa la fecha efectiva de ese cierre.
 - El CSV local `data/sp500_shiller_earnings.csv` es un caché validado. El flujo de actualización vuelve a resolver el enlace vigente de `ie_data.xls` desde la página oficial, vuelve a leer encabezados y valida cobertura/no regresión antes de reemplazar el caché.
+
+
+## Modelo de Brecha
+
+La pantalla «Modelo», debajo de Ganancias, contrasta la Brecha al último registro disponible de diciembre de cada año con el retorno total acumulado del S&P 500 hasta diciembre de uno, dos o tres años después. Reutiliza la serie de Brecha seleccionada (Futura o Pasada) y la referencia fija DTB3; no recalcula señales ni altera el backtest.
+
+Para cada horizonte H se forman H fases posibles. En cada fase, los años de inicio se separan exactamente H años: dos grillas para H=2 y tres para H=3. Dentro de cada regresión las ventanas de retorno no se solapan. Se muestran todas las fases sin seleccionar retrospectivamente la más favorable. El retorno total utiliza la serie mensual del backtest: reconstrucción histórica con reinversión del 65% del dividendo Shiller hasta 1992 y serie SPY ajustada desde 1993. No se extrapolan fechas faltantes.
+
+Cada fase presenta MCO de retorno total acumulado contra Brecha: pendiente, intercepto, R², R² ajustado, error estándar, t, p-valor, intervalo de confianza del 95% de la pendiente, correlación de Spearman y p-valor, pendiente excluyendo las dos observaciones de mayor distancia de Cook, signo de pendiente en ambas mitades y error estándar de regresión. La inferencia clásica supone independencia; con muestras pequeñas la potencia es limitada. El análisis es descriptivo y no produce señales operativas.
