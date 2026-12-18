@@ -3131,19 +3131,21 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = (
             "const prices={SPY:[100,101],QQQ:[100,99],'BRK-A':[100,100.5]};"
             "const TS=[Date.UTC(2026,0,1),Date.UTC(2026,0,2)];"
-            "const get=k=>({s:0,p:prices[k]});"
+            "const get=k=>({s:k==='QQQ'?1:0,p:prices[k]});"
             "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
             "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             + funcion
-            + ";const corto=stats(['SPY','QQQ','BRK-A'],0,1,'SPY');console.log(JSON.stringify(corto.res));"
+            + ";const corto=stats(['SPY','QQQ','BRK-A'],0,1,'SPY');console.log(JSON.stringify({res:corto.res,a2:corto.a2}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertAlmostEqual(valores["SPY"]["tot"], 1.0, places=9)
-        self.assertAlmostEqual(valores["SPY"]["retorno"], 1.0, places=9)
+        self.assertAlmostEqual(valores["res"]["SPY"]["tot"], 1.0, places=9)
+        self.assertAlmostEqual(valores["res"]["SPY"]["retorno"], 1.0, places=9)
+        self.assertAlmostEqual(valores["res"]["BRK-A"]["tot"], 0.5, places=9)
+        self.assertIsNone(valores["res"]["QQQ"])
+        self.assertEqual(valores["a2"], 0)
         for key in ("ann", "dsd", "mdd", "dist", "rr"):
-            self.assertIsNone(valores["SPY"][key])
-            self.assertIsNone(valores["QQQ"][key])
+            self.assertIsNone(valores["res"]["SPY"][key])
         fm_inicio = source.index("function fm(")
         fm_fin = source.index("\nfunction selK", fm_inicio)
         fm = source[fm_inicio:fm_fin]
