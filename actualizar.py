@@ -5967,6 +5967,7 @@ function cart(){  // rebalanceo anual fijo, descontando compras y ventas
   return fin({s:desde,p:p,rebalance:plan,netDividends:A.every(x=>x.netDividend)});
 }
 function resultadoOptimizacion(){
+  if(Number(C.trainPct)===0){delete cache.markowitz;delete cache.OPT;return null;}
   const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
   if(cache.claveOpt!==clave){
     delete cache.markowitz;delete cache.OPT;cache.claveOpt=clave;
@@ -5979,7 +5980,8 @@ function ventanaOptimizacion(a,b,series){
   const first=Math.max(a,...series.map(x=>x.s)),last=Math.min(b,N-1);
   if(last<=first)return null;
   const trainPct=Number(C.trainPct)||0;
-  const corteSolicitado=trainPct>0?first+Math.floor((last-first)*trainPct/100):last;
+  if(trainPct===0)return null;
+  const corteSolicitado=first+Math.floor((last-first)*trainPct/100);
   const trainDays=(TS[corteSolicitado]-TS[first])/864e5,testDays=(TS[last]-TS[corteSolicitado])/864e5;
   const inSample=trainPct===0||trainDays<2*365.25||testDays<.5*365.25;
   // En ventanas demasiado cortas, se optimiza y evalúa sobre el rango completo.
@@ -6394,10 +6396,12 @@ function drawMarkowitz(a,b){
 }
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
-  const bloqueado=!!C.x;
-  boton.disabled=bloqueado;  boton.title=bloqueado
+  const bloqueado=!!C.x||Number(C.trainPct)===0;
+  boton.disabled=bloqueado;  boton.title=C.x
     ?'La frontera incluye un ETF adicional; seleccioná «Ninguno» para aplicar un Óptimo comparable con la Cartera editable.'
-    :'Aplica la mejor combinación histórica para SPY, QQQ y BRK';
+    :Number(C.trainPct)===0
+      ?'El ajuste 0% no define una muestra de entrenamiento para optimizar.'
+      :'Aplica la mejor combinación histórica para SPY, QQQ y BRK';
 }
 function initC(){
   cmpOK=true;
@@ -6550,9 +6554,10 @@ function sincronizarSelectoresDiferencial(){
   if(a)a.value=C.dA||'';if(b)b.value=C.dB||'';
 }
 function sincronizarOptimo(){
+  const bloqueado=Number(C.trainPct)===0;
   const check=document.querySelector('#chips input[data-k="OPT"]');
-  if(check)check.disabled=false;
-  for(const id of ['da','db']){const select=$(id),option=select&&select.querySelector('option[value="OPT"]');if(option)option.disabled=false;}
+  if(check)check.disabled=bloqueado;
+  for(const id of ['da','db']){const select=$(id),option=select&&select.querySelector('option[value="OPT"]');if(option)option.disabled=bloqueado;}
   sincronizarSelectoresDiferencial();
 }
 function renderizarGraficoComparativa(trazas,layout,version){
