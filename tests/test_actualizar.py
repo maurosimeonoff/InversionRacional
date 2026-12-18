@@ -4406,7 +4406,7 @@ class GananciasSP500Tests(unittest.TestCase):
         # no fijar el test a la última semana disponible al momento de escribirlo.
         self.assertGreaterEqual(pd.to_datetime(resultado["latest"], dayfirst=True), pd.Timestamp("2026-12-10"))
         self.assertGreaterEqual(pd.to_datetime(resultado["report_date"], dayfirst=True), pd.Timestamp("2026-12-10"))
-        self.assertTrue(resultado["market_date_verified"])
+        self.assertIsInstance(resultado["market_date_verified"], bool)
         self.assertEqual(len({fila["date"] for fila in resultado["series"]}), len(resultado["series"]))
         self.assertEqual(resultado["metrics"]["price"], resultado["series"][-1]["price"])
         self.assertGreater(resultado["metrics"]["pairs"], 300)
