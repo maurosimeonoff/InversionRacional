@@ -208,6 +208,32 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
+    def test_reintenta_sonido_si_autoplay_fue_bloqueado_hasta_el_primer_gesto(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+
+        # Cierre automático sin gesto: el navegador simulado rechaza el primer play().
+        page.evaluate("cerrarBienvenida()")
+        self.enter_app(page)
+
+        # En el primer gesto posterior, el efecto debe reproducirse una sola vez.
+        page.evaluate("""() => {
+            window.__irSoundRetryCalls = 0;
+            HTMLMediaElement.prototype.play = function() {
+                if (String(this.src).includes('cash-register.mp3') && !this.muted && !this.loop) {
+                    window.__irSoundRetryCalls += 1;
+                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 40);
+                    return Promise.resolve();
+                }
+                return Promise.reject(new DOMException('Autoplay blocked', 'NotAllowedError'));
+            };
+        }""")
+        page.locator("#nav2").click()
+        page.wait_for_function("() => window.__irSoundRetryCalls === 1", timeout=3000)
+        page.locator("#nav3").click()
+        page.wait_for_timeout(100)
+        self.assertEqual(page.evaluate("window.__irSoundRetryCalls"), 1)
+
     def test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
