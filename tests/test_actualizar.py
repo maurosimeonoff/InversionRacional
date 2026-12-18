@@ -78,7 +78,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("uirevision:'opt-weight-static'", source)
         self.assertIn("transition:{duration:0}", source)
         self.assertIn("white-space:nowrap!important", source)
-        self.assertIn("#w #p6 .spx-card{flex:1 1 0", source)
+        self.assertIn("#w #p6 .spx-card{flex:0 0 auto", source)
         self.assertIn("margin:{l:42,r:44,t:18,b:30}", source)
         self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
         self.assertIn("toFixed(1)+'\\u00a0años'", source)
