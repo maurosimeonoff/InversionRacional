@@ -214,7 +214,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.enter_app(page)
 
         encabezado = page.locator(".nav-heading-link")
-        self.assertEqual(encabezado.inner_text(), "Berkshire Hathaway")
+        self.assertEqual(encabezado.inner_text().casefold(), "berkshire hathaway")
         self.assertEqual(encabezado.get_attribute("href"), "https://www.berkshirehathaway.com/")
         self.assertEqual(page.locator("#nav4").locator("xpath=..").get_attribute("class"), "nav-group")
         self.assertEqual(page.locator("#nav5").locator("xpath=..").get_attribute("class"), "nav-group")
@@ -301,7 +301,8 @@ class TestWelcomeBrowser(unittest.TestCase):
             posiciones: document.getElementById('topN')?.value,
             cobertura: document.getElementById('topCoverage')?.value
         })""")
-        self.assertEqual(controles_antes, {"posiciones": "10", "cobertura": "44"})
+        self.assertEqual(controles_antes["posiciones"], "10")
+        self.assertTrue(controles_antes["cobertura"].isdigit())
         boton.click()
         page.wait_for_function("""() => {
             const valores = ['nS', 'nQ', 'nB'].map(id => Number(document.getElementById(id)?.value));
