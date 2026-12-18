@@ -594,6 +594,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             ("nav1", "Cartera"),
             ("nav2", "Comparativa"),
             ("nav6", "Ganancias del S&P 500"),
+            ("nav7", "Modelo"),
             ("nav5", "Resultados de Berkshire Hathaway"),
             ("nav4", "Privados"),
         )
@@ -2181,6 +2182,45 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertEqual(geometry["legalDisplay"],"none",(viewport,geometry))
             else:
                 self.assertLessEqual(geometry["legal"]["bottom"],viewport["height"]+1,(viewport,geometry))
+
+
+    def test_modelo_brecha_usa_fases_independientes_y_muestra_tres_horizontes(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav7").click()
+        page.wait_for_function("""() => [1,2,3].every(h => {
+            const g=document.getElementById('modeloChart'+h);
+            return g?._fullLayout && (g._fullData||[]).some(t=>t.mode==='markers' && t.x?.length);
+        })""", timeout=30000)
+        datos = page.evaluate("""() => [1,2,3].map(h => {
+            const g=document.getElementById('modeloChart'+h),t=g._fullData||[];
+            return {
+                points:t.filter(x=>x.mode==='markers').reduce((n,x)=>n+(x.x?.length||0),0),
+                phases:t.filter(x=>x.mode==='markers').length,
+                equations:(g.layout.annotations||[]).map(a=>a.text),
+                chart:g.getBoundingClientRect().toJSON()
+            };
+        })""")
+        self.assertGreater(datos[0]["points"], 20, datos)
+        self.assertGreaterEqual(datos[1]["phases"], 2, datos)
+        self.assertGreaterEqual(datos[2]["phases"], 3, datos)
+        for item in datos:
+            self.assertGreater(item["points"], 0, datos)
+            self.assertTrue(any("Y =" in equation for equation in item["equations"]), datos)
+            self.assertGreater(item["chart"]["width"], 200, datos)
+        page.locator("#modeloModo").select_option("past")
+        page.wait_for_function(
+            "() => document.getElementById('modeloCobertura')?.textContent.includes('pasada')",
+            timeout=10000,
+        )
+        self.assertFalse(page.locator("#modeloError").is_visible())
+        page.locator("#modeloModo").select_option("forward")
+        page.wait_for_function(
+            "() => document.getElementById('modeloCobertura')?.textContent.includes('futura')",
+            timeout=10000,
+        )
+        self.assertFalse(page.locator("#modeloError").is_visible())
 
 
 if __name__ == "__main__":
