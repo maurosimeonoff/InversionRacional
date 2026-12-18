@@ -120,7 +120,8 @@ class CarteraInterfazTests(unittest.TestCase):
 
     def test_simbolo_privados_y_ancho_de_fuentes(self):
         detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
-        self.assertIn("const textoSimbolo=r.l==='Residual BRK'?'Privados':r.t;", detalle)
+        self.assertIn("const textoSimbolo=r.l==='Residual BRK'?'Residual implícito de BRK':", detalle)
+        self.assertIn("thTexto('Descripción','empresa','Filtrar')", self.source)
         self.assertIn("P={t:'Residual BRK'", self.source)  # El cálculo conserva su identidad económica.
         self.assertIn("nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9)", self.source)
         self.assertIn("#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:7%}", self.source)
@@ -2531,7 +2532,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="spxBuyThreshold"', source)
         self.assertIn('id="spxSellThreshold"', source)
         self.assertIn('id="spxSignalTenor"', source)
-        self.assertIn('id="spxShowProjection"', source)
+        self.assertNotIn('id="spxShowProjection"', source)
         self.assertIn('id="spxStatsWindow"', source)
         self.assertIn('id="spxStatsToggle"', source)
         self.assertIn("yaxis2:{type:'linear'", source)
@@ -3138,6 +3139,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
         self.assertAlmostEqual(valores["SPY"]["tot"], 1.0, places=9)
+        self.assertAlmostEqual(valores["SPY"]["retorno"], 1.0, places=9)
         for key in ("ann", "dsd", "mdd", "dist", "rr"):
             self.assertIsNone(valores["SPY"][key])
             self.assertIsNone(valores["QQQ"][key])
