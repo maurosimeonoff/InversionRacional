@@ -275,23 +275,19 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav2").click()
-        page.locator("#trainPct").select_option("0")
-        page.wait_for_function(
-            "() => document.getElementById('trainPct')?.value==='0' "
-            "&& document.querySelector('#chips input[data-k=OPT]') "
-            "&& !document.querySelector('#chips input[data-k=OPT]').disabled "
-            "&& document.querySelector('#da option[value=OPT]') "
-            "&& !document.querySelector('#da option[value=OPT]').disabled "
-            "&& document.querySelector('#db option[value=OPT]') "
-            "&& !document.querySelector('#db option[value=OPT]').disabled",
-            timeout=10000,
-        )
+        page.locator("#rangeControls button[data-period='1m']").click()
+        page.wait_for_function("""() => {
+            const nombres = (document.getElementById('cch')?._fullData || []).map(serie => serie.name);
+            return nombres.includes('Óptimo') && nombres.includes('Igual');
+        }""", timeout=15000)
         estado_optimo = page.evaluate("""() => ({
-            marcado: document.querySelector('#chips input[data-k=OPT]')?.checked,
+            optimo: document.querySelector('#chips input[data-k=OPT]')?.checked,
+            igual: document.querySelector('#chips input[data-k=EQ]')?.checked,
             ajuste: document.getElementById('trainPct')?.value
         })""")
-        self.assertTrue(estado_optimo["marcado"], estado_optimo)
-        self.assertEqual(estado_optimo["ajuste"], "0")
+        self.assertTrue(estado_optimo["optimo"], estado_optimo)
+        self.assertTrue(estado_optimo["igual"], estado_optimo)
+        self.assertEqual(estado_optimo["ajuste"], "70")
         page.locator("#nav1").click()
 
         boton = page.locator("#applyOpt")
