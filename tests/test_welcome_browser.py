@@ -270,6 +270,66 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.locator('input[data-filter="minQ"]').input_value(), "0.5")
 
+    def test_optimo_de_comparativa_aplica_pesos_validos_en_cartera(self):
+        context, page = self.new_page(freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        boton = page.locator("#applyOpt")
+        boton.wait_for(state="visible", timeout=5000)
+        self.assertFalse(boton.is_disabled())
+        controles_antes = page.evaluate("""() => ({
+            posiciones: document.getElementById('topN')?.value,
+            cobertura: document.getElementById('topCoverage')?.value
+        })""")
+        boton.click()
+        page.wait_for_function("""() => {
+            const valores = ['nS', 'nQ', 'nB'].map(id => Number(document.getElementById(id)?.value));
+            return valores.every(Number.isFinite)
+                && valores.every(value => value >= 0 && value <= 100)
+                && valores.reduce((sum, value) => sum + value, 0) === 100
+                && document.getElementById('applyOpt')?.getAttribute('aria-pressed') === 'true';
+        }""", timeout=45000)
+        pesos = page.evaluate("""() => ['nS', 'nQ', 'nB'].map(id => Number(document.getElementById(id).value))""")
+        self.assertEqual(sum(pesos), 100)
+        controles_despues = page.evaluate("""() => ({
+            posiciones: document.getElementById('topN')?.value,
+            cobertura: document.getElementById('topCoverage')?.value
+        })""")
+        self.assertEqual(controles_despues, controles_antes)
+
+    def test_cartera_14_pulgadas_mantiene_jerarquia_y_filtros_visibles(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function(
+            "() => document.getElementById('g3')?.data?.[0]?.type === 'pie' "
+            "&& document.querySelectorAll('#tf input[data-filter^=\\"min\\"]').length >= 4",
+            timeout=15000,
+        )
+        medidas = page.evaluate("""() => {
+            const paneles = [...document.querySelectorAll('#p1>.gr>div')].slice(0, 2);
+            const grid = document.querySelector('#p1>.gr').getBoundingClientRect();
+            const rects = paneles.map(element => element.getBoundingClientRect());
+            const filtros = [...document.querySelectorAll('#tf input[data-filter^="min"]')].map(element => {
+                const r = element.getBoundingClientRect();
+                const th = element.closest('th').getBoundingClientRect();
+                return {width: r.width, right: r.right, headerRight: th.right};
+            });
+            return {
+                ratioIzquierda: rects[0].width / (rects[0].width + rects[1].width),
+                fuenteNavegacion: parseFloat(getComputedStyle(document.querySelector('#w .nav button')).fontSize),
+                filtros
+            };
+        }""")
+        self.assertGreater(medidas["ratioIzquierda"], 0.59, medidas)
+        self.assertLess(medidas["ratioIzquierda"], 0.65, medidas)
+        self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
+        self.assertEqual(len(medidas["filtros"]), 4, medidas)
+        for filtro in medidas["filtros"]:
+            self.assertGreaterEqual(filtro["width"], 68, medidas)
+            self.assertLessEqual(filtro["right"], filtro["headerRight"] + 1, medidas)
+
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
