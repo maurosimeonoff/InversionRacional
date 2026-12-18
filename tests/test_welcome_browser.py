@@ -696,8 +696,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 efficiency:document.getElementById('spxEfficiency')?.innerText||'',
                 gapCount:b?.x?.length||0,
                 lowerAxis:g._fullLayout.xaxis2?.matches||'',
-                upperDomain:g._fullLayout.yaxis?.domain||[],
-                lowerDomain:g._fullLayout.yaxis2?.domain||[],
+                rightAxisOverlay:g._fullLayout.yaxis2?.overlaying||'',
+                rightAxisSide:g._fullLayout.yaxis2?.side||'',
                 emptyError:document.getElementById('spxError')?.hidden===true
             };
         }""")
@@ -707,10 +707,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["axis"], "Precio y ganancia", datos)
         self.assertEqual(datos["rightAxis"], "Brecha y tasa", datos)
         self.assertEqual(datos["lowerAxis"], "x", datos)
-        self.assertGreater(datos["upperDomain"][0], datos["lowerDomain"][1])
+        self.assertEqual(datos["rightAxisOverlay"], "y", datos)
+        self.assertEqual(datos["rightAxisSide"], "right", datos)
         self.assertTrue(datos["emptyError"], datos)
         self.assertIn("Ganancia pasada", datos["summary"])
-        self.assertIn("Diferencia de riqueza vs. SPY", datos["efficiency"])
+        self.assertIn("Ventaja compuesta vs. SPY", datos["efficiency"])
 
         page.locator("#spxEarningsMode").select_option("forward")
         page.wait_for_function(
