@@ -5257,8 +5257,9 @@ function ayudaFuentes(n){
   }
   const factset=SPX&&SPX.source_url?ayudaEnlace(SPX.source_url,'PDF FactSet'):'último informe FactSet disponible';
   const fechaInforme=ayudaEsc((SPX&&SPX.report_date)||'s/d');
-  const partesFecha=String((SPX&&SPX.report_date)||'').match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);
-  const antiguedadInforme=partesFecha?Math.max(0,Math.floor((Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-Date.UTC(Number(partesFecha[3]),Number(partesFecha[2])-1,Number(partesFecha[1])))/86400000)):null;
+  const partesFecha=String((SPX&&SPX.report_date)||'').split('/');
+  const anioInforme=Number(partesFecha[2])<100?2000+Number(partesFecha[2]):Number(partesFecha[2]);
+  const antiguedadInforme=partesFecha.length===3&&partesFecha.every(x=>Number.isFinite(Number(x)))?Math.max(0,Math.floor((Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-Date.UTC(anioInforme,Number(partesFecha[1])-1,Number(partesFecha[0])))/86400000)):null;
   return '<ul>'+
     '<li>Informe utilizado: '+factset+' · '+fechaInforme+(antiguedadInforme===null?'':' · '+antiguedadInforme+' días')+'. El histórico combina Yardeni (1979–1987), FED/LSEG (1988–2017) y FactSet desde 2017.</li>'+ 
     '<li>Tasa de liquidez: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED DTB3 · Letra del Tesoro de Estados Unidos a 3 meses')+'. La proyección de Brecha mantiene constante durante 12 meses el último rendimiento observado; no representa una curva de futuros ni un pronóstico de tasa.</li>' +
@@ -5553,7 +5554,7 @@ function donutLabelSize(id,cantidad=1,labels=[]){
 }
 function donutLabelMaxChars(id,labelSize){
   const ancho=$(id)?.clientWidth||320;
-  return Math.max(10,Math.min(20,Math.floor(ancho*.32/Math.max(4.2,labelSize*.52))));
+  return Math.max(10,Math.min(18,Math.floor(ancho*.32/Math.max(4.2,labelSize*.52))));
 }
 function envolverEtiquetas(etiquetas,maxCaracteres=17){
   return etiquetas.map(etiqueta=>{
@@ -6130,7 +6131,7 @@ function metricasSerie(o,inicio,fin){
   const dias=(TS[fin]-TS[desde])/864e5;
   if(!(dias>0))return null;
   const F=r.length/(dias/365.25),tot=p[fin]/p[desde]-1;
-  const ann=dias>=30?Math.pow(1+tot,365.25/dias)-1:tot;
+  const ann=dias>=30?Math.pow(1+tot,365.25/dias)-1:NaN;
   const vol=r.length>=20?sd(r)*Math.sqrt(F):NaN;
   let negativos2=0,dsd=NaN,rr=NaN;
   if(r.length>=20){
@@ -6320,7 +6321,7 @@ function repartirPorcentajeDecimal(pesos){
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const metricas=[
-    ['Retorno','ann',0,'%','Rendimiento anualizado compuesto',1],
+    ['Retorno','retorno',0,'%','Rendimiento compuesto del período; anualizado solo en ventanas de 30 días o más.',1],
     ['Riesgo','dsd',0,'%','Volatilidad negativa anualizada',-1],
     ['Eficiencia','rr',0,'%','Retorno adicional por cada unidad de riesgo, expresado como porcentaje sobre una relación 1 a 1. Se calcula como (rendimiento anualizado compuesto / volatilidad negativa anualizada − 1) × 100.',1],
     ['Máx. caída','mdd',0,'%','Máxima caída desde un máximo previo',1]
@@ -6756,7 +6757,7 @@ function drawC(){
     }
   }
   const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
-  const fuenteGrafico=Math.max(10,Math.min(14,anchoGrafico/145));
+  const fuenteGrafico=13;
   const annotations=mostrarCorte?[{x:PX.f[splitIdx],y:.96,xref:'x',yref:'paper',text:'Base 100 · arrastrar',showarrow:false,xanchor:'center',yanchor:'top',yshift:0,bgcolor:'rgba(16,13,23,.88)',bordercolor:'#BE82FF',borderwidth:1,borderpad:3,font:{color:'#D9B8F5',size:fuenteGrafico}}]:[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
@@ -7388,7 +7389,7 @@ function drawSPX(){
  }
  resizeSPX();
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:46,r:48,t:18,b:34},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:42,r:44,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'},groupclick:'togglegroup'},
   xaxis:{type:'date',domain:[0,1],range:[firstDate,xEnd],anchor:'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis:{type:'log',domain:[0,1],tickformat:',.0f',title:{text:'Precio y ganancia',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
