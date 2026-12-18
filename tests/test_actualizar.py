@@ -4977,6 +4977,7 @@ class SonidoBienvenidaTests(unittest.TestCase):
         cierre = source[inicio:fin]
         self.assertIn("const entradaSonido=reproducirSonidoGuino(arrancoSonido);", cierre)
         self.assertNotRegex(cierre, r"if\s*\(\s*musicaPreferida")
+        self.assertNotIn("retirarPreparadoresAudioInicio();", cierre)
 
         inicio = source.index("function reproducirSonidoGuino(")
         fin = source.index("const PISTAS_MUSICA=", inicio)
@@ -4986,8 +4987,12 @@ class SonidoBienvenidaTests(unittest.TestCase):
         self.assertIn("sonidoGuino.loop=false", sonido)
         self.assertIn("sonidoGuino.pause();", sonido)
         self.assertIn("Promise.resolve(sonidoGuino.play())", sonido)
+        self.assertIn("sonidoGuinoEmitido=false;", sonido)
+        self.assertIn("retirarPreparadoresAudioInicio();", sonido)
         preparacion = source[source.index("function prepararAudioLectura"):source.index("window.addEventListener('pointerdown',prepararAudioLectura")]
         self.assertIn("sonidoGuino.pause();", preparacion)
+        self.assertIn("if(finSplashCerrado&&!sonidoGuinoEmitido)", preparacion)
+        self.assertIn("reproducirSonidoGuino();", preparacion)
         self.assertIn("new Audio('/InversionRacional/sounds/cash-register.mp3')", source)
         self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", source)
 
