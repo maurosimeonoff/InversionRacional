@@ -319,7 +319,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 ratioIzquierda: rects[0].width / (rects[0].width + rects[1].width),
                 fuenteNavegacion: parseFloat(getComputedStyle(document.querySelector('#w .nav button')).fontSize),
-                filtros
+                filtros,
+                anchosAsignacion: [...document.querySelectorAll('#tf thead th')].slice(5, 9).map(el => el.getBoundingClientRect().width),
+                anchoFuentes: document.querySelector('#tf thead th:nth-child(10)').getBoundingClientRect().width
             };
         }""")
         self.assertGreater(medidas["ratioIzquierda"], 0.59, medidas)
@@ -329,6 +331,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         for filtro in medidas["filtros"]:
             self.assertGreaterEqual(filtro["width"], 68, medidas)
             self.assertLessEqual(filtro["right"], filtro["headerRight"] + 1, medidas)
+        self.assertLessEqual(max(medidas["anchosAsignacion"]) - min(medidas["anchosAsignacion"]), 1, medidas)
+        self.assertGreater(medidas["anchoFuentes"], 2 * sum(medidas["anchosAsignacion"]) / 4, medidas)
 
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
         context, page = self.new_page(freeze_auto=True)
