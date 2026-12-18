@@ -3647,13 +3647,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
         for campo in ("para", "lectura", "premisas"):
             listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
-            self.assertEqual(len(listas), 5)
+            self.assertEqual(len(listas), 6)
             for lista in listas:
                 self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
         self.assertIn("Base 100 compara el crecimiento desde un inicio común.", source)
         self.assertNotIn("CAGR", source)
-        for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500"):
+        for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500", "Modelo"):
             self.assertIn("titulo:'" + screen + "'", source)
         self.assertIn("overflow:hidden", source)
         self.assertIn("grid-template-rows:repeat(4,max-content)", source)
