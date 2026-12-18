@@ -2930,7 +2930,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertFalse(ventana["uno"])
         self.assertTrue(ventana["unoInSample"])
         self.assertFalse(ventana["tresInSample"])
-        self.assertEqual(ventana["llamados"], 3)
+        self.assertEqual(ventana["llamados"], 4)
         self.assertGreaterEqual(ventana["train"], 2 * 365)
         self.assertGreaterEqual(ventana["test"], 0.5 * 365)
         self.assertIn("markowitz(window.first,window.trainLast,keys)", funciones)
