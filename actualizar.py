@@ -5719,7 +5719,7 @@ function render(){
   const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
   const fuenteEje=cantidad>80?10:11;
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:0},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
     yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#D7B8FF'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#D7B8FF'}}}}),cfg);conectarHover('g2','bar');
