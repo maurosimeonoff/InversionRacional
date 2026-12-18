@@ -2536,7 +2536,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_fuentes_de_cartera_enlazan_documentacion_oficial_directa(self):
         source = leer_fuente_actualizar()
-        self.assertIn("https://www.ssga.com/ch/fr/intermediary/etfs/state-street-sp-500-etf-trust-spy", source)
+        self.assertIn("https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy", source)
         self.assertIn("https://www.invesco.com/qqq-etf/en/about.html", source)
         self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html", source)
         self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html", source)
