@@ -7764,28 +7764,25 @@ function prepararAudioLectura(event){
   if(!event.isTrusted||sonidoGuinoHabilitado||sonidoGuinoPreparando||sonidoGuinoEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
   sonidoGuinoPreparando=true;
   try{
+    // Desbloquea el elemento durante un gesto real, pero no deja audio silencioso reproduciéndose.
     sonidoGuino.volume=0;
     sonidoGuino.muted=true;
-    sonidoGuino.loop=true;
+    sonidoGuino.loop=false;
     const preparacion=sonidoGuino.play();
-    if(preparacion&&typeof preparacion.then==='function'){
-      preparacion.then(()=>{
-        sonidoGuinoPreparando=false;
-        sonidoGuinoHabilitado=true;
-        if(!sonidoGuinoEmitido)retirarPreparadoresAudioInicio();
-      }).catch(()=>{
-        sonidoGuino.loop=false;
-        sonidoGuino.pause();
-        sonidoGuino.currentTime=0;
-        sonidoGuinoPreparando=false;
-      });
-    }else{
+    Promise.resolve(preparacion).then(()=>{
+      sonidoGuino.pause();
+      try{sonidoGuino.currentTime=0;}catch(e){}
       sonidoGuinoPreparando=false;
       sonidoGuinoHabilitado=true;
-      retirarPreparadoresAudioInicio();
-    }
+      if(!sonidoGuinoEmitido)retirarPreparadoresAudioInicio();
+    }).catch(()=>{
+      sonidoGuino.pause();
+      try{sonidoGuino.currentTime=0;}catch(e){}
+      sonidoGuino.muted=true;
+      sonidoGuinoPreparando=false;
+    });
   }catch(e){
-    sonidoGuino.loop=false;
+    sonidoGuino.pause();
     sonidoGuinoPreparando=false;
   }
 }
@@ -7811,15 +7808,18 @@ function reproducirSonidoGuino(alArrancar=()=>{}){
     };
     sonidoGuino.addEventListener('ended',finalizar,{once:true});
     sonidoGuino.addEventListener('error',finalizar,{once:true});
-    // El ingreso nunca depende de que el navegador resuelva la promesa de play().
+    // El ingreso no espera indefinidamente si el navegador bloquea la reproducción.
     temporizador=window.setTimeout(finalizar,7000);
     try{
-      sonidoGuino.loop=false;
+      // Siempre se reinicia desde cero y se solicita play() explícitamente.
+      // No se confía en desmutear una reproducción previa en bucle: algunos navegadores
+      // conservan ese estado como reproducción silenciosa y no emiten el efecto.
+      sonidoGuino.pause();
       try{sonidoGuino.currentTime=0;}catch(e){}
+      sonidoGuino.loop=false;
       sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
       sonidoGuino.muted=false;
-      const reproduccion=sonidoGuino.paused||sonidoGuino.ended?sonidoGuino.play():Promise.resolve();
-      Promise.resolve(reproduccion).then(()=>{
+      Promise.resolve(sonidoGuino.play()).then(()=>{
         if(finalizado)return;
         alArrancar();
         const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
