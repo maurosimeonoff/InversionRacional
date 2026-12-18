@@ -85,7 +85,10 @@ jobs:
             $T.test_comparativa_muestra_reintento_y_recupera_el_grafico \
             $T.test_ganancias_tbill3m_y_ventana_movil_un_ano \
             $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \
-            $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion
+            $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion \
+            $T.test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar \
+            $T.test_optimo_de_comparativa_aplica_pesos_validos_en_cartera \
+            $T.test_cartera_14_pulgadas_mantiene_jerarquia_y_filtros_visibles
       - name: Navegador (completa)
         if: inputs.completa == true
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
