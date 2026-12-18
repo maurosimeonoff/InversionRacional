@@ -312,6 +312,23 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const nombres = (document.getElementById('cch')?._fullData || []).map(serie => serie.name);
                 return nombres.includes('Óptimo') && nombres.includes('Igual');
             }""", timeout=15000)
+        # La tabla de resultados debe mostrar el retorno diario incluso sin entrenamiento.
+        page.locator("#rangeControls button[data-period='1d']").click()
+        page.locator("#trainPct").evaluate("""el => {
+            el.value = '0';
+            el.dispatchEvent(new Event('input', {bubbles:true}));
+            el.dispatchEvent(new Event('change', {bubbles:true}));
+        }""")
+        page.wait_for_function("""() => {
+            const fila = [...document.querySelectorAll('#ct tbody tr')].find(r => r.cells[0]?.textContent.trim() === 'SPY');
+            return fila && fila.cells[1]?.textContent.trim() !== '-';
+        }""", timeout=15000)
+        tabla_corta = page.evaluate("""() => {
+            const fila = [...document.querySelectorAll('#ct tbody tr')].find(r => r.cells[0]?.textContent.trim() === 'SPY');
+            return {retorno: fila?.cells[1]?.textContent.trim(), rango: document.getElementById('cs')?.textContent || ''};
+        }""")
+        self.assertTrue(tabla_corta["retorno"] not in (None, "-"), tabla_corta)
+        self.assertIn("variación del período", tabla_corta["rango"])
         estado_optimo = page.evaluate("""() => ({
             optimo: document.querySelector('#chips input[data-k=OPT]')?.checked,
             igual: document.querySelector('#chips input[data-k=EQ]')?.checked,
