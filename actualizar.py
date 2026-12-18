@@ -7760,8 +7760,15 @@ function retirarPreparadoresAudioInicio(){
   window.removeEventListener('keydown',prepararAudioLectura,true);
 }
 function prepararAudioLectura(event){
+  if(!event.isTrusted)return;
+  // Si el primer intento automático fue bloqueado, reintentar directamente dentro
+  // del siguiente gesto real del usuario, incluso después de cerrar la bienvenida.
+  if(finSplashCerrado&&!sonidoGuinoEmitido){
+    reproducirSonidoGuino();
+    return;
+  }
   const bienvenida=document.getElementById('finSplash');
-  if(!event.isTrusted||sonidoGuinoHabilitado||sonidoGuinoPreparando||sonidoGuinoEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
+  if(sonidoGuinoHabilitado||sonidoGuinoPreparando||sonidoGuinoEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
   sonidoGuinoPreparando=true;
   try{
     // Desbloquea el elemento durante un gesto real, pero no deja audio silencioso reproduciéndose.
@@ -7821,13 +7828,23 @@ function reproducirSonidoGuino(alArrancar=()=>{}){
       sonidoGuino.muted=false;
       Promise.resolve(sonidoGuino.play()).then(()=>{
         if(finalizado)return;
+        sonidoGuinoHabilitado=true;
+        retirarPreparadoresAudioInicio();
         alArrancar();
         const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
           ?sonidoGuino.duration*1000+350:7000;
         window.clearTimeout(temporizador);
         temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
-      }).catch(finalizar);
-    }catch(e){finalizar();}
+      }).catch(()=>{
+        // El navegador puede bloquear el autoplay: dejar habilitado el reintento
+        // desde pointerdown/teclado, donde play() sí recibe un gesto confiable.
+        sonidoGuinoEmitido=false;
+        finalizar();
+      });
+    }catch(e){
+      sonidoGuinoEmitido=false;
+      finalizar();
+    }
   });
 }
 
@@ -8014,7 +8031,6 @@ function cerrarBienvenida(){
     finSplash.classList.add('is-finishing');
     finSplash.classList.add('is-entering');
   }
-  retirarPreparadoresAudioInicio();
   const estado=document.getElementById('finSplashStatus');
   if(estado)estado.textContent='Reproduciendo sonido de entrada…';
   const pausa=document.getElementById('finSplashPause');
