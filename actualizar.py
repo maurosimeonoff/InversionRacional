@@ -7117,7 +7117,7 @@ function valoresParametrosSPX(){
  return {buyThreshold:n.compra,sellThreshold:n.venta,
   earningsMode:$('spxEarningsMode')?.value==='past'?'past':'forward',
   signalTenor:'tbill3m',
-  defensiveTenor:'tbill3m',showProjection:true,
+  defensiveTenor:'tbill3m',
   statsWindow:'total',
   showStats:true};
 }
@@ -7307,7 +7307,7 @@ function drawSPX(){
  const rateRows=rateRowsDirect.filter(dentro),rateAnchor=rateRowsDirect.at(-1)||null;
  const rateAge=rateAnchor?Math.round((Date.parse(latest)-Date.parse(rateAnchor.date))/864e5):Infinity;
  const flatRate=rateAnchor&&rateAge>=0&&rateAge<=5?rateAnchor.ust_pct:NaN;
- const brechaProjection=p.earningsMode==='forward'&&p.showProjection&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate)
+ const brechaProjection=p.earningsMode==='forward'&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate)
   ?projection.map(r=>({date:r.date,brecha_pp:Number(r.eps)/Number(r.price)*100-flatRate,tasa_base_pct:flatRate})).filter(r=>Number.isFinite(r.brecha_pp)):[];
  const xEnd=projection.length?projection.at(-1).date:lastDate;
  const lastPrice=Number(prices.at(-1).price),lastEPS=Number(rows.at(-1).eps),latestRow=bandRows.at(-1);
