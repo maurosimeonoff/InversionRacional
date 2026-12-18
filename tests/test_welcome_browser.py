@@ -1476,7 +1476,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 projectionBrecha:!!find('brecha-projection'),
                 projectionPrice:!!find('price-projection'),
                 projectionEarnings:!!find('earnings-projection'),
-                showFuture:document.getElementById('spxShowProjection')?.value,
+                showFuture:document.getElementById('spxShowProjection')?.value??null,
                 signalRate:document.getElementById('spxSignalTenor')?.value,
                 signalRateHidden:document.getElementById('spxSignalTenor')?.type==='hidden',
                 statsWindow:document.getElementById('spxStatsWindow')?.value,
@@ -1517,7 +1517,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["projectionBrecha"], datos)
         self.assertTrue(datos["projectionPrice"], datos)
         self.assertTrue(datos["projectionEarnings"], datos)
-        self.assertEqual(datos["showFuture"], "yes", datos)
+        self.assertIsNone(datos["showFuture"], datos)
         self.assertEqual(datos["signalRate"], "tbill3m", datos)
         self.assertTrue(datos["signalRateHidden"], datos)
         self.assertEqual(datos["statsWindow"], "total", datos)
@@ -1545,12 +1545,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 arg=uid, timeout=10000,
             )
 
-        page.locator("#spxShowProjection").select_option("no")
-        page.wait_for_function(
-            "() => !(document.getElementById('spxCombined')._fullData||[]).some(x=>x.uid==='brecha-projection')",
-            timeout=30000,
-        )
-        page.locator("#spxShowProjection").select_option("yes")
+        self.assertEqual(page.locator("#spxShowProjection").count(), 0)
         page.wait_for_function(
             "() => (document.getElementById('spxCombined')._fullData||[]).some(x=>x.uid==='brecha-projection')",
             timeout=30000,
@@ -1597,7 +1592,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ventana:document.getElementById('spxStatsWindow')?.value,
                 ventanaOculta:document.getElementById('spxStatsWindow')?.type==='hidden',
                 estadisticosOcultos:getComputedStyle(document.getElementById('spxStatsToggle')).display==='none',
-                proyeccion:document.getElementById('spxShowProjection')?.value,
+                proyeccion:document.getElementById('spxShowProjection')?.value??null,
+                proyeccionVisible:t.some(x=>x.uid==='brecha-projection'),
                 tarjetas:[...eff.children].filter(x=>!x.classList.contains('eff-note')).length,
                 tarjetasAntes:eff.getBoundingClientRect().top<controls.getBoundingClientRect().top,
                 controlesAntes:controls.getBoundingClientRect().top<chart.top,
@@ -1611,7 +1607,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["tasaOculta"],datos)
         self.assertEqual(datos["ventana"],"total",datos)
         self.assertTrue(datos["ventanaOculta"] and datos["estadisticosOcultos"],datos)
-        self.assertEqual(datos["proyeccion"],"yes",datos)
+        self.assertIsNone(datos["proyeccion"],datos)
+        self.assertTrue(datos["proyeccionVisible"],datos)
         self.assertEqual(datos["tarjetas"],4,datos)
         self.assertTrue(datos["tarjetasAntes"] and datos["controlesAntes"],datos)
         self.assertGreater(datos["altoGrafico"],250,datos)
@@ -1659,7 +1656,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["markers"],0,datos)
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
-        self.assertEqual(page.locator("#spxShowProjection").input_value(),"yes")
+        self.assertEqual(page.locator("#spxShowProjection").count(),0)
 
 
     def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
@@ -1702,7 +1699,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(guardada["sellThreshold"],-0.8)
         self.assertEqual(guardada["signalTenor"],"tbill3m")
         self.assertEqual(guardada["defensiveTenor"],"tbill3m")
-        self.assertTrue(guardada["showProjection"])
+        self.assertNotIn("showProjection",guardada)
         self.assertEqual(guardada["statsWindow"],"total")
         self.assertTrue(guardada["showStats"])
 
