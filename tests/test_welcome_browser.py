@@ -1419,7 +1419,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             const median=find('percentile-median'),eff=document.getElementById('spxEfficiency');
             const controls=document.querySelector('#p6 .spx-controls');
             const graph=document.getElementById('spxCombined');
+            const box=e=>{const r=e?.getBoundingClientRect(),c=e&&getComputedStyle(e);return r?{height:r.height,top:r.top,bottom:r.bottom,display:c.display,heightCss:c.height,flex:c.flex}:null;};
             return {
+                layout:{root:box(document.getElementById('w')),pages:box(document.querySelector('#w .pages')),p6:box(document.getElementById('p6')),card:box(document.querySelector('#p6 .spx-card')),chart:box(graph)},
                 firstBrechaDate:String(brecha?.x?.[0]||'').slice(0,10),
                 lastBrechaDate:String(brecha?.x?.at(-1)||'').slice(0,10),
                 firstPrice:Number(price?.y?.[0]),
@@ -1555,7 +1557,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             const eff=document.getElementById('spxEfficiency');
             const controls=document.querySelector('#p6 .spx-controls');
             const chart=g.getBoundingClientRect();
+            const box=e=>{const r=e?.getBoundingClientRect(),c=e&&getComputedStyle(e);return r?{height:r.height,top:r.top,bottom:r.bottom,display:c.display,heightCss:c.height,flex:c.flex}:null;};
             return {
+                layout:{root:box(document.getElementById('w')),pages:box(document.querySelector('#w .pages')),p6:box(document.getElementById('p6')),card:box(document.querySelector('#p6 .spx-card')),chart:box(g)},
                 mediana:mediana?.name||'',
                 medianaPuntos:mediana?.x?.length||0,
                 tasa:document.getElementById('spxSignalTenor')?.value,
