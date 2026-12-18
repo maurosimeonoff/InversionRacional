@@ -7331,8 +7331,8 @@ function construirMuestrasModelo(modo){
  const band=(modo==='past'?SPX.past_brecha_band:SPX.brecha_band)?.series_tbill3m||[],brecha=new Map();
  for(const r of band){if(!r?.date||!Number.isFinite(Number(r.brecha_pp)))continue;const y=+r.date.slice(0,4);if(!brecha.has(y)||r.date>brecha.get(y).date)brecha.set(y,{date:r.date,x:+r.brecha_pp});}
  const prices=spxPrecioBacktest(),close=new Map();for(const r of prices){if(!r?.date||!Number.isFinite(+r.value))continue;const y=+r.date.slice(0,4);if(!close.has(y)||r.date>close.get(y).date)close.set(y,{date:r.date,value:+r.value});}
- const years=[...brecha.keys()].filter(y=>close.has(y)).sort((a,b)=>a-b);if(!years.length)return{years:[],horizons:[]};const first=years[0],last=years.at(-1),horizons=[];
- for(const h of [1,2,3]){const phases=[];for(let phase=0;phase<h;phase++){const rows=[];for(let y=first;y+h<=last;y++){if((y-first)%h!==phase)continue;const x=brecha.get(y),a=close.get(y),z=close.get(y+h);if(!x||!a||!z||x.date<y+'-12-01'||x.date>a.date)continue;rows.push({year:y,x:x.x,y:(z.value/a.value-1)*100});}if(rows.length)phases.push({phase,rows,fit:modeloFit(rows)});}horizons.push({h,phases});}
+ const years=[...brecha.keys()].filter(y=>close.has(y)&&brecha.get(y).date.slice(5,7)==='12'&&close.get(y).date.slice(5,7)==='12').sort((a,b)=>a-b);if(!years.length)return{years:[],horizons:[]};const first=years[0],last=years.at(-1),horizons=[];
+ for(const h of [1,2,3]){const phases=[];for(let phase=0;phase<h;phase++){const rows=[];for(let y=first;y+h<=last;y++){if((y-first)%h!==phase)continue;const x=brecha.get(y),a=close.get(y),z=close.get(y+h);if(!x||!a||!z||a.date.slice(5,7)!=='12'||z.date.slice(5,7)!=='12'||x.date<y+'-12-01'||x.date>a.date)continue;rows.push({year:y,x:x.x,y:(z.value/a.value-1)*100});}if(rows.length)phases.push({phase,rows,fit:modeloFit(rows)});}horizons.push({h,phases});}
  return{years:[first,last],horizons};
 }
 function modeloStatsHTML(p){
