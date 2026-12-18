@@ -230,7 +230,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         page.locator("#nav2").click()
         page.wait_for_function("() => window.__irSoundRetryCalls === 1", timeout=3000)
-        page.locator("#nav3").click()
+        # Otro gesto sobre el mismo control no debe volver a disparar el efecto.
+        page.locator("#nav2").click()
         page.wait_for_timeout(100)
         self.assertEqual(page.evaluate("window.__irSoundRetryCalls"), 1)
 
