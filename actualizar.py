@@ -10337,6 +10337,33 @@ def construir_banda_brecha_sp500(series, tasas_tbill3m=None):
         "series_ust1y": serie_1y, "series_0": serie_0, "series_tbill3m": serie_tbill3m,
     }
 
+def _curva_forward_tesoro_para_spx(curva_publicada, latest_date):
+    requeridas = {"fecha", "fwd_ust1y_1y_pct", "fwd_ust5y_1y_pct", "fwd_ust10y_1y_pct", "curve_source"}
+    if not requeridas.issubset(curva_publicada.columns):
+        return {}
+    curva = curva_publicada.copy()
+    curva["fecha"] = pd.to_datetime(curva["fecha"], errors="coerce")
+    for columna in ("fwd_ust1y_1y_pct", "fwd_ust5y_1y_pct", "fwd_ust10y_1y_pct"):
+        curva[columna] = pd.to_numeric(curva[columna], errors="coerce")
+    curva = curva.dropna(subset=["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"])
+    curva = curva[curva["curve_source"].astype(str).str.startswith("U.S. Treasury")]
+    if curva.empty:
+        return {}
+    fecha_fuente = curva["fecha"].max()
+    alineada = curva[curva["fecha"] <= pd.Timestamp(latest_date)]
+    if alineada.empty:
+        return {}
+    ultima = alineada.sort_values("fecha").iloc[-1]
+    return {
+        "date": ultima["fecha"].strftime("%Y-%m-%d"),
+        "source_date": fecha_fuente.strftime("%Y-%m-%d"),
+        "ust1y_pct": float(ultima["fwd_ust1y_1y_pct"]),
+        "ust5y_pct": float(ultima["fwd_ust5y_1y_pct"]),
+        "ust10y_pct": float(ultima["fwd_ust10y_1y_pct"]),
+        "source": str(ultima["curve_source"]),
+    }
+
+
 def procesar_datos_sp500(update_error=None):
     if not os.path.isfile(SP500_CSV):
         return {"error": "No se encontró data/sp500_forward_eps_full.csv.", "metrics": {}, "series": []}
@@ -10514,25 +10541,9 @@ def procesar_datos_sp500(update_error=None):
     curva_forward = {}
     if os.path.isfile(SP500_FORWARD_CURVE_CSV):
         try:
-            curva_publicada = pd.read_csv(SP500_FORWARD_CURVE_CSV)
-            if {"fecha", "fwd_ust1y_1y_pct", "fwd_ust5y_1y_pct", "fwd_ust10y_1y_pct", "curve_source"}.issubset(curva_publicada.columns):
-                curva_publicada["fecha"] = pd.to_datetime(curva_publicada["fecha"], errors="coerce")
-                for columna in ("fwd_ust1y_1y_pct", "fwd_ust5y_1y_pct", "fwd_ust10y_1y_pct"):
-                    curva_publicada[columna] = pd.to_numeric(curva_publicada[columna], errors="coerce")
-                curva_publicada = curva_publicada.dropna(subset=["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"])
-                curva_publicada = curva_publicada[
-                    curva_publicada["curve_source"].astype(str).str.startswith("U.S. Treasury")
-                    & (curva_publicada["fecha"] <= latest_date)
-                ]
-                if len(curva_publicada):
-                    ultima_curva = curva_publicada.sort_values("fecha").iloc[-1]
-                    curva_forward = {
-                        "date": ultima_curva["fecha"].strftime("%Y-%m-%d"),
-                        "ust1y_pct": float(ultima_curva["fwd_ust1y_1y_pct"]),
-                        "ust5y_pct": float(ultima_curva["fwd_ust5y_1y_pct"]),
-                        "ust10y_pct": float(ultima_curva["fwd_ust10y_1y_pct"]),
-                        "source": str(ultima_curva["curve_source"]),
-                    }
+            curva_forward = _curva_forward_tesoro_para_spx(
+                pd.read_csv(SP500_FORWARD_CURVE_CSV), latest_date
+            )
         except (OSError, ValueError, KeyError, pd.errors.ParserError):
             curva_forward = {}
     ultimo_brecha = brecha_band["series"][-1] if brecha_band.get("series") else {}
@@ -11352,7 +11363,8 @@ async def construir():
         "ust5y": (SPX.get("ust5y_series") or [{}])[-1].get("date"),
         "ust10y": (SPX.get("ust10y_series") or [{}])[-1].get("date"),
         "tbill3m": (SPX.get("tbill3m_series") or [{}])[-1].get("date"),
-        "tesoro_forward": (SPX.get("forward_curve") or {}).get("date"),
+        "tesoro_forward": (SPX.get("forward_curve") or {}).get("source_date")
+            or (SPX.get("forward_curve") or {}).get("date"),
     }
     captura = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
     meta = dict(
