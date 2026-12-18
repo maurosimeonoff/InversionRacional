@@ -319,6 +319,8 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 ratioIzquierda: rects[0].width / (rects[0].width + rects[1].width),
                 fuenteNavegacion: parseFloat(getComputedStyle(document.querySelector('#w .nav button')).fontSize),
+                fuenteTabla: parseFloat(getComputedStyle(document.querySelector('#tf tbody td')).fontSize),
+                fuenteEtiquetas: Number(document.getElementById('g3').data[0]?.textfont?.size||0),
                 filtros,
                 anchosAsignacion: [...document.querySelectorAll('#tf thead th')].slice(5, 9).map(el => el.getBoundingClientRect().width),
                 anchoFuentes: document.querySelector('#tf thead th:nth-child(10)').getBoundingClientRect().width
@@ -327,6 +329,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(medidas["ratioIzquierda"], 0.59, medidas)
         self.assertLess(medidas["ratioIzquierda"], 0.65, medidas)
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
+        self.assertGreaterEqual(medidas["fuenteTabla"], 14, medidas)
+        self.assertGreaterEqual(medidas["fuenteEtiquetas"], 13.5, medidas)
         self.assertEqual(len(medidas["filtros"]), 4, medidas)
         for filtro in medidas["filtros"]:
             self.assertGreaterEqual(filtro["width"], 68, medidas)
