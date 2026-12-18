@@ -4986,6 +4986,10 @@ class SonidoBienvenidaTests(unittest.TestCase):
         self.assertIn("sonidoGuino.volume=VOLUMEN_FINAL_SONIDO", sonido)
         self.assertIn("sonidoGuino.muted=false", sonido)
         self.assertIn("sonidoGuino.loop=false", sonido)
+        self.assertIn("sonidoGuino.pause();", sonido)
+        self.assertIn("Promise.resolve(sonidoGuino.play())", sonido)
+        preparacion = source[source.index("function prepararAudioLectura"):source.index("window.addEventListener('pointerdown',prepararAudioLectura")]
+        self.assertIn("sonidoGuino.pause();", preparacion)
         self.assertIn("new Audio('/InversionRacional/sounds/cash-register.mp3')", source)
         self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", source)
 
