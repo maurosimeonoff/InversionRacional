@@ -687,7 +687,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn("spxPrepararEventos(tenor,true,parametros.earningsMode)", source)
         for corte in ("1999-12-31", "2006-12-31", "2013-12-31"):
             self.assertIn(corte, source)
-        self.assertIn("const candidatos=[],tenores=['tbill3m','1y','5y','10y']", source)
+        self.assertIn("const candidatos=[],tenores=['tbill3m']", source)
         self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
         self.assertNotIn("MIN_OPERACIONES", source)
         self.assertNotIn("diferencialMedio", source)
@@ -3895,10 +3895,10 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('"tbill3m_series": tbill3m_series', source)
         self.assertIn('"series_tbill3m": serie_tbill3m', source)
         self.assertIn('id="spxSignalTenor"', source)
-        self.assertIn('value="1y"', source)
-        self.assertIn('value="5y"', source)
-        self.assertIn('value="10y"', source)
-        self.assertIn("const candidatos=[],tenores=['tbill3m','1y','5y','10y']", source)
+        self.assertNotIn('value="1y"', source)
+        self.assertNotIn('value="5y"', source)
+        self.assertNotIn('value="10y"', source)
+        self.assertIn("const candidatos=[],tenores=['tbill3m']", source)
         self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
         self.assertIn("spxPrepararMercado('tbill3m',pricesBT)", source)
         self.assertIn("spxEficienciaRelativa", source)
@@ -3906,7 +3906,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses", source)
         self.assertIn('"tbill3m_pct": "DTB3"', source)
         self.assertIn('id="spxShowProjection"', source)
-        self.assertNotIn("const tenores=['tbill3m']", source)
+        self.assertIn("const tenores=['tbill3m']", source)
         self.assertNotIn("La estrategia mantiene SPY por defecto", source)
 
 
