@@ -29,6 +29,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
 # Eficiencia: descargas en paralelo, un solo navegador, sin recálculo en Python al mover selectores, JSON mínimo, tabla completa solo al abrirla.
+# Espaciado transversal: retícula de 8 px (≈2 mm) entre paneles, gráficos y tablas; mismo criterio en futuras pantallas.
 # Publicación: GitHub Pages desde /docs; los datos se actualizan a las 18:30 y la interfaz puede publicarse por separado desde el último caché validado. Salida siempre en
 #           modo nocturno de alto contraste (negro, grises, violeta corporativo y tipografía Inter),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
@@ -2755,6 +2756,32 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 
 /* Evita que las reglas responsive de Comparativa muestren una pestaña inactiva. */
 #w #p2[style*="display: none"]{display:none!important}
+
+/* Sistema espacial transversal: 8 px (≈2 mm) entre componentes y dentro de cada panel. */
+#w{--ir-space:8px;--ir-inset:8px}
+#w .pages{padding:8px!important}
+#w #p1>.gr{gap:var(--ir-space)!important;margin-top:var(--ir-space)!important}
+#w #p1>.gr>div{padding:var(--ir-inset)!important;border-radius:8px!important}
+#w #p1>.sc{margin-top:var(--ir-space)!important;border:1px solid #30283E!important;border-radius:8px!important;overflow:auto!important}
+/* Comparativa: una sola línea para fecha, prueba y duración. */
+#w #p2 .stats-overlay #cs{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;letter-spacing:-.015em}
+/* El anillo de distribución del Óptimo no anima ni se redimensiona dos veces. */
+#w #p2 #optWeightDonut,#w #p2 #optWeightDonut .main-svg{animation:none!important;transition:none!important;transform:none!important}
+/* Ganancias: la tarjeta absorbe el alto libre; el gráfico crece con el viewport (14–22 pulgadas). */
+#w #p6 .spx-card{flex:1 1 0!important;min-height:0!important;gap:3px!important;padding:5px 7px!important}
+#w #p6 .spx-controls{margin-bottom:0!important}
+#w #p6 #spxCombined{flex:1 1 0!important;height:0!important;min-height:0!important;width:100%!important}
+#w #p6 .spx-efficiency{padding:4px 6px!important}
+#w #p6 .spx-oos{min-width:0!important}
+#w #p6 .spx-oos b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+@media(max-width:760px){
+ #w .pages{padding:7px 4px!important}
+ #w #p1>.gr{gap:8px!important}
+ #w #p1>.gr>div{border-radius:8px!important}
+ #w #p1>.sc{margin-top:8px!important}
+ #w #p6 .spx-card{flex:0 0 auto!important;min-height:0!important}
+ #w #p6 #spxCombined{height:clamp(300px,58dvh,620px)!important;min-height:300px!important;flex:0 0 auto!important}
+}
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -4490,7 +4517,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 /* Cartera: dos gráficos, sin el anillo redundante de asignaciones. */
 /* Más superficie útil para Consolidado: 62% Ponderación / 38% Consolidado. */
-#w #p1>.gr{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr)!important;gap:14px}
+#w #p1>.gr{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)!important;gap:14px}
 #w #p1>.gr>div{min-width:0;overflow:visible}
 #w #p1>.gr>div:nth-child(2){overflow:visible}
 #w #p1 #g2{width:100%;min-width:0;max-width:100%;overflow:visible}
@@ -5536,7 +5563,7 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
     return lineas.join('<br>');
   });
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize,color:'#E0C9FF'},
   texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){
@@ -5685,14 +5712,14 @@ function render(){
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
     hovertemplate:'<b>%{customdata[0]}</b><br>'+{S:'SPY',Q:'QQQ',B:'BRK'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
   tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#D7B8FF',width:2},marker:{symbol:'cross',color:'#D7B8FF',size:cantidad>100?5:7,line:{color:'#D7B8FF',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
-  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?10:9},showlegend:false,hoverinfo:'skip',cliponaxis:true});
+  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad<=8?13:12},showlegend:false,hoverinfo:'skip',cliponaxis:true});
   const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
   const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25));
   const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
   const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
   const fuenteEje=cantidad>80?10:11;
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:0},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
     yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
     yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#D7B8FF'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#D7B8FF'}}}}),cfg);conectarHover('g2','bar');
@@ -5706,7 +5733,7 @@ function render(){
     const etiquetasAcciones=filasPie.map(r=>r.l),pesosIndustria=filasPie.map(r=>r.v),infoAcciones=filasPie.map(r=>r.info);
     $('s3').textContent=(sectorDrill||industryDrill)+': '+principales.length+' empresas destacadas'+(restantes.length?' + '+restantes.length+' empresas agrupadas en Resto':'');
     const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',filasPie.length,etiquetasAcciones));
-    dibujarConsolidado([trazaAcciones],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+    dibujarConsolidado([trazaAcciones],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
   }else if(sectorDrill){
     const porIndustria=new Map();
     visibleRows.forEach(r=>{
@@ -5721,7 +5748,7 @@ function render(){
     const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
     $('s3').textContent=sectorDrill+': '+gruposIndustria.length+' '+(gruposIndustria.length===1?'industria':'industrias');
     const trazaIndustria=pie(lb,vl,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb));
-    dibujarConsolidado([trazaIndustria],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+    dibujarConsolidado([trazaIndustria],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
   }else{
     const porSector=new Map();
     visibleRows.forEach(r=>{
@@ -5741,11 +5768,11 @@ function render(){
       const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
       $('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');
       const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3'),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
-      dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+      dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
     }else{
       const lb=gruposSector.map(g=>g.sector==='Residual BRK'?'Residual':g.sector),vl=gruposSector.map(g=>g.T);
       const infoSector=gruposSector.map(g=>detalleOrigen(g));
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Residual'?'Residual BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
+      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Residual'?'Residual BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
     }
   }
   conectarHover('g3','pie');
@@ -6371,13 +6398,11 @@ function actualizarPanelOptimo(result){
     domain:{x:[0,1],y:[0,1]},textinfo:'none',
     hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
-    autosize:true,margin:{l:3,r:3,t:3,b:3},showlegend:false,hovermode:'closest',
+    autosize:true,margin:{l:3,r:3,t:3,b:3},transition:{duration:0},uirevision:'opt-weight-static',showlegend:false,
     annotations:[{x:.5,y:.5,text:'Óptimo<br><b>100%</b>',showarrow:false,
       font:{family:'Inter, sans-serif',size:10,color:'#D9D0E5'}}]
   }),Object.assign({},cfg,{responsive:true}));
-  Promise.resolve(renderDonut).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(grafico&&grafico.isConnected){try{Plotly.Plots.resize(grafico)}catch(e){}}
-  })));
+  // Plotly administra el tamaño responsive; evitar un segundo resize que hace vibrar el anillo.
 }
 
 
@@ -6656,7 +6681,7 @@ function drawC(){
   $('cs').textContent=st.n<1
     ?'Un solo cierre común: '+fd(a2)+'; métricas de retorno no aplicables.'
     :(esPrueba?'Prueba fuera de muestra '+(100-Number(C.trainPct))+'%: ':resultado?.inSample?'Dentro de muestra · rango completo: ':Number(C.trainPct)===0?'Historia completa: ':'Rango disponible: ')
-      +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años';
+      +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+'\u00a0años';
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
@@ -6928,7 +6953,7 @@ function renderBrkFinanzas(){
   const margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null;
   const brkSub=$('brkFinSub');
-  brkSub.textContent=BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,1)+'%')+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,1)+'%');
+  brkSub.textContent=BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' vs. '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%');
   const deltaMargen=margenActual===null||margenAnterior===null?null:margenActual-margenAnterior;
   if(deltaMargen===null){
     brkSub.appendChild(document.createTextNode(' (Δ s/d)'));
@@ -6936,7 +6961,7 @@ function renderBrkFinanzas(){
     const delta=document.createElement('span');
     delta.className=deltaMargen<0?'brk-delta-neg':deltaMargen>0?'brk-delta-pos':'brk-delta-neutral';
     const signo=deltaMargen<0?'-':deltaMargen>0?'+':'';
-    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),1)+'%)';
+    delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)';
     brkSub.appendChild(delta);
   }
   brkSub.appendChild(document.createTextNode(' · importes en miles de millones de USD · '));
@@ -7357,7 +7382,7 @@ function drawSPX(){
   traces.forEach(t=>{if(t.uid&&Object.prototype.hasOwnProperty.call(visibility,t.uid))t.visible=visibility[t.uid];});
  }
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},margin:{l:48,r:58,t:28,b:38},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:12},margin:{l:42,r:44,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#D8CEE1'},groupclick:'togglegroup'},
   xaxis:{type:'date',domain:[0,1],range:[firstDate,xEnd],anchor:'y',showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis:{type:'log',domain:[0,1],tickformat:',.0f',title:{text:'Precio y ganancia',font:{size:11}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:10},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
@@ -7606,7 +7631,7 @@ function renderSPXEfficiency(){
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
  const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
  const anual='Diferencia anualizada vs. SPY: '+spxFmtPct1(r.deltaCagrPP);
- const caidas='Estrategia '+spxFmtPct1(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct1(-r.maxDrawdownSPY);
+ const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
  nodo.innerHTML='<div title="'+anual.replace(/"/g,'&quot;')+'"><span>Ventaja compuesta vs. SPY</span><b class="'+(r.diferencial>0?'positive':r.diferencial<0?'negative':'')+'">'+spxFmtPct(r.diferencial)+'</b></div>'+
   '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
