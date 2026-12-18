@@ -348,8 +348,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 anchoFuentes: document.querySelector('#tf thead th:nth-child(10)').getBoundingClientRect().width
             };
         }""")
-        self.assertGreater(medidas["ratioIzquierda"], 0.59, medidas)
-        self.assertLess(medidas["ratioIzquierda"], 0.65, medidas)
+        self.assertGreater(medidas["ratioIzquierda"], 0.56, medidas)
+        self.assertLess(medidas["ratioIzquierda"], 0.60, medidas)
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
         self.assertGreaterEqual(medidas["fuenteTabla"], 14, medidas)
         self.assertGreaterEqual(medidas["fuenteEtiquetas"], 13.5, medidas)
@@ -1579,6 +1579,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["tarjetasAntes"] and datos["controlesAntes"],datos)
         self.assertGreater(datos["altoGrafico"],250,datos)
         self.assertTrue(datos["ejeDerecho"],datos)
+
+        # En una pantalla alta, el gráfico debe absorber el espacio adicional sin quedar limitado.
+        page.set_viewport_size({"width": 1920, "height": 1080})
+        page.wait_for_timeout(250)
+        alto_22 = page.evaluate("""() => {
+            const r=document.getElementById('spxCombined').getBoundingClientRect();
+            return {alto:r.height,bottom:r.bottom,viewport:window.innerHeight};
+        }""")
+        self.assertGreater(alto_22["alto"], datos["altoGrafico"] + 250, alto_22)
+        self.assertLessEqual(alto_22["bottom"], alto_22["viewport"] + 1, alto_22)
 
 
     def test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales(self):
