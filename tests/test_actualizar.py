@@ -2878,8 +2878,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("searchMethod:'multi-start'", markowitz)
         self.assertNotIn("result.basePoints.map", draw)
         self.assertNotIn("result.frontier.map", draw)
-        self.assertIn("Arrastrá la línea vertical", draw)
-        self.assertIn("Rebalanceo:", draw)
+        self.assertNotIn("Arrastrá la línea vertical", draw)
+        self.assertNotIn("Rebalanceo:", draw)
 
     def test_arrastre_del_corte_ajusta_entrenamiento_en_pasos_de_diez(self):
         source = leer_fuente_actualizar()
@@ -2915,7 +2915,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const uno=calcularOptimo(N-366,N-1);"
             + "console.log(JSON.stringify({llamados:llamados.length,amplio:amplio.short,"
             + "tres:tres.short,tresCorto:tres.shortSample,cinco:cinco.short,"
-            + "uno:uno.short,train:tres.trainDays,test:tres.testDays,"
+            + "uno:uno.short,unoInSample:uno.inSample,tresInSample:tres.inSample,"
+            + "train:tres.trainDays,test:tres.testDays,"
             + "validationFirst:tres.validationFirst,validationLast:tres.validationLast}));"
         )
         resultado = subprocess.run(
@@ -2926,12 +2927,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertFalse(ventana["tres"])
         self.assertTrue(ventana["tresCorto"])
         self.assertFalse(ventana["cinco"])
-        self.assertTrue(ventana["uno"])
+        self.assertFalse(ventana["uno"])
+        self.assertTrue(ventana["unoInSample"])
+        self.assertFalse(ventana["tresInSample"])
         self.assertEqual(ventana["llamados"], 3)
         self.assertGreaterEqual(ventana["train"], 2 * 365)
         self.assertGreaterEqual(ventana["test"], 0.5 * 365)
         self.assertIn("markowitz(window.first,window.trainLast,keys)", funciones)
-        self.assertIn("short:trainDays<2*365.25||testDays<.5*365.25", funciones)
+        self.assertIn("inSample=trainPct===0||trainDays<2*365.25||testDays<.5*365.25", funciones)
+        self.assertIn("short:false", funciones)
+        self.assertIn("validationFirst:window.inSample?window.first:window.trainLast", funciones)
 
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
         source = leer_fuente_actualizar()
@@ -2993,7 +2998,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('<table id="allocTable"></table>', source)
         self.assertIn('<table id="ct"></table>', source)
         self.assertIn("function renderEstadisticos(result,st)", source)
-        self.assertIn("const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];", source)
+        self.assertIn("const base=['OPT','CG','EQ','SPY','QQQ','BRK-A'];", source)
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2>', source)
         self.assertNotIn("' pp'", source)
@@ -3005,16 +3010,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("type:'pie',hole:.68", source)
         self.assertIn("const leyenda=partes.map((x,i)=>{", source)
         self.assertIn("showlegend:false", source)
-        self.assertIn("Asignación estimada para el tramo de ajuste", source)
+        self.assertNotIn("Asignación estimada para el tramo de ajuste", source)
         self.assertNotIn("fm(pesos[tipo][activos.indexOf(activo)]||0,1,'%')", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("searchMethod:'multi-start'", source)
         self.assertIn("Simulación retrospectiva; no es recomendación", source)
         self.assertIn("sesgo de supervivencia", source)
         self.assertNotIn("Equilibrado", source)
-        self.assertIn("Óptimo no disponible:", source)
-        self.assertIn("Rebalanceo:", source)
-        self.assertIn("result.best.plan.label", source)
+        self.assertNotIn("Óptimo no disponible:", source)
+        self.assertNotIn("gráfico reconstruido", source)
+        self.assertIn("function resultadoOptimizacion(){", source)
         inicio = source.index("function repartirPorcentaje(pesos){")
         fin = source.index("\nfunction renderEstadisticos", inicio)
         funcion = source[inicio:fin]
