@@ -7832,7 +7832,8 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(cmpOK&&tab===2)drawC();
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
-  if(tab===6)resizeSPX();\n  if(tab===7)redimensionarModelo();
+  if(tab===6)resizeSPX();
+  if(tab===7)redimensionarModelo();
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
