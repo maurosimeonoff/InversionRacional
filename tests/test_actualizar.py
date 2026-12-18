@@ -73,6 +73,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("textfont:{color:'#F1ECF6',size:cantidad>80?10:11}", source)
         self.assertIn("grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)", source)
         self.assertIn("--ir-space:8px", source)
+        self.assertIn("#w .pages{padding:8px!important;height:calc(100dvh - 72px)!important", source)
         self.assertIn("#w #p1>.sc{margin-top:var(--ir-space)", source)
         self.assertIn("automargin:false", source)
         self.assertIn("uirevision:'opt-weight-static'", source)
