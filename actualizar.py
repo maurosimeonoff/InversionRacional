@@ -5967,7 +5967,6 @@ function cart(){  // rebalanceo anual fijo, descontando compras y ventas
   return fin({s:desde,p:p,rebalance:plan,netDividends:A.every(x=>x.netDividend)});
 }
 function resultadoOptimizacion(){
-  if(Number(C.trainPct)===0){delete cache.markowitz;delete cache.OPT;return null;}
   const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
   if(cache.claveOpt!==clave){
     delete cache.markowitz;delete cache.OPT;cache.claveOpt=clave;
@@ -5979,12 +5978,14 @@ function ventanaOptimizacion(a,b,series){
   if(!series.length||series.some(x=>!x))return null;
   const first=Math.max(a,...series.map(x=>x.s)),last=Math.min(b,N-1);
   if(last<=first)return null;
-  const trainPct=Number(C.trainPct);
-  if(trainPct===0)return null;
-  const trainLast=first+Math.floor((last-first)*trainPct/100);
-  const trainDays=(TS[trainLast]-TS[first])/864e5,testDays=(TS[last]-TS[trainLast])/864e5;
-  return {first:first,trainLast:trainLast,last:last,trainPct:trainPct,trainDays:trainDays,testDays:testDays,
-    short:trainDays<2*365.25||testDays<.5*365.25};
+  const trainPct=Number(C.trainPct)||0;
+  const corteSolicitado=trainPct>0?first+Math.floor((last-first)*trainPct/100):last;
+  const trainDays=(TS[corteSolicitado]-TS[first])/864e5,testDays=(TS[last]-TS[corteSolicitado])/864e5;
+  const inSample=trainPct===0||trainDays<2*365.25||testDays<.5*365.25;
+  // En ventanas demasiado cortas, se optimiza y evalúa sobre el rango completo.
+  // No se bloquean series ni se presenta una prueba fuera de muestra ficticia.
+  return {first:first,trainLast:inSample?last:corteSolicitado,last:last,trainPct:trainPct,
+    trainDays:trainDays,testDays:testDays,inSample:inSample,short:false};
 }
 function porcentajeEntrenamientoDesdeCorte(fecha,primero,ultimo){
   const rango=ultimo-primero;
@@ -5997,14 +5998,15 @@ function calcularOptimo(a,b){
   if(!keys.length||(!universo.broad&&universo.excluded.length))
     return {short:true,universe:universo};
   const window=ventanaOptimizacion(a,b,keys.map(ser));
-  if(!window||window.short)return Object.assign({short:true,universe:universo},window||{});
+  if(!window)return {short:true,universe:universo};
   const result=markowitz(window.first,window.trainLast,keys);
   if(!result||result.short)return Object.assign(result||{short:true},{universe:universo});
   return Object.assign(result,{
     short:false,universe:universo,
-    shortSample:window.trainDays<3*365.25||window.testDays<365.25,
+    shortSample:window.inSample||window.trainDays<3*365.25||window.testDays<365.25,
+    inSample:window.inSample,
     trainFirst:window.first,trainLast:window.trainLast,trainPct:window.trainPct,
-    validationFirst:window.trainLast,validationLast:window.last,
+    validationFirst:window.inSample?window.first:window.trainLast,validationLast:window.last,
     trainDays:window.trainDays,testDays:window.testDays
   });
 }
@@ -6056,8 +6058,7 @@ function obtenerSerieEquiponderada(){
   const keys=clavesOptimizacion(ca,cb),series=keys.map(ser);
   if(!keys.length||series.some(x=>!x))return cache.EQ=null;
   const ventana=Number(C.trainPct)>0?ventanaOptimizacion(ca,cb,series):null;
-  if(Number(C.trainPct)>0&&(!ventana||ventana.short))return cache.EQ=null;
-  const desde=ventana?ventana.trainLast:Math.max(ca,...series.map(x=>x.s));
+  const desde=ventana?(ventana.inSample?ventana.first:ventana.trainLast):Math.max(ca,...series.map(x=>x.s));
   return cache.EQ=serieCombinada(Array(keys.length).fill(1/keys.length),keys,desde,cb,
     {kind:'months',months:12,label:'Anual'});
 }
@@ -6080,7 +6081,7 @@ function formatoTramoComparativa(desde,hasta){
 }
 function fm(v,d,u,sg){if(v===Infinity)return '∞';if(v===-Infinity)return '−∞';if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
-  const disponibles=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['CG','OPT','EQ','SPY','QQQ','BRK-A'];
+  const disponibles=['CG','OPT','EQ','SPY','QQQ','BRK-A'];
   if(C.x&&C.x!=='__TODOS__')disponibles.push(C.x);
   return disponibles.filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT')&&get(k));
 }
@@ -6292,7 +6293,7 @@ function renderEstadisticos(result,st){
     ['Eficiencia','rr',0,'%','Retorno adicional por cada unidad de riesgo, expresado como porcentaje sobre una relación 1 a 1. Se calcula como (rendimiento anualizado compuesto / volatilidad negativa anualizada − 1) × 100.',1],
     ['Máx. caída','mdd',0,'%','Máxima caída desde un máximo previo',1]
   ];
-  const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
+  const base=['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));
   const columnas=base.concat(extras);
   const visibles=columnas.filter(k=>!!C.chk[k]||k===C.dA||k===C.dB);
@@ -6338,7 +6339,7 @@ function renderEstadisticos(result,st){
 
 function actualizarPanelOptimo(result){
   const panel=$('optWeightsOverlay');if(!panel)return;
-  if(Number(C.trainPct)===0||!result||result.short||!result.best||!result.keys||!result.keys.length){
+  if(!result||result.short||!result.best||!result.keys||!result.keys.length){
     panel.hidden=true;panel.innerHTML='';return;
   }
   const partes=result.keys.map((k,i)=>({
@@ -6394,32 +6395,8 @@ function reactOpt(traces,layout,options=cfg){
 }
 function drawMarkowitz(a,b){
   const result=(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)?null:resultadoOptimizacion();
-  const trainPct=Number(C.trainPct);
-  const seriesCorte=clavesOptimizacion(a,b).map(ser).filter(Boolean);
-  const ventana=trainPct>0?ventanaOptimizacion(a,b,seriesCorte):null;
-  const tramo=ventana?formatoTramoComparativa(ventana.first,ventana.trainLast):'';
-  const detalleEntrenamiento='Ajuste '+trainPct+'%'+(tramo?': '+tramo:'');
   const nota=$('optNote');
-  if(!nota)return;
-  if(trainPct===0){
-    nota.textContent='Ajuste 0%: optimización desactivada · historia completa y sin frecuencia de rebalanceo.';
-    return;
-  }
-  if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion){
-    nota.textContent=detalleEntrenamiento+' · Óptimo no recalculado al aplicar Portafolio.';
-    return;
-  }
-  if(!ventana){
-    nota.textContent=detalleEntrenamiento+' · No fue posible delimitar el tramo con los datos disponibles.';
-    return;
-  }
-  if(!result||result.short){
-    nota.textContent=detalleEntrenamiento+' · Óptimo no disponible: requiere al menos 2 años de ajuste y 6 meses de prueba.';
-    return;
-  }
-  const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  nota.textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra+
-    ' · Arrastrá la línea vertical para cambiar el corte de ajuste.';
+  if(nota)nota.textContent='';
 }
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
@@ -6660,16 +6637,16 @@ function drawC(){
   actualizarPanelOptimo(resultado);
   const seriesCorte=clavesOptimizacion(ca,cb).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
-  const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
+  const mostrarCorte=!!(ventanaCorte&&!ventanaCorte.inSample&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25);
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
-  const usarPeriodoPrueba=!!(mostrarCorte&&resultado&&!resultado.short&&!omitirOptimizacion&&Number(C.trainPct)>0);
+  const usarPeriodoPrueba=!!(mostrarCorte&&resultado&&!resultado.short&&!resultado.inSample&&!omitirOptimizacion);
   const inicioMetricas=usarPeriodoPrueba?splitIdx:ca;
-  const columnasStats=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
+  const columnasStats=['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));
   const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,inicioMetricas,cb,ref,clavesBaseSeleccionadas());
   if(!st){
@@ -6787,7 +6764,7 @@ function drawC(){
     return renderizarGraficoComparativa(tr,lay,version);
   }).then(estado=>{
     if(version!==chartRenderVersion)return;
-    if(estado&&estado.recuperado)$('cs').textContent+=' · gráfico reconstruido';
+    // La recuperación del gráfico es un detalle interno; no se agrega texto al panel.
     try{Plotly.Plots.resize('cch')}catch(e){}
     busy=false;
     if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
