@@ -6347,9 +6347,6 @@ function actualizarPanelOptimo(result){
   })).filter(x=>x.valor>1e-6);
   if(!partes.length){panel.hidden=true;panel.innerHTML='';return;}
   const universo=result.universe||{};
-  const aviso=universo.broad||C.x===TODOS_ETF
-    ?'Universo Todos · heurística y sesgo de supervivencia'
-    :'Asignación estimada para el tramo de ajuste';
   const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
   const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
   const leyenda=partes.map((x,i)=>{
@@ -6364,7 +6361,7 @@ function actualizarPanelOptimo(result){
   panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b><span>Ponderaciones</span></div>'+
     '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
     '<div class="opt-w-grid'+(partes.length>3?' many':'')+'">'+leyenda+'</div></div>'+
-    '<div class="opt-w-foot">'+aviso+' · '+result.best.plan.label+'</div>';
+    '';
   panel.hidden=false;
   const grafico=$('optWeightDonut');
   const renderDonut=Plotly.react('optWeightDonut',[{
