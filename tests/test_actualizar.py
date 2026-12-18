@@ -2912,10 +2912,12 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "\nconst amplio=calcularOptimo(0,N-1);"
             + "const tres=calcularOptimo(N-1096,N-1);"
             + "const cinco=calcularOptimo(N-1826,N-1);"
-            + "const uno=calcularOptimo(N-366,N-1);"
+            + "const uno=calcularOptimo(N-366,N-1);C.trainPct=0;const cero=calcularOptimo(N-366,N-1);"
             + "console.log(JSON.stringify({llamados:llamados.length,amplio:amplio.short,"
             + "tres:tres.short,tresCorto:tres.shortSample,cinco:cinco.short,"
             + "uno:uno.short,unoInSample:uno.inSample,tresInSample:tres.inSample,"
+            + "cero:cero.short,ceroInSample:cero.inSample,ceroTrainLast:cero.trainLast,"
+            + "ceroFirst:cero.first,ceroValidationFirst:cero.validationFirst,ceroValidationLast:cero.validationLast,"
             + "train:tres.trainDays,test:tres.testDays,"
             + "validationFirst:tres.validationFirst,validationLast:tres.validationLast}));"
         )
@@ -2930,13 +2932,22 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertFalse(ventana["uno"])
         self.assertTrue(ventana["unoInSample"])
         self.assertFalse(ventana["tresInSample"])
-        self.assertEqual(ventana["llamados"], 4)
+        self.assertEqual(ventana["llamados"], 5)
+        self.assertFalse(ventana["cero"])
+        self.assertTrue(ventana["ceroInSample"])
+        self.assertEqual(ventana["ceroTrainLast"], ventana["ceroValidationLast"])
+        self.assertEqual(ventana["ceroValidationFirst"], ventana["ceroFirst"])
         self.assertGreaterEqual(ventana["train"], 2 * 365)
         self.assertGreaterEqual(ventana["test"], 0.5 * 365)
         self.assertIn("markowitz(window.first,window.trainLast,keys)", funciones)
         self.assertIn("inSample=trainPct===0||trainDays<2*365.25||testDays<.5*365.25", funciones)
         self.assertIn("short:false", funciones)
         self.assertIn("validationFirst:window.inSample?window.first:window.trainLast", funciones)
+        self.assertIn("En rangos más cortos o con 0%, Óptimo e Igual utilizan todo el rango disponible", source)
+        self.assertIn("Dentro de muestra · rango completo", source)
+        self.assertNotIn("con 0% no se optimiza", source)
+        optimo = source[source.index("function resultadoOptimizacion(){"):source.index("function serieCombinada", source.index("function resultadoOptimizacion(){"))]
+        self.assertNotIn("if(Number(C.trainPct)===0)", optimo)
 
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
         source = leer_fuente_actualizar()
@@ -3197,11 +3208,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         draw = source[draw_inicio:draw_fin]
         self.assertIn("const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie,b0=o.p[baseIdx]", draw)
         self.assertIn("for(let i=inicioSerie;i<=cb;i++)", draw)
-        self.assertIn("const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&", draw)
+        self.assertIn("const mostrarCorte=!!(ventanaCorte&&!ventanaCorte.inSample&&Number.isInteger(splitIdx)", draw)
         self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("...(mostrarCorte?[{type:'line'", draw)
         self.assertIn("const esPrueba=usarPeriodoPrueba;", draw)
-        self.assertIn("'Prueba '+(100-Number(C.trainPct))+'%: '", draw)
+        self.assertIn("'Prueba fuera de muestra '+(100-Number(C.trainPct))+'%: '", draw)
+        self.assertIn("resultado?.inSample?'Dentro de muestra · rango completo: '", draw)
         self.assertIn("nivelBaseComparativa=100", source)
         self.assertIn("indiceShapeBase100=mostrarCorte?2:0;", draw)
         self.assertIn("const baseNivel=nivelBaseComparativa;", draw)
@@ -3769,7 +3781,7 @@ class CacheComparativaTests(unittest.TestCase):
             "const C={x:'',fee:.1815,trainPct:70};"
             "const clavesOptimizacion=()=>['SPY','QQQ'];"
             "const ser=k=>({s:0});"
-            "const ventanaOptimizacion=()=>({short:false,trainLast:40});"
+            "const ventanaOptimizacion=()=>({short:false,first:10,trainLast:40,inSample:true});"
             "const serieCombinada=(weights,keys,first,last,plan)=>({id:++calls,weights,keys,first,last,plan});"
             + funcion +
             "\nconst a=obtenerSerieEquiponderada(),b=obtenerSerieEquiponderada();"
@@ -3777,7 +3789,7 @@ class CacheComparativaTests(unittest.TestCase):
             + "C.fee=1;const d=obtenerSerieEquiponderada();"
             + "ca=5;const e=obtenerSerieEquiponderada();"
             + "C.trainPct=0;const f=obtenerSerieEquiponderada();"
-            + "console.log(JSON.stringify({calls,same:a===b,changed:[a!==c,c!==d,d!==e,e!==f],first:f.first}));"
+            + "console.log(JSON.stringify({calls,same:a===b,changed:[a!==c,c!==d,d!==e,e!==f],first:f.first,firstInSample:a.first}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
@@ -3785,6 +3797,7 @@ class CacheComparativaTests(unittest.TestCase):
         self.assertTrue(valores["same"])
         self.assertEqual(valores["changed"], [True, True, True, True])
         self.assertEqual(valores["first"], 5)
+        self.assertEqual(valores["firstInSample"], 10)
 
     def test_boton_optimo_se_bloquea_si_la_frontera_incluye_otro_activo(self):
         source = leer_fuente_actualizar()
