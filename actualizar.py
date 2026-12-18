@@ -4875,7 +4875,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 /* Sistema espacial transversal: 8 px (≈2 mm) entre componentes y dentro de cada panel. */
 #w{--ir-space:8px;--ir-inset:8px}
-#w .pages{padding:8px!important}
+#w .pages{padding:8px!important;height:calc(100dvh - 72px)!important;min-height:0!important}
 #w #p1>.gr{gap:var(--ir-space)!important;margin-top:var(--ir-space)!important}
 #w #p1>.gr>div{padding:var(--ir-inset)!important;border-radius:8px!important}
 #w #p1>.sc{margin-top:var(--ir-space)!important;border:1px solid #30283E!important;border-radius:8px!important;overflow:auto!important}
@@ -4891,7 +4891,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p6 .spx-oos{min-width:0!important}
 #w #p6 .spx-oos b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 @media(max-width:760px){
- #w .pages{padding:7px 4px!important}
+ #w .pages{padding:7px 4px!important;height:auto!important}
  #w #p1>.gr{gap:8px!important}
  #w #p1>.gr>div{border-radius:8px!important}
  #w #p1>.sc{margin-top:8px!important}
