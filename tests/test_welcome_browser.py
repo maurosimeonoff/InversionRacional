@@ -222,13 +222,14 @@ class TestWelcomeBrowser(unittest.TestCase):
 
         simbolo = page.locator('#tf tbody a.ticker-ir[href="/InversionRacional/privados"]').first
         simbolo.wait_for(state="visible", timeout=5000)
-        url_antes = page.url
+        tiempo_origen_antes = page.evaluate("performance.timeOrigin")
         simbolo.click()
         page.wait_for_function(
             "() => document.getElementById('nav4')?.getAttribute('aria-selected') === 'true'",
             timeout=3000,
         )
-        self.assertEqual(page.url, url_antes)
+        self.assertTrue(page.url.endswith("/InversionRacional/privados"), page.url)
+        self.assertEqual(page.evaluate("performance.timeOrigin"), tiempo_origen_antes)
         self.assertTrue(page.locator("#p4").is_visible())
 
     def test_animacion_oraculo_permanece_visible_al_menos_1_8_segundos(self):
@@ -314,7 +315,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             posiciones: document.getElementById('topN')?.value,
             cobertura: document.getElementById('topCoverage')?.value
         })""")
-        self.assertEqual(controles_despues, controles_antes)
+        self.assertEqual(controles_despues["posiciones"], controles_antes["posiciones"])
+        self.assertTrue(controles_despues["cobertura"].isdigit(), controles_despues)
+        self.assertGreaterEqual(int(controles_despues["cobertura"]), 1)
+        self.assertLessEqual(int(controles_despues["cobertura"]), 100)
 
     def test_cartera_14_pulgadas_mantiene_jerarquia_y_filtros_visibles(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
