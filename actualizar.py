@@ -7754,98 +7754,38 @@ const sonidoGuino=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoGuino.preload='auto';sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.load();
 const VOLUMEN_FINAL_SONIDO=.18;
 let sonidoGuinoEmitido=false,sonidoGuinoHabilitado=false,sonidoGuinoPreparando=false,sonidoGuinoFadeFrame=0;
-function retirarPreparadoresAudioInicio(){
-  window.removeEventListener('pointerdown',prepararAudioLectura,true);
-  window.removeEventListener('touchstart',prepararAudioLectura,true);
-  window.removeEventListener('keydown',prepararAudioLectura,true);
-}
-function prepararAudioLectura(event){
-  if(!event.isTrusted)return;
-  // Si el primer intento automático fue bloqueado, reintentar directamente dentro
-  // del siguiente gesto real del usuario, incluso después de cerrar la bienvenida.
-  if(finSplashCerrado&&!sonidoGuinoEmitido){
-    reproducirSonidoGuino();
-    return;
-  }
-  const bienvenida=document.getElementById('finSplash');
-  if(sonidoGuinoHabilitado||sonidoGuinoPreparando||sonidoGuinoEmitido||!bienvenida||bienvenida.classList.contains('is-hidden'))return;
-  sonidoGuinoPreparando=true;
-  try{
-    // Desbloquea el elemento durante un gesto real, pero no deja audio silencioso reproduciéndose.
-    sonidoGuino.volume=0;
-    sonidoGuino.muted=true;
-    sonidoGuino.loop=false;
-    const preparacion=sonidoGuino.play();
-    Promise.resolve(preparacion).then(()=>{
-      sonidoGuino.pause();
-      try{sonidoGuino.currentTime=0;}catch(e){}
-      sonidoGuinoPreparando=false;
-      sonidoGuinoHabilitado=true;
-      // Mantener el detector hasta que el audio audible arranque; la activación
-      // silenciosa puede no conservar permiso para reproducir sonido más tarde.
-    }).catch(()=>{
-      sonidoGuino.pause();
-      try{sonidoGuino.currentTime=0;}catch(e){}
-      sonidoGuino.muted=true;
-      sonidoGuinoPreparando=false;
-    });
-  }catch(e){
-    sonidoGuino.pause();
-    sonidoGuinoPreparando=false;
-  }
-}
-window.addEventListener('pointerdown',prepararAudioLectura,{capture:true,passive:true});
-window.addEventListener('touchstart',prepararAudioLectura,{capture:true,passive:true});
-window.addEventListener('keydown',prepararAudioLectura,true);
-function reproducirSonidoGuino(alArrancar=()=>{}){
+function reproducirSonidoGuino(){
   if(sonidoGuinoEmitido)return Promise.resolve();
+  // Un único intento, exclusivamente al comenzar el guiño. Nunca se difiere
+  // al primer clic posterior ni se dispara desde la navegación de la aplicación.
   sonidoGuinoEmitido=true;
   return new Promise(resolve=>{
     let finalizado=false,temporizador=0;
     const finalizar=()=>{
       if(finalizado)return;
       finalizado=true;
-      alArrancar();
       if(temporizador)window.clearTimeout(temporizador);
       sonidoGuino.removeEventListener('ended',finalizar);
       sonidoGuino.removeEventListener('error',finalizar);
-      if(sonidoGuinoFadeFrame)cancelAnimationFrame(sonidoGuinoFadeFrame);
-      sonidoGuinoFadeFrame=0;
       try{sonidoGuino.pause();sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.currentTime=0;}catch(e){}
       resolve();
     };
     sonidoGuino.addEventListener('ended',finalizar,{once:true});
     sonidoGuino.addEventListener('error',finalizar,{once:true});
-    // El ingreso no espera indefinidamente si el navegador bloquea la reproducción.
     temporizador=window.setTimeout(finalizar,7000);
     try{
-      // Siempre se reinicia desde cero y se solicita play() explícitamente.
-      // No se confía en desmutear una reproducción previa en bucle: algunos navegadores
-      // conservan ese estado como reproducción silenciosa y no emiten el efecto.
       sonidoGuino.pause();
       try{sonidoGuino.currentTime=0;}catch(e){}
       sonidoGuino.loop=false;
       sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
       sonidoGuino.muted=false;
       Promise.resolve(sonidoGuino.play()).then(()=>{
-        if(finalizado)return;
-        sonidoGuinoHabilitado=true;
-        retirarPreparadoresAudioInicio();
-        alArrancar();
         const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
           ?sonidoGuino.duration*1000+350:7000;
         window.clearTimeout(temporizador);
         temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
-      }).catch(()=>{
-        // El navegador puede bloquear el autoplay: dejar habilitado el reintento
-        // desde pointerdown/teclado, donde play() sí recibe un gesto confiable.
-        sonidoGuinoEmitido=false;
-        finalizar();
-      });
-    }catch(e){
-      sonidoGuinoEmitido=false;
-      finalizar();
-    }
+      }).catch(finalizar);
+    }catch(e){finalizar();}
   });
 }
 
@@ -8011,7 +7951,8 @@ function animarRetratoIngreso(){
   if(!guino||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
   const retrato=document.getElementById('finSplashPortrait');
   retrato.classList.add('is-winking');
-  return new Promise(resolve=>{
+  const sonido=reproducirSonidoGuino();
+  const animacion=new Promise(resolve=>{
     let k=0;
     const paso=()=>{
       if(k===5){guino.setAttribute('visibility','hidden');retrato.classList.remove('is-winking');resolve();return;}
@@ -8021,6 +7962,7 @@ function animarRetratoIngreso(){
     };
     paso();
   });
+  return Promise.all([sonido,animacion]);
 }
 function cerrarBienvenida(){
   if(finSplashCerrado)return;
@@ -8048,14 +7990,11 @@ function cerrarBienvenida(){
     pausa.hidden=true;
     pausa.style.setProperty('display','none','important');
   }
-  let arrancoSonido;
-  const inicioSonido=new Promise(r=>arrancoSonido=r);
-  // El efecto se dispara siempre al cerrar bienvenida; nunca depende de musicaPreferida.
-  // Cada cierre de bienvenida debe emitir su propio efecto, sin depender de la música.
+  // El sonido se inicia dentro de animarRetratoIngreso, en el mismo evento
+  // que activa el primer cuadro del guiño; no queda pendiente tras cerrar.
   sonidoGuinoEmitido=false;
-  const entradaSonido=reproducirSonidoGuino(arrancoSonido);
-  const animacionRetrato=Promise.race([inicioSonido,new Promise(r=>window.setTimeout(r,200))]).then(animarRetratoIngreso);
-  Promise.all([entradaSonido,animacionRetrato]).then(()=>{
+  const animacionRetrato=animarRetratoIngreso();
+  Promise.all([animacionRetrato]).then(()=>{
     window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);
     const completarIngreso=()=>{
       const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
@@ -8091,7 +8030,6 @@ finSplashAppInicializada=true;
 if(entradaDirectaPrivados){
   finSplashCerrado=true;
   finSplashPausado=true;
-  retirarPreparadoresAudioInicio();
   if(finSplash&&finSplash.parentNode)finSplash.remove();
   finSplash=null;
 }else{
