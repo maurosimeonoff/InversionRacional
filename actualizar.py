@@ -5192,7 +5192,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Contrastá precio, ganancias, Brecha y tasa; simulá señales frente a mantener SPY.',
     para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago).</li><li>Compra/Venta se activan al cruzar sus umbrales. La tasa elegida (Letra a 3 meses o bonos del Tesoro a 1, 5 o 10 años) calcula la Brecha; la posición defensiva renueva Letras del Tesoro a 3 meses. «Óptimo» evalúa 10.400 combinaciones sobre el mismo período y serie, incluyendo la observación previa.</li></ul>',
-    lectura:'<ul><li>El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico. SPY se marca en verde y la Letra del Tesoro a 3 meses en rojo; flechas y triángulos indican operaciones. P10/P50/P90 son referencias, no señales.</li><li><b>Diferencia de riqueza vs. SPY</b> es el capital adicional acumulado sobre igual monto inicial, neto de fricciones y dividendos. También se informan diferencia anualizada, ciclos y caída máxima. Menos de 10 ciclos: muestra insuficiente.</li></ul>',
+    lectura:'<ul><li>El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico. SPY se marca en verde y la Letra del Tesoro a 3 meses en rojo; flechas y triángulos indican operaciones. P10/P50/P90 son referencias, no señales.</li><li><b>Ventaja compuesta vs. SPY</b> es el capital adicional acumulado sobre igual monto inicial, neto de fricciones y dividendos. También se informan diferencia anualizada, ciclos y caída máxima. Menos de 10 ciclos: muestra insuficiente.</li></ul>',
     premisas:'<ul><li>Futura: Yardeni, FED/LSEG y FactSet. Pasada: Shiller, cuatro trimestres reportados, mensualizada y desplazada 3 meses; no equivale exactamente a una serie GAAP moderna.</li><li>Se emparejan cierres mensuales y tasas disponibles, sin anticipar datos. DTB3 se convierte de tasa de descuento a rendimiento de inversión. La posición defensiva renueva Letras del Tesoro a 3 meses. Óptimo es retrospectivo; Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
   },
 };
@@ -7647,16 +7647,16 @@ function renderSPXEfficiency(){
  const cruces=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
  const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
- if(!r){nodo.innerHTML='<div><span>Diferencia de riqueza vs. SPY</span><b>s/d</b></div>';return;}
+ if(!r){nodo.innerHTML='<div><span>Ventaja compuesta vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
  const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
  const anual='Diferencia anualizada vs. SPY: '+spxFmtPct1(r.deltaCagrPP);
  const caidas='Estrategia '+spxFmtPct1(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct1(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
- nodo.innerHTML='<div title="'+anual.replace(/"/g,'&quot;')+'"><span>Diferencia de riqueza vs. SPY</span><b class="'+(r.diferencial>0?'positive':r.diferencial<0?'negative':'')+'">'+spxFmtPct(r.diferencial)+'</b></div>'+
+ nodo.innerHTML='<div title="'+anual.replace(/"/g,'&quot;')+'"><span>Ventaja compuesta vs. SPY</span><b class="'+(r.diferencial>0?'positive':r.diferencial<0?'negative':'')+'">'+spxFmtPct(r.diferencial)+'</b></div>'+
   '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
   '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
-  '<div class="spx-oos" title="Pruebas con parámetros ajustados solo antes de cada corte"><span>Fuera de muestra · Δ riqueza</span><b>'+fuera+'</b></div>'+muestra;
+  '<div class="spx-oos" title="Pruebas con parámetros ajustados solo antes de cada corte"><span>Fuera de muestra · ventaja compuesta</span><b>'+fuera+'</b></div>'+muestra;
 }
 function spxDesempatarCombinaciones(candidatos){
  if(!candidatos.length)return null;
