@@ -5156,7 +5156,7 @@ const AYUDA_PANTALLAS={
   2:{
     titulo:'Comparativa',
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
-    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al ajuste. El tramo restante funciona como prueba fuera de muestra; con 0% no se optimiza.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
+    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al ajuste. Si el rango permite al menos 2 años de ajuste y 6 meses de prueba, el tramo restante se evalúa fuera de muestra. En rangos más cortos o con 0%, Óptimo e Igual utilizan todo el rango disponible y el resultado se informa dentro de muestra, sin inventar una prueba.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Igual» distribuye el capital en partes iguales. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
     lectura:'<ul><li>Base 100 compara el crecimiento desde un inicio común. Facilita comparar trayectorias desde un mismo punto; no representa el nivel nominal del activo. La tabla separa rendimiento, volatilidad negativa y diferencias entre las series elegidas.</li><li>La volatilidad negativa mide la dispersión de los retornos diarios inferiores a cero. Un mayor rendimiento no implica mejor resultado ajustado por riesgo ni estabilidad futura.</li></ul>',
     premisas:'<ul><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El objetivo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; además, el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
   },
@@ -6651,7 +6651,7 @@ function drawC(){
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
     ?'Un solo cierre común: '+fd(a2)+'; métricas de retorno no aplicables.'
-    :(esPrueba?'Prueba '+(100-Number(C.trainPct))+'%: ':Number(C.trainPct)===0?'Historia completa: ':'Rango disponible: ')
+    :(esPrueba?'Prueba fuera de muestra '+(100-Number(C.trainPct))+'%: ':resultado?.inSample?'Dentro de muestra · rango completo: ':Number(C.trainPct)===0?'Historia completa: ':'Rango disponible: ')
       +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años';
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
