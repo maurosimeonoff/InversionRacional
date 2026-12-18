@@ -5892,7 +5892,7 @@ $('qqq100').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:0,Q:100,B:0},
 $('brk100').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:0,Q:0,B:100},'brk100');};
 $('equalWeights').onclick=()=>{limpiarNavegacion();aplicarPesosPreset({S:34,Q:33,B:33},'equalWeights');};
 $('applyOpt').onclick=()=>{
-  if(Number(C.trainPct)===0||!PX||!PX.f)return;
+  if(!PX||!PX.f)return;
   if(!cmpOK)initC();
   if(!cmpOK||!N)return;
   if(C.x){sincronizarAplicarOptimo();return;}
@@ -6550,10 +6550,9 @@ function sincronizarSelectoresDiferencial(){
   if(a)a.value=C.dA||'';if(b)b.value=C.dB||'';
 }
 function sincronizarOptimo(){
-  const desactivado=Number(C.trainPct)===0,check=document.querySelector('#chips input[data-k="OPT"]');
-  if(check){check.disabled=desactivado;if(desactivado){check.checked=false;C.chk.OPT=0;}}
-  for(const id of ['da','db']){const select=$(id),option=select&&select.querySelector('option[value="OPT"]');if(option)option.disabled=desactivado;}
-  if(desactivado){if(C.dA==='OPT')C.dA='CG';if(C.dB==='OPT')C.dB='';}
+  const check=document.querySelector('#chips input[data-k="OPT"]');
+  if(check)check.disabled=false;
+  for(const id of ['da','db']){const select=$(id),option=select&&select.querySelector('option[value="OPT"]');if(option)option.disabled=false;}
   sincronizarSelectoresDiferencial();
 }
 function renderizarGraficoComparativa(trazas,layout,version){
