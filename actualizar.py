@@ -6151,16 +6151,16 @@ function metricasSerie(o,inicio,fin){
     rr:rr,start:desde,n:fin-desde,dias:dias};
 }
 function stats(keys,a,b,ref,anchors){
-
   const S=keys.map(get),res={};
-  const disponibles=S.map((o,i)=>({o,k:keys[i]})).filter(x=>x.o&&x.o.s<=b&&Number.isFinite(x.o.p[b])&&x.o.p[b]>0);
-  if(!disponibles.length)return null;
-  const a2=Math.max(a,...disponibles.map(x=>x.o.s));
-  if(b<a2)return null;
-  if(b-a2<1){keys.forEach(k=>{res[k]=null;});return {a2,res,dias:0,n:0,start:a2,end:b};}
-  keys.forEach((k,i)=>{res[k]=metricasSerie(S[i],a2,b);});
-  const dias=(TS[b]-TS[a2])/864e5;
-  return {a2,res,dias,n:b-a2,start:a,end:b};
+  const disponibles=S.some(o=>o&&o.s<=b&&Number.isFinite(o.p[b])&&o.p[b]>0);
+  if(!disponibles)return null;
+  keys.forEach((k,i)=>{
+    const o=S[i];
+    res[k]=o?metricasSerie(o,Math.max(a,o.s),b):null;
+  });
+  if(!Object.values(res).some(Boolean))return null;
+  const dias=(TS[b]-TS[a])/864e5;
+  return {a2:a,res,dias,n:b-a,start:a,end:b};
 }
 const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
 function universoOptimizacion(a=ca,b=cb){
@@ -6347,7 +6347,8 @@ function renderEstadisticos(result,st){
   visibles.forEach(k=>{
     const valores=st&&st.res&&st.res[k]?st.res[k]:null;
     const nombre=nmK(k),color=typeof chartColor==='function'?chartColor(k):colK(k);
-    html+='<tr><td class="series-name" title="'+nombre+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
+    const detalle=valores?' · datos desde '+fd(valores.start)+' hasta '+fd(st.end):' · sin datos en el rango';
+    html+='<tr><td class="series-name" title="'+nombre+detalle+'"><span style="color:'+color+'">'+nombre+'</span></td>'+
       metricas.map(([label,key,d,u],j)=>{
         const valor=valores?valores[key]:NaN;
         const clase=(escalas[j].get(k)||'metric-cell')+(key==='rr'?' metric-highlight':'');
@@ -6679,15 +6680,15 @@ function drawC(){
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));
   const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,inicioMetricas,cb,ref,clavesBaseSeleccionadas());
   if(!st){
-    $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
+    $('cs').innerHTML='<span class="w">No hay series con datos para el período seleccionado.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
-    ?'Un solo cierre común: '+fd(a2)+'; métricas de retorno no aplicables.'
-    :(esPrueba?'Prueba fuera de muestra '+(100-Number(C.trainPct))+'%: ':resultado?.inSample?'Dentro de muestra · rango completo: ':Number(C.trainPct)===0?'Historia completa: ':'Rango disponible: ')
-      +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+'\u00a0años';
+    ?'Un solo cierre seleccionado: no hay variación entre fechas.'
+    :(esPrueba?'Prueba fuera de muestra '+(100-Number(C.trainPct))+'%: ':resultado?.inSample?'Dentro de muestra · rango completo: ':Number(C.trainPct)===0?'Muestra completa: ':'Rango seleccionado: ')
+      +fd(a2)+' a '+fd(cb)+(st.dias>=30?' · '+(st.dias/365.25).toFixed(1)+'\u00a0años':' · variación del período')+' · métricas por serie según datos disponibles';
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
