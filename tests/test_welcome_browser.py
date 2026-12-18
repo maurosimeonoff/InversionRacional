@@ -209,11 +209,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
     def test_reintenta_sonido_si_autoplay_fue_bloqueado_hasta_el_primer_gesto(self):
-        context, page = self.new_page(freeze_auto=True)
+        context, page = self.new_page()
         self.addCleanup(context.close)
 
-        # Cierre automático sin gesto: el navegador simulado rechaza el primer play().
-        page.evaluate("cerrarBienvenida()")
+        # Dejar que la cuenta regresiva cierre la bienvenida sin interacción previa:
+        # el navegador simulado rechaza el primer play() por política de autoplay.
         self.enter_app(page)
 
         # En el primer gesto posterior, el efecto debe reproducirse una sola vez.
