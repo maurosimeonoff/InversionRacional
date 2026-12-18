@@ -304,7 +304,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.enter_app(page)
         page.wait_for_function(
             "() => document.getElementById('g3')?.data?.[0]?.type === 'pie' "
-            "&& document.querySelectorAll('#tf input[data-filter^=\\"min\\"]').length >= 4",
+            "&& document.querySelectorAll('#tf input[data-filter^=min]').length >= 4",
             timeout=15000,
         )
         medidas = page.evaluate("""() => {
