@@ -3360,7 +3360,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("size:compacto?10:12", source)
         self.assertIn("textContent='Según el informe oficial'", source)
         self.assertIn("box.textContent='Variación porcentual interanual. '+nota;", source)
-        self.assertIn("delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),1)+'%)'", source)
+        self.assertIn("delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)'", source)
         self.assertNotIn("Ingresos segmentados y resultado consolidado, conciliados con el", source)
         self.assertNotIn("detalleMargen", source)
         self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+variacionPorcentualBrk(current,prior))", source)
