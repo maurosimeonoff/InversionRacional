@@ -2944,11 +2944,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("\nfunction calcularOptimo", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const TS=Array.from({length:1001},(_,i)=>i*86400000);"
+            "const TS=Array.from({length:2001},(_,i)=>i*86400000);"
             "const C={trainPct:70};const N=TS.length;"
             "const series=[{s:0},{s:0},{s:0}];"
             + funcion
-            + "\nconst set=p=>{C.trainPct=p;const r=ventanaOptimizacion(0,1000,series);return Math.round((r.trainLast-r.first)/(r.last-r.first)*100);};"
+            + "\nconst set=p=>{C.trainPct=p;const r=ventanaOptimizacion(0,2000,series);return Math.round((r.trainLast-r.first)/(r.last-r.first)*100);};"
             + "console.log(JSON.stringify([set(70),set(80),set(60)]));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
