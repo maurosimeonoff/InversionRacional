@@ -3981,13 +3981,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
-#w #p6 .spx-efficiency{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 0 auto;padding:5px 7px;border:1px solid #34243F;border-radius:7px;background:rgba(21,17,27,.72);font:10px/1.25 var(--font-ui),sans-serif;color:#D6CDDF}
+ #w #p6 .spx-efficiency{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 0 auto;padding:5px 7px;border:1px solid #34243F;border-radius:7px;background:rgba(21,17,27,.72);font:10px/1.25 var(--font-ui),sans-serif;color:#D6CDDF}
 #w #p6 .spx-efficiency>div{min-width:0;display:flex;flex-direction:column;gap:2px}
 #w #p6 .spx-efficiency span{color:#AFA2BA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #w #p6 .spx-efficiency b{font-size:12px;color:#F5F0FA;font-variant-numeric:tabular-nums}
 #w #p6 .spx-efficiency b.positive{color:#69D69B}
 #w #p6 .spx-efficiency b.negative{color:#FF8585}
 #w #p6 .spx-efficiency .eff-note{grid-column:1/-1;color:#AFA2BA;font-size:9px}
+#w #p6 .spx-fixed-setting{height:22px;display:inline-flex;align-items:center;padding:0 7px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#D6CDDF;font:600 9.5px var(--font-ui),sans-serif;white-space:nowrap}
 @media(max-width:760px){#w #p6 .spx-efficiency{grid-template-columns:repeat(2,minmax(0,1fr));font-size:11px}}
 #w #p6 #spxCombined{flex:1 1 0%;width:100%;max-width:100%;min-width:0;margin:0;height:100%;min-height:0}
 @media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
@@ -4975,15 +4976,15 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label>Ganancia <select id="spxEarningsMode" aria-label="Tipo de ganancia"><option value="forward" selected>Futura</option><option value="past">Pasada</option></select></label>
   <label title="Compra cuando la Brecha cruza hacia arriba este nivel">Compra ≥ <input type="number" id="spxBuyThreshold" min="0" max="5" step="0.1" value="0.5" aria-label="Umbral absoluto de compra en puntos porcentuales"></label>
   <label title="Venta cuando la Brecha cruza hacia abajo este nivel">Venta ≤ <input type="number" id="spxSellThreshold" min="-5" max="0" step="0.1" value="-0.5" aria-label="Umbral absoluto de venta en puntos porcentuales"></label>
-  <label title="Esta tasa genera la señal; la posición defensiva siempre usa la Letra del Tesoro de Estados Unidos a 3 meses">Tasa de señal <select id="spxSignalTenor" aria-label="Tasa utilizada para calcular la Brecha"><option value="tbill3m" selected>Letra 3 meses</option><option value="1y">Tesoro 1 año</option><option value="5y">Tesoro 5 años</option><option value="10y">Tesoro 10 años</option></select></label>
-  <label>Ventana estadística <select id="spxStatsWindow" aria-label="Ventana de estadísticas históricas"><option value="total" selected>Total histórico</option><option value="1y">1 año</option><option value="5y">5 años</option><option value="10y">10 años</option></select></label>
-  <label title="Solo muestra la proyección; nunca interviene en el optimizador ni en el backtest">Brecha futura <select id="spxShowProjection" aria-label="Mostrar proyección futura de la Brecha"><option value="no" selected>No</option><option value="yes">Sí</option></select></label>
+  <span class="spx-fixed-setting" title="La tasa de señal y la posición defensiva usan la Letra del Tesoro de Estados Unidos a 3 meses">Letra 3 meses</span><input type="hidden" id="spxSignalTenor" value="tbill3m">
+  <input type="hidden" id="spxStatsWindow" value="total">
+  <label title="Solo muestra la proyección; nunca interviene en el optimizador ni en el backtest">Brecha futura <select id="spxShowProjection" aria-label="Mostrar proyección futura de la Brecha"><option value="yes" selected>Sí</option><option value="no">No</option></select></label>
   <button type="button" id="spxOptimo" aria-pressed="false" title="Optimiza umbrales absolutos y tasa de señal frente a SPY; la posición defensiva siempre usa la Letra del Tesoro de Estados Unidos a 3 meses">Óptimo</button>
-  <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Muestra u oculta percentiles y mediana">Estadísticos</button>
+  <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
- <div id="spxEfficiency" class="spx-efficiency" aria-live="polite"></div>
  </div>
+ <div id="spxEfficiency" class="spx-efficiency" aria-live="polite"></div>
  </div>
  <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 arriba; Brecha y tasa abajo; selector de ganancias futuras o pasadas"></div>
 </section>
@@ -5176,9 +5177,9 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Contrastá precio, ganancias, Brecha y tasa; simulá señales frente a mantener SPY.',
-    para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago).</li><li>Compra/Venta se activan al cruzar sus umbrales. La tasa elegida (Letra a 3 meses o bonos del Tesoro a 1, 5 o 10 años) calcula la Brecha; la posición defensiva renueva Letras del Tesoro a 3 meses. «Óptimo» evalúa 10.400 combinaciones sobre el mismo período y serie, incluyendo la observación previa.</li></ul>',
-    lectura:'<ul><li>El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico. SPY se marca en verde y la Letra del Tesoro a 3 meses en rojo; flechas y triángulos indican operaciones. P10/P50/P90 son referencias, no señales.</li><li><b>Ventaja compuesta vs. SPY</b> es el capital adicional acumulado sobre igual monto inicial, neto de fricciones y dividendos. También se informan diferencia anualizada, ciclos y caída máxima. Menos de 10 ciclos: muestra insuficiente.</li></ul>',
+    bajada:'Contrastá precio, ganancias y Brecha; simulá señales frente a mantener SPY.',
+    para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago).</li><li>Compra/Venta se activan al cruzar sus umbrales absolutos. La tasa de señal y la posición defensiva son fijas: Letra del Tesoro de Estados Unidos a 3 meses. La proyección de Brecha futura permanece activada y es solo visual. «Óptimo» evalúa umbrales sobre el mismo período y serie, incluyendo la observación previa.</li></ul>',
+    lectura:'<ul><li>El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico. SPY se marca en verde y la Letra del Tesoro a 3 meses en rojo; flechas y triángulos indican operaciones. P10/P50/P90 y la mediana total histórica son referencias, no señales.</li><li><b>Ventaja compuesta vs. SPY</b> es el capital adicional acumulado sobre igual monto inicial, neto de fricciones y dividendos. También se informan diferencia anualizada, ciclos y caída máxima. Menos de 10 ciclos: muestra insuficiente.</li></ul>',
     premisas:'<ul><li>Futura: Yardeni, FED/LSEG y FactSet. Pasada: Shiller, cuatro trimestres reportados, mensualizada y desplazada 3 meses; no equivale exactamente a una serie GAAP moderna.</li><li>Se emparejan cierres mensuales y tasas disponibles, sin anticipar datos. DTB3 se convierte de tasa de descuento a rendimiento de inversión. La posición defensiva renueva Letras del Tesoro a 3 meses. Óptimo es retrospectivo; Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
   },
 };
@@ -7110,10 +7111,10 @@ function valoresParametrosSPX(){
  const n=spxNormalizarUmbrales($('spxBuyThreshold').value,$('spxSellThreshold').value);
  return {buyThreshold:n.compra,sellThreshold:n.venta,
   earningsMode:$('spxEarningsMode')?.value==='past'?'past':'forward',
-  signalTenor:['tbill3m','1y','5y','10y'].includes($('spxSignalTenor').value)?$('spxSignalTenor').value:'tbill3m',
+  signalTenor:'tbill3m',
   defensiveTenor:'tbill3m',showProjection:$('spxShowProjection').value==='yes',
-  statsWindow:['total','1y','5y','10y'].includes($('spxStatsWindow').value)?$('spxStatsWindow').value:'total',
-  showStats:$('spxStatsToggle').getAttribute('aria-pressed')!=='false'};
+  statsWindow:'total',
+  showStats:true};
 }
 function actualizarLimitesSPX(){
  $('spxBuyThreshold').min='0';$('spxBuyThreshold').max='5';$('spxSellThreshold').min='-5';$('spxSellThreshold').max='0';
@@ -7137,7 +7138,7 @@ function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaS
 function actualizarEstadoOptimoSPX(){
  const boton=$('spxOptimo');if(!boton)return;
  const p=valoresParametrosSPX(),o=SPX_OPTIMO_APLICADO;
- const activo=!!o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to&&o.compra===p.buyThreshold&&o.venta===p.sellThreshold&&o.tenor===p.signalTenor&&o.earningsMode===p.earningsMode;
+ const activo=!!o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to&&o.compra===p.buyThreshold&&o.venta===p.sellThreshold&&o.tenor==='tbill3m'&&o.earningsMode===p.earningsMode;
  boton.classList.toggle('on',activo);boton.setAttribute('aria-pressed',activo?'true':'false');
 }
 function limpiarOptimoSPX(){SPX_OPTIMO_APLICADO=null;actualizarEstadoOptimoSPX();}
@@ -7242,7 +7243,7 @@ function conectarControlesSPX(){
     $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);actualizarLimitesSPX();if(tab===6)drawSPX();
    });
   });
-  $('spxSignalTenor').addEventListener('change',()=>{SPX_OOS=null;limpiarOptimoSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();});
+  $('spxSignalTenor').value='tbill3m';
  $('spxEarningsMode').addEventListener('change',()=>{
   SPX_OOS=null;limpiarOptimoSPX();SPX_RANGE.initialized=false;
   const rango=fechasDisponiblesSPX();if(rango){SPX_RANGE={period:'all',from:rango.min,to:rango.max,initialized:true};sincronizarFechasSPX();}
@@ -7676,7 +7677,7 @@ function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,inc
 }
 let SPX_OOS=null;
 function spxValidarFueraMuestra(precios,modo='forward'){
- const cortes=['1999-12-31','2006-12-31','2013-12-31'],tenores=['tbill3m','1y','5y','10y'];
+ const cortes=['1999-12-31','2006-12-31','2013-12-31'],tenores=['tbill3m'];
  return cortes.map(corte=>{
   const entrenamiento=precios.filter(r=>r.date<=corte),mercadoEntrenamiento=spxPrepararMercado('tbill3m',entrenamiento);
   if(!mercadoEntrenamiento||mercadoEntrenamiento.precios.length<2)return {corte,resultado:null};
@@ -7708,7 +7709,7 @@ function optimizarParametrosSPX(){
  if(!mercado){
   const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes de SPY y Letras del Tesoro a 3 meses para optimizar.</div>';return;
  }
- const candidatos=[],tenores=['tbill3m','1y','5y','10y'];
+ const candidatos=[],tenores=['tbill3m'];
  for(const tenor of tenores){
   const serie=spxPrepararEventos(tenor,true,parametros.earningsMode);
   const empatados=spxBuscarMejorCombinacion(serie,mercado,inicioOptimo,SPX_RANGE.to,true);
@@ -7719,8 +7720,8 @@ function optimizarParametrosSPX(){
   const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para optimizar los umbrales absolutos.</div>';return;
  }
  SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode);
- $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);$('spxSignalTenor').value=mejor.tenor;
- SPX_OPTIMO_APLICADO={from:inicioOptimo,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:mejor.tenor,earningsMode:parametros.earningsMode};
+ $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);$('spxSignalTenor').value='tbill3m';
+ SPX_OPTIMO_APLICADO={from:inicioOptimo,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:'tbill3m',earningsMode:parametros.earningsMode};
  actualizarLimitesSPX();actualizarEstadoOptimoSPX();marcarPreferenciaSPX();drawSPX();
 }
 function resizeSPX(){
