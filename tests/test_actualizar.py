@@ -70,7 +70,7 @@ class CarteraInterfazTests(unittest.TestCase):
 
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
-        self.assertIn("textfont:{color:'#F1ECF6',size:cantidad<=8?13:12}", source)
+        self.assertIn("textfont:{color:'#F1ECF6',size:cantidad>80?10:11}", source)
         self.assertIn("grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)", source)
         self.assertIn("--ir-space:8px", source)
         self.assertIn("#w #p1>.sc{margin-top:var(--ir-space)", source)
