@@ -4970,32 +4970,33 @@ class VigenciaHoldingsTests(unittest.TestCase):
 
 
 class SonidoBienvenidaTests(unittest.TestCase):
-    def test_guino_suena_al_final_de_bienvenida_con_independencia_de_la_musica(self):
+    def test_sonido_se_solicita_al_iniciar_guino_y_no_queda_pendiente(self):
         source = leer_fuente_actualizar()
+        inicio = source.index("function animarRetratoIngreso()")
+        fin = source.index("function cerrarBienvenida()", inicio)
+        guino = source[inicio:fin]
+        self.assertIn("retrato.classList.add('is-winking');", guino)
+        self.assertLess(guino.index("reproducirSonidoGuino()"), guino.index("const paso=()=>"))
+        self.assertIn("return Promise.all([sonido,animacion]);", guino)
+
         inicio = source.index("function cerrarBienvenida()")
         fin = source.index("function avanzarCuentaInicio(", inicio)
         cierre = source[inicio:fin]
-        self.assertIn("const entradaSonido=reproducirSonidoGuino(arrancoSonido);", cierre)
-        self.assertNotRegex(cierre, r"if\s*\(\s*musicaPreferida")
-        self.assertNotIn("retirarPreparadoresAudioInicio();", cierre)
+        self.assertIn("const animacionRetrato=animarRetratoIngreso();", cierre)
+        self.assertNotIn("reproducirSonidoGuino(", cierre)
+        self.assertNotRegex(cierre, r"if\\s*\\(\\s*musicaPreferida")
 
-        inicio = source.index("function reproducirSonidoGuino(")
+        inicio = source.index("function reproducirSonidoGuino()")
         fin = source.index("const PISTAS_MUSICA=", inicio)
         sonido = source[inicio:fin]
         self.assertIn("sonidoGuino.volume=VOLUMEN_FINAL_SONIDO", sonido)
         self.assertIn("sonidoGuino.muted=false", sonido)
         self.assertIn("sonidoGuino.loop=false", sonido)
-        self.assertIn("sonidoGuino.pause();", sonido)
         self.assertIn("Promise.resolve(sonidoGuino.play())", sonido)
-        self.assertIn("sonidoGuinoEmitido=false;", sonido)
-        self.assertIn("retirarPreparadoresAudioInicio();", sonido)
-        preparacion = source[source.index("function prepararAudioLectura"):source.index("window.addEventListener('pointerdown',prepararAudioLectura")]
-        self.assertIn("sonidoGuino.pause();", preparacion)
-        self.assertIn("if(finSplashCerrado&&!sonidoGuinoEmitido)", preparacion)
-        self.assertIn("reproducirSonidoGuino();", preparacion)
-        self.assertNotIn("retirarPreparadoresAudioInicio();", preparacion)
-        self.assertIn("new Audio('/InversionRacional/sounds/cash-register.mp3')", source)
-        self.assertIn("window.addEventListener('pointerdown',prepararAudioLectura", source)
+        self.assertIn("sonidoGuinoEmitido=true;", sonido)
+        self.assertNotIn("sonidoGuinoEmitido=false;", sonido)
+        self.assertNotIn("prepararAudioLectura", source)
+        self.assertNotIn("retirarPreparadoresAudioInicio", source)
 
 if __name__ == "__main__":
     unittest.main()
