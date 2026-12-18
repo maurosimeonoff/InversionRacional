@@ -430,7 +430,7 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["operaciones"], 1)
         self.assertEqual([x["estado"] for x in datos["cambios"]], ["BONO", "SPY"])
         self.assertEqual([x["date"] for x in datos["cambios"]], ["2020-01-02", "2020-01-04"])
-        esperado = (0.9 * 1.05 * (1 - 0.001815) ** 4 - 1.05) * 100
+        esperado = ((1 / (100 / 90)) * (1 - 0.001815) ** 4 - 1) * 100
         self.assertAlmostEqual(datos["diferencial"], esperado, places=9)
         self.assertEqual(datos["detalle"], [{"venta": "2020-01-02", "compra": "2020-01-04"}])
 
