@@ -78,6 +78,9 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("uirevision:'opt-weight-static'", source)
         self.assertIn("panel.dataset.firma===firma", source)
         self.assertIn("panel.querySelector('#optWeightDonut')", source)
+        bloque_optimo = source[source.index("function actualizarPanelOptimo"):source.index("function reactOpt")]
+        self.assertNotIn("Plotly.Plots.resize", bloque_optimo)
+        self.assertIn("transition:{duration:0}", bloque_optimo)
         self.assertIn("transition:{duration:0}", source)
         self.assertIn("white-space:nowrap!important", source)
         self.assertIn("#w #p6 .spx-card{flex:0 0 auto", source)
