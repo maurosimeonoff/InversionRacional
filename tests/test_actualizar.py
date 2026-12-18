@@ -2916,8 +2916,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "console.log(JSON.stringify({llamados:llamados.length,amplio:amplio.short,"
             + "tres:tres.short,tresCorto:tres.shortSample,cinco:cinco.short,"
             + "uno:uno.short,unoInSample:uno.inSample,tresInSample:tres.inSample,"
-            + "cero:cero.short,ceroInSample:cero.inSample,ceroTrainLast:cero.trainLast,"
-            + "ceroValidationFirst:cero.validationFirst,ceroValidationLast:cero.validationLast,"
+            + "cero:cero.short,"
             + "train:tres.trainDays,test:tres.testDays,"
             + "validationFirst:tres.validationFirst,validationLast:tres.validationLast}));"
         )
@@ -2932,21 +2931,17 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertFalse(ventana["uno"])
         self.assertTrue(ventana["unoInSample"])
         self.assertFalse(ventana["tresInSample"])
-        self.assertEqual(ventana["llamados"], 5)
-        self.assertFalse(ventana["cero"])
-        self.assertTrue(ventana["ceroInSample"])
-        self.assertEqual(ventana["ceroTrainLast"], ventana["ceroValidationLast"])
-        self.assertEqual(ventana["ceroValidationFirst"], 3651 - 366)
-        self.assertEqual(ventana["ceroValidationLast"], 3650)
+        self.assertEqual(ventana["llamados"], 4)
+        self.assertTrue(ventana["cero"])
         self.assertGreaterEqual(ventana["train"], 2 * 365)
         self.assertGreaterEqual(ventana["test"], 0.5 * 365)
         self.assertIn("markowitz(window.first,window.trainLast,keys)", funciones)
-        self.assertIn("inSample=trainPct===0||trainDays<2*365.25||testDays<.5*365.25", funciones)
+        self.assertIn("if(trainPct===0)return null", funciones)
         self.assertIn("short:false", funciones)
         self.assertIn("validationFirst:window.inSample?window.first:window.trainLast", funciones)
-        self.assertIn("En rangos más cortos o con 0%, Óptimo e Igual utilizan todo el rango disponible", source)
+        self.assertIn("En rangos cortos, Óptimo e Igual utilizan el período completo", source)
         self.assertIn("Dentro de muestra · rango completo", source)
-        self.assertNotIn("con 0% no se optimiza", source)
+        self.assertIn("if(Number(C.trainPct)===0)", funciones)
         optimo = source[source.index("function resultadoOptimizacion(){"):source.index("function serieCombinada", source.index("function resultadoOptimizacion(){"))]
         self.assertNotIn("if(Number(C.trainPct)===0)", optimo)
 
