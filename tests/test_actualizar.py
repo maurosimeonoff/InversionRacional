@@ -3476,7 +3476,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         lecciones_adicionales = [c for c in lecciones if c["source"] != "Carta a los accionistas"]
         self.assertEqual(len(traducciones), 36)
         self.assertEqual(len(lecciones), 98)
-        self.assertEqual(len(lecciones_cartas), 48)
+        self.assertEqual(len(lecciones_cartas), 56)
         ids_editoriales_nuevos = {
             "1997-comprador-neto-caidas", "1997-recompras-participadas-precio",
             "2019-recompras-liquidez", "2019-valor-intrinseco-precision",
@@ -3588,7 +3588,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             self.assertRegex(cita["url"], r"#page=\d+$")
             self.assertLessEqual(len(cita["text"].split()), 25)
             self.assertEqual(cita["kind"], "lección editorial")
-        self.assertEqual(len(citas), 125)
+        self.assertEqual(len(citas), 134)
 
     def test_control_de_avance_buffett_registra_el_lote_y_las_cartas_pendientes(self):
         ruta = os.path.join(os.path.dirname(app.__file__), "data", "buffett_pendientes.json")
