@@ -105,6 +105,7 @@ jobs:
             docs/index.html
             docs/ultima_publicacion.json
             docs/ultima_publicacion.json.gz
+            docs/buffett_citas.json
             docs/ganancias_sp500_auditoria.csv
             data/sp500_forward_eps_full.csv
             data/sp500_forward_eps_integrado.csv
@@ -137,22 +138,31 @@ jobs:
         run: |
           python - <<'PY'
           import gzip
+          import hashlib
           import json
           from pathlib import Path
 
           html = Path("docs/index.html")
           payload = Path("docs/ultima_publicacion.json")
           comprimido = Path("docs/ultima_publicacion.json.gz")
+          citas = Path("docs/buffett_citas.json")
           assert html.is_file() and html.stat().st_size > 1000, "HTML ausente o incompleto"
+          assert citas.is_file(), "Falta el catálogo editorial generado"
           assert payload.is_file() and payload.stat().st_size > 100, "Payload ausente o incompleto"
           datos = json.loads(payload.read_text(encoding="utf-8"))
           assert datos.get("schema") == 1 and isinstance(datos.get("D"), dict), "Payload inválido"
           assert comprimido.is_file(), "Falta el payload comprimido"
           assert gzip.decompress(comprimido.read_bytes()) == payload.read_bytes(), "JSON y gzip no coinciden"
+          catalogo = json.loads(citas.read_text(encoding="utf-8"))
+          assert len(catalogo) >= 134, "El catálogo editorial no contiene las 134 entradas validadas"
+          digest_citas = hashlib.sha256(citas.read_bytes()).hexdigest()
+          assert f"const CITAS_SHA256='{digest_citas}'" in html.read_text(encoding="utf-8"), "El catálogo y el HTML tienen hashes distintos"
           print(json.dumps({
               "html_bytes": html.stat().st_size,
               "payload_bytes": payload.stat().st_size,
               "capturado_en": datos.get("meta", {}).get("capturado_en"),
+              "ideas_buffett": len(catalogo),
+              "sha256_buffett": digest_citas,
           }, ensure_ascii=False))
           PY
       - name: Publicar cambios validados
@@ -162,7 +172,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
 
-          git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
+          git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/buffett_citas.json docs/ganancias_sp500_auditoria.csv
           git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_price_monthly.csv data/sp500_shiller_earnings.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv
 
           if git diff --cached --quiet; then
