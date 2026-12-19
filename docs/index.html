@@ -2277,8 +2277,8 @@ finSplashEstadoTemprano.onToggle=()=>{
  if(!finSplashPausado)iniciarCuentaInicio();
  else if(finSplashFrame){cancelAnimationFrame(finSplashFrame);finSplashFrame=0;}
 };
-const CITAS_SHA256='ba738bce339e70bfcb93c1af71b006864ea8d6fb427671d55ac8ca7c60b29f0d';
-const CITAS_URL='/InversionRacional/buffett_citas.json?v=ba738bce339e70bfcb93c1af71b006864ea8d6fb427671d55ac8ca7c60b29f0d';
+const CITAS_SHA256='a51d4990ea3fd535d3824bf58814f6d818c66bd741fc1fb0c865d001bb6cb4d3';
+const CITAS_URL='/InversionRacional/buffett_citas.json?v=a51d4990ea3fd535d3824bf58814f6d818c66bd741fc1fb0c865d001bb6cb4d3';
 let CITAS_BUFFETT=Array.isArray(window.__IR_INLINE_PAYLOAD?.CITAS_BUFFETT)?window.__IR_INLINE_PAYLOAD.CITAS_BUFFETT:null;
 let CITA_BUFFETT_ACTUAL=null,finSplashDatosListos=false,finSplashAppInicializada=false;
 function prepararCuentaInicio(){
@@ -2317,9 +2317,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='56e920e1eb37fbc0c1cd4fe4479d291b7912b7dcea92cc9908b0db62e3ea58f0';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=56e920e1eb37fbc0c1cd4fe4479d291b7912b7dcea92cc9908b0db62e3ea58f0';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=56e920e1eb37fbc0c1cd4fe4479d291b7912b7dcea92cc9908b0db62e3ea58f0';
+const PAYLOAD_SHA256='04062541e85373f477c33314178da5c52605bb1eb2eaf066e6bd7d6e2f6aa2b3';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=04062541e85373f477c33314178da5c52605bb1eb2eaf066e6bd7d6e2f6aa2b3';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=04062541e85373f477c33314178da5c52605bb1eb2eaf066e6bd7d6e2f6aa2b3';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2588,8 +2588,9 @@ function mostrarCitaBuffett(citas){
   const a=document.createElement('a');
   a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
   const titulo=String(cita.source||'Fuente primaria');
-  a.textContent=titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year;
-  a.title='Abrir la fuente primaria original';
+  const tipoFuente=cita.kind==='traducción'?'Cita traducida':'Idea editorial · síntesis no literal';
+  a.textContent=tipoFuente+' · '+(titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year);
+  a.title=cita.kind==='traducción'?'Abrir la fuente primaria de la cita traducida':'Abrir la fuente primaria de la síntesis editorial; el texto no es una cita literal de Buffett';
   fuente.replaceChildren(autor,document.createTextNode(' · '),a);
  }
  return cita;
