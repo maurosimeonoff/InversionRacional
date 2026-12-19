@@ -59,6 +59,8 @@ La presentación utiliza una identidad editorial independiente inspirada en el l
 - `data/AUDITORIA_DUPLICADOS_FACTSET_2017_2026.md`: duplicados del CSV crudo, conflictos numéricos por fecha y selección determinista A/B.
 - Las pruebas de cobertura y consistencia están en `tests/test_sp500_*.py`.
 
+El banco editorial se amplía de forma incremental y curada. Al 19/12/2026 contiene 134 entradas: 36 citas traducidas y 98 síntesis editoriales. La interfaz identifica explícitamente ambas clases: las traducciones se muestran entre comillas; las síntesis, sin comillas y como ideas editoriales no literales. Cada una enlaza a su documento primario y, cuando corresponde, a una sección o página localizable.
+
 La bienvenida selecciona la entrada aleatoria antes de hacerse visible: no muestra un texto de respaldo ni permite acceder a la navegación lateral mientras está abierta. El banco distingue las traducciones textuales de las lecciones editoriales no literales y enlaza cada entrada con su fuente primaria. El contador junto al título se calcula directamente sobre el catálogo: al cambiar la página se presenta una idea que todavía no apareció en el ciclo local; una vez recorridas todas, el ciclo vuelve a empezar. El historial se guarda exclusivamente en el navegador; no se consulta la IP pública ni se envían identificadores a terceros. En GitHub Pages, el catálogo también se publica como `docs/buffett_citas.json`, con SHA-256 propio, y se descarga en paralelo con el payload financiero. Mientras llega, un SVG original combina anteojos y pulso de cotización en violeta y rosa; al resolver la fuente, se desvanece y deja visible la frase nítida.
 
 ### Criterio espacial transversal

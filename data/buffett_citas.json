@@ -1012,5 +1012,86 @@
     "source": "Prefacio · A Plain English Handbook · SEC",
     "url": "https://www.sec.gov/files/pdf/handbook.pdf#page=7",
     "locator": "Prefacio firmado por Warren E. Buffett · p. 1 del handbook"
+  },
+  {
+    "id": "1997-comprador-neto-caidas",
+    "text": "Si vas a seguir comprando acciones durante años, las caídas del mercado mejoran tus precios de entrada; no confundas volatilidad adversa con perjuicio permanente.",
+    "year": 1997,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1997.html",
+    "locator": "How We Think About Market Fluctuations · párrafos sobre compradores netos"
+  },
+  {
+    "id": "1997-recompras-participadas-precio",
+    "text": "Las recompras de empresas participadas aumentan más tu participación económica cuando esas compañías retiran acciones a precios bajos.",
+    "year": 1997,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/1997.html",
+    "locator": "How We Think About Market Fluctuations · efecto de las recompras de participadas"
+  },
+  {
+    "id": "2019-recompras-liquidez",
+    "text": "Una recompra propia requiere dos condiciones simultáneas: cotizar por debajo del valor intrínseco y conservar liquidez holgada después de ejecutarla.",
+    "year": 2019,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/2019ltr.pdf#page=13",
+    "locator": "Short Subjects · criterios para recomprar acciones"
+  },
+  {
+    "id": "2019-valor-intrinseco-precision",
+    "text": "El valor intrínseco es una estimación, no una cifra exacta: un descuento pequeño no compensa necesariamente el riesgo de error de valuación.",
+    "year": 2019,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/2019ltr.pdf#page=13",
+    "locator": "Short Subjects · incertidumbre al calcular valor intrínseco"
+  },
+  {
+    "id": "2019-no-sostener-cotizacion",
+    "text": "Una empresa no debería recomprar para sostener su cotización: la disciplina es pagar menos que el valor, no defender cualquier precio.",
+    "year": 2019,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/2019ltr.pdf#page=13",
+    "locator": "Short Subjects · rechazo a sostener la cotización"
+  },
+  {
+    "id": "2022-controladas-precio-panico",
+    "text": "Los negocios controlados rara vez pueden comprarse a precios de pánico; las acciones cotizadas ofrecen oportunidades de valuación que una negociación privada difícilmente brinda.",
+    "year": 2022,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf#page=3",
+    "locator": "Our goal in both forms of ownership · diferencia entre acciones cotizadas y negocios controlados"
+  },
+  {
+    "id": "2022-pocas-decisiones-capital",
+    "text": "Una trayectoria extraordinaria puede depender de pocas decisiones acertadas de asignación de capital; la actividad constante no sustituye la selectividad.",
+    "year": 2022,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf#page=4",
+    "locator": "The Secret Sauce · balance de decisiones de asignación de capital"
+  },
+  {
+    "id": "2022-dividendos-crecientes",
+    "text": "Una participación mantenida durante décadas puede multiplicar el ingreso por dividendos sin vender acciones, si el negocio subyacente sigue creciendo.",
+    "year": 2022,
+    "kind": "lección editorial",
+    "source": "Carta a los accionistas",
+    "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf#page=4",
+    "locator": "The Secret Sauce · evolución de los dividendos de Coca-Cola entre 1994 y 2022"
+  },
+  {
+    "id": "2023-liquidez-seguridad-rendimiento",
+    "text": "En inversiones de corto plazo, preservar capital y liquidez puede importar más que maximizar el rendimiento; la seguridad prevalece sobre unos puntos adicionales de tasa.",
+    "year": 2023,
+    "kind": "lección editorial",
+    "source": "Informe anual de Berkshire Hathaway",
+    "url": "https://www.berkshirehathaway.com/2023ar/202310-k.pdf#page=44",
+    "locator": "Management’s Discussion and Analysis · Insurance—Investment Income · K-42"
   }
 ]

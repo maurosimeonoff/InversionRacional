@@ -3467,7 +3467,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_citas_buffett_distingue_traducciones_y_lecciones_editoriales_sin_duplicados(self):
         citas = app.leer_citas_buffett()
-        self.assertGreaterEqual(len(citas), 111)
+        self.assertGreaterEqual(len(citas), 134)
         self.assertEqual(len({c["id"] for c in citas}), len(citas))
         self.assertEqual({c["kind"] for c in citas}, {"traducción", "lección editorial"})
         traducciones = [c for c in citas if c["kind"] == "traducción"]
@@ -3475,7 +3475,18 @@ class CacheYRiesgoTests(unittest.TestCase):
         lecciones_cartas = [c for c in lecciones if c["source"] == "Carta a los accionistas"]
         lecciones_adicionales = [c for c in lecciones if c["source"] != "Carta a los accionistas"]
         self.assertEqual(len(traducciones), 36)
+        self.assertEqual(len(lecciones), 98)
         self.assertEqual(len(lecciones_cartas), 48)
+        ids_editoriales_nuevos = {
+            "1997-comprador-neto-caidas", "1997-recompras-participadas-precio",
+            "2019-recompras-liquidez", "2019-valor-intrinseco-precision",
+            "2019-no-sostener-cotizacion", "2022-controladas-precio-panico",
+            "2022-pocas-decisiones-capital", "2022-dividendos-crecientes",
+            "2023-liquidez-seguridad-rendimiento",
+        }
+        nuevas = [c for c in lecciones if c["id"] in ids_editoriales_nuevos]
+        self.assertEqual(len(nuevas), 9)
+        self.assertTrue(all(c.get("locator") for c in nuevas))
         self.assertGreaterEqual(len(lecciones_adicionales), 27)
         self.assertEqual(
             {c["year"] for c in lecciones_cartas},
@@ -3508,6 +3519,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("total.toLocaleString('en-US')", source)
         self.assertTrue("total.toLocaleString" in source and "' ideas'" in source)
         self.assertIn("function elegirIndiceCitaBuffett(", source)
+        self.assertIn("Cita traducida", source)
+        self.assertIn("Idea editorial · síntesis no literal", source)
         self.assertIn("const CITAS_URL='/InversionRacional/buffett_citas.json?v=__CITAS_SHA256__';", source)
         self.assertIn("const PROMESA_CITAS_BUFFETT=", source)
         self.assertIn("function mostrarCitaBuffett(citas)", source)
