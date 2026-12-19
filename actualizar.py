@@ -5420,9 +5420,10 @@ function mostrarCitaBuffett(citas){
   const a=document.createElement('a');
   a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
   const titulo=String(cita.source||'Fuente primaria');
-  const tipoFuente=cita.kind==='traducción'?'Cita traducida':'Idea editorial · síntesis no literal';
-  a.textContent=tipoFuente+' · '+(titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year);
-  a.title=cita.kind==='traducción'?'Abrir la fuente primaria de la cita traducida':'Abrir la fuente primaria de la síntesis editorial; el texto no es una cita literal de Buffett';
+  const tipoFuente=cita.kind==='traducción'?'Cita traducida':'Síntesis editorial';
+  const tituloCorto=titulo==='Carta a los accionistas'?'Carta':titulo;
+  a.textContent=(tituloCorto.includes(String(cita.year))?tituloCorto:tituloCorto+' '+cita.year)+' · '+tipoFuente;
+  a.title=cita.kind==='traducción'?'Cita traducida de Warren Buffett. Fuente primaria: '+titulo+' '+cita.year:'Síntesis editorial no literal basada en una fuente primaria de Buffett: '+titulo+' '+cita.year;
   fuente.replaceChildren(autor,document.createTextNode(' · '),a);
  }
  return cita;
