@@ -1708,13 +1708,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingMin:Math.min(...(barras?.y||[])),rollingMax:Math.max(...(barras?.y||[])),
                 priceNegative5d:retornosPrecio.filter(v=>v<0).length,priceMin5d:Math.min(...retornosPrecio),priceMax5d:Math.max(...retornosPrecio),
                 rollingAxis:barras?.yaxis||'',currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
-                percentiles:t.filter(x=>String(x.uid||'').startsWith('percentile-')).length,
+                priceStart:precio?.x?.[0]||'',rollingStart:barras?.x?.[0]||'',
+                percentileUids:t.filter(x=>String(x.uid||'').startsWith('percentile-')).map(x=>x.uid),
                 positionFills:sh.filter(x=>String(x.fillcolor).includes('rgba(239,98,98,0.055)')||String(x.fillcolor).includes('rgba(69,193,122,0.035)')).length,
                 markers:(g.layout.annotations||[]).filter(x=>x.text==='▼'||x.text==='▲').length};
         }""")
         self.assertGreater(datos["real"],1000,datos)
         self.assertGreater(datos["brecha"],100,datos)
-        self.assertGreater(datos["percentiles"],0,datos)
+        self.assertEqual(datos["percentileUids"],["percentile-median"],datos)
+        self.assertTrue(datos["priceStart"].startswith("1979"),datos)
+        self.assertTrue(datos["rollingStart"].startswith("1979"),datos)
         self.assertGreater(datos["positionFills"],0,datos)
         self.assertGreater(datos["markers"],0,datos)
         self.assertGreater(datos["rollingCount"],1000,datos)
