@@ -1697,7 +1697,12 @@ class TestWelcomeBrowser(unittest.TestCase):
             "&& t.some(x=>x.uid==='brecha') && t.some(x=>x.uid==='percentile-median'); }",
             timeout=30000,
         )
-        datos=page.evaluate("""() => {
+        datos=page.evaluate("""async () => {
+            const payload=await fetch('/InversionRacional/ultima_publicacion.json').then(r=>r.json());
+            const diario=payload.SPX?.daily_price_series||[];
+            const fuenteValores=diario.map(r=>Number(r.price));
+            const fuenteRetornos=[];
+            for(let i=5;i<fuenteValores.length;i++)fuenteRetornos.push((fuenteValores[i]/fuenteValores[i-5]-1)*100);
             const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
             const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current'),precio=t.find(x=>x.uid==='price');
@@ -1713,8 +1718,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rollingCount:barras?.y?.length||0,rollingPositive:barras?.y?.filter(v=>v>=0).length||0,
                 rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingMin:Math.min(...(barras?.y||[])),rollingMax:Math.max(...(barras?.y||[])),
                 priceNegative5d:retornosPrecio.filter(v=>v<0).length,priceMin5d:Math.min(...retornosPrecio),priceMax5d:Math.max(...retornosPrecio),
-                sourceCount:diario.length,sourceNegative5d:retornosFuente.filter(v=>v<0).length,sourceMin5d:Math.min(...retornosFuente),sourceMax5d:Math.max(...retornosFuente),
-                sourceFirst:diario[0],sourceLast:diario.at(-1),rawCount:serieRaw.length,rawNegative5d:retornosRaw.filter(v=>v<0).length,rawMin5d:Math.min(...retornosRaw),rawMax5d:Math.max(...retornosRaw),
+                sourceCount:diario.length,sourceNegative5d:fuenteRetornos.filter(v=>v<0).length,sourceMin5d:Math.min(...fuenteRetornos),sourceMax5d:Math.max(...fuenteRetornos),
+                sourceFirst:diario[0],sourceLast:diario.at(-1),sourceFromExpected:diario.find(r=>r.date>='1979-01-31'),rawCount:serieRaw.length,rawNegative5d:retornosRaw.filter(v=>v<0).length,rawMin5d:Math.min(...retornosRaw),rawMax5d:Math.max(...retornosRaw),
                 priceFirstDate:precio?.x?.[0],priceLastDate:precio?.x?.at(-1),priceFirst:precio?.y?.[0],priceLast:precio?.y?.at(-1),
                 rollingAxis:barras?.yaxis||'',currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
                 priceStart:precio?.x?.[0]||'',rollingStart:barras?.x?.[0]||'',
