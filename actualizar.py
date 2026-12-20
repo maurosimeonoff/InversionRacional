@@ -7158,7 +7158,7 @@ function spxNormalizarUmbrales(compra,venta,modificado='compra'){
  return {compra:c,venta:v};
 }
 function spxMaxRuedasVariacion(){
- const valores=PX&&PX.a&&PX.a.SPY&&PX.a.SPY.v;
+ const valores=SPX&&SPX.price_series;
  return Array.isArray(valores)?Math.max(1,valores.length-1):1;
 }
 function spxNormalizarRuedasVariacion(valor){
@@ -7394,15 +7394,12 @@ function renderSPX(){
  }
 }
 function spxSerieVariacionRuedas(n){
- const activo=PX&&PX.a&&PX.a.SPY,fechas=PX&&PX.f;
- if(!activo||!Array.isArray(activo.v)||!Array.isArray(fechas))return [];
- const valores=activo.v,desfase=Math.max(0,Math.trunc(Number(activo.s)||0)),salida=[];
- const ruedas=spxNormalizarRuedasVariacion(n);
- for(let i=ruedas;i<valores.length;i++){
-  const actual=Number(valores[i]),anterior=Number(valores[i-ruedas]),fecha=fechas[desfase+i];
-  if(!fecha||!Number.isFinite(actual)||!Number.isFinite(anterior)||actual<=0||anterior<=0)continue;
+ const precios=(SPX?.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const salida=[],observaciones=spxNormalizarRuedasVariacion(n);
+ for(let i=observaciones;i<precios.length;i++){
+  const actual=Number(precios[i].price),anterior=Number(precios[i-observaciones].price),fecha=precios[i].date;
   const variacion=(actual/anterior-1)*100;
-  if(Number.isFinite(variacion))salida.push({date:fecha,value:variacion,startTR:anterior,endTR:actual});
+  if(Number.isFinite(variacion))salida.push({date:fecha,value:variacion,startPrice:anterior,endPrice:actual});
  }
  return salida;
 }
