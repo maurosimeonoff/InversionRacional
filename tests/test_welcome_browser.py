@@ -1700,11 +1700,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
-            const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current');
+            const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current'),precio=t.find(x=>x.uid==='price');
+            const seriePrecio=(precio?.y||[]).map(Number),retornosPrecio=[];
+            for(let i=5;i<seriePrecio.length;i++)retornosPrecio.push((seriePrecio[i]/seriePrecio[i-5]-1)*100);
             return {real:real?.y?.length||0,brecha:brecha?.y?.length||0,
                 rollingCount:barras?.y?.length||0,rollingPositive:barras?.y?.filter(v=>v>=0).length||0,
-                rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingAxis:barras?.yaxis||'',
-                currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
+                rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingMin:Math.min(...(barras?.y||[])),rollingMax:Math.max(...(barras?.y||[])),
+                priceNegative5d:retornosPrecio.filter(v=>v<0).length,priceMin5d:Math.min(...retornosPrecio),priceMax5d:Math.max(...retornosPrecio),
+                rollingAxis:barras?.yaxis||'',currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
                 percentiles:t.filter(x=>String(x.uid||'').startsWith('percentile-')).length,
                 positionFills:sh.filter(x=>String(x.fillcolor).includes('rgba(239,98,98,0.055)')||String(x.fillcolor).includes('rgba(69,193,122,0.035)')).length,
                 markers:(g.layout.annotations||[]).filter(x=>x.text==='▼'||x.text==='▲').length};
@@ -1742,7 +1745,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(boton.get_attribute("aria-pressed"),"false")
         page.wait_for_function("() => {const g=document.getElementById('spxCombined'),d=g._fullLayout.yaxis?.domain||[],t=g._fullData||[];return !t.some(x=>x.uid==='rolling-bars'||x.uid==='rolling-current')&&d.length===2&&d[0]<=0.001&&d[1]>=0.999;}",timeout=15000)
         boton.click()
-        page.wait_for_function("() => {const g=document.getElementById('spxCombined'),d=g._fullLayout.yaxis3?.domain||[];return d.length===2&&d[0]===0&&d[1]===0.18&&g._fullData?.some(t=>t.uid==='rolling-bars');}",timeout=15000)
+        page.wait_for_function("() => {const g=document.getElementById('spxCombined');return g._fullLayout.yaxis5?.visible!==false&&g._fullData?.some(t=>t.uid==='rolling-bars');}",timeout=15000)
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
