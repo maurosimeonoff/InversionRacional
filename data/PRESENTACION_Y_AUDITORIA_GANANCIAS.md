@@ -3,13 +3,22 @@
 ## Regla de presentación
 
 La pantalla Ganancias presenta una única serie de ganancias por vez:
-- Precio del S&P 500: blanco, puntos nominales del índice.
-- Ganancia futura a doce meses: violeta Accenture, dólares por unidad del índice.
-- Ganancia pasada: ganancias reportadas de cuatro trimestres de Shiller, también violeta; se aplican con tres meses de rezago y se emparejan con el cierre del mes efectivo.
-- Brecha: lila (#DCAFFF); tasa: rosa (#FF50A0), ambas en el eje derecho compartido, expresado en porcentaje sin decimales en sus marcas.
+- Precio del S&P 500: blanco, puntos nominales del índice, en el eje izquierdo logarítmico.
+- Ganancia futura a doce meses: violeta Accenture, dólares por unidad del índice, en un eje logarítmico independiente a la derecha.
+- Ganancia pasada: ganancias reportadas de cuatro trimestres de Shiller, también violeta; se aplican con tres meses de rezago y se emparejan con el cierre del mes efectivo. Usa el mismo eje independiente de ganancias.
+- Brecha: lila (#DCAFFF); tasa: rosa (#FF50A0), ambas en el primer eje derecho compartido, expresado en porcentaje sin decimales en sus marcas.
+- Variación n ruedas: barras diarias en un panel inferior y un eje porcentual propio; verde (#45C17A) para retornos positivos, rojo suave (#E7838D) para negativos y línea horizontal punteada rosa (#FF50A0) para el último valor del intervalo.
 - Señales: compra verde y venta roja.
 
-El eje principal presenta Precio y Ganancia con escala logarítmica. El encabezado resume precio, ganancia seleccionada, P/G, E/P, Brecha y percentil histórico calculado solo con observaciones reales de esa serie. La opción Futura utiliza el consenso de EPS a doce meses. La opción Pasada utiliza ganancias reportadas de cuatro trimestres de Shiller, mensualizadas por interpolación lineal entre totales trimestrales. No es una definición idéntica a FactSet ni debe describirse como GAAP puro. Para evitar anticipación, cada dato se aplica con tres meses de rezago y se empareja con el cierre del mes efectivo. No se extrapolan observaciones ausentes. Al elegir Pasada, el gráfico, las señales, el backtest y el optimizador utilizan exclusivamente esta serie rezagada.
+Precio, Ganancia, Brecha/tasa y Variación n ruedas no comparten escala: cada grupo se dibuja sobre su eje analítico. El encabezado resume precio, ganancia seleccionada, P/G, E/P, Brecha y percentil histórico calculado solo con observaciones reales de esa serie. La opción Futura utiliza el consenso de EPS a doce meses. La opción Pasada utiliza ganancias reportadas de cuatro trimestres de Shiller, mensualizadas por interpolación lineal entre totales trimestrales. No es una definición idéntica a FactSet ni debe describirse como GAAP puro. Para evitar anticipación, cada dato se aplica con tres meses de rezago y se empareja con el cierre del mes efectivo. No se extrapolan observaciones ausentes. Al elegir Pasada, el gráfico, las señales, el backtest y el optimizador utilizan exclusivamente esta serie rezagada.
+
+La serie «Variación n ruedas» utiliza la columna diaria de retorno total neto de SPY almacenada en `PX.a.SPY.v`. El proveedor calcula esa serie con el precio de cierre ajustado por splits y la reinversión del 65% de las distribuciones (retención supuesta del 35%). Para cada rueda (t), se calcula:
+
+[
+R_{t,N}=\left(\frac{TR_t}{TR_{t-N}}-1\right)\times100
+]
+
+N es un número entero de cierres bursátiles, no de días calendario. El valor inicial es 5; el usuario puede definirlo entre 1 y el máximo de ruedas históricas de SPY disponibles menos una. El cálculo se realiza sobre la serie completa antes de aplicar el intervalo de fechas visible, evitando que cambiar el rango recorte la ventana de referencia. En intervalos sin observaciones de SPY no se dibuja el panel. El botón «Variación n ruedas» permite activar o desactivar el panel; N y el estado se guardan junto con las demás preferencias al pulsar «Establecer». El último valor de la ventana visible se destaca con una línea punteada horizontal; no se interpreta como señal predictiva ni recomendación operativa.
 
 La Brecha se calcula como EPS / Precio × 100 − rendimiento equivalente de inversión de la Letra del Tesoro de Estados Unidos a 3 meses (DTB3). La tasa de señal y la posición defensiva del backtest utilizan siempre esa misma referencia; no hay selector de vencimiento. Compra ocurre al cruzar la Brecha hacia arriba el umbral absoluto configurable (0 a 5), y Venta al cruzar hacia abajo el umbral configurable (-5 a 0). La normalización impide que ambos umbrales se superpongan. Los percentiles P10/P50/P90 y la mediana se calculan sobre el histórico total disponible, son referencias descriptivas y no disparan operaciones.
 
