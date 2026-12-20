@@ -77,22 +77,13 @@ jobs:
         run: |
           cd tests
           T=test_welcome_browser.TestWelcomeBrowser
+          # Smoke focalizado: solo Ganancias, serie diaria del índice, ejes y persistencia.
           python -m unittest -v \
-            $T.test_mide_pintado_y_primera_vista_utilizable \
             $T.test_ganancia_pasada_disponible_y_sin_proyecciones \
-            $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
-            $T.test_comparativa_muestra_reintento_y_recupera_el_grafico \
             $T.test_ganancias_tbill3m_muestra_mediana_historica_total_y_tarjetas_antes_del_grafico \
             $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \
-            $T.test_modelo_brecha_usa_fases_independientes_y_muestra_tres_horizontes \
-            $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion \
-            $T.test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar \
-            $T.test_reanudacion_sincroniza_sonido_guino_y_fundido_final \
-            $T.test_sonido_bloqueado_no_se_reproduce_tardiamente_al_navegar \
-            $T.test_optimo_de_comparativa_aplica_pesos_validos_en_cartera \
-            $T.test_cartera_14_pulgadas_mantiene_jerarquia_y_filtros_visibles \
-            $T.test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle
+            $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion
       - name: Navegador (completa)
         if: inputs.completa == true
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
