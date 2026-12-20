@@ -5032,7 +5032,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
  </div>
- <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha, tasa y Variación n ruedas en eje derecho porcentual"></div>
+ <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha y tasa en un eje derecho y Variación n ruedas en otro eje derecho"></div>
 </section>
 <section id="p7" class="view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
  <div class="section-head"><h1>Modelo</h1><div class="sub">Brecha al cierre anual frente al retorno total neto futuro del S&amp;P 500</div></div>
@@ -5235,7 +5235,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Contrastá precio, ganancias y Brecha; simulá señales frente a mantener SPY.',
     para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago). Compra/Venta se activan al cruzar sus umbrales absolutos.</li><li><b>Variación n ruedas</b> calcula el cambio porcentual del precio nominal del S&amp;P 500 entre cierres separados por N ruedas, usando la misma serie blanca del gráfico y sin dividendos. Modificá N entre 1 y todas las ruedas históricas disponibles, o apagá las barras con su botón. El cálculo usa la historia completa antes de recortar el período visible. «Óptimo» evalúa umbrales de Brecha sobre el mismo período y serie.</li></ul>',
-    lectura:'<ul><li>Precio y Ganancia tienen escalas logarítmicas independientes; Brecha y tasa comparten el primer eje derecho. Variación n ruedas se integra al gráfico principal como barras sobre el eje derecho porcentual, compartido con Brecha y tasa: verde indica variación positiva y rojo suave, negativa. La línea punteada rosa marca el último valor visible. Se reducen las líneas horizontales de referencia para despejar la lectura.</li><li>La variación usa el precio nominal del índice S&P 500 de la misma serie blanca, sin dividendos ni reinversión. El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico; P10/P50/P90 y la mediana son referencias descriptivas, y las flechas y triángulos indican operaciones.</li></ul>',
+    lectura:'<ul><li>Precio y Ganancia tienen escalas logarítmicas independientes; Brecha y tasa comparten el primer eje derecho. Variación n ruedas se integra al gráfico principal como barras sobre un eje derecho porcentual propio, independiente del eje de Brecha y tasa: verde indica variación positiva y rojo suave, negativa. La línea punteada rosa marca el último valor visible. Se reducen las líneas horizontales de referencia para despejar la lectura.</li><li>La variación usa el precio nominal del índice S&P 500 de la misma serie blanca, sin dividendos ni reinversión. El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico; P10/P50/P90 y la mediana son referencias descriptivas, y las flechas y triángulos indican operaciones.</li></ul>',
     premisas:'<ul><li>Futura: Yardeni, FED/LSEG y FactSet. Pasada: Shiller, cuatro trimestres reportados, mensualizada y con 3 meses de rezago; no equivale exactamente a una serie GAAP moderna.</li><li>La variación usa el precio nominal del índice, sin dividendos ni reinversión, y puede recorrer la historia disponible desde los años ochenta. N se limita a la cantidad de cierres históricos válidos menos uno; las ruedas son cierres de negociación, no días calendario. DTB3 se convierte de tasa de descuento a rendimiento de inversión; la posición defensiva renueva Letras del Tesoro a 3 meses. Óptimo es retrospectivo; Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
   },
   7:{
@@ -7459,11 +7459,11 @@ function drawSPX(){
  ];
  if(rollingRows.length){
   const n=p.rollingN;
-  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación '+n+' ruedas',type:'bar',xaxis:'x',yaxis:'y2',showlegend:false,width:64800000,
+  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación '+n+' ruedas',type:'bar',xaxis:'x',yaxis:'y5',showlegend:false,width:64800000,
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
    customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Observaciones: %{customdata[0]}<extra></extra>'});
   const ultimo=rollingRows.at(-1);
-  traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n ruedas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y2',showlegend:false,
+  traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n ruedas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y5',showlegend:false,
    line:{color:'#FF50A0',width:2,dash:'dot'},marker:{color:'#FF50A0',size:5},hovertemplate:'Último valor del intervalo · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><extra></extra>'});
  }
  // Las proyecciones solo existen en la vista futura; no se agregan trazas vacías en la vista pasada.
@@ -7476,7 +7476,7 @@ function drawSPX(){
  const shapes=[],annotations=[],pricesBT=spxPrecioBacktest().filter(r=>r.date>=inicioSerie&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  if(rollingRows.length){
   const ultimo=rollingRows.at(-1);
-  annotations.push({xref:'x',yref:'y2',x:xEnd,y:ultimo.value,text:spxSigned(ultimo.value,1),showarrow:false,xanchor:'right',yanchor:'middle',xshift:-5,
+  annotations.push({xref:'x',yref:'y5',x:xEnd,y:ultimo.value,text:spxSigned(ultimo.value,1),showarrow:false,xanchor:'right',yanchor:'middle',xshift:-5,
    font:{family:font,size:12,color:'#FF50A0'},bgcolor:'rgba(15,11,19,.82)',bordercolor:'rgba(255,80,160,.35)',borderwidth:1,borderpad:3});
  }
  const defensiveMarket=spxPrepararMercado('tbill3m',pricesBT);
@@ -7534,7 +7534,8 @@ function drawSPX(){
   xaxis:{type:'date',domain:[0,1],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis:{type:'log',domain:[0,1],nticks:7,tickformat:',.0f',title:{text:'Precio',font:{size:13}},showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.89,title:{text:'Brecha, tasa y variación',font:{size:11,color:'#D8CEE1'}},tickformat:',.1f',ticksuffix:'%',nticks:7,zeroline:true,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.84,title:{text:'Brecha y tasa',font:{size:11,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.93,title:{text:'Variación n ruedas',font:{size:10,color:'#FF50A0'}},tickformat:',.1f',ticksuffix:'%',nticks:7,zeroline:true,zerolinecolor:'#77677F',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#FF50A0',tickfont:{size:10,color:'#FF50A0'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(255,80,160,.45)'},
   yaxis3:{visible:false,showticklabels:false,showgrid:false},
   yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.995,title:{text:'Ganancia',font:{size:12,color:'#A100FF'}},tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:11,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
