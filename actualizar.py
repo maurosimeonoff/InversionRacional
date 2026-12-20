@@ -7157,7 +7157,9 @@ function spxNormalizarUmbrales(compra,venta,modificado='compra'){
  if(v>=c){if(modificado==='venta')c=Math.min(5,Math.round((v+0.1)*10)/10);else v=Math.max(-5,Math.round((c-0.1)*10)/10);}
  return {compra:c,venta:v};
 }
+let SPX_PRECIO_SEMANAL=null;
 function spxSeriePrecioSemanal(){
+ if(Array.isArray(SPX_PRECIO_SEMANAL))return SPX_PRECIO_SEMANAL;
  const fuente=SPX?.daily_price_series||[],diarios=fuente.filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const semanas=new Map();
  for(const r of diarios){
@@ -7168,7 +7170,8 @@ function spxSeriePrecioSemanal(){
   // Al sobrescribir la semana queda su último cierre bursátil disponible.
   semanas.set(semana,{date:r.date,week:semana,price:Number(r.price)});
  }
- return Array.from(semanas.values());
+ SPX_PRECIO_SEMANAL=Array.from(semanas.values());
+ return SPX_PRECIO_SEMANAL;
 }
 function spxMaxSemanasVariacion(){
  return Math.max(1,spxSeriePrecioSemanal().length-1);

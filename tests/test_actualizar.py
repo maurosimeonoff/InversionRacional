@@ -2552,6 +2552,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("uid:'rolling-bars'", source)
         self.assertIn("uid:'rolling-current'", source)
         self.assertIn("daily_price_series", source)
+        self.assertIn("let SPX_PRECIO_SEMANAL=null", source)
         self.assertIn("function spxSeriePrecioSemanal()", source)
         self.assertIn("function spxSerieVariacionSemanas(n)", source)
         self.assertIn("const prices=spxSeriePrecioSemanal().filter", source)

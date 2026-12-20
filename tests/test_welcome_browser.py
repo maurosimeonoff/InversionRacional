@@ -1709,6 +1709,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             }
             const semanal=[...semanas.values()],fuenteValores=semanal.map(r=>Number(r.price)),fuenteRetornos=[];
             for(let i=5;i<fuenteValores.length;i++)fuenteRetornos.push((fuenteValores[i]/fuenteValores[i-5]-1)*100);
+            const fechaInicio=payload.SPX?.series?.[0]?.date||'',preciosEsperados=semanal.filter(r=>r.date>=fechaInicio);
             const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
             const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current'),precio=t.find(x=>x.uid==='price');
@@ -1720,9 +1721,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {real:real?.y?.length||0,brecha:brecha?.y?.length||0,
                 rollingCount:barras?.y?.length||0,rollingPositive:barras?.y?.filter(v=>v>=0).length||0,
                 rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingMin:Math.min(...(barras?.y||[])),rollingMax:Math.max(...(barras?.y||[])),
-                priceNegative5d:retornosPrecio.filter(v=>v<0).length,priceMin5d:Math.min(...retornosPrecio),priceMax5d:Math.max(...retornosPrecio),
+                priceNegative5w:retornosPrecio.filter(v=>v<0).length,priceMin5w:Math.min(...retornosPrecio),priceMax5w:Math.max(...retornosPrecio),
                 sourceDailyCount:diario.length,sourceWeeklyCount:semanal.length,sourceNegative5w:fuenteRetornos.filter(v=>v<0).length,sourceMin5w:Math.min(...fuenteRetornos),sourceMax5w:Math.max(...fuenteRetornos),
-                sourceFirst:semanal[0],sourceLast:semanal.at(-1),rawCount:serieRaw.length,rawNegative5w:retornosRaw.filter(v=>v<0).length,rawMin5w:Math.min(...retornosRaw),rawMax5w:Math.max(...retornosRaw),
+                sourceFirst:semanal[0],sourceLast:semanal.at(-1),expectedPriceCount:preciosEsperados.length,rawCount:serieRaw.length,rawNegative5w:retornosRaw.filter(v=>v<0).length,rawMin5w:Math.min(...retornosRaw),rawMax5w:Math.max(...retornosRaw),
                 priceFirstDate:precio?.x?.[0],priceLastDate:precio?.x?.at(-1),priceFirst:precio?.y?.[0],priceLast:precio?.y?.at(-1),
                 rollingAxis:barras?.yaxis||'',currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
                 priceStart:precio?.x?.[0]||'',rollingStart:barras?.x?.[0]||'',
@@ -1741,6 +1742,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLess(datos["sourceWeeklyCount"],5000,datos)
         self.assertGreater(datos["sourceNegative5w"],0,datos)
         self.assertGreater(datos["rawNegative5w"],0,datos)
+        self.assertEqual(datos["rawCount"],datos["expectedPriceCount"],datos)
+        self.assertGreater(datos["rawCount"],1000,datos)
+        self.assertLess(datos["rawCount"],5000,datos)
         self.assertGreater(datos["rollingCount"],1000,datos)
         self.assertLess(datos["rollingCount"],5000,datos)
         self.assertGreater(datos["rollingPositive"],0,datos)
@@ -1760,14 +1764,15 @@ class TestWelcomeBrowser(unittest.TestCase):
             const [n,base,cierre]=b.customdata.at(-1);
             const esperado=(Number(cierre)/Number(base)-1)*100;
             const fechas=b.customdata.at(-1).slice(3),semana=d=>{const f=new Date(d+'T00:00:00Z'),dias=(f.getUTCDay()+6)%7;return new Date(Date.UTC(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-dias)).toISOString().slice(0,10);};
-            return {n,base,cierre,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),semanaInicio:semana(fechas[0]),semanaFin:semana(fechas[1])};
+            const semanaInicio=semana(fechas[0]),semanaFin=semana(fechas[1]),saltoSemanas=(Date.parse(semanaFin)-Date.parse(semanaInicio))/86400000;
+            return {n,base,cierre,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),saltoSemanas};
         }""")
         self.assertEqual(calculo["n"],1,msg=str(calculo))
         self.assertGreater(calculo["base"],0,msg=str(calculo))
         self.assertGreater(calculo["cierre"],0,msg=str(calculo))
         self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
         self.assertAlmostEqual(calculo["actual"],calculo["esperado"],places=8,msg=str(calculo))
-        self.assertEqual((Date.fromisoformat(calculo["semanaFin"])-Date.fromisoformat(calculo["semanaInicio"])).days,7,msg=str(calculo))
+        self.assertEqual(calculo["saltoSemanas"],7,msg=str(calculo))
         boton=page.locator("#spxRollingToggle")
         boton.click()
         self.assertEqual(boton.get_attribute("aria-pressed"),"false")
