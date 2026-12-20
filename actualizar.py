@@ -5032,7 +5032,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
  </div>
- <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha y tasa en eje secundario; Variación n ruedas en panel inferior"></div>
+ <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha, tasa y Variación n ruedas en eje derecho porcentual"></div>
 </section>
 <section id="p7" class="view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
  <div class="section-head"><h1>Modelo</h1><div class="sub">Brecha al cierre anual frente al retorno total neto futuro del S&amp;P 500</div></div>
@@ -7450,7 +7450,7 @@ function drawSPX(){
  const percentilActual=Number.isFinite(Number(latestRow?.percentil))?Math.round(Number(latestRow.percentil))+'':'s/d';
  $('spxSummary').textContent='Precio '+lastPrice.toLocaleString('en-US',{maximumFractionDigits:0})+' · '+(p.earningsMode==='past'?'Ganancia pasada ':'Ganancia futura ')+lastEPS.toLocaleString('en-US',{maximumFractionDigits:0})+' · P/G '+(Number.isFinite(peActual)?peActual.toFixed(1):'s/d')+' · E/P '+(Number.isFinite(epActual)?epActual.toFixed(1)+'%':'s/d')+' · Brecha '+spxSigned(latestRow?.brecha_pp,1)+' · Percentil '+percentilActual;
  const rollingRows=p.rollingEnabled?spxSerieVariacionRuedas(p.rollingN).filter(dentro):[];
- const rollingPaneVisible=p.rollingEnabled&&rollingRows.length>0;
+ const rollingPaneVisible=false;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
   {uid:'price',x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)),name:'Precio',type:'scatter',mode:'lines',connectgaps:true,legendgroup:'precio',line:{color:'#FFFFFF',width:2.5},hovertemplate:'Precio · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
@@ -7461,11 +7461,11 @@ function drawSPX(){
  ];
  if(rollingRows.length){
   const n=p.rollingN;
-  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación '+n+' ruedas',type:'bar',xaxis:'x',yaxis:'y3',showlegend:false,width:64800000,
+  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación '+n+' ruedas',type:'bar',xaxis:'x',yaxis:'y2',showlegend:false,width:64800000,
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
-   customdata:rollingRows.map(r=>[n,r.startTR,r.endTR]),hovertemplate:'Variación de SPY · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><br>Período: %{customdata[0]} ruedas<extra></extra>'});
+   customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Observaciones: %{customdata[0]}<extra></extra>'});
   const ultimo=rollingRows.at(-1);
-  traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n ruedas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y3',showlegend:false,
+  traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n ruedas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y2',showlegend:false,
    line:{color:'#FF50A0',width:2,dash:'dot'},marker:{color:'#FF50A0',size:5},hovertemplate:'Último valor del intervalo · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><extra></extra>'});
  }
  // Las proyecciones solo existen en la vista futura; no se agregan trazas vacías en la vista pasada.
@@ -7478,7 +7478,7 @@ function drawSPX(){
  const shapes=[],annotations=[],pricesBT=spxPrecioBacktest().filter(r=>r.date>=inicioSerie&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  if(rollingRows.length){
   const ultimo=rollingRows.at(-1);
-  annotations.push({xref:'x',yref:'y3',x:xEnd,y:ultimo.value,text:spxSigned(ultimo.value,1),showarrow:false,xanchor:'right',yanchor:'middle',xshift:-5,
+  annotations.push({xref:'x',yref:'y2',x:xEnd,y:ultimo.value,text:spxSigned(ultimo.value,1),showarrow:false,xanchor:'right',yanchor:'middle',xshift:-5,
    font:{family:font,size:12,color:'#FF50A0'},bgcolor:'rgba(15,11,19,.82)',bordercolor:'rgba(255,80,160,.35)',borderwidth:1,borderpad:3});
  }
  const defensiveMarket=spxPrepararMercado('tbill3m',pricesBT);
@@ -7534,10 +7534,10 @@ function drawSPX(){
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:50,r:104,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'},groupclick:'togglegroup'},
   xaxis:{type:'date',domain:[0,1],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis:{type:'log',domain:rollingPaneVisible?[0.28,1]:[0,1],tickformat:',.0f',title:{text:'Precio',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis:{type:'log',domain:[0,1],nticks:7,tickformat:',.0f',title:{text:'Precio',font:{size:13}},showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.89,title:{text:'Brecha y tasa',font:{size:12,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,gridcolor:'rgba(52,43,64,.35)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis3:rollingPaneVisible?{type:'linear',domain:[0,0.18],anchor:'x',side:'left',title:{text:'Variación n ruedas',font:{size:11,color:'#D8CEE1'}},tickformat:',.1f',ticksuffix:'%',zeroline:true,zerolinecolor:'#77677F',gridcolor:'rgba(52,43,64,.35)',linecolor:'#5A4B67',tickfont:{size:10,color:'#D8CEE1'},automargin:true,rangemode:'tozero'}:{visible:false,domain:[0,0.18],showticklabels:false,showgrid:false},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.89,title:{text:'Brecha, tasa y variación',font:{size:11,color:'#D8CEE1'}},tickformat:',.1f',ticksuffix:'%',nticks:7,zeroline:true,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis3:{visible:false,showticklabels:false,showgrid:false},
   yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.995,title:{text:'Ganancia',font:{size:12,color:'#A100FF'}},tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:11,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
