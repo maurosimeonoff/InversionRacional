@@ -1548,16 +1548,18 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rateAxisTitle"], "Brecha y tasa", datos)
         self.assertFalse(datos["hasRollingAxis"], datos)
         self.assertTrue(datos["hasFifthRightAxis"], datos)
-        self.assertEqual(datos["variationAxisTitle"], "Variación n ruedas", datos)
+        self.assertEqual(datos["variationAxisTitle"], "Variación n semanas", datos)
         self.assertTrue(datos["hasFourthRightAxis"], datos)
         self.assertEqual(datos["earningsAxis"], "y4", datos)
         self.assertEqual(datos["earningsAxisType"], "log", datos)
         self.assertEqual(datos["earningsAxisSide"], "right", datos)
         self.assertEqual(datos["earningsAxisTitle"], "Ganancia", datos)
         self.assertEqual(datos["rollingBarsAxis"], "y5", datos)
-        self.assertGreater(datos["rollingBarCount"], 10000, datos)
+        self.assertGreater(datos["rollingBarCount"], 1000, datos)
+        self.assertLess(datos["rollingBarCount"], 5000, datos)
         self.assertEqual(datos["rollingN"], "5", datos)
-        self.assertGreater(int(datos["rollingMax"]), 10000, datos)
+        self.assertGreater(int(datos["rollingMax"]), 1000, datos)
+        self.assertLess(int(datos["rollingMax"]), 5000, datos)
         self.assertEqual(datos["rollingCurrentColor"], "#FF50A0", datos)
         self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
@@ -1699,9 +1701,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         datos=page.evaluate("""async () => {
             const payload=await fetch('/InversionRacional/ultima_publicacion.json').then(r=>r.json());
-            const diario=payload.SPX?.daily_price_series||[];
-            const fuenteValores=diario.map(r=>Number(r.price));
-            const fuenteRetornos=[];
+            const diario=payload.SPX?.daily_price_series||[],semanas=new Map();
+            for(const r of diario){
+                const fecha=new Date(r.date+'T00:00:00Z'),desplazamiento=(fecha.getUTCDay()+6)%7;
+                const lunes=new Date(Date.UTC(fecha.getUTCFullYear(),fecha.getUTCMonth(),fecha.getUTCDate()-desplazamiento));
+                semanas.set(lunes.toISOString().slice(0,10),r);
+            }
+            const semanal=[...semanas.values()],fuenteValores=semanal.map(r=>Number(r.price)),fuenteRetornos=[];
             for(let i=5;i<fuenteValores.length;i++)fuenteRetornos.push((fuenteValores[i]/fuenteValores[i-5]-1)*100);
             const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
@@ -1715,8 +1721,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rollingCount:barras?.y?.length||0,rollingPositive:barras?.y?.filter(v=>v>=0).length||0,
                 rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingMin:Math.min(...(barras?.y||[])),rollingMax:Math.max(...(barras?.y||[])),
                 priceNegative5d:retornosPrecio.filter(v=>v<0).length,priceMin5d:Math.min(...retornosPrecio),priceMax5d:Math.max(...retornosPrecio),
-                sourceCount:diario.length,sourceNegative5d:fuenteRetornos.filter(v=>v<0).length,sourceMin5d:Math.min(...fuenteRetornos),sourceMax5d:Math.max(...fuenteRetornos),
-                sourceFirst:diario[0],sourceLast:diario.at(-1),sourceFromExpected:diario.find(r=>r.date>='1979-01-31'),rawCount:serieRaw.length,rawNegative5d:retornosRaw.filter(v=>v<0).length,rawMin5d:Math.min(...retornosRaw),rawMax5d:Math.max(...retornosRaw),
+                sourceDailyCount:diario.length,sourceWeeklyCount:semanal.length,sourceNegative5w:fuenteRetornos.filter(v=>v<0).length,sourceMin5w:Math.min(...fuenteRetornos),sourceMax5w:Math.max(...fuenteRetornos),
+                sourceFirst:semanal[0],sourceLast:semanal.at(-1),rawCount:serieRaw.length,rawNegative5w:retornosRaw.filter(v=>v<0).length,rawMin5w:Math.min(...retornosRaw),rawMax5w:Math.max(...retornosRaw),
                 priceFirstDate:precio?.x?.[0],priceLastDate:precio?.x?.at(-1),priceFirst:precio?.y?.[0],priceLast:precio?.y?.at(-1),
                 rollingAxis:barras?.yaxis||'',currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
                 priceStart:precio?.x?.[0]||'',rollingStart:barras?.x?.[0]||'',
@@ -1731,29 +1737,37 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["rollingStart"].startswith("1979"),datos)
         self.assertGreater(datos["positionFills"],0,datos)
         self.assertGreater(datos["markers"],0,datos)
+        self.assertGreater(datos["sourceWeeklyCount"],1000,datos)
+        self.assertLess(datos["sourceWeeklyCount"],5000,datos)
+        self.assertGreater(datos["sourceNegative5w"],0,datos)
+        self.assertGreater(datos["rawNegative5w"],0,datos)
         self.assertGreater(datos["rollingCount"],1000,datos)
+        self.assertLess(datos["rollingCount"],5000,datos)
         self.assertGreater(datos["rollingPositive"],0,datos)
         self.assertGreater(datos["rollingNegative"],0,datos)
         self.assertEqual(datos["rollingAxis"],"y5",datos)
         self.assertEqual(datos["currentLineColor"],"#FF50A0",datos)
         self.assertEqual(datos["currentLineDash"],"dot",datos)
-        ruedas=page.locator("#spxRollingN")
-        self.assertEqual(ruedas.input_value(),"5")
-        self.assertGreater(int(ruedas.get_attribute("max")),5000)
-        ruedas.fill("1")
-        ruedas.press("Tab")
-        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 ruedas'",timeout=15000)
+        semanas_control=page.locator("#spxRollingN")
+        self.assertEqual(semanas_control.input_value(),"5")
+        self.assertGreater(int(semanas_control.get_attribute("max")),1000)
+        self.assertLess(int(semanas_control.get_attribute("max")),5000)
+        semanas_control.fill("1")
+        semanas_control.press("Tab")
+        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 semanas'",timeout=15000)
         calculo=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
             const [n,base,cierre]=b.customdata.at(-1);
             const esperado=(Number(cierre)/Number(base)-1)*100;
-            return {n,base,cierre,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1))};
+            const fechas=b.customdata.at(-1).slice(3),semana=d=>{const f=new Date(d+'T00:00:00Z'),dias=(f.getUTCDay()+6)%7;return new Date(Date.UTC(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-dias)).toISOString().slice(0,10);};
+            return {n,base,cierre,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),semanaInicio:semana(fechas[0]),semanaFin:semana(fechas[1])};
         }""")
         self.assertEqual(calculo["n"],1,msg=str(calculo))
         self.assertGreater(calculo["base"],0,msg=str(calculo))
         self.assertGreater(calculo["cierre"],0,msg=str(calculo))
         self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
         self.assertAlmostEqual(calculo["actual"],calculo["esperado"],places=8,msg=str(calculo))
+        self.assertEqual((Date.fromisoformat(calculo["semanaFin"])-Date.fromisoformat(calculo["semanaInicio"])).days,7,msg=str(calculo))
         boton=page.locator("#spxRollingToggle")
         boton.click()
         self.assertEqual(boton.get_attribute("aria-pressed"),"false")
