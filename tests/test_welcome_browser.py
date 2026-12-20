@@ -1466,13 +1466,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
             "return !!g?._fullLayout && t.some(x=>x.uid==='brecha') "
-            "&& t.some(x=>x.uid==='ust-real') && t.some(x=>x.uid==='percentile-median'); }",
+            "&& t.some(x=>x.uid==='ust-real') && t.some(x=>x.uid==='percentile-median') && t.some(x=>x.uid==='rolling-bars') && t.some(x=>x.uid==='rolling-current') && !!g._fullLayout.yaxis4; }",
             timeout=30000,
         )
         datos = page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[];
             const find=uid=>t.find(x=>x.uid===uid);
-            const price=find('price'),brecha=find('brecha'),cash=find('ust-real');
+            const price=find('price'),earnings=find('earnings'),brecha=find('brecha'),cash=find('ust-real');
+            const rolling=find('rolling-bars'),rollingCurrent=find('rolling-current');
             const median=find('percentile-median'),eff=document.getElementById('spxEfficiency');
             const controls=document.querySelector('#p6 .spx-controls');
             const graph=document.getElementById('spxCombined');
@@ -1486,6 +1487,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rateAxis:cash?.yaxis||'',
                 rightAxisOverlay:g._fullLayout.yaxis2?.overlaying||'',
                 rightAxisSide:g._fullLayout.yaxis2?.side||'',
+                earningsAxis:earnings?.yaxis||'',
+                earningsAxisType:g._fullLayout.yaxis4?.type||'',
+                earningsAxisSide:g._fullLayout.yaxis4?.side||'',
+                earningsAxisTitle:g._fullLayout.yaxis4?.title?.text||'',
+                rollingBarsAxis:rolling?.yaxis||'',
+                rollingBarCount:rolling?.y?.length||0,
+                rollingN:document.getElementById('spxRollingN')?.value,
+                rollingMax:document.getElementById('spxRollingN')?.max,
+                rollingCurrentColor:rollingCurrent?.line?.color||'',
+                rollingCurrentDash:rollingCurrent?.line?.dash||'',
                 rateScale:g._fullLayout.yaxis2?.type,
                 rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
@@ -1531,7 +1542,18 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rateScale"], "linear", datos)
         self.assertEqual(datos["rateTickFormat"], ",.0f", datos)
         self.assertEqual(datos["rateAxisTitle"], "Brecha y tasa", datos)
-        self.assertFalse(datos["hasThirdRightAxis"], datos)
+        self.assertTrue(datos["hasThirdRightAxis"], datos)
+        self.assertTrue(datos["hasFourthRightAxis"], datos)
+        self.assertEqual(datos["earningsAxis"], "y4", datos)
+        self.assertEqual(datos["earningsAxisType"], "log", datos)
+        self.assertEqual(datos["earningsAxisSide"], "right", datos)
+        self.assertEqual(datos["earningsAxisTitle"], "Ganancia", datos)
+        self.assertEqual(datos["rollingBarsAxis"], "y3", datos)
+        self.assertGreater(datos["rollingBarCount"], 1000, datos)
+        self.assertEqual(datos["rollingN"], "5", datos)
+        self.assertGreater(int(datos["rollingMax"]), 5000, datos)
+        self.assertEqual(datos["rollingCurrentColor"], "#FF50A0", datos)
+        self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
         self.assertIn("Total histórico", datos["medianName"])
@@ -1659,7 +1681,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha') "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",
             timeout=30000,
         )
         page.wait_for_function(
@@ -1671,7 +1694,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
+            const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current');
             return {real:real?.y?.length||0,brecha:brecha?.y?.length||0,
+                rollingCount:barras?.y?.length||0,rollingPositive:barras?.y?.filter(v=>v>=0).length||0,
+                rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingAxis:barras?.yaxis||'',
+                currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
                 percentiles:t.filter(x=>String(x.uid||'').startsWith('percentile-')).length,
                 positionFills:sh.filter(x=>String(x.fillcolor).includes('rgba(239,98,98,0.055)')||String(x.fillcolor).includes('rgba(69,193,122,0.035)')).length,
                 markers:(g.layout.annotations||[]).filter(x=>x.text==='▼'||x.text==='▲').length};
@@ -1681,6 +1708,32 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["percentiles"],0,datos)
         self.assertGreater(datos["positionFills"],0,datos)
         self.assertGreater(datos["markers"],0,datos)
+        self.assertGreater(datos["rollingCount"],1000,datos)
+        self.assertGreater(datos["rollingPositive"],0,datos)
+        self.assertGreater(datos["rollingNegative"],0,datos)
+        self.assertEqual(datos["rollingAxis"],"y3",datos)
+        self.assertEqual(datos["currentLineColor"],"#FF50A0",datos)
+        self.assertEqual(datos["currentLineDash"],"dot",datos)
+        ruedas=page.locator("#spxRollingN")
+        self.assertEqual(ruedas.input_value(),"5")
+        self.assertGreater(int(ruedas.get_attribute("max")),5000)
+        ruedas.fill("1")
+        page.locator("#spxRollingToggle").click()
+        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 ruedas'",timeout=15000)
+        calculo=page.evaluate("""() => {
+            const a=PX.a.SPY,v=a.v,i=v.length-1;
+            const esperado=(Number(v[i])/Number(v[i-1])-1)*100;
+            const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
+            return {esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1))};
+        }""")
+        self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
+        self.assertAlmostEqual(calculo["actual"],calculo["esperado"],places=8,msg=str(calculo))
+        boton=page.locator("#spxRollingToggle")
+        boton.click()
+        page.wait_for_function("() => {const g=document.getElementById('spxCombined');return !g._fullLayout.yaxis3&&!g._fullData?.some(t=>t.uid==='rolling-bars');}",timeout=15000)
+        self.assertEqual(boton.get_attribute("aria-pressed"),"false")
+        boton.click()
+        page.wait_for_function("() => !!document.getElementById('spxCombined')?._fullLayout?.yaxis3&&document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",timeout=15000)
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
@@ -1709,9 +1762,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(page.locator("#spxSignalTenor").evaluate("(el)=>el.type==='hidden'"))
         self.assertTrue(page.locator("#spxStatsWindow").evaluate("(el)=>el.type==='hidden'"))
         self.assertTrue(page.locator("#spxStatsToggle").evaluate("(el)=>getComputedStyle(el).display==='none'"))
+        self.assertEqual(page.locator("#spxRollingN").input_value(),"5")
+        self.assertEqual(page.locator("#spxRollingToggle").get_attribute("aria-pressed"),"true")
 
         establecer=page.locator("#spxEstablecer")
         self.assertTrue(establecer.is_disabled())
+        page.locator("#spxRollingN").fill("20")
+        page.locator("#spxRollingToggle").click()
         page.locator("#spxBuyThreshold").fill("1.3")
         self.assertFalse(establecer.is_disabled())
         establecer.click()
@@ -1720,7 +1777,9 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=5000,
         )
         guardada=page.evaluate("() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))")
-        self.assertEqual(guardada["version"],6)
+        self.assertEqual(guardada["version"],7)
+        self.assertEqual(guardada["rollingN"],20)
+        self.assertFalse(guardada["rollingEnabled"])
         self.assertEqual(guardada["period"],"5y")
         self.assertEqual(guardada["buyThreshold"],1.3)
         self.assertEqual(guardada["sellThreshold"],-0.8)
@@ -1747,6 +1806,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"true")
+        self.assertEqual(page.locator("#spxRollingN").input_value(),"20")
+        self.assertEqual(page.locator("#spxRollingToggle").get_attribute("aria-pressed"),"false")
+        self.assertFalse(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars')"))
         self.assertTrue(page.locator("#spxEstablecer").is_disabled())
 
 
