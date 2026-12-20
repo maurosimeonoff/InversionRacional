@@ -12,7 +12,7 @@ La pantalla Ganancias presenta una única serie de ganancias por vez:
 
 Precio y Ganancia conservan sus escalas logarítmicas independientes. Brecha, tasa y Variación n ruedas comparten el eje derecho porcentual. El encabezado resume precio, ganancia seleccionada, P/G, E/P, Brecha y percentil histórico calculado solo con observaciones reales de esa serie. La opción Futura utiliza el consenso de EPS a doce meses. La opción Pasada utiliza ganancias reportadas de cuatro trimestres de Shiller, mensualizadas por interpolación lineal entre totales trimestrales. No es una definición idéntica a FactSet ni debe describirse como GAAP puro. Para evitar anticipación, cada dato se aplica con tres meses de rezago y se empareja con el cierre del mes efectivo. No se extrapolan observaciones ausentes. Al elegir Pasada, el gráfico, las señales, el backtest y el optimizador utilizan exclusivamente esta serie rezagada.
 
-La serie «Variación n ruedas» utiliza exclusivamente el precio nominal diario del índice S&P 500 de `SPX.price_series`, la misma serie que dibuja la línea blanca de precio. No utiliza SPY, dividendos, ajustes por distribuciones ni reinversión. Para cada cierre t se calcula:
+La serie «Variación n ruedas» utiliza exclusivamente el precio nominal diario del índice S&P 500 de `SPX.daily_price_series`, la misma serie diaria que dibuja la línea blanca de precio. No utiliza SPY, dividendos, ajustes por distribuciones ni reinversión. Para cada cierre t se calcula:
 
 [
 R_{t,N}=\left(\frac{P_t}{P_{t-N}}-1\right)\times100
