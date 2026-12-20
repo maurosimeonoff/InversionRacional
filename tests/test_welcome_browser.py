@@ -1501,7 +1501,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rateScale:g._fullLayout.yaxis2?.type,
                 rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
-                hasRollingAxis:!!(g._fullLayout.yaxis3?.showticklabels||g._fullLayout.yaxis3?.showgrid),
+                hasRollingAxis:t.some(x=>x.yaxis==='y3'),
                 hasFourthRightAxis:g._fullLayout.yaxis4?.type==='log'&&g._fullLayout.yaxis4?.side==='right',
                 hasFifthRightAxis:g._fullLayout.yaxis5?.overlaying==='y'&&g._fullLayout.yaxis5?.side==='right',
                 rateCount:cash?.x?.length||0,
