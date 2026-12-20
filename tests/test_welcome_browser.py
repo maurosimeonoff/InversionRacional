@@ -1500,7 +1500,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rateScale:g._fullLayout.yaxis2?.type,
                 rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
-                hasThirdRightAxis:!!g._fullLayout.yaxis3,
+                hasRollingAxis:g._fullLayout.yaxis3?.visible!==false,
+                hasFourthRightAxis:g._fullLayout.yaxis4?.visible!==false,
                 rateCount:cash?.x?.length||0,
                 rateName:cash?.name||'',
                 medianName:median?.name||'',
@@ -1542,7 +1543,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rateScale"], "linear", datos)
         self.assertEqual(datos["rateTickFormat"], ",.0f", datos)
         self.assertEqual(datos["rateAxisTitle"], "Brecha y tasa", datos)
-        self.assertTrue(datos["hasThirdRightAxis"], datos)
+        self.assertTrue(datos["hasRollingAxis"], datos)
         self.assertTrue(datos["hasFourthRightAxis"], datos)
         self.assertEqual(datos["earningsAxis"], "y4", datos)
         self.assertEqual(datos["earningsAxisType"], "log", datos)
@@ -1718,7 +1719,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(ruedas.input_value(),"5")
         self.assertGreater(int(ruedas.get_attribute("max")),5000)
         ruedas.fill("1")
-        page.locator("#spxRollingToggle").click()
+        ruedas.press("Tab")
         page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 ruedas'",timeout=15000)
         calculo=page.evaluate("""() => {
             const a=PX.a.SPY,v=a.v,i=v.length-1;
@@ -1730,7 +1731,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertAlmostEqual(calculo["actual"],calculo["esperado"],places=8,msg=str(calculo))
         boton=page.locator("#spxRollingToggle")
         boton.click()
-        page.wait_for_function("() => {const g=document.getElementById('spxCombined');return !g._fullLayout.yaxis3&&!g._fullData?.some(t=>t.uid==='rolling-bars');}",timeout=15000)
+        page.wait_for_function("() => {const g=document.getElementById('spxCombined');return g._fullLayout.yaxis3?.visible===false&&!g._fullData?.some(t=>t.uid==='rolling-bars');}",timeout=15000)
         self.assertEqual(boton.get_attribute("aria-pressed"),"false")
         boton.click()
         page.wait_for_function("() => !!document.getElementById('spxCombined')?._fullLayout?.yaxis3&&document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",timeout=15000)
