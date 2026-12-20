@@ -7466,7 +7466,7 @@ function drawSPX(){
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
    customdata:rollingRows.map(()=>[n]),hovertemplate:'Variación de SPY · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><br>Período: %{customdata[0]} ruedas<extra></extra>'});
   const ultimo=rollingRows.at(-1);
-  traces.push({uid:'rolling-current',x:[rollingRows[0].date,ultimo.date],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n ruedas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y3',showlegend:false,
+  traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n ruedas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y3',showlegend:false,
    line:{color:'#FF50A0',width:2,dash:'dot'},marker:{color:'#FF50A0',size:5},hovertemplate:'Último valor del intervalo · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><extra></extra>'});
  }
  // Las proyecciones solo existen en la vista futura; no se agregan trazas vacías en la vista pasada.
@@ -7479,7 +7479,7 @@ function drawSPX(){
  const shapes=[],annotations=[],pricesBT=spxPrecioBacktest().filter(r=>r.date>=inicioSerie&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  if(rollingRows.length){
   const ultimo=rollingRows.at(-1);
-  annotations.push({xref:'x',yref:'y3',x:ultimo.date,y:ultimo.value,text:spxSigned(ultimo.value,1),showarrow:false,xanchor:'left',yanchor:'middle',xshift:7,
+  annotations.push({xref:'x',yref:'y3',x:xEnd,y:ultimo.value,text:spxSigned(ultimo.value,1),showarrow:false,xanchor:'right',yanchor:'middle',xshift:-5,
    font:{family:font,size:12,color:'#FF50A0'},bgcolor:'rgba(15,11,19,.82)',bordercolor:'rgba(255,80,160,.35)',borderwidth:1,borderpad:3});
  }
  const defensiveMarket=spxPrepararMercado('tbill3m',pricesBT);
@@ -7498,7 +7498,7 @@ function drawSPX(){
    const punto=precioEnFecha(change.date);
    if(punto)(change.estado==='SPY'?comprasPrecio:ventasPrecio).push({date:punto.date,price:Number(punto.price)});
    paint(change.date);
-   annotations.push({xref:'x',yref:'paper',x:change.date,y:0.015,text:change.estado==='BONO'?'▼':'▲',showarrow:false,font:{size:12,color:change.estado==='BONO'?'#EF6262':'#45C17A'},hovertext:(change.estado==='BONO'?'Venta ':'Compra ')+dateLabelSPX(change.date)});
+   annotations.push({xref:'x',yref:'paper',x:change.date,y:rollingPaneVisible?0.285:0.015,text:change.estado==='BONO'?'▼':'▲',showarrow:false,font:{size:12,color:change.estado==='BONO'?'#EF6262':'#45C17A'},hovertext:(change.estado==='BONO'?'Venta ':'Compra ')+dateLabelSPX(change.date)});
    state=change.estado;from=change.date;
   });
   paint(pricesBT.at(-1)?.date);
@@ -7538,7 +7538,7 @@ function drawSPX(){
   yaxis:{type:'log',domain:rollingPaneVisible?[0.28,1]:[0,1],tickformat:',.0f',title:{text:'Precio',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.89,title:{text:'Brecha y tasa',font:{size:12,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,gridcolor:'rgba(52,43,64,.35)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis3:rollingPaneVisible?{type:'linear',domain:[0,0.18],anchor:'x',side:'left',title:{text:'Variación n ruedas',font:{size:11,color:'#D8CEE1'}},tickformat:',.1f',ticksuffix:'%',zeroline:true,zerolinecolor:'#77677F',gridcolor:'rgba(52,43,64,.35)',linecolor:'#5A4B67',tickfont:{size:10,color:'#D8CEE1'},automargin:true,rangemode:'tozero'}:{visible:false,domain:[0,0],showticklabels:false,showgrid:false},
+  yaxis3:rollingPaneVisible?{type:'linear',domain:[0,0.18],anchor:'x',side:'left',title:{text:'Variación n ruedas',font:{size:11,color:'#D8CEE1'}},tickformat:',.1f',ticksuffix:'%',zeroline:true,zerolinecolor:'#77677F',gridcolor:'rgba(52,43,64,.35)',linecolor:'#5A4B67',tickfont:{size:10,color:'#D8CEE1'},automargin:true,rangemode:'tozero'}:{visible:false,domain:[0,0.18],showticklabels:false,showgrid:false},
   yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.995,title:{text:'Ganancia',font:{size:12,color:'#A100FF'}},tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:11,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
