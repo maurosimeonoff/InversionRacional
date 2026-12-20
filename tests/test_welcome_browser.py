@@ -1701,12 +1701,21 @@ class TestWelcomeBrowser(unittest.TestCase):
             const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
             const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current'),precio=t.find(x=>x.uid==='price');
+            const precioRaw=(g.data||[]).find(x=>x.uid==='price');
+            const diario=typeof SPX!=='undefined'?(SPX.daily_price_series||[]):[];
+            const serieFuente=diario.map(r=>Number(r.price)),retornosFuente=[];
+            for(let i=5;i<serieFuente.length;i++)retornosFuente.push((serieFuente[i]/serieFuente[i-5]-1)*100);
             const seriePrecio=(precio?.y||[]).map(Number),retornosPrecio=[];
+            const serieRaw=(precioRaw?.y||[]).map(Number),retornosRaw=[];
             for(let i=5;i<seriePrecio.length;i++)retornosPrecio.push((seriePrecio[i]/seriePrecio[i-5]-1)*100);
+            for(let i=5;i<serieRaw.length;i++)retornosRaw.push((serieRaw[i]/serieRaw[i-5]-1)*100);
             return {real:real?.y?.length||0,brecha:brecha?.y?.length||0,
                 rollingCount:barras?.y?.length||0,rollingPositive:barras?.y?.filter(v=>v>=0).length||0,
                 rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingMin:Math.min(...(barras?.y||[])),rollingMax:Math.max(...(barras?.y||[])),
                 priceNegative5d:retornosPrecio.filter(v=>v<0).length,priceMin5d:Math.min(...retornosPrecio),priceMax5d:Math.max(...retornosPrecio),
+                sourceCount:diario.length,sourceNegative5d:retornosFuente.filter(v=>v<0).length,sourceMin5d:Math.min(...retornosFuente),sourceMax5d:Math.max(...retornosFuente),
+                sourceFirst:diario[0],sourceLast:diario.at(-1),rawCount:serieRaw.length,rawNegative5d:retornosRaw.filter(v=>v<0).length,rawMin5d:Math.min(...retornosRaw),rawMax5d:Math.max(...retornosRaw),
+                priceFirstDate:precio?.x?.[0],priceLastDate:precio?.x?.at(-1),priceFirst:precio?.y?.[0],priceLast:precio?.y?.at(-1),
                 rollingAxis:barras?.yaxis||'',currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
                 priceStart:precio?.x?.[0]||'',rollingStart:barras?.x?.[0]||'',
                 percentileUids:t.filter(x=>String(x.uid||'').startsWith('percentile-')).map(x=>x.uid),
