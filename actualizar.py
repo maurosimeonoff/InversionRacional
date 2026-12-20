@@ -5019,7 +5019,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div id="spxRangeControls" class="range-controls" aria-label="Período analizado">
   <button type="button" data-spx-period="1d">1d</button><button type="button" data-spx-period="1w">1s</button><button type="button" data-spx-period="1m">1m</button><button type="button" data-spx-period="3m">3m</button><button type="button" data-spx-period="6m">6m</button><button type="button" data-spx-period="ytd">Año</button><button type="button" data-spx-period="1y">1a</button><button type="button" data-spx-period="3y">3a</button><button type="button" data-spx-period="5y">5a</button><button type="button" data-spx-period="10y">10a</button><button type="button" data-spx-period="all" class="active">Todo</button>
  </div>
- <div class="spx-signals" role="group" aria-label="Parámetros de Brecha">
+ <div class="spx-signals" role="group" aria-label="Señales y parámetros de Ganancias">
   <label>Ganancia <select id="spxEarningsMode" aria-label="Tipo de ganancia"><option value="forward" selected>Futura</option><option value="past">Pasada</option></select></label>
   <label title="Compra cuando la Brecha cruza hacia arriba este nivel">Compra ≥ <input type="number" id="spxBuyThreshold" min="0" max="5" step="0.1" value="0.5" aria-label="Umbral absoluto de compra en puntos porcentuales"></label>
   <label title="Venta cuando la Brecha cruza hacia abajo este nivel">Venta ≤ <input type="number" id="spxSellThreshold" min="-5" max="0" step="0.1" value="-0.5" aria-label="Umbral absoluto de venta en puntos porcentuales"></label>
@@ -5032,7 +5032,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
  </div>
- <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 arriba; Brecha y tasa abajo; selector de ganancias futuras o pasadas"></div>
+ <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha y tasa en eje secundario; Variación n ruedas en panel inferior"></div>
 </section>
 <section id="p7" class="view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
  <div class="section-head"><h1>Modelo</h1><div class="sub">Brecha al cierre anual frente al retorno total neto futuro del S&amp;P 500</div></div>
@@ -7163,7 +7163,7 @@ function spxMaxRuedasVariacion(){
  return Array.isArray(valores)?Math.max(1,valores.length-1):1;
 }
 function spxNormalizarRuedasVariacion(valor){
- const numero=Number(valor),base=Number.isFinite(numero)?Math.round(numero):5;
+ const numero=valor===null||valor===undefined||String(valor).trim()===''?NaN:Number(valor),base=Number.isFinite(numero)?Math.round(numero):5;
  return Math.max(1,Math.min(spxMaxRuedasVariacion(),base));
 }
 function valoresParametrosSPX(){
@@ -7538,7 +7538,7 @@ function drawSPX(){
   yaxis:{type:'log',domain:rollingPaneVisible?[0.28,1]:[0,1],tickformat:',.0f',title:{text:'Precio',font:{size:13}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.89,title:{text:'Brecha y tasa',font:{size:12,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,gridcolor:'rgba(52,43,64,.35)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  ...(rollingPaneVisible?{yaxis3:{type:'linear',domain:[0,0.18],anchor:'x',side:'left',title:{text:'Variación n ruedas',font:{size:11,color:'#D8CEE1'}},tickformat:',.1f',ticksuffix:'%',zeroline:true,zerolinecolor:'#77677F',gridcolor:'rgba(52,43,64,.35)',linecolor:'#5A4B67',tickfont:{size:10,color:'#D8CEE1'},automargin:true,rangemode:'tozero'}}:{}),
+  yaxis3:rollingPaneVisible?{type:'linear',domain:[0,0.18],anchor:'x',side:'left',title:{text:'Variación n ruedas',font:{size:11,color:'#D8CEE1'}},tickformat:',.1f',ticksuffix:'%',zeroline:true,zerolinecolor:'#77677F',gridcolor:'rgba(52,43,64,.35)',linecolor:'#5A4B67',tickfont:{size:10,color:'#D8CEE1'},automargin:true,rangemode:'tozero'}:{visible:false,domain:[0,0],showticklabels:false,showgrid:false},
   yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.995,title:{text:'Ganancia',font:{size:12,color:'#A100FF'}},tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:11,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
