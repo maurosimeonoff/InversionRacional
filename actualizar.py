@@ -7324,7 +7324,7 @@ function conectarControlesSPX(){
    });
   });
   $('spxRollingN').addEventListener('change',()=>{
-   $('spxRollingN').value=String(spxNormalizarRuedasVariacion($('spxRollingN').value));
+   $('spxRollingN').value=String(spxNormalizarSemanasVariacion($('spxRollingN').value));
    marcarPreferenciaSPX();if(tab===6)drawSPX();
   });
   $('spxRollingToggle').addEventListener('click',()=>{

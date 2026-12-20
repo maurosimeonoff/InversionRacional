@@ -2559,6 +2559,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("spxMaxSemanasVariacion()", source)
         self.assertIn("N se limita a la cantidad de semanas con cierre de mercado disponibles", source)
         self.assertNotIn("N cuenta ruedas de negociación", source)
+        self.assertNotIn("spxNormalizarRuedasVariacion", source)
         self.assertIn("Cantidad de semanas para la variación del precio del índice S&P 500", source)
         self.assertNotIn("Cantidad de ruedas para la variación de SPY", source)
         self.assertIn("xaxis:'x2',yaxis:'y2',legendgroup:'tasa'", source)
