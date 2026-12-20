@@ -1722,9 +1722,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         ruedas.press("Tab")
         page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 ruedas'",timeout=15000)
         calculo=page.evaluate("""() => {
-            const a=PX.a.SPY,v=a.v,i=v.length-1;
+            const a=PX.a.SPY,v=a.v,g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
+            const i=PX.f.indexOf(String(b.x.at(-1)).slice(0,10))-Number(a.s||0);
             const esperado=(Number(v[i])/Number(v[i-1])-1)*100;
-            const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
             return {esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1))};
         }""")
         self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
