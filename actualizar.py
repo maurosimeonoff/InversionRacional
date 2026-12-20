@@ -5235,7 +5235,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Contrastá precio, ganancias y Brecha; simulá señales frente a mantener SPY.',
     para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago). Compra/Venta se activan al cruzar sus umbrales absolutos.</li><li><b>Variación n ruedas</b> calcula el cambio porcentual del precio nominal del S&amp;P 500 entre cierres separados por N ruedas, usando la misma serie blanca del gráfico y sin dividendos. Modificá N entre 1 y todas las ruedas históricas disponibles, o apagá las barras con su botón. El cálculo usa la historia completa antes de recortar el período visible. «Óptimo» evalúa umbrales de Brecha sobre el mismo período y serie.</li></ul>',
-    lectura:'<ul><li>Precio y Ganancia tienen escalas logarítmicas independientes; Brecha y tasa comparten el primer eje derecho. Variación n ruedas se integra al gráfico principal como barras sobre el eje derecho porcentual, compartido con Brecha y tasa: verde indica variación positiva y rojo suave, negativa. La línea punteada rosa marca el último valor visible. Se reducen las líneas horizontales de referencia para despejar la lectura.</li><li>El retorno usa la serie diaria de retorno total neto de SPY: Close ajustado por splits más el 65% de las distribuciones reinvertidas, sin sumar el dividendo una segunda vez. El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico; P10/P50/P90 y la mediana son referencias descriptivas, y las flechas y triángulos indican operaciones.</li></ul>',
+    lectura:'<ul><li>Precio y Ganancia tienen escalas logarítmicas independientes; Brecha y tasa comparten el primer eje derecho. Variación n ruedas se integra al gráfico principal como barras sobre el eje derecho porcentual, compartido con Brecha y tasa: verde indica variación positiva y rojo suave, negativa. La línea punteada rosa marca el último valor visible. Se reducen las líneas horizontales de referencia para despejar la lectura.</li><li>La variación usa el precio nominal del índice S&P 500 de la misma serie blanca, sin dividendos ni reinversión. El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico; P10/P50/P90 y la mediana son referencias descriptivas, y las flechas y triángulos indican operaciones.</li></ul>',
     premisas:'<ul><li>Futura: Yardeni, FED/LSEG y FactSet. Pasada: Shiller, cuatro trimestres reportados, mensualizada y con 3 meses de rezago; no equivale exactamente a una serie GAAP moderna.</li><li>La variación usa el precio nominal del índice, sin dividendos ni reinversión, y puede recorrer la historia disponible desde los años ochenta. N se limita a la cantidad de cierres históricos válidos menos uno; las ruedas son cierres de negociación, no días calendario. DTB3 se convierte de tasa de descuento a rendimiento de inversión; la posición defensiva renueva Letras del Tesoro a 3 meses. Óptimo es retrospectivo; Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
   },
   7:{
@@ -7158,8 +7158,8 @@ function spxNormalizarUmbrales(compra,venta,modificado='compra'){
  return {compra:c,venta:v};
 }
 function spxMaxRuedasVariacion(){
- const valores=SPX&&SPX.price_series;
- return Array.isArray(valores)?Math.max(1,valores.length-1):1;
+ const valores=(SPX?.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0);
+ return Math.max(1,valores.length-1);
 }
 function spxNormalizarRuedasVariacion(valor){
  const numero=valor===null||valor===undefined||String(valor).trim()===''?NaN:Number(valor),base=Number.isFinite(numero)?Math.round(numero):5;
