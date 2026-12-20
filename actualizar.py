@@ -8425,6 +8425,7 @@ SP500_NUM = r"[\d,]+(?:\.\d+)?"
 
 SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
 SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
+SP500_PRICE_DAILY_CSV = os.path.join("data", "sp500_price_daily.csv")
 SP500_SHILLER_EARNINGS_CSV = os.path.join("data", "sp500_shiller_earnings.csv")
 SHILLER_SOURCE_PAGE = "https://shillerdata.com/"
 SP500_DIVIDENDOS_CSV = os.path.join("data", "sp500_dividendos_shiller_1979_1992.csv")
@@ -8583,6 +8584,9 @@ def actualizar_series_valoracion_sp500():
         }).dropna()
         diario = diario[(diario["precio"] > 0) & (diario["fecha"] >= pd.Timestamp(SP500_PRICE_MIN_DATE))]
         diario = diario.sort_values("fecha")
+        diario_export = diario.assign(fecha=diario["fecha"].dt.strftime("%Y-%m-%d"), fuente="S&P 500 Price Index · Yahoo Finance (^GSPC)")
+        diario_export[["fecha", "precio", "fuente"]].to_csv(SP500_PRICE_DAILY_CSV + ".tmp", index=False)
+        os.replace(SP500_PRICE_DAILY_CSV + ".tmp", SP500_PRICE_DAILY_CSV)
         diario["mes"] = diario["fecha"].dt.to_period("M")
         precio = diario.groupby("mes", sort=True, as_index=False).tail(1).copy()
         precio["fecha_cierre"] = precio["fecha"].dt.strftime("%Y-%m-%d")
@@ -10819,6 +10823,14 @@ def procesar_datos_sp500(update_error=None):
         "r2": _numero_sp500(annual_stats.get("r2"), 3),
         "mae": _numero_sp500(mae, 2), "pairs": len(pairs),
     }
+    daily_price_series = []
+    if os.path.isfile(SP500_PRICE_DAILY_CSV):
+        diario = pd.read_csv(SP500_PRICE_DAILY_CSV)
+        if {"fecha", "precio"}.issubset(diario.columns):
+            diario["fecha"] = pd.to_datetime(diario["fecha"], errors="coerce")
+            diario["precio"] = pd.to_numeric(diario["precio"], errors="coerce")
+            diario = diario.dropna(subset=["fecha", "precio"]).query("precio > 0").sort_values("fecha")
+            daily_price_series = [{"date": fila.fecha.strftime("%Y-%m-%d"), "price": float(fila.precio)} for fila in diario.itertuples(index=False)]
     error = update_error or ""
     if checked_date:
         notes += f" Última revisión automática: {checked_date}."
@@ -10832,7 +10844,7 @@ def procesar_datos_sp500(update_error=None):
         "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
         "to": latest_date.strftime("%d/%m/%Y"),
         "count": len(series), "updated": checked_date, "metrics": metrics,
-        "series": series, "past_series": past_series, "price_series": price_series,
+        "series": series, "past_series": past_series, "price_series": price_series, "daily_price_series": daily_price_series,
         "brecha_band": brecha_band, "past_brecha_band": past_brecha_band,
         "ust1y_series": ust1y_series, "ust5y_series": ust5y_series, "ust10y_series": ust10y_series, "tbill3m_series": tbill3m_series,
         "brecha_band": brecha_band, "projection": projection,
