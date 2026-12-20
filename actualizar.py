@@ -7394,7 +7394,7 @@ function renderSPX(){
  }
 }
 function spxSerieVariacionRuedas(n){
- const fuente=SPX?.daily_price_series?.length?SPX.daily_price_series:(SPX?.price_series||[]),precios=fuente.filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const fuente=SPX?.daily_price_series||[],precios=fuente.filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const salida=[],observaciones=spxNormalizarRuedasVariacion(n);
  for(let i=observaciones;i<precios.length;i++){
   const actual=Number(precios[i].price),anterior=Number(precios[i-observaciones].price),fecha=precios[i].date;
