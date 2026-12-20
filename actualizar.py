@@ -7402,7 +7402,7 @@ function spxSerieVariacionRuedas(n){
   const actual=Number(valores[i]),anterior=Number(valores[i-ruedas]),fecha=fechas[desfase+i];
   if(!fecha||!Number.isFinite(actual)||!Number.isFinite(anterior)||actual<=0||anterior<=0)continue;
   const variacion=(actual/anterior-1)*100;
-  if(Number.isFinite(variacion))salida.push({date:fecha,value:variacion});
+  if(Number.isFinite(variacion))salida.push({date:fecha,value:variacion,startTR:anterior,endTR:actual});
  }
  return salida;
 }
@@ -7463,7 +7463,7 @@ function drawSPX(){
   const n=p.rollingN;
   traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación '+n+' ruedas',type:'bar',xaxis:'x',yaxis:'y3',showlegend:false,width:64800000,
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
-   customdata:rollingRows.map(()=>[n]),hovertemplate:'Variación de SPY · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><br>Período: %{customdata[0]} ruedas<extra></extra>'});
+   customdata:rollingRows.map(r=>[n,r.startTR,r.endTR]),hovertemplate:'Variación de SPY · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><br>Período: %{customdata[0]} ruedas<extra></extra>'});
   const ultimo=rollingRows.at(-1);
   traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n ruedas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y3',showlegend:false,
    line:{color:'#FF50A0',width:2,dash:'dot'},marker:{color:'#FF50A0',size:5},hovertemplate:'Último valor del intervalo · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><extra></extra>'});
