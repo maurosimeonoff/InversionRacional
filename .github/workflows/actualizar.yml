@@ -199,7 +199,7 @@ jobs:
           # Publicar solo artefactos financieros generados y versionados.
           git add docs/index.html docs/ultima_publicacion.json docs/ultima_publicacion.json.gz docs/ganancias_sp500_auditoria.csv
                     # Incluir también la curva Treasury: se modifica durante cada refresco de tasas.
-          git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json data/sp500_shiller_earnings.csv
+          git add data/sp500_forward_eps_full.csv data/sp500_forward_eps_integrado.csv data/sp500_dias_chequeados.csv data/sp500_price_monthly.csv data/sp500_price_daily.csv data/sp500_ust10y.csv data/sp500_treasury_forward_curve.csv data/sp500_factset_backfill_checks.csv data/sp500_factset_backfill_state.json data/sp500_shiller_earnings.csv
           if [ -s data/sp500_forward_pe_lseg.csv ]; then git add data/sp500_forward_pe_lseg.csv; fi
           git commit -m "Actualización automática $(date -u +%F)" || echo "Sin cambios"
           echo "Estado después del commit:"
