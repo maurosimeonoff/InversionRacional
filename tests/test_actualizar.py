@@ -932,6 +932,7 @@ class PreciosTests(unittest.TestCase):
     def test_precio_mensual_sp500_se_extiende_hasta_1979_desde_cierres_diarios(self):
         with tempfile.TemporaryDirectory() as directorio:
             price_path = os.path.join(directorio, "sp500_price_monthly.csv")
+            daily_price_path = os.path.join(directorio, "sp500_price_daily.csv")
             pe_path = os.path.join(directorio, "sp500_forward_pe_lseg.csv")
             pd.DataFrame({
                 "fecha": ["1990-01-01"],
@@ -962,10 +963,11 @@ class PreciosTests(unittest.TestCase):
                 def get(self, url, timeout):
                     return FakeResponse()
 
-            with patch.object(app, "SP500_PRICE_CSV", price_path), patch.object(app, "SP500_FORWARD_PE_CSV", pe_path), patch.object(app, "_yf", return_value=FakeYahoo()), patch.object(app.requests, "Session", FakeSession):
+            with patch.object(app, "SP500_PRICE_CSV", price_path), patch.object(app, "SP500_PRICE_DAILY_CSV", daily_price_path), patch.object(app, "SP500_FORWARD_PE_CSV", pe_path), patch.object(app, "_yf", return_value=FakeYahoo()), patch.object(app.requests, "Session", FakeSession):
                 error = app.actualizar_series_valoracion_sp500()
 
             guardado = pd.read_csv(price_path)
+            diario_guardado = pd.read_csv(daily_price_path)
             esperado = historico.groupby(historico.index.to_period("M")).tail(1)
             esperado = esperado.loc[esperado.index.to_period("M") <= pd.Period(app.AHORA.date(), freq="M") - 1]
             esperado = esperado.loc[esperado.index >= pd.Timestamp("1979-01-01")]
@@ -983,6 +985,11 @@ class PreciosTests(unittest.TestCase):
             self.assertAlmostEqual(guardado.iloc[0]["precio"], float(esperado.iloc[0]["Close"]))
             self.assertAlmostEqual(guardado.iloc[-1]["precio"], float(esperado.iloc[-1]["Close"]))
             self.assertTrue((guardado["precio"] > 0).all())
+            self.assertEqual(len(diario_guardado), len(historico))
+            self.assertEqual(diario_guardado.iloc[0]["fecha"], fechas[0].strftime("%Y-%m-%d"))
+            self.assertEqual(diario_guardado.iloc[-1]["fecha"], fechas[-1].strftime("%Y-%m-%d"))
+            self.assertAlmostEqual(diario_guardado.iloc[0]["precio"], float(historico.iloc[0]["Close"]))
+            self.assertAlmostEqual(diario_guardado.iloc[-1]["precio"], float(historico.iloc[-1]["Close"]))
 
     def test_volumen_brk_suma_el_valor_negociado_de_las_clases_a_y_b(self):
         fechas = pd.date_range("2026-01-01", periods=60)
