@@ -791,7 +791,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["count"], 50, datos)
         self.assertGreater(datos["gapCount"], 50, datos)
         self.assertEqual(datos["axis"], "Precio", datos)
-        self.assertEqual(datos["rightAxis"], "Brecha, tasa y variación", datos)
+        self.assertEqual(datos["rightAxis"], "Brecha y tasa", datos)
         self.assertEqual(datos["lowerAxis"], "x", datos)
         self.assertEqual(datos["rightAxisOverlay"], "y", datos)
         self.assertEqual(datos["rightAxisSide"], "right", datos)
@@ -1492,6 +1492,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 earningsAxisSide:g._fullLayout.yaxis4?.side||'',
                 earningsAxisTitle:g._fullLayout.yaxis4?.title?.text||'',
                 rollingBarsAxis:rolling?.yaxis||'',
+                variationAxisTitle:g._fullLayout.yaxis5?.title?.text||'',
                 rollingBarCount:rolling?.y?.length||0,
                 rollingN:document.getElementById('spxRollingN')?.value,
                 rollingMax:document.getElementById('spxRollingN')?.max,
@@ -1502,6 +1503,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
                 hasRollingAxis:g._fullLayout.yaxis3?.visible!==false,
                 hasFourthRightAxis:g._fullLayout.yaxis4?.visible!==false,
+                hasFifthRightAxis:g._fullLayout.yaxis5?.visible!==false,
                 rateCount:cash?.x?.length||0,
                 rateName:cash?.name||'',
                 medianName:median?.name||'',
@@ -1542,15 +1544,17 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rightAxisOverlay"], "y", datos)
         self.assertEqual(datos["rightAxisSide"], "right", datos)
         self.assertEqual(datos["rateScale"], "linear", datos)
-        self.assertEqual(datos["rateTickFormat"], ",.1f", datos)
-        self.assertEqual(datos["rateAxisTitle"], "Brecha, tasa y variación", datos)
+        self.assertEqual(datos["rateTickFormat"], ",.0f", datos)
+        self.assertEqual(datos["rateAxisTitle"], "Brecha y tasa", datos)
         self.assertFalse(datos["hasRollingAxis"], datos)
+        self.assertTrue(datos["hasFifthRightAxis"], datos)
+        self.assertEqual(datos["variationAxisTitle"], "Variación n ruedas", datos)
         self.assertTrue(datos["hasFourthRightAxis"], datos)
         self.assertEqual(datos["earningsAxis"], "y4", datos)
         self.assertEqual(datos["earningsAxisType"], "log", datos)
         self.assertEqual(datos["earningsAxisSide"], "right", datos)
         self.assertEqual(datos["earningsAxisTitle"], "Ganancia", datos)
-        self.assertEqual(datos["rollingBarsAxis"], "y2", datos)
+        self.assertEqual(datos["rollingBarsAxis"], "y5", datos)
         self.assertGreater(datos["rollingBarCount"], 10000, datos)
         self.assertEqual(datos["rollingN"], "5", datos)
         self.assertGreater(int(datos["rollingMax"]), 10000, datos)
@@ -1713,7 +1717,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["rollingCount"],1000,datos)
         self.assertGreater(datos["rollingPositive"],0,datos)
         self.assertGreater(datos["rollingNegative"],0,datos)
-        self.assertEqual(datos["rollingAxis"],"y2",datos)
+        self.assertEqual(datos["rollingAxis"],"y5",datos)
         self.assertEqual(datos["currentLineColor"],"#FF50A0",datos)
         self.assertEqual(datos["currentLineDash"],"dot",datos)
         ruedas=page.locator("#spxRollingN")
