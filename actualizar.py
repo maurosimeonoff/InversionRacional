@@ -7158,7 +7158,7 @@ function spxNormalizarUmbrales(compra,venta,modificado='compra'){
  return {compra:c,venta:v};
 }
 function spxMaxRuedasVariacion(){
- const valores=(SPX?.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0);
+ const fuente=SPX?.daily_price_series?.length?SPX.daily_price_series:(SPX?.price_series||[]),valores=fuente.filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0);
  return Math.max(1,valores.length-1);
 }
 function spxNormalizarRuedasVariacion(valor){
@@ -7394,7 +7394,7 @@ function renderSPX(){
  }
 }
 function spxSerieVariacionRuedas(n){
- const precios=(SPX?.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const fuente=SPX?.daily_price_series?.length?SPX.daily_price_series:(SPX?.price_series||[]),precios=fuente.filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const salida=[],observaciones=spxNormalizarRuedasVariacion(n);
  for(let i=observaciones;i<precios.length;i++){
   const actual=Number(precios[i].price),anterior=Number(precios[i-observaciones].price),fecha=precios[i].date;
@@ -7417,7 +7417,8 @@ function drawSPX(){
  const dentro=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
  const inicioSerie=serieActiva[0]?.date||SPX_RANGE.from;
  const rows=serieActiva.filter(r=>dentro(r)&&Number.isFinite(Number(r.eps))&&Number(r.eps)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
- const prices=(SPX.price_series||[]).filter(r=>dentro(r)&&r.date>=inicioSerie&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const priceSource=SPX.daily_price_series?.length?SPX.daily_price_series:(SPX.price_series||[]);
+ const prices=priceSource.filter(r=>dentro(r)&&r.date>=inicioSerie&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const bandaActiva=p.earningsMode==='past'?SPX.past_brecha_band:SPX.brecha_band;
  const allBandRows=(bandaActiva&&bandaActiva[rateCfg.band]||[])
   .filter(r=>r&&r.date&&r.brecha_pp!==null&&r.brecha_pp!==undefined&&r.brecha_pp!==''&&Number.isFinite(Number(r.brecha_pp)))
