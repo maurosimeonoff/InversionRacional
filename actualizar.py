@@ -5025,7 +5025,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label title="Venta cuando la Brecha cruza hacia abajo este nivel">Venta ≤ <input type="number" id="spxSellThreshold" min="-5" max="0" step="0.1" value="-0.5" aria-label="Umbral absoluto de venta en puntos porcentuales"></label>
   <span class="spx-fixed-setting" title="La tasa de señal y la posición defensiva usan la Letra del Tesoro de Estados Unidos a 3 meses">Letra 3 meses</span><input type="hidden" id="spxSignalTenor" value="tbill3m">
   <input type="hidden" id="spxStatsWindow" value="total">
-  <label title="Ruedas bursátiles entre el cierre actual y el cierre de referencia">N ruedas <input type="number" id="spxRollingN" min="1" max="5" step="1" value="5" aria-label="Cantidad de ruedas para la variación de SPY"></label>
+  <label title="La línea blanca usa cierres diarios del índice S&P 500; N cuenta ruedas de negociación, no semanas.">N ruedas <input type="number" id="spxRollingN" min="1" max="5" step="1" value="5" aria-label="Cantidad de ruedas para la variación del precio del índice S&P 500"></label>
   <button type="button" id="spxRollingToggle" class="on" aria-pressed="true" title="Mostrar u ocultar la señal Variación n ruedas">Variación n ruedas</button>
   <button type="button" id="spxOptimo" aria-pressed="false" title="Optimiza los umbrales absolutos con la tasa fija de la Letra del Tesoro de Estados Unidos a 3 meses frente a SPY">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
