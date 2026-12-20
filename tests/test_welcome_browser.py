@@ -1750,6 +1750,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["rollingPositive"],0,datos)
         self.assertGreater(datos["rollingNegative"],0,datos)
         self.assertEqual(datos["rollingAxis"],"y5",datos)
+        rejillas = page.evaluate("""() => {const l=document.getElementById('spxCombined')._fullLayout;return [l.xaxis.showgrid,l.yaxis.showgrid,l.yaxis2.showgrid,l.yaxis5.showgrid];}""")
+        self.assertEqual(rejillas,[False,False,False,False],rejillas)
         self.assertEqual(datos["currentLineColor"],"#FF50A0",datos)
         self.assertEqual(datos["currentLineDash"],"dot",datos)
         semanas_control=page.locator("#spxRollingN")
@@ -1758,7 +1760,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLess(int(semanas_control.get_attribute("max")),5000)
         semanas_control.fill("1")
         semanas_control.press("Tab")
-        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 semanas'",timeout=15000)
+        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 semana'",timeout=15000)
         calculo=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
             const [n,base,cierre]=b.customdata.at(-1);
