@@ -1707,9 +1707,6 @@ class TestWelcomeBrowser(unittest.TestCase):
             const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
             const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current'),precio=t.find(x=>x.uid==='price');
             const precioRaw=(g.data||[]).find(x=>x.uid==='price');
-            const diario=typeof SPX!=='undefined'?(SPX.daily_price_series||[]):[];
-            const serieFuente=diario.map(r=>Number(r.price)),retornosFuente=[];
-            for(let i=5;i<serieFuente.length;i++)retornosFuente.push((serieFuente[i]/serieFuente[i-5]-1)*100);
             const seriePrecio=(precio?.y||[]).map(Number),retornosPrecio=[];
             const serieRaw=(precioRaw?.y||[]).map(Number),retornosRaw=[];
             for(let i=5;i<seriePrecio.length;i++)retornosPrecio.push((seriePrecio[i]/seriePrecio[i-5]-1)*100);
