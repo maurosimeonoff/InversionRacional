@@ -402,6 +402,7 @@ async def qqq_web(nav):
                 fecha_web = fecha_qqq_publicada(texto)
                 if fecha_web:
                     tabla.attrs["fecha_api"] = fecha_api
+                    tabla.attrs["fecha_web"] = fecha_web
                     return tabla, fecha_web
                 return tabla, fecha_api
             await pg.wait_for_timeout(500)
@@ -805,18 +806,38 @@ async def qqq_total(nav, loop):
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
 
-    # La página pública de Invesco es la referencia para la fecha visible en IR.
-    # Si solo carga la fecha, se combina con la tabla completa de la API oficial.
+    # La fecha visible en la web de Invesco y la fecha efectiva de la tabla
+    # deben coincidir. Nunca se etiqueta una tabla de otra fecha como si fuera la web.
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
-        fecha, tabla, fuente = web
+        fecha_web, tabla_web, _ = web
+        fecha_api_web = tabla_web.attrs.get("fecha_api") if hasattr(tabla_web, "attrs") else None
+        if fecha_api_web == fecha_web:
+            fecha, tabla, fuente = fecha_web, tabla_web, "All Holdings · web oficial"
+        else:
+            coincidentes = [x for x in validos if x[2] != "All Holdings · web oficial" and x[0] == fecha_web]
+            if not coincidentes:
+                raise RuntimeError(
+                    f"Invesco muestra holdings al {fecha_web}, pero ninguna tabla completa disponible "
+                    "acredita esa misma fecha efectiva. Se rechaza mezclar fechas."
+                )
+            fecha, tabla, fuente = coincidentes[0]
+            fuente = f"{fuente} · fecha efectiva coincidente con la web"
     elif fechas_web:
-        fecha_api, tabla, fuente = max(validos, key=lambda x: x[0])
-        tabla.attrs["fecha_api"] = fecha_api
-        fecha = max(fechas_web)
-        fuente = f"{fuente} · fecha visible Invesco"
+        fecha_web = max(fechas_web)
+        coincidentes = [x for x in validos if x[0] == fecha_web]
+        if not coincidentes:
+            raise RuntimeError(
+                f"Invesco muestra holdings al {fecha_web}, pero API/CSV no entregaron una tabla completa "
+                "con esa misma fecha efectiva. Se rechaza mezclar fechas."
+            )
+        fecha, tabla, fuente = coincidentes[0]
+        fuente = f"{fuente} · fecha efectiva coincidente con la web"
     else:
-        fecha, tabla, fuente = max(validos, key=lambda x: x[0])
+        raise RuntimeError(
+            "No se pudo leer la fecha visible de holdings en Invesco; no se publica QQQ "
+            "con una fecha sustituida por la API."
+        )
     comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
     if fechas_web:
         comparacion += ", fecha visible Invesco: " + ", ".join(fechas_web)
