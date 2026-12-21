@@ -3167,7 +3167,10 @@ def actualizar_historico_volatilidad(anterior=None, refrescar=True):
     series, fuentes, errores = {}, {}, []
     definiciones = {
         "vix": ((VIX_HISTORICO_URL,), "Cboe · VIX moderno", "Cboe", VIX_HISTORICO_URL),
-        "vxo": ((VXO_ARCHIVO_URL, VXO_ACTUAL_URL), "Cboe · VXO original 1986–2021", "Cboe", VXO_HISTORICO_URL),
+        # Se prueban ambos CDN oficiales para tolerar bloqueos transitorios del dominio clásico.
+        "vxo": ((VXO_ARCHIVO_URL, "https://cdn-api.cboe.com/resources/us/indices/vxoarchive.xls",
+                 VXO_ACTUAL_URL, "https://cdn-api.cboe.com/resources/us/indices/vxocurrent.csv"),
+                "Cboe · VXO original 1986–2021", "Cboe", VXO_HISTORICO_URL),
     }
     ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).isoformat(timespec="seconds")
     for simbolo, (urls, nombre, atribucion, url_referencia) in definiciones.items():
@@ -3208,6 +3211,10 @@ def actualizar_historico_volatilidad(anterior=None, refrescar=True):
             "count": len(filas), "checked_at": ahora if refrescar else prev_meta.get("checked_at"),
             "error": " | ".join(errores_fuente) if errores_fuente else None,
         }
+        if errores_fuente:
+            print(f"{simbolo.upper()}: fallaron fuentes históricas: " + " | ".join(errores_fuente))
+        print(f"{simbolo.upper()}: histórico reconciliado, {len(filas)} cierres; "
+              f"desde {fuentes[simbolo]['from']} hasta {fuentes[simbolo]['latest']}.")
         series[simbolo] = filas
     return {"version": 1, "series": series, "sources": fuentes,
             "updated_at": ahora if refrescar else anterior.get("updated_at"), "errors": errores}
