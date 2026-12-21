@@ -8142,7 +8142,8 @@ function spxFmtPct(valor){
 function spxFmtPatrimonio(valor){
  if(!Number.isFinite(valor))return 's/d';
  const importe=Math.round(Math.abs(valor)).toLocaleString('en-US');
- return (valor>0?'+':valor<0?'−':'')+'
+ return (valor>0?'+':valor<0?'−':'')+'$'+importe;
+}
 function spxFmtPct1(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Number(valor).toFixed(1)+'%':'s/d';
 }
