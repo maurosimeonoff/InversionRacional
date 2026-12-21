@@ -113,19 +113,21 @@ class CarteraInterfazTests(unittest.TestCase):
         render = self.source[inicio:fin]
         self.assertIn("const c=calc(),detalle=renderDetalle(c);", render)
         self.assertLess(render.index("renderDetalle(c);"), render.index("Plotly.react('g2'"))
-        self.assertIn("tabla.innerHTML=", self.source)
         detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
-        self.assertIn("Sin posiciones para la asignación actual.", detalle)
+        self.assertIn("return {baseRows,filas:baseRows};", detalle)
+        self.assertNotIn('id="tf"', self.source)
+        self.assertNotIn("tabla.innerHTML=", self.source)
 
 
-    def test_simbolo_privados_y_ancho_de_fuentes(self):
-        detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
-        self.assertIn("const textoSimbolo=r.l==='Residual BRK'?'Residual implícito de BRK':", detalle)
-        self.assertIn("thTexto('Descripción','empresa','Filtrar')", self.source)
-        self.assertIn("P={t:'Residual BRK'", self.source)  # El cálculo conserva su identidad económica.
-        self.assertIn("nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9)", self.source)
-        self.assertIn("#w .tf th:nth-child(6),#w .tf th:nth-child(7),#w .tf th:nth-child(8),#w .tf th:nth-child(9),#w .tf td:nth-child(6),#w .tf td:nth-child(7),#w .tf td:nth-child(8),#w .tf td:nth-child(9){width:7%}", self.source)
-        self.assertIn("#w .tf th:nth-child(10),#w .tf td:nth-child(10){width:14%}", self.source)
+    def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
+        self.assertIn("P={t:'Residual BRK'", self.source)  # La identidad económica interna no cambia.
+        self.assertIn("r.l==='Residual BRK'?'Privados'", self.source)
+        self.assertIn("conectarEnlacesPonderacion(visibles)", self.source)
+        self.assertIn("setAttribute('role','link')", self.source)
+        self.assertIn("window.open(url,'_blank','noopener,noreferrer')", self.source)
+        self.assertIn("r.l==='Residual BRK'?'Privados':r.l==='Efectivo'", self.source)
+        self.assertNotIn('id="tf"', self.source)
+        self.assertNotIn("id=\"tfExtraColumnsToggle\"", self.source)
 
 
     def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
