@@ -7603,31 +7603,42 @@ function actualizarEstadoPreferenciaSPX(){
  boton.textContent='Establecer';
 }
 function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaSPX();}
+function spxOptimoVigente(){
+ const o=SPX_OPTIMO_APLICADO,p=valoresParametrosSPX();
+ return !!o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to&&o.compra===p.buyThreshold&&o.venta===p.sellThreshold&&
+  o.tenor==='tbill3m'&&o.earningsMode===p.earningsMode&&o.rollingN===p.rollingN&&Number.isFinite(Number(o.variationThreshold));
+}
 function actualizarEstadoOptimoSPX(){
  const boton=$('spxOptimo');if(!boton)return;
- const p=valoresParametrosSPX(),o=SPX_OPTIMO_APLICADO;
- const activo=!!o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to&&o.compra===p.buyThreshold&&o.venta===p.sellThreshold&&o.tenor==='tbill3m'&&o.earningsMode===p.earningsMode&&o.rollingN===p.rollingN&&Number.isFinite(o.variationThreshold);
+ const activo=spxOptimoVigente();
  boton.classList.toggle('on',activo);boton.setAttribute('aria-pressed',activo?'true':'false');
 }
 function limpiarOptimoSPX(){SPX_OPTIMO_APLICADO=null;actualizarEstadoOptimoSPX();}
+function restaurarOptimoSPX(preferencia){
+ const o=preferencia&&preferencia.optimo;
+ SPX_OPTIMO_APLICADO=o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to
+  ?{...o,variationThreshold:Number(o.variationThreshold)}:null;
+ actualizarEstadoOptimoSPX();
+}
 function guardarPreferenciaSPX(){
- const preferencia={version:8,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()},boton=$('spxEstablecer');
+ const preferencia={version:9,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX(),
+  optimo:spxOptimoVigente()?{...SPX_OPTIMO_APLICADO}:null},boton=$('spxEstablecer');
  try{localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));SPX_PREF_SAVED=preferencia;SPX_PREF_DIRTY=false;boton.disabled=true;boton.classList.remove('dirty');boton.textContent='Establecido';}
  catch(error){boton.textContent='No guardado';}
  window.setTimeout(()=>{if(boton&&boton.isConnected)actualizarEstadoPreferenciaSPX();},1600);
 }
 function restaurarPreferenciaSPX(){
  const p=SPX_PREF_SAVED;
- if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5||p.version===6||p.version===7||p.version===8)){
+ if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5||p.version===6||p.version===7||p.version===8||p.version===9)){
   // Las preferencias anteriores guardaban percentiles; no se reinterpretan como niveles absolutos.
-  aplicarParametrosSPX(p.version===5||p.version===6||p.version===7||p.version===8?p:{});
+  aplicarParametrosSPX(p.version===5||p.version===6||p.version===7||p.version===8||p.version===9?p:{});
   const rango=fechasDisponiblesSPX();if(!rango)return;
   if(p.period==='custom'&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.from||''))&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.to||''))){
    const desde=p.from<rango.min?rango.min:p.from>rango.max?rango.max:p.from,hasta=p.to>rango.max?rango.max:p.to<rango.min?rango.min:p.to;
    SPX_RANGE=desde<=hasta?{period:'custom',from:desde,to:hasta,initialized:true}:{period:'all',from:rango.min,to:rango.max,initialized:true};
-   sincronizarFechasSPX();SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();return;
+   sincronizarFechasSPX();restaurarOptimoSPX(p);SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();return;
   }
-  const validos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];aplicarSPXPeriodo(validos.includes(p.period)?p.period:'all',false);
+  const validos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];aplicarSPXPeriodo(validos.includes(p.period)?p.period:'all',false);restaurarOptimoSPX(p);
  }else{aplicarParametrosSPX();const rango=fechasDisponiblesSPX();if(rango){SPX_RANGE={period:'all',from:rango.min,to:rango.max,initialized:true};sincronizarFechasSPX();}}
  SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();
 }
@@ -8241,8 +8252,7 @@ function spxEficienciaRelativa(r,mercado){
  return vol>0&&volSpy>0?((cagr/vol)/(cagrSpy/volSpy)-1)*100:NaN;
 }
 function spxUmbralVariacion(p){
- return SPX_OPTIMO_APLICADO&&SPX_OPTIMO_APLICADO.rollingN===p.rollingN
-  ?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
+ return spxOptimoVigente()?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
 }
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
