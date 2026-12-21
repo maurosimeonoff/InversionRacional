@@ -2240,6 +2240,38 @@ class ResultadosBrkTests(unittest.TestCase):
             ]
         )
 
+    def texto_balance(self):
+        return "\\n".join([
+            "CONSOLIDATED BALANCE SHEETS",
+            "Assets",
+            "Insurance and Other:",
+            "Cash and cash equivalents * $ 36,034 $ 47,719",
+            "Short-term investments in U.S. Treasury Bills ** $ 336,735 $ 321,434",
+            "Railroad, Utilities and Energy:",
+            "Cash and cash equivalents * $ 4,666 $ 4,158",
+            "Liabilities",
+            "Insurance and Other:",
+            "Payable for purchases of U.S. Treasury Bills $ 20,489 $ 167",
+            "CONSOLIDATED STATEMENTS OF EARNINGS",
+        ])
+
+    def balance(self):
+        return app.procesar_balance_brk(
+            self.texto_balance(), 3, 2026,
+            "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
+        )
+
+    def test_balance_oficial_reconcilia_caja_treasury_bills_y_pagos_pendientes(self):
+        balance = self.balance()
+        self.assertEqual(balance["fecha"], "2026-09-30")
+        self.assertEqual(balance["efectivo_insurance"], 36_034_000_000)
+        self.assertEqual(balance["efectivo_rail"], 4_666_000_000)
+        self.assertEqual(balance["tbills"], 336_735_000_000)
+        self.assertEqual(balance["tbills_pendientes"], 20_489_000_000)
+        self.assertEqual(balance["cash_bruto"], 377_435_000_000)
+        self.assertEqual(balance["cash_neto"], 352_280_000_000)
+        self.assertEqual(app.validar_balance_brk(balance), balance)
+
     def test_parsea_y_reconcilia_el_trimestre_con_el_mismo_trimestre_anterior(self):
         resultado = app.procesar_resultados_brk(
             self.texto(), 3, 2026, "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf"
@@ -2258,6 +2290,7 @@ class ResultadosBrkTests(unittest.TestCase):
         resultado = app.procesar_resultados_brk(
             self.texto(), 3, 2026, "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf"
         )
+        resultado["balance"] = self.balance()
         with tempfile.TemporaryDirectory() as directorio:
             with patch.object(app, "CACHE_DATOS", os.path.join(directorio, "cache.json")):
                 app.guardar_cache({
@@ -2275,6 +2308,7 @@ class ResultadosBrkTests(unittest.TestCase):
         resultado = app.procesar_resultados_brk(
             self.texto(), 3, 2026, "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf"
         )
+        resultado["balance"] = self.balance()
         resultado["actual"]["ingresos"] += 50
         with tempfile.TemporaryDirectory() as directorio:
             with patch.object(app, "CACHE_DATOS", os.path.join(directorio, "cache.json")):
@@ -2366,10 +2400,13 @@ class ResultadosBrkTests(unittest.TestCase):
         fake_reader = type("Reader", (), {"pages": []})()
         with patch.object(app.requests.Session, "get", side_effect=respuestas), \
                 patch("pypdf.PdfReader", return_value=fake_reader), \
-                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q1 2027"}) as parsear:
+                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q1 2027"}) as parsear, \\
+                patch.object(app, "procesar_balance_brk", return_value=self.balance()) as parsear_balance:
             resultado = app.bajar_resultados_brk()
 
         self.assertEqual(resultado["periodo"], "Q1 2027")
+        self.assertEqual(resultado["balance"]["cash_neto"], self.balance()["cash_neto"])
+        parsear_balance.assert_called_once()
         self.assertEqual(parsear.call_args.args[1:3], (1, 2027))
         self.assertEqual(parsear.call_args.args[3], "https://www.berkshirehathaway.com/qtrly/1stqtr27.pdf")
 
