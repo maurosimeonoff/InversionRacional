@@ -6,4 +6,4 @@ lxml
 pypdf
 pdfplumber
 yfinance
-xlrd==2.0.1
+xlrd==2.0.2
