@@ -131,6 +131,7 @@ jobs:
                   "test_rechaza_fechas_duplicadas",
                   "test_actualizacion_concilia_solo_vix_y_ignora_cache_legado_vxo",
                   "test_modo_cache_no_consulta_fuentes_y_descarta_vxo_legado",
+                  "test_reconstruccion_desde_cache_tambien_descarta_vxo",
               ),
               VigenciaHoldingsTests: (
                   "test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso",
