@@ -156,12 +156,17 @@ jobs:
           fuentes = meta.get("fuentes", {})
           requeridas = (
               "spy_efectiva", "qqq_efectiva", "brk_13f", "brk_13f_presentacion",
-              "brk_japon", "brk_efectivo", "brk_valorizacion_cierre",
+              "brk_japon", "brk_efectivo", "brk_balance_oficial", "brk_valorizacion_cierre",
               "brk_resultados_corte", "factset_mercado", "factset_informe",
               "factset_ultimo_chequeo", "ust1y", "ust5y", "ust10y", "tbill3m", "tesoro_forward",
           )
           faltantes = [campo for campo in requeridas if not fuentes.get(campo)]
           assert not faltantes, "Fechas efectivas ausentes: " + ", ".join(faltantes)
+          balance = datos.get("BRK_FIN", {}).get("balance", {})
+          import actualizar
+          actualizar.validar_balance_brk(balance)
+          assert balance["fecha"] == fuentes["brk_balance_oficial"] == fuentes["brk_efectivo"], "El balance oficial de BRK no coincide con la fecha pública"
+          assert abs(balance["cash_neto"] - (balance["efectivo_insurance"] + balance["tbills"] - balance["tbills_pendientes"])) < 1, "Efectivo neto BRK no concilia con el balance"
           capturado = datetime.fromisoformat(meta["capturado_en"])
           assert capturado.tzinfo is not None, "La captura no conserva zona horaria"
           import actualizar
