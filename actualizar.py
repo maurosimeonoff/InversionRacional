@@ -2991,7 +2991,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 #volMainTable thead th{position:sticky;top:0;z-index:2}
 #w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:3px 4px;line-height:1.15;font-size:9px}
 @media(max-height:740px) and (min-width:1051px){
- #w #p8 #volChart,#w #p8 #volDiffChart{height:215px!important}
+ #w #p8 #volChart,#w #p8 #volDiffChart{height:200px!important}
  #w #p8 .vol-table-scroll{max-height:175px}
 }
 #w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
