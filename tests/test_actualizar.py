@@ -138,8 +138,10 @@ class CarteraInterfazTests(unittest.TestCase):
 
 
     def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
-        self.assertIn("P={t:'Residual BRK'", self.source)  # La identidad económica interna no cambia.
-        self.assertIn("r.l==='Residual BRK'?'Privados'", self.source)
+        self.assertIn("P={t:'Privados',l:'Privados'", self.source)
+        self.assertIn("r.l==='Privados'?'Privados'", self.source)
+        self.assertIn("precio de mercado de CNBC del último cierre disponible", self.source)
+        self.assertIn("el valor de mercado implícito del conjunto de negocios no cotizados", self.source)
         self.assertIn("function renderTablaPonderacion(filas,resto=[])", self.source)
         self.assertIn("class=\"ticker-ir\"", self.source)
         self.assertIn("target=\"_blank\" rel=\"noopener noreferrer\"", self.source)

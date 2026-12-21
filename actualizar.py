@@ -21,8 +21,8 @@ Otro_activo = globals().get("Otro_activo", "")
 # Gráficos: Ponderación (posiciones principales configurables + resto, barras verticales y acumulado) y Consolidado.
 #           Ponderación ordena todos los activos por exposición final; el selector permite ajustar cuántas posiciones se muestran. Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
-#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual BRK" =
-#           capitalización − acciones − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
+#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Privados" =
+#           valor implícito de mercado: capitalización − posiciones públicas − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
 # Datos:    SPY y BRK no usan valores estáticos. QQQ puede conservar la última captura oficial validada solo si tiene hasta dos ruedas de antigüedad; se informa el fallo y se reintenta.
 #           SPY: rutas regionales oficiales de State Street; se elige la fecha efectiva más reciente. QQQ: API, All Holdings y CSV de Invesco se comparan;; BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
@@ -5296,9 +5296,9 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y residual.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> ordena las posiciones por exposición, permite elegir cuántas mostrar y agrega el peso acumulado; el resto agrupa las posiciones no desplegadas.</li><li><b>Consolidado y detalle:</b> agrupan por sector y permiten profundizar por empresa. Los filtros sirven para explorar; no modifican la cartera ni sus porcentajes.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. El residual implícito de BRK se calcula por diferencia: capitalización bursátil menos valor de las posiciones públicas y liquidez neta a la fecha de referencia; no es una evaluación ni una valuación independiente de los negocios privados.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -5562,7 +5562,7 @@ let vistaConsolidado='macro',consolidadoAutoTimer=0,consolidadoAutoCompletado=fa
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
-  COL={'Efectivo':token('--cash'),'Residual BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
+  COL={'Efectivo':token('--cash'),'Privados':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{
   if(carteraCompartidaUrl.estado==='valido')return {...carteraCompartidaUrl.pesos};
   return {...pesosBaseCartera};
@@ -5660,7 +5660,7 @@ function seleccionarFuenteMacro(etiqueta){
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
   for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Negocios privados implícitos de BRK',sector:'Residual BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados',l:'Privados',n:'Negocios privados implícitos de BRK',sector:'Privados',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -5743,7 +5743,7 @@ function renderDetalle(c){
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderTablaPonderacion(filas,resto=[]){
   const tabla=$('weightTable');if(!tabla)return;
-  const simbolo=r=>r.l==='Residual BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
+  const simbolo=r=>r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
   const enlace=r=>{
     const texto=escHtml(simbolo(r)),url=String(r.ir||'');
     if(url==='/InversionRacional/privados')
@@ -5799,10 +5799,10 @@ function render(){
   const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
   $('topCoverage').value=String(coberturaEntera);$('topCoverageRange').value=String(coberturaEntera);
   $('topCoverage').title='Cobertura real: '+fmtN(cobertura,2)+'%';
-  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Residual BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
+  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Privados'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
-  if(visibleRows.some(r=>r.l==='Residual BRK'))clasesSector.push('Privados');
+  if(visibleRows.some(r=>r.l==='Privados'))clasesSector.push('Privados');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
   $('s3').textContent=clasesSector.join(' + ');
   renderTablaPonderacion(visibles,resto);
@@ -5836,7 +5836,7 @@ function render(){
     const porSector=new Map();
     visibleRows.forEach(r=>{
       if(r.sector==='No aplica')return;
-      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Residual BRK'?'Privados':r.sector||'Sin clasificar';
+      const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados'?'Privados':r.sector||'Sin clasificar';
       if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0});
       const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
     });
@@ -5855,7 +5855,7 @@ function render(){
     }else{
       const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
       const infoSector=gruposSector.map(g=>detalleOrigen(g));
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l==='Privados'?'Residual BRK':l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
     }
   }
   conectarHover('g3','pie');
@@ -5866,7 +5866,7 @@ function render(){
     if(sectorDrill){entrarIndustria(etiqueta);return;}
     if(SECTORES_GICS.includes(etiqueta))entrarSector(etiqueta);
   });
-const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Residual BRK');
+const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados');
   const tablaKP=$('kp');if(tablaKP)tablaKP.innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
    '<tr><td>Efectivo / Privados</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
