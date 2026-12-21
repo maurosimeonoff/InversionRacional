@@ -360,7 +360,7 @@ async def contexto(nav):
     await c.route("**/*", bloquear)
     return c
 
-async def fecha_qqq_publicada(texto):
+def fecha_qqq_publicada(texto):
     """Fecha que Invesco muestra literalmente junto al texto 'holdings as of'."""
     m = re.search(
         r"Invesco\s+QQQ\s+holdings\s+as\s+of\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{4})",
