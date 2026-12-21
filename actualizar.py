@@ -5665,7 +5665,7 @@ function conectarEnlacesPonderacion(filas){
   const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
     const url=el.__irEtiquetas.get(n.textContent.trim());
     if(!url)return;
-    n.style.cursor='pointer';n.style.textDecoration='underline';n.style.textDecorationColor='rgba(213,169,255,.55)';n.setAttribute('role','link');n.setAttribute('tabindex','0');
+    n.style.cursor='pointer';n.style.pointerEvents='all';n.style.textDecoration='underline';n.style.textDecorationColor='rgba(213,169,255,.55)';n.setAttribute('role','link');n.setAttribute('tabindex','0');
     n.setAttribute('aria-label','Abrir relaciones con inversores de '+n.textContent.trim());
     n.setAttribute('title','Abrir relaciones con inversores oficiales');
   });
@@ -5876,36 +5876,6 @@ function aplicarCobertura(objetivo){
 }
 $('topCoverage').oninput=e=>aplicarCobertura(e.target.value);
 $('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);
-$('tf').addEventListener('input',e=>{
-  const control=e.target.closest('input[data-filter]');
-  // Los campos numéricos se aplican al confirmar; renderizar en cada tecla
-  // destruye el estado intermedio del decimal (por ejemplo, "0.5").
-  if(!control||control.type!=='search')return;
-  const clave=control.dataset.filter,valor=control.value,pos=control.selectionStart;
-  filtrosDetalle[clave]=valor;go();
-  requestAnimationFrame(()=>{
-    const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"]');
-    if(nuevo){nuevo.focus();if(nuevo.setSelectionRange&&pos!==null)nuevo.setSelectionRange(pos,pos);}
-  });
-});
-$('tf').addEventListener('change',e=>{
-  const control=e.target.closest('input[data-filter],select[data-filter]');
-  if(!control)return;
-  const clave=control.dataset.filter,valor=control.value;
-  if(control.tagName==='SELECT'&&clave==='sector'&&valor&&SECTORES_GICS.includes(valor)&&!sectorDrill){entrarSector(valor);return;}
-  filtrosDetalle[clave]=valor;go();
-  requestAnimationFrame(()=>{
-    const nuevo=$('tf').querySelector('input[data-filter="'+clave+'"],select[data-filter="'+clave+'"]');
-    if(nuevo)nuevo.focus();
-  });
-});
-$('tf').addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&e.target.matches('input[type="number"][data-filter]')){
-    e.preventDefault();
-    e.target.blur();
-  }
-});
-
 $('drillBack').onclick=volverExploracion;
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){
