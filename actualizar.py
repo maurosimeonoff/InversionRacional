@@ -320,7 +320,7 @@ def spy_bytes():
             if respuesta.status_code != 200 or len(respuesta.content) <= 10000 or respuesta.content[:2] != b"PK":
                 return None, f"{nombre}: HTTP {respuesta.status_code} o archivo inválido"
             fecha = proc_spy(respuesta.content)["fecha"]
-            validar_vigencia_holdings(fecha, f"SPY · {nombre}")
+            validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=0)
             return (fecha, respuesta.content, nombre), None
         except Exception as exc:
             return None, f"{nombre}: {type(exc).__name__}: {str(exc)[:180]}"
@@ -762,7 +762,7 @@ async def qqq_total(nav, loop):
             continue
         try:
             tabla, fecha = respuesta
-            validar_vigencia_holdings(fecha, f"QQQ · {nombre}")
+            validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=0)
             validos.append((fecha, tabla, nombre))
         except Exception as exc:
             errores.append(f"{nombre}: {type(exc).__name__}: {exc}")
@@ -771,7 +771,7 @@ async def qqq_total(nav, loop):
     if not validos:
         try:
             tabla, fecha = await loop.run_in_executor(None, qqq_selenium)
-            validar_vigencia_holdings(fecha, "QQQ · Chrome")
+            validar_vigencia_holdings(fecha, "QQQ · Chrome", max_sesiones=0)
             validos.append((fecha, tabla, "Chrome · respaldo"))
         except Exception as exc:
             errores.append(f"Chrome: {type(exc).__name__}: {exc}")
@@ -2615,8 +2615,11 @@ def validar_vigencia_holdings(fecha, fuente, max_sesiones=2):
         referencia = datetime.strptime(ult_cierre(), "%Y-%m-%d").date()
     except (TypeError, ValueError) as exc:
         raise RuntimeError(f"{fuente}: fecha efectiva inválida ({fecha!r}).") from exc
-    if dato > referencia:
-        raise RuntimeError(f"{fuente}: fecha efectiva {dato:%d/%m/%Y} posterior al último cierre {referencia:%d/%m/%Y}.")
+    # Algunos proveedores sellan el archivo con fecha calendario posterior al cierre
+    # (por ejemplo, QQQ el sábado 19 y SPY el viernes 18). Se acepta cada fecha
+    # independiente hasta hoy; una fecha realmente futura sigue siendo inválida.
+    if dato > AHORA.date():
+        raise RuntimeError(f"{fuente}: fecha efectiva {dato:%d/%m/%Y} posterior a hoy {AHORA:%d/%m/%Y}.")
     sesiones = 0
     cursor = dato + timedelta(days=1)
     while cursor <= referencia:
@@ -4922,6 +4925,26 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w #p6 .spx-card{flex:0 0 auto!important;min-height:0!important}
  #w #p6 #spxCombined{height:clamp(300px,58dvh,620px)!important;min-height:300px!important;flex:0 0 auto!important}
 }
+
+/* Cartera: consolidado a la izquierda, ponderación tabular a la derecha. */
+#w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;gap:8px;flex:1 1 0!important;height:0!important;min-height:0!important;margin-top:6px;padding:8px}
+#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #30283E;border-radius:10px;background:linear-gradient(150deg,#171321,#100D17);padding:8px}
+#w #p1 .cartera-grid .graph-head,#w #p1 .cartera-grid .weight-head{flex:0 0 auto;min-width:0}
+#w #p1 .cartera-grid #g3{flex:1 1 0!important;width:100%;height:0!important;min-height:0!important;min-width:0;max-width:100%;overflow:hidden}
+#w #p1 .weight-table-wrap{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+#w #p1 #weightTable{width:100%;min-width:490px;table-layout:fixed;border-collapse:collapse;color:#F5F1FA;font-size:11px;font-variant-numeric:tabular-nums}
+#w #p1 #weightTable th{position:sticky;top:0;z-index:3;padding:6px 5px;text-align:left;background:#241A30;color:#D9C4EB;font-size:10px;font-weight:700;white-space:nowrap;border-bottom:1px solid #574267}
+#w #p1 #weightTable td{padding:5px 5px;border-bottom:1px solid rgba(130,108,151,.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#w #p1 #weightTable th:nth-child(1),#w #p1 #weightTable td:nth-child(1){width:6%;text-align:center;color:#A69DB4}
+#w #p1 #weightTable th:nth-child(2),#w #p1 #weightTable td:nth-child(2){width:14%}
+#w #p1 #weightTable th:nth-child(3),#w #p1 #weightTable td:nth-child(3){width:32%}
+#w #p1 #weightTable th:nth-child(n+4),#w #p1 #weightTable td:nth-child(n+4){width:12%;text-align:right}
+#w #p1 #weightTable td:nth-child(3){color:#D8CEE1}
+#w #p1 #weightTable td:last-child{font-weight:750;color:#FFFFFF}
+#w #p1 #weightTable a.ticker-ir{color:#E2C3FF!important;text-decoration:none!important;text-decoration-line:none!important;cursor:pointer}
+#w #p1 #weightTable a.ticker-ir:hover{color:#FFFFFF!important;text-decoration:none!important;text-decoration-line:none!important}
+#w #p1 #weightTable tfoot td{position:sticky;bottom:0;background:#20172A;color:#F5F1FA;font-weight:750;border-top:1px solid #6B5380;border-bottom:0}
+@media(max-width:760px){#w #p1>.gr.cartera-grid{grid-template-columns:1fr!important;height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow:auto}#w #p1 .cartera-grid>.consolidado-panel{min-height:300px}#w #p1 .cartera-grid>.ponderacion-panel{min-height:320px}#w #p1 .weight-table-wrap{overflow:auto}}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -4989,9 +5012,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
  <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
- <div class="gr">
- <div><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2"></div></div>
- <div><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
+ <div class="gr cartera-grid">
+ <div class="consolidado-panel"><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
+ <div class="ponderacion-panel"><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div class="weight-table-wrap"><table id="weightTable" aria-label="Ponderación de activos"></table></div></div>
 </div>
 
 </section>
@@ -5583,21 +5606,19 @@ function calc(){
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id){
-  // Mantiene el anillo centrado respecto del área de trazado en todos los niveles.
-  const actual=$(id),margen=48;
-  const w=Math.max(1,(actual?.clientWidth||320)-margen),h=Math.max(1,(actual?.clientHeight||420)-margen);
-  const diametro=Math.min(w*.50,h*.60);
-  const dx=Math.min(.56,diametro/w),dy=Math.min(.66,diametro/h);
+  // Geometría fija y centrada: no depende del nivel ni de la cantidad de porciones.
+  const actual=$(id),w=Math.max(1,(actual?.clientWidth||320)-48),h=Math.max(1,(actual?.clientHeight||420)-48);
+  const diametro=Math.min(w*.44,h*.52);
+  const dx=diametro/w,dy=diametro/h;
   return {x:[.5-dx/2,.5+dx/2],y:[.5-dy/2,.5+dy/2]};
 }
 function donutLabelSize(id,cantidad=1,labels=[]){
   const el=$(id),ancho=el?el.clientWidth:320;
   const n=Math.max(1,Number(cantidad)||labels.length||1);
   const largoMaximo=labels.reduce((m,l)=>Math.max(m,String(l).length),0);
-  // Prioriza lectura real; el ancho disponible se amplía desde la grilla de paneles.
-  const base=Math.max(12.5,Math.min(14,ancho/30));
-  const densidad=Math.max(.97,1-Math.max(0,n-4)*.004);
-  const largo=Math.max(.98,1-Math.max(0,largoMaximo-16)*.002);
+  const base=Math.max(9.5,Math.min(11.5,ancho/38));
+  const densidad=Math.max(.78,1-Math.max(0,n-4)*.012);
+  const largo=Math.max(.82,1-Math.max(0,largoMaximo-14)*.006);
   return Math.round(base*densidad*largo*10)/10;
 }
 function donutLabelMaxChars(id,labelSize){
@@ -5616,8 +5637,8 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
   });
 }
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
-  textfont:{size:labelSize,color:'#E0C9FF'},
-  texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'auto',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+  textfont:{size:labelSize,color:'#F0E6FA'},
+  texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
   if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
@@ -5656,35 +5677,34 @@ function renderDetalle(c){
   return {baseRows,filas:baseRows};
 }
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function conectarEnlacesPonderacion(filas){
-  const el=$('g2');if(!el)return;
-  el.__irEtiquetas=new Map(filas.map(r=>{
-    const url=r.ir&&(r.ir.startsWith('https://')||r.ir.startsWith('http://')||r.ir==='/InversionRacional/privados')?r.ir:null;
-    return [r.l==='Residual BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t,url];
-  }));
-  const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
-    const url=el.__irEtiquetas.get(n.textContent.trim());
-    if(!url)return;
-    n.style.cursor='pointer';n.style.pointerEvents='all';n.style.textDecoration='underline';n.style.textDecorationColor='rgba(213,169,255,.55)';n.setAttribute('role','link');n.setAttribute('tabindex','0');
-    n.setAttribute('aria-label','Abrir relaciones con inversores de '+n.textContent.trim());
-    n.setAttribute('title','Abrir relaciones con inversores oficiales');
-  });
-  const abrir=e=>{
-    const tick=e.target.closest('.xtick');if(!tick)return;
-    const texto=tick.querySelector('text'),url=texto&&el.__irEtiquetas.get(texto.textContent.trim());
-    if(!url)return;
-    if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
-    e.preventDefault();
-    if(url==='/InversionRacional/privados')show(4);
-    else window.open(url,'_blank','noopener,noreferrer');
+function renderTablaPonderacion(filas,resto=[]){
+  const tabla=$('weightTable');if(!tabla)return;
+  const simbolo=r=>r.l==='Residual BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
+  const enlace=r=>{
+    const texto=escHtml(simbolo(r)),url=String(r.ir||'');
+    if(url==='/InversionRacional/privados')
+      return '<a class="ticker-ir" href="'+url+'" data-private="1" title="Abrir negocios privados de Berkshire Hathaway">'+texto+'</a>';
+    if(/^https?:\/\//i.test(url))
+      return '<a class="ticker-ir" href="'+escHtml(url)+'" target="_blank" rel="noopener noreferrer" title="Abrir relaciones con inversores oficiales">'+texto+'</a>';
+    return texto;
   };
-  if(!el.__irEtiquetasConectadas){
-    el.on('plotly_afterplot',aplicar);
-    el.addEventListener('click',abrir);
-    el.addEventListener('keydown',abrir);
-    el.__irEtiquetasConectadas=true;
+  const datos=filas.map((r,i)=>({r,n:String(i+1)}));
+  if(resto.length){
+    const agrupado={t:'Resto',l:'Resto',n:resto.length+' posiciones agrupadas',S:0,Q:0,B:0,T:0,ir:null};
+    for(const r of resto)for(const k of ['S','Q','B','T'])agrupado[k]+=Number(r[k]||0);
+    datos.push({r:agrupado,n:'·'});
   }
-  aplicar();
+  const total=k=>filas.concat(resto).reduce((a,r)=>a+Number(r[k]||0),0);
+  tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th></tr></thead><tbody>'+
+    datos.map(({r,n})=>'<tr><td>'+n+'</td><td>'+enlace(r)+'</td><td title="'+escHtml(r.n||'')+'">'+escHtml(r.n||'')+'</td><td>'+p1(r.S||0)+'</td><td>'+p1(r.Q||0)+'</td><td>'+p1(r.B||0)+'</td><td>'+p1(r.T||0)+'</td></tr>').join('')+
+    '</tbody><tfoot><tr><td colspan="3">Total</td><td>'+p1(total('S'))+'</td><td>'+p1(total('Q'))+'</td><td>'+p1(total('B'))+'</td><td>'+p1(total('T'))+'</td></tr></tfoot>';
+  if(!tabla.__irLinksConectados){
+    tabla.addEventListener('click',e=>{
+      const link=e.target.closest('a[data-private="1"]');
+      if(link){e.preventDefault();show(4);}
+    });
+    tabla.__irLinksConectados=true;
+  }
 }
 function render(){
   const c=calc(),detalle=renderDetalle(c);
@@ -5722,27 +5742,7 @@ function render(){
   if(visibleRows.some(r=>r.l==='Residual BRK'))clasesSector.push('Privados');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
   $('s3').textContent=clasesSector.join(' + ');
-  const etiquetas=visibles.map(r=>r.l==='Residual BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
-  const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];let acumuladoActual=0;
-  visibles.forEach(r=>{acumuladoActual+=valorTotal(r);acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0);});
-  const maxEtiquetas=Math.min(cantidad,18);
-  const pasoEtiquetas=Math.max(1,Math.ceil(cantidad/maxEtiquetas));
-  const etiquetasEje=etiquetas.filter((_,i)=>i%pasoEtiquetas===0||i===cantidad-1);
-  const tr=[];
-  for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},customdata:detalleActivo,
-    hovertemplate:'<b>%{customdata[0]}</b><br>'+{S:'SPY',Q:'QQQ',B:'BRK'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'#D7B8FF',width:2},marker:{symbol:'cross',color:'#D7B8FF',size:cantidad>100?5:7,line:{color:'#D7B8FF',width:1}},hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'});
-  if(cantidad<=16)tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',textfont:{color:'#F1ECF6',size:cantidad>80?10:11},showlegend:false,hoverinfo:'skip',cliponaxis:true});
-  const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
-  const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
-  const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25));
-  const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
-  const bargap=cantidad>400?.015:cantidad>200?.035:cantidad>80?.075:cantidad>35?.13:.24;
-  const fuenteEje=cantidad>80?10:11;
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',bargap,margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
-    xaxis:{type:'category',categoryorder:'array',categoryarray:etiquetas,tickmode:'array',tickvals:etiquetasEje,tickangle:-50,tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true},
-    yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal/0.90],fixedrange:true},
-    yaxis2:{overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:13,color:'#D7B8FF'},title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#D7B8FF'}}}}),cfg);conectarHover('g2','bar');conectarEnlacesPonderacion(visibles);
+  renderTablaPonderacion(visibles,resto);
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' + ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
@@ -11344,13 +11344,15 @@ async def construir():
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
     S = proc_spy(raw["spy"])
-    Q = proc_qqq(*raw["qqq"]) if raw.get("qqq") is not None else qqq_desde_cache(cache_previo, raw.get("qqq_err"))
+    if raw.get("qqq") is None:
+        raise RuntimeError("QQQ · Invesco: no se obtuvo una captura oficial actual. No se publica el caché anterior; se reintentará en la próxima ejecución. " + str(raw.get("qqq_err") or "Sin detalle del proveedor."))
+    Q = proc_qqq(*raw["qqq"])
     B = proc_brk(*raw["brk"])
     posiciones_japon = cargar_posiciones_brk_japon()
     tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
     # SPY exige una captura actual de State Street. QQQ puede usar el último dato oficial
     # publicado solo ante fallo y hasta dos ruedas de desfase; cada corrida vuelve a intentarlo.
-    validar_vigencia_holdings(S["fecha"], "SPY · State Street")
+    validar_vigencia_holdings(S["fecha"], "SPY · State Street", max_sesiones=0)
     cotizaciones_japon = await tarea_cotizaciones_japon
     B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
