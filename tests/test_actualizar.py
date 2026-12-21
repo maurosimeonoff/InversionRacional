@@ -1747,7 +1747,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
             columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
         ).to_html(index=False)
 
-        out = app.proc_brk([tabla], self.cuerpo())
+        out = app.proc_brk([tabla], self.cuerpo(), self.balance())
 
         esperado = sum((1000 + i) * (10 + i) for i in range(25))
         self.assertEqual(out["lineas"], 25)
@@ -1771,7 +1771,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
             columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
         ).to_html(index=False)
         with self.assertRaisesRegex(RuntimeError, "incompleta"):
-            app.proc_brk([parcial], self.cuerpo())
+            app.proc_brk([parcial], self.cuerpo(), self.balance())
 
         filas = [
             ["", "Berkshire Market Capitalization:", "", "", "", 200_000_000_000, ""],
@@ -1786,7 +1786,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
             columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
         ).to_html(index=False)
         with self.assertRaisesRegex(RuntimeError, "Holdings × Mkt. price no concilia"):
-            app.proc_brk([inconsistente], self.cuerpo())
+            app.proc_brk([inconsistente], self.cuerpo(), self.balance())
 
     def cuerpo(self):
         return (
@@ -1796,6 +1796,19 @@ class ProcesamientoBrkTests(unittest.TestCase):
             "Holdings are as of November 1, 2026 and 13F filing on November 14, 2026\n"
             "except for: none. For more on Berkshire"
         )
+
+    def balance(self):
+        return {
+            "fecha": "2026-09-30",
+            "efectivo_insurance": 9_000_000_000,
+            "efectivo_rail": 500_000_000,
+            "tbills": 500_000_000,
+            "tbills_pendientes": 1_500_000_000,
+            "cash_bruto": 10_000_000_000,
+            "cash_neto": 8_000_000_000,
+            "unidad": "US$",
+            "fuente": "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
+        }
 
     def tabla(self, total=100_000_000_000, posiciones=None):
         if posiciones is None:
@@ -1808,7 +1821,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
         return pd.DataFrame(filas, columns=["Company", "Symbol", "Value"]).to_html(index=False)
 
     def test_reconcilia_total_y_calcula_residual_con_efectivo_neto_cnbc(self):
-        out = app.proc_brk([self.tabla()], self.cuerpo())
+        out = app.proc_brk([self.tabla()], self.cuerpo(), self.balance())
 
         self.assertAlmostEqual(out["dif_total"], 0.5)
         self.assertAlmostEqual(out["pub"], 99_500_000_000)
@@ -1817,6 +1830,29 @@ class ProcesamientoBrkTests(unittest.TestCase):
         self.assertAlmostEqual(out["ef"], 4.0)
         self.assertAlmostEqual(out["pv"], 46.25)
         self.assertTrue(any(k.startswith("__BRK_SIN_TICKER_") for k in out["w"].index))
+
+    def test_cnbc_recalcula_valor_publico_con_cantidad_por_precio_de_mercado(self):
+        filas = [
+            ["", "Berkshire Market Capitalization:", "", "", "", 200_000_000_000, ""],
+            ["TOTAL", "", "", "", "", None, None],
+        ]
+        esperado = 0
+        total_valor_cnbc = 0
+        for i in range(25):
+            cantidad, precio = 1000 + i, 10 + i
+            mercado = cantidad * precio
+            valor_cnbc = mercado * (1.001 if i == 0 else 1.0)
+            esperado += mercado
+            total_valor_cnbc += valor_cnbc
+            filas.append([f"Company {i}", f"T{i:02}", cantidad, "1.0%", precio, valor_cnbc, 100])
+        tabla = pd.DataFrame(
+            filas,
+            columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
+        ).to_html(index=False)
+        out = app.proc_brk([tabla], self.cuerpo(), self.balance())
+        self.assertAlmostEqual(out["pub"], esperado)
+        self.assertNotAlmostEqual(out["pub"], total_valor_cnbc)
+        self.assertAlmostEqual(out["w"]["T00"], 1000 * 10 / 200_000_000_000 * 100)
 
     def test_capitalizacion_sin_unidad_no_toma_la_b_de_berkshire_como_billones(self):
         cuerpo = self.cuerpo().replace(
@@ -1861,32 +1897,35 @@ class ProcesamientoBrkTests(unittest.TestCase):
             " · +3.3% vs. 30/06/26",
         )
 
-    def test_falla_si_cnbc_no_informa_efectivo_neto(self):
-        cuerpo = self.cuerpo().replace("Excluding Rail Cash: $8 billion\n", "")
-        with self.assertRaisesRegex(RuntimeError, "efectivo neto"):
-            app.proc_brk([self.tabla()], cuerpo)
+    def test_efectivo_neto_proviene_del_balance_y_no_de_cnbc(self):
+        cuerpo = self.cuerpo().replace("Excluding Rail Cash: $8 billion\\n", "")
+        out = app.proc_brk([self.tabla()], cuerpo, self.balance())
+        self.assertEqual(out["cash"], 10_000_000_000)
+        self.assertEqual(out["cash_neto"], 8_000_000_000)
+        self.assertEqual(out["fecha_efectivo"], "2026-09-30")
+        self.assertEqual(out["balance"]["fuente"], self.balance()["fuente"])
 
     def test_rechaza_tabla_parcial_total_ausente_y_diferencia_material(self):
         incompleta = self.tabla().replace("<td>TOTAL</td>", "<td>SUMMARY</td>")
         with self.assertRaisesRegex(RuntimeError, "incompleta") as cm:
-            app.proc_brk([incompleta], self.cuerpo())
+            app.proc_brk([incompleta], self.cuerpo(), self.balance())
         self.assertIn("TOTAL filas=0", str(cm.exception))
 
         parcial = self.tabla(posiciones=[["Apple Inc.", "AAPL", 98_000_000_000]])
         with self.assertRaisesRegex(RuntimeError, "incompleta"):
-            app.proc_brk([parcial], self.cuerpo())
+            app.proc_brk([parcial], self.cuerpo(), self.balance())
 
         sin_nombre = self.tabla(posiciones=[["", "AAPL", 99_500_000_000]])
         with self.assertRaisesRegex(RuntimeError, "sin nombre de posición"):
-            app.proc_brk([sin_nombre], self.cuerpo())
+            app.proc_brk([sin_nombre], self.cuerpo(), self.balance())
 
         desajustada = self.tabla(total=90_000_000_000)
         with self.assertRaisesRegex(RuntimeError, r"diferencia=10\.56%"):
-            app.proc_brk([desajustada], self.cuerpo())
+            app.proc_brk([desajustada], self.cuerpo(), self.balance())
 
         esquema_nuevo = self.tabla().replace("Symbol", "Ticker")
         with self.assertRaisesRegex(RuntimeError, "Ticker"):
-            app.proc_brk([esquema_nuevo], self.cuerpo())
+            app.proc_brk([esquema_nuevo], self.cuerpo(), self.balance())
 
     def test_excluye_metadatos_que_cnbc_agrega_despues_de_total(self):
         tabla = self.tabla().replace(
@@ -1897,7 +1936,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
             '<tr><td>Excluding Rail Cash:</td><td></td><td></td></tr>'
             '<tr><td>$8 billion</td><td></td><td></td></tr></table>',
         )
-        out = app.proc_brk([tabla], self.cuerpo())
+        out = app.proc_brk([tabla], self.cuerpo(), self.balance())
 
         self.assertAlmostEqual(out["dif_total"], 0.5)
         self.assertEqual(out["pub"], 99_500_000_000)
@@ -1909,14 +1948,14 @@ class ProcesamientoBrkTests(unittest.TestCase):
             posiciones=[["Apple Inc.", "AAPL", 50], ["Other Apple", "AAPL", 49.5]],
         )
         with self.assertRaisesRegex(RuntimeError, "repetidos"):
-            app.proc_brk([duplicada], self.cuerpo())
+            app.proc_brk([duplicada], self.cuerpo(), self.balance())
 
         negativa = self.tabla(
             total=100,
             posiciones=[["Apple Inc.", "AAPL", 101], ["Other Inc.", "MSFT", -1]],
         )
         with self.assertRaisesRegex(RuntimeError, "incompleta"):
-            app.proc_brk([negativa], self.cuerpo())
+            app.proc_brk([negativa], self.cuerpo(), self.balance())
 
 
 class PosicionesJaponesasBrkTests(unittest.TestCase):
@@ -2001,7 +2040,7 @@ class PosicionesJaponesasBrkTests(unittest.TestCase):
             for registro in self.registros()
         ]
         tabla = parser.tabla(total=6_000_000, posiciones=posiciones_cnbc)
-        datos = app.proc_brk([tabla], parser.cuerpo())
+        datos = app.proc_brk([tabla], parser.cuerpo(), parser.balance())
 
         self.assertEqual(set(datos["tickers_cnbc"]), set(self.TICKERS))
         self.assertEqual(set(datos["w"].index) & set(self.TICKERS), set(self.TICKERS))
