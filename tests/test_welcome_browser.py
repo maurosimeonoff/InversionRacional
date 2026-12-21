@@ -1493,7 +1493,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rollingBarsAxis"], "y5", datos)
         self.assertGreater(datos["rollingBarCount"], 1000, datos)
         self.assertLess(datos["rollingBarCount"], 5000, datos)
-        self.assertEqual(datos["rollingN"], "5", datos)
+        self.assertEqual(datos["rollingN"], "52", datos)
         self.assertGreater(int(datos["rollingMax"]), 1000, datos)
         self.assertLess(int(datos["rollingMax"]), 5000, datos)
         self.assertEqual(datos["rollingCurrentColor"], "#FF50A0", datos)
