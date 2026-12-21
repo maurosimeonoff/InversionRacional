@@ -388,6 +388,58 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(int(controles_despues["cobertura"]), 1)
         self.assertLessEqual(int(controles_despues["cobertura"]), 100)
 
+    def test_optimo_distribucion_es_un_anillo_centrado_con_etiquetas(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav2").click()
+        page.locator("#rangeControls button[data-period='all']").click()
+        page.wait_for_function("""() => {
+            const panel = document.getElementById("optWeightsOverlay");
+            const gd = document.getElementById("optWeightDonut");
+            return panel && !panel.hidden && gd?._fullLayout && gd?._fullData?.[0]?.type === "pie";
+        }""", timeout=45000)
+        datos = page.evaluate("""() => {
+            const panel = document.getElementById("optWeightsOverlay");
+            const gd = document.getElementById("optWeightDonut");
+            const t = gd._fullData[0], d = t.domain;
+            const r = gd.getBoundingClientRect(), z = gd._fullLayout._size;
+            const centro = {
+                x: r.left + z.l + z.w * (d.x[0] + d.x[1]) / 2,
+                y: r.top + z.t + z.h * (d.y[0] + d.y[1]) / 2
+            };
+            const centroDisponible = {
+                x: r.left + z.l + z.w / 2,
+                y: r.top + z.t + z.h / 2
+            };
+            return {
+                visible: !panel.hidden,
+                tipo: t.type,
+                labels: t.labels || [],
+                valores: t.values || [],
+                textposition: t.textposition,
+                texttemplate: t.texttemplate,
+                showlegend: t.showlegend,
+                domain: d,
+                deltaCentroX: Math.abs(centro.x - centroDisponible.x),
+                deltaCentroY: Math.abs(centro.y - centroDisponible.y),
+                leyendaLateral: !!panel.querySelector(".opt-w-grid, .opt-w-item"),
+                anchoPanel: panel.getBoundingClientRect().width
+            };
+        }""")
+        self.assertTrue(datos["visible"], datos)
+        self.assertEqual(datos["tipo"], "pie", datos)
+        self.assertGreaterEqual(len(datos["labels"]), 1, datos)
+        self.assertAlmostEqual(sum(datos["valores"]), 100, delta=0.1, msg=str(datos))
+        self.assertEqual(datos["textposition"], "outside", datos)
+        self.assertIn("%{value:.0f}%", datos["texttemplate"], datos)
+        self.assertFalse(datos["showlegend"], datos)
+        self.assertFalse(datos["leyendaLateral"], datos)
+        self.assertLessEqual(datos["deltaCentroX"], 1.0, datos)
+        self.assertLessEqual(datos["deltaCentroY"], 1.0, datos)
+        self.assertGreater(datos["anchoPanel"], 300, datos)
+
+
     def test_cartera_14_pulgadas_mantiene_jerarquia_y_barras_visibles(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
