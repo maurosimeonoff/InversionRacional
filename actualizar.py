@@ -7730,28 +7730,6 @@ function conectarControlesSPX(){
 }
 conectarControlesSPX();
 
-function modeloGammaLog(z){
- const c=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
- if(z<0.5)return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-modeloGammaLog(1-z);
- z-=1;let x=0.9999999999998099;for(let i=0;i<c.length;i++)x+=c[i]/(z+i+1);const t=z+c.length-0.5;return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(x);
-}
-function modeloBetaCF(a,b,x){
- const max=180,eps=3e-14,fp=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<fp)d=fp;d=1/d;let h=d;
- for(let m=1;m<=max;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<fp)d=fp;c=1+aa/c;if(Math.abs(c)<fp)c=fp;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<fp)d=fp;c=1+aa/c;if(Math.abs(c)<fp)c=fp;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<eps)break;}return h;
-}
-function modeloIBeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(modeloGammaLog(a+b)-modeloGammaLog(a)-modeloGammaLog(b)+a*Math.log(x)+b*Math.log1p(-x));return x<(a+1)/(a+b+2)?bt*modeloBetaCF(a,b,x)/a:1-bt*modeloBetaCF(b,a,1-x)/b;}
-function modeloTPvalue(t,df){return df>0?modeloIBeta(df/(df+t*t),df/2,.5):NaN;}
-function modeloTCrit(df){let lo=0,hi=20;for(let i=0;i<70;i++){const m=(lo+hi)/2;if(modeloTPvalue(m,df)>.05)lo=m;else hi=m;}return(lo+hi)/2;}
-function modeloRanks(v){const o=v.map((x,i)=>({x,i})).sort((a,b)=>a.x-b.x),r=Array(v.length);for(let i=0;i<o.length;){let j=i+1;while(j<o.length&&o[j].x===o[i].x)j++;for(let k=i;k<j;k++)r[o[k].i]=(i+j-1)/2+1;i=j;}return r;}
-function modeloPearson(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let xy=0,xx=0,yy=0;for(let i=0;i<n;i++){const a=x[i]-mx,b=y[i]-my;xy+=a*b;xx+=a*a;yy+=b*b;}return xx>0&&yy>0?xy/Math.sqrt(xx*yy):NaN;}
-function modeloFitBasico(d){const n=d.length,mx=d.reduce((v,r)=>v+r.x,0)/n,my=d.reduce((v,r)=>v+r.y,0)/n;let xx=0,xy=0;for(const r of d){xx+=(r.x-mx)**2;xy+=(r.x-mx)*(r.y-my);}return xx>0?{a:my-xy/xx*mx,b:xy/xx}:null;}
-function modeloFit(d){
- const n=d.length;if(n<3)return null;const x=d.map(r=>r.x),y=d.map(r=>r.y),mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let xx=0,xy=0,yy=0;
- for(let i=0;i<n;i++){xx+=(x[i]-mx)**2;xy+=(x[i]-mx)*(y[i]-my);yy+=(y[i]-my)**2;}if(!(xx>0))return null;
- const b=xy/xx,a=my-b*mx,res=d.map(r=>r.y-a-b*r.x),sse=res.reduce((v,e)=>v+e*e,0),mse=sse/(n-2),se=Math.sqrt(mse/xx),t=se>0?b/se:NaN,r2=yy>0?Math.max(0,1-sse/yy):0,rx=modeloRanks(x),ry=modeloRanks(y),rho=modeloPearson(rx,ry),tr=Math.abs(rho)<1?rho*Math.sqrt((n-2)/(1-rho*rho)):Infinity;
- const cooks=d.map((r,i)=>{const h=1/n+(r.x-mx)**2/xx;return res[i]**2/(2*mse)*h/Math.max(1e-12,(1-h)**2);}),top=cooks.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v).slice(0,2).map(r=>r.i),without=d.filter((r,i)=>!top.includes(i)),half=Math.floor(n/2),h1=half>=3?modeloFitBasico(d.slice(0,half))?.b:null,h2=n-half>=3?modeloFitBasico(d.slice(half))?.b:null,crit=modeloTCrit(n-2),noCook=without.length>=3?modeloFitBasico(without):null;
- return {n,a,b,r2,r2adj:1-(1-r2)*(n-1)/(n-2),se,t,p:modeloTPvalue(Math.abs(t),n-2),ci:[b-crit*se,b+crit*se],rho,pRho:modeloTPvalue(Math.abs(tr),n-2),years:top.map(i=>d[i].year),bNoCook:noCook?.b??null,h1,h2,see:Math.sqrt(mse)};
-}
 const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const VOL_UMBRALES=[20,30,40,50,60,70,80];
 const VOL_TRAMOS=[{label:'< 15',min:-Infinity,max:15},{label:'15–20',min:15,max:20},{label:'20–30',min:20,max:30},{label:'30–40',min:30,max:40},{label:'40–50',min:40,max:50},{label:'50–60',min:50,max:60},{label:'60–70',min:60,max:70},{label:'70–80',min:70,max:80},{label:'≥ 80',min:80,max:Infinity}];
