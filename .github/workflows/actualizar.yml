@@ -83,7 +83,7 @@ jobs:
           import sys
           import unittest
           sys.path.insert(0, "tests")
-          from test_actualizar import GananciasSP500Tests, ProcesamientoQqqTests, VigenciaHoldingsTests
+          from test_actualizar import GananciasSP500Tests, ProcesamientoQqqTests, ProcesamientoSpyTests, ConsolidacionTests, VigenciaHoldingsTests
 
           suite = unittest.TestSuite()
           casos = {
@@ -100,6 +100,14 @@ jobs:
               ProcesamientoQqqTests: (
                   "test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion",
                   "test_qqq_compara_fuentes_oficiales_y_elige_fecha_efectiva_mas_reciente",
+                  "test_qqq_web_abre_la_pagina_oficial_y_pulsa_see_all_holdings",
+                  "test_fecha_qqq_publicada_respeta_la_fecha_visible_de_invesco",
+              ),
+              ProcesamientoSpyTests: (
+                  "test_conserva_pesos_spy_y_expone_ajuste_neto_si_el_exceso_es_menor_a_uno_por_ciento",
+              ),
+              ConsolidacionTests: (
+                  "test_ajuste_neto_spy_negativo_se_incorpora_sin_reescalar",
               ),
               VigenciaHoldingsTests: (
                   "test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso",
