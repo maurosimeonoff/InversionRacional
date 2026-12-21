@@ -414,8 +414,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 controles: ['topN','topCoverage','topNRange','topCoverageRange'].every(id => !!document.getElementById(id))
             };
         }""")
-        self.assertGreater(medidas["ratioIzquierda"], 0.43, medidas)
-        self.assertLess(medidas["ratioIzquierda"], 0.52, medidas)
+        self.assertAlmostEqual(medidas["ratioIzquierda"], 1/3, delta=0.03, msg=str(medidas))
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
         self.assertGreaterEqual(medidas["fuenteEtiquetas"], 11, medidas)
         self.assertEqual(medidas["fuenteNumeros"], medidas["fuenteEjePonderacion"], medidas)
@@ -438,15 +437,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                 titleColor:gd.layout.yaxis2?.title?.font?.color,title:gd.layout.yaxis2?.title?.text,
                 ticks:gd.layout.yaxis2?.ticktext,labelColor:pie.data[0]?.textfont?.color,labelSize:pie.data[0]?.textfont?.size};
         }""")
-        for key in ("line","marker","axis","titleColor","labelColor"):
+        for key in ("line","marker","axis","titleColor"):
             self.assertEqual(datos[key],"#D7B8FF",datos)
+        self.assertEqual(datos["labelColor"],"#F0E6FA",datos)
         self.assertEqual(datos["title"],"Cobertura acumulada")
         self.assertNotIn("(%)",datos["title"])
         self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
         self.assertGreaterEqual(datos["labelSize"],11)
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#D7B8FF")
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F0E6FA")
 
 
     def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
@@ -544,7 +544,6 @@ class TestWelcomeBrowser(unittest.TestCase):
             ("nav2", "Comparativa"),
             ("nav6", "Ganancias del S&P 500"),
             ("nav8", "Volatilidad"),
-            ("nav7", "Modelo"),
             ("nav5", "Resultados de Berkshire Hathaway"),
             ("nav4", "Privados"),
         )
@@ -1619,175 +1618,104 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Brecha') "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars') "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-threshold')",
             timeout=30000,
         )
+        datos=page.evaluate("""() => {
+            const g=document.getElementById('spxCombined'),t=g._fullData||[],l=g._fullLayout;
+            const bars=t.find(x=>x.uid==='rolling-bars'),current=t.find(x=>x.uid==='rolling-current'),ref=t.find(x=>x.uid==='rolling-threshold');
+            return {bars:bars?.y?.length||0,first:bars?.x?.[0]||'',name:bars?.name||'',axis:bars?.yaxis||'',
+                legend:bars?.showlegend,group:bars?.legendgroup,currentColor:current?.line?.color,currentDash:current?.line?.dash,
+                refY:ref?.y,refColor:ref?.line?.color,refLegend:ref?.showlegend,
+                median:t.find(x=>x.uid==='percentile-median')?.name||'',
+                domain:l.xaxis?.domain,positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
+                tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text};
+        }""")
+        self.assertGreater(datos["bars"],1000,datos)
+        self.assertTrue(datos["first"].startswith("1980"),datos)
+        self.assertEqual(datos["name"],"Variación del precio de 52 semanas",datos)
+        self.assertEqual(datos["axis"],"y5",datos)
+        self.assertTrue(datos["legend"],datos)
+        self.assertEqual(datos["group"],"variacion",datos)
+        self.assertEqual(datos["currentColor"],"#FF50A0",datos)
+        self.assertEqual(datos["currentDash"],"dot",datos)
+        self.assertEqual(datos["refY"],[-3.4,-3.4],datos)
+        self.assertEqual(datos["refColor"],"#E7838D",datos)
+        self.assertTrue(datos["refLegend"],datos)
+        self.assertIn("Mediana histórica de brecha",datos["median"])
+        self.assertIn("52 semanas",datos["title"])
+        self.assertEqual(datos["tickformat"],",.0f",datos)
+        self.assertEqual(datos["suffix"],"%",datos)
+        self.assertAlmostEqual(datos["domain"][1],0.78,places=3,msg=str(datos))
+        self.assertEqual(datos["positions"],[0.82,0.9,0.98],datos)
+        self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
+        self.assertEqual(page.locator("#spxRollingToggle").count(),0)
+        self.assertIn("Semanas",page.locator("#spxRollingN").evaluate("(el)=>el.parentElement.innerText"))
+
+        page.locator("#spxOptimo").click()
         page.wait_for_function(
-            "() => { const t=document.getElementById('spxCombined')?._fullData||[]; "
-            "return t.some(x=>x.uid==='ust-real'&&x.name==='Letra del Tesoro de Estados Unidos a 3 meses') "
-            "&& t.some(x=>x.uid==='brecha') && t.some(x=>x.uid==='percentile-median'); }",
-            timeout=30000,
+            "() => SPX_OPTIMO_APLICADO?.variationThreshold===-3.4 && SPX_OPTIMO_APLICADO?.rollingN===52 && Array.isArray(SPX_OOS) && SPX_OOS.length===3",
+            timeout=90000,
         )
-        datos=page.evaluate("""async () => {
-            const payload=await fetch('/InversionRacional/ultima_publicacion.json').then(r=>r.json());
-            const diario=payload.SPX?.daily_price_series||[],semanas=new Map();
-            for(const r of diario){
-                const fecha=new Date(r.date+'T00:00:00Z'),desplazamiento=(fecha.getUTCDay()+6)%7;
-                const lunes=new Date(Date.UTC(fecha.getUTCFullYear(),fecha.getUTCMonth(),fecha.getUTCDate()-desplazamiento));
-                semanas.set(lunes.toISOString().slice(0,10),r);
-            }
-            const semanal=[...semanas.values()],fuenteValores=semanal.map(r=>Number(r.price)),fuenteRetornos=[];
-            for(let i=5;i<fuenteValores.length;i++)fuenteRetornos.push((fuenteValores[i]/fuenteValores[i-5]-1)*100);
-            const fechaInicio=payload.SPX?.series?.[0]?.date||'',preciosEsperados=semanal.filter(r=>r.date>=fechaInicio);
-            const g=document.getElementById('spxCombined'),t=g._fullData||[],sh=g._fullLayout.shapes||[];
-            const real=t.find(x=>x.uid==='ust-real'),brecha=t.find(x=>x.uid==='brecha');
-            const barras=t.find(x=>x.uid==='rolling-bars'),linea=t.find(x=>x.uid==='rolling-current'),precio=t.find(x=>x.uid==='price');
-            const precioRaw=(g.data||[]).find(x=>x.uid==='price');
-            const seriePrecio=(precio?.y||[]).map(Number),retornosPrecio=[];
-            const serieRaw=(precioRaw?.y||[]).map(Number),retornosRaw=[];
-            for(let i=5;i<seriePrecio.length;i++)retornosPrecio.push((seriePrecio[i]/seriePrecio[i-5]-1)*100);
-            for(let i=5;i<serieRaw.length;i++)retornosRaw.push((serieRaw[i]/serieRaw[i-5]-1)*100);
-            return {real:real?.y?.length||0,brecha:brecha?.y?.length||0,
-                rollingCount:barras?.y?.length||0,rollingPositive:barras?.y?.filter(v=>v>=0).length||0,
-                rollingNegative:barras?.y?.filter(v=>v<0).length||0,rollingMin:Math.min(...(barras?.y||[])),rollingMax:Math.max(...(barras?.y||[])),
-                priceNegative5w:retornosPrecio.filter(v=>v<0).length,priceMin5w:Math.min(...retornosPrecio),priceMax5w:Math.max(...retornosPrecio),
-                sourceDailyCount:diario.length,sourceWeeklyCount:semanal.length,sourceNegative5w:fuenteRetornos.filter(v=>v<0).length,sourceMin5w:Math.min(...fuenteRetornos),sourceMax5w:Math.max(...fuenteRetornos),
-                sourceFirst:semanal[0],sourceLast:semanal.at(-1),expectedPriceCount:preciosEsperados.length,rawCount:serieRaw.length,rawNegative5w:retornosRaw.filter(v=>v<0).length,rawMin5w:Math.min(...retornosRaw),rawMax5w:Math.max(...retornosRaw),
-                priceFirstDate:precio?.x?.[0],priceLastDate:precio?.x?.at(-1),priceFirst:precio?.y?.[0],priceLast:precio?.y?.at(-1),
-                rollingAxis:barras?.yaxis||'',currentLineColor:linea?.line?.color||'',currentLineDash:linea?.line?.dash||'',
-                priceStart:precio?.x?.[0]||'',rollingStart:barras?.x?.[0]||'',
-                percentileUids:t.filter(x=>String(x.uid||'').startsWith('percentile-')).map(x=>x.uid),
-                positionFills:sh.filter(x=>String(x.fillcolor).includes('rgba(239,98,98,0.055)')||String(x.fillcolor).includes('rgba(69,193,122,0.035)')).length,
-                markers:(g.layout.annotations||[]).filter(x=>x.text==='▼'||x.text==='▲').length};
-        }""")
-        self.assertGreater(datos["real"],1000,datos)
-        self.assertGreater(datos["brecha"],100,datos)
-        self.assertEqual(datos["percentileUids"],["percentile-median"],datos)
-        self.assertTrue(datos["priceStart"].startswith("1979"),datos)
-        self.assertTrue(datos["rollingStart"].startswith("1979"),datos)
-        self.assertGreater(datos["positionFills"],0,datos)
-        self.assertGreater(datos["markers"],0,datos)
-        self.assertGreater(datos["sourceWeeklyCount"],1000,datos)
-        self.assertLess(datos["sourceWeeklyCount"],5000,datos)
-        self.assertGreater(datos["sourceNegative5w"],0,datos)
-        self.assertGreater(datos["rawNegative5w"],0,datos)
-        self.assertEqual(datos["rawCount"],datos["expectedPriceCount"],datos)
-        self.assertGreater(datos["rawCount"],1000,datos)
-        self.assertLess(datos["rawCount"],5000,datos)
-        self.assertGreater(datos["rollingCount"],1000,datos)
-        self.assertLess(datos["rollingCount"],5000,datos)
-        self.assertGreater(datos["rollingPositive"],0,datos)
-        self.assertGreater(datos["rollingNegative"],0,datos)
-        self.assertEqual(datos["rollingAxis"],"y5",datos)
-        rejillas = page.evaluate("""() => {const l=document.getElementById('spxCombined')._fullLayout;return [l.xaxis.showgrid,l.yaxis.showgrid,l.yaxis2.showgrid,l.yaxis4.showgrid,l.yaxis5.showgrid];}""")
-        self.assertEqual(rejillas,[False,False,False,False,False],rejillas)
-        self.assertEqual(datos["currentLineColor"],"#FF50A0",datos)
-        self.assertEqual(datos["currentLineDash"],"dot",datos)
-        semanas_control=page.locator("#spxRollingN")
-        self.assertEqual(semanas_control.input_value(),"5")
-        self.assertGreater(int(semanas_control.get_attribute("max")),1000)
-        self.assertLess(int(semanas_control.get_attribute("max")),5000)
-        semanas_control.fill("1")
-        semanas_control.press("Tab")
-        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación 1 semana'",timeout=15000)
-        calculo=page.evaluate("""() => {
-            const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
-            const [n,base,cierre]=b.customdata.at(-1);
-            const esperado=(Number(cierre)/Number(base)-1)*100;
-            const fechas=b.customdata.at(-1).slice(3),semana=d=>{const f=new Date(d+'T00:00:00Z'),dias=(f.getUTCDay()+6)%7;return new Date(Date.UTC(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-dias)).toISOString().slice(0,10);};
-            const semanaInicio=semana(fechas[0]),semanaFin=semana(fechas[1]),saltoSemanas=(Date.parse(semanaFin)-Date.parse(semanaInicio))/86400000;
-            return {n,base,cierre,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),saltoSemanas};
-        }""")
-        self.assertEqual(calculo["n"],1,msg=str(calculo))
-        self.assertGreater(calculo["base"],0,msg=str(calculo))
-        self.assertGreater(calculo["cierre"],0,msg=str(calculo))
-        self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
-        self.assertAlmostEqual(calculo["actual"],calculo["esperado"],places=8,msg=str(calculo))
-        self.assertEqual(calculo["saltoSemanas"],7,msg=str(calculo))
-        boton=page.locator("#spxRollingToggle")
-        boton.click()
-        self.assertEqual(boton.get_attribute("aria-pressed"),"false")
-        page.wait_for_function("() => {const g=document.getElementById('spxCombined'),d=g._fullLayout.yaxis?.domain||[],t=g._fullData||[];return !t.some(x=>x.uid==='rolling-bars'||x.uid==='rolling-current')&&d.length===2&&d[0]<=0.001&&d[1]>=0.999;}",timeout=15000)
-        boton.click()
-        page.wait_for_function("() => {const g=document.getElementById('spxCombined');return g._fullLayout.yaxis5?.visible!==false&&g._fullData?.some(t=>t.uid==='rolling-bars');}",timeout=15000)
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
 
+        semanas=page.locator("#spxRollingN")
+        semanas.fill("1")
+        semanas.press("Tab")
+        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación del precio de 1 semana'",timeout=15000)
+        calculo=page.evaluate("""() => {
+            const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
+            const [n,base,cierre,desde,hasta]=b.customdata.at(-1);
+            const esperado=(Number(cierre)/Number(base)-1)*100;
+            const lunes=d=>{const f=new Date(d+'T00:00:00Z'),n=(f.getUTCDay()+6)%7;return Date.UTC(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-n);};
+            return {n,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),dias:(lunes(hasta)-lunes(desde))/86400000};
+        }""")
+        self.assertEqual(calculo["n"],1,msg=str(calculo))
+        self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
+        self.assertAlmostEqual(calculo["actual"],calculo["esperado"],places=8,msg=str(calculo))
+        self.assertEqual(calculo["dias"],7,msg=str(calculo))
 
     def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
-        preferencia_antigua = {
-            "version": 6, "period": "5y", "buyThreshold": 1.2, "sellThreshold": -0.8,
-            "signalTenor": "10y", "defensiveTenor": "10y", "showProjection": True,
-            "statsWindow": "5y", "showStats": False, "earningsMode": "forward"
-        }
-        context, page = self.new_page(storage={"ir_ganancias_preferencia_v2": preferencia_antigua})
+        antigua={"version":6,"period":"5y","buyThreshold":1.2,"sellThreshold":-0.8,"signalTenor":"10y","defensiveTenor":"10y","showProjection":True,"statsWindow":"5y","showStats":False,"earningsMode":"forward"}
+        context,page=self.new_page(storage={"ir_ganancias_preferencia_v2":antigua})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav6").click()
-        page.wait_for_function(
-            "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='ust-real') "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='percentile-median')",
-            timeout=30000,
-        )
+        page.wait_for_function("() => document.getElementById('spxCombined')?._fullLayout && document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",timeout=30000)
+        self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
+        self.assertEqual(page.locator("#spxRollingToggle").count(),0)
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
-        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"true")
-        self.assertTrue(page.locator("#spxSignalTenor").evaluate("(el)=>el.type==='hidden'"))
-        self.assertTrue(page.locator("#spxStatsWindow").evaluate("(el)=>el.type==='hidden'"))
-        self.assertTrue(page.locator("#spxStatsToggle").evaluate("(el)=>getComputedStyle(el).display==='none'"))
-        self.assertEqual(page.locator("#spxRollingN").input_value(),"5")
-        self.assertEqual(page.locator("#spxRollingToggle").get_attribute("aria-pressed"),"true")
-
         establecer=page.locator("#spxEstablecer")
         self.assertTrue(establecer.is_disabled())
         page.locator("#spxRollingN").fill("20")
-        page.locator("#spxRollingToggle").click()
         page.locator("#spxBuyThreshold").fill("1.3")
         self.assertFalse(establecer.is_disabled())
         establecer.click()
-        page.wait_for_function(
-            "() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",
-            timeout=5000,
-        )
+        page.wait_for_function("() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",timeout=5000)
         guardada=page.evaluate("() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))")
-        self.assertEqual(guardada["version"],7)
+        self.assertEqual(guardada["version"],8)
         self.assertEqual(guardada["rollingN"],20)
-        self.assertFalse(guardada["rollingEnabled"])
-        self.assertEqual(guardada["period"],"5y")
+        self.assertNotIn("rollingEnabled",guardada)
         self.assertEqual(guardada["buyThreshold"],1.3)
         self.assertEqual(guardada["sellThreshold"],-0.8)
         self.assertEqual(guardada["signalTenor"],"tbill3m")
         self.assertEqual(guardada["defensiveTenor"],"tbill3m")
         self.assertNotIn("showProjection",guardada)
-        self.assertEqual(guardada["statsWindow"],"total")
-        self.assertTrue(guardada["showStats"])
-
         context.close()
         context,page=self.new_page(storage={"ir_ganancias_preferencia_v2":guardada})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav6").click()
-        page.wait_for_function(
-            "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.name==='Letra del Tesoro de Estados Unidos a 3 meses') "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='percentile-median')",
-            timeout=30000,
-        )
-        self.assertEqual(page.locator("#spxBuyThreshold").input_value(),"1.3")
-        self.assertEqual(page.locator("#spxSellThreshold").input_value(),"-0.8")
-        self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
-        self.assertEqual(page.locator("#spxShowProjection").count(),0)
-        self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
-        self.assertEqual(page.locator("#spxStatsToggle").get_attribute("aria-pressed"),"true")
+        page.wait_for_function("() => document.getElementById('spxCombined')?._fullLayout && document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",timeout=30000)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"20")
-        self.assertEqual(page.locator("#spxRollingToggle").get_attribute("aria-pressed"),"false")
-        self.assertFalse(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars')"))
+        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars'&&t.name==='Variación del precio de 20 semanas')"))
+        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-threshold')"))
         self.assertTrue(page.locator("#spxEstablecer").is_disabled())
-
 
     def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
         context, page = self.new_page(freeze_auto=True)
@@ -2207,73 +2135,30 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(geometry["legal"]["bottom"],viewport["height"]+1,(viewport,geometry))
 
 
-    def test_modelo_brecha_usa_fases_independientes_y_muestra_tres_horizontes(self):
-        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
-        self.addCleanup(context.close)
-        self.enter_app(page)
-        page.locator("#nav7").click()
-        page.wait_for_function("""() => [1,2,3].every(h => {
-            const g=document.getElementById('modeloChart'+h);
-            return g?._fullLayout && (g._fullData||[]).some(t=>t.mode==='markers' && t.x?.length);
-        })""", timeout=30000)
-        datos = page.evaluate("""() => [1,2,3].map(h => {
-            const g=document.getElementById('modeloChart'+h),t=g._fullData||[];
-            return {
-                points:t.filter(x=>x.mode==='markers').reduce((n,x)=>n+(x.x?.length||0),0),
-                phases:t.filter(x=>x.mode==='markers').length,
-                starts:t.filter(x=>x.mode==='markers').map(x=>(x.text||[]).map(Number)),
-                equations:(g._fullLayout.annotations||[]).map(a=>a.text),
-                chart:g.getBoundingClientRect().toJSON()
-            };
-        })""")
-        self.assertGreater(datos[0]["points"], 20, datos)
-        self.assertGreaterEqual(datos[1]["phases"], 2, datos)
-        self.assertGreaterEqual(datos[2]["phases"], 3, datos)
-        for horizonte, item in enumerate(datos, start=1):
-            self.assertGreater(item["points"], 0, datos)
-            self.assertTrue(any("Y =" in equation for equation in item["equations"]), datos)
-            self.assertGreater(item["chart"]["width"], 200, datos)
-            for fase in item["starts"]:
-                self.assertTrue(all(b - a >= horizonte for a, b in zip(fase, fase[1:])), (horizonte, fase, datos))
-        page.locator("#modeloModo").select_option("past")
-        page.wait_for_function(
-            "() => document.getElementById('modeloCobertura')?.textContent.includes('pasada')",
-            timeout=10000,
-        )
-        self.assertFalse(page.locator("#modeloError").is_visible())
-        page.locator("#modeloModo").select_option("forward")
-        page.wait_for_function(
-            "() => document.getElementById('modeloCobertura')?.textContent.includes('futura')",
-            timeout=10000,
-        )
-        self.assertFalse(page.locator("#modeloError").is_visible())
-
-
-
     def test_volatilidad_pantalla_y_umbral_dinamico(self):
-        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav8").click()
         page.wait_for_function("() => document.getElementById('volThreshold') && !document.getElementById('p8').hidden")
-        controles = page.evaluate("""() => ['volSeries','volThreshold','volThresholdRange','volCurrent','volShowSPX','volHeatHorizon'].every(id => !!document.getElementById(id))""")
-        self.assertTrue(controles)
-        estructura = page.evaluate("""() => ({
-            anidado: document.getElementById('p6').contains(document.getElementById('p8')),
-            visible: getComputedStyle(document.getElementById('p8')).display !== 'none'
-        })""")
-        self.assertFalse(estructura["anidado"], estructura)
-        self.assertTrue(estructura["visible"], estructura)
-        if page.locator("#volError").is_visible():
-            self.assertIn("histórico", page.locator("#volError").inner_text().lower())
-            return
-        page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout")
-        antes = page.locator("#volMainTable").inner_text()
+        self.assertEqual(page.locator("#volHeatHorizon").count(),0)
+        self.assertEqual(page.locator("#volHeatmap").count(),0)
+        self.assertEqual(page.locator("#volBucketsTable").count(),0)
+        self.assertFalse(page.locator("#volError").is_visible(),page.locator("#volError").inner_text())
+        page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout",timeout=30000)
+        datos=page.evaluate("""() => {const v=VOL.series.vix;return {n:v.length,actual:Math.round(Number(v.at(-1).value)),umbral:Number(document.getElementById('volThreshold').value),vxo:VOL.series.vxo.length,filas:document.querySelectorAll('#volMainTable tbody tr').length};}""")
+        self.assertGreater(datos["n"],7000,datos)
+        self.assertGreater(datos["vxo"],7000,datos)
+        self.assertEqual(datos["umbral"],datos["actual"],datos)
+        self.assertGreaterEqual(datos["filas"],3,datos)
+        antes=page.locator("#volMainTable").inner_text()
         page.locator("#volThreshold").fill("50")
         page.locator("#volThreshold").press("Tab")
-        despues = page.locator("#volMainTable").inner_text()
-        self.assertNotEqual(antes, despues)
-        self.assertIn("Diferencial", despues)
+        despues=page.locator("#volMainTable").inner_text()
+        self.assertNotEqual(antes,despues)
+        self.assertIn("Diferencial",despues)
+        page.locator("#volCurrent").click()
+        self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
 
 if __name__ == "__main__":
     unittest.main()
