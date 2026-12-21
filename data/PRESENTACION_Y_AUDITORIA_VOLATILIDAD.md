@@ -37,6 +37,19 @@ El detalle emergente de cada celda incluye mediana, porcentaje de retornos posit
 
 Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número de cierres no equivale al número de observaciones estadísticas independientes; los promedios y diferenciales son descriptivos y no demuestran capacidad predictiva ni causalidad.
 
+## Comparación agrupada por nivel de VIX
+
+La pantalla permite alternar entre dos clasificaciones complementarias:
+
+- **Intervalos absolutos:** grupos [0,10), [10,20), …, [90,100]. Solo se muestran intervalos con observaciones; por eso los tramos extremos sin cierres no ocupan espacio ni se completan artificialmente.
+- **Deciles históricos:** cortes por cuantiles de la muestra observada. Los valores empatados permanecen en el mismo grupo, por lo que el tamaño de los deciles puede diferir ligeramente y, ante empates amplios, pueden resultar menos de diez grupos efectivos.
+
+Los casos y frecuencias de esta tabla se calculan sobre las fechas que tienen simultáneamente un cierre VIX y un precio del S&P 500; su denominador es el total de esas fechas coincidentes. No debe confundirse con la frecuencia del umbral dinámico, cuyo denominador incluye todos los cierres VIX válidos de Cboe.
+
+Para cada grupo se presenta la media del retorno total neto del S&P 500 a 1, 2, 5 y 10 años, junto con el diferencial frente a la media de todas las observaciones completas para ese mismo horizonte. El gráfico permite elegir el horizonte y muestra ese diferencial por grupo. La comparación utiliza la misma definición de retorno, corte temporal y regla de completitud que el análisis por umbral.
+
+Los tamaños de muestra de cada horizonte se reducen a medida que aumenta el plazo. El número de fechas de entrada no representa observaciones independientes: los retornos futuros se superponen. Los deciles facilitan comparar segmentos de tamaño parecido, pero no eliminan esa dependencia temporal ni convierten el análisis en una prueba causal.
+
 ## Límites de interpretación
 
 - La media de retornos acumulados no es un CAGR ni una rentabilidad anualizada.
