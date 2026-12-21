@@ -8268,19 +8268,20 @@ function renderSPXEfficiency(){
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Ventaja compuesta vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencial)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
- const anual='Diferencia anualizada vs. SPY: '+spxFmtPct1(r.deltaCagrPP);
+ const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencialAcumulado)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
+ const delta=Number(r.diferencialAcumulado),nota='Diferencia de patrimonio final por cada 100 unidades iniciales; no anualizada.';
  const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
- nodo.innerHTML='<div title="'+anual.replace(/"/g,'&quot;')+'"><span>Ventaja compuesta vs. SPY</span><b class="'+(r.diferencial>0?'positive':r.diferencial<0?'negative':'')+'">'+spxFmtPct(r.diferencial)+'</b></div>'+
+ nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPct(delta)+'</b></div>'+
   '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
   '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
-  '<div class="spx-oos" title="Pruebas con parámetros ajustados solo antes de cada corte"><span>Fuera de muestra · ventaja compuesta</span><b>'+fuera+'</b></div>'+muestra;
+  '<div class="spx-oos" title="Cada corte reoptimiza solo con datos anteriores"><span>Fuera de muestra · Δ patrimonio</span><b>'+fuera+'</b></div>'+muestra;
 }
 function spxDesempatarCombinaciones(candidatos){
  if(!candidatos.length)return null;
- const mejorDiferencial=Math.max(...candidatos.map(x=>x.diferencial));
- const maximos=candidatos.filter(x=>Math.abs(x.diferencial-mejorDiferencial)<=1e-9);
+ const objetivo=x=>Number.isFinite(x.diferencialAcumulado)?x.diferencialAcumulado:x.diferencial;
+ const mejorDiferencial=Math.max(...candidatos.map(objetivo));
+ const maximos=candidatos.filter(x=>Math.abs(objetivo(x)-mejorDiferencial)<=1e-9);
  const menosCiclos=Math.min(...maximos.map(x=>x.operaciones));
  const empatados=maximos.filter(x=>x.operaciones===menosCiclos);
  const centro={compra:empatados.reduce((s,x)=>s+x.compra,0)/empatados.length,
@@ -8306,9 +8307,9 @@ function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,inc
    const crucesBase=spxCrearSenalesCruce(muestra,compra,venta).filter(e=>(!desde||e.date>=desde)&&(!hasta||(incluirHasta?e.date<=hasta:e.date<hasta)));
    const cruces=umbralVariacion===null?crucesBase:spxFiltrarSenalesVariacion(crucesBase,serieVariacion,umbralVariacion);
    const eventos=spxVincularEventos(cruces,mercado.precios),r=spxSimularEstrategia(eventos,mercado,compra,venta);
-   if(!r||!Number.isFinite(r.diferencial))continue;
-   if(r.diferencial>mejorDiferencial+1e-9){mejorDiferencial=r.diferencial;candidatos=[];}
-   if(Math.abs(r.diferencial-mejorDiferencial)<=1e-9)candidatos.push({...r,compra,venta});
+   if(!r||!Number.isFinite(r.diferencialAcumulado))continue;
+   if(r.diferencialAcumulado>mejorDiferencial+1e-9){mejorDiferencial=r.diferencialAcumulado;candidatos=[];}
+   if(Math.abs(r.diferencialAcumulado-mejorDiferencial)<=1e-9)candidatos.push({...r,compra,venta});
   }
  }
  return candidatos;
@@ -8364,9 +8365,9 @@ function spxValidarFueraMuestra(precios,modo='forward'){
   const cruces=spxFiltrarSenalesVariacion(spxCrearSenalesCruce(seriePrueba,elegido.compra,elegido.venta).filter(e=>e.date>=fechaBase),variacion,elegido.variationThreshold);
   const eventos=spxVincularEventos(cruces,mercadoPrueba.precios);
   const resultado=spxSimularEstrategia(eventos,mercadoPrueba,elegido.compra,elegido.venta,elegido.estadoFinal);
-  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,
-   compra:elegido.compra,venta:elegido.venta,tenor:'tbill3m',rollingN:elegido.rollingN,
-   variationThreshold:elegido.variationThreshold}:null};
+  return {corte,resultado:resultado?{diferencial:resultado.diferencial,diferencialAcumulado:resultado.diferencialAcumulado,
+   operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,tenor:'tbill3m',
+   rollingN:elegido.rollingN,variationThreshold:elegido.variationThreshold}:null};
  });
 }
 function optimizarParametrosSPX(){
