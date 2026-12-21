@@ -1608,7 +1608,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn("boton.click()", source)
         self.assertIn("totalNumberOfHoldings", source)
         self.assertLess(source.index('pg.on("response", on_resp)'), source.index('await pg.goto(LANDINGS[0]'))
-        self.assertLess(source.index('await pg.goto(LANDINGS[0]'), source.index('await boton.click(timeout=15000)'))
+        self.assertLess(source.index('await pg.goto(LANDINGS[0]'), source.index('hits.clear()', source.index('async def qqq_web')))
+        self.assertLess(source.index('hits.clear()', source.index('async def qqq_web')), source.index('await boton.click(timeout=15000)'))
         self.assertNotIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
 
 class CNBCWebTests(unittest.TestCase):
