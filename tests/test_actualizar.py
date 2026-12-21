@@ -1463,11 +1463,11 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=("tabla api", "2026-12-10")
+            app, "qqq_api", return_value=("tabla api", "2026-12-12")
         ) as api, patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
-            app, "qqq_csv", return_value=("tabla csv", "2026-12-09")
+            app, "qqq_csv", return_value=("tabla csv", "2026-12-11")
         ) as csv:
             tabla, fecha = asyncio.run(run())
 
@@ -1625,9 +1625,20 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn("boton.click()", source)
         self.assertIn("totalNumberOfHoldings", source)
         self.assertLess(source.index('pg.on("response", on_resp)'), source.index('await pg.goto(LANDINGS[0]'))
-        self.assertLess(source.index('await pg.goto(LANDINGS[0]'), source.index('hits.clear()', source.index('async def qqq_web')))
-        self.assertLess(source.index('hits.clear()', source.index('async def qqq_web')), source.index('await boton.click(timeout=15000)'))
+        self.assertNotIn("hits.clear()", source[source.index("async def qqq_web"):source.index("async def brk_web")])
+        self.assertIn("fecha_qqq_publicada", source)
         self.assertNotIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
+
+    def test_fecha_qqq_publicada_respeta_la_fecha_visible_de_invesco(self):
+        self.assertEqual(
+            app.fecha_qqq_publicada("Invesco QQQ holdings as of December 19, 2026."),
+            "2026-12-19",
+        )
+        self.assertEqual(
+            app.fecha_qqq_publicada("Invesco QQQ holdings as of 12/19/2026."),
+            "2026-12-19",
+        )
+        self.assertIsNone(app.fecha_qqq_publicada("Página de Invesco sin fecha de holdings"))
 
 class CNBCWebTests(unittest.TestCase):
     def test_espera_y_revalida_hasta_tabla_completa_sin_recargar(self):
