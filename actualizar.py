@@ -363,7 +363,7 @@ async def contexto(nav):
 async def fecha_qqq_publicada(texto):
     """Fecha que Invesco muestra literalmente junto al texto 'holdings as of'."""
     m = re.search(
-        r"Invesco\\s+QQQ\\s+holdings\\s+as\\s+of\\s+([A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}/\\d{1,2}/\\d{4})",
+        r"Invesco\s+QQQ\s+holdings\s+as\s+of\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{4})",
         str(texto or ""), re.I,
     )
     return iso(m.group(1)) if m else None
