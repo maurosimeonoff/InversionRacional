@@ -1449,6 +1449,29 @@ class ProcesamientoQqqTests(unittest.TestCase):
         api.assert_called_once()
         csv.assert_called_once()
 
+    def test_qqq_usa_fecha_visible_de_invesco_con_tabla_api_si_falla_all_holdings(self):
+        tabla_api = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
+
+        async def web(_nav):
+            return None, "2026-12-11"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", return_value=(tabla_api, "2026-12-12")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", side_effect=RuntimeError("CSV temporalmente no disponible")
+        ):
+            tabla, fecha = asyncio.run(run())
+
+        self.assertIs(tabla, tabla_api)
+        self.assertEqual(fecha, "2026-12-11")
+        self.assertEqual(tabla.attrs["fecha_api"], "2026-12-12")
+
     def test_api_deriva_dividendos_pendientes_si_los_pesos_conocidos_ya_suman_100(self):
         holdings = [
             {
