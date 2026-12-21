@@ -112,7 +112,7 @@ class CarteraInterfazTests(unittest.TestCase):
         fin = self.source.index("let q=0", inicio)
         render = self.source[inicio:fin]
         self.assertIn("const c=calc(),detalle=renderDetalle(c);", render)
-        self.assertLess(render.index("renderDetalle(c);"), render.index("Plotly.react('g2'"))
+        self.assertLess(render.index("renderDetalle(c);"), render.index("renderTablaPonderacion(visibles,resto);"))
         detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
         self.assertIn("return {baseRows,filas:baseRows};", detalle)
         self.assertNotIn('id="tf"', self.source)
@@ -121,15 +121,29 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn("$('tf')", self.source)
 
 
+    def test_cartera_consolidado_izquierda_y_tabla_ponderacion_derecha(self):
+        inicio = self.source.index('<section id="p1"')
+        fin = self.source.index('<section id="p2"', inicio)
+        cartera = self.source[inicio:fin]
+        self.assertLess(cartera.index('class="consolidado-panel"'), cartera.index('class="ponderacion-panel"'))
+        self.assertIn('<table id="weightTable"', cartera)
+        self.assertIn("renderTablaPonderacion(visibles,resto);", self.source)
+        self.assertNotIn('id="g2"', cartera)
+        self.assertNotIn('id="tf"', cartera)
+        self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", self.source)
+
+
     def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
         self.assertIn("P={t:'Residual BRK'", self.source)  # La identidad económica interna no cambia.
         self.assertIn("r.l==='Residual BRK'?'Privados'", self.source)
-        self.assertIn("conectarEnlacesPonderacion(visibles)", self.source)
-        self.assertIn("setAttribute('role','link')", self.source)
-        self.assertIn("window.open(url,'_blank','noopener,noreferrer')", self.source)
-        self.assertIn("r.l==='Residual BRK'?'Privados':r.l==='Efectivo'", self.source)
+        self.assertIn("function renderTablaPonderacion(filas,resto=[])", self.source)
+        self.assertIn("class=\"ticker-ir\"", self.source)
+        self.assertIn("target=\"_blank\" rel=\"noopener noreferrer\"", self.source)
+        self.assertIn("data-private=\"1\"", self.source)
+        self.assertIn("text-decoration:none!important", self.source)
+        self.assertNotIn("textDecoration='underline'", self.source)
+        self.assertNotIn("function conectarEnlacesPonderacion", self.source)
         self.assertNotIn('id="tf"', self.source)
-        self.assertNotIn("id=\"tfExtraColumnsToggle\"", self.source)
 
 
     def test_enlace_ir_se_extrae_del_sitio_corporativo(self):
@@ -369,6 +383,7 @@ class CarteraInterfazTests(unittest.TestCase):
             + "const ts=pie(sectorLabels,Array(11).fill(100/11),Array(11).fill('#777777'),0,75,ds,sectorLabels,donutLabelSize('g3',sectorLabels.length,sectorLabels));"
             + "console.log(JSON.stringify({dm,ds,macroSize:tm.textfont.size,sectorSize:ts.textfont.size,"
             + "macroAutomargin:tm.automargin,sectorAutomargin:ts.automargin,"
+            + "macroTextPosition:tm.textposition,sectorTextPosition:ts.textposition,"
             + "macroChars:donutLabelMaxChars('g3',tm.textfont.size),sectorChars:donutLabelMaxChars('g3',ts.textfont.size)}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
@@ -378,6 +393,10 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertAlmostEqual(sum(datos["dm"]["y"]) / 2, 0.5)
         self.assertFalse(datos["macroAutomargin"])
         self.assertFalse(datos["sectorAutomargin"])
+        self.assertEqual(datos["macroTextPosition"], "outside")
+        self.assertEqual(datos["sectorTextPosition"], "outside")
+        self.assertLess(datos["dm"]["x"][1] - datos["dm"]["x"][0], 0.45)
+        self.assertLess(datos["dm"]["y"][1] - datos["dm"]["y"][0], 0.55)
         self.assertLess(datos["sectorSize"], datos["macroSize"])
         self.assertGreaterEqual(datos["sectorChars"], 8)
         self.assertLessEqual(datos["sectorChars"], 18)
@@ -3439,6 +3458,10 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_gate_segundo_intento_funciona_con_fecha_de_dos_digitos_y_cron_demorado(self):
         with open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8") as archivo:
             workflow = archivo.read()
+        self.assertIn('cron: "45 21 * * *"', workflow)
+        self.assertIn('cron: "15 3 * * *"', workflow)
+        self.assertIn('cron: "15 9 * * *"', workflow)
+        self.assertIn('ruedas = 0 if campo in ("spy_efectiva", "qqq_efectiva")', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
@@ -4982,6 +5005,22 @@ class GananciasSP500Tests(unittest.TestCase):
 
 
 class VigenciaHoldingsTests(unittest.TestCase):
+    def test_acepta_fechas_independientes_qqq_sabado_y_spy_viernes(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        ahora = app.datetime(2026, 12, 21, 8, 0, tzinfo=zona)
+        with patch.object(app, "AHORA", ahora):
+            self.assertEqual(app.ult_cierre(), "2026-12-18")
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-18", "SPY", max_sesiones=0), 0)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-19", "QQQ", max_sesiones=0), 0)
+            with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
+                app.validar_vigencia_holdings("2026-12-17", "SPY", max_sesiones=0)
+
+    def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
+        self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=0)', app.__file__ and self.source)
+        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=0)', self.source)
+        self.assertIn('if raw.get("qqq") is None:', self.source)
+        self.assertIn("No se publica el caché anterior", self.source)
+
     def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         ahora = app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)
