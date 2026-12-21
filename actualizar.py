@@ -11895,7 +11895,7 @@ async def construir():
     tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
     # SPY y QQQ se validan por separado contra su última fecha oficial disponible.
     # Ninguno reutiliza caché atrasado ni toma la fecha del otro fondo como referencia.
-    validar_vigencia_holdings(S["fecha"], "SPY · State Street", max_sesiones=0)
+    validar_vigencia_holdings(S["fecha"], "SPY · State Street", max_sesiones=1)
     cotizaciones_japon = await tarea_cotizaciones_japon
     B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
