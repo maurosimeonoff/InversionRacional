@@ -708,13 +708,20 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn("0.65/12", source)
 
 
-    def test_optimo_maximiza_diferencial_neto_con_umbrales_absolutos_y_tbill3m_fija(self):
+    def test_optimo_busca_conjuntamente_brecha_semanas_y_umbral_de_variacion(self):
         source = leer_fuente_actualizar()
-        self.assertIn("for(let compraTick=0;compraTick<=50;compraTick++)", source)
-        self.assertIn("for(let ventaTick=-50;ventaTick<=0;ventaTick++)", source)
+        self.assertIn("function spxCandidatosSemanas(maximo)", source)
+        self.assertIn("function spxOptimizarConjunto(", source)
+        self.assertIn("const nBase=spxCandidatosSemanas(maximo),umbralesBase=", source)
+        self.assertIn("spxSerieVariacionSemanas(n)", source)
+        self.assertIn("spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.5)", source)
+        self.assertIn("variationThreshold:umbral", source)
+        self.assertIn("SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode)", source)
+        self.assertIn("spxOptimizarConjunto(serie,mercadoEntrenamiento,inicioMuestra,corte,false,maxSemanas,false)", source)
+        self.assertIn("rollingN:elegido.rollingN", source)
+        self.assertIn("variationThreshold:elegido.variationThreshold", source)
         self.assertIn("spxCrearSenalesCruce", source)
         self.assertIn("spxDesempatarCombinaciones", source)
-        self.assertIn("spxValidarFueraMuestra", source)
         self.assertIn("SPX_OPTIMO_APLICADO", source)
         self.assertIn("actualizarEstadoOptimoSPX", source)
         self.assertIn("limpiarOptimoSPX", source)
@@ -722,12 +729,9 @@ class GananciasEficienciaTests(unittest.TestCase):
         fin_optimo=source.index("function resizeSPX",inicio_optimo)
         self.assertNotIn("brechaProjection", source[inicio_optimo:fin_optimo])
         self.assertIn("const serieActiva=parametros.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[])", source)
-        self.assertIn("SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode)", source)
-        self.assertIn("const cruces=spxCrearSenalesCruce(muestra,compra,venta).filter", source)
-        self.assertIn("spxPrepararEventos(tenor,true,parametros.earningsMode)", source)
+        self.assertIn("spxPrepararEventos('tbill3m',true,parametros.earningsMode)", source)
         for corte in ("1999-12-31", "2006-12-31", "2013-12-31"):
             self.assertIn(corte, source)
-        self.assertIn("const candidatos=[],tenores=['tbill3m']", source)
         self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
         self.assertNotIn("MIN_OPERACIONES", source)
         self.assertNotIn("diferencialMedio", source)
