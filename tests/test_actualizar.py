@@ -70,8 +70,9 @@ class CarteraInterfazTests(unittest.TestCase):
 
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
-        self.assertIn("textfont:{color:'#F1ECF6',size:cantidad>80?10:11}", source)
-        self.assertIn("grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)", source)
+        self.assertIn("textposition:'outside'", source)
+        self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", source)
+        self.assertIn("text-decoration:none!important", source)
         self.assertIn("--ir-space:8px", source)
         self.assertIn("#w .pages{padding:8px!important;height:100%!important", source)
         self.assertIn("#w #p6 #spxCombined{flex:0 0 auto!important;height:auto!important", source)
@@ -2700,7 +2701,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("clasesSector.join(' + ')", html)
         self.assertIn("gruposIndustria.length===1?'industria':'industrias'", html)
         self.assertIn("slice.style.opacity=i===p.pointNumber?'1':'.22'", html)
-        self.assertIn("Cobertura acumulada (%)',font:{size:13,color:'#D7B8FF'}", html)
+        self.assertIn('id="weightTable"', html)
+        self.assertIn("renderTablaPonderacion(visibles,resto)", html)
+        self.assertIn("textposition:'outside'", html)
         self.assertNotIn("Aportes: '+detalleOrigen", html)
         self.assertNotIn("State Street Global Advisors',Q:'QQQ", html)
         self.assertNotIn("Activos: '+g.activos.join", html)
