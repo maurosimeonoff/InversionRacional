@@ -1597,10 +1597,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   white-space:nowrap;
 }
 #w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:32%;text-align:left}
-#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:16%}
-#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:16%}
-#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:20%}
-#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:16%}
+#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:17%}
+#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:17%}
+#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:17%}
+#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:17%}
 #w #p2 .stats-overlay #ct td{
   padding:4px 2px!important;color:#E8E2ED;border-bottom:1px solid rgba(197,138,255,.10);
   font-size:clamp(10px,.43vw,17px)!important;line-height:1.15!important;
@@ -1636,25 +1636,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
 #w #p2 .opt-w-layout{
-  display:grid;grid-template-columns:minmax(94px,.78fr) minmax(0,1.22fr);
-  align-items:center;gap:clamp(6px,.65vw,10px);flex:1 1 0;min-width:0;min-height:0;
+  display:flex;align-items:center;justify-content:center;flex:1 1 auto;
+  width:100%;min-width:0;min-height:0;
 }
-#w #p2 .opt-w-grid{
-  display:grid;grid-template-columns:minmax(0,1fr);
-  row-gap:clamp(4px,.45vmin,7px);align-content:center;
-  min-width:0;min-height:0;overflow:hidden;
+#w #p2 #optWeightDonut{
+  display:block;width:min(100%,520px);height:100%;min-width:0;min-height:150px;
+  margin:0 auto;
 }
-#w #p2 .opt-w-grid.many{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(5px,.55vw,8px)}
-#w #p2 .opt-w-item{
-  display:grid;grid-template-columns:7px minmax(0,1fr) auto;
-  grid-template-rows:auto 3px;align-items:center;column-gap:4px;row-gap:3px;min-width:0;
-}
-#w #p2 .opt-w-swatch{display:block;width:7px;height:7px;border-radius:2px;grid-column:1;grid-row:1}
-#w #p2 .opt-w-label{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D7D0E0}
-#w #p2 .opt-w-value{grid-column:3;color:#FFFFFF;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
-#w #p2 .opt-w-track{grid-column:1/-1;height:3px;overflow:hidden;border-radius:3px;background:#30283E}
-#w #p2 .opt-w-track i{display:block;height:100%;border-radius:inherit}
-#w #p2 .opt-w-foot{color:#BDB5C8;font-size:clamp(9px,.32vw,12px);line-height:1.25}
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
 #w #p2 .chart-panel .range-controls button:focus-visible,
@@ -2204,7 +2192,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-   <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
+   <label class="it">Entrenamiento <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
@@ -2368,9 +2356,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='54785b9c83fce441a5fac62e7336b24ab8cd233bf761a4cd341c49f6cb0674eb';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=54785b9c83fce441a5fac62e7336b24ab8cd233bf761a4cd341c49f6cb0674eb';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=54785b9c83fce441a5fac62e7336b24ab8cd233bf761a4cd341c49f6cb0674eb';
+const PAYLOAD_SHA256='7527b00407506e167dda1e464ff406b4344c221c902b1280bffbd495f48dd719';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=7527b00407506e167dda1e464ff406b4344c221c902b1280bffbd495f48dd719';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=7527b00407506e167dda1e464ff406b4344c221c902b1280bffbd495f48dd719';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2423,13 +2411,13 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
-    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
+    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria. **Pesos SPY:** se conservan los pesos publicados y no se reescalan. Las pequeñas diferencias técnicas de suma dentro de la tolerancia no se presentan como posiciones ni contaminan el gráfico de Ponderación; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
-    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al ajuste. Si el rango permite al menos 2 años de ajuste y 6 meses de prueba, el tramo restante se evalúa fuera de muestra. En rangos más cortos con ajuste positivo, Óptimo e Igual utilizan todo el rango disponible y el resultado se informa dentro de muestra, sin inventar una prueba. Con ajuste 0%, no se calcula Óptimo porque no hay muestra de entrenamiento; Igual se mantiene sobre el período completo.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Igual» distribuye el capital en partes iguales. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
+    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al entrenamiento. Con 0%, las estadísticas se calculan sobre todo el período, de punta a punta, y Óptimo no se calcula porque no hay muestra de entrenamiento. Si el rango permite al menos 2 años de entrenamiento y 6 meses de prueba, el tramo restante se evalúa fuera de muestra. En rangos más cortos con entrenamiento positivo, Óptimo e Igual utilizan todo el rango y el resultado se informa dentro de muestra.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Igual» distribuye el capital en partes iguales. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
     lectura:'<ul><li>Base 100 compara el crecimiento desde un inicio común. Facilita comparar trayectorias desde un mismo punto; no representa el nivel nominal del activo. La tabla separa rendimiento, volatilidad negativa y diferencias entre las series elegidas.</li><li>La volatilidad negativa mide la dispersión de los retornos diarios inferiores a cero. Un mayor rendimiento no implica mejor resultado ajustado por riesgo ni estabilidad futura.</li></ul>',
     premisas:'<ul><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El objetivo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; además, el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
   },
@@ -2452,13 +2440,13 @@ const AYUDA_PANTALLAS={
     bajada:'Brecha de valoración, precio del índice y estrategia defensiva frente a SPY.',
     para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de referencia. Los umbrales de compra y venta son niveles absolutos.</li><li><b>Semanas</b> define el horizonte de la señal de variación del precio del índice. La leyenda activa u oculta la serie.</li></ul>',
     lectura:'<ul><li>La línea blanca es el precio del S&amp;P 500 sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa.</li><li>La referencia horizontal acompaña el umbral de variación vigente y se oculta junto con la señal desde la leyenda. Los ejes de Brecha, variación y ganancias se mantienen separados a la derecha.</li></ul>',
-    premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Óptimo maximiza la diferencia de patrimonio final frente a comprar y mantener SPY, expresada por cada 100 unidades iniciales y sin anualizar. Busca conjuntamente umbrales absolutos de Brecha, cantidad de semanas y umbral porcentual de variación. Cada señal utiliza el último cierre semanal conocido, sin anticipación; la validación vuelve a optimizar dentro de cada muestra de entrenamiento y mide el patrimonio posterior frente a SPY y T-Bill 3M.</li></ul>'
+    premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Óptimo maximiza la diferencia de patrimonio final frente a comprar y mantener SPY, expresada en USD por cada USD 100 iniciales y sin anualizar. Busca conjuntamente umbrales absolutos de Brecha, cantidad de semanas y umbral porcentual de variación. Cada señal utiliza el último cierre semanal conocido, sin anticipación; la validación vuelve a optimizar dentro de cada muestra de entrenamiento y mide el patrimonio posterior frente a SPY y T-Bill 3M.</li></ul>'
   },
   8:{
     titulo:'Volatilidad',
     bajada:'Retorno total neto futuro del S&amp;P 500 condicionado por el nivel de volatilidad.',
     para:'<ul><li>Se utiliza exclusivamente el VIX oficial de Cboe, con un único umbral dinámico inicializado en el último cierre disponible. Podés editarlo o volver al valor actual.</li><li>Se compara la media del retorno futuro cuando el VIX está elevado (≥ umbral) frente a cuando está bajo (&lt; umbral).</li></ul>',
-    lectura:'<ul><li>La tabla muestra solamente los promedios de ambos grupos y su diferencial para cada horizonte. El gráfico resume ese diferencial; no enumera umbrales fijos ni episodios individuales.</li><li>El recuento <b>n</b> indica observaciones con horizonte completo. Las ventanas futuras se superponen y no son observaciones independientes.</li></ul>',
+    lectura:'<ul><li>La tabla muestra solamente los promedios de ambos grupos y su diferencial para cada horizonte. El gráfico resume ese diferencial; no enumera umbrales fijos ni episodios individuales.</li><li>El porcentaje junto al gráfico usa todos los cierres VIX disponibles; el <b>n</b> de cada horizonte incluye solo retornos completos. Las ventanas futuras se superponen y no son observaciones independientes.</li></ul>',
     premisas:'<ul><li>El VIX conserva su serie histórica oficial desde 1990, sin empalmes con otros índices de volatilidad.</li><li>Se usa retorno total neto de SPY, con retención fiscal modelada del 35%. El umbral separa observaciones históricas; no constituye por sí solo una señal de compra o venta.</li></ul>'
   },
 };
@@ -3111,7 +3099,7 @@ function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BR
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
 function aplicarPosiciones(valor){
- const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
+ const filas=(renderDetalle(calc())?.filas||[]).filter(r=>!r.ajuste).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
  const max=Math.max(1,filas.length),anterior=posiciones;
  posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||15)));
  if(posiciones!==anterior)marcarCarteraDirty();
@@ -3120,8 +3108,9 @@ function aplicarPosiciones(valor){
 $('topN').oninput=e=>aplicarPosiciones(e.target.value);
 $('topNRange').oninput=e=>aplicarPosiciones(e.target.value);
 function aplicarCobertura(objetivo){
- const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
- const total=filas.reduce((a,r)=>a+r.T,0);objetivo=Math.max(1,Math.min(100,Math.round(Number(objetivo)||1)));
+ const todas=renderDetalle(calc())?.filas||[];
+ const filas=todas.filter(r=>!r.ajuste).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
+ const total=todas.reduce((a,r)=>a+r.T,0);objetivo=Math.max(1,Math.min(100,Math.round(Number(objetivo)||1)));
  let suma=0,n=0;
  for(const r of filas){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
  const anterior=posiciones;
@@ -3129,7 +3118,13 @@ function aplicarCobertura(objetivo){
  if(posiciones!==anterior)marcarCarteraDirty();
  $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);$('topCoverage').value=String(objetivo);$('topCoverageRange').value=String(objetivo);go();
 }
-$('topCoverage').oninput=e=>aplicarCobertura(e.target.value);
+// El campo numérico admite quedar vacío durante la edición; se aplica al confirmar.
+$('topCoverage').onchange=e=>{
+ const valor=e.target.value;
+ if(valor==='')return;
+ if(!Number.isFinite(Number(valor)))return;
+ aplicarCobertura(valor);
+};
 $('topCoverageRange').oninput=e=>aplicarCobertura(e.target.value);
 $('consolidadoGlobal').onclick=()=>seleccionarNivelConsolidado('global');
 $('consolidadoSector').onclick=()=>seleccionarNivelConsolidado('sector');
@@ -3626,33 +3621,24 @@ function actualizarPanelOptimo(result){
   panel.dataset.firma=firma;
   const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
   const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
-  const leyenda=partes.map((x,i)=>{
-    const valor=Math.max(0,Math.min(100,x.valor));
-    return '<div class="opt-w-item" title="'+x.label+' '+fm(x.valor,0,'%')+'">'+
-      '<span class="opt-w-swatch" style="background:'+colores[i]+'"></span>'+
-      '<span class="opt-w-label">'+x.label+'</span>'+
-      '<span class="opt-w-value">'+fm(x.valor,0,'%')+'</span>'+
-      
-      '</div>';
-  }).join('');
-  panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+ 
-    '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
-    '<div class="opt-w-grid'+(partes.length>3?' many':'')+'">'+leyenda+'</div></div>';
+  panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+
+    '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div></div>';
   panel.hidden=false;
-  const grafico=$('optWeightDonut');
-  const renderDonut=Plotly.react('optWeightDonut',[{
-    type:'pie',hole:.68,sort:false,direction:'clockwise',
+  Plotly.react('optWeightDonut',[{
+    type:'pie',hole:.58,sort:false,direction:'clockwise',rotation:0,
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
-    marker:{colors:colores,line:{color:'#100D17',width:2}},
-    domain:{x:[0,1],y:[0,1]},textinfo:'none',
+    marker:{colors:colores,line:{color:BG,width:2}},
+    domain:{x:[.12,.88],y:[.08,.92]},
+    text:envolverEtiquetas(partes.map(x=>x.label),donutLabelMaxChars('optWeightDonut',11)),
+    textfont:{size:11,color:'#F0E6FA'},
+    texttemplate:'%{text}<br>%{value:.0f}%',
+    textposition:'outside',automargin:false,showlegend:false,
     hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
-    autosize:true,margin:{l:3,r:3,t:3,b:3},transition:{duration:0},uirevision:'opt-weight-static',showlegend:false,
-    annotations:[]
+    autosize:true,margin:{l:18,r:18,t:8,b:8},transition:{duration:0},
+    uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
-  // Plotly administra el tamaño responsive; evitar un segundo resize que hace vibrar el anillo.
 }
-
 
 function reactOpt(traces,layout,options=cfg){
   const version=++optRenderVersion;
@@ -3927,9 +3913,8 @@ function drawC(){
   const a2=st.a2;
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
-    ?'Un solo cierre seleccionado: no hay variación entre fechas.'
-    :(esPrueba?'Prueba fuera de muestra '+(100-Number(C.trainPct))+'%: ':resultado?.inSample?'Dentro de muestra · rango completo: ':Number(C.trainPct)===0?'Muestra completa: ':'Rango seleccionado: ')
-      +fd(a2)+' a '+fd(cb)+(st.dias>=30?' · '+(st.dias/365.25).toFixed(1)+'\u00a0años':' · variación del período')+' · métricas por serie según datos disponibles';
+    ?'Un cierre seleccionado'
+    :fd(a2)+'–'+fd(cb);
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
@@ -4620,7 +4605,8 @@ function volDibujarSerie(){
   shapes:shapes.concat([{type:'line',xref:'paper',x0:0,x1:1,yref:'y',y0:u,y1:u,line:{color:'#FF50A0',width:1.4,dash:'dash'}}]),
   legend:{orientation:'h',x:0,y:1.13,font:{size:8}},hovermode:'x unified',showlegend:true
  },{displayModeBar:false,responsive:true});
- $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · '+serie.filter(r=>Number(r.value)>=u).length.toLocaleString('en-US')+' sobre umbral';
+ const sobre=serie.filter(r=>Number(r.value)>=u).length,pct=serie.length?sobre/serie.length*100:0;
+ $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · VIX ≥ '+u+': '+pct.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'% de los cierres ('+sobre.toLocaleString('en-US')+'/'+serie.length.toLocaleString('en-US')+')';
 }
 function renderVolatilidad(){
  const error=$('volError'),fuente=VOL.sources&&VOL.sources.vix||{},serie=VOL.series&&VOL.series.vix||[];
@@ -5023,6 +5009,11 @@ function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
 function spxFmtPct(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Math.round(valor)+'%':'s/d';
 }
+function spxFmtPatrimonio(valor){
+ if(!Number.isFinite(valor))return 's/d';
+ const importe=Math.round(Math.abs(valor)).toLocaleString('en-US');
+ return (valor>0?'+':valor<0?'−':'')+'$'+importe;
+}
 function spxFmtPct1(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Number(valor).toFixed(1)+'%':'s/d';
 }
@@ -5071,13 +5062,13 @@ function renderSPXEfficiency(){
  const cruces=spxFiltrarSenalesVariacion(crucesBase,spxSerieVariacionSemanas(p.rollingN),spxUmbralVariacion(p));
  const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
- if(!r){nodo.innerHTML='<div><span>Ventaja compuesta vs. SPY</span><b>s/d</b></div>';return;}
+ if(!r){nodo.innerHTML='<div><span>Δ patrimonio vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPct(x.resultado.diferencialAcumulado)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
- const delta=Number(r.diferencialAcumulado),nota='Diferencia de patrimonio final por cada 100 unidades iniciales; no anualizada.';
+ const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPatrimonio(x.resultado.diferencialAcumulado)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
+ const delta=Number(r.diferencialAcumulado),nota='Diferencia de patrimonio final en USD por cada USD 100 iniciales; no anualizada.';
  const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
- nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPct(delta)+'</b></div>'+
+ nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPatrimonio(delta)+'</b></div>'+
   '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
   '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
   '<div class="spx-oos" title="Cada corte reoptimiza solo con datos anteriores"><span>Fuera de muestra · Δ patrimonio</span><b>'+fuera+'</b></div>'+muestra;
