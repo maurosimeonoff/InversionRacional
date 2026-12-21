@@ -5313,6 +5313,17 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertEqual(len(filas_xls), 101)
 
 
+    def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
+        source = leer_fuente_actualizar()
+        self.assertIn("Math.round(ultimaVIX.value)", source)
+        self.assertIn("volMuestraGrupo(volMuestras,v=>v>=u,h.n)", source)
+        self.assertIn("volMuestraGrupo(volMuestras,v=>v<u,h.n)", source)
+        self.assertIn("id=\\"volThreshold\\"", source)
+        self.assertNotIn("#volHeatmap", source)
+        self.assertNotIn("VOL_TRAMOS", source)
+        self.assertNotIn("VOL_UMBRALES", source)
+
+
 
 class SonidoBienvenidaTests(unittest.TestCase):
     def test_sonido_se_solicita_al_iniciar_guino_y_no_queda_pendiente(self):
