@@ -5360,7 +5360,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(resultado.stdout.strip(), "VIX > 50 · 33.3% del tiempo observado (1/3 cierres)")
         inicio_tabla = source.index("function volActualizarTablaPrincipal(){")
-        fin_tabla = source.index("\\nfunction volDibujarDiferencial", inicio_tabla)
+        fin_tabla = source.index(chr(10) + "function volDibujarDiferencial", inicio_tabla)
         tabla = source[inicio_tabla:fin_tabla]
         self.assertIn("Volatilidad elevada > '+u", tabla)
         self.assertIn("Volatilidad baja ≤ '+u", tabla)
