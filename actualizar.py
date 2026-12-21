@@ -2975,6 +2975,46 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 @media(max-width:1050px){#w #p7 .modelo-grid{grid-template-columns:1fr;overflow:auto}#w #p7 .modelo-card{min-height:460px}#w #p7 .modelo-chart{height:260px}}
 @media(max-height:740px) and (min-width:1051px){#w #p7 .modelo-chart{height:180px;min-height:160px}#w #p7 .modelo-phase{padding:2px 0}#w #p7 .modelo-stats{font-size:8px}}
 
+
+/* Volatilidad: análisis separado, con los mismos tokens, escalas y tipografía del tablero. */
+#w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:7px;overflow:auto!important;padding:0 2px 8px}
+#w #p8 .section-head{flex:0 0 auto;margin:0}
+#w #p8 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
+#w #p8 .vol-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#15111E;border:1px solid #30283E;border-radius:8px;color:#D8CEE1;font-size:11px}
+#w #p8 .vol-toolbar label{display:inline-flex;align-items:center;gap:5px;font-weight:650}
+#w #p8 .vol-toolbar select,#w #p8 .vol-toolbar input[type=number]{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 6px;font:600 11px Inter,system-ui,sans-serif}
+#w #p8 #volThreshold{width:54px}
+#w #p8 #volThresholdRange{width:clamp(85px,11vw,150px);accent-color:#BE82FF}
+#w #p8 .vol-toolbar button{border:1px solid #493653;background:#21182B;color:#E9D8FA;border-radius:6px;padding:5px 9px;font:650 10px Inter,system-ui,sans-serif;cursor:pointer}
+#w #p8 .vol-toolbar button:disabled{opacity:.4;cursor:not-allowed}
+#w #p8 .vol-check input{accent-color:#BE82FF}
+#w #p8 #volLatest{margin-left:auto;color:#BEB5CA;font-variant-numeric:tabular-nums}
+#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:8px;min-width:0}
+#w #p8 .vol-card{min-width:0;min-height:0;padding:7px 9px;border:1px solid #34243F;border-radius:8px;background:rgba(21,17,27,.72);overflow:hidden}
+#w #p8 .vol-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px;color:#EEE;font-size:11px}
+#w #p8 .vol-card>header span{color:#A2A2A0;font-size:9px;font-weight:500}
+#w #p8 .vol-horizon{display:flex;align-items:center;gap:6px;margin-top:3px;color:#BEB5CA;font-size:9px}
+#w #p8 .vol-horizon select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 10px Inter,system-ui,sans-serif}
+#w #p8 #volChart{height:260px;width:100%}
+#w #p8 #volDiffChart{height:260px;width:100%}
+#w #p8 #volHeatmap{height:280px;width:100%}
+#w #p8 .vol-main-card{flex:0 0 auto}
+#w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#w #p8 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9px}
+#w #p8 th,#w #p8 td{padding:4px 5px;border-bottom:1px solid rgba(90,75,103,.42);text-align:right;white-space:nowrap}
+#w #p8 th{color:#BEB5CA;font-size:8.5px;font-weight:700;background:#171321}
+#w #p8 th:first-child,#w #p8 td:first-child{text-align:left;position:sticky;left:0;background:#171321;z-index:1}
+#w #p8 td:first-child{color:#EEE;font-weight:650}
+#w #p8 .vol-positive{color:#55C98B}
+#w #p8 .vol-negative{color:#F08A8A}
+#w #p8 .vol-neutral{color:#A2A2A0}
+#w #p8 .vol-row-diff td{border-top:1px solid #695078;font-weight:750}
+#w #p8 .vol-footnote{flex:0 0 auto;margin:0;color:#A2A2A0;font-size:9px;line-height:1.35}
+#w #p8 .vol-error{color:#F0A0A0;font-size:10px}
+@media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
+@media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 #volHeatmap{height:300px}#w #p8 table{min-width:700px}}
+@media(max-height:740px) and (min-width:1051px){#w #p8 #volChart,#w #p8 #volDiffChart{height:220px}#w #p8 #volHeatmap{height:245px}}
+
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -3036,6 +3076,86 @@ def leer_extras():  # símbolo adicional opcional: parámetro Otro_activo (Colab
     ex = []
     if (Otro_activo or "").strip(): ex.append(Otro_activo.strip().upper())
     return list(dict.fromkeys(ex))
+
+
+
+VIX_HISTORICO_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+VXO_HISTORICO_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VXOCLS"
+
+
+def _parsear_historico_volatilidad(contenido, simbolo):
+    """Valida y normaliza cierres diarios oficiales de VIX o VXO."""
+    tabla = pd.read_csv(io.StringIO(contenido), dtype=str)
+    columnas = {str(col).strip().lower(): col for col in tabla.columns}
+    fecha_col = next((columnas[k] for k in ("date", "observation_date", "fecha") if k in columnas), None)
+    valor_col = next(
+        (columnas[k] for k in (("close", "vix close") if simbolo == "vix" else ("vxocls", "vxo_cls", "value"))
+         if k in columnas),
+        None,
+    )
+    if fecha_col is None or valor_col is None:
+        raise ValueError(f"{simbolo.upper()}: encabezados de fecha/cierre no reconocidos.")
+    fechas = pd.to_datetime(tabla[fecha_col].astype(str).str.strip(),
+        format="%m/%d/%Y" if simbolo == "vix" else "%Y-%m-%d", errors="coerce")
+    valores = pd.to_numeric(tabla[valor_col].astype(str).str.strip(), errors="coerce")
+    datos = pd.DataFrame({"fecha": fechas, "valor": valores}).dropna()
+    datos = datos[(datos["valor"] > 0) & np.isfinite(datos["valor"])]
+    if datos.empty:
+        raise ValueError(f"{simbolo.upper()}: la fuente no devolvió cierres válidos.")
+    if datos["fecha"].duplicated().any():
+        raise ValueError(f"{simbolo.upper()}: la fuente contiene fechas duplicadas.")
+    datos = datos.sort_values("fecha").reset_index(drop=True)
+    minimo = pd.Timestamp("1990-01-02" if simbolo == "vix" else "1986-01-02")
+    if datos["fecha"].min() > minimo + pd.Timedelta(days=7) or len(datos) < 100:
+        raise ValueError(f"{simbolo.upper()}: cobertura histórica inesperada.")
+    return [{"date": f.strftime("%Y-%m-%d"), "value": float(v)} for f, v in zip(datos["fecha"], datos["valor"])]
+
+
+def actualizar_historico_volatilidad(anterior=None, refrescar=True):
+    """Actualiza y reconcilia una sola serie acumulada por metodología."""
+    anterior = anterior if isinstance(anterior, dict) else {}
+    previas = anterior.get("series", {}) if isinstance(anterior.get("series"), dict) else {}
+    fuentes_previas = anterior.get("sources", {}) if isinstance(anterior.get("sources"), dict) else {}
+    series, fuentes, errores = {}, {}, []
+    definiciones = {
+        "vix": (VIX_HISTORICO_URL, "Cboe · VIX moderno", "Cboe"),
+        "vxo": (VXO_HISTORICO_URL, "Cboe · VXO original vía FRED", "Cboe / FRED"),
+    }
+    ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).isoformat(timespec="seconds")
+    for simbolo, (url, nombre, atribucion) in definiciones.items():
+        previo = previas.get(simbolo, [])
+        if not isinstance(previo, list):
+            previo = []
+        unicos = {}
+        for fila in previo:
+            try:
+                fecha, valor = str(fila["date"]), float(fila["value"])
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha) and np.isfinite(valor) and valor > 0:
+                    unicos[fecha] = valor
+            except (KeyError, TypeError, ValueError):
+                continue
+        error = None
+        if refrescar:
+            try:
+                respuesta = requests.get(url, headers={"User-Agent": UA}, timeout=(10, 60))
+                respuesta.raise_for_status()
+                for fila in _parsear_historico_volatilidad(respuesta.text, simbolo):
+                    unicos[fila["date"]] = fila["value"]
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {str(exc)[:220]}"
+                errores.append(f"{simbolo.upper()}: {error}")
+        filas = [{"date": fecha, "value": unicos[fecha]} for fecha in sorted(unicos)]
+        prev_meta = fuentes_previas.get(simbolo, {}) if isinstance(fuentes_previas.get(simbolo), dict) else {}
+        fuentes[simbolo] = {
+            "name": nombre, "attribution": atribucion, "url": url,
+            "from": filas[0]["date"] if filas else prev_meta.get("from"),
+            "latest": filas[-1]["date"] if filas else prev_meta.get("latest"),
+            "count": len(filas), "checked_at": ahora if refrescar else prev_meta.get("checked_at"),
+            "error": error,
+        }
+        series[simbolo] = filas
+    return {"version": 1, "series": series, "sources": fuentes,
+            "updated_at": ahora if refrescar else anterior.get("updated_at"), "errors": errores}
 
 RETENCION_DIVIDENDOS = 0.35
 FRACCION_DIVIDENDO_NETA = 1.0 - RETENCION_DIVIDENDOS
@@ -5091,7 +5211,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p4[hidden],
 #w #p5[hidden],
 #w #p6[hidden],
-#w #p7[hidden]{display:none!important}
+#w #p7[hidden],
+#w #p8[hidden]{display:none!important}
 
 /* Sistema espacial transversal: 8 px (≈2 mm) entre componentes y dentro de cada panel. */
 #w{--ir-space:8px;--ir-inset:8px}
@@ -5176,6 +5297,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="nav-group"><div class="nav-heading">S&amp;P 500</div>
   <button id="nav6" role="tab" aria-selected="false" aria-controls="p6" tabindex="-1" data-purpose="explorar la valuación fundamental, las ganancias forward y las proyecciones del S&amp;P 500."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/><path d="M16 5.5h3v3"/></svg><span>Ganancias</span></button>
+  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="medir retornos futuros del S&amp;P 500 según niveles del VIX y VXO, con umbrales configurables y episodios independientes."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18M4 15l4-5 3 2 4-7 5 4"/><path d="M4 4v14.5"/></svg><span>Volatilidad</span></button>
   <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="evaluar la relación histórica entre Brecha y retorno total futuro del S&amp;P 500 con ventanas anuales independientes."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/></svg><span>Modelo</span></button>
  </div>
  <div class="nav-group">
@@ -5247,6 +5369,30 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  </div>
  <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha y tasa en un eje derecho y Variación n semanas en otro eje derecho"></div>
+<section id="p8" class="view" role="tabpanel" aria-labelledby="nav8" tabindex="-1" style="display:none">
+ <div class="section-head"><h1>Volatilidad</h1><div class="sub" id="volSubtitle">Retorno total neto futuro del S&amp;P 500 según el nivel de volatilidad.</div></div>
+ <div id="volError" class="vol-error" role="status" hidden></div>
+ <div class="vol-toolbar">
+  <label>Serie <select id="volSeries"><option value="vix">VIX · S&amp;P 500 · 1990–actualidad</option><option value="vxo">VXO · S&amp;P 100 · 1986–2021</option></select></label>
+  <label>Umbral <input id="volThreshold" type="number" min="1" max="100" step="1" value="20"></label>
+  <input id="volThresholdRange" type="range" min="1" max="100" step="1" value="20" aria-label="Deslizador del umbral de volatilidad">
+  <button id="volCurrent" type="button">Volver al VIX actual</button>
+  <label class="vol-check"><input id="volShowSPX" type="checkbox"> S&amp;P 500 en eje derecho</label>
+  <span id="volLatest" aria-live="polite"></span>
+ </div>
+ <div class="vol-top-grid">
+  <article class="vol-card"><header><b>Volatilidad histórica y zonas sobre el umbral</b><span id="volCoverage"></span></header><div id="volChart" role="img" aria-label="Evolución histórica del indicador de volatilidad"></div></article>
+  <article class="vol-card"><header><b>Diferencial de retorno futuro</b><span>Elevado menos bajo</span></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
+ </div>
+ <article class="vol-card vol-main-card">
+  <header><b id="volMainTitle">Promedio de retorno futuro según el umbral seleccionado</b><span>Retorno acumulado · neto de distribuciones</span></header>
+  <div class="vol-table-scroll"><table id="volMainTable"></table></div>
+ </article>
+ <div class="vol-bottom-grid">
+  <article class="vol-card"><header><b>Diferencial por umbral</b><span>Elevado menos bajo · todos los horizontes</span></header><div id="volHeatmap" role="img" aria-label="Mapa de calor del diferencial por umbral y horizonte"></div><label class="vol-horizon">Horizonte para tramos <select id="volHeatHorizon"><option value="1">1 día</option><option value="5">1 semana</option><option value="21">1 mes</option><option value="63">3 meses</option><option value="126">6 meses</option><option value="252" selected>1 año</option><option value="504">2 años</option><option value="756">3 años</option><option value="1008">4 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></article>
+  <article class="vol-card"><header><b>Tramos excluyentes</b><span>Retorno promedio por nivel de volatilidad</span></header><div class="vol-table-scroll"><table id="volBucketsTable"></table></div></article>
+ </div>
+ <p class="vol-footnote">Los promedios diarios ponderan cada cierre válido; el promedio por episodio otorga igual peso al primer cierre de cada episodio, agrupando observaciones extremas separadas por menos de 63 ruedas. Los retornos futuros de fechas cercanas se superponen y no son observaciones independientes. «—» indica horizonte todavía no completado y queda fuera de su propio promedio. Antes de enero de 1993, el componente de dividendos usa el rendimiento mensual Shiller disponible prorrateado por rueda; desde 1993 se reutiliza el índice diario neto de SPY. El 35% es un supuesto de retención sobre distribuciones, no sobre la variación de precio.</p>
 </section>
 <section id="p7" class="view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
  <div class="section-head"><h1>Modelo</h1><div class="sub">Brecha al cierre anual frente al retorno total neto futuro del S&amp;P 500</div></div>
@@ -5393,7 +5539,7 @@ try{
   if(hashReal!==PAYLOAD_SHA256)throw new Error('El archivo de datos no coincide con la versión de esta página.');
   payload=JSON.parse(new TextDecoder('utf-8').decode(bytes));
  }
- if(!payload||payload.schema!==1||!payload.D||!payload.meta||!payload.PX||!payload.BRK_FIN||!payload.SPX||!payload.AYUDA_FUENTES||!Array.isArray(payload.CITAS_BUFFETT))throw new Error('El archivo de datos no cumple el esquema esperado.');
+ if(!payload||payload.schema!==1||!payload.D||!payload.meta||!payload.PX||!payload.BRK_FIN||!payload.SPX||!payload.VOL||!payload.AYUDA_FUENTES||!Array.isArray(payload.CITAS_BUFFETT))throw new Error('El archivo de datos no cumple el esquema esperado.');
 }catch(error){
  console.error('No se pudieron cargar los datos de Inversión racional:',error);
  const status=$('finSplashStatus');
@@ -5406,7 +5552,7 @@ try{
  if(controles)controles.appendChild(reintentar);
  return;
 }
-const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
+const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,VOL=payload.VOL,
  AYUDA_FUENTES=payload.AYUDA_FUENTES;
 if(!CITA_BUFFETT_ACTUAL&&Array.isArray(payload.CITAS_BUFFETT)){
  CITAS_BUFFETT=payload.CITAS_BUFFETT;
@@ -5451,6 +5597,13 @@ const AYUDA_PANTALLAS={
     para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago). Compra/Venta se activan al cruzar sus umbrales absolutos.</li><li><b>Variación n semanas</b> calcula el cambio porcentual entre los últimos cierres disponibles de semanas separadas por N semanas, usando la misma serie blanca del gráfico y sin dividendos. Modificá N entre 1 y todas las semanas históricas disponibles, o apagá las barras con su botón. El cálculo usa la historia completa antes de recortar el período visible. «Óptimo» evalúa umbrales de Brecha sobre el mismo período y serie.</li></ul>',
     lectura:'<ul><li>Precio y Ganancia tienen escalas logarítmicas independientes; Brecha y tasa comparten el primer eje derecho. Variación n semanas se integra al gráfico principal como barras sobre un eje derecho porcentual propio, independiente del eje de Brecha y tasa: verde indica variación positiva y rojo suave, negativa. La línea punteada rosa marca el último valor visible. Se reducen las líneas horizontales de referencia para despejar la lectura.</li><li>La variación usa el precio nominal del índice S&P 500 de la misma serie blanca, muestreado con el último cierre de cada semana, sin dividendos ni reinversión. El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico; La mediana histórica (P50) es la única referencia estadística visible; no genera operaciones. Las flechas y triángulos indican operaciones.</li></ul>',
     premisas:'<ul><li>Futura: Yardeni, FED/LSEG y FactSet. Pasada: Shiller, cuatro trimestres reportados, mensualizada y con 3 meses de rezago; no equivale exactamente a una serie GAAP moderna.</li><li>La variación usa el precio nominal del índice, sin dividendos ni reinversión, y puede recorrer la historia disponible desde los años ochenta. N se limita a la cantidad de semanas con cierre de mercado disponibles menos uno; se usa el último cierre negociado de cada semana, no siete días calendario fijos. DTB3 se convierte de tasa de descuento a rendimiento de inversión; la posición defensiva renueva Letras del Tesoro a 3 meses. Óptimo es retrospectivo; Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
+  },
+  8:{
+    titulo:'Volatilidad',
+    bajada:'Medí cómo rindió posteriormente el S&P 500 según el nivel histórico del VIX o del VXO.',
+    para:'<ul><li>Elegí VIX o VXO y modificá el umbral. «Elevada» incluye cierres iguales o superiores al umbral; «baja» incluye cierres inferiores. El VIX toma por defecto el último cierre disponible redondeado; VXO queda separado por su metodología anterior y usa un umbral manual.</li><li>La tabla principal compara promedios de retorno futuro neto desde 1 día hasta 10 años. Los umbrales fijos y los tramos excluyentes permiten estudiar si la relación cambia según la intensidad de volatilidad.</li></ul>',
+    lectura:'<ul><li>El diferencial es el promedio por encima del umbral menos el promedio por debajo. Se muestra también el retorno medio por episodio, agrupando cierres extremos separados por menos de 63 ruedas. El mapa de calor compara los siete umbrales fijos en todos los horizontes.</li><li>Los detalles de cada celda incluyen mediana, porcentaje positivo, peor caso, cantidad de observaciones y episodios. Los horizontes no completos se excluyen de su propio promedio.</li></ul>',
+    premisas:'<ul><li>El VIX moderno (opciones del S&P 500) tiene historia desde 1990; sus observaciones anteriores a 2003 son reconstruidas retrospectivamente bajo la metodología moderna. El VXO (opciones del S&P 100) empieza en 1986 y termina en 2021. Las series no se empalman ni se comparan como si fueran idénticas.</li><li>Desde 1993 se reutiliza el índice diario de retorno total neto de SPY. Antes de 1993 se combina el cambio diario del índice de precio con el rendimiento mensual de dividendos Shiller, prorrateado por rueda y reinvertido al 65%. Los retornos de días cercanos se superponen; el conteo diario no equivale a observaciones independientes. La agrupación en episodios reduce, pero no elimina, esa dependencia.</li><li>La retención supuesta del 35% se aplica solo a distribuciones. Los resultados son descriptivos, no causales ni garantía de retornos futuros.</li></ul>'
   },
   7:{
     titulo:'Modelo',
@@ -5504,6 +5657,10 @@ function ayudaFuentes(n){
       '<li>Brecha futura: '+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+', '+ayudaEnlace('https://www.yardeni.com/','Yardeni')+' y '+ayudaEnlace('https://www.federalreserve.gov/','Reserva Federal / LSEG-I/B/E/S')+'. Brecha pasada: '+ayudaEnlace('https://shillerdata.com/','Shiller Data')+'. Se reutilizan los históricos auditables de Ganancias.</li>'+
       '<li>Letra del Tesoro a 3 meses: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED · DTB3')+'. Retorno total neto (65% de distribuciones): '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · SPY')+' desde 1993 y dividendos Shiller reconstruidos antes de SPY.</li>'+
       '</ul>';
+  }
+  if(n===8){
+    const fuentes=VOL&&VOL.sources||{},vix=fuentes.vix||{},vxo=fuentes.vxo||{};
+    return '<ul><li>VIX: '+ayudaEnlace('https://www.cboe.com/tradable_products/vix/vix_historical_data','Cboe · histórico oficial')+' · cobertura '+ayudaEsc(vix.from||'s/d')+' a '+ayudaEsc(vix.latest||'s/d')+'; última revisión '+ayudaEsc(vix.checked_at||'s/d')+'.</li><li>VXO: '+ayudaEnlace('https://fred.stlouisfed.org/series/VXOCLS','FRED · VXOCLS, fuente Cboe')+' · cobertura '+ayudaEsc(vxo.from||'s/d')+' a '+ayudaEsc(vxo.latest||'s/d')+'; última revisión '+ayudaEsc(vxo.checked_at||'s/d')+'.</li><li>Retorno del S&amp;P 500: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · ^GSPC y SPY')+'; dividendos históricos previos a 1993: Shiller Data; metodología neta al 65% de distribuciones.</li></ul>';
   }
   if(n===5){
     const url=BF&&BF.fuente?BF.fuente:'https://www.berkshirehathaway.com/reports.html';
@@ -7084,7 +7241,7 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'modelo'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',8:'volatilidad',7:'modelo'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
@@ -7131,7 +7288,7 @@ function programarComparativaVisible(redibujar=true){
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,4,5,6,7]){
+  for(const i of [1,2,4,5,6,7,8]){
     const activo=i===n,boton=$('nav'+i),panel=$('p'+i);
     panel.hidden=!activo;
     panel.style.removeProperty('display');
@@ -7169,6 +7326,7 @@ function show(n,actualizarUrl=true){
     requestAnimationFrame(resizeSPX);
   }));
   else if(n===7)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab===7)renderModeloBrecha();}));
+  else if(n===8)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab===8)renderVolatilidad();}));
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
 // Un solo manejador mantiene activas las pantallas disponibles.
@@ -7593,6 +7751,135 @@ function renderModeloBrecha(){
 }
 function redimensionarModelo(){for(const id of ['modeloChart1','modeloChart2','modeloChart3']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e);}catch(err){}}}
 $('modeloModo').addEventListener('change',()=>{if(tab===7)renderModeloBrecha();});
+
+
+const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
+const VOL_UMBRALES=[20,30,40,50,60,70,80];
+const VOL_TRAMOS=[{label:'< 15',min:-Infinity,max:15},{label:'15–20',min:15,max:20},{label:'20–30',min:20,max:30},{label:'30–40',min:30,max:40},{label:'40–50',min:40,max:50},{label:'50–60',min:50,max:60},{label:'60–70',min:60,max:70},{label:'70–80',min:70,max:80},{label:'≥ 80',min:80,max:Infinity}];
+let volSeriesActiva='vix',volMuestras=[],volMercado=[],volInicializado=false;
+const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
+const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+const volFecha=s=>s?String(s).split('-').reverse().join('/'):'s/d';
+function volConstruirRetornoTotal(){
+ const diarios=(SPX.daily_price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const spy=PX&&PX.a&&PX.a.SPY,fechas=PX&&Array.isArray(PX.f)?PX.f:[],spyMap=new Map();
+ if(spy&&Array.isArray(spy.v))for(let i=0;i<spy.v.length;i++){const f=fechas[Number(spy.s||0)+i],v=Number(spy.v[i]);if(f&&Number.isFinite(v)&&v>0)spyMap.set(f,v);}
+ const rendimientos=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.dividend_yield_pct))&&Number(r.dividend_yield_pct)>=0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ let j=-1,ultimoYield=null,nivel=100,anteriorSPY=null;const salida=[];
+ for(let i=0;i<diarios.length;i++){
+  const fila=diarios[i],fecha=fila.date,precio=Number(fila.price);
+  while(j+1<rendimientos.length&&rendimientos[j+1].date<fecha){j++;ultimoYield=Number(rendimientos[j].dividend_yield_pct);}
+  if(i>0){
+   const previo=Number(diarios[i-1].price);let factor=precio/previo;const spyValue=spyMap.get(fecha);
+   if(fecha>='1993-01-01'&&Number.isFinite(spyValue)&&Number.isFinite(anteriorSPY)&&anteriorSPY>0)factor=spyValue/anteriorSPY;
+   else if(fecha<'1993-01-01'&&Number.isFinite(ultimoYield)&&ultimoYield>=0)factor*=1+(ultimoYield/100)*0.65/252;
+   if(!Number.isFinite(factor)||factor<=0)continue;nivel*=factor;
+  }
+  const spyValue=spyMap.get(fecha);if(Number.isFinite(spyValue)&&spyValue>0)anteriorSPY=spyValue;
+  salida.push({date:fecha,index:salida.length,level:nivel,price:precio});
+ }
+ return salida;
+}
+function volMediana(valores){if(!valores.length)return null;const a=valores.slice().sort((x,y)=>x-y),m=(a.length-1)/2,lo=Math.floor(m);return(a[lo]+a[Math.ceil(m)])/2;}
+function volResumen(filas){
+ const validas=filas.filter(x=>Number.isFinite(x.ret));if(!validas.length)return{avg:null,median:null,positive:null,worst:null,n:0,episodes:0,episodeAvg:null};
+ const valores=validas.map(x=>x.ret),episodios=[];
+ for(const x of validas){const ultimo=episodios.at(-1);if(!ultimo||x.i-ultimo.last>=63)episodios.push({first:x,last:x.i});else ultimo.last=x.i;}
+ const reps=episodios.map(e=>e.first.ret).filter(Number.isFinite);
+ return{avg:valores.reduce((a,b)=>a+b,0)/valores.length,median:volMediana(valores),positive:valores.filter(v=>v>0).length/valores.length*100,worst:Math.min(...valores),n:valores.length,episodes:reps.length,episodeAvg:reps.length?reps.reduce((a,b)=>a+b,0)/reps.length:null};
+}
+function volMuestraGrupo(muestras,selector,horizonte){
+ const filas=[];for(const m of muestras){if(!selector(m.value))continue;const ret=m.returns[horizonte];if(Number.isFinite(ret))filas.push({i:m.index,ret});}return volResumen(filas);
+}
+function volMuestrasPorHorizonte(){
+ const serie=VOL&&VOL.series&&VOL.series[volSeriesActiva]||[],indice=volMercado.length?new Map(volMercado.map((r,i)=>[r.date,i])):new Map(),items=[];
+ for(const f of serie){const i=indice.get(f.date);if(i===undefined)continue;const returns={};for(const h of VOL_HORIZONTES){const destino=volMercado[i+h.n];returns[h.n]=destino?((destino.level/volMercado[i].level)-1)*100:NaN;}items.push({date:f.date,value:Number(f.value),index:i,returns});}
+ return items;
+}
+function volColor(v){return v===null||!Number.isFinite(v)?'vol-neutral':v>0.000001?'vol-positive':v< -0.000001?'vol-negative':'vol-neutral';}
+function volTituloEstadistica(s){return'Mediana: '+volFmt(s.median)+' · Positivos: '+volFmt(s.positive)+' · Peor: '+volFmt(s.worst)+' · n: '+s.n+' · Episodios: '+s.episodes+' · Promedio por episodio: '+volFmt(s.episodeAvg);}
+function volCelda(s){if(!s||s.avg===null)return'<td class="vol-neutral" title="Sin horizonte completo">—</td>';return'<td class="'+volColor(s.avg)+'" title="'+volTituloEstadistica(s)+'">'+volFmt(s.avg)+' <small>('+s.n+')</small></td>';}
+function volActualizarTablaPrincipal(){
+ const u=Number($('volThreshold').value),ths=VOL_HORIZONTES.map(h=>'<th>'+h.label+'</th>').join(''),altos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v>=u,h.n)),bajos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v<u,h.n));
+ const dif=altos.map((a,i)=>({avg:a.avg!==null&&bajos[i].avg!==null?a.avg-bajos[i].avg:null,n:a.n+bajos[i].n,median:null,positive:null,worst:null,episodes:a.episodes+bajos[i].episodes,episodeAvg:a.episodeAvg!==null&&bajos[i].episodeAvg!==null?a.episodeAvg-bajos[i].episodeAvg:null}));
+ $('volMainTitle').textContent=volSeriesActiva.toUpperCase()+' '+u+' · elevado frente a bajo';
+ $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada ≥ '+u+'</td>'+altos.map(volCelda).join('')+'</tr><tr><td>Volatilidad baja < '+u+'</td>'+bajos.map(volCelda).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map(volCelda).join('')+'</tr></tbody>';
+ volDibujarDiferencial(dif);
+}
+function volDibujarDiferencial(dif){
+ const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
+ Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n,r.episodes,r.episodeAvg]),hovertemplate:'%{x}<br>Diferencial: %{y:.1f}%<br>n total: %{customdata[0]}<br>Episodios aprox.: %{customdata[1]}<br>Diferencial por episodio: %{customdata[2]:.1f}%<extra></extra>'}],{
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:42,r:8,t:8,b:42},
+  xaxis:{tickfont:{size:8},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Puntos porcentuales',font:{size:9}},ticksuffix:'%',tickfont:{size:9},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
+  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:10}}
+ },{displayModeBar:false,responsive:true});
+}
+function volActualizarHeatmap(){
+ const z=[],custom=[];
+ for(const t of VOL_UMBRALES){
+  const row=[],details=[];
+  for(const h of VOL_HORIZONTES){
+   const a=volMuestraGrupo(volMuestras,v=>v>=t,h.n),b=volMuestraGrupo(volMuestras,v=>v<t,h.n);
+   row.push(a.avg!==null&&b.avg!==null?a.avg-b.avg:null);
+   details.push([a.n,b.n,a.episodes,b.episodes,a.episodeAvg,b.episodeAvg]);
+  }
+  z.push(row);custom.push(details);
+ }
+ Plotly.react('volHeatmap',[{type:'heatmap',x:VOL_HORIZONTES.map(h=>h.label),y:VOL_UMBRALES.map(x=>'≥ '+x),z,customdata:custom,zmid:0,colorscale:[[0,'#A94D58'],[.5,'#292331'],[1,'#258A60']],showscale:true,colorbar:{title:{text:'pp',font:{size:9}},tickfont:{size:8},thickness:8,len:.85},
+  hovertemplate:'Umbral %{y} · %{x}<br>Diferencial: %{z:.1f} pp<br>n elevado: %{customdata[0]} · n bajo: %{customdata[1]}<br>Episodios: %{customdata[2]} / %{customdata[3]}<br>Promedio por episodio: %{customdata[4]:.1f}% / %{customdata[5]:.1f}%<extra></extra>'}],{
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:9},margin:{l:58,r:42,t:4,b:42},
+  xaxis:{showgrid:false,tickfont:{size:8},tickangle:-24},yaxis:{autorange:'reversed',showgrid:false,tickfont:{size:9},title:{text:'Umbral',font:{size:9}}}
+ },{displayModeBar:false,responsive:true});
+}
+function volActualizarTramos(){
+ const h=Number($('volHeatHorizon').value);
+ const rows=VOL_TRAMOS.map(t=>{const s=volMuestraGrupo(volMuestras,v=>v>=t.min&&v<t.max,h);return'<tr><td>'+t.label+'</td><td class="'+volColor(s.avg)+'" title="'+volTituloEstadistica(s)+'">'+volFmt(s.avg)+'</td><td>'+volFmt(s.median)+'</td><td>'+volFmt(s.positive)+'</td><td>'+volFmt(s.worst)+'</td><td>'+s.n+'</td><td>'+s.episodes+'</td></tr>';}).join('');
+ $('volBucketsTable').innerHTML='<thead><tr><th>VIX</th><th>Media</th><th>Mediana</th><th>Positivos</th><th>Peor</th><th>n</th><th>Episodios</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+function volDibujarSerie(){
+ const serie=VOL.series[volSeriesActiva]||[],u=Number($('volThreshold').value);
+ if(!serie.length){$('volChart').innerHTML='';$('volCoverage').textContent='Sin datos';return;}
+ const shapes=[];let inicio=null,previo=null;
+ for(const f of serie){const alto=Number(f.value)>=u;if(alto&&!inicio)inicio=f.date;if(!alto&&inicio){shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:previo,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});inicio=null;}previo=f.date;}
+ if(inicio)shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:serie.at(-1).date,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});
+ const trazas=[{type:'scatter',mode:'lines',x:serie.map(r=>r.date),y:serie.map(r=>Number(r.value)),name:volSeriesActiva.toUpperCase(),line:{color:'#BE82FF',width:1.5},hovertemplate:'%{x|%d/%m/%Y}<br>'+volSeriesActiva.toUpperCase()+': %{y:.1f}<extra></extra>'}];
+ if($('volShowSPX').checked&&volMercado.length){const mapa=new Map(volMercado.map(r=>[r.date,r.price])),line=serie.map(r=>({date:r.date,value:mapa.get(r.date)})).filter(r=>Number.isFinite(r.value));if(line.length)trazas.push({type:'scatter',mode:'lines',x:line.map(r=>r.date),y:line.map(r=>r.value),name:'S&P 500 · precio',yaxis:'y2',line:{color:'#F0F0E8',width:1.2},hovertemplate:'%{x|%d/%m/%Y}<br>S&P 500: %{y:,.0f}<extra></extra>'});}
+ Plotly.react('volChart',trazas,{
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:42,r:($('volShowSPX').checked?58:12),t:8,b:28},
+  xaxis:{type:'date',showgrid:false,tickfont:{size:8},zeroline:false},yaxis:{title:{text:volSeriesActiva.toUpperCase(),font:{size:9}},showgrid:true,gridcolor:'#342B40',tickfont:{size:8},rangemode:'tozero'},
+  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:9}},tickfont:{size:8}},
+  shapes:shapes.concat([{type:'line',xref:'paper',x0:0,x1:1,yref:'y',y0:u,y1:u,line:{color:'#FF50A0',width:1.4,dash:'dash'}}]),
+  legend:{orientation:'h',x:0,y:1.13,font:{size:8}},hovermode:'x unified',showlegend:true
+ },{displayModeBar:false,responsive:true});
+ $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · '+serie.filter(r=>Number(r.value)>=u).length.toLocaleString('en-US')+' sobre umbral';
+}
+function renderVolatilidad(){
+ const error=$('volError'),fuente=VOL.sources&&VOL.sources[volSeriesActiva]||{},serie=VOL.series&&VOL.series[volSeriesActiva]||[];
+ error.hidden=true;error.textContent='';
+ if(!volMercado.length)volMercado=volConstruirRetornoTotal();
+ if(!serie.length||!volMercado.length){
+  error.hidden=false;error.textContent=fuente.error?'No se pudo actualizar '+volSeriesActiva.toUpperCase()+'. Se conserva el último histórico validado, si existe. '+fuente.error:'Todavía no hay un histórico de '+volSeriesActiva.toUpperCase()+' incorporado al conjunto publicado. La actualización automática descargará la serie completa.';
+  $('volCoverage').textContent='Datos no disponibles';$('volChart').innerHTML='';$('volDiffChart').innerHTML='';$('volHeatmap').innerHTML='';$('volMainTable').innerHTML='';$('volBucketsTable').innerHTML='';return;
+ }
+ volMuestras=volMuestrasPorHorizonte();
+ const ultimaVIX=(VOL.series.vix||[]).at(-1),esVIX=volSeriesActiva==='vix';
+ if(!volInicializado){$('volThreshold').value=String(esVIX&&ultimaVIX?Math.round(ultimaVIX.value):50);$('volThresholdRange').value=$('volThreshold').value;volInicializado=true;}
+ $('volCurrent').disabled=!esVIX||!ultimaVIX;$('volCurrent').textContent=esVIX?'Volver al VIX actual':'VXO sin dato actual';
+ $('volLatest').textContent=esVIX&&ultimaVIX?'Último VIX '+volFmtNum(ultimaVIX.value)+' · '+volFecha(ultimaVIX.date):'VXO discontinuado · último cierre '+volFecha(serie.at(-1).date);
+ $('volSubtitle').textContent=volSeriesActiva.toUpperCase()+' · '+(esVIX?'metodología actual sobre opciones del S&P 500':'metodología original sobre opciones del S&P 100')+' · '+volMercado[0].date.slice(0,4)+'–'+volMercado.at(-1).date.slice(0,4);
+ volDibujarSerie();volActualizarTablaPrincipal();volActualizarHeatmap();volActualizarTramos();
+}
+function volCambiarUmbral(valor){
+ const n=Math.max(1,Math.min(100,Math.round(Number(valor)||1)));$('volThreshold').value=String(n);$('volThresholdRange').value=String(n);
+ if(!volMuestras.length)return;volDibujarSerie();volActualizarTablaPrincipal();volActualizarHeatmap();volActualizarTramos();
+}
+function redimensionarVolatilidad(){if(tab!==8||typeof Plotly==='undefined'||!Plotly.Plots)return;for(const id of ['volChart','volDiffChart','volHeatmap']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e)}catch(error){console.warn('No se pudo redimensionar '+id,error);}}}
+$('volSeries').addEventListener('change',()=>{volSeriesActiva=$('volSeries').value;volInicializado=false;renderVolatilidad();});
+$('volThreshold').addEventListener('input',e=>volCambiarUmbral(e.target.value));
+$('volThresholdRange').addEventListener('input',e=>volCambiarUmbral(e.target.value));
+$('volCurrent').addEventListener('click',()=>{const ultima=(VOL.series.vix||[]).at(-1);if(!ultima)return;$('volSeries').value='vix';volSeriesActiva='vix';volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
+$('volShowSPX').addEventListener('change',()=>{if(tab===8)volDibujarSerie();});
+$('volHeatHorizon').addEventListener('change',()=>{volActualizarTramos();});
 
 function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
@@ -8102,6 +8389,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
   if(tab===6)resizeSPX();
   if(tab===7)redimensionarModelo();
+  if(tab===8)redimensionarVolatilidad();
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
@@ -11332,6 +11620,7 @@ def renderizar_payload(payload, guardar_publico=False):
 
     # Un único payload canónico para GitHub Pages y el caché del generador.
     payload_web = dict(payload)
+    payload_web.setdefault("VOL", {"version": 1, "series": {"vix": [], "vxo": []}, "sources": {}, "errors": []})
     payload_web["meta"] = meta_ui
     payload_web["AYUDA_FUENTES"] = datos_fuentes_ayuda(payload.get("fechas", ""))
     payload_web["CITAS_BUFFETT"] = leer_citas_buffett()
@@ -11517,6 +11806,7 @@ def construir_desde_cache():
     # El directorio oficial vigente prevalece sobre el caché, incluso al reconstruir solo la interfaz.
     datos["ir"].update({ticker: url for ticker, url in IR_OFICIALES.items() if ticker in universo_ir})
     payload["D"] = datos
+    payload.setdefault("VOL", {"version": 1, "series": {"vix": [], "vxo": []}, "sources": {}, "errors": []})
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
     migrar_px_a_retorno_neto(payload.get("PX"))
@@ -11603,6 +11893,7 @@ async def construir():
     loop = asyncio.get_running_loop()
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
+    tarea_volatilidad = loop.run_in_executor(None, actualizar_historico_volatilidad, cache_previo.get("VOL"), True)
     S = proc_spy(raw["spy"])
     if raw.get("qqq") is None:
         raise RuntimeError("QQQ · Invesco: no se obtuvo una captura oficial actual. No se publica el caché anterior; se reintentará en la próxima ejecución. " + str(raw.get("qqq_err") or "Sin detalle del proveedor."))
@@ -11639,6 +11930,7 @@ async def construir():
     try: PX = await asyncio.get_running_loop().run_in_executor(None, bajar_precios, tks, nombres, extras)
     except Exception as e: PX = {"err": str(e)[:160]}
     SPX = await tarea_sp500
+    VOL = await tarea_volatilidad
     cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
     exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
     fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), "Posiciones diarias oficiales") +
@@ -11752,7 +12044,7 @@ async def construir():
         fuentes=fuentes,
         otro=(Otro_activo or "").strip().upper(),
     )
-    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, SPX=SPX, fechas=fechas,
+    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, SPX=SPX, VOL=VOL, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
                     subs=subs_h, titulo_privados=titulo_privados)
     guardar_cache(payload)

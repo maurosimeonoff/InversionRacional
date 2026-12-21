@@ -3567,7 +3567,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '", source)
         self.assertIn("panel.hidden=!activo;", source)
         self.assertIn("panel.style.removeProperty('display');", source)
-        for panel in ("p1", "p2", "p4", "p5", "p6", "p7"):
+        for panel in ("p1", "p2", "p4", "p5", "p6", "p7", "p8"):
             self.assertIn(f"#w #{panel}[hidden]", source)
         self.assertIn("{display:none!important}", source)
         self.assertIn("#w #p5{display:flex;flex-direction:column;min-height:0;overflow:hidden}", source)
@@ -3887,7 +3887,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("<b>Igual</b>", source)
         self.assertIn("Base 100 compara el crecimiento desde un inicio común.", source)
         self.assertNotIn("CAGR", source)
-        for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500", "Modelo"):
+        for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500", "Volatilidad", "Modelo"):
             self.assertIn("titulo:'" + screen + "'", source)
         self.assertIn("overflow:hidden", source)
         self.assertIn("grid-template-rows:repeat(4,max-content)", source)

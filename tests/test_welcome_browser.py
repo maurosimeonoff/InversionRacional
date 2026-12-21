@@ -543,6 +543,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             ("nav1", "Cartera"),
             ("nav2", "Comparativa"),
             ("nav6", "Ganancias del S&P 500"),
+            ("nav8", "Volatilidad"),
             ("nav7", "Modelo"),
             ("nav5", "Resultados de Berkshire Hathaway"),
             ("nav4", "Privados"),
@@ -2247,6 +2248,26 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertFalse(page.locator("#modeloError").is_visible())
 
+
+
+    def test_volatilidad_pantalla_y_umbral_dinamico(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav8").click()
+        page.wait_for_function("() => document.getElementById('volThreshold') && !document.getElementById('p8').hidden")
+        controles = page.evaluate("""() => ['volSeries','volThreshold','volThresholdRange','volCurrent','volShowSPX','volHeatHorizon'].every(id => !!document.getElementById(id))""")
+        self.assertTrue(controles)
+        if page.locator("#volError").is_visible():
+            self.assertIn("histórico", page.locator("#volError").inner_text().lower())
+            return
+        page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout")
+        antes = page.locator("#volMainTable").inner_text()
+        page.locator("#volThreshold").fill("50")
+        page.locator("#volThreshold").press("Tab")
+        despues = page.locator("#volMainTable").inner_text()
+        self.assertNotEqual(antes, despues)
+        self.assertIn("Diferencial", despues)
 
 if __name__ == "__main__":
     unittest.main()
