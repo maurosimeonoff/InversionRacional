@@ -110,7 +110,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("transition:{duration:0}", source)
         self.assertIn("white-space:nowrap!important", source)
         self.assertIn("#w #p6 .spx-card{flex:0 0 auto", source)
-        self.assertIn("margin:{l:50,r:104,t:18,b:30}", source)
+        self.assertIn("margin:{l:50,r:190,t:18,b:30}", source)
         self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
         self.assertIn("toFixed(1)+'\\u00a0años'", source)
         self.assertIn("fmtN(margenActual,0)+'%'", source)
