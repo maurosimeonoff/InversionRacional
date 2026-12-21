@@ -126,6 +126,11 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn("$('tf')", self.source)
 
 
+    def test_concentracion_usa_posiciones_y_muestra_quince_por_defecto(self):
+        source = leer_fuente_actualizar()
+        self.assertIn('id="topN" type="number" min="1" max="536" step="1" value="15"', source)
+        self.assertIn("El '+porcentajeActivos+'% de las posiciones ('+cantidad+' de '+posicionesRows.length+') pondera el '+concentracion+' del peso de la cartera.", source)
+
     def test_cartera_consolidado_izquierda_y_grafico_ponderacion_derecha(self):
         inicio = self.source.index('<section id="p1"')
         fin = self.source.index('<section id="p2"', inicio)
