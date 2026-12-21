@@ -3086,22 +3086,40 @@ VXO_ARCHIVO_URL = "https://cdn.cboe.com/resources/us/indices/vxoarchive.xls"
 
 
 def _parsear_historico_volatilidad(contenido, simbolo):
-    """Normaliza CSV históricos Cboe; la cobertura combinada se valida aparte."""
-    tabla = pd.read_csv(io.StringIO(contenido), dtype=str)
-    columnas = {str(col).strip().lower(): col for col in tabla.columns}
-    fecha_col = next((columnas[k] for k in ("date", "observation_date", "fecha") if k in columnas), None)
-    valor_col = next(
-        (columnas[k] for k in (("close", "vix close") if simbolo == "vix" else
-                               ("vxo", "close", "vxo close", "vxocls", "vxo_cls", "value"))
-         if k in columnas),
-        None,
-    )
+    """Normaliza CSV Cboe aunque incluya BOM o líneas introductorias."""
+    import csv
+    lineas = str(contenido).lstrip("\\ufeff").splitlines()
+    fila_encabezado = None
+    for i, linea in enumerate(lineas[:20]):
+        try:
+            encabezados = [re.sub(r"[^a-z0-9]+", " ", x.strip().lower().lstrip("\\ufeff")).strip()
+                           for x in next(csv.reader([linea]))]
+        except (csv.Error, StopIteration):
+            continue
+        tiene_fecha = any(x == "date" or "date" in x or x == "fecha" for x in encabezados)
+        tiene_cierre = any(x in ("close", "vxo", "vxo close", "vxo cls", "value", "vxo value")
+                           or "close" in x for x in encabezados)
+        if tiene_fecha and tiene_cierre:
+            fila_encabezado = i
+            break
+    if fila_encabezado is None:
+        raise ValueError(f"{simbolo.upper()}: no se encontró encabezado fecha/cierre en CSV Cboe.")
+    tabla = pd.read_csv(io.StringIO("\\n".join(lineas[fila_encabezado:])), dtype=str)
+    columnas = {re.sub(r"[^a-z0-9]+", " ", str(col).strip().lower().lstrip("\\ufeff")).strip(): col
+                for col in tabla.columns}
+    fecha_col = next((col for nombre, col in columnas.items()
+                      if nombre == "date" or "date" in nombre or nombre == "fecha"), None)
+    prioridad = (("close", "vix close") if simbolo == "vix" else
+                 ("close", "vxo", "vxo close", "vxo cls", "vxo value", "value", "last"))
+    valor_col = next((columnas[k] for k in prioridad if k in columnas), None)
+    if valor_col is None:
+        valor_col = next((col for nombre, col in columnas.items() if "close" in nombre), None)
     if fecha_col is None or valor_col is None:
-        raise ValueError(f"{simbolo.upper()}: encabezados de fecha/cierre no reconocidos.")
+        raise ValueError(f"{simbolo.upper()}: encabezados de fecha/cierre no reconocidos: {list(columnas)}.")
     fechas_raw = tabla[fecha_col].astype(str).str.strip()
     fechas = (pd.to_datetime(fechas_raw, format="%m/%d/%Y", errors="coerce")
               if simbolo == "vix" else pd.to_datetime(fechas_raw, errors="coerce"))
-    valores = pd.to_numeric(tabla[valor_col].astype(str).str.strip(), errors="coerce")
+    valores = pd.to_numeric(tabla[valor_col].astype(str).str.strip().str.replace(",", "", regex=False), errors="coerce")
     datos = pd.DataFrame({"fecha": fechas, "valor": valores}).dropna()
     datos = datos[(datos["valor"] > 0) & np.isfinite(datos["valor"])]
     if datos.empty:
