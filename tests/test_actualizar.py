@@ -110,7 +110,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("transition:{duration:0}", source)
         self.assertIn("white-space:nowrap!important", source)
         self.assertIn("#w #p6 .spx-card{flex:0 0 auto", source)
-        self.assertIn("margin:{l:50,r:104,t:18,b:30}", source)
+        self.assertIn("margin:{l:50,r:190,t:18,b:30}", source)
         self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
         self.assertIn("toFixed(1)+'\\u00a0años'", source)
         self.assertIn("fmtN(margenActual,0)+'%'", source)
@@ -2804,7 +2804,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function spxSerieVariacionSemanas(n)", source)
         self.assertIn("const prices=spxSeriePrecioSemanal().filter", source)
         self.assertIn("spxMaxSemanasVariacion()", source)
-        self.assertIn("N se limita a la cantidad de semanas con cierre de mercado disponibles", source)
+        self.assertIn("return Math.max(1,spxSeriePrecioSemanal().length-1);", source)
+        self.assertIn("semanas.max=String(max)", source)
         self.assertNotIn("N cuenta ruedas de negociación", source)
         self.assertNotIn("spxNormalizarRuedasVariacion", source)
         self.assertIn("Cantidad de semanas para la variación del precio del índice S&P 500", source)
@@ -3689,7 +3690,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('cron: "45 21 * * *"', workflow)
         self.assertIn('cron: "15 3 * * *"', workflow)
         self.assertIn('cron: "15 9 * * *"', workflow)
-        self.assertIn('ruedas = 0 if campo in ("spy_efectiva", "qqq_efectiva")', workflow)
+        self.assertIn('ruedas = 0 if campo == "spy_efectiva" else 5 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
@@ -4277,7 +4278,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertNotIn('value="1y"', source)
         self.assertNotIn('value="5y"', source)
         self.assertNotIn('value="10y"', source)
-        self.assertIn("const candidatos=[],tenores=['tbill3m']", source)
+        self.assertIn("const mercado=spxPrepararMercado('tbill3m',precios)", source)
+        self.assertIn("const serie=spxPrepararEventos('tbill3m',true,parametros.earningsMode)", source)
         self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
         self.assertIn("spxPrepararMercado('tbill3m',pricesBT)", source)
         self.assertIn("spxEficienciaRelativa", source)
@@ -4285,7 +4287,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Letra del Tesoro de Estados Unidos a 3 meses", source)
         self.assertIn('"tbill3m_pct": "DTB3"', source)
         self.assertNotIn('id="spxShowProjection"', source)
-        self.assertIn("const candidatos=[],tenores=['tbill3m']", source)
+        self.assertIn("const mercado=spxPrepararMercado('tbill3m',precios)", source)
+        self.assertIn("const serie=spxPrepararEventos('tbill3m',true,parametros.earningsMode)", source)
         self.assertNotIn("La estrategia mantiene SPY por defecto", source)
 
 
