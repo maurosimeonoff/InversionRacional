@@ -1,1 +1,1 @@
-Reintento con respaldo en ambos CDN oficiales Cboe y diagnóstico de fuentes VXO.
+Reintento: parser VXO tolerante a BOM/encabezados y xlrd 2.0.2.
