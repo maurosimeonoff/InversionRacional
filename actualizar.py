@@ -7763,7 +7763,7 @@ function volBucketsConstruir(muestras,modo){
  }
  return grupos;
 }
-function volBucketsEstadistica(filas,horizonte){return volResumen(filas.map(m=>({i:m.index,ret:m.returns[horizonte]})));}
+function volBucketsEstadistica(filas,horizonte){const v=filas.map(m=>m.returns[horizonte]).filter(Number.isFinite);return{avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,n:v.length};}
 function volActualizarGrupos(){
  const modo=$('volBucketMode')?.value||'absolute',h=Number($('volBucketHorizon')?.value||252);
  const grupos=volBucketsConstruir(volMuestras,modo),total=volMuestras.length;
