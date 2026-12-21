@@ -8192,7 +8192,7 @@ function renderSPXEfficiency(){
  const cruces=spxFiltrarSenalesVariacion(crucesBase,spxSerieVariacionSemanas(p.rollingN),spxUmbralVariacion(p));
  const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
- if(!r){nodo.innerHTML='<div><span>Ventaja compuesta vs. SPY</span><b>s/d</b></div>';return;}
+ if(!r){nodo.innerHTML='<div><span>Δ patrimonio vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
  const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPatrimonio(x.resultado.diferencialAcumulado)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
  const delta=Number(r.diferencialAcumulado),nota='Diferencia de patrimonio final en USD por cada USD 100 iniciales; no anualizada.';
