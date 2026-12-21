@@ -2970,6 +2970,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-toolbar label{display:inline-flex;align-items:center;gap:5px;font-weight:650}
 #w #p8 .vol-toolbar select,#w #p8 .vol-toolbar input[type=number]{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 6px;font:600 11px Inter,system-ui,sans-serif}
 #w #p8 #volThreshold{width:54px}
+#w #p8 #volThresholdShare{color:#D5B5F2;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #w #p8 #volThresholdRange{width:clamp(85px,11vw,150px);accent-color:#BE82FF}
 #w #p8 .vol-toolbar button{border:1px solid #493653;background:#21182B;color:#E9D8FA;border-radius:6px;padding:5px 9px;font:650 10px Inter,system-ui,sans-serif;cursor:pointer}
 #w #p8 .vol-toolbar button:disabled{opacity:.4;cursor:not-allowed}
@@ -5365,6 +5366,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label>Umbral <input id="volThreshold" type="number" min="1" max="100" step="1" value="20"></label>
   <input id="volThresholdRange" type="range" min="1" max="100" step="1" value="20" aria-label="Deslizador del umbral de volatilidad">
   <button id="volCurrent" type="button">Volver al VIX actual</button>
+  <span id="volThresholdShare" aria-live="polite"></span>
   <label class="vol-check"><input id="volShowSPX" type="checkbox"> S&amp;P 500 en eje derecho</label>
   <span id="volLatest" aria-live="polite"></span>
  </div>
@@ -5574,10 +5576,10 @@ const AYUDA_PANTALLAS={
   },
   8:{
     titulo:'Volatilidad',
-    bajada:'Retorno total neto futuro del S&amp;P 500 condicionado por el nivel de volatilidad.',
-    para:'<ul><li>Se utiliza exclusivamente el VIX oficial de Cboe, con un único umbral dinámico inicializado en el último cierre disponible. Podés editarlo o volver al valor actual.</li><li>Se compara la media del retorno futuro cuando el VIX está elevado (≥ umbral) frente a cuando está bajo (&lt; umbral).</li></ul>',
-    lectura:'<ul><li>La tabla muestra solamente los promedios de ambos grupos y su diferencial para cada horizonte. El gráfico resume ese diferencial; no enumera umbrales fijos ni episodios individuales.</li><li>El porcentaje junto al gráfico usa todos los cierres VIX disponibles; el <b>n</b> de cada horizonte incluye solo retornos completos. Las ventanas futuras se superponen y no son observaciones independientes.</li></ul>',
-    premisas:'<ul><li>El VIX conserva su serie histórica oficial desde 1990, sin empalmes con otros índices de volatilidad.</li><li>Se usa retorno total neto de SPY, con retención fiscal modelada del 35%. El umbral separa observaciones históricas; no constituye por sí solo una señal de compra o venta.</li></ul>'
+    bajada:'Compará el retorno futuro del S&amp;P 500 según el nivel observado del VIX.',
+    para:'<ul><li>Se utiliza exclusivamente el VIX oficial de Cboe. El umbral se inicia en el último cierre disponible y podés editarlo o volver al valor actual.</li><li>Junto al control se informa qué porcentaje de los cierres VIX quedó en volatilidad elevada, con cantidad y total de observaciones. Elevada significa VIX igual o superior al umbral.</li></ul>',
+    lectura:'<ul><li>La tabla compara los promedios del retorno futuro neto cuando el VIX está elevado y bajo, y muestra su diferencial. No enumera umbrales fijos ni episodios individuales.</li><li>El análisis exige fechas coincidentes de VIX y S&amp;P 500. Los precios se cortan en el último cierre oficial del VIX para excluir sesiones parciales posteriores. El <b>n</b> de cada horizonte incluye solo retornos completos; las ventanas se superponen y no son observaciones independientes.</li></ul>',
+    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990 y no se empalma con otros índices de volatilidad. El histórico 1979–1989 corresponde solo al precio del S&amp;P 500, no al VIX.</li><li>Se usa retorno total neto del S&amp;P 500, con una retención supuesta del 35% sobre distribuciones. El umbral describe la muestra histórica; no constituye por sí solo una señal de compra o venta.</li></ul>'
   },
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -7664,10 +7666,11 @@ conectarControlesSPX();
 const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const volSeriesActiva='vix';let volMuestras=[],volMercado=[],volInicializado=false;
 const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
-const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 const volFecha=s=>s?String(s).split('-').reverse().join('/'):'s/d';
 function volConstruirRetornoTotal(){
- const diarios=(SPX.daily_price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const ultimoCierreVIX=(VOL?.series?.vix||[]).at(-1)?.date||null;
+ const diarios=(SPX.daily_price_series||[]).filter(r=>r&&r.date&&(!ultimoCierreVIX||r.date<=ultimoCierreVIX)&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
  const spy=PX&&PX.a&&PX.a.SPY,fechas=PX&&Array.isArray(PX.f)?PX.f:[],spyMap=new Map();
  if(spy&&Array.isArray(spy.v))for(let i=0;i<spy.v.length;i++){const f=fechas[Number(spy.s||0)+i],v=Number(spy.v[i]);if(f&&Number.isFinite(v)&&v>0)spyMap.set(f,v);}
  const rendimientos=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.dividend_yield_pct))&&Number(r.dividend_yield_pct)>=0).slice().sort((a,b)=>a.date.localeCompare(b.date));
@@ -7705,7 +7708,14 @@ function volMuestrasPorHorizonte(){
 function volColor(v){return v===null||!Number.isFinite(v)?'vol-neutral':v>0.000001?'vol-positive':v< -0.000001?'vol-negative':'vol-neutral';}
 function volTituloEstadistica(s){return'Mediana: '+volFmt(s.median)+' · Positivos: '+volFmt(s.positive)+' · Peor: '+volFmt(s.worst)+' · n: '+s.n+' · Episodios: '+s.episodes+' · Promedio por episodio: '+volFmt(s.episodeAvg);}
 function volCelda(s){if(!s||s.avg===null)return'<td class="vol-neutral" title="Sin horizonte completo">—</td>';return'<td class="'+volColor(s.avg)+'" title="'+volTituloEstadistica(s)+'">'+volFmt(s.avg)+' <small>('+s.n+')</small></td>';}
+function volActualizarFrecuencia(){
+ const serie=VOL?.series?.vix||[],u=Number($('volThreshold').value),total=serie.length;
+ const conteo=serie.filter(r=>Number(r.value)>=u).length,porcentaje=total?conteo/total*100:NaN;
+ const nodo=$('volThresholdShare');
+ if(nodo)nodo.textContent=total?'VIX ≥ '+u+' · '+volFmt(porcentaje)+' del tiempo observado ('+conteo.toLocaleString('en-US')+'/'+total.toLocaleString('en-US')+' cierres)':'Frecuencia no disponible';
+}
 function volActualizarTablaPrincipal(){
+ volActualizarFrecuencia();
  const u=Number($('volThreshold').value),ths=VOL_HORIZONTES.map(h=>'<th>'+h.label+'</th>').join(''),altos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v>=u,h.n)),bajos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v<u,h.n));
  const dif=altos.map((a,i)=>({avg:a.avg!==null&&bajos[i].avg!==null?a.avg-bajos[i].avg:null,n:a.n+bajos[i].n,median:null,positive:null,worst:null,episodes:a.episodes+bajos[i].episodes,episodeAvg:a.episodeAvg!==null&&bajos[i].episodeAvg!==null?a.episodeAvg-bajos[i].episodeAvg:null}));
  $('volMainTitle').textContent=volSeriesActiva.toUpperCase()+' '+u+' · elevado frente a bajo';
@@ -7736,7 +7746,7 @@ function volDibujarSerie(){
   legend:{orientation:'h',x:0,y:1.13,font:{size:8}},hovermode:'x unified',showlegend:true
  },{displayModeBar:false,responsive:true});
  const sobre=serie.filter(r=>Number(r.value)>=u).length,pct=serie.length?sobre/serie.length*100:0;
- $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · VIX ≥ '+u+': '+pct.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'% de los cierres ('+sobre.toLocaleString('en-US')+'/'+serie.length.toLocaleString('en-US')+')';
+ $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres VIX · '+volMuestras.length.toLocaleString('en-US')+' con S&P 500';
 }
 function renderVolatilidad(){
  const error=$('volError'),fuente=VOL.sources&&VOL.sources.vix||{},serie=VOL.series&&VOL.series.vix||[];

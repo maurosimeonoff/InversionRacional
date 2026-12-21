@@ -5315,6 +5315,23 @@ class VigenciaHoldingsTests(unittest.TestCase):
 
 
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX close boundaries")
+    def test_volatilidad_limita_precios_al_ultimo_cierre_vix(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function volConstruirRetornoTotal(){")
+        fin = source.index("\\nfunction volMediana", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const VOL={series:{vix:[{date:'2026-12-18',value:20}]}};"
+            "const SPX={daily_price_series:[{date:'2026-12-18',price:100},{date:'2026-12-21',price:110}],price_series:[]};"
+            "const PX={a:{},f:[]};\\n"
+            + funcion
+            + "\\nconsole.log(JSON.stringify(volConstruirRetornoTotal().map(x=>x.date)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), ["2026-12-18"])
+
+
     def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):
         with self.assertRaisesRegex(RuntimeError, "Histórico VIX incompleto"):
             app.validar_historico_volatilidad({})

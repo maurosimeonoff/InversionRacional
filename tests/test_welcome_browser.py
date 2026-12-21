@@ -2177,14 +2177,15 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout",timeout=30000)
         datos=page.evaluate("""() => {
             const cobertura=document.getElementById('volCoverage').textContent;
-            const n=cobertura.match(/· ([\\d,]+) cierres · VIX ≥/);
+            const n=cobertura.match(/· ([\\d,]+) cierres VIX · ([\\d,]+) con S&P 500/);
             const ultimo=document.getElementById('volLatest').textContent.match(/Último VIX ([\\d,.]+)/);
-            return {n:n?Number(n[1].replace(/,/g,'')):0,actual:ultimo?Math.round(Number(ultimo[1].replace(/,/g,''))):NaN,
+            return {n:n?Number(n[1].replace(/,/g,'')):0,coincidentes:n?Number(n[2].replace(/,/g,'')):0,actual:ultimo?Math.round(Number(ultimo[1].replace(/,/g,''))):NaN,
                 umbral:Number(document.getElementById('volThreshold').value),
                 vixVisible:document.getElementById('volLatest').textContent.includes('Último VIX'),
                 filas:document.querySelectorAll('#volMainTable tbody tr').length};
         }""")
         self.assertGreater(datos["n"],7000,datos)
+        self.assertGreater(datos["coincidentes"],7000,datos)
         self.assertTrue(datos["vixVisible"],datos)
         self.assertEqual(datos["umbral"],datos["actual"],datos)
         self.assertGreaterEqual(datos["filas"],3,datos)
@@ -2195,14 +2196,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertNotEqual(antes,despues)
         self.assertIn("Diferencial",despues)
         frecuencia=page.evaluate("""() => {
-            const c=document.getElementById("volCoverage").textContent;
-            const m=c.match(/VIX ≥ 50: ([\\d.]+)% de los cierres \\(([\\d,]+)\\/([\\d,]+)\\)/);
+            const c=document.getElementById("volThresholdShare").textContent;
+            const m=c.match(/VIX ≥ 50 · ([\\d.]+)% del tiempo observado \\(([\\d,]+)\\/([\\d,]+) cierres\\)/);
             return m?{pct:m[1],sobre:m[2],n:m[3]}:{pct:"",sobre:"",n:""};
         }""")
-        cobertura=page.locator("#volCoverage").inner_text()
+        cobertura=page.locator("#volThresholdShare").inner_text()
         self.assertTrue(frecuencia["pct"],cobertura)
-        self.assertIn("VIX ≥ 50: "+frecuencia["pct"]+"% de los cierres",cobertura)
-        self.assertIn("("+frecuencia["sobre"]+"/"+frecuencia["n"]+")",cobertura)
+        self.assertIn("VIX ≥ 50 · "+frecuencia["pct"]+"% del tiempo observado",cobertura)
+        self.assertIn("("+frecuencia["sobre"]+"/"+frecuencia["n"]+" cierres)",cobertura)
+        self.assertEqual(int(frecuencia["n"].replace(",","")),datos["n"])
+        self.assertAlmostEqual(float(frecuencia["pct"]),round(100*int(frecuencia["sobre"].replace(",",""))/datos["n"],1))
         page.locator("#volCurrent").click()
         self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
 

@@ -29,7 +29,11 @@ El usuario define un único umbral para VIX. Al abrir la pantalla, el valor inic
 
 ## Frecuencia del umbral
 
-Junto al gráfico se informa la cantidad y el porcentaje de cierres VIX iguales o superiores al umbral elegido. El denominador es el total de cierres VIX válidos disponibles en toda la serie histórica, no la submuestra de fechas cuyo retorno futuro ya completó cada horizonte. Por ejemplo, `VIX ≥ 50: 0.8% de los cierres (75/9,341)`. El recuento y el porcentaje se recalculan al modificar el umbral.
+Junto al control del umbral se informa la cantidad y el porcentaje de cierres VIX iguales o superiores al nivel elegido. El denominador es el total de cierres VIX válidos de la serie histórica, no la submuestra de fechas cuyo retorno futuro ya completó cada horizonte. Por ejemplo, `VIX ≥ 50 · 0.8% del tiempo observado (75/9,341 cierres)`. El recuento y el porcentaje se recalculan al modificar el umbral.
+
+## Corte temporal y coincidencia con el S&P 500
+
+La tabla de retornos utiliza únicamente fechas que tienen un cierre oficial tanto de VIX como del S&P 500. La serie de precios del índice se corta en la fecha del último cierre oficial disponible del VIX; no se incorporan cotizaciones posteriores, que podrían corresponder a una sesión parcial o a una fecha todavía no conciliada por Cboe. El encabezado del gráfico distingue la cantidad total de cierres VIX de las fechas coincidentes con el S&P 500.
 
 ## Limitaciones
 
