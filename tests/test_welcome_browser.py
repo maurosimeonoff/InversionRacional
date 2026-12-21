@@ -428,169 +428,110 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(medidas["controles"], medidas)
 
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
-        context, page = self.new_page(freeze_auto=True)
+        context,page=self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
-        page.wait_for_function(
-            "() => document.getElementById('g2')?.data?.some(t => t.name === 'Cobertura') "
-            "&& document.getElementById('g3')?.data?.[0]?.type === 'pie'",
-            timeout=15000,
-        )
-
-        colores = page.evaluate("""() => {
-            const cobertura = document.getElementById('g2');
-            const dona = document.getElementById('g3');
-            const traza = cobertura.data.find(t => t.name === 'Cobertura');
-            return {
-                linea: traza?.line?.color,
-                marcador: traza?.marker?.color,
-                eje: cobertura.layout.yaxis2?.tickfont?.color,
-                titulo: cobertura.layout.yaxis2?.title?.font?.color,
-                macro: dona.data[0]?.textfont?.color
-            };
+        page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?.data?.[0]?.type==='pie'",timeout=15000)
+        datos=page.evaluate("""() => {
+            const gd=document.getElementById('g2'),pie=document.getElementById('g3'),line=gd.data.find(t=>t.name==='Cobertura');
+            return {line:line?.line?.color,marker:line?.marker?.color,axis:gd.layout.yaxis2?.tickfont?.color,
+                titleColor:gd.layout.yaxis2?.title?.font?.color,title:gd.layout.yaxis2?.title?.text,
+                ticks:gd.layout.yaxis2?.ticktext,labelColor:pie.data[0]?.textfont?.color,labelSize:pie.data[0]?.textfont?.size};
         }""")
-        for elemento, color in colores.items():
-            self.assertEqual(color, "#D7B8FF", {**colores, "elemento": elemento})
+        for key in ("line","marker","axis","titleColor","labelColor"):
+            self.assertEqual(datos[key],"#D7B8FF",datos)
+        self.assertEqual(datos["title"],"Cobertura acumulada")
+        self.assertNotIn("(%)",datos["title"])
+        self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
+        self.assertGreaterEqual(datos["labelSize"],11)
+        page.locator("#consolidadoSector").click()
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología')",timeout=5000)
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#D7B8FF")
 
-        # La misma etiqueta lavanda se conserva al alternar a la vista sectorial.
-        page.locator("#drillBack").click()
-        page.wait_for_function(
-            "() => document.getElementById('g3')?.data?.[0]?.labels?.[0] !== 'SPY'",
-            timeout=5000,
-        )
-        sector_color = page.evaluate(
-            "() => document.getElementById('g3').data[0].textfont.color"
-        )
-        self.assertEqual(sector_color, "#D7B8FF")
 
     def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
-        context, page = self.new_page(freeze_auto=True)
+        context,page=self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
-        page.wait_for_function(
-            "() => document.getElementById('g3')?._fullLayout "
-            "&& document.getElementById('g3')?._fullData?.[0]?.type === 'pie'",
-            timeout=15000,
-        )
-
-        def centro():
+        page.wait_for_function("() => document.getElementById('g3')?._fullLayout && document.getElementById('g3')?._fullData?.[0]?.type==='pie'",timeout=15000)
+        def center():
             return page.evaluate("""() => {
-                const gd = document.getElementById('g3');
-                const size = gd?._fullLayout?._size;
-                const domain = gd?._fullData?.[0]?.domain;
-                if (!gd || !size || !domain) return null;
-                const rect = gd.getBoundingClientRect();
-                return {
-                    x: rect.left + size.l + size.w * (domain.x[0] + domain.x[1]) / 2,
-                    y: rect.top + size.t + size.h * (domain.y[0] + domain.y[1]) / 2,
-                    margin: {
-                        l: gd._fullLayout.margin.l,
-                        r: gd._fullLayout.margin.r,
-                        t: gd._fullLayout.margin.t,
-                        b: gd._fullLayout.margin.b,
-                    },
-                };
+                const gd=document.getElementById('g3'),s=gd?._fullLayout?._size,d=gd?._fullData?.[0]?.domain;
+                if(!gd||!s||!d)return null;
+                const r=gd.getBoundingClientRect();
+                return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2,
+                    m:{l:gd._fullLayout.margin.l,r:gd._fullLayout.margin.r,t:gd._fullLayout.margin.t,b:gd._fullLayout.margin.b}};
             }""")
-
-        def etiquetas():
-            return page.evaluate("() => document.getElementById('g3').data[0].labels")
-
-        def comprobar_centro(referencia, nivel):
-            actual = centro()
-            self.assertIsNotNone(actual, f"No se pudo medir el anillo en {nivel}.")
-            self.assertAlmostEqual(actual["x"], referencia["x"], delta=1.0, msg=f"Desplazamiento horizontal en {nivel}.")
-            self.assertAlmostEqual(actual["y"], referencia["y"], delta=1.0, msg=f"Desplazamiento vertical en {nivel}.")
-            self.assertEqual(actual["margin"], referencia["margin"], f"Los márgenes cambiaron en {nivel}.")
-
-        titulo_previo = page.evaluate("""() => {
-            const boton = document.getElementById('drillBack');
-            const titulo = boton.title;
-            boton.click();  // Cancela la transición automática antes de medir el centro.
-            return titulo;
+        def labels():return page.evaluate("() => document.getElementById('g3').data[0].labels")
+        def stable(ref,where):
+            now=center()
+            self.assertIsNotNone(now,where)
+            self.assertAlmostEqual(now["x"],ref["x"],delta=1.0,msg=where)
+            self.assertAlmostEqual(now["y"],ref["y"],delta=1.0,msg=where)
+            self.assertEqual(now["m"],ref["m"],where)
+        self.assertEqual(page.locator("#drillBack").count(),0)
+        ref=center()
+        page.locator("#consolidadoSector").click()
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología')",timeout=5000)
+        stable(ref,"Sector")
+        before=labels()
+        sector=page.evaluate("""() => {
+            const gd=document.getElementById('g3'),names=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
+            const label=gd.data[0].labels.find(x=>names.includes(x));if(!label||!gd.__finClickAction)throw new Error('Sector no seleccionable');gd.__finClickAction({label});return label;
         }""")
-        if titulo_previo.startswith("Ver distribución por sectores"):
-            page.wait_for_function(
-                "() => document.getElementById('g3')?.data?.[0]?.labels?.some(label => "
-                "['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'].includes(label))",
-                timeout=5000,
-            )
-        else:
-            page.wait_for_function(
-                "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3')?.data?.[0]?.labels?.includes(label))",
-                timeout=5000,
-            )
-        macro = page.evaluate(
-            "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3').data[0].labels.includes(label))"
-        )
-        if not macro:
-            page.locator("#drillBack").click()
-            page.wait_for_function(
-                "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3')?.data?.[0]?.labels?.includes(label))",
-                timeout=5000,
-            )
-        referencia = centro()
-        self.assertIsNotNone(referencia, "No se pudo medir el centro inicial del anillo.")
-
-        page.locator("#drillBack").click()
-        page.wait_for_function(
-            "() => document.getElementById('g3')?.data?.[0]?.labels?.some(label => "
-            "['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'].includes(label))",
-            timeout=5000,
-        )
-        comprobar_centro(referencia, "vista por sectores")
-        etiquetas_sector = etiquetas()
-
-        sector = page.evaluate("""() => {
-            const gd = document.getElementById('g3');
-            const sectores = ['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
-            const label = gd.data[0].labels.find(value => sectores.includes(value));
-            if (!label || !gd.__finClickAction) throw new Error('No se encontró un sector seleccionable.');
-            gd.__finClickAction({label});
-            return label;
+        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
+        self.assertEqual(page.locator("#consolidadoSector").get_attribute("aria-pressed"),"true")
+        stable(ref,f"industrias de {sector}")
+        before=labels()
+        industry=page.evaluate("""() => {
+            const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
+            if(!label||!gd.__finClickAction)throw new Error('Industria no seleccionable');gd.__finClickAction({label});return label;
         }""")
-        page.wait_for_function(
-            "(previas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) !== JSON.stringify(previas)",
-            arg=etiquetas_sector,
-            timeout=5000,
-        )
-        comprobar_centro(referencia, f"detalle de {sector}")
-        etiquetas_industria = etiquetas()
+        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
+        self.assertEqual(page.locator("#consolidadoIndustria").get_attribute("aria-pressed"),"true")
+        stable(ref,f"empresas de {industry}")
 
-        industria = page.evaluate("""() => {
-            const gd = document.getElementById('g3');
-            const label = gd.data[0].labels.find(value => value !== 'Resto');
-            if (!label || !gd.__finClickAction) throw new Error('No se encontró una industria seleccionable.');
-            gd.__finClickAction({label});
-            return label;
+        page.locator("#consolidadoIndustria").click()
+        before=labels()
+        industryGlobal=page.evaluate("""() => {
+            const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
+            if(!label||!gd.__finClickAction)throw new Error('Industria global no seleccionable');gd.__finClickAction({label});return label;
         }""")
-        page.wait_for_function(
-            "(previas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) !== JSON.stringify(previas)",
-            arg=etiquetas_industria,
-            timeout=5000,
-        )
-        comprobar_centro(referencia, f"detalle de {industria}")
+        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
+        stable(ref,f"empresas de {industryGlobal}")
 
-        page.locator("#drillBack").click()
-        page.wait_for_function(
-            "(esperadas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) === JSON.stringify(esperadas)",
-            arg=etiquetas_industria,
-            timeout=5000,
-        )
-        comprobar_centro(referencia, "regreso al sector")
-        page.locator("#drillBack").click()
-        page.wait_for_function(
-            "(esperadas) => JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels) === JSON.stringify(esperadas)",
-            arg=etiquetas_sector,
-            timeout=5000,
-        )
-        comprobar_centro(referencia, "regreso a sectores")
-        page.locator("#drillBack").click()
-        page.wait_for_function(
-            "() => ['SPY','QQQ','BRK'].some(label => document.getElementById('g3')?.data?.[0]?.labels?.includes(label))",
-            timeout=5000,
-        )
-        comprobar_centro(referencia, "regreso a macrocartera")
+        page.locator("#consolidadoGlobal").click()
+        page.wait_for_function("() => ['SPY','QQQ','BRK'].some(x=>document.getElementById('g3')?.data?.[0]?.labels?.includes(x))",timeout=5000)
+        self.assertEqual(page.locator("#consolidadoGlobal").get_attribute("aria-pressed"),"true")
+        stable(ref,"Global")
 
+
+    def test_cartera_14_y_22_pulgadas_conserva_proporcion_y_graficos_visibles(self):
+        context,page=self.new_page(viewport={"width":1280,"height":680},freeze_auto=True)
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function("() => document.getElementById('g2')?._fullLayout&&document.getElementById('g3')?._fullLayout",timeout=15000)
+        for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
+            with self.subTest(pantalla=label):
+                page.set_viewport_size({"width":width,"height":height})
+                page.evaluate("() => ['g2','g3'].forEach(id=>{const el=document.getElementById(id);if(el&&window.Plotly)Plotly.Plots.resize(el);})")
+                page.wait_for_timeout(250)
+                m=page.evaluate("""() => {
+                    const box=id=>{const r=document.getElementById(id).getBoundingClientRect();return {w:r.width,h:r.height,right:r.right};};
+                    const g3=box('g3'),g2=box('g2'),c=document.querySelector('#p1 .consolidado-panel').getBoundingClientRect(),p=document.querySelector('#p1 .ponderacion-panel').getBoundingClientRect();
+                    return {g3,g2,ratio:c.width/p.width,v:document.documentElement.clientWidth,s:document.documentElement.scrollWidth,
+                        c:{left:c.left,right:c.right},tabs:[...document.querySelectorAll('.consolidado-tab')].map(e=>{const r=e.getBoundingClientRect();return {l:r.left,r:r.right};}),
+                        fit:g3.right<=c.right+1&&g2.right<=p.right+1};
+                }""")
+                self.assertLessEqual(m["s"],m["v"]+1,m)
+                self.assertAlmostEqual(m["ratio"],0.5,delta=0.08,msg=f"{label}: {m}")
+                self.assertGreater(m["g3"]["w"],220,m)
+                self.assertGreater(m["g2"]["w"],420,m)
+                self.assertGreater(m["g3"]["h"],160,m)
+                self.assertGreater(m["g2"]["h"],160,m)
+                self.assertTrue(m["fit"],m)
+                self.assertEqual(len(m["tabs"]),3,m)
+                self.assertTrue(all(t["l"]>=m["c"]["left"]-1 and t["r"]<=m["c"]["right"]+1 for t in m["tabs"]),m)
 
 
     def test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook(self):
@@ -813,55 +754,35 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
-    def test_macro_click_100_y_flecha_restaura_cartera_previa(self):
-        context, page = self.new_page(
-            storage={
-                "cg_pesos_v1": {"S": 37, "Q": 33, "B": 30},
-                "cg_preset_activo_v1": "spy100",
-                "cg_ponderacion_posiciones_v1": 12,
-            },
-            freeze_auto=True,
-        )
+    def test_macro_click_100_y_boton_global_restaura_cartera_previa(self):
+        context,page=self.new_page(storage={
+            "cg_pesos_v1":{"S":37,"Q":33,"B":30},
+            "cg_preset_activo_v1":"spy100",
+            "cg_ponderacion_posiciones_v1":12,
+        },freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
-
-        self.assertEqual(page.locator("#restore").get_attribute("aria-pressed"), "true")
-        self.assertEqual(page.locator("#spy100").get_attribute("aria-pressed"), "false")
-        page.wait_for_function(
-            "() => document.getElementById('g3')?.data?.[0]?.type === 'pie'",
-            timeout=15000,
-        )
-        descriptions = page.evaluate("() => document.getElementById('g3').data[0].customdata")
-        self.assertEqual(
-            descriptions,
-            ["SPDR S&P 500 ETF Trust", "Invesco QQQ Trust", "Berkshire Hathaway Inc."],
-        )
+        self.assertEqual(page.locator("#restore").get_attribute("aria-pressed"),"true")
+        self.assertEqual(page.locator("#spy100").get_attribute("aria-pressed"),"false")
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='pie'",timeout=15000)
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].customdata"),[
+            "SPDR S&P 500 ETF Trust","Invesco QQQ Trust","Berkshire Hathaway Inc."
+        ])
         self.assertTrue(page.locator("#es").is_disabled())
-
         page.evaluate("""() => {
-            const graph = document.getElementById('g3');
-            if (typeof graph.emit !== 'function') throw new Error('Plotly event emitter is not available');
-            graph.emit('plotly_click', {points: [{label: 'SPY', pointNumber: 0}]});
+            const graph=document.getElementById('g3');
+            if(typeof graph.emit!=='function')throw new Error('Plotly event emitter unavailable');
+            graph.emit('plotly_click',{points:[{label:'SPY',pointNumber:0}]});
         }""")
-        page.wait_for_function(
-            "() => document.getElementById('nS').value === '100' && "
-            "document.getElementById('nQ').value === '0' && document.getElementById('nB').value === '0'",
-            timeout=5000,
-        )
-        self.assertEqual(page.locator("#spy100").get_attribute("aria-pressed"), "true")
+        page.wait_for_function("() => document.getElementById('nS').value==='100'&&document.getElementById('nQ').value==='0'&&document.getElementById('nB').value==='0'",timeout=5000)
+        self.assertEqual(page.locator("#spy100").get_attribute("aria-pressed"),"true")
         self.assertFalse(page.locator("#es").is_disabled())
-        page.wait_for_function("() => document.getElementById('drillBack').title === 'Volver a la cartera anterior'", timeout=5000)
-        self.assertIn("Volver a la cartera anterior", page.locator("#drillBack").get_attribute("title"))
-
-        page.locator("#drillBack").click()
-        page.wait_for_function(
-            "() => document.getElementById('nS').value === '37' && "
-            "document.getElementById('nQ').value === '33' && document.getElementById('nB').value === '30'",
-            timeout=5000,
-        )
-        self.assertEqual(page.locator("#restore").get_attribute("aria-pressed"), "true")
-        self.assertFalse(page.locator("#spy100").get_attribute("aria-pressed") == "true")
+        page.locator("#consolidadoGlobal").click()
+        page.wait_for_function("() => document.getElementById('nS').value==='37'&&document.getElementById('nQ').value==='33'&&document.getElementById('nB').value==='30'",timeout=5000)
+        self.assertEqual(page.locator("#restore").get_attribute("aria-pressed"),"true")
+        self.assertFalse(page.locator("#spy100").get_attribute("aria-pressed")=="true")
         self.assertTrue(page.locator("#es").is_disabled())
+
 
     def test_establecer_guarda_pesos_y_posiciones_y_vuelve_a_deshabilitarse(self):
         context, page = self.new_page(freeze_auto=True)

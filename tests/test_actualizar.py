@@ -134,13 +134,19 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("name:'Cobertura'", self.source)
         self.assertIn("yaxis:'y2'", self.source)
         self.assertNotIn('id="tf"', cartera)
-        self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", self.source)
+        self.assertIn('id="consolidadoGlobal"', cartera)
+        self.assertIn('id="consolidadoSector"', cartera)
+        self.assertIn('id="consolidadoIndustria"', cartera)
+        self.assertNotIn('id="drillBack"', cartera)
+        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,2fr)", self.source)
         self.assertIn("pondera el '+concentracion+' del peso de la cartera.", self.source)
         self.assertIn("('+cantidad+' de '+posicionesRows.length+')", self.source)
         self.assertIn("const posicionesRows=visibleRows.filter(r=>!r.ajuste)", self.source)
         self.assertIn("r.ajuste?'Ajuste neto SPY'", self.source)
         self.assertIn("range:[minTotal<0?minTotal*1.25:0,maxTotal/0.90]", self.source)
-        self.assertIn(".cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important", self.source)
+        self.assertIn("const base=Math.max(11,Math.min(13.5,ancho/30));", self.source)
+        self.assertIn("ticktext:marcasEje.map(v=>fmtN(v,0)+'%')", self.source)
+        self.assertIn("title:{text:'Cobertura acumulada'", self.source)
 
 
     def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
@@ -366,22 +372,23 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(llamadas, ["MSFT"])
 
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the Consolidado view toggle")
-    def test_flecha_consolidado_alterna_macro_y_sectores_repetidamente(self):
-        source = self.source
-        inicio = source.index("function alternarVistaConsolidado(){")
-        fin = source.index("\nfunction volverExploracion", inicio)
-        funcion = source[inicio:fin]
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the Consolidado level buttons")
+    def test_botones_consolidado_fijan_nivel_y_limpian_el_detalle(self):
+        inicio = self.source.index("function seleccionarNivelConsolidado(nivel){")
+        fin = self.source.index("\nfunction seleccionarFuenteMacro", inicio)
+        funcion = self.source[inicio:fin]
         script = (
-            "let vistaConsolidado='macro',consolidadoAutoTimer=7,consolidadoAutoCompletado=false,consolidadoFadePendiente=false;"
-            "const navStack=[];let dibujados=0;const window={clearTimeout(){}};const go=()=>dibujados++;"
+            "let vistaConsolidado='macro',sectorDrill='Salud',industryDrill='Software',pesoAnteriorMacro=null,consolidadoFadePendiente=false,dibujados=0;"
+            "const go=()=>dibujados++;const limpiarNavegacion=()=>{sectorDrill=null;industryDrill=null;};"
+            "const marcarPreset=()=>{};const actualizarEstadoEstablecer=()=>{};const sync=()=>{};"
             + funcion
-            + ";alternarVistaConsolidado();const uno=vistaConsolidado;"
-            + "alternarVistaConsolidado();const dos=vistaConsolidado;"
-            + "alternarVistaConsolidado();console.log(JSON.stringify([uno,dos,vistaConsolidado,consolidadoAutoCompletado,consolidadoFadePendiente,dibujados]));"
+            + ";seleccionarNivelConsolidado('sector');const sector=[vistaConsolidado,sectorDrill,industryDrill];"
+            + "seleccionarNivelConsolidado('industria');const industria=[vistaConsolidado,sectorDrill,industryDrill];"
+            + "seleccionarNivelConsolidado('global');const global=[vistaConsolidado,sectorDrill,industryDrill];"
+            + "seleccionarNivelConsolidado('invalido');console.log(JSON.stringify([sector,industria,global,dibujados,consolidadoFadePendiente]));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout), ["sectores", "macro", "sectores", True, True, 3])
+        self.assertEqual(json.loads(resultado.stdout), [["sectores", None, None], ["industrias", None, None], ["macro", None, None], 3, True])
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test stable Consolidado donut geometry")
     def test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas(self):
@@ -412,55 +419,17 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertEqual(datos["sectorTextPosition"], "outside")
         self.assertLess(datos["dm"]["x"][1] - datos["dm"]["x"][0], 0.45)
         self.assertLess(datos["dm"]["y"][1] - datos["dm"]["y"][0], 0.55)
+        self.assertGreaterEqual(datos["macroSize"], 13.5)
+        self.assertGreaterEqual(datos["sectorSize"], 12.5)
         self.assertLess(datos["sectorSize"], datos["macroSize"])
         self.assertGreaterEqual(datos["sectorChars"], 8)
         self.assertLessEqual(datos["sectorChars"], 18)
 
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the Consolidado automatic transition")
-    def test_consolidado_cambia_automaticamente_solo_con_cartera_visible(self):
-        source = self.source
-        inicio = source.index("function programarCambioAutomaticoConsolidado(){")
-        fin = source.index("\nfunction renderDetalle", inicio)
-        funcion = source[inicio:fin]
-        script = (
-            "let vistaConsolidado='macro',consolidadoAutoCompletado=false,consolidadoAutoTimer=0,consolidadoFadePendiente=false;"
-            "let tab=1,sectorDrill=null,industryDrill=null,callback=null,delay=0,dibujados=0;"
-            "const $=id=>({classList:{contains:()=>false}});"
-            "const window={setTimeout(fn,ms){callback=fn;delay=ms;return 23;}};const go=()=>dibujados++;"
-            + funcion
-            + ";programarCambioAutomaticoConsolidado();callback();"
-            + "console.log(JSON.stringify([vistaConsolidado,consolidadoAutoCompletado,consolidadoFadePendiente,delay,dibujados]));"
-        )
-        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout), ["sectores", True, True, 8000, 1])
-
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the welcome-to-macro transition")
-    def test_consolidado_inicia_su_transicion_despues_de_la_bienvenida(self):
-        source = self.source
-        inicio = source.index("function programarCambioAutomaticoConsolidado(){")
-        fin = source.index("\nfunction renderDetalle", inicio)
-        funcion = source[inicio:fin]
-        cierre_inicio = source.index("function cerrarBienvenida(){")
-        cierre_fin = source.index("\nfunction avanzarCuentaInicio(ahora){", cierre_inicio)
-        cierre = source[cierre_inicio:cierre_fin]
-        self.assertIn("if(tab===1)programarCambioAutomaticoConsolidado();", cierre)
-        self.assertLess(
-            cierre.index("app.classList.remove('app-preparing')"),
-            cierre.index("if(tab===1)programarCambioAutomaticoConsolidado();")
-        )
-        script = (
-            "let vistaConsolidado='macro',consolidadoAutoCompletado=false,consolidadoAutoTimer=0,consolidadoFadePendiente=false;"
-            "let tab=1,sectorDrill=null,industryDrill=null,preparando=true,callback=null,delay=0,dibujados=0;"
-            "const $=id=>id==='w'?{classList:{contains:()=>preparando}}:null;"
-            "const window={setTimeout(fn,ms){callback=fn;delay=ms;return 23;}};const go=()=>dibujados++;"
-            + funcion
-            + ";programarCambioAutomaticoConsolidado();const bloqueado=callback===null;"
-            + "preparando=false;programarCambioAutomaticoConsolidado();const programado=typeof callback==='function';"
-            + "callback();console.log(JSON.stringify([bloqueado,programado,delay,vistaConsolidado,consolidadoFadePendiente,dibujados]));"
-        )
-        resultado = subprocess.run([ "node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout), [True, True, 8000, "sectores", True, 1])
+    def test_consolidado_no_cambia_de_nivel_automaticamente(self):
+        self.assertNotIn("programarCambioAutomaticoConsolidado", self.source)
+        self.assertNotIn("consolidadoAutoTimer", self.source)
+        self.assertIn("seleccionarNivelConsolidado(nivel)", self.source)
 
 
 class GananciasEficienciaTests(unittest.TestCase):
