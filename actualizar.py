@@ -7900,8 +7900,7 @@ function drawSPX(){
  const percentilActual=Number.isFinite(Number(latestRow?.percentil))?Math.round(Number(latestRow.percentil))+'':'s/d';
  $('spxSummary').textContent='Precio '+lastPrice.toLocaleString('en-US',{maximumFractionDigits:0})+' · '+(p.earningsMode==='past'?'Ganancia pasada ':'Ganancia futura ')+lastEPS.toLocaleString('en-US',{maximumFractionDigits:0})+' · P/G '+(Number.isFinite(peActual)?peActual.toFixed(1):'s/d')+' · E/P '+(Number.isFinite(epActual)?epActual.toFixed(1)+'%':'s/d')+' · Brecha '+spxSigned(latestRow?.brecha_pp,1)+' · Percentil '+percentilActual;
  const rollingRows=spxSerieVariacionSemanas(p.rollingN).filter(dentro);
- const umbralVariacionActivo=SPX_OPTIMO_APLICADO&&SPX_OPTIMO_APLICADO.rollingN===p.rollingN
-  ?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
+ const umbralVariacionActivo=spxUmbralVariacion(p);
  const rollingPaneVisible=false;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
@@ -8243,6 +8242,10 @@ function spxEficienciaRelativa(r,mercado){
  const anios=dias/365.25,vol=Math.sqrt(down/anios),volSpy=Math.sqrt(downSpy/anios);
  return vol>0&&volSpy>0?((cagr/vol)/(cagrSpy/volSpy)-1)*100:NaN;
 }
+function spxUmbralVariacion(p){
+ return SPX_OPTIMO_APLICADO&&SPX_OPTIMO_APLICADO.rollingN===p.rollingN
+  ?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
+}
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
  const p=valoresParametrosSPX(),bandaActiva=p.earningsMode==='past'?SPX.past_brecha_band:SPX.brecha_band;
@@ -8252,7 +8255,7 @@ function renderSPXEfficiency(){
  const precios=spxPrecioBacktest().filter(r=>r.date>=inicio&&r.date<=SPX_RANGE.to);
  const mercado=spxPrepararMercado('tbill3m',precios);
  const crucesBase=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
- const cruces=spxFiltrarSenalesVariacion(crucesBase,spxSerieVariacionSemanas(p.rollingN),-3.4);
+ const cruces=spxFiltrarSenalesVariacion(crucesBase,spxSerieVariacionSemanas(p.rollingN),spxUmbralVariacion(p));
  const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Ventaja compuesta vs. SPY</span><b>s/d</b></div>';return;}
