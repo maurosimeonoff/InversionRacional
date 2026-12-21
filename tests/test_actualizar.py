@@ -68,6 +68,17 @@ class CarteraInterfazTests(unittest.TestCase):
             cls.source = archivo.read()
 
 
+    def test_ponderacion_no_muestra_ajustes_tecnicos(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function renderBarrasPonderacion")
+        fin = source.index("function render(){", inicio)
+        grafico = source[inicio:fin]
+        self.assertNotIn("Ajuste neto SPY", source)
+        self.assertNotIn("ajuste", grafico.lower())
+        self.assertIn("const posicionesRows=visibleRows.filter(r=>!r.ajuste)", source)
+        self.assertIn("const scopeTotal=posicionesRows.reduce((a,r)=>a+r.T,0)", source)
+        self.assertIn("const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas;", source)
+
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
         self.assertIn("textposition:'outside'", source)
@@ -5281,50 +5292,42 @@ class VigenciaHoldingsTests(unittest.TestCase):
 
 
 
-    def test_validar_historico_volatilidad_exige_historia_completa_y_vix_reciente(self):
+    def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):
         with self.assertRaisesRegex(RuntimeError, "Histórico VIX incompleto"):
             app.validar_historico_volatilidad({})
 
         vix_fechas = pd.bdate_range("1990-01-02", "2026-12-18")
-        vxo_fechas = pd.bdate_range("1986-01-02", "2021-09-30")
-        vol = {"series": {
-            "vix": [{"date": f.date().isoformat(), "value": 20.0} for f in vix_fechas],
-            "vxo": [{"date": f.date().isoformat(), "value": 20.0} for f in vxo_fechas],
-        }}
+        vix = [{"date": f.date().isoformat(), "value": 20.0} for f in vix_fechas]
+        # Un payload legado puede incluir VXO; se ignora y no participa en la validación.
+        legado = {"series": {"vix": vix, "vxo": [{"date": "1986-01-02", "value": 20.0}]}}
         ahora = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", ahora):
-            resumen = app.validar_historico_volatilidad(vol)
+            resumen = app.validar_historico_volatilidad(legado)
+        self.assertEqual(set(resumen), {"vix"})
         self.assertLessEqual(resumen["vix"]["desde"], "1990-01-09")
-        self.assertLessEqual(resumen["vxo"]["desde"], "1986-01-09")
         self.assertEqual(resumen["vix"]["hasta"], "2026-12-18")
 
+        anterior = {
+            "series": {"vix": vix, "vxo": [{"date": "1986-01-02", "value": 20.0}]},
+            "sources": {"vix": {"from": "1990-01-02", "latest": "2026-12-18"},
+                        "vxo": {"from": "1986-01-02", "latest": "2021-01-07"}},
+            "updated_at": "2026-12-21T14:19:43-03:00",
+        }
+        actualizado = app.actualizar_historico_volatilidad(anterior, refrescar=False)
+        self.assertEqual(set(actualizado["series"]), {"vix"})
+        self.assertEqual(set(actualizado["sources"]), {"vix"})
+        self.assertEqual(len(actualizado["series"]["vix"]), len(vix))
 
 
-    def test_parsea_archivos_historicos_vxo_de_cboe(self):
-        fechas_csv = pd.bdate_range("2004-01-02", periods=101)
-        csv = "DATE,OPEN,HIGH,LOW,CLOSE\n" + "\n".join(
+    def test_parsea_historico_vix_cboe_con_bom_y_encabezado_descriptivo(self):
+        fechas_csv = pd.bdate_range("1990-01-02", periods=101)
+        csv = "\\ufeffCboe VIX historical data\\n\\ufeffDATE,OPEN,HIGH,LOW,CLOSE\\n" + "\\n".join(
             f"{f.month}/{f.day}/{f.year},20,21,19,{20 + i / 100}" for i, f in enumerate(fechas_csv)
         )
-        filas_csv = app._parsear_historico_volatilidad(csv, "vxo")
-        self.assertEqual(filas_csv[0]["date"], "2004-01-02")
-        self.assertEqual(len(filas_csv), 101)
-
-        # Cboe puede anteponer BOM y una línea descriptiva al CSV.
-        csv_bom = "\ufeffCboe VXO historical data\n\ufeffTRADE DATE,OPEN,HIGH,LOW,VXO CLS\n" + "\n".join(
-            f"{f.month}/{f.day}/{f.year},20,21,19,{20 + i / 100}" for i, f in enumerate(fechas_csv)
-        )
-        filas_bom = app._parsear_historico_volatilidad(csv_bom, "vxo")
-        self.assertEqual(len(filas_bom), 101)
-        self.assertEqual(filas_bom[0]["date"], "2004-01-02")
-
-        fechas_xls = pd.bdate_range("1986-01-02", periods=101)
-        tabla_xls = pd.DataFrame([["Date", "VXO"]] + [
-            [f.to_pydatetime(), 20 + i / 100] for i, f in enumerate(fechas_xls)
-        ])
-        with patch.object(app.pd, "read_excel", return_value=tabla_xls):
-            filas_xls = app._parsear_archivo_vxo(b"archivo-xls-simulado")
-        self.assertEqual(filas_xls[0]["date"], "1986-01-02")
-        self.assertEqual(len(filas_xls), 101)
+        filas = app._parsear_historico_volatilidad(csv)
+        self.assertEqual(filas[0]["date"], "1990-01-02")
+        self.assertEqual(len(filas), 101)
+        self.assertNotIn("VXO", leer_fuente_actualizar())
 
 
     def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
