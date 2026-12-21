@@ -5369,6 +5369,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  </div>
  <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha y tasa en un eje derecho y Variación n semanas en otro eje derecho"></div>
+</section>
 <section id="p8" class="view" role="tabpanel" aria-labelledby="nav8" tabindex="-1" style="display:none">
  <div class="section-head"><h1>Volatilidad</h1><div class="sub" id="volSubtitle">Retorno total neto futuro del S&amp;P 500 según el nivel de volatilidad.</div></div>
  <div id="volError" class="vol-error" role="status" hidden></div>

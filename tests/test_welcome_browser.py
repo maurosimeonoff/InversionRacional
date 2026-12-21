@@ -2258,6 +2258,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("() => document.getElementById('volThreshold') && !document.getElementById('p8').hidden")
         controles = page.evaluate("""() => ['volSeries','volThreshold','volThresholdRange','volCurrent','volShowSPX','volHeatHorizon'].every(id => !!document.getElementById(id))""")
         self.assertTrue(controles)
+        estructura = page.evaluate("""() => ({
+            anidado: document.getElementById('p6').contains(document.getElementById('p8')),
+            visible: getComputedStyle(document.getElementById('p8')).display !== 'none'
+        })""")
+        self.assertFalse(estructura["anidado"], estructura)
+        self.assertTrue(estructura["visible"], estructura)
         if page.locator("#volError").is_visible():
             self.assertIn("histórico", page.locator("#volError").inner_text().lower())
             return
