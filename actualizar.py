@@ -7900,6 +7900,8 @@ function drawSPX(){
  const percentilActual=Number.isFinite(Number(latestRow?.percentil))?Math.round(Number(latestRow.percentil))+'':'s/d';
  $('spxSummary').textContent='Precio '+lastPrice.toLocaleString('en-US',{maximumFractionDigits:0})+' · '+(p.earningsMode==='past'?'Ganancia pasada ':'Ganancia futura ')+lastEPS.toLocaleString('en-US',{maximumFractionDigits:0})+' · P/G '+(Number.isFinite(peActual)?peActual.toFixed(1):'s/d')+' · E/P '+(Number.isFinite(epActual)?epActual.toFixed(1)+'%':'s/d')+' · Brecha '+spxSigned(latestRow?.brecha_pp,1)+' · Percentil '+percentilActual;
  const rollingRows=spxSerieVariacionSemanas(p.rollingN).filter(dentro);
+ const umbralVariacionActivo=SPX_OPTIMO_APLICADO&&SPX_OPTIMO_APLICADO.rollingN===p.rollingN
+  ?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
  const rollingPaneVisible=false;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
@@ -7915,8 +7917,8 @@ function drawSPX(){
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
    customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice,r.startDate,r.endDate]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.0f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Ventana: %{customdata[0]} '+unidad+' · %{customdata[3]} a %{customdata[4]}<extra></extra>'});
   const ultimo=rollingRows.at(-1);
-  const nivelVariacion=-3.4;
-  traces.push({uid:'rolling-threshold',x:[firstDate,xEnd],y:[nivelVariacion,nivelVariacion],name:'Referencia −3,4%',type:'scatter',mode:'lines',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion-umbral',line:{color:nivelVariacion<0?'#E7838D':'#45B77B',width:1.5,dash:'dash'},hovertemplate:'Referencia de variación: %{y:.1f}%<extra></extra>'});
+  const nivelVariacion=umbralVariacionActivo;
+  traces.push({uid:'rolling-threshold',x:[firstDate,xEnd],y:[nivelVariacion,nivelVariacion],name:'Referencia −3,4%',type:'scatter',mode:'lines',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion',line:{color:nivelVariacion<0?'#E7838D':'#45B77B',width:1.5,dash:'dash'},hovertemplate:'Referencia de variación: %{y:.1f}%<extra></extra>'});
   traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación del precio de '+n+' '+unidad,type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y5',showlegend:false,legendgroup:'variacion',
    line:{color:'#FF50A0',width:2,dash:'dot'},marker:{color:'#FF50A0',size:5},hovertemplate:'Último valor del intervalo · %{x|%d/%m/%Y}: <b>%{y:+.0f}%</b><extra></extra>'});
  }
@@ -7935,7 +7937,7 @@ function drawSPX(){
  }
  const defensiveMarket=spxPrepararMercado('tbill3m',pricesBT);
  const crossingsBase=spxCrearSenalesCruce(spxPrepararEventos(tenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
- const crossings=spxFiltrarSenalesVariacion(crossingsBase,spxSerieVariacionSemanas(p.rollingN),-3.4);
+ const crossings=spxFiltrarSenalesVariacion(crossingsBase,spxSerieVariacionSemanas(p.rollingN),umbralVariacionActivo);
  const events=defensiveMarket?spxVincularEventos(crossings,defensiveMarket.precios):[];
  const strategy=defensiveMarket?spxSimularEstrategia(events,defensiveMarket,p.buyThreshold,p.sellThreshold):null;
  if(strategy){
