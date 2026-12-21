@@ -3871,6 +3871,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('Más información sobre esta pantalla', source)
         self.assertIn('aria-label="Cerrar ayuda"', source)
         self.assertIn("AYUDA_PANTALLAS", source)
+        inicio_ganancias = source.index('<section id="p6"')
+        inicio_volatilidad = source.index('<section id="p8"')
+        cierre_ganancias = source.index('</section>', source.index('id="spxCombined"', inicio_ganancias))
+        self.assertLess(cierre_ganancias, inicio_volatilidad)
         self.assertIn("<li><b>Cartera:</b>", source)
         self.assertIn("Igual reparte el capital en 34/33/33.", source)
         self.assertIn("puede compartir su propiedad con otros accionistas", source)
@@ -3881,7 +3885,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
         for campo in ("para", "lectura", "premisas"):
             listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
-            self.assertEqual(len(listas), 6)
+            self.assertEqual(len(listas), 7)
             for lista in listas:
                 self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
