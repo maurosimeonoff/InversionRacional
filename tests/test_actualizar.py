@@ -80,6 +80,9 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas;", source)
         self.assertIn("Math.min(100,100*acumuladoActual/scopeTotal)", source)
         self.assertIn("Math.min(100,100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal)", source)
+        self.assertIn("const filas=(renderDetalle(calc())?.filas||[]).filter(r=>!r.ajuste).slice()", source)
+        self.assertIn("const todas=renderDetalle(calc())?.filas||[]", source)
+        self.assertIn("const total=todas.reduce((a,r)=>a+r.T,0)", source)
 
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
