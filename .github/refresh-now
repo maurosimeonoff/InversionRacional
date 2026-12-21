@@ -13,3 +13,5 @@ Ejecución con pruebas de SPY y fecha pública de Invesco incorporadas al flujo.
 Reejecución de validación completa: confirmar cierre SPY y fecha visible QQQ.
 
 Ejecución única posterior a la finalización de validaciones concurrentes.
+
+Actualización final después de CI exitoso: capturar State Street e Invesco y publicar fechas visibles.
