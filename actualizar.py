@@ -7714,7 +7714,7 @@ function conectarControlesSPX(){
   });
   $('spxRollingN').addEventListener('change',()=>{
    $('spxRollingN').value=String(spxNormalizarSemanasVariacion($('spxRollingN').value));
-   marcarPreferenciaSPX();if(tab===6)drawSPX();
+   limpiarOptimoSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();
   });
   $('spxSignalTenor').value='tbill3m';
  $('spxEarningsMode').addEventListener('change',()=>{
@@ -8004,6 +8004,7 @@ function drawSPX(){
     change[1].forEach((index,pos)=>{const trace=graph._fullData?.[index]||graph.data?.[index];if(trace?.uid)graph.__spxVisibility[trace.uid]=Array.isArray(values)?values[pos]:values;});
     const visible=ids=>ids.some(uid=>{const t=(graph._fullData||[]).find(x=>x.uid===uid);return !!t&&t.visible!==false&&t.visible!=='legendonly';});
     Plotly.relayout(graph,{
+     'yaxis.visible':visible(['price','price-projection']),
      'yaxis2.visible':visible(['brecha','ust-real','percentile-median','expensive-band','cheap-band']),
      'yaxis4.visible':visible(['earnings','earnings-projection']),
      'yaxis5.visible':visible(['rolling-bars','rolling-current','rolling-threshold'])
@@ -8312,7 +8313,7 @@ function spxCandidatosSemanas(maximo){
 }
 function spxOptimizarConjunto(serie,mercado,desde,hasta,incluirHasta=true,maxSemanas=null,refinar=true){
  const maximo=Math.max(1,Math.min(spxMaxSemanasVariacion(),Math.floor(maxSemanas==null?spxMaxSemanasVariacion():maxSemanas)));
- const nBase=spxCandidatosSemanas(maximo),umbralesBase=[-12,-9,-7,-5,-4,-3,-2,-1,0],candidatos=[];
+ const nBase=spxCandidatosSemanas(maximo),umbralesBase=[-12,-9,-7,-5,-4,-3,-2,-1,0,1,2,4],candidatos=[];
  for(const n of nBase){
   const variacion=spxSerieVariacionSemanas(n);
   for(const umbral of umbralesBase){
