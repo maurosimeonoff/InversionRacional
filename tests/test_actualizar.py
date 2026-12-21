@@ -2814,7 +2814,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("overlaying:'y'", source)
         self.assertIn("dtick:2", source)
         self.assertIn("Los percentiles son estadísticos de observaciones reales", source)
-        self.assertIn("const refs=[['p50','Mediana histórica · P50',0.50,'#A2A2A0']]", source)
+        self.assertIn("const refs=[['p50','Mediana histórica de brecha',0.50,'#A2A2A0']]", source)
         self.assertNotIn("P10 histórico", source)
         self.assertNotIn("P90 histórico", source)
         self.assertIn("hovertemplate:'Brecha · %{x|%d/%m/%Y}: %{y:.2f}%", source)
