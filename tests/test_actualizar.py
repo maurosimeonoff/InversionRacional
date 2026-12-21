@@ -5266,8 +5266,11 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertEqual(app.ult_cierre(), "2026-12-18")
             self.assertEqual(app.validar_vigencia_holdings("2026-12-18", "SPY", max_sesiones=0), 0)
             self.assertEqual(app.validar_vigencia_holdings("2026-12-19", "QQQ", max_sesiones=0), 0)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-20", "QQQ", max_sesiones=0), 0)
             with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
                 app.validar_vigencia_holdings("2026-12-17", "SPY", max_sesiones=0)
+            with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
+                app.validar_vigencia_holdings("2026-12-17", "QQQ", max_sesiones=0)
 
     def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
         with open(app.__file__, encoding="utf-8") as archivo:
@@ -5278,6 +5281,10 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn("No se publica el caché anterior", source)
         self.assertIn("SPY: rutas oficiales no disponibles o rechazadas:", source)
         self.assertIn("QQQ: fuentes oficiales no disponibles o rechazadas:", source)
+        ruta_workflow = os.path.join(os.path.dirname(app.__file__), ".github", "workflows", "actualizar.yml")
+        with open(ruta_workflow, encoding="utf-8") as archivo:
+            workflow = archivo.read()
+        self.assertIn('ruedas = 0 if campo in ("spy_efectiva", "qqq_efectiva") else 4 if campo == "tesoro_forward" else 2', workflow)
 
     def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
@@ -5330,6 +5337,28 @@ class VigenciaHoldingsTests(unittest.TestCase):
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(resultado.stdout), ["2026-12-18"])
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate strict VIX threshold semantics")
+    def test_volatilidad_umbral_estricto_excluye_el_valor_igual(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("const volVIXElevado=(")
+        fin = source.index("\nfunction volActualizarFrecuencia()", inicio)
+        funcion = source[inicio:fin]
+        inicio_frecuencia = source.index("function volActualizarFrecuencia(){")
+        fin_frecuencia = source.index("\nfunction volActualizarTablaPrincipal(){", inicio_frecuencia)
+        frecuencia = source[inicio_frecuencia:fin_frecuencia]
+        script = (
+            "const nodos={volThreshold:{value:'50'},volThresholdShare:{textContent:''}};"
+            "const $=id=>nodos[id];"
+            "const VOL={series:{vix:[{value:49.9},{value:50},{value:50.1}]}};"
+            "const volFmt=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';\n"
+            + funcion + "\n" + frecuencia
+            + "\nvolActualizarFrecuencia();"
+            + "\nconsole.log(nodos.volThresholdShare.textContent);"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(resultado.stdout.strip(), "VIX > 50 · 33.3% del tiempo observado (1/3 cierres)")
 
 
     def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):

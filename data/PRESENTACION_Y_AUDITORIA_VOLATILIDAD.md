@@ -14,9 +14,9 @@ En cada actualización se consulta el histórico completo y se concilia por fech
 
 El usuario define un solo umbral. Al abrir la pantalla, el valor inicial toma el último cierre VIX disponible, redondeado al entero más cercano. Se puede editar manualmente o restaurar con el botón correspondiente.
 
-- Volatilidad elevada: cierre VIX **igual o superior** al umbral.
-- Volatilidad baja: cierre VIX inferior al umbral.
-- La frecuencia mostrada es: cierres VIX iguales o superiores al umbral / total de cierres VIX válidos de Cboe. El denominador incluye todo el histórico VIX observado, independientemente de que exista un precio del S&P 500 coincidente.
+- Volatilidad elevada: cierre VIX **estrictamente superior** al umbral.
+- Volatilidad baja: cierre VIX igual o inferior al umbral.
+- La frecuencia mostrada es: cierres VIX estrictamente superiores al umbral / total de cierres VIX válidos de Cboe. El denominador incluye todo el histórico VIX observado, independientemente de que exista un precio del S&P 500 coincidente.
 - La tabla de retornos exige que la fecha VIX coincida con una fecha de precio del S&P 500. Por eso puede haber cierres VIX que cuentan para la frecuencia pero no para los promedios de retorno. En el conjunto auditado hay 9.341 cierres VIX y 9.306 coincidencias con el calendario de precios del índice.
 
 ## Retorno total neto futuro del S&P 500

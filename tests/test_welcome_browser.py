@@ -2229,7 +2229,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout",timeout=30000)
         datos=page.evaluate("""() => {
             const v=VOL.series.vix,actual=Math.round(Number(v.at(-1).value));
-            const elevados=v.filter(x=>Number(x.value)>=actual).length;
+            const elevados=v.filter(x=>Number(x.value)>actual).length;
             return {n:v.length,actual,valor:Number(v.at(-1).value),
                 umbral:Number(document.getElementById('volThreshold').value),
                 claves:Object.keys(VOL.series),filas:document.querySelectorAll('#volMainTable tbody tr').length,
@@ -2257,11 +2257,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("Diferencial",despues)
         frecuencia_50=page.evaluate("""() => {
             const v=VOL.series.vix,total=v.length;
-            const cantidad=v.filter(x=>Number(x.value)>=50).length;
+            const cantidad=v.filter(x=>Number(x.value)>50).length;
             return {cantidad,porcentaje:(100*cantidad/total).toFixed(1)};
         }""")
         share_50=page.locator("#volThresholdShare").inner_text()
-        self.assertIn("VIX ≥ 50",share_50)
+        self.assertIn("VIX > 50",share_50)
         self.assertIn(frecuencia_50["porcentaje"]+"%",share_50)
         self.assertIn(f"{frecuencia_50['cantidad']:,}",share_50)
         page.locator("#volCurrent").click()
