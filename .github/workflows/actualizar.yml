@@ -83,7 +83,8 @@ jobs:
           import sys
           import unittest
           sys.path.insert(0, "tests")
-          from test_actualizar import CarteraInterfazTests, GananciasEficienciaTests, GananciasSP500Tests, ProcesamientoQqqTests, ProcesamientoSpyTests, ConsolidacionTests, VigenciaHoldingsTests\n          from test_modelo_brecha import PantallaModeloRetiradaTests
+          from test_actualizar import CarteraInterfazTests, GananciasEficienciaTests, GananciasSP500Tests, ProcesamientoQqqTests, ProcesamientoSpyTests, ConsolidacionTests, VigenciaHoldingsTests
+          from test_modelo_brecha import PantallaModeloRetiradaTests
 
           suite = unittest.TestSuite()
           casos = {
