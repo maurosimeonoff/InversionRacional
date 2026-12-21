@@ -2168,7 +2168,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="nav-group"><div class="nav-heading">S&amp;P 500</div>
   <button id="nav6" role="tab" aria-selected="false" aria-controls="p6" tabindex="-1" data-purpose="explorar la valuación fundamental, las ganancias forward y las proyecciones del S&amp;P 500."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/><path d="M16 5.5h3v3"/></svg><span>Ganancias</span></button>
-  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="medir retornos futuros del S&amp;P 500 según niveles del VIX y VXO, con umbrales configurables y episodios independientes."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18M4 15l4-5 3 2 4-7 5 4"/><path d="M4 4v14.5"/></svg><span>Volatilidad</span></button>
+  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="medir retornos futuros del S&amp;P 500 según niveles del VIX, con un umbral configurable."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18M4 15l4-5 3 2 4-7 5 4"/><path d="M4 4v14.5"/></svg><span>Volatilidad</span></button>
  </div>
  <div class="nav-group">
   <a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Sitio oficial de Berkshire Hathaway">Berkshire Hathaway</a>
@@ -2243,7 +2243,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <div class="section-head"><h1>Volatilidad</h1><div class="sub" id="volSubtitle">Retorno total neto futuro del S&amp;P 500 según el nivel de volatilidad.</div></div>
  <div id="volError" class="vol-error" role="status" hidden></div>
  <div class="vol-toolbar">
-  <label>Serie <select id="volSeries"><option value="vix">VIX · S&amp;P 500 · 1990–actualidad</option><option value="vxo">VXO · S&amp;P 100 · 1986–2021</option></select></label>
+  <span class="vol-series-label">VIX · S&amp;P 500</span>
   <label>Umbral <input id="volThreshold" type="number" min="1" max="100" step="1" value="20"></label>
   <input id="volThresholdRange" type="range" min="1" max="100" step="1" value="20" aria-label="Deslizador del umbral de volatilidad">
   <button id="volCurrent" type="button">Volver al VIX actual</button>
@@ -2368,9 +2368,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='2789d9b6e3ca8992dbe6d0f2b7b66fb9e44e048a7915cb0ae03d444c91c7333b';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=2789d9b6e3ca8992dbe6d0f2b7b66fb9e44e048a7915cb0ae03d444c91c7333b';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=2789d9b6e3ca8992dbe6d0f2b7b66fb9e44e048a7915cb0ae03d444c91c7333b';
+const PAYLOAD_SHA256='7697ed6674c97cb6a5233ca01dd5137805c5fd07ea9c5c2f6680e51d0f3672cc';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=7697ed6674c97cb6a5233ca01dd5137805c5fd07ea9c5c2f6680e51d0f3672cc';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=7697ed6674c97cb6a5233ca01dd5137805c5fd07ea9c5c2f6680e51d0f3672cc';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2424,7 +2424,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria. **Pesos SPY:** se conservan los pesos diarios publicados; si la suma difiere de 100% hasta 1%, la diferencia se muestra como «Ajuste neto SPY» con signo, sin reescalar posiciones. Desvíos mayores rechazan la fuente.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria. **Pesos SPY:** se conservan los pesos publicados y no se reescalan. Las pequeñas diferencias técnicas de suma dentro de la tolerancia no se presentan como posiciones ni contaminan el gráfico de Ponderación; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -2457,9 +2457,9 @@ const AYUDA_PANTALLAS={
   8:{
     titulo:'Volatilidad',
     bajada:'Retorno total neto futuro del S&amp;P 500 condicionado por el nivel de volatilidad.',
-    para:'<ul><li>Elegí VIX o VXO y un único umbral. Al abrir VIX, el umbral se inicializa con el último cierre disponible redondeado; podés editarlo o volver al valor actual.</li><li>Se compara la media del retorno futuro cuando la volatilidad está elevada (≥ umbral) frente a cuando está baja (&lt; umbral).</li></ul>',
+    para:'<ul><li>Se utiliza exclusivamente el VIX oficial de Cboe, con un único umbral dinámico inicializado en el último cierre disponible. Podés editarlo o volver al valor actual.</li><li>Se compara la media del retorno futuro cuando el VIX está elevado (≥ umbral) frente a cuando está bajo (&lt; umbral).</li></ul>',
     lectura:'<ul><li>La tabla muestra solamente los promedios de ambos grupos y su diferencial para cada horizonte. El gráfico resume ese diferencial; no enumera umbrales fijos ni episodios individuales.</li><li>El recuento <b>n</b> indica observaciones con horizonte completo. Las ventanas futuras se superponen y no son observaciones independientes.</li></ul>',
-    premisas:'<ul><li>VIX: histórico diario desde 1990. VXO: serie histórica independiente desde 1986; no se empalman como si fueran una única serie.</li><li>Se usa retorno total neto de SPY, con retención fiscal modelada del 35%. El umbral separa observaciones históricas; no constituye por sí solo una señal de compra o venta.</li></ul>'
+    premisas:'<ul><li>El VIX conserva su serie histórica oficial desde 1990, sin empalmes con otros índices de volatilidad.</li><li>Se usa retorno total neto de SPY, con retención fiscal modelada del 35%. El umbral separa observaciones históricas; no constituye por sí solo una señal de compra o venta.</li></ul>'
   },
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -2502,8 +2502,8 @@ function ayudaFuentes(n){
     return '<ul><li>Fuente: '+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','directorio oficial de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li></ul>';
   }
   if(n===8){
-    const fuentes=VOL&&VOL.sources||{},vix=fuentes.vix||{},vxo=fuentes.vxo||{};
-    return '<ul><li>VIX: '+ayudaEnlace('https://www.cboe.com/tradable_products/vix/vix_historical_data','Cboe · histórico oficial')+' · cobertura '+ayudaEsc(vix.from||'s/d')+' a '+ayudaEsc(vix.latest||'s/d')+'; última revisión '+ayudaEsc(vix.checked_at||'s/d')+'.</li><li>VXO: '+ayudaEnlace('https://fred.stlouisfed.org/series/VXOCLS','FRED · VXOCLS, fuente Cboe')+' · cobertura '+ayudaEsc(vxo.from||'s/d')+' a '+ayudaEsc(vxo.latest||'s/d')+'; última revisión '+ayudaEsc(vxo.checked_at||'s/d')+'.</li><li>Retorno del S&amp;P 500: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · ^GSPC y SPY')+'; dividendos históricos previos a 1993: Shiller Data; metodología neta al 65% de distribuciones.</li></ul>';
+    const fuentes=VOL&&VOL.sources||{},vix=fuentes.vix||{};
+    return '<ul><li>VIX: '+ayudaEnlace('https://www.cboe.com/tradable_products/vix/vix_historical_data','Cboe · histórico oficial')+' · cobertura '+ayudaEsc(vix.from||'s/d')+' a '+ayudaEsc(vix.latest||'s/d')+'; última revisión '+ayudaEsc(vix.checked_at||'s/d')+'.</li><li>Retorno del S&amp;P 500: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · ^GSPC y SPY')+'; dividendos históricos previos a 1993: Shiller Data; metodología neta al 65% de distribuciones.</li></ul>';
   }
   if(n===5){
     const url=BF&&BF.fuente?BF.fuente:'https://www.berkshirehathaway.com/reports.html';
@@ -2770,7 +2770,7 @@ function calc(){
   for(let i=0;i<D.t.length;i++){
     const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B,clave=D.t[i];
     if(clave==='__SPY_AJUSTE_NETO_NO_DESGLOSADO'){
-      if(Math.abs(T)>1e-10)ajuste={t:clave,l:'Ajuste neto SPY',n:D.n[i],sector:'No aplica',industria:'—',ir:null,S:S,Q:Q,B:B,T:T,ajuste:true};
+      if(Math.abs(T)>1e-10)ajuste={t:clave,l:'Diferencia técnica',n:D.n[i],sector:'No aplica',industria:'—',ir:null,S:S,Q:Q,B:B,T:T,ajuste:true};
       continue;
     }
     if(T>1e-10)R.push({t:clave,l:clave,n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[clave]||null,S:S,Q:Q,B:B,T:T});
@@ -2852,7 +2852,7 @@ function conectarEnlacesPonderacion(filas){
   const el=$('g2');if(!el)return;
   el.__irEtiquetas=new Map(filas.map(r=>{
     const url=r.ir&&(r.ir.startsWith('https://')||r.ir.startsWith('http://')||r.ir==='/InversionRacional/privados')?r.ir:null;
-    const etiqueta=r.ajuste?'Ajuste neto SPY':r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
+    const etiqueta=r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
     return [etiqueta,url];
   }));
   const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
@@ -2881,7 +2881,7 @@ function conectarEnlacesPonderacion(filas){
   aplicar();
 }
 function renderBarrasPonderacion(visibles,scopeTotal){
-  const etiquetas=visibles.map(r=>r.ajuste?'Ajuste neto SPY':r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
+  const etiquetas=visibles.map(r=>r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];
   let acumuladoActual=0;
   visibles.forEach(r=>{
@@ -2946,7 +2946,7 @@ function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
   const visibleRows=(detalle?.filas||scopeRows).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
-  const posicionesRows=visibleRows.filter(r=>!r.ajuste),ajusteRows=visibleRows.filter(r=>r.ajuste);
+  const posicionesRows=visibleRows.filter(r=>!r.ajuste);
   const ov=posicionesRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
   const nivelActivo=industryDrill?'industria':sectorDrill?'sector':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
@@ -2957,10 +2957,10 @@ function render(){
   });
   $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+posicionesRows.length+' activos · '+ov+' con solapamiento</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
-  const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
+  const scopeTotal=posicionesRows.reduce((a,r)=>a+r.T,0);
   const maxPosiciones=Math.max(1,posicionesRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10));
-  const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas.concat(ajusteRows),resto=posicionesRows.slice(cantidad);
+  const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas;
   const pesoSeleccionado=seleccionadas.reduce((a,r)=>a+r.T,0);
   const concentracion=scopeTotal>0?fmtN(100*pesoSeleccionado/scopeTotal,0)+'%':'0%';
   const porcentajeActivos=posicionesRows.length?Math.round(100*cantidad/posicionesRows.length):0;
@@ -4547,7 +4547,7 @@ function conectarControlesSPX(){
 conectarControlesSPX();
 
 const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
-let volSeriesActiva='vix',volMuestras=[],volMercado=[],volInicializado=false;
+const volSeriesActiva='vix';let volMuestras=[],volMercado=[],volInicializado=false;
 const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
 const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
 const volFecha=s=>s?String(s).split('-').reverse().join('/'):'s/d';
@@ -4583,7 +4583,7 @@ function volMuestraGrupo(muestras,selector,horizonte){
  const filas=[];for(const m of muestras){if(!selector(m.value))continue;const ret=m.returns[horizonte];if(Number.isFinite(ret))filas.push({i:m.index,ret});}return volResumen(filas);
 }
 function volMuestrasPorHorizonte(){
- const serie=VOL&&VOL.series&&VOL.series[volSeriesActiva]||[],indice=volMercado.length?new Map(volMercado.map((r,i)=>[r.date,i])):new Map(),items=[];
+ const serie=VOL&&VOL.series&&VOL.series.vix||[],indice=volMercado.length?new Map(volMercado.map((r,i)=>[r.date,i])):new Map(),items=[];
  for(const f of serie){const i=indice.get(f.date);if(i===undefined)continue;const returns={};for(const h of VOL_HORIZONTES){const destino=volMercado[i+h.n];returns[h.n]=destino?((destino.level/volMercado[i].level)-1)*100:NaN;}items.push({date:f.date,value:Number(f.value),index:i,returns});}
  return items;
 }
@@ -4606,7 +4606,7 @@ function volDibujarDiferencial(dif){
  },{displayModeBar:false,responsive:true});
 }
 function volDibujarSerie(){
- const serie=VOL.series[volSeriesActiva]||[],u=Number($('volThreshold').value);
+ const serie=VOL.series&&VOL.series.vix||[],u=Number($('volThreshold').value);
  if(!serie.length){$('volChart').innerHTML='';$('volCoverage').textContent='Sin datos';return;}
  const shapes=[];let inicio=null,previo=null;
  for(const f of serie){const alto=Number(f.value)>=u;if(alto&&!inicio)inicio=f.date;if(!alto&&inicio){shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:previo,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});inicio=null;}previo=f.date;}
@@ -4623,19 +4623,19 @@ function volDibujarSerie(){
  $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · '+serie.filter(r=>Number(r.value)>=u).length.toLocaleString('en-US')+' sobre umbral';
 }
 function renderVolatilidad(){
- const error=$('volError'),fuente=VOL.sources&&VOL.sources[volSeriesActiva]||{},serie=VOL.series&&VOL.series[volSeriesActiva]||[];
+ const error=$('volError'),fuente=VOL.sources&&VOL.sources.vix||{},serie=VOL.series&&VOL.series.vix||[];
  error.hidden=true;error.textContent='';
  if(!volMercado.length)volMercado=volConstruirRetornoTotal();
  if(!serie.length||!volMercado.length){
-  error.hidden=false;error.textContent=fuente.error?'No se pudo actualizar '+volSeriesActiva.toUpperCase()+'. Se conserva el último histórico validado, si existe. '+fuente.error:'Todavía no hay un histórico de '+volSeriesActiva.toUpperCase()+' incorporado al conjunto publicado. La actualización automática descargará la serie completa.';
+  error.hidden=false;error.textContent=fuente.error?'No se pudo actualizar VIX. Se conserva el último histórico validado, si existe. '+fuente.error:'Todavía no hay un histórico VIX incorporado al conjunto publicado. La actualización automática descargará la serie completa.';
   $('volCoverage').textContent='Datos no disponibles';$('volChart').innerHTML='';$('volDiffChart').innerHTML='';$('volMainTable').innerHTML='';return;
  }
  volMuestras=volMuestrasPorHorizonte();
- const ultimaVIX=(VOL.series.vix||[]).at(-1),esVIX=volSeriesActiva==='vix';
- if(!volInicializado){$('volThreshold').value=String(esVIX&&ultimaVIX?Math.round(ultimaVIX.value):50);$('volThresholdRange').value=$('volThreshold').value;volInicializado=true;}
- $('volCurrent').disabled=!esVIX||!ultimaVIX;$('volCurrent').textContent=esVIX?'Volver al VIX actual':'VXO sin dato actual';
- $('volLatest').textContent=esVIX&&ultimaVIX?'Último VIX '+volFmtNum(ultimaVIX.value)+' · '+volFecha(ultimaVIX.date):'VXO discontinuado · último cierre '+volFecha(serie.at(-1).date);
- $('volSubtitle').textContent=volSeriesActiva.toUpperCase()+' · '+(esVIX?'metodología actual sobre opciones del S&P 500':'metodología original sobre opciones del S&P 100')+' · '+volMercado[0].date.slice(0,4)+'–'+volMercado.at(-1).date.slice(0,4);
+ const ultimaVIX=serie.at(-1);
+ if(!volInicializado){$('volThreshold').value=String(ultimaVIX?Math.round(ultimaVIX.value):50);$('volThresholdRange').value=$('volThreshold').value;volInicializado=true;}
+ $('volCurrent').disabled=!ultimaVIX;$('volCurrent').textContent='Volver al VIX actual';
+ $('volLatest').textContent=ultimaVIX?'Último VIX '+volFmtNum(ultimaVIX.value)+' · '+volFecha(ultimaVIX.date):'VIX sin dato actual';
+ $('volSubtitle').textContent='VIX · metodología sobre opciones del S&P 500 · '+volMercado[0].date.slice(0,4)+'–'+volMercado.at(-1).date.slice(0,4);
  volDibujarSerie();volActualizarTablaPrincipal();
 }
 function volCambiarUmbral(valor){
@@ -4643,10 +4643,9 @@ function volCambiarUmbral(valor){
  if(!volMuestras.length)return;volDibujarSerie();volActualizarTablaPrincipal();
 }
 function redimensionarVolatilidad(){if(tab!==8||typeof Plotly==='undefined'||!Plotly.Plots)return;for(const id of ['volChart','volDiffChart']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e)}catch(error){console.warn('No se pudo redimensionar '+id,error);}}}
-$('volSeries').addEventListener('change',()=>{volSeriesActiva=$('volSeries').value;volInicializado=false;renderVolatilidad();});
 $('volThreshold').addEventListener('input',e=>volCambiarUmbral(e.target.value));
 $('volThresholdRange').addEventListener('input',e=>volCambiarUmbral(e.target.value));
-$('volCurrent').addEventListener('click',()=>{const ultima=(VOL.series.vix||[]).at(-1);if(!ultima)return;$('volSeries').value='vix';volSeriesActiva='vix';volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
+$('volCurrent').addEventListener('click',()=>{const ultima=(VOL.series.vix||[]).at(-1);if(!ultima)return;volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
 $('volShowSPX').addEventListener('change',()=>{if(tab===8)volDibujarSerie();});
 
 
