@@ -2977,13 +2977,12 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-check input{accent-color:#BE82FF}
 #w #p8 #volLatest{margin-left:auto;color:#BEB5CA;font-variant-numeric:tabular-nums}
 #w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:8px;min-width:0}
-#w #p8 .vol-card{min-width:0;min-height:0;padding:7px 9px;border:1px solid #34243F;border-radius:8px;background:rgba(21,17,27,.72);overflow:hidden}
+#w #p8 .vol-card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:7px 9px;border:1px solid #34243F;border-radius:8px;background:rgba(21,17,27,.72);overflow:hidden}
 #w #p8 .vol-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px;color:#EEE;font-size:11px}
 #w #p8 .vol-card>header span{color:#A2A2A0;font-size:9px;font-weight:500}
 #w #p8 .vol-horizon{display:flex;align-items:center;gap:6px;margin-top:3px;color:#BEB5CA;font-size:9px}
 #w #p8 .vol-horizon select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 10px Inter,system-ui,sans-serif}
-#w #p8 #volChart{height:260px;width:100%}
-#w #p8 #volDiffChart{height:260px;width:100%}
+#w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(250px,43vh,360px);width:100%}
 #w #p8 .vol-main-card{flex:0 0 auto}
 #w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 #w #p8 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9px}
@@ -2999,7 +2998,6 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-error{color:#F0A0A0;font-size:10px}
 @media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
 @media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 table{min-width:700px}}
-@media(max-height:740px) and (min-width:1051px){#w #p8 #volChart,#w #p8 #volDiffChart{height:220px}}
 
 </style></head><body>"""
             + frag + '</body></html>')
@@ -5377,7 +5375,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <header><b id="volMainTitle">Promedio de retorno futuro según el umbral seleccionado</b><span>Retorno acumulado · neto de distribuciones</span></header>
   <div class="vol-table-scroll"><table id="volMainTable"></table></div>
  </article>
- <p class="vol-footnote">Los promedios diarios ponderan cada cierre válido; el promedio por episodio otorga igual peso al primer cierre de cada episodio, agrupando observaciones extremas separadas por menos de 63 ruedas. Los retornos futuros de fechas cercanas se superponen y no son observaciones independientes. «—» indica horizonte todavía no completado y queda fuera de su propio promedio. Antes de enero de 1993, el componente de dividendos usa el rendimiento mensual Shiller disponible prorrateado por rueda; desde 1993 se reutiliza el índice diario neto de SPY. El 35% es un supuesto de retención sobre distribuciones, no sobre la variación de precio.</p>
+ <p class="vol-footnote">Cada celda muestra la media del retorno acumulado neto desde el cierre observado hasta el cierre de N ruedas después; n cuenta solo horizontes completos. El porcentaje del umbral usa todos los cierres válidos del VIX. Los cierres VIX sin una fecha coincidente del S&amp;P 500 se excluyen de la tabla; el mercado se corta en el último cierre VIX publicado para no incorporar sesiones parciales. Antes de 1993, los dividendos se aproximan con Shiller (rendimiento mensual prorrateado por 252 ruedas); desde 1993 se usa el índice diario neto de SPY. Se aplica 35% de retención solo a las distribuciones. Las ventanas se superponen: los promedios son descriptivos, no observaciones independientes ni evidencia causal. Al pasar por una celda se muestran mediana, frecuencia positiva, peor resultado y promedio por episodio.</p>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -5575,11 +5573,11 @@ const AYUDA_PANTALLAS={
   },
   8:{
     titulo:'Volatilidad',
-    bajada:'Compará el retorno futuro del S&amp;P 500 según el nivel observado del VIX.',
-    para:'<ul><li>Se utiliza exclusivamente el VIX oficial de Cboe. El umbral se inicia en el último cierre disponible y podés editarlo o volver al valor actual.</li><li>Junto al control se informa qué porcentaje de los cierres VIX quedó en volatilidad elevada, con cantidad y total de observaciones. Elevada significa VIX igual o superior al umbral.</li></ul>',
-    lectura:'<ul><li>La tabla compara los promedios del retorno futuro neto cuando el VIX está elevado y bajo, y muestra su diferencial. No enumera umbrales fijos ni episodios individuales.</li><li>El análisis exige fechas coincidentes de VIX y S&amp;P 500. Los precios se cortan en el último cierre oficial del VIX para excluir sesiones parciales posteriores. El <b>n</b> de cada horizonte incluye solo retornos completos; las ventanas se superponen y no son observaciones independientes.</li></ul>',
-    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990 y no se empalma con otros índices de volatilidad. El histórico 1979–1989 corresponde solo al precio del S&amp;P 500, no al VIX.</li><li>Se usa retorno total neto del S&amp;P 500, con una retención supuesta del 35% sobre distribuciones. El umbral describe la muestra histórica; no constituye por sí solo una señal de compra o venta.</li></ul>'
-  },
+    bajada:'Medí qué rendimiento futuro tuvo el S&amp;P 500 cuando el VIX estuvo por encima o por debajo de un nivel elegido.',
+    para:'<ul><li>El umbral se inicia en el último cierre VIX de Cboe y se puede modificar con el campo numérico o el deslizador. <b>VIX ≥ umbral</b> se clasifica como volatilidad elevada; por debajo, como baja.</li><li>El indicador junto al control informa qué porcentaje de todos los cierres VIX observados quedó en el grupo elevado. Ejemplo: frecuencia y cantidad de cierres para VIX ≥ 50.</li></ul>',
+    lectura:'<ul><li>La tabla compara la media del retorno total futuro neto de ambos grupos y calcula el diferencial con valores sin redondear. Cada horizonte termina N ruedas después del cierre observado; n cuenta solo retornos completos.</li><li>El porcentaje de frecuencia usa todos los cierres VIX de Cboe. La tabla exige además una fecha coincidente del S&amp;P 500; las ventanas futuras se superponen y no son observaciones independientes. Al pasar por una celda se ven mediana, frecuencia positiva, peor resultado y promedio por episodio.</li></ul>',
+    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX ni parte del análisis condicionado por VIX. Los cierres VIX sin precio coincidente del índice se excluyen de los retornos.</li><li>La última sesión de precios se limita al último cierre VIX publicado para no usar una cotización intradiaria como cierre completo. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
+  }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 function ayudaEnlace(url,texto){
@@ -7735,7 +7733,7 @@ function volDibujarSerie(){
  const shapes=[];let inicio=null,previo=null;
  for(const f of serie){const alto=Number(f.value)>=u;if(alto&&!inicio)inicio=f.date;if(!alto&&inicio){shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:previo,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});inicio=null;}previo=f.date;}
  if(inicio)shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:serie.at(-1).date,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});
- const trazas=[{type:'scatter',mode:'lines',x:serie.map(r=>r.date),y:serie.map(r=>Number(r.value)),name:volSeriesActiva.toUpperCase(),line:{color:'#BE82FF',width:1.5},hovertemplate:'%{x|%d/%m/%Y}<br>'+volSeriesActiva.toUpperCase()+': %{y:.1f}<extra></extra>'}];
+ const trazas=[{type:'scatter',mode:'lines',x:serie.map(r=>r.date),y:serie.map(r=>Number(r.value)),name:volSeriesActiva.toUpperCase(),line:{color:'#BE82FF',width:1.5},hovertemplate:'%{x|%d/%m/%Y}<br>'+volSeriesActiva.toUpperCase()+': %{y:.2f}<extra></extra>'}];
  if($('volShowSPX').checked&&volMercado.length){const mapa=new Map(volMercado.map(r=>[r.date,r.price])),line=serie.map(r=>({date:r.date,value:mapa.get(r.date)})).filter(r=>Number.isFinite(r.value));if(line.length)trazas.push({type:'scatter',mode:'lines',x:line.map(r=>r.date),y:line.map(r=>r.value),name:'S&P 500 · precio',yaxis:'y2',line:{color:'#F0F0E8',width:1.2},hovertemplate:'%{x|%d/%m/%Y}<br>S&P 500: %{y:,.0f}<extra></extra>'});}
  Plotly.react('volChart',trazas,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:42,r:($('volShowSPX').checked?58:12),t:8,b:28},
@@ -7760,7 +7758,7 @@ function renderVolatilidad(){
  if(!volInicializado){$('volThreshold').value=String(ultimaVIX?Math.round(ultimaVIX.value):50);$('volThresholdRange').value=$('volThreshold').value;volInicializado=true;}
  $('volCurrent').disabled=!ultimaVIX;$('volCurrent').textContent='Volver al VIX actual';
  $('volLatest').textContent=ultimaVIX?'Último VIX '+volFmtNum(ultimaVIX.value)+' · '+volFecha(ultimaVIX.date):'VIX sin dato actual';
- $('volSubtitle').textContent='VIX · metodología sobre opciones del S&P 500 · '+volMercado[0].date.slice(0,4)+'–'+volMercado.at(-1).date.slice(0,4);
+ $('volSubtitle').textContent='VIX · Cboe · opciones del S&P 500 · '+volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date);
  volDibujarSerie();volActualizarTablaPrincipal();
 }
 function volCambiarUmbral(valor){

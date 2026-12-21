@@ -1,42 +1,46 @@
-# Volatilidad: datos y metodología
+# Volatilidad: datos, cálculo y metodología
 
-## Serie utilizada
+## Serie de volatilidad
 
-La pantalla utiliza exclusivamente el **VIX oficial de Cboe**, con cierres diarios desde enero de 1990:
+La pantalla utiliza exclusivamente el **VIX oficial de Cboe**, con cierres diarios desde el 02/01/1990:
 
 https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
 
+No se empalma el VIX con otro índice de volatilidad. El rango 1979–1989 corresponde únicamente al histórico de precios del S&P 500 utilizado para construir la referencia de retornos; no es historia del VIX ni integra el análisis condicionado por su nivel.
+
 En cada actualización se consulta el histórico completo y se concilia por fecha contra el registro anterior. Si la fuente corrige una observación, prevalece el valor oficial actualizado. Ante un fallo transitorio se conserva el último histórico validado y se informa el error. El payload público conserva una sola serie, identificada como `vix`.
-
-## Retorno futuro del S&P 500
-
-La fecha de observación debe existir en el calendario diario de precios del índice. Cada horizonte se calcula por cantidad de ruedas: 1, 5, 21, 63, 126, 252, 504, 756, 1.008, 1.260 y 2.520.
-
-- Desde enero de 1993 se utiliza la serie diaria de retorno total neto de SPY existente en el payload, calculada desde Close y distribuciones con `indice_retorno_total_neto`.
-- Antes de enero de 1993 se acumula el retorno diario de precio de ^GSPC y se incorpora el rendimiento anualizado de dividendos de Shiller disponible, prorrateado por 252 ruedas y reinvirtiendo el 65%. Es una extensión diaria de la reconstrucción histórica de Ganancias, no una serie oficial de retorno total del índice.
-- La hipótesis de retención del 35% se aplica a distribuciones, no a la variación de precio.
-- No se completa ni interpola un horizonte que todavía no alcanzó su fecha final. Cada promedio usa solo los retornos observados y completos.
-
-## Umbral único y dinámico
-
-El usuario define un único umbral para VIX. Al abrir la pantalla, el valor inicial se toma del último cierre disponible del VIX, redondeado al entero más cercano. Puede editarse manualmente y el botón de retorno restaura el valor actual.
-
-- Volatilidad elevada: cierre igual o superior al umbral.
-- Volatilidad baja: cierre inferior al umbral.
-- La tabla compara los promedios del retorno futuro neto en ambos grupos para cada horizonte y muestra el diferencial.
-- El gráfico presenta la diferencia entre esos promedios; no muestra umbrales fijos ni episodios individuales.
-- El recuento n corresponde a observaciones con horizonte completo. Las ventanas futuras se superponen, por lo que no son observaciones independientes.
 
 ## Frecuencia del umbral
 
-Junto al control del umbral se informa la cantidad y el porcentaje de cierres VIX iguales o superiores al nivel elegido. El denominador es el total de cierres VIX válidos de la serie histórica, no la submuestra de fechas cuyo retorno futuro ya completó cada horizonte. Por ejemplo, `VIX ≥ 50 · 0.8% del tiempo observado (75/9,341 cierres)`. El recuento y el porcentaje se recalculan al modificar el umbral.
+El usuario define un solo umbral. Al abrir la pantalla, el valor inicial toma el último cierre VIX disponible, redondeado al entero más cercano. Se puede editar manualmente o restaurar con el botón correspondiente.
 
-## Corte temporal y coincidencia con el S&P 500
+- Volatilidad elevada: cierre VIX **igual o superior** al umbral.
+- Volatilidad baja: cierre VIX inferior al umbral.
+- La frecuencia mostrada es: cierres VIX iguales o superiores al umbral / total de cierres VIX válidos de Cboe. El denominador incluye todo el histórico VIX observado, independientemente de que exista un precio del S&P 500 coincidente.
+- La tabla de retornos exige que la fecha VIX coincida con una fecha de precio del S&P 500. Por eso puede haber cierres VIX que cuentan para la frecuencia pero no para los promedios de retorno. En el conjunto auditado hay 9.341 cierres VIX y 9.306 coincidencias con el calendario de precios del índice.
 
-La tabla de retornos utiliza únicamente fechas que tienen un cierre oficial tanto de VIX como del S&P 500. La serie de precios del índice se corta en la fecha del último cierre oficial disponible del VIX; no se incorporan cotizaciones posteriores, que podrían corresponder a una sesión parcial o a una fecha todavía no conciliada por Cboe. El encabezado del gráfico distingue la cantidad total de cierres VIX de las fechas coincidentes con el S&P 500.
+## Retorno total neto futuro del S&P 500
 
-## Limitaciones
+La fecha de observación debe existir en el calendario diario de precios del índice. Cada horizonte se calcula por cantidad de ruedas: 1, 5, 21, 63, 126, 252, 504, 756, 1.008, 1.260 y 2.520. El retorno parte del cierre de la fecha observada y termina en el cierre de N ruedas después.
 
-- Antes de 1993, el componente diario por dividendos es una aproximación basada en el rendimiento mensual Shiller y su prorrateo por rueda.
-- El rendimiento futuro se calcula desde el cierre de la fecha observada y no incorpora costos de entrada/salida, impuestos personales ni deslizamiento.
-- Las medias describen resultados históricos; no demuestran causalidad ni implican que un nivel de VIX prediga rendimientos futuros.
+- Desde enero de 1993 se utiliza el índice diario de retorno total neto de SPY disponible en el payload, construido desde Close y distribuciones con indice_retorno_total_neto.
+- Antes de enero de 1993 se acumula el retorno diario de precio de ^GSPC y se incorpora el rendimiento anualizado de dividendos de Shiller disponible, prorrateado por 252 ruedas y reinvirtiendo el 65%. Es una extensión diaria aproximada, no una serie oficial de retorno total del índice.
+- La retención supuesta del 35% se aplica a las distribuciones, no a la variación de precio.
+- El calendario utilizado se corta en la última fecha de cierre VIX publicada. Así no se aprovecha un precio del S&P 500 del mismo día que todavía pueda ser una cotización intradiaria, ni se presenta como completo un horizonte cuyo último dato no sea un cierre confirmado.
+- No se completa ni interpola un horizonte que todavía no alcanzó su fecha final. Cada media utiliza solo retornos observados y completos.
+
+## Estadística presentada
+
+Para cada horizonte y régimen, la tabla informa la media aritmética de los retornos acumulados netos de todas las fechas completas. El diferencial se calcula con las medias de precisión completa y recién después se redondea para mostrarlo; restar porcentajes ya redondeados puede producir diferencias aparentes de 0,1 puntos porcentuales.
+
+El detalle emergente de cada celda incluye mediana, porcentaje de retornos positivos, peor retorno, cantidad de episodios y media por episodio. Los episodios se forman dentro de cada régimen: observaciones separadas por menos de 63 ruedas consecutivas se agrupan, y cada episodio aporta su primer cierre válido. No son episodios de inversión ni operaciones ejecutadas.
+
+Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número de cierres no equivale al número de observaciones estadísticas independientes; los promedios y diferenciales son descriptivos y no demuestran capacidad predictiva ni causalidad.
+
+## Límites de interpretación
+
+- La media de retornos acumulados no es un CAGR ni una rentabilidad anualizada.
+- No se incorporan costos de entrada/salida, impuestos personales ni deslizamiento.
+- Antes de 1993, el componente de dividendos depende de una aproximación con datos mensuales de Shiller.
+- El porcentaje de frecuencia describe cuántas sesiones tuvieron VIX en el régimen seleccionado; no es una probabilidad de caída o suba futura.
+- El umbral clasifica observaciones históricas. No constituye por sí solo una señal de compra o venta.
