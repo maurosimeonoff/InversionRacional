@@ -733,6 +733,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rightAxis:g._fullLayout.yaxis2?.title?.text||'',
                 summary:document.getElementById('spxSummary')?.textContent||'',
                 efficiency:document.getElementById('spxEfficiency')?.innerText||'',
+                efficiencyValue:document.querySelector('#spxEfficiency>div:first-child b')?.textContent||'',
                 gapCount:b?.x?.length||0,
                 lowerAxis:g._fullLayout.xaxis2?.matches||'',
                 rightAxisOverlay:g._fullLayout.yaxis2?.overlaying||'',
@@ -751,6 +752,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["emptyError"], datos)
         self.assertIn("Ganancia pasada", datos["summary"])
         self.assertIn("Δ patrimonio vs. SPY", datos["efficiency"])
+        self.assertIn("$", datos["efficiencyValue"], datos)
+        self.assertNotIn("%", datos["efficiencyValue"], datos)
 
         page.locator("#spxEarningsMode").select_option("forward")
         page.wait_for_function(
