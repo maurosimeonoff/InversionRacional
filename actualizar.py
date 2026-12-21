@@ -6759,7 +6759,7 @@ function actualizarPanelOptimo(result){
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
     marker:{colors:colores,line:{color:BG,width:2}},
     domain:{x:[.12,.88],y:[.08,.92]},
-    text:envolverEtiquetas(partes.map(x=>x.label),donutLabelMaxChars('g3',11)),
+    text:envolverEtiquetas(partes.map(x=>x.label),donutLabelMaxChars('optWeightDonut',11)),
     textfont:{size:11,color:'#F0E6FA'},
     texttemplate:'%{text}<br>%{value:.0f}%',
     textposition:'outside',automargin:false,showlegend:false,
