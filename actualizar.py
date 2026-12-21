@@ -337,6 +337,8 @@ def spy_bytes():
     fecha, contenido, fuente = max(validos, key=lambda x: x[0])
     comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
     print(f"SPY: se selecciona {fuente}, al {fecha}; fuentes oficiales comparadas: {comparacion}.")
+    if errores:
+        print("SPY: rutas oficiales no disponibles o rechazadas: " + " | ".join(errores))
     if fecha < referencia:
         print(f"SPY: no se encontró una publicación más nueva que {fecha}; último cierre: {referencia}.")
     return contenido
@@ -783,6 +785,8 @@ async def qqq_total(nav, loop):
     fecha, tabla, fuente = max(validos, key=lambda x: x[0])
     comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
     print(f"QQQ: se selecciona {fuente}, al {fecha}; fuentes oficiales comparadas: {comparacion}.")
+    if errores:
+        print("QQQ: fuentes oficiales no disponibles o rechazadas: " + " | ".join(errores))
     return tabla, fecha
 
 def bajar_resultados_brk():
