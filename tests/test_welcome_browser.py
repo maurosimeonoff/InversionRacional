@@ -367,7 +367,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             posiciones: document.getElementById('topN')?.value,
             cobertura: document.getElementById('topCoverage')?.value
         })""")
-        self.assertEqual(controles_antes["posiciones"], "10")
+        self.assertEqual(controles_antes["posiciones"], "15")
         self.assertTrue(controles_antes["cobertura"].isdigit())
         boton.click()
         page.wait_for_function("""() => {
