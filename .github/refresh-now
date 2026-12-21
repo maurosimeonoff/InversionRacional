@@ -1,1 +1,1 @@
-Validación final: solo VIX en Volatilidad y sin ajustes técnicos en Ponderación.
+Validación final con xlrd 2.0.2 para Shiller: solo VIX y Ponderación sin ajustes técnicos.
