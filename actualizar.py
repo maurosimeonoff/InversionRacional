@@ -5586,7 +5586,7 @@ const AYUDA_PANTALLAS={
     titulo:'Volatilidad',
     bajada:'Retorno total neto futuro del S&amp;P 500 condicionado por el nivel de volatilidad.',
     para:'<ul><li>Se utiliza exclusivamente el VIX oficial de Cboe, con un único umbral dinámico inicializado en el último cierre disponible. Podés editarlo o volver al valor actual.</li><li>Se compara la media del retorno futuro cuando el VIX está elevado (≥ umbral) frente a cuando está bajo (&lt; umbral).</li></ul>',
-    lectura:'<ul><li>La tabla muestra solamente los promedios de ambos grupos y su diferencial para cada horizonte. El gráfico resume ese diferencial; no enumera umbrales fijos ni episodios individuales.</li><li>El recuento <b>n</b> indica observaciones con horizonte completo. Las ventanas futuras se superponen y no son observaciones independientes.</li></ul>',
+    lectura:'<ul><li>La tabla muestra solamente los promedios de ambos grupos y su diferencial para cada horizonte. El gráfico resume ese diferencial; no enumera umbrales fijos ni episodios individuales.</li><li>El porcentaje junto al gráfico indica qué fracción de todos los cierres VIX disponibles quedó en o por encima del umbral; no se limita a las fechas con retorno futuro completo.</li><li>El recuento <b>n</b> de la tabla indica observaciones con horizonte completo. Las ventanas futuras se superponen y no son observaciones independientes.</li></ul>',
     premisas:'<ul><li>El VIX conserva su serie histórica oficial desde 1990, sin empalmes con otros índices de volatilidad.</li><li>Se usa retorno total neto de SPY, con retención fiscal modelada del 35%. El umbral separa observaciones históricas; no constituye por sí solo una señal de compra o venta.</li></ul>'
   },
 };
@@ -7749,7 +7749,8 @@ function volDibujarSerie(){
   shapes:shapes.concat([{type:'line',xref:'paper',x0:0,x1:1,yref:'y',y0:u,y1:u,line:{color:'#FF50A0',width:1.4,dash:'dash'}}]),
   legend:{orientation:'h',x:0,y:1.13,font:{size:8}},hovermode:'x unified',showlegend:true
  },{displayModeBar:false,responsive:true});
- $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · '+serie.filter(r=>Number(r.value)>=u).length.toLocaleString('en-US')+' sobre umbral';
+ const sobre=serie.filter(r=>Number(r.value)>=u).length,pct=serie.length?sobre/serie.length*100:0;
+ $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · VIX ≥ '+u+': '+pct.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'% de los cierres ('+sobre.toLocaleString('en-US')+'/'+serie.length.toLocaleString('en-US')+')';
 }
 function renderVolatilidad(){
  const error=$('volError'),fuente=VOL.sources&&VOL.sources.vix||{},serie=VOL.series&&VOL.series.vix||[];
