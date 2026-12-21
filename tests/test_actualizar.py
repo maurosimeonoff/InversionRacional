@@ -132,6 +132,9 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn('id="g2"', cartera)
         self.assertNotIn('id="tf"', cartera)
         self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", self.source)
+        self.assertIn("pondera el '+concentracion+' del peso de la cartera.", self.source)
+        self.assertIn("('+cantidad+' de '+visibleRows.length+')", self.source)
+        self.assertIn(".cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important", self.source)
 
 
     def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
