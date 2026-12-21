@@ -378,6 +378,9 @@ async def qqq_web(nav):
         # antes de que se pulse el bloque All Holdings.
         pg.on("response", on_resp)
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
+        # La carga inicial puede traer una respuesta anterior al clic (p. ej., la
+        # vista resumida). No debe ganar frente a la consulta que abre See all holdings.
+        hits.clear()
         boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
         try:
             await boton.scroll_into_view_if_needed(timeout=10000)
