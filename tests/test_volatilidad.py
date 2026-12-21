@@ -1,4 +1,5 @@
 import unittest
+import inspect
 from unittest.mock import patch
 import pandas as pd
 import actualizar as app
@@ -63,6 +64,13 @@ class VolatilidadHistoricalDataTests(unittest.TestCase):
         self.assertEqual(salida["series"]["vix"], previo["series"]["vix"])
         self.assertEqual(set(salida["series"]), {"vix"})
         self.assertEqual(set(salida["sources"]), {"vix"})
+
+    def test_reconstruccion_desde_cache_tambien_descarta_vxo(self):
+        source = inspect.getsource(app.construir_desde_cache)
+        self.assertIn(
+            'payload["VOL"] = actualizar_historico_volatilidad(payload.get("VOL"), refrescar=False)',
+            source,
+        )
 
 
 if __name__ == "__main__":
