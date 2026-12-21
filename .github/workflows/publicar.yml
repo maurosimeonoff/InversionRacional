@@ -91,6 +91,7 @@ jobs:
             $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion \
             $T.test_volatilidad_pantalla_solo_vix_y_umbral_dinamico
+            $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook
       - name: Navegador (completa)
         if: inputs.completa == true
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
