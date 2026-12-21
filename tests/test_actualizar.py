@@ -71,7 +71,11 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
         self.assertIn("textposition:'outside'", source)
-        self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", source)
+        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,2fr)", source)
+        self.assertIn('id="consolidadoGlobal"', source)
+        self.assertIn('id="consolidadoSector"', source)
+        self.assertIn('id="consolidadoIndustria"', source)
+        self.assertNotIn('id="drillBack"', source)
         self.assertIn("n.style.fill='#E2C3FF'", source)
         self.assertIn("--ir-space:8px", source)
         self.assertIn("#w .pages{padding:8px!important;height:100%!important", source)
