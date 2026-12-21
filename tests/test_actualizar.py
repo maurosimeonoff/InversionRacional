@@ -1718,6 +1718,13 @@ class ProcesamientoQqqTests(unittest.TestCase):
             "2026-12-19",
         )
         self.assertEqual(
+            app.fecha_qqq_publicada(
+                "Invesco QQQ holdings as of December 15, 2026. "
+                "All QQQ holdings as of 12/19/2026."
+            ),
+            "2026-12-19",
+        )
+        self.assertEqual(
             app.fecha_qqq_publicada("Invesco QQQ holdings as of 12/19/2026."),
             "2026-12-19",
         )
