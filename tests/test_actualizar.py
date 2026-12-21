@@ -2386,7 +2386,7 @@ class ResultadosBrkTests(unittest.TestCase):
         fake_reader = type("Reader", (), {"pages": []})()
         with patch.object(app.requests.Session, "get", side_effect=respuestas), \
                 patch("pypdf.PdfReader", return_value=fake_reader), \
-                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q1 2027"}) as parsear, \\
+                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q1 2027"}) as parsear, \
                 patch.object(app, "procesar_balance_brk", return_value=self.balance()) as parsear_balance:
             resultado = app.bajar_resultados_brk()
 
