@@ -116,7 +116,8 @@ class CarteraInterfazTests(unittest.TestCase):
         detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
         self.assertIn("return {baseRows,filas:baseRows};", detalle)
         self.assertNotIn('id="tf"', self.source)
-        self.assertNotIn("tabla.innerHTML=", self.source)
+        self.assertNotIn('class="sc"><table', self.source)
+        self.assertNotIn('id="tfExtraColumnsToggle"', self.source)
 
 
     def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
