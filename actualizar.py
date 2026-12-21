@@ -11768,7 +11768,8 @@ def construir_desde_cache():
     # El directorio oficial vigente prevalece sobre el caché, incluso al reconstruir solo la interfaz.
     datos["ir"].update({ticker: url for ticker, url in IR_OFICIALES.items() if ticker in universo_ir})
     payload["D"] = datos
-    payload.setdefault("VOL", {"version": 1, "series": {"vix": []}, "sources": {}, "errors": []})
+    # Normaliza también publicaciones reconstruidas desde caché; nunca vuelve a exponer claves VXO heredadas.
+    payload["VOL"] = actualizar_historico_volatilidad(payload.get("VOL"), refrescar=False)
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
     migrar_px_a_retorno_neto(payload.get("PX"))
