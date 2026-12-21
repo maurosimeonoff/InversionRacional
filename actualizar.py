@@ -6014,7 +6014,7 @@ function renderBarrasPonderacion(visibles,scopeTotal){
   let acumuladoActual=0;
   visibles.forEach(r=>{
     acumuladoActual+=valorTotal(r);
-    acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0);
+    acumulado.push(scopeTotal>0?Math.min(100,100*acumuladoActual/scopeTotal):0);
   });
   const cantidad=visibles.length,maxEtiquetas=Math.min(cantidad,18);
   const pasoEtiquetas=Math.max(1,Math.ceil(cantidad/maxEtiquetas));
@@ -6085,7 +6085,7 @@ function render(){
   });
   $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+posicionesRows.length+' activos · '+ov+' con solapamiento</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
-  const scopeTotal=posicionesRows.reduce((a,r)=>a+r.T,0);
+  const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
   const maxPosiciones=Math.max(1,posicionesRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10));
   const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas;
@@ -6096,7 +6096,7 @@ function render(){
     ?'No hay posiciones para la selección actual.'
     :'El '+porcentajeActivos+'% de las posiciones ('+cantidad+' de '+posicionesRows.length+') pondera el '+concentracion+' del peso de la cartera.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
-  const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
+  const cobertura=scopeTotal>0?Math.min(100,100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal):0;
   const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
   $('topCoverage').value=String(coberturaEntera);$('topCoverageRange').value=String(coberturaEntera);
   $('topCoverage').title='Cobertura real: '+fmtN(cobertura,2)+'%';
