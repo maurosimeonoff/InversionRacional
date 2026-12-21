@@ -8159,6 +8159,3932 @@ function spxFmtPatrimonio(valor){
 function spxFmtPct1(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Number(valor).toFixed(1)+'%':'s/d';
 }
+function spxFmtCapital(valor){
+ return Number.isFinite(Number(valor))?'
+ if(!r)return periodo+': s/d';
+ const ciclos=Math.max(0,Math.floor(Number(r.operaciones)||0));
+ if(ciclos<10)return periodo+': pendiente ('+ciclos+'/10 ciclos)';
+ return periodo+': '+spxFmtPatrimonio(Number(r.diferencialAcumulado))+' ('+ciclos+' ciclos)';
+}
+function spxCagr(inicio,fin,fechaInicio,fechaFin){
+ const a=Number(inicio),b=Number(fin),dias=(Date.parse(fechaFin)-Date.parse(fechaInicio))/864e5;
+ return a>0&&b>0&&dias>0?(Math.pow(b/a,365.25/dias)-1)*100:NaN;
+}
+function spxRetornosAnualizados(tenor='tbill3m'){
+ const dentro=r=>r&&r.date&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to;
+ const precios=spxPrecioBacktest().filter(dentro).sort((a,b)=>a.date.localeCompare(b.date));
+ const serieActiva=valoresParametrosSPX().earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
+ const ganancias=serieActiva.filter(r=>dentro(r)&&Number(r.eps)>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const mercado=spxPrepararMercado('tbill3m',precios);
+ const ip=precios.length-1,ie=ganancias.length-1,ib=mercado?mercado.precios.length-1:-1;
+ const p=ip>0?spxCagr(precios[0].value,precios[ip].value,precios[0].date,precios[ip].date):NaN;
+ const e=ie>0?spxCagr(ganancias[0].eps,ganancias[ie].eps,ganancias[0].date,ganancias[ie].date):NaN;
+ const b=ib>0?spxCagr(mercado.indiceBonos[0],mercado.indiceBonos[ib],mercado.precios[0].date,mercado.precios[ib].date):NaN;
+ return {spx:p,ganancias:e,bonos:b};
+}
+function renderSPXCoverage(){
+ const meta=SPX||{},retornos=spxRetornosAnualizados('tbill3m');
+ $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('en-US')+' obs. · '+SPX_RANGE.from+'—'+SPX_RANGE.to+' · anual: S&P 500 total '+spxFmtPct1(retornos.spx)+' · Gan. '+spxFmtPct1(retornos.ganancias)+' · Letra del Tesoro de Estados Unidos a 3 meses '+spxFmtPct1(retornos.bonos):'';
+}
+function spxEficienciaRelativa(r,mercado){
+ if(!r||!mercado||mercado.precios.length<2)return NaN;
+ const cambios=new Map(r.cambios.map(c=>[c.date,c.estado]));let estado='SPY',pat=1,patSpy=1,down=0,downSpy=0,n=0;
+ for(let i=1;i<mercado.precios.length;i++){const a=mercado.precios[i-1],b=mercado.precios[i],cambio=cambios.get(b.date);
+  const bruto=estado==='SPY'?b.value/a.value:mercado.indiceBonos[i]/mercado.indiceBonos[i-1],factor=bruto*(cambio?(1-SPX_FRICCION)**2:1),ret=factor-1,retSpy=b.value/a.value-1;
+  pat*=factor;patSpy*=1+retSpy;down+=Math.min(0,ret)**2;downSpy+=Math.min(0,retSpy)**2;n++;if(cambio)estado=cambio;}
+ const dias=(Date.parse(mercado.precios.at(-1).date)-Date.parse(mercado.precios[0].date))/864e5,cagr=Math.pow(pat,365.25/dias)-1,cagrSpy=Math.pow(patSpy,365.25/dias)-1;
+ const anios=dias/365.25,vol=Math.sqrt(down/anios),volSpy=Math.sqrt(downSpy/anios);
+ return vol>0&&volSpy>0?((cagr/vol)/(cagrSpy/volSpy)-1)*100:NaN;
+}
+function spxUmbralVariacion(p){
+ return spxOptimoVigente()?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
+}
+function renderSPXEfficiency(){
+ const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
+ const p=valoresParametrosSPX(),bandaActiva=p.earningsMode==='past'?SPX.past_brecha_band:SPX.brecha_band;
+ if(!bandaActiva){nodo.innerHTML='<div><span>Ganancia pasada</span><b>s/d</b></div>';return;}
+ const serieActiva=p.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
+ const inicio=SPX_RANGE.from>(serieActiva[0]?.date||'0000-00-00')?SPX_RANGE.from:(serieActiva[0]?.date||SPX_RANGE.from);
+ const precios=spxPrecioBacktest().filter(r=>r.date>=inicio&&r.date<=SPX_RANGE.to);
+ const mercado=spxPrepararMercado('tbill3m',precios);
+ const crucesBase=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
+ const cruces=spxFiltrarSenalesVariacion(crucesBase,spxSerieVariacionSemanas(p.rollingN),spxUmbralVariacion(p));
+ const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
+ const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
+ if(!r){nodo.innerHTML='<div><span>Δ patrimonio vs. SPY</span><b>s/d</b></div>';return;}
+ const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
+ const fuera=SPX_OOS?SPX_OOS.map(spxEtiquetaFueraMuestra).join(' · '):'Pendiente de ejecutar Óptimo';
+ const delta=Number(r.diferencialAcumulado),nota='Capital inicial USD '+spxFmtCapital(r.capitalInicialUSD)+'. Capital final: Óptimo '+spxFmtCapital(r.capitalFinalEstrategiaUSD)+' · SPY '+spxFmtCapital(r.capitalFinalSPYUSD)+'. Δ = capital final Óptimo menos capital final SPY; no anualizado.';
+ const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
+ const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
+ nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPatrimonio(delta)+'</b></div>'+
+  '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
+  '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
+  '<div class="spx-oos" title="Cada corte reoptimiza solo con datos anteriores"><span>Fuera de muestra · Δ patrimonio</span><b>'+fuera+'</b></div>'+muestra;
+}
+function spxDesempatarCombinaciones(candidatos){
+ if(!candidatos.length)return null;
+ const objetivo=x=>Number.isFinite(x.diferencialAcumulado)?x.diferencialAcumulado:x.diferencial;
+ const mejorDiferencial=Math.max(...candidatos.map(objetivo));
+ const maximos=candidatos.filter(x=>Math.abs(objetivo(x)-mejorDiferencial)<=1e-9);
+ const menosCiclos=Math.min(...maximos.map(x=>x.operaciones));
+ const empatados=maximos.filter(x=>x.operaciones===menosCiclos);
+ const centro={compra:empatados.reduce((s,x)=>s+x.compra,0)/empatados.length,
+  venta:empatados.reduce((s,x)=>s+x.venta,0)/empatados.length};
+ empatados.sort((a,b)=>(a.compra-centro.compra)**2+(a.venta-centro.venta)**2-
+  ((b.compra-centro.compra)**2+(b.venta-centro.venta)**2)||a.compra-b.compra||a.venta-b.venta);
+ return empatados[0];
+}
+function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,incluirHasta=true,serieVariacion=null,umbralVariacion=null,pasoBrecha=0.1,centro=null,radio=0.5){
+ let mejorDiferencial=-Infinity,candidatos=[];
+ const indiceInicio=desde?serieBrecha.findIndex(e=>e.date>=desde):0;
+ const inicio=desde?Math.max(0,indiceInicio<0?serieBrecha.length:indiceInicio-1):0;
+ const muestra=serieBrecha.slice(inicio).filter(e=>!hasta||(incluirHasta?e.date<=hasta:e.date<hasta));
+ const paso=Math.max(1,Math.round(pasoBrecha*10));
+ const compraMin=centro?Math.max(0,Math.round((centro.compra-radio)*10)):0;
+ const compraMax=centro?Math.min(50,Math.round((centro.compra+radio)*10)):50;
+ const ventaMin=centro?Math.max(-50,Math.round((centro.venta-radio)*10)):-50;
+ const ventaMax=centro?Math.min(0,Math.round((centro.venta+radio)*10)):0;
+ for(let compraTick=compraMin;compraTick<=compraMax;compraTick+=paso){
+  const compra=compraTick/10;
+  for(let ventaTick=ventaMin;ventaTick<=ventaMax;ventaTick+=paso){
+   const venta=ventaTick/10;if(venta>=compra)continue;
+   const crucesBase=spxCrearSenalesCruce(muestra,compra,venta).filter(e=>(!desde||e.date>=desde)&&(!hasta||(incluirHasta?e.date<=hasta:e.date<hasta)));
+   const cruces=umbralVariacion===null?crucesBase:spxFiltrarSenalesVariacion(crucesBase,serieVariacion,umbralVariacion);
+   const eventos=spxVincularEventos(cruces,mercado.precios),r=spxSimularEstrategia(eventos,mercado,compra,venta);
+   if(!r||!Number.isFinite(r.diferencialAcumulado))continue;
+   if(r.diferencialAcumulado>mejorDiferencial+1e-9){mejorDiferencial=r.diferencialAcumulado;candidatos=[];}
+   if(Math.abs(r.diferencialAcumulado-mejorDiferencial)<=1e-9)candidatos.push({...r,compra,venta});
+  }
+ }
+ return candidatos;
+}
+function spxCandidatosSemanas(maximo){
+ const max=Math.max(1,Math.floor(maximo||1));
+ const base=[1,2,4,8,13,26,39,52,78,104,156,208,260,520,1040,1560,max];
+ return [...new Set(base.filter(n=>n<=max))].sort((a,b)=>a-b);
+}
+function spxOptimizarConjunto(serie,mercado,desde,hasta,incluirHasta=true,maxSemanas=null,refinar=true){
+ const maximo=Math.max(1,Math.min(spxMaxSemanasVariacion(),Math.floor(maxSemanas==null?spxMaxSemanasVariacion():maxSemanas)));
+ const nBase=spxCandidatosSemanas(maximo),umbralesBase=[-12,-9,-7,-5,-4,-3,-2,-1,0,1,2,4],candidatos=[];
+ for(const n of nBase){
+  const variacion=spxSerieVariacionSemanas(n);
+  for(const umbral of umbralesBase){
+   const resultados=spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.5);
+   resultados.forEach(r=>candidatos.push({...r,rollingN:n,variationThreshold:umbral}));
+  }
+ }
+ const mejorBase=spxDesempatarCombinaciones(candidatos);
+ if(!mejorBase||!refinar)return mejorBase;
+ const pasoN=Math.max(1,Math.round(Math.max(4,mejorBase.rollingN*0.08)/2));
+ const nRefino=[mejorBase.rollingN-2*pasoN,mejorBase.rollingN-pasoN,mejorBase.rollingN,
+                mejorBase.rollingN+pasoN,mejorBase.rollingN+2*pasoN]
+  .map(n=>Math.max(1,Math.min(maximo,Math.round(n))));
+ const umbralCentro=mejorBase.variationThreshold,umbralesRefino=[];
+ for(let tick=-4;tick<=4;tick++)umbralesRefino.push(Math.round((umbralCentro+tick*0.25)*100)/100);
+ const refinados=[];
+ for(const n of [...new Set(nRefino)]){
+  const variacion=spxSerieVariacionSemanas(n);
+  for(const umbral of umbralesRefino){
+   const resultados=spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.1,
+    {compra:mejorBase.compra,venta:mejorBase.venta},0.5);
+   resultados.forEach(r=>refinados.push({...r,rollingN:n,variationThreshold:umbral}));
+  }
+ }
+ return spxDesempatarCombinaciones(candidatos.concat(refinados))||mejorBase;
+}
+let SPX_OOS=null;
+function spxValidarFueraMuestra(precios,modo='forward'){
+ const cortes=['1999-12-31','2006-12-31','2013-12-31'],semanal=spxSeriePrecioSemanal();
+ return cortes.map(corte=>{
+  const entrenamiento=precios.filter(r=>r.date<=corte),mercadoEntrenamiento=spxPrepararMercado('tbill3m',entrenamiento);
+  if(!mercadoEntrenamiento||mercadoEntrenamiento.precios.length<2)return {corte,resultado:null};
+  const fechaBase=mercadoEntrenamiento.precios.at(-1).date,prueba=precios.filter(r=>r.date>=fechaBase),mercadoPrueba=spxPrepararMercado('tbill3m',prueba);
+  if(!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
+  const inicioMuestra=precios[0].date,serie=spxPrepararEventos('tbill3m',true,modo);
+  const maxSemanas=semanal.filter(r=>r.date<=corte).length-1;
+  const elegido=spxOptimizarConjunto(serie,mercadoEntrenamiento,inicioMuestra,corte,false,maxSemanas,false);
+  if(!elegido)return {corte,resultado:null};
+  const variacion=spxSerieVariacionSemanas(elegido.rollingN);
+  const seriePrueba=spxPrepararEventos('tbill3m',true,modo);
+  const cruces=spxFiltrarSenalesVariacion(spxCrearSenalesCruce(seriePrueba,elegido.compra,elegido.venta).filter(e=>e.date>=fechaBase),variacion,elegido.variationThreshold);
+  const eventos=spxVincularEventos(cruces,mercadoPrueba.precios);
+  const resultado=spxSimularEstrategia(eventos,mercadoPrueba,elegido.compra,elegido.venta,elegido.estadoFinal);
+  return {corte,resultado:resultado?{diferencial:resultado.diferencial,diferencialAcumulado:resultado.diferencialAcumulado,
+   operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,tenor:'tbill3m',
+   rollingN:elegido.rollingN,variationThreshold:elegido.variationThreshold}:null};
+ });
+}
+function optimizarParametrosSPX(){
+ const parametros=valoresParametrosSPX(),bandaActiva=parametros.earningsMode==='past'?SPX?.past_brecha_band:SPX?.brecha_band;
+ if(!SPX||!bandaActiva)return;
+ limpiarOptimoSPX();
+ const serieActiva=parametros.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
+ const inicioDisponible=serieActiva[0]?.date||'9999-12-31';
+ const inicioOptimo=SPX_RANGE.from<inicioDisponible?inicioDisponible:SPX_RANGE.from;
+ const precios=spxPrecioBacktest().filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to);
+ const mercado=spxPrepararMercado('tbill3m',precios);
+ if(!mercado){
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes de SPY y Letras del Tesoro a 3 meses para optimizar.</div>';return;
+ }
+ const serie=spxPrepararEventos('tbill3m',true,parametros.earningsMode);
+ const mejor=spxOptimizarConjunto(serie,mercado,inicioOptimo,SPX_RANGE.to,true,spxMaxSemanasVariacion(),true);
+ if(!mejor){
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para optimizar Brecha, semanas y variación.</div>';return;
+ }
+ SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode);
+ $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);
+ $('spxRollingN').value=String(mejor.rollingN);$('spxSignalTenor').value='tbill3m';
+ SPX_OPTIMO_APLICADO={from:inicioOptimo,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:'tbill3m',
+  earningsMode:parametros.earningsMode,rollingN:mejor.rollingN,variationThreshold:mejor.variationThreshold};
+ actualizarLimitesSPX();actualizarEstadoOptimoSPX();marcarPreferenciaSPX();drawSPX();
+}
+function resizeSPX(){
+ const graph=$('spxCombined'),page=$('p6');
+ if(!graph||!page)return;
+ if(window.innerWidth>760){
+  const pageRect=page.getBoundingClientRect(),graphRect=graph.getBoundingClientRect();
+  const alto=Math.max(180,Math.floor(pageRect.bottom-graphRect.top-4));
+  graph.style.setProperty('height',alto+'px','important');
+ }else graph.style.removeProperty('height');
+ if(!graph._fullLayout||typeof Plotly==='undefined'||!Plotly.Plots)return;
+ try{
+  const result=Plotly.Plots.resize(graph);
+  if(result&&typeof result.catch==='function')result.catch(()=>{});
+ }catch(error){console.warn('No se pudo redimensionar el gráfico de Ganancias.',error);}
+}
+
+// El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
+
+let resizeFrame=0;
+window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
+  
+  if(cmpOK&&tab===2)drawC();
+  if(tab===1)render();
+  if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
+  if(tab===6)resizeSPX();
+  if(tab===8)redimensionarVolatilidad();
+});});
+
+document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
+// Efecto sonoro del guiño: se prepara en silencio con el primer gesto y se reproduce al salir de bienvenida.
+// Es independiente de la preferencia de música de fondo.
+const sonidoGuino=new Audio('/InversionRacional/sounds/cash-register.mp3');
+sonidoGuino.preload='auto';sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.load();
+const VOLUMEN_FINAL_SONIDO=.18;
+let sonidoGuinoEmitido=false,sonidoGuinoHabilitado=false,sonidoGuinoPreparando=false,sonidoGuinoFadeFrame=0;
+function reproducirSonidoGuino(){
+  if(sonidoGuinoEmitido)return Promise.resolve();
+  // Un único intento, exclusivamente al comenzar el guiño. Nunca se difiere
+  // al primer clic posterior ni se dispara desde la navegación de la aplicación.
+  sonidoGuinoEmitido=true;
+  return new Promise(resolve=>{
+    let finalizado=false,temporizador=0;
+    const finalizar=()=>{
+      if(finalizado)return;
+      finalizado=true;
+      if(temporizador)window.clearTimeout(temporizador);
+      sonidoGuino.removeEventListener('ended',finalizar);
+      sonidoGuino.removeEventListener('error',finalizar);
+      try{sonidoGuino.pause();sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.currentTime=0;}catch(e){}
+      resolve();
+    };
+    sonidoGuino.addEventListener('ended',finalizar,{once:true});
+    sonidoGuino.addEventListener('error',finalizar,{once:true});
+    temporizador=window.setTimeout(finalizar,7000);
+    try{
+      sonidoGuino.pause();
+      try{sonidoGuino.currentTime=0;}catch(e){}
+      sonidoGuino.loop=false;
+      sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
+      sonidoGuino.muted=false;
+      Promise.resolve(sonidoGuino.play()).then(()=>{
+        const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
+          ?sonidoGuino.duration*1000+350:7000;
+        window.clearTimeout(temporizador);
+        temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
+      }).catch(finalizar);
+    }catch(e){finalizar();}
+  });
+}
+
+const PISTAS_MUSICA=[
+ {nombre:'First Snow',lufs:-15.9,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/HoliznaCC0%20-%20First%20Snow.mp3.mp3'},
+ {nombre:'Above The Clouds',lufs:-17.5,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20above-the-clouds-master.mp3'},
+ {nombre:'Somewhere Nice',lufs:-20.7,url:'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/John%20Bartmann%20-%20Somewhere%20Nice.mp3'}
+]; // Ambient piano/pads and acoustic guitar/keys, without marked percussion; all CC0 1.0.
+const CLAVE_MUSICA='ir_musica_fondo_v2',VOLUMEN_MUSICA=.022,CRUCE_MUSICA_MS=8000,DURACION_ENTRADA_MUSICA_MS=1800,PAUSA_MUSICA_POST_ENTRADA_MS=600;
+function volumenPistaMusica(pista){
+ const lufs=Number(pista?.lufs);
+ if(!Number.isFinite(lufs))return VOLUMEN_MUSICA;
+ return Math.min(.035,Math.max(.015,VOLUMEN_MUSICA*Math.pow(10,(-18-lufs)/20)));
+}
+const reproductoresMusica=[new Audio(),new Audio()];
+reproductoresMusica.forEach(a=>{a.preload='auto';a.volume=0;a.muted=true;});
+let musicaPreferida=(()=>{try{const valor=localStorage.getItem(CLAVE_MUSICA);return valor===null?false:valor==='on';}catch(e){return false;}})();
+let musicaActiva=false,musicaPreparada=false,musicaPreparando=false,musicaInicioSolicitado=false,musicaIntento=0;
+let indiceMusicaActiva=0,pistaMusicaActual=null,colaMusica=[],ultimaPistaMusica=null;
+let cambioMusica=false,animacionMusica=0,reintentoMusicaDesde=0;
+function pintarControlMusica(){
+ const boton=$('musicToggle'),texto=$('musicToggleText');if(!boton)return;
+ const activa=musicaPreferida;
+ boton.setAttribute('aria-pressed',activa?'true':'false');
+ boton.setAttribute('aria-label',activa?'Apagar música de fondo':'Activar música de fondo');
+ boton.title=activa?'Apagar música de fondo':'Activar música de fondo';
+ boton.setAttribute('aria-busy',activa&&!musicaActiva?'true':'false');
+ if(texto)texto.textContent=activa?'Música activada':'Música apagada';
+}
+function guardarPreferenciaMusica(estado){
+ musicaPreferida=!!estado;
+ try{localStorage.setItem(CLAVE_MUSICA,estado?'on':'off');}catch(e){}
+ pintarControlMusica();
+}
+function siguientePistaMusica(){
+ if(!colaMusica.length){
+  colaMusica=PISTAS_MUSICA.filter(p=>p.nombre!==ultimaPistaMusica);
+  for(let i=colaMusica.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[colaMusica[i],colaMusica[j]]=[colaMusica[j],colaMusica[i]];}
+ }
+ const pista=colaMusica.shift()||PISTAS_MUSICA.find(p=>p.nombre!==ultimaPistaMusica)||PISTAS_MUSICA[0];
+ ultimaPistaMusica=pista.nombre;
+ return pista;
+}
+function limpiarReproductorMusica(audio){
+ audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;audio.muted=true;audio.loop=false;
+}
+function fundirEntradaMusica(audio){
+ const intento=musicaIntento,volumen=volumenPistaMusica(pistaMusicaActual),inicio=performance.now();
+ function paso(ahora){
+  if(!musicaActiva||intento!==musicaIntento||audio!==reproductoresMusica[indiceMusicaActiva])return;
+  const p=Math.max(0,Math.min(1,(ahora-inicio)/DURACION_ENTRADA_MUSICA_MS));
+  audio.volume=Math.max(0,Math.min(1,volumen*p));
+  if(p<1)animacionMusica=requestAnimationFrame(paso);
+  else animacionMusica=0;
+ }
+ animacionMusica=requestAnimationFrame(paso);
+}
+function activarMusicaPreparada(entradaSuave=true){
+ if(!musicaPreferida||!musicaPreparada)return;
+ const audio=reproductoresMusica[indiceMusicaActiva];
+ musicaPreparada=false;musicaInicioSolicitado=false;
+ audio.loop=false;
+ try{audio.currentTime=0;}catch(e){}
+ audio.muted=false;audio.volume=0;
+ musicaActiva=true;pintarControlMusica();
+ if(entradaSuave)fundirEntradaMusica(audio);
+ else audio.volume=volumenPistaMusica(pistaMusicaActual);
+}
+function prepararMusicaSilenciosa(){
+ if(!musicaPreferida||musicaActiva||musicaPreparada||musicaPreparando)return;
+ musicaPreparando=true;
+ const intento=++musicaIntento,audio=reproductoresMusica[indiceMusicaActiva],pista=siguientePistaMusica();
+ limpiarReproductorMusica(audio);
+ pistaMusicaActual=pista;
+ audio.preload='auto';audio.src=pista.url;audio.volume=0;audio.muted=true;audio.loop=true;audio.load();
+ let promesa;
+ try{promesa=audio.play();}catch(e){promesa=Promise.reject(e);}
+ Promise.resolve(promesa).then(()=>{
+  if(intento!==musicaIntento||!musicaPreferida)return;
+  musicaPreparando=false;musicaPreparada=true;
+  if(musicaInicioSolicitado)activarMusicaPreparada(true);
+ }).catch(()=>{
+  if(intento!==musicaIntento)return;
+  musicaPreparando=false;musicaPreparada=false;
+  limpiarReproductorMusica(audio);
+ });
+}
+function desbloquearMusicaLectura(event){
+ if(!event.isTrusted||!musicaPreferida||musicaActiva||musicaPreparada||musicaPreparando)return;
+ prepararMusicaSilenciosa();
+}
+window.addEventListener('pointerdown',desbloquearMusicaLectura,{capture:true,passive:true});
+window.addEventListener('touchstart',desbloquearMusicaLectura,{capture:true,passive:true});
+window.addEventListener('keydown',desbloquearMusicaLectura,true);
+function iniciarMusica(guardar=true,entradaSuave=true){
+ if(guardar)guardarPreferenciaMusica(true);
+ if(!musicaPreferida||musicaActiva)return;
+ musicaInicioSolicitado=true;
+ if(musicaPreparada){activarMusicaPreparada(entradaSuave);return;}
+ prepararMusicaSilenciosa();
+}
+function fundirMusica(duracion=CRUCE_MUSICA_MS,forzado=false){
+ if(!musicaActiva||cambioMusica||(!forzado&&Date.now()<reintentoMusicaDesde))return;
+ cambioMusica=true;
+ const intento=musicaIntento,indiceNuevo=1-indiceMusicaActiva,anterior=reproductoresMusica[indiceMusicaActiva],siguiente=reproductoresMusica[indiceNuevo],pista=siguientePistaMusica();
+ const volumenAnterior=volumenPistaMusica(pistaMusicaActual),volumenSiguiente=volumenPistaMusica(pista);
+ limpiarReproductorMusica(siguiente);
+ siguiente.preload='auto';siguiente.src=pista.url;siguiente.volume=0;siguiente.muted=false;siguiente.loop=false;siguiente.load();
+ let promesa;
+ try{promesa=siguiente.play();}catch(e){promesa=Promise.reject(e);}
+ Promise.resolve(promesa).then(()=>{
+  if(intento!==musicaIntento)return;
+  if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
+  const inicio=performance.now();
+  function paso(ahora){
+   if(intento!==musicaIntento)return;
+   if(!musicaActiva){limpiarReproductorMusica(siguiente);cambioMusica=false;return;}
+   const p=Math.max(0,Math.min(1,(ahora-inicio)/duracion));
+   anterior.volume=Math.max(0,Math.min(1,volumenAnterior*(1-p)));
+   siguiente.volume=Math.max(0,Math.min(1,volumenSiguiente*p));
+   if(p<1){animacionMusica=requestAnimationFrame(paso);return;}
+   limpiarReproductorMusica(anterior);
+   indiceMusicaActiva=indiceNuevo;pistaMusicaActual=pista;cambioMusica=false;reintentoMusicaDesde=0;pintarControlMusica();
+  }
+  animacionMusica=requestAnimationFrame(paso);
+ }).catch(()=>{
+  if(intento!==musicaIntento)return;
+  limpiarReproductorMusica(siguiente);cambioMusica=false;reintentoMusicaDesde=Date.now()+5000;
+ });
+}
+function detenerMusica(guardar=true){
+ if(guardar)guardarPreferenciaMusica(false);
+ musicaIntento++;musicaActiva=false;musicaPreparada=false;musicaPreparando=false;musicaInicioSolicitado=false;cambioMusica=false;
+ if(animacionMusica)cancelAnimationFrame(animacionMusica);
+ animacionMusica=0;
+ reproductoresMusica.forEach(limpiarReproductorMusica);
+ indiceMusicaActiva=0;pistaMusicaActual=null;pintarControlMusica();
+}
+reproductoresMusica.forEach((audio,indice)=>{
+ audio.addEventListener('timeupdate',()=>{
+  if(indice!==indiceMusicaActiva||!musicaActiva||cambioMusica||!Number.isFinite(audio.duration))return;
+  if(audio.duration-audio.currentTime<=CRUCE_MUSICA_MS/1000+.5)fundirMusica();
+ });
+ audio.addEventListener('ended',()=>{
+  if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)fundirMusica(CRUCE_MUSICA_MS,true);
+ });
+ audio.addEventListener('error',()=>{
+  if(indice===indiceMusicaActiva&&musicaActiva&&!cambioMusica)detenerMusica(false);
+ });
+});
+const botonMusica=$('musicToggle');
+if(botonMusica)botonMusica.addEventListener('click',()=>{
+ if(musicaPreferida)detenerMusica(true);
+ else iniciarMusica(true,true);
+});
+function iniciarMusicaPreferida(){if(musicaPreferida)iniciarMusica(false,true);}
+pintarControlMusica();
+prepararMusicaSilenciosa();
+
+const DURACION_CUADRO_GUINO_MS=90,PAUSA_FIN_GUINO_MS=120;
+function animarRetratoIngreso(){
+  const guino=document.getElementById('finGuino');
+  if(!guino||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  const retrato=document.getElementById('finSplashPortrait');
+  retrato.classList.add('is-winking');
+  const sonido=reproducirSonidoGuino();
+  const animacion=new Promise(resolve=>{
+    let k=0;
+    const paso=()=>{
+      if(k===5){guino.setAttribute('visibility','hidden');retrato.classList.remove('is-winking');resolve();return;}
+      guino.setAttribute('viewBox',(k*48)+' 0 48 84');
+      guino.setAttribute('visibility','visible');
+      k++;window.setTimeout(paso,DURACION_CUADRO_GUINO_MS);
+    };
+    paso();
+  });
+  return Promise.all([sonido,animacion]);
+}
+function cerrarBienvenida(){
+  if(finSplashCerrado)return;
+  finSplashCerrado=true;
+  if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
+  finSplashPausado=true;
+  pintarCuentaInicio();
+  if(finSplash){
+    finSplash.classList.add('is-finishing');
+    finSplash.classList.add('is-entering');
+  }
+  const estado=document.getElementById('finSplashStatus');
+  if(estado)estado.textContent='Reproduciendo sonido de entrada…';
+  const pausa=document.getElementById('finSplashPause');
+  const controles=pausa?.parentElement;
+  if(controles){
+    const alto=controles.getBoundingClientRect().height;
+    if(Number.isFinite(alto)&&alto>0){
+      controles.style.setProperty('height',alto+'px');
+      controles.style.setProperty('min-height',alto+'px');
+    }
+  }
+  if(pausa){
+    pausa.disabled=true;
+    pausa.hidden=true;
+    pausa.style.setProperty('display','none','important');
+  }
+  // El sonido se inicia dentro de animarRetratoIngreso, en el mismo evento
+  // que activa el primer cuadro del guiño; no queda pendiente tras cerrar.
+  sonidoGuinoEmitido=false;
+  const animacionRetrato=animarRetratoIngreso();
+  Promise.all([animacionRetrato]).then(()=>{
+    window.setTimeout(iniciarMusicaPreferida,PAUSA_MUSICA_POST_ENTRADA_MS);
+    const completarIngreso=()=>{
+      const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
+      if(nav)nav.removeAttribute('inert');
+      if(paginas)paginas.removeAttribute('inert');
+      const app=document.getElementById('w');
+      if(app)app.classList.remove('app-preparing');
+      
+      const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
+      if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
+      if(finSplash)finSplash.classList.add('is-hidden');
+      window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
+    };
+    // Misma pausa final para ingreso manual y vencimiento automático; después comienza el fundido del splash.
+    window.setTimeout(completarIngreso,PAUSA_FIN_GUINO_MS);
+  });
+}
+function avanzarCuentaInicio(ahora){
+ if(finSplashCerrado||finSplashPausado||!finSplashListo)return;
+ if(finSplashUltimoTick)finSplashRestante-=Math.min(250,ahora-finSplashUltimoTick);
+ finSplashUltimoTick=ahora;
+ if(finSplashRestante<=0){finSplashRestante=0;pintarCuentaInicio();cerrarBienvenida();return;}
+ pintarCuentaInicio();
+ finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
+}
+function iniciarCuentaInicio(){
+ if(!finSplashListo||finSplashPausado||finSplashCerrado)return;
+ if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
+ finSplashUltimoTick=0;
+ finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
+}
+finSplashAppInicializada=true;
+if(entradaDirectaPrivados){
+  finSplashCerrado=true;
+  finSplashPausado=true;
+  if(finSplash&&finSplash.parentNode)finSplash.remove();
+  finSplash=null;
+}else{
+  pintarCuentaInicio();
+  if(!finSplashPausado)window.setTimeout(iniciarCuentaInicio,180);
+}
+function actualizarAntiguedad(){
+  const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const p=Object.fromEntries(partes.map(x=>[x.type,x.value]));
+  const hoy=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day));
+  document.querySelectorAll('[data-age][data-date]').forEach(el=>{
+    const [y,m,d]=el.dataset.date.split('-').map(Number);
+    const dias=Math.max(0,Math.floor((hoy-Date.UTC(y,m-1,d))/864e5));
+    const umbral=Number(el.dataset.threshold||0);
+    el.textContent='· '+dias+' d'+(umbral&&dias>umbral?': verificar':'');
+    el.classList.toggle('w',!!umbral&&dias>umbral);
+  });
+}
+actualizarAntiguedad();
+if(typeof Plotly==='undefined'){
+  const aviso='<div class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly). Los gráficos no están disponibles en esta sesión.</div>';
+  for(const id of ['g2','g3','cch','brkFlow','spxCombined']){
+    const contenedor=$(id);if(contenedor)contenedor.innerHTML=aviso;
+  }
+  $('st').textContent='Los datos están cargados; falta la biblioteca de gráficos. Recargá la página para reintentar.';
+  sync();marcarPreset(presetActivo,false);
+  if(entradaDirectaPrivados){
+    const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages'),app=document.getElementById('w');
+    if(nav)nav.removeAttribute('inert');
+    if(paginas)paginas.removeAttribute('inert');
+    if(app)app.classList.remove('app-preparing');
+  }
+  return;
+}
+sync();marcarPreset(presetActivo,false);show(rutaNumero(),false);
+if(entradaDirectaPrivados){
+  const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages'),app=document.getElementById('w');
+  if(nav)nav.removeAttribute('inert');
+  if(paginas)paginas.removeAttribute('inert');
+  if(app)app.classList.remove('app-preparing');
+  iniciarMusicaPreferida();
+}
+})();
+</script>
+'''
+
+
+CACHE_DATOS = os.path.join("docs", "ultima_publicacion.json")
+
+def _inner_html(nodo):
+    from lxml import etree
+    partes = [escape(nodo.text or "")]
+    for hijo in nodo:
+        partes.append(etree.tostring(hijo, encoding="unicode", method="html"))
+        if hijo.tail:
+            partes.append(escape(hijo.tail))
+    return "".join(partes)
+
+def _contenido_despues_del_titulo(nodo):
+    from lxml import etree
+    partes = []
+    titulo = nodo.find("h4")
+    if nodo.text:
+        partes.append(escape(nodo.text))
+    for hijo in nodo:
+        if hijo is not titulo:
+            partes.append(etree.tostring(hijo, encoding="unicode", method="html"))
+        if hijo.tail:
+            partes.append(escape(hijo.tail))
+    return "".join(partes)
+
+def extraer_cache_pagina(ruta="docs/index.html"):
+    if not os.path.exists(ruta):
+        raise RuntimeError("No existe una página publicada desde la cual iniciar el caché de datos.")
+
+    # La versión externa tiene prioridad; el parser HTML queda como recuperación de páginas legacy.
+    directorio = os.path.dirname(ruta) or "."
+    cache_externo = os.path.join(directorio, "ultima_publicacion.json")
+    if os.path.abspath(cache_externo) != os.path.abspath(ruta) and os.path.isfile(cache_externo):
+        with open(cache_externo, encoding="utf-8") as archivo:
+            payload = json.load(archivo)
+        requeridas = (
+            "D", "meta", "PX", "BRK_FIN", "fechas", "criterios",
+            "salvedades", "comparativa", "subs", "titulo_privados",
+        )
+        if payload.get("schema") != 1 or not all(clave in payload for clave in requeridas):
+            raise RuntimeError("El payload externo publicado no tiene un esquema de caché válido.")
+        if not isinstance(payload["D"], dict) or not all(clave in payload["D"] for clave in ("t", "s", "q", "b")):
+            raise RuntimeError("El payload externo publicado no contiene una cartera válida.")
+        if len(payload["D"]["t"]) != len(payload["D"]["s"]):
+            raise RuntimeError("El payload externo publicado tiene series de cartera desalineadas.")
+        if not isinstance(payload["meta"], dict) or not isinstance(payload["PX"], dict) or not isinstance(payload["BRK_FIN"], dict):
+            raise RuntimeError("El payload externo publicado contiene metadatos incompletos.")
+        return payload
+
+    with open(ruta, encoding="utf-8") as archivo:
+        fuente = archivo.read()
+    decodificador = json.JSONDecoder()
+
+    def objeto(nombre, marcador, siguiente):
+        inicio = fuente.find(marcador)
+        if inicio < 0:
+            raise RuntimeError(f"No se encontró el bloque {nombre} en la página publicada.")
+        inicio += len(marcador)
+        valor, fin = decodificador.raw_decode(fuente[inicio:])
+        resto = fuente[inicio + fin:].lstrip()
+        if not resto.startswith(siguiente):
+            raise RuntimeError(f"El bloque {nombre} de la página no tiene el cierre esperado.")
+        return valor
+
+    D = objeto("D", "const D=", ",M=")
+    meta = objeto("M", ",M=", ",PX=")
+    PX = objeto("PX", ",PX=", ",BF=")
+    tiene_spx = ",SPX=" in fuente
+    BRK_FIN = objeto("BF", ",BF=", ",SPX=" if tiene_spx else ",$=")
+    if tiene_spx:
+        inicio_spx = fuente.find(",SPX=")
+        marcadores_spx = (",AYUDA_FUENTES=", ",CITAS_BUFFETT=", ",$=")
+        cierres_spx = [(fuente.find(marcador, inicio_spx + len(",SPX=")), marcador)
+                       for marcador in marcadores_spx]
+        cierres_spx = [(posicion, marcador) for posicion, marcador in cierres_spx if posicion >= 0]
+        siguiente_spx = min(cierres_spx, key=lambda item: item[0])[1] if cierres_spx else ",$="
+        SPX = objeto("SPX", ",SPX=", siguiente_spx)
+    else:
+        SPX = {}
+    if not isinstance(D, dict) or not all(k in D for k in ("t", "s", "q", "b")):
+        raise RuntimeError("La página publicada no contiene una cartera válida.")
+    if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
+        raise RuntimeError("La página publicada tiene datos embebidos incompletos.")
+
+    from lxml import html as lxml_html
+    doc = lxml_html.fromstring(fuente)
+    nodos_p3 = doc.xpath('//*[@id=$vista]', vista="p3")
+    p3 = nodos_p3[0] if nodos_p3 else None
+    p4 = doc.get_element_by_id("p4")
+
+    if p3 is not None:
+        bloques = p3.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " mt ")]')
+
+        def bloque_numero(numero):
+            # Admite títulos actuales con cero inicial (02) y la estructura previa sin él (2).
+            for nodo in bloques:
+                titulos = nodo.xpath("./h4")
+                if not titulos:
+                    continue
+                m = re.match(r"\s*0*(\d+)\s*[·.-]", titulos[0].text_content())
+                if m and int(m.group(1)) == numero:
+                    return nodo
+            return None
+
+        def bloque(prefijo):
+            for nodo in bloques:
+                titulos = nodo.xpath("./h4")
+                if titulos and titulos[0].text_content().strip().startswith(prefijo):
+                    return nodo
+            raise RuntimeError(f"No se encontró en la página publicada la sección «{prefijo}».")
+
+        bloque_fuentes = bloque_numero(2) or bloque("2 · Fuentes y fechas")
+        tabla_fechas = bloque_fuentes.xpath("./table")
+        if not tabla_fechas:
+            raise RuntimeError("La página publicada no contiene la tabla de fechas.")
+
+        # Estructura histórica: 03 = comparativa; 04 = GPA forward y controles.
+        bloque_comparativa = bloque_numero(3)
+        bloque_controles = bloque_numero(4)
+        if bloque_comparativa is not None and bloque_controles is not None:
+            from lxml import etree
+            listas_control = bloque_controles.xpath("./ul")
+            if len(listas_control) < 2:
+                raise RuntimeError("La metodología publicada no contiene los dos bloques de criterios y salvedades.")
+            criterios = etree.tostring(listas_control[0], encoding="unicode", method="html")
+            salvedades = etree.tostring(listas_control[1], encoding="unicode", method="html")
+            comparativa = _contenido_despues_del_titulo(bloque_comparativa)
+        else:
+            # Compatibilidad con páginas anteriores que separaban criterios y comparativa.
+            criterios = _contenido_despues_del_titulo(bloque("3 · Criterios de cálculo"))
+            salvedades = _contenido_despues_del_titulo(bloque("4 · Controles y salvedades"))
+            comparativa = _contenido_despues_del_titulo(bloque("5 · Comparativa cuantitativa"))
+        fechas = _inner_html(tabla_fechas[0])
+    else:
+        # La versión actual eliminó la pestaña Metodología y trasladó las fuentes a la ayuda contextual.
+        ayuda_fuentes = objeto("AYUDA_FUENTES", ",AYUDA_FUENTES=", ",CITAS_BUFFETT=")
+        if not isinstance(ayuda_fuentes, dict) or not ayuda_fuentes:
+            raise RuntimeError("La página publicada no contiene las fuentes de la ayuda contextual.")
+        from lxml import etree
+        tabla = etree.Element("table")
+        for nombre, datos in ayuda_fuentes.items():
+            datos = datos if isinstance(datos, dict) else {}
+            fila = etree.SubElement(tabla, "tr")
+            nombre_celda = etree.SubElement(fila, "td")
+            url = datos.get("url")
+            if url:
+                enlace = etree.SubElement(nombre_celda, "a", href=str(url))
+                enlace.text = str(nombre)
+            else:
+                nombre_celda.text = str(nombre)
+            etree.SubElement(fila, "td").text = str(datos.get("fecha") or "s/d")
+            etree.SubElement(fila, "td").text = str(datos.get("detalle") or "")
+        fechas = _inner_html(tabla)
+        # Estos campos se conservan por compatibilidad del esquema del caché;
+        # la interfaz actual muestra las premisas en cada ayuda contextual.
+        criterios = metodologia_criterios()
+        salvedades = metodologia_salvedades()
+        comparativa = metodologia_comparativa()
+
+    directorio = p4.xpath('.//*[contains(concat(" ", normalize-space(@class), " "), " sb ")]')
+    titulos_privados = p4.xpath('.//*[@id="privadosTitle"]')
+    if not directorio or not titulos_privados:
+        raise RuntimeError("La página publicada no contiene el directorio de subsidiarias.")
+    return {
+        "schema": 1, "D": D, "meta": meta, "PX": PX, "BRK_FIN": BRK_FIN, "SPX": SPX,
+        "fechas": fechas, "criterios": criterios,
+        "salvedades": salvedades, "comparativa": comparativa,
+        "subs": _inner_html(directorio[0]),
+        "titulo_privados": titulos_privados[0].text_content().strip(),
+    }
+
+def guardar_cache(payload):
+    os.makedirs(os.path.dirname(CACHE_DATOS), exist_ok=True)
+    temporal = CACHE_DATOS + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump(payload, archivo, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporal, CACHE_DATOS)
+
+def leer_cache():
+    if os.path.exists(CACHE_DATOS):
+        with open(CACHE_DATOS, encoding="utf-8") as archivo:
+            payload = json.load(archivo)
+        if payload.get("schema") != 1 or not all(k in payload for k in (
+            "D", "meta", "PX", "BRK_FIN", "fechas", "criterios", "salvedades", "comparativa", "subs", "titulo_privados"
+        )):
+            raise RuntimeError("El caché de datos existe pero su estructura no es válida; no se sobrescribió.")
+        return payload
+    payload = extraer_cache_pagina()
+    guardar_cache(payload)
+    return payload
+
+SP500_CSV = os.path.join("data", "sp500_forward_eps_full.csv")
+SP500_CHECKS = os.path.join("data", "sp500_dias_chequeados.csv")
+SP500_BASE_URL = "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_{}.pdf"
+SP500_COLUMNS = [
+    "fecha", "sp500_price", "forward_pe", "sp500_fwd_eps", "target_price_12m",
+    "ret_12m_price_pct", "g_cy0", "g_cy1", "price_source", "target_source",
+    "target_return_gap_pp", "deep_parse", "url",
+]
+SP500_MESES = "January|February|March|April|May|June|July|August|September|October|November|December"
+SP500_NUM = r"[\d,]+(?:\.\d+)?"
+
+SP500_FORWARD_PE_CSV = os.path.join("data", "sp500_forward_pe_lseg.csv")
+SP500_PRICE_CSV = os.path.join("data", "sp500_price_monthly.csv")
+SP500_PRICE_DAILY_CSV = os.path.join("data", "sp500_price_daily.csv")
+SP500_SHILLER_EARNINGS_CSV = os.path.join("data", "sp500_shiller_earnings.csv")
+SHILLER_SOURCE_PAGE = "https://shillerdata.com/"
+SP500_DIVIDENDOS_CSV = os.path.join("data", "sp500_dividendos_shiller_1979_1992.csv")
+SP500_PRICE_MIN_DATE = "1979-01-01"
+SP500_UST10Y_CSV = os.path.join("data", "sp500_ust10y.csv")
+SP500_UST_SERIES = {"ust1y_pct": "DGS1", "ust5y_pct": "DGS5", "ust10y_pct": "DGS10", "tbill3m_pct": "DTB3"}
+SP500_UST_MIN_DATES = {"DGS1": "1979-01-02", "DGS5": "1979-01-02", "DGS10": "1979-01-02", "DTB3": "1954-01-04"}
+SP500_FORWARD_CURVE_CSV = os.path.join("data", "sp500_treasury_forward_curve.csv")
+SP500_FORWARD_CURVE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+SP500_FORWARD_CURVE_SOURCE = "U.S. Treasury · curva par diaria; forwards 1Y–2Y, 1Y–6Y y 1Y–11Y derivados por bootstrap semestral e interpolación lineal"
+SP500_TREASURY_TENORS = {
+    0.5: "BC_6MONTH", 1.0: "BC_1YEAR", 2.0: "BC_2YEAR", 3.0: "BC_3YEAR",
+    5.0: "BC_5YEAR", 7.0: "BC_7YEAR", 10.0: "BC_10YEAR",
+    20.0: "BC_20YEAR", 30.0: "BC_30YEAR",
+}
+SP500_FECHA_FED = "https://www.federalreserve.gov/publications/{}-{}-financial-stability-report-accessibility-tables.htm"
+
+# Base histórica consolidada de Ganancias y backfill diario de FactSet.
+SP500_YARDENI_CSV = os.path.join("data", "sp500_forward_eps_yardeni_1979_1989_samples.csv")
+SP500_PRE_FACTSET_CSV = os.path.join("data", "sp500_forward_eps_pre_factset_1988_2017.csv")
+SP500_LSEG_EXTENDIDO_CSV = os.path.join("data", "sp500_forward_eps_lseg_1990_2026.csv")
+SP500_HISTORICO_CSV = os.path.join("data", "sp500_forward_eps_integrado.csv")
+SP500_AUDITORIA_PUBLICA_CSV = os.path.join("docs", "ganancias_sp500_auditoria.csv")
+SP500_BACKFILL_CHECKS = os.path.join("data", "sp500_factset_backfill_checks.csv")
+SP500_BACKFILL_STATE = os.path.join("data", "sp500_factset_backfill_state.json")
+SP500_BACKFILL_MIN_DATE = "2007-01-01"
+SP500_BACKFILL_PARSER_VERSION = "v1"
+SP500_DAILY_PARSER_VERSION = "v9"
+SP500_DAILY_SCAN_DAYS = 42
+SP500_DAILY_RETRY_404_DAYS = 7
+SP500_DAILY_ALWAYS_RETRY_404_DAYS = 3
+SP500_BACKFILL_REQUEST_DELAY_SECONDS = 1.0
+SP500_BACKFILL_RETRY_COOLDOWN_HOURS = 18
+
+
+def exportar_auditoria_ganancias_sp500(datos, destino=None):
+    """Publica todas las observaciones auditables con unidades y metadatos explícitos."""
+    columnas = [
+        "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
+        "fecha_tasa_ust1y", "fecha_tasa_ust5y", "fecha_tasa_ust10y", "rendimiento_ganancias_pct",
+        "ust1y_pct", "ust5y_pct", "ust10y_pct", "brecha_ust1y_pp", "brecha_ust5y_pp", "brecha_ust10y_pp", "brecha_pp",
+        "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
+    ]
+    if datos is None or datos.empty:
+        return 0
+    if "fecha_informe" not in datos.columns and "fecha" in datos.columns:
+        datos = datos.copy()
+        datos["fecha_informe"] = datos["fecha"]
+    datos = datos.copy()
+    for opcional in ("fecha_tasa_ust1y", "fecha_tasa_ust5y", "fecha_tasa_ust10y", "rendimiento_ganancias_pct",
+                     "ust1y_pct", "ust5y_pct", "ust10y_pct", "brecha_ust1y_pp", "brecha_ust5y_pp", "brecha_ust10y_pp", "brecha_pp"):
+        if opcional not in datos.columns:
+            datos[opcional] = np.nan
+    faltantes = set(columnas).difference(datos.columns)
+    if faltantes:
+        raise ValueError("El histórico de auditoría no contiene las columnas: " + ", ".join(sorted(faltantes)))
+
+    salida = datos.loc[:, columnas].copy()
+    unidades = (
+        ("precio_indice", "unidad_precio_indice", "puntos de índice"),
+        ("ganancia_esperada_12m", "unidad_ganancia_esperada_12m", "USD por unidad del índice"),
+        ("pg_futura", "unidad_pg_futura", "razón adimensional"),
+        ("rendimiento_ganancias_pct", "unidad_rendimiento_ganancias_pct", "% anual implícito"),
+        ("ust1y_pct", "unidad_ust1y_pct", "% anual"),
+        ("ust5y_pct", "unidad_ust5y_pct", "% anual"),
+        ("ust10y_pct", "unidad_ust10y_pct", "% anual"),
+        ("brecha_ust1y_pp", "unidad_brecha_ust1y_pp", "puntos porcentuales"),
+        ("brecha_ust5y_pp", "unidad_brecha_ust5y_pp", "puntos porcentuales"),
+        ("brecha_ust10y_pp", "unidad_brecha_ust10y_pp", "puntos porcentuales"),
+        ("brecha_pp", "unidad_brecha_pp", "puntos porcentuales"),
+    )
+    for columna, unidad, valor in unidades:
+        salida.insert(salida.columns.get_loc(columna), unidad, valor)
+    destino = destino or SP500_AUDITORIA_PUBLICA_CSV
+    os.makedirs(os.path.dirname(destino) or ".", exist_ok=True)
+    temporal = destino + ".tmp"
+    salida.to_csv(temporal, index=False, sep=";", encoding="utf-8-sig")
+    os.replace(temporal, destino)
+    return len(salida)
+
+
+def generar_exportacion_auditoria_ganancias_sp500():
+    if not os.path.isfile(SP500_HISTORICO_CSV):
+        raise RuntimeError("No existe el histórico canónico de Ganancias para publicar su exportación.")
+    datos = pd.read_csv(SP500_HISTORICO_CSV)
+    cantidad = exportar_auditoria_ganancias_sp500(datos)
+    if cantidad <= 0:
+        raise RuntimeError("El histórico canónico de Ganancias está vacío; se canceló la publicación del CSV.")
+    return cantidad
+
+
+def actualizar_series_valoracion_sp500():
+    """Actualiza el P/E previsto LSEG/IBES y el índice de precio mensual S&P 500 (^GSPC)."""
+    errores = []
+    os.makedirs("data", exist_ok=True)
+    candidatos = sorted(
+        ((anio, mes, nombre) for anio in (AHORA.year, AHORA.year - 1, AHORA.year - 2)
+         for mes, nombre in ((11, "november"), (5, "may"))
+         if (anio, mes) <= (AHORA.year, AHORA.month)),
+        reverse=True,
+    )
+    actualizada_pe = False
+    sesion = requests.Session()
+    sesion.headers.update({"User-Agent": UA})
+    for anio, mes, nombre in candidatos:
+        try:
+            respuesta = sesion.get(SP500_FECHA_FED.format(anio, nombre), timeout=(8, 30))
+            if respuesta.status_code != 200 or not respuesta.content:
+                continue
+            for tabla in pd.read_html(io.StringIO(respuesta.text)):
+                if isinstance(tabla.columns, pd.MultiIndex):
+                    tabla.columns = [" ".join(str(p) for p in columna if str(p) != "nan") for columna in tabla.columns]
+                columnas = list(tabla.columns)
+                fecha_col = next((c for c in columnas if nk(c).startswith("date")), None)
+                pe_col = next((c for c in columnas if "forwardpricetoearningsratio" in nk(c)), None)
+                if fecha_col is None or pe_col is None:
+                    continue
+                datos = pd.DataFrame({
+                    "fecha": pd.to_datetime(tabla[fecha_col], errors="coerce"),
+                    "forward_pe": pd.to_numeric(tabla[pe_col], errors="coerce"),
+                }).dropna()
+                datos = datos[(datos["forward_pe"] > 0) & (datos["fecha"].dt.year >= 1990)]
+                if len(datos) < 300 or datos["fecha"].min() > pd.Timestamp("1991-01-01"):
+                    continue
+                datos["fecha"] = datos["fecha"].dt.to_period("M").dt.to_timestamp().dt.strftime("%Y-%m-%d")
+                datos["fuente"] = "LSEG/IBES · Reserva Federal"
+                datos = datos.drop_duplicates("fecha", keep="last").sort_values("fecha")
+                temporal = SP500_FORWARD_PE_CSV + ".tmp"
+                datos.to_csv(temporal, index=False)
+                os.replace(temporal, SP500_FORWARD_PE_CSV)
+                actualizada_pe = True
+                break
+            if actualizada_pe:
+                break
+        except Exception as exc:
+            errores.append(f"Fed/LSEG: {type(exc).__name__}: {str(exc)[:120]}")
+    if not actualizada_pe and not os.path.isfile(SP500_FORWARD_PE_CSV):
+        errores.append("No se pudo actualizar la serie mensual LSEG/IBES de la Fed.")
+
+    # ^GSPC mide el índice de precio: excluye dividendos y reinversión de distribuciones.
+    try:
+        yf = _yf()
+        historico = yf.Ticker("^GSPC").history(
+            period="max", interval="1d", auto_adjust=False, actions=False
+        )
+        if historico.empty or "Close" not in historico:
+            raise RuntimeError("Yahoo no devolvió cierres diarios de ^GSPC.")
+        fechas = pd.to_datetime(historico.index)
+        if getattr(fechas, "tz", None) is not None:
+            fechas = fechas.tz_localize(None)
+        # El endpoint mensual de Yahoo empieza en 1990; reconstruimos el cierre
+        # mensual tomando el último cierre negociado real de cada mes desde el daily.
+        diario = pd.DataFrame({
+            "fecha": fechas,
+            "precio": pd.to_numeric(historico["Close"], errors="coerce").to_numpy(),
+        }).dropna()
+        diario = diario[(diario["precio"] > 0) & (diario["fecha"] >= pd.Timestamp(SP500_PRICE_MIN_DATE))]
+        diario = diario.sort_values("fecha")
+        diario_export = diario.assign(fecha=diario["fecha"].dt.strftime("%Y-%m-%d"), fuente="S&P 500 Price Index · Yahoo Finance (^GSPC)")
+        diario_export[["fecha", "precio", "fuente"]].to_csv(SP500_PRICE_DAILY_CSV + ".tmp", index=False)
+        os.replace(SP500_PRICE_DAILY_CSV + ".tmp", SP500_PRICE_DAILY_CSV)
+        diario["mes"] = diario["fecha"].dt.to_period("M")
+        precio = diario.groupby("mes", sort=True, as_index=False).tail(1).copy()
+        precio["fecha_cierre"] = precio["fecha"].dt.strftime("%Y-%m-%d")
+        precio["fecha"] = precio["mes"].dt.to_timestamp()
+        ultimo_mes_completo = pd.Timestamp(AHORA.date()).to_period("M") - 1
+        precio = precio[precio["mes"] <= ultimo_mes_completo]
+        precio = precio[["fecha", "fecha_cierre", "precio"]].sort_values("fecha").reset_index(drop=True)
+        precio["fecha"] = precio["fecha"].dt.strftime("%Y-%m-%d")
+        precio["fuente"] = "S&P 500 Price Index · Yahoo Finance (^GSPC)"
+        precio = precio.drop_duplicates("fecha", keep="last").sort_values("fecha")
+        if len(precio) < 560 or pd.to_datetime(precio["fecha"]).min() > pd.Timestamp(SP500_PRICE_MIN_DATE):
+            raise RuntimeError("El histórico diario de ^GSPC no permite construir cierres mensuales desde enero de 1979 (mínimo 560 meses).")
+        temporal = SP500_PRICE_CSV + ".tmp"
+        precio.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_PRICE_CSV)
+    except Exception as exc:
+        errores.append(f"Yahoo ^GSPC: {type(exc).__name__}: {str(exc)[:140]}")
+        if not os.path.isfile(SP500_PRICE_CSV):
+            errores.append("No se pudo obtener el histórico mensual de precio del S&P 500 (^GSPC).")
+    return "; ".join(errores) or None
+
+
+
+def _derivar_forward_tesoro(curva):
+    """Deriva forwards BEY desde tasas par oficiales con bootstrap semestral transparente."""
+    puntos = []
+    for tenor, columna in SP500_TREASURY_TENORS.items():
+        valor = pd.to_numeric(pd.Series([curva.get(columna)]), errors="coerce").iloc[0]
+        if pd.notna(valor) and np.isfinite(valor):
+            puntos.append((float(tenor), float(valor) / 100.0))
+    disponibles = {tenor for tenor, _ in puntos}
+    if not {0.5, 1.0, 2.0, 5.0, 10.0, 20.0}.issubset(disponibles):
+        raise ValueError("La curva del Tesoro no contiene 6M, 1Y, 2Y, 5Y, 10Y y 20Y.")
+    puntos.sort()
+    tenores = np.asarray([p[0] for p in puntos], dtype=float)
+    tasas_par = np.asarray([p[1] for p in puntos], dtype=float)
+    vencimientos = np.arange(0.5, 11.0 + 0.25, 0.5)
+    cupones = np.interp(vencimientos, tenores, tasas_par) / 2.0
+    descuentos = []
+    suma_descuentos = 0.0
+    for cupon in cupones:
+        factor = (1.0 - cupon * suma_descuentos) / (1.0 + cupon)
+        if not np.isfinite(factor) or factor <= 0:
+            raise ValueError("La curva par del Tesoro produjo factores de descuento inválidos.")
+        descuentos.append(float(factor))
+        suma_descuentos += float(factor)
+
+    # BEY: tasa nominal anual con capitalización semestral.
+    df_1y, df_2y, df_11y = descuentos[1], descuentos[3], descuentos[21]
+    df_6y = descuentos[11]
+    forward_1y = 2.0 * ((df_1y / df_2y) ** 0.5 - 1.0) * 100.0
+    # UST5Y dentro de un año: rendimiento a cinco años entre t=1 y t=6.
+    forward_5y = 2.0 * ((df_1y / df_6y) ** (1.0 / 10.0) - 1.0) * 100.0
+    forward_10y = 2.0 * ((df_1y / df_11y) ** (1.0 / 20.0) - 1.0) * 100.0
+    if not all(np.isfinite(v) for v in (forward_1y, forward_5y, forward_10y)):
+        raise ValueError("No se pudieron derivar forwards finitos desde la curva par del Tesoro.")
+    return float(forward_1y), float(forward_5y), float(forward_10y)
+
+
+def _leer_curva_par_tesoro(xml):
+    """Lee el feed OData oficial del Tesoro y deriva forwards por fecha."""
+    raiz = ET.fromstring(xml)
+    filas = []
+    for entrada in raiz.iter():
+        if entrada.tag.rsplit("}", 1)[-1].lower() != "entry":
+            continue
+        campos = {
+            nodo.tag.rsplit("}", 1)[-1].upper(): (nodo.text or "").strip()
+            for nodo in entrada.iter()
+        }
+        fecha_bruta = campos.get("NEW_DATE", "")
+        fecha_bruta = re.sub(r"^datetime(?:offset)?'|'$", "", fecha_bruta, flags=re.I)
+        fecha = pd.to_datetime(fecha_bruta, errors="coerce")
+        if pd.isna(fecha):
+            continue
+        try:
+            fwd_1y, fwd_5y, fwd_10y = _derivar_forward_tesoro(campos)
+        except (TypeError, ValueError):
+            continue
+        filas.append({
+            "fecha": fecha.strftime("%Y-%m-%d"),
+            "fwd_ust1y_1y_pct": fwd_1y,
+            "fwd_ust5y_1y_pct": fwd_5y,
+            "fwd_ust10y_1y_pct": fwd_10y,
+            "curve_source": SP500_FORWARD_CURVE_SOURCE,
+        })
+    if not filas:
+        raise ValueError("El XML oficial del Tesoro no contiene curvas par completas y utilizables.")
+    return pd.DataFrame(filas).drop_duplicates("fecha", keep="last").sort_values("fecha")
+
+
+def actualizar_tasa_ust10y_sp500():
+    """Actualiza DGS1/DGS5/DGS10 y forwards derivados de la curva par diaria oficial del Tesoro."""
+    os.makedirs("data", exist_ok=True)
+    sesion = requests.Session()
+    reintentos = Retry(
+        total=3, connect=3, read=3, status=3, backoff_factor=1.0,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset(("GET",)),
+        respect_retry_after_header=True,
+    )
+    adaptador = HTTPAdapter(max_retries=reintentos)
+    sesion.mount("https://", adaptador)
+    sesion.mount("http://", adaptador)
+    anteriores = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
+    if not anteriores.empty and "fecha" in anteriores:
+        anteriores["fecha"] = pd.to_datetime(anteriores["fecha"], errors="coerce").dt.strftime("%Y-%m-%d")
+    tasas = []
+    errores = []
+    for destino, serie in SP500_UST_SERIES.items():
+        try:
+            # FRED limita el tamaño de algunas respuestas; descargar ventanas de diez años
+            # evita aceptar silenciosamente un CSV truncado en sus primeras 8.001 filas.
+            bloques = []
+            fecha_inicio = date.fromisoformat(SP500_UST_MIN_DATES[serie])
+            fecha_final = AHORA.date()
+            for anio in range(fecha_inicio.year, fecha_final.year + 1, 10):
+                desde = date(anio, 1, 1)
+                hasta = min(date(anio + 9, 12, 31), fecha_final)
+                url = (
+                    f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}"
+                    f"&cosd={desde.isoformat()}&coed={hasta.isoformat()}"
+                )
+                respuesta = sesion.get(url, timeout=(10, 60))
+                respuesta.raise_for_status()
+                bruto = pd.read_csv(io.StringIO(respuesta.text))
+                columnas = {str(col).strip().lower(): col for col in bruto.columns}
+                col_fecha = columnas.get("observation_date") or columnas.get("date")
+                col_tasa = columnas.get(serie.lower())
+                if col_fecha is None or col_tasa is None:
+                    raise ValueError(f"FRED no devolvió fecha y {serie} ({desde}—{hasta}).")
+                valores = pd.to_numeric(bruto[col_tasa].replace(".", np.nan), errors="coerce")
+                if serie == "DTB3":
+                    # DTB3 es tasa de descuento; convertir a rendimiento de inversión equivalente.
+                    descuento = valores / 100
+                    valores = 365 * descuento / (360 - 91 * descuento) * 100
+                bloque = pd.DataFrame({
+                    "fecha": pd.to_datetime(bruto[col_fecha], errors="coerce").dt.strftime("%Y-%m-%d"),
+                    destino: valores,
+                }).dropna(subset=["fecha", destino])
+                bloque = bloque[np.isfinite(bloque[destino])]
+                if not bloque.empty:
+                    bloques.append(bloque)
+            if not bloques:
+                raise ValueError(f"FRED no devolvió observaciones para {serie}.")
+            datos = pd.concat(bloques, ignore_index=True).sort_values("fecha").drop_duplicates("fecha", keep="last")
+            minimo = SP500_UST_MIN_DATES[serie]
+            ultima_admisible = (fecha_final - timedelta(days=10)).isoformat()
+            if len(datos) < 8000 or datos["fecha"].min() > minimo or datos["fecha"].max() < ultima_admisible:
+                raise ValueError(
+                    f"La serie {serie} no supera la validación temporal: "
+                    f"{datos['fecha'].min()}—{datos['fecha'].max()} ({len(datos):,} observaciones)."
+                )
+            tasas.append(datos)
+            print(f"FRED {serie}: {len(datos):,} observaciones, {datos['fecha'].min()}—{datos['fecha'].max()}.")
+        except Exception as exc:
+            detalle = f"FRED {serie}: {type(exc).__name__}: {str(exc)[:220]}"
+            errores.append(detalle)
+            print(detalle + "; se conserva la última serie validada si existe.")
+            if destino in anteriores.columns:
+                tasas.append(anteriores[["fecha", destino]].dropna())
+    if tasas:
+        combinadas = tasas[0]
+        for datos in tasas[1:]:
+            combinadas = combinadas.merge(datos, on="fecha", how="outer", suffixes=("", "_nuevo"))
+            for columna in SP500_UST_SERIES:
+                nueva = columna + "_nuevo"
+                if nueva in combinadas:
+                    combinadas[columna] = combinadas[nueva].combine_first(combinadas.get(columna))
+                    combinadas.drop(columns=[nueva], inplace=True)
+        columnas = ["fecha"] + [c for c in SP500_UST_SERIES if c in combinadas]
+        combinadas = combinadas[columnas].sort_values("fecha").drop_duplicates("fecha", keep="last")
+        if "ust10y_pct" not in combinadas or combinadas["ust10y_pct"].count() < 8000:
+            errores.append("FRED: no hay una serie DGS10 histórica validada.")
+        if "ust5y_pct" not in combinadas or combinadas["ust5y_pct"].count() < 8000:
+            errores.append("FRED: no hay una serie DGS5 histórica validada.")
+        # Una serie secundaria incompleta no debe impedir guardar las otras
+        # series diarias válidas; la validación de publicación exige DGS5.
+        if "ust10y_pct" in combinadas and combinadas["ust10y_pct"].count() >= 8000:
+            temporal = SP500_UST10Y_CSV + ".tmp"
+            combinadas.to_csv(temporal, index=False, float_format="%.6f")
+            os.replace(temporal, SP500_UST10Y_CSV)
+
+    try:
+        respuesta = sesion.get(
+            SP500_FORWARD_CURVE_URL,
+            params={"data": "daily_treasury_yield_curve", "field_tdr_date_value": str(AHORA.year)},
+            timeout=(10, 60),
+        )
+        respuesta.raise_for_status()
+        datos = _leer_curva_par_tesoro(respuesta.content or respuesta.text)
+        fecha_minima = (AHORA.date() - timedelta(days=45)).strftime("%Y-%m-%d")
+        if datos.empty or datos["fecha"].max() < fecha_minima:
+            raise ValueError("La curva par oficial del Tesoro no tiene cobertura reciente.")
+        temporal = SP500_FORWARD_CURVE_CSV + ".tmp"
+        datos.to_csv(temporal, index=False, float_format="%.8f")
+        os.replace(temporal, SP500_FORWARD_CURVE_CSV)
+        print(f"U.S. Treasury: {len(datos):,} curvas par diarias; último corte {datos['fecha'].max()}.")
+    except Exception as exc:
+        cache_tesoro_valida = False
+        if os.path.isfile(SP500_FORWARD_CURVE_CSV):
+            try:
+                cache = pd.read_csv(SP500_FORWARD_CURVE_CSV)
+                fechas_cache = pd.to_datetime(cache["fecha"], errors="coerce")
+                ultima_cache = fechas_cache.max()
+                cache_tesoro_valida = (
+                    {"fecha", "fwd_ust1y_1y_pct", "fwd_ust5y_1y_pct", "fwd_ust10y_1y_pct", "curve_source"}.issubset(cache.columns)
+                    and cache["curve_source"].astype(str).str.startswith("U.S. Treasury").all()
+                    and pd.notna(ultima_cache)
+                    and ultima_cache >= pd.Timestamp(fecha_minima)
+                )
+            except Exception:
+                cache_tesoro_valida = False
+        detalle = f"Curva forward Tesoro: {type(exc).__name__}: {str(exc)[:140]}"
+        errores.append(detalle + ("; se conserva la última curva del Tesoro validada." if cache_tesoro_valida else "; proyección de Brecha sin forward oficial reciente."))
+    return "; ".join(errores) or None
+
+def _fecha_precio_informe_sp500(text, report_date):
+    """Devuelve la fecha de mercado solo si el PDF la identifica expresamente."""
+    meses = (
+        r"January|February|March|April|May|June|July|August|September|October|November|December|"
+        r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
+    )
+    patron = re.compile(
+        rf"\b(?:on|as of|reflect(?:s|ed)? values as of)\s+({meses})\.?\s+(\d{{1,2}})(?:,?\s+(\d{{4}}))?",
+        re.I,
+    )
+    numero_mes = {
+        "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+        "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+        "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+        "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+    }
+    candidatos = []
+    for match in patron.finditer(text):
+        mes, dia, anio_texto = match.groups()
+        anio = int(anio_texto or report_date.year)
+        try:
+            fecha = date(anio, numero_mes[mes.lower()], int(dia))
+            if not anio_texto and fecha > report_date:
+                fecha = fecha.replace(year=fecha.year - 1)
+        except (KeyError, ValueError):
+            continue
+        diferencia = (report_date - fecha).days
+        if 0 <= diferencia <= 7:
+            candidatos.append(fecha)
+    return max(candidatos).isoformat() if candidatos else None
+
+
+def _parsear_informe_sp500(pdf_bytes, url_date):
+    import pdfplumber
+
+    fecha_rx = re.compile(rf"\b({SP500_MESES}) (\d{{1,2}}), (\d{{4}})")
+    pe_rx = re.compile(
+        rf"forward\s*12[\s-]*month\s*P/E\s*ratio\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*({SP500_NUM})",
+        re.I,
+    )
+    target_rx = re.compile(
+        rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*\$?({SP500_NUM})"
+        rf"\s*,?\s*([\d,]+(?:\.\d+)?)%\s*(above|below)\s*(?:the\s*)?(?:closing\s*)?price\s*of\s*\$?({SP500_NUM})",
+        re.I,
+    )
+    target_was_rx = re.compile(
+        rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*was\s*\$?({SP500_NUM})"
+        rf"\s*,?\s*which\s*(?:was|is)\s*([\d,]+(?:\.\d+)?)%\s*(above|below)\s*"
+        rf"(?:the\s*)?(?:closing\s*)?price\s*of\s*\$?({SP500_NUM})",
+        re.I,
+    )
+    target_only_rx = re.compile(
+        rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*\$?({SP500_NUM})",
+        re.I,
+    )
+    close_rx = [
+        re.compile(rf"closing\s*price\s*of\s*\$?({SP500_NUM})", re.I),
+        re.compile(rf"S&P\s*500(?:\s*index)?\s*(?:closed|close[d]?)\s*(?:at|on)\s*\$?({SP500_NUM})", re.I),
+        re.compile(rf"S&P\s*500(?:\s*index)?\s*(?:was|stood\s*at)\s*\$?({SP500_NUM})", re.I),
+    ]
+    # Plantilla FactSet 2016/2017: informa el cierre del período como
+    # “to 2411.80 from 2362.72”, en lugar de “closing price of ...”.
+    period_close_rx = re.compile(
+        rf"From\s+(?:{SP500_MESES})\s+\d{{1,2}}\s+through\s+(?:{SP500_MESES})\s+\d{{1,2}},"
+        rf"\s+the\s+value\s+of\s+the\s+S&P\s+500(?:\s+index)?\s+increased"
+        rf".{{0,180}}?\(to\s+\$?({SP500_NUM})\s+from\s+\$?({SP500_NUM})\)",
+        re.I,
+    )
+    growth_rx = re.compile(
+        r"For\s*CY\s*(\d{4}),?\s*analysts\s*are\s*(?:projecting|predicting|calling\s*for)[^%]{0,80}?earnings\s*growth\s*of\s*(-?\d+(?:\.\d+)?)%",
+        re.I,
+    )
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        text = " ".join(page.extract_text() or "" for page in pdf.pages)
+    # FactSet varía entre guion ASCII, non-breaking hyphen y guiones tipográficos
+    # según la plantilla PDF. Se normalizan antes de aplicar patrones de texto.
+    text = text.replace("\u00ad", "")
+    for guion in "‐‑‒–—―−":
+        text = text.replace(guion, "-")
+    text = text.replace("\u00a0", " ").replace("\u202f", " ")
+    text = re.sub(r"\s+", " ", text)
+    match_pe = pe_rx.search(text)
+    if not match_pe:
+        return None
+    match_date = fecha_rx.search(text)
+    if match_date:
+        try:
+            report_date = datetime.strptime(" ".join(match_date.groups()), "%B %d %Y").date()
+        except ValueError:
+            report_date = url_date
+    else:
+        report_date = url_date
+    if abs((report_date - url_date).days) > 6:
+        report_date = url_date
+    pe = float(match_pe.group(1).replace(",", ""))
+    if not np.isfinite(pe) or pe <= 0:
+        return None
+    price = target = stated_return = None
+    price_source = target_source = ""
+    # La plantilla semanal también expresa el objetivo como "was X, which was Y% above".
+    match_target = target_rx.search(text) or target_was_rx.search(text)
+    if match_target:
+        target = float(match_target.group(1).replace(",", ""))
+        stated_return = float(match_target.group(2).replace(",", ""))
+        if match_target.group(3).lower() == "below":
+            stated_return = -stated_return
+        price = float(match_target.group(4).replace(",", ""))
+        price_source, target_source = "target_sentence_close", "target_sentence"
+    else:
+        match_only = target_only_rx.search(text)
+        if match_only:
+            target = float(match_only.group(1).replace(",", ""))
+            target_source = "target_only"
+        for close_pattern in close_rx:
+            close = close_pattern.search(text)
+            if close:
+                price = float(close.group(1).replace(",", ""))
+                price_source = "closing_price"
+                break
+        if price is None:
+            period_close = period_close_rx.search(text)
+            if period_close:
+                price = float(period_close.group(1).replace(",", ""))
+                price_source = "period_end_close"
+        if target is not None and price is not None:
+            stated_return = (target / price - 1) * 100
+    if price is None and target is not None:
+        anchor = text.lower().find("bottom-up target price for the s&p 500")
+        context = text[anchor:anchor + 700] if anchor >= 0 else ""
+        percent = re.search(rf"({SP500_NUM})%\s*(above|below).*?closing\s*price", context, re.I)
+        if percent:
+            amount = float(percent.group(1).replace(",", ""))
+            price = target / (1 + amount / 100) if percent.group(2).lower() == "above" else target / (1 - amount / 100)
+            stated_return = amount if percent.group(2).lower() == "above" else -amount
+            price_source, target_source = "derived_target_pct", "target_sentence_derived"
+    if price is None:
+        anchors = []
+        target_anchor = text.lower().find("bottom-up target price for the s&p 500")
+        pe_anchor = text.lower().find("forward 12-month p/e ratio")
+        if target_anchor >= 0:
+            anchors.append(text[target_anchor:target_anchor + 900])
+        if pe_anchor >= 0:
+            anchors.append(text[pe_anchor:pe_anchor + 1400])
+        for context in anchors:
+            close = next((match for pattern in close_rx if (match := pattern.search(context))), None)
+            if close:
+                price = float(close.group(1).replace(",", ""))
+                price_source = "local_context_close"
+                break
+    if price is None or not np.isfinite(price) or price <= 0:
+        return None
+    if target is not None and abs(price / target - 1) < 0.0005:
+        if stated_return is not None and abs(stated_return) > 0.5:
+            price = target / (1 + stated_return / 100)
+            price_source = "derived_target_pct"
+        else:
+            return None
+    growth = {int(year): float(value) for year, value in growth_rx.findall(text)}
+    fecha_precio = _fecha_precio_informe_sp500(text, report_date)
+    calc_return = (target / price - 1) * 100 if target is not None else None
+    return {
+        "fecha": report_date.isoformat(),
+        "fecha_precio": fecha_precio,
+        "sp500_price": price,
+        "forward_pe": pe,
+        "sp500_fwd_eps": round(price / pe, 2),
+        "target_price_12m": target,
+        "ret_12m_price_pct": round(stated_return, 1) if stated_return is not None else None,
+        "g_cy0": growth.get(report_date.year),
+        "g_cy1": growth.get(report_date.year + 1),
+        "price_source": price_source,
+        "target_source": target_source,
+        "target_return_gap_pp": round(calc_return - stated_return, 2) if calc_return is not None and stated_return is not None else None,
+        "deep_parse": True,
+    }
+
+def actualizar_informes_sp500():
+    """Busca publicaciones semanales de FactSet y reintenta 404 con cadencia acotada."""
+    if not os.path.isfile(SP500_CSV):
+        return "No se encontró el histórico versionado de FactSet."
+    raw = pd.read_csv(SP500_CSV)
+    if "fecha" not in raw or raw.empty:
+        raise RuntimeError("El histórico de FactSet no contiene fechas.")
+    fechas_raw = pd.to_datetime(raw["fecha"], errors="coerce").dropna()
+    if fechas_raw.empty:
+        raise RuntimeError("No hay fechas válidas en el histórico de FactSet.")
+
+    hoy = AHORA.date()
+    # Seis semanas cubren informes semanales demorados y adelantos de jueves.
+    # El barrido es independiente de la última fila: puede faltar una semana intermedia
+    # aunque ya exista un informe más reciente.
+    inicio = hoy - timedelta(days=SP500_DAILY_SCAN_DAYS)
+    parser_version = SP500_DAILY_PARSER_VERSION
+    columnas_checks = ["dia", "sufijo", "status", "parser_v", "checked_at"]
+    if os.path.isfile(SP500_CHECKS):
+        checks = pd.read_csv(SP500_CHECKS, dtype={"dia": "object", "sufijo": "object"})
+    else:
+        checks = pd.DataFrame(columns=columnas_checks)
+    for column, default in (("dia", ""), ("sufijo", ""), ("status", ""), ("parser_v", ""), ("checked_at", "")):
+        if column not in checks:
+            checks[column] = default
+    checks["_dia_parseada"] = pd.to_datetime(checks["dia"], errors="coerce")
+    checks = checks.dropna(subset=["_dia_parseada"])
+    checks["dia"] = checks["_dia_parseada"].dt.strftime("%Y-%m-%d")
+    checks = checks.drop(columns=["_dia_parseada"])
+    checks["sufijo"] = checks["sufijo"].fillna("").astype(str)
+    checks["status"] = checks["status"].fillna("").astype(str)
+    checks["parser_v"] = checks["parser_v"].fillna("").astype(str)
+    checks["checked_at"] = checks["checked_at"].fillna("").astype(str)
+
+    prior = {
+        (datetime.strptime(str(row.dia), "%Y-%m-%d").date(), str(row.sufijo or "")): {
+            "status": str(row.status or ""),
+            "parser_v": str(row.parser_v or ""),
+            "checked_at": str(row.checked_at or ""),
+        }
+        for row in checks.itertuples()
+    }
+    # El propio histórico actúa como registro de PDFs ya incorporados, incluso cuando
+    # proviene de versiones anteriores del CSV de chequeos.
+    existing_reports = set()
+    for value in raw.get("url", pd.Series(dtype=str)).dropna():
+        match = re.search(r"EarningsInsight_(\d{6})([AB]?)\.pdf", str(value), re.I)
+        if match:
+            try:
+                existing_reports.add((
+                    datetime.strptime(match.group(1), "%m%d%y").date(),
+                    match.group(2).upper(),
+                ))
+            except ValueError:
+                continue
+    ahora = pd.Timestamp(AHORA)
+    if ahora.tzinfo is None:
+        ahora = ahora.tz_localize("America/Argentina/Buenos_Aires")
+
+    def reintentar_404(registro, dia):
+        # Los últimos tres días siempre se revisan: FactSet puede publicar el PDF
+        # después del primer barrido del viernes. Fechas anteriores se revisan semanalmente.
+        if (hoy - dia).days <= SP500_DAILY_ALWAYS_RETRY_404_DAYS:
+            return True
+        ultimo = registro.get("checked_at", "")
+        if not ultimo:
+            return True
+        try:
+            ultima_revision = pd.Timestamp(ultimo)
+            if ultima_revision.tzinfo is None:
+                ultima_revision = ultima_revision.tz_localize("America/Argentina/Buenos_Aires")
+            return ahora - ultima_revision >= pd.Timedelta(days=SP500_DAILY_RETRY_404_DAYS)
+        except (TypeError, ValueError):
+            return True
+
+    def reintentar_sin_match(registro):
+        # Un PDF HTTP 200 con plantilla no reconocida no se descarta para siempre:
+        # se vuelve a revisar semanalmente por si FactSet corrige o reemplaza el archivo.
+        ultimo = registro.get("checked_at", "")
+        if not ultimo:
+            return True
+        try:
+            ultima_revision = pd.Timestamp(ultimo)
+            if ultima_revision.tzinfo is None:
+                ultima_revision = ultima_revision.tz_localize("America/Argentina/Buenos_Aires")
+            return ahora - ultima_revision >= pd.Timedelta(days=SP500_DAILY_RETRY_404_DAYS)
+        except (TypeError, ValueError):
+            return True
+
+    session = requests.Session()
+    session.headers.update({
+        "User-Agent": UA,
+        "Referer": "https://www.factset.com/earningsinsight",
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Pragma": "no-cache",
+    })
+    new_rows, new_checks, warnings_sp500 = [], [], []
+
+    for day_ts in pd.date_range(inicio, hoy, freq="D"):
+        day = day_ts.date()
+        # FactSet suele publicar los viernes; algunas semanas adelanta al jueves.
+        # El resto de los días se consulta la URL base, sin multiplicar peticiones.
+        sufijos = ("", "A", "B") if day.weekday() in (3, 4) else ("",)
+        if any(prior.get((day, suffix), {}).get("status") == "ok" for suffix in sufijos):
+            continue
+
+        for suffix in sufijos:
+            if (day, suffix) in existing_reports:
+                continue
+            previo = prior.get((day, suffix), {})
+            estado = previo.get("status", "")
+            version_previa = previo.get("parser_v", "")
+            if estado == "ok":
+                continue
+            if (
+                estado == "sin_match"
+                and version_previa == parser_version
+                and not reintentar_sin_match(previo)
+            ):
+                continue
+            if estado == "404" and not reintentar_404(previo, day):
+                continue
+
+            url = SP500_BASE_URL.format(day.strftime("%m%d%y"))
+            if suffix:
+                url = url[:-4] + suffix + ".pdf"
+            registro = {
+                "dia": day.isoformat(), "sufijo": suffix, "status": "error",
+                "parser_v": parser_version, "checked_at": AHORA.isoformat(),
+            }
+            # Evita que un 404 almacenado por el CDN tape un PDF recién publicado.
+            request_url = url + f"?_ir_refresh={time.time_ns()}"
+            try:
+                response = session.get(request_url, timeout=(8, 25))
+            except requests.RequestException as exc:
+                registro["status"] = "error"
+                new_checks.append(registro)
+                warnings_sp500.append(
+                    f"Error de red FactSet {day:%d/%m/%Y}{suffix}: {type(exc).__name__}: {exc}"
+                )
+                continue
+
+            if response.status_code == 404:
+                registro["status"] = "404"
+                new_checks.append(registro)
+                continue
+            if response.status_code != 200 or not response.content:
+                registro["status"] = (
+                    f"http_{response.status_code}" if response.status_code != 200 else "empty"
+                )
+                new_checks.append(registro)
+                warnings_sp500.append(
+                    f"FactSet devolvió HTTP {response.status_code} para {day:%d/%m/%Y}{suffix}; se reintentará."
+                )
+                continue
+
+            try:
+                row = _parsear_informe_sp500(response.content, day)
+            except Exception as exc:
+                registro["status"] = "parser_error"
+                new_checks.append(registro)
+                warnings_sp500.append(
+                    f"No se pudo procesar el PDF FactSet {day:%d/%m/%Y}{suffix}: "
+                    f"{type(exc).__name__}: {exc}"
+                )
+                continue
+
+            if row is None:
+                registro["status"] = "sin_match"
+                new_checks.append(registro)
+                warnings_sp500.append(f"PDF FactSet no reconocido para {day:%d/%m/%Y}{suffix}")
+                continue
+
+            row["url"] = url
+            new_rows.append(row)
+            existing_reports.add((day, suffix))
+            registro["status"] = "ok"
+            new_checks.append(registro)
+            break
+
+    if new_rows:
+        raw = pd.concat([raw, pd.DataFrame(new_rows)], ignore_index=True)
+        raw = raw.drop_duplicates(subset=["fecha"], keep="last").sort_values("fecha")
+        temporal = SP500_CSV + ".tmp"
+        raw.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_CSV)
+    if new_checks:
+        checks = pd.concat([checks, pd.DataFrame(new_checks)], ignore_index=True)
+        checks = checks.drop_duplicates(["dia", "sufijo"], keep="last")
+        temporal = SP500_CHECKS + ".tmp"
+        checks.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_CHECKS)
+    return "; ".join(warnings_sp500) or None
+
+
+def _guardar_checkpoint_backfill_sp500(raw, checks, state):
+    """Guarda informes, chequeos y cursor de forma atómica."""
+    os.makedirs("data", exist_ok=True)
+    for path, frame in ((SP500_CSV, raw), (SP500_BACKFILL_CHECKS, checks)):
+        temporal = path + ".backfill.tmp"
+        frame.to_csv(temporal, index=False)
+        os.replace(temporal, path)
+    temporal = SP500_BACKFILL_STATE + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump(state, archivo, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporal, SP500_BACKFILL_STATE)
+
+
+def _publicar_checkpoint_backfill_sp500():
+    """Publica avances periódicos en el workflow dedicado."""
+    if os.environ.get("SP500_BACKFILL_PUSH_CHECKPOINTS") != "1":
+        return
+    archivos = (SP500_CSV, SP500_BACKFILL_CHECKS, SP500_BACKFILL_STATE)
+    subprocess.run(["git", "add", *archivos], check=True)
+    commit = subprocess.run(
+        ["git", "commit", "-m", "Checkpoint backfill FactSet forward"],
+        text=True, capture_output=True
+    )
+    if commit.returncode == 0:
+        subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True)
+        subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+
+
+def actualizar_backfill_factset_historico(max_dias=None, workers=1):
+    """Consulta cada fecha calendario y URL base/A/B hacia atrás hasta 01/01/2007.
+
+    Respeta la frecuencia de la fuente (una petición por segundo). Si FactSet devuelve
+    HTTP 429, registra el error, guarda el cursor en la fecha afectada y pausa el
+    proceso. Los errores se reintentan sólo mediante ejecución manual tras el cooldown.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    if not os.path.isfile(SP500_CSV):
+        return {"error": "No existe el CSV FactSet para determinar la fecha de inicio."}
+    raw = pd.read_csv(SP500_CSV)
+    fechas = pd.to_datetime(raw.get("fecha"), errors="coerce").dropna()
+    if fechas.empty:
+        return {"error": "El CSV FactSet no contiene fechas válidas."}
+
+    minimo = datetime.strptime(SP500_BACKFILL_MIN_DATE, "%Y-%m-%d").date()
+    if os.path.isfile(SP500_BACKFILL_STATE):
+        try:
+            with open(SP500_BACKFILL_STATE, encoding="utf-8") as archivo:
+                state = json.load(archivo)
+        except (OSError, ValueError, json.JSONDecodeError):
+            state = {}
+    else:
+        state = {}
+
+    ahora = pd.Timestamp(AHORA)
+    if ahora.tzinfo is None:
+        ahora = ahora.tz_localize("America/Argentina/Buenos_Aires")
+    ahora_utc = ahora.tz_convert("UTC")
+    pausa_texto = state.get("rate_limited_until")
+    if pausa_texto:
+        try:
+            pausa = pd.Timestamp(pausa_texto)
+            if pausa.tzinfo is None:
+                pausa = pausa.tz_localize("America/Argentina/Buenos_Aires")
+            if pausa > ahora:
+                return {
+                    "complete": bool(state.get("complete")),
+                    "calendar_sweep_complete": bool(
+                        state.get("calendar_sweep_complete", state.get("complete", False))
+                    ),
+                    "pending_errors": int(state.get("pending_errors", 0)),
+                    "parser_errors": int(state.get("parser_errors", 0)),
+                    "sin_match": int(state.get("sin_match", 0)),
+                    "rate_limited": True,
+                    "deferred_until": pausa.isoformat(),
+                    "cursor_date": state.get("cursor_date"),
+                    "dias_explorados": 0,
+                    "reintentos": 0,
+                    "nuevos_pdf": 0,
+                    "consultas_registradas": 0,
+                }
+        except (TypeError, ValueError):
+            pass
+
+    version_parser_cambio = state.get("parser_v") != SP500_BACKFILL_PARSER_VERSION
+    # Compatibilidad con el estado anterior: complete=True significaba que se
+    # había recorrido el calendario, aunque todavía quedaran respuestas HTTP 429.
+    barrido_calendario_completo = bool(
+        state.get("calendar_sweep_complete", state.get("complete", False))
+    ) and not version_parser_cambio
+    if version_parser_cambio:
+        cursor = fechas.min().date() - timedelta(days=1)
+    elif barrido_calendario_completo:
+        cursor = minimo - timedelta(days=1)
+    else:
+        try:
+            cursor = datetime.strptime(state["cursor_date"], "%Y-%m-%d").date()
+        except (KeyError, TypeError, ValueError):
+            cursor = fechas.min().date() - timedelta(days=1)
+    cursor = min(cursor, AHORA.date())
+
+    columnas = [
+        "dia", "sufijo", "url", "http_status", "status", "parser_v",
+        "fecha_informe", "precio", "forward_pe", "forward_eps", "error", "checked_at"
+    ]
+    if os.path.isfile(SP500_BACKFILL_CHECKS):
+        try:
+            checks = pd.read_csv(SP500_BACKFILL_CHECKS, dtype={"dia": "string", "sufijo": "string"})
+        except (OSError, ValueError, pd.errors.ParserError):
+            checks = pd.DataFrame(columns=columnas)
+    else:
+        checks = pd.DataFrame(columns=columnas)
+    for columna in columnas:
+        if columna not in checks:
+            checks[columna] = ""
+    checks = checks[columnas].copy()
+    for columna in ("dia", "sufijo", "status", "parser_v"):
+        checks[columna] = checks[columna].fillna("").astype(str)
+
+    def resumen_checks():
+        estados = checks["status"].fillna("").astype(str)
+        return {
+            "pending_errors": int(estados.eq("error").sum()),
+            "parser_errors": int(estados.eq("parser_error").sum()),
+            "sin_match": int(estados.eq("sin_match").sum()),
+            "pdfs_ok": int(estados.eq("ok").sum()),
+            "not_found": int(estados.eq("404").sum()),
+        }
+
+    def sin_pendientes():
+        resumen = resumen_checks()
+        return not any(resumen[k] for k in ("pending_errors", "parser_errors", "sin_match"))
+
+    sufijos = ("", "A", "B")
+    terminales = {"ok", "404", "sin_match", "parser_error"}
+    mapa = {
+        (str(fila.dia), str(fila.sufijo)): (str(fila.status), str(fila.parser_v))
+        for fila in checks.itertuples(index=False)
+    }
+    intentadas, reintentos, nuevos_pdf = set(), 0, 0
+
+    def consultar(dia, sufijo):
+        if int(workers) <= 1 and SP500_BACKFILL_REQUEST_DELAY_SECONDS > 0:
+            time.sleep(SP500_BACKFILL_REQUEST_DELAY_SECONDS)
+        url = SP500_BASE_URL.format(dia.strftime("%m%d%y"))
+        if sufijo:
+            url = url[:-4] + sufijo + ".pdf"
+        registro = {
+            "dia": dia.isoformat(), "sufijo": sufijo, "url": url,
+            "http_status": "", "status": "error", "parser_v": SP500_BACKFILL_PARSER_VERSION,
+            "fecha_informe": "", "precio": "", "forward_pe": "", "forward_eps": "",
+            "error": "", "checked_at": AHORA.isoformat(),
+        }
+        try:
+            respuesta = requests.get(
+                url,
+                headers={"User-Agent": UA, "Referer": "https://www.factset.com/earningsinsight"},
+                timeout=(8, 25),
+            )
+            registro["http_status"] = int(respuesta.status_code)
+            if respuesta.status_code == 404:
+                registro["status"] = "404"
+                return registro, None
+            if respuesta.status_code != 200 or not respuesta.content:
+                registro["error"] = f"HTTP {respuesta.status_code}" if respuesta.status_code != 200 else "PDF vacío"
+                if respuesta.status_code == 429:
+                    registro["error"] = "HTTP 429 · límite de solicitudes FactSet"
+                return registro, None
+            try:
+                fila = _parsear_informe_sp500(respuesta.content, dia)
+            except Exception as exc:
+                registro["status"] = "parser_error"
+                registro["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+                return registro, None
+            if fila is None:
+                registro["status"] = "sin_match"
+                registro["error"] = "PDF disponible, sin campos forward reconocibles."
+                return registro, None
+            fila["url"] = url
+            registro.update({
+                "status": "ok", "fecha_informe": fila.get("fecha", ""),
+                "precio": fila.get("sp500_price", ""),
+                "forward_pe": fila.get("forward_pe", ""),
+                "forward_eps": fila.get("sp500_fwd_eps", ""),
+            })
+            return registro, fila
+        except requests.RequestException as exc:
+            registro["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+            return registro, None
+
+    def procesar_lote(items):
+        nonlocal raw, checks, reintentos, nuevos_pdf
+        if not items:
+            return None
+        resultados = []
+        if int(workers) <= 1:
+            for item in items:
+                resultado = consultar(*item)
+                resultados.append(resultado)
+                if resultado[0]["http_status"] == 429:
+                    break
+        else:
+            with ThreadPoolExecutor(max_workers=max(1, int(workers))) as executor:
+                resultados = list(executor.map(lambda item: consultar(*item), items))
+
+        nuevas_filas, nuevos_checks = [], []
+        fecha_limitada = None
+        for registro, fila in resultados:
+            clave = (registro["dia"], registro["sufijo"])
+            intentadas.add(clave)
+            if clave in mapa:
+                reintentos += 1
+            mapa[clave] = (registro["status"], SP500_BACKFILL_PARSER_VERSION)
+            nuevos_checks.append(registro)
+            if registro["http_status"] == 429:
+                fecha_limitada = datetime.strptime(registro["dia"], "%Y-%m-%d").date()
+            if fila is not None:
+                nuevas_filas.append(fila)
+
+        if nuevas_filas:
+            columnas_raw = list(dict.fromkeys(list(raw.columns) + list(pd.DataFrame(nuevas_filas).columns)))
+            raw = raw.reindex(columns=columnas_raw)
+            incorporadas = pd.DataFrame(nuevas_filas).reindex(columns=columnas_raw)
+            raw = pd.concat([raw, incorporadas], ignore_index=True)
+            raw = raw.drop_duplicates("url", keep="last")
+            nuevos_pdf += len(nuevas_filas)
+        checks = pd.concat([checks, pd.DataFrame(nuevos_checks)], ignore_index=True)
+        checks = checks.drop_duplicates(["dia", "sufijo"], keep="last")
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        return fecha_limitada
+
+    def detener_por_rate_limit(fecha):
+        espera = timedelta(hours=SP500_BACKFILL_RETRY_COOLDOWN_HOURS)
+        hasta = AHORA + espera
+        resumen = resumen_checks()
+        state.update({
+            "cursor_date": fecha.isoformat(),
+            "min_date": SP500_BACKFILL_MIN_DATE,
+            "parser_v": SP500_BACKFILL_PARSER_VERSION,
+            "updated_at": AHORA.isoformat(),
+            "rate_limited_until": hasta.isoformat(),
+            "rate_limited_date": fecha.isoformat(),
+            "calendar_sweep_complete": barrido_calendario_completo,
+            "complete": False,
+            **resumen,
+        })
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        return {
+            "complete": False,
+            "calendar_sweep_complete": barrido_calendario_completo,
+            **resumen,
+            "rate_limited": True,
+            "deferred_until": hasta.isoformat(),
+            "cursor_date": state["cursor_date"],
+            "dias_explorados": 0, "reintentos": reintentos,
+            "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks),
+        }
+
+    # Reintentar únicamente errores transitorios (HTTP 429/red). Los PDF 200
+    # clasificados como sin_match ya se reprocesaron con la plantilla corregida;
+    # repetirlos en cada ejecución no agrega información y bloquea el avance.
+    errores = checks[checks["status"] == "error"].copy()
+    if not errores.empty:
+        errores["_checked_at"] = pd.to_datetime(errores["checked_at"], errors="coerce", utc=True)
+        cutoff = ahora_utc - pd.Timedelta(hours=SP500_BACKFILL_RETRY_COOLDOWN_HOURS)
+        errores = errores[errores["_checked_at"].isna() | (errores["_checked_at"] <= cutoff)]
+        errores = errores.sort_values(["_checked_at", "dia", "sufijo"],
+                                      ascending=[True, False, False], na_position="first")
+    reintentar_items = []
+    for fila in errores.head(min(300, max_dias * 3 if max_dias is not None else 300)).itertuples(index=False):
+        try:
+            dia = datetime.strptime(str(fila.dia), "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        sufijo = str(fila.sufijo)
+        if sufijo in sufijos:
+            reintentar_items.append((dia, sufijo))
+    fecha_limitada = procesar_lote(reintentar_items)
+    if fecha_limitada is not None:
+        return detener_por_rate_limit(fecha_limitada)
+
+    if cursor < minimo:
+        resumen = resumen_checks()
+        barrido_calendario_completo = True
+        complete = sin_pendientes()
+        state.update({
+            "cursor_date": minimo.isoformat(), "min_date": SP500_BACKFILL_MIN_DATE,
+            "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
+            "calendar_sweep_complete": True,
+            "complete": complete, "rate_limited_until": "",
+            **resumen,
+        })
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        return {
+            "complete": complete, "calendar_sweep_complete": True,
+            **resumen,
+            "rate_limited": False,
+            "cursor_date": state["cursor_date"], "dias_explorados": 0,
+            "reintentos": reintentos, "nuevos_pdf": nuevos_pdf,
+            "consultas_registradas": len(checks),
+        }
+
+    disponibles = max(0, (cursor - minimo).days + 1)
+    cantidad = disponibles if max_dias is None else min(disponibles, max(0, int(max_dias)))
+    dias = [cursor - timedelta(days=i) for i in range(cantidad)]
+    explorados, siguiente = 0, cursor
+    for inicio in range(0, len(dias), 10):
+        bloque = dias[inicio:inicio + 10]
+        tareas = []
+        for dia in bloque:
+            for sufijo in sufijos:
+                clave = (dia.isoformat(), sufijo)
+                estado_previo, version_previa = mapa.get(clave, ("", ""))
+                if estado_previo not in terminales or version_previa != SP500_BACKFILL_PARSER_VERSION:
+                    if clave not in intentadas:
+                        tareas.append((dia, sufijo))
+        fecha_limitada = procesar_lote(tareas)
+        if fecha_limitada is not None:
+            return detener_por_rate_limit(fecha_limitada)
+        explorados += len(bloque)
+        siguiente = bloque[-1] - timedelta(days=1)
+        resumen = resumen_checks()
+        barrido_calendario_completo = siguiente < minimo
+        state.update({
+            "cursor_date": siguiente.isoformat(), "min_date": SP500_BACKFILL_MIN_DATE,
+            "parser_v": SP500_BACKFILL_PARSER_VERSION, "updated_at": AHORA.isoformat(),
+            "calendar_sweep_complete": barrido_calendario_completo,
+            "complete": barrido_calendario_completo and sin_pendientes(),
+            "dias_explorados_total": int(state.get("dias_explorados_total", 0)) + len(bloque),
+            "rate_limited_until": "",
+            **resumen,
+        })
+        _guardar_checkpoint_backfill_sp500(raw, checks, state)
+        if os.environ.get("SP500_BACKFILL_PUSH_CHECKPOINTS") == "1" and explorados % 90 == 0:
+            _publicar_checkpoint_backfill_sp500()
+
+    completo = siguiente < minimo if dias else cursor < minimo
+    resumen = resumen_checks()
+    if completo:
+        state["cursor_date"] = minimo.isoformat()
+    state["calendar_sweep_complete"] = bool(completo)
+    state["complete"] = bool(completo and sin_pendientes())
+    state.update({
+        "parser_v": SP500_BACKFILL_PARSER_VERSION,
+        "updated_at": AHORA.isoformat(),
+        "rate_limited_until": "",
+        **resumen,
+    })
+    _guardar_checkpoint_backfill_sp500(raw, checks, state)
+    return {
+        "complete": bool(state["complete"]),
+        "calendar_sweep_complete": bool(completo),
+        **resumen,
+        "rate_limited": False,
+        "cursor_date": state.get("cursor_date"),
+        "dias_explorados": explorados, "reintentos": reintentos,
+        "nuevos_pdf": nuevos_pdf, "consultas_registradas": len(checks),
+    }
+
+
+
+def _numero_sp500(value, digits=None):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not np.isfinite(number):
+        return None
+    return round(number, digits) if digits is not None else number
+
+
+def serie_mensual_pg_forward_sp500(series):
+    """Una observación mensual de P/G forward; FactSet prevalece sobre FED/LSEG."""
+    # Yardeni aporta la única observación histórica anterior a 1988.
+    # Se incorpora como semilla aproximada; FED/LSEG y FactSet la reemplazan
+    # en los meses coincidentes y dominan el tramo mensual comparable.
+    prioridad = {"Yardeni": 0, "FED / LSEG": 1, "FactSet": 2, "Shiller": 3}
+    registros = []
+    for fila in series or []:
+        fuente = str(fila.get("source") or "")
+        if fuente not in prioridad:
+            continue
+        fecha = pd.to_datetime(fila.get("date"), errors="coerce")
+        try:
+            precio = float(fila.get("price"))
+            eps = float(fila.get("eps"))
+            pe = float(fila.get("pe"))
+        except (TypeError, ValueError):
+            continue
+        if pd.isna(fecha) or fecha < pd.Timestamp("1988-01-01"):
+            continue
+        if not all(np.isfinite(v) and v > 0 for v in (precio, eps, pe)):
+            continue
+        registros.append({
+            "date": fecha.normalize(),
+            "periodo": fecha.to_period("M"),
+            "priority": prioridad[fuente],
+            "pe": pe,
+        })
+    if not registros:
+        return []
+    mensual = pd.DataFrame(registros).sort_values(
+        ["periodo", "priority", "date"], kind="stable"
+    ).drop_duplicates("periodo", keep="last")
+    return [
+        {"date": fila.date.strftime("%Y-%m-%d"), "pe": float(fila.pe)}
+        for fila in mensual.sort_values("date").itertuples(index=False)
+    ]
+
+
+def construir_banda_pg_forward_sp500(series, eps_actual):
+    """Percentiles del P/G mensual comparable y precios condicionales con EPS constante."""
+    mensual = serie_mensual_pg_forward_sp500(series)
+    valores = np.asarray([fila["pe"] for fila in mensual], dtype=float)
+    valores = valores[np.isfinite(valores) & (valores > 0)]
+    fecha_final = pd.Timestamp(mensual[-1]["date"]) if mensual else pd.NaT
+    def media_historica(anios):
+        if pd.isna(fecha_final):
+            return None, 0
+        corte = fecha_final - pd.DateOffset(years=anios)
+        muestra = [float(f["pe"]) for f in mensual if corte < pd.Timestamp(f["date"]) <= fecha_final]
+        return (float(np.mean(muestra)), len(muestra)) if len(muestra) >= 12 else (None, len(muestra))
+    media_5y, media_5y_n = media_historica(5)
+    media_10y, media_10y_n = media_historica(10)
+    try:
+        eps = float(eps_actual)
+    except (TypeError, ValueError):
+        eps = np.nan
+    if len(valores) < 12 or not np.isfinite(eps) or eps <= 0:
+        return {
+            "count": int(len(valores)),
+            "from": mensual[0]["date"] if mensual else None,
+            "to": mensual[-1]["date"] if mensual else None,
+            "p10": None, "p50": None, "p90": None,
+            "mean_5y": _numero_sp500(media_5y, 2), "mean_5y_count": media_5y_n,
+            "mean_10y": _numero_sp500(media_10y, 2), "mean_10y_count": media_10y_n,
+            "eps_constant": _numero_sp500(eps, 2),
+            "price_p10": None, "price_p50": None, "price_p90": None,
+            "series": mensual,
+        }
+    p10, p50, p90 = (float(np.quantile(valores, q)) for q in (0.10, 0.50, 0.90))
+    return {
+        "count": int(len(valores)),
+        "from": mensual[0]["date"],
+        "to": mensual[-1]["date"],
+        "p10": _numero_sp500(p10, 2),
+        "p50": _numero_sp500(p50, 2),
+        "p90": _numero_sp500(p90, 2),
+        "mean_5y": _numero_sp500(media_5y, 2), "mean_5y_count": media_5y_n,
+        "mean_10y": _numero_sp500(media_10y, 2), "mean_10y_count": media_10y_n,
+        "eps_constant": _numero_sp500(eps, 2),
+        "price_p10": _numero_sp500(p10 * eps, 2),
+        "price_p50": _numero_sp500(p50 * eps, 2),
+        "price_p90": _numero_sp500(p90 * eps, 2),
+        "series": mensual,
+    }
+
+
+def descomponer_precio_eps_pg_sp500(series):
+    """Tasas compuestas geométricas de precio, EPS forward y P/G en las mismas fechas."""
+    validas = []
+    for fila in series or []:
+        fecha = pd.to_datetime(fila.get("date"), errors="coerce")
+        try:
+            precio = float(fila.get("price"))
+            eps = float(fila.get("eps"))
+            pe = float(fila.get("pe"))
+        except (TypeError, ValueError):
+            continue
+        if pd.isna(fecha) or not all(np.isfinite(v) and v > 0 for v in (precio, eps, pe)):
+            continue
+        validas.append({
+            "date": fecha.normalize(), "price": precio, "eps": eps, "pe": pe,
+            "source": str(fila.get("source") or ""),
+            "definition": str(fila.get("definition") or ""),
+        })
+    validas.sort(key=lambda fila: fila["date"])
+    if len(validas) < 2:
+        return []
+    final = validas[-1]
+    fecha_final = final["date"]
+    periodos = [
+        ("1 año", fecha_final - pd.DateOffset(years=1)),
+        ("3 años", fecha_final - pd.DateOffset(years=3)),
+        ("5 años", fecha_final - pd.DateOffset(years=5)),
+        ("10 años", fecha_final - pd.DateOffset(years=10)),
+        ("Desde 2000", pd.Timestamp("2000-01-01")),
+        ("Desde 1979", pd.Timestamp("1979-01-01")),
+    ]
+    resultado = []
+    for etiqueta, objetivo in periodos:
+        if etiqueta.startswith("Desde "):
+            # Períodos de origen fijo: usar la primera observación efectiva en o después del ancla.
+            candidatos = [fila for fila in validas if fila["date"] >= objetivo]
+            if not candidatos:
+                continue
+            base = candidatos[0]
+        else:
+            # Ventanas móviles: último cierre disponible anterior o igual al corte.
+            candidatos = [fila for fila in validas if fila["date"] <= objetivo]
+            if not candidatos:
+                continue
+            base = candidatos[-1]
+        dias = int((fecha_final - base["date"]).days)
+        if dias <= 0:
+            continue
+        factor_tiempo = 365.2425 / dias
+
+        def tasa(fin, inicio):
+            return _numero_sp500(((fin / inicio) ** factor_tiempo - 1) * 100, 6)
+
+        resultado.append({
+            "period": etiqueta,
+            "from": base["date"].strftime("%Y-%m-%d"),
+            "to": fecha_final.strftime("%Y-%m-%d"),
+            "elapsed_days": dias,
+            "price_cagr_pct": tasa(final["price"], base["price"]),
+            "eps_cagr_pct": tasa(final["eps"], base["eps"]),
+            "pe_cagr_pct": tasa(final["pe"], base["pe"]),
+            "crosses_definitions": (
+                base["source"] != final["source"]
+                or base["definition"] != final["definition"]
+            ),
+        })
+    return resultado
+
+
+
+def variaciones_semanales_sp500(weekly):
+    """Variaciones t vs. t-1 de informes FactSet en semanas consecutivas; nunca interpola."""
+    if weekly.empty or len(weekly) < 2:
+        return []
+    columna_fecha = "fecha_efectiva" if "fecha_efectiva" in weekly.columns else "fecha"
+    ordered = weekly.sort_values(["wk_end", columna_fecha], kind="stable").reset_index(drop=True)
+    dates = pd.to_datetime(ordered[columna_fecha], errors="coerce")
+    weeks = pd.to_datetime(ordered["wk_end"], errors="coerce")
+    prices = pd.to_numeric(ordered["price_clean"], errors="coerce").to_numpy(dtype=float)
+    eps = pd.to_numeric(ordered["eps"], errors="coerce").to_numpy(dtype=float)
+    changes = []
+    for i in range(1, len(ordered)):
+        if pd.isna(weeks.iloc[i]) or pd.isna(weeks.iloc[i - 1]):
+            continue
+        if (weeks.iloc[i] - weeks.iloc[i - 1]).days != 7:
+            continue
+        p0, p1, e0, e1 = prices[i - 1], prices[i], eps[i - 1], eps[i]
+        if not all(np.isfinite(v) and v > 0 for v in (p0, p1, e0, e1)):
+            continue
+        changes.append({
+            "date": dates.iloc[i].strftime("%Y-%m-%d"),
+            "price_pct": round((p1 / p0 - 1) * 100, 4),
+            "eps_pct": round((e1 / e0 - 1) * 100, 4),
+        })
+    return changes
+
+
+def ultimo_dia_chequeado_sp500():
+    if not os.path.isfile(SP500_CHECKS):
+        return None
+    try:
+        raw_dates = pd.read_csv(SP500_CHECKS, usecols=["dia"], dtype={"dia": "string"})["dia"]
+        # El histórico puede mezclar fechas ISO con y sin hora; se normaliza antes de parsear.
+        dates = pd.to_datetime(raw_dates.str.slice(0, 10), format="%Y-%m-%d", errors="coerce").dropna()
+    except (OSError, ValueError, KeyError, pd.errors.ParserError):
+        return None
+    return dates.max().strftime("%d/%m/%Y") if len(dates) else None
+
+
+def estadistica_correlacion_sp500(x, y):
+    """Pearson, R² y regresión lineal sobre pares válidos; IC de Fisher orientativo."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    valido = np.isfinite(x) & np.isfinite(y)
+    x, y = x[valido], y[valido]
+    n = len(x)
+    if n < 3 or np.std(x) <= 0 or np.std(y) <= 0:
+        return {"n": n, "r": None, "r2": None, "slope": None, "intercept": None, "ci_low": None, "ci_high": None}
+    r = float(np.corrcoef(x, y)[0, 1])
+    slope = float(np.cov(x, y, ddof=0)[0, 1] / np.var(x))
+    intercept = float(np.mean(y) - slope * np.mean(x))
+    if n > 3:
+        z = np.arctanh(np.clip(r, -0.999999, 0.999999))
+        error = 1 / np.sqrt(n - 3)
+        ci_low, ci_high = float(np.tanh(z - 1.96 * error)), float(np.tanh(z + 1.96 * error))
+    else:
+        ci_low = ci_high = None
+    return {"n": n, "r": r, "r2": r * r, "slope": slope, "intercept": intercept, "ci_low": ci_low, "ci_high": ci_high}
+
+
+
+def analizar_pares_pe_retorno_precio_sp500(pe_mensual, precio_mensual, anios=5):
+    """P/E previsto a 12 meses al inicio frente al retorno anualizado del precio en cinco años.
+
+    Usa ventanas consecutivas de 60 meses, no superpuestas y ancladas al último
+    mes común. No solapamiento evita compartir períodos de retorno, pero no
+    garantiza independencia serial completa entre observaciones.
+    """
+    def mapa_mensual(frame, columna):
+        if frame is None or frame.empty or not {"fecha", columna}.issubset(frame.columns):
+            return {}
+        fechas = pd.to_datetime(frame["fecha"], errors="coerce")
+        valores = pd.to_numeric(frame[columna], errors="coerce")
+        base = pd.DataFrame({"periodo": fechas.dt.to_period("M"), "valor": valores}).dropna()
+        base = base[base["valor"] > 0].drop_duplicates("periodo", keep="last")
+        return dict(zip(base["periodo"], base["valor"].astype(float)))
+
+    pe_map = mapa_mensual(pe_mensual, "forward_pe")
+    precio_map = mapa_mensual(precio_mensual, "precio")
+    comunes = sorted(set(pe_map).intersection(precio_map))
+    vacio = {
+        "n": 0, "r": None, "r2": None, "adjusted_r2": None,
+        "slope": None, "intercept": None, "points": [], "years": int(anios),
+    }
+    paso = 12 * int(anios)
+    if len(comunes) <= paso:
+        return {
+            "five_year": dict(vacio), "years": int(anios),
+            "from": comunes[0].strftime("%Y-%m") if comunes else None,
+            "to": comunes[-1].strftime("%Y-%m") if comunes else None,
+            "window_from": None, "window_to": None, "max_windows": 0,
+        }
+
+    primero, ultimo = comunes[0], comunes[-1]
+    puntos, fin = [], ultimo
+    while fin - paso >= primero:
+        inicio = fin - paso
+        if inicio in pe_map and inicio in precio_map and fin in precio_map:
+            inicial, final = precio_map[inicio], precio_map[fin]
+            if inicial > 0 and final > 0:
+                puntos.append({
+                    "start": inicio.strftime("%Y-%m"),
+                    "end": fin.strftime("%Y-%m"),
+                    "pe": round(float(pe_map[inicio]), 4),
+                    "annualized_pct": round(float(((final / inicial) ** (1 / anios) - 1) * 100), 4),
+                })
+        # El siguiente tramo termina donde empieza el anterior: no comparte meses de retorno.
+        fin = inicio
+    puntos.reverse()
+
+    stats = estadistica_correlacion_sp500(
+        [p["pe"] for p in puntos], [p["annualized_pct"] for p in puntos]
+    )
+    n = stats["n"]
+    adjusted = (
+        1 - (1 - stats["r2"]) * (n - 1) / (n - 2)
+        if n >= 3 and stats["r2"] is not None else None
+    )
+    modelo = dict(stats, adjusted_r2=adjusted, years=int(anios), points=puntos)
+    return {
+        "five_year": modelo, "years": int(anios),
+        "from": primero.strftime("%Y-%m"), "to": ultimo.strftime("%Y-%m"),
+        "window_from": puntos[0]["start"] if puntos else None,
+        "window_to": puntos[-1]["end"] if puntos else None,
+        "max_windows": int((ultimo.ordinal - primero.ordinal) // paso),
+    }
+
+
+def cargar_analisis_valoracion_sp500():
+    """Lee el P/E mensual LSEG/IBES y el índice mensual de precio ^GSPC."""
+    if not os.path.isfile(SP500_FORWARD_PE_CSV) or not os.path.isfile(SP500_PRICE_CSV):
+        return analizar_pares_pe_retorno_precio_sp500(pd.DataFrame(), pd.DataFrame())
+    try:
+        return analizar_pares_pe_retorno_precio_sp500(
+            pd.read_csv(SP500_FORWARD_PE_CSV), pd.read_csv(SP500_PRICE_CSV)
+        )
+    except (OSError, ValueError, KeyError, pd.errors.ParserError):
+        return analizar_pares_pe_retorno_precio_sp500(pd.DataFrame(), pd.DataFrame())
+
+
+
+
+def pares_anuales_no_superpuestos_sp500(weekly, tolerancia_dias=14):
+    """Cambios interanuales en tramos consecutivos no superpuestos."""
+    if weekly.empty or len(weekly) < 2:
+        return []
+    columna_fecha = "fecha_efectiva" if "fecha_efectiva" in weekly.columns else "fecha"
+    ordered = weekly.sort_values(columna_fecha).reset_index(drop=True)
+    dates = pd.DatetimeIndex(ordered[columna_fecha])
+    prices = pd.to_numeric(ordered["price_clean"], errors="coerce").to_numpy(dtype=float)
+    eps = pd.to_numeric(ordered["eps"], errors="coerce").to_numpy(dtype=float)
+    total_years = (dates[-1] - dates[0]).days / 365.2425
+    previous, pairs = 0, []
+    for year in range(1, int(total_years) + 1):
+        target = dates[0] + pd.Timedelta(days=round(year * 365.2425))
+        first = previous + 1
+        if first >= len(dates):
+            break
+        distances = np.abs((dates[first:] - target).days.to_numpy())
+        offset = int(np.argmin(distances))
+        index = first + offset
+        if distances[offset] > tolerancia_dias:
+            continue
+        days = int((dates[index] - dates[previous]).days)
+        if 350 <= days <= 380:
+            p0, p1, e0, e1 = prices[previous], prices[index], eps[previous], eps[index]
+            if all(np.isfinite(v) and v > 0 for v in (p0, p1, e0, e1)):
+                pairs.append({"from": dates[previous].strftime("%Y-%m-%d"),
+                              "to": dates[index].strftime("%Y-%m-%d"), "days": days,
+                              "price_pct": round((p1 / p0 - 1) * 100, 4),
+                              "eps_pct": round((e1 / e0 - 1) * 100, 4)})
+        previous = index
+    return pairs
+
+
+
+
+
+def compilar_historico_ganancias_sp500(factset_df, factset_weekly):
+    """Combina Yardeni, FED/LSEG y FactSet; calcula Brecha solo con fecha de mercado y tasa coincidentes."""
+    columnas = [
+        "fecha", "fecha_informe", "precio_indice", "ganancia_esperada_12m", "pg_futura",
+        "fecha_tasa_ust1y", "fecha_tasa_ust5y", "fecha_tasa_ust10y", "rendimiento_ganancias_pct",
+        "ust1y_pct", "ust5y_pct", "ust10y_pct", "brecha_ust1y_pp", "brecha_ust5y_pp", "brecha_ust10y_pp", "brecha_pp",
+        "fuente", "definicion", "frecuencia", "calidad", "tipo_dato", "rol", "url",
+    ]
+    if os.path.isfile(SP500_PRICE_CSV):
+        precios = pd.read_csv(SP500_PRICE_CSV)
+        precios["fecha"] = pd.to_datetime(precios["fecha"], errors="coerce")
+        precios["fecha_cierre"] = pd.to_datetime(precios["fecha_cierre"], errors="coerce") if "fecha_cierre" in precios else pd.NaT
+        precios["precio"] = pd.to_numeric(precios["precio"], errors="coerce")
+        precios = precios.dropna(subset=["fecha", "precio"]).sort_values("fecha")
+    else:
+        precios = pd.DataFrame(columns=["fecha", "fecha_cierre", "precio"])
+    precio_mensual, fecha_cierre_mensual = {}, {}
+    for fila in precios.to_dict("records"):
+        if pd.isna(fila.get("fecha")) or not np.isfinite(fila.get("precio", np.nan)) or fila["precio"] <= 0:
+            continue
+        clave = pd.Timestamp(fila["fecha"]).strftime("%Y-%m-%d")
+        precio_mensual[clave] = float(fila["precio"])
+        fecha_cierre_mensual[clave] = (
+            pd.Timestamp(fila["fecha_cierre"]).strftime("%Y-%m-%d")
+            if pd.notna(fila.get("fecha_cierre")) else None
+        )
+
+    tasas_ust = {}
+    if os.path.isfile(SP500_UST10Y_CSV):
+        try:
+            tasas = pd.read_csv(SP500_UST10Y_CSV)
+            if "fecha" in tasas.columns:
+                tasas["fecha"] = pd.to_datetime(tasas["fecha"], errors="coerce")
+                for columna in ("ust1y_pct", "ust5y_pct", "ust10y_pct"):
+                    if columna not in tasas.columns:
+                        tasas[columna] = np.nan
+                    tasas[columna] = pd.to_numeric(tasas[columna], errors="coerce")
+                tasas = tasas.dropna(subset=["fecha"])
+                tasas_ust = {
+                    pd.Timestamp(f.fecha).strftime("%Y-%m-%d"): {
+                        "ust1y_pct": float(f.ust1y_pct) if pd.notna(f.ust1y_pct) and np.isfinite(f.ust1y_pct) else None,
+                        "ust5y_pct": float(f.ust5y_pct) if pd.notna(f.ust5y_pct) and np.isfinite(f.ust5y_pct) else None,
+                        "ust10y_pct": float(f.ust10y_pct) if pd.notna(f.ust10y_pct) and np.isfinite(f.ust10y_pct) else None,
+                    }
+                    for f in tasas.itertuples(index=False)
+                }
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            tasas_ust = {}
+
+    registros, series = [], []
+    if os.path.isfile(SP500_YARDENI_CSV):
+        yardeni = pd.read_csv(SP500_YARDENI_CSV)
+        for fila in yardeni.to_dict("records"):
+            fecha = pd.to_datetime(fila.get("fecha"), errors="coerce")
+            ganancia = pd.to_numeric(pd.Series([fila.get("eps_operativo_forward_yardeni_usd_estimado")]), errors="coerce").iloc[0]
+            if pd.isna(fecha) or pd.isna(ganancia) or ganancia <= 0:
+                continue
+            fecha_mes = fecha.strftime("%Y-%m-%d")
+            fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+            precio = precio_mensual.get(fecha_mes)
+            fecha_curva = fecha_cierre or fecha_mes
+            pg = float(precio / ganancia) if precio is not None else None
+            control = fecha >= pd.Timestamp("1988-01-01")
+            definicion = "Ganancia operativa esperada a doce meses; promedio temporal del consenso de año corriente y siguiente"
+            registro = {
+                "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": precio,
+                "ganancia_esperada_12m": float(ganancia), "pg_futura": pg,
+                "fecha_tasa_ust10y": fecha_cierre, "rendimiento_ganancias_pct": None, "ust10y_pct": None, "brecha_pp": None,
+                "fuente": "Yardeni", "definicion": definicion,
+                "frecuencia": str(fila.get("frecuencia_muestra") or "trimestral"),
+                "calidad": "aproximado digitalizado · incertidumbre estimada ±USD 1.50",
+                "tipo_dato": "aproximado_digitalizado",
+                "rol": "control_solapamiento" if control else "principal",
+                "url": str(fila.get("url_fuente") or ""),
+            }
+            registros.append(registro)
+            if not control:
+                series.append({
+                    "date": fecha_curva, "report_date": fecha_mes, "price": precio,
+                    "eps": float(ganancia), "pe": pg, "source": "Yardeni",
+                    "definition": definicion, "frequency": registro["frecuencia"],
+                    "quality": registro["calidad"], "ust10y_date": fecha_cierre,
+                })
+
+    # El identificador mensual se conserva por trazabilidad; la curva usa el cierre negociado.
+    fed = pd.read_csv(SP500_PRE_FACTSET_CSV) if os.path.isfile(SP500_PRE_FACTSET_CSV) else pd.DataFrame()
+    pg_mensual = {}
+    if not fed.empty:
+        fed["fecha"] = pd.to_datetime(fed["fecha"], errors="coerce")
+        for fila in fed.to_dict("records"):
+            fecha = fila.get("fecha")
+            if pd.isna(fecha):
+                continue
+            valores = [
+                pd.to_numeric(pd.Series([fila.get(col)]), errors="coerce").iloc[0]
+                for col in ("precio_indice", "forward_pe", "forward_eps")
+            ]
+            precio, pg, ganancia = valores
+            if any(pd.isna(v) or v <= 0 for v in valores):
+                continue
+            fecha_mes = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+            fecha_curva = fecha_cierre or fecha_mes
+            definicion = str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses")
+            registros.append({
+                "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": float(precio),
+                "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+                "fecha_tasa_ust10y": fecha_cierre, "rendimiento_ganancias_pct": None, "ust10y_pct": None, "brecha_pp": None,
+                "fuente": "FED / LSEG-I/B/E/S", "definicion": definicion,
+                "frecuencia": str(fila.get("frecuencia") or "mensual"),
+                "calidad": "tabular · ganancia derivada de precio/P-G futura",
+                "tipo_dato": "consenso_tabular_derivado", "rol": "principal",
+                "url": str(fila.get("url_forward_pe") or ""),
+            })
+            series.append({
+                "date": fecha_curva, "report_date": fecha_mes, "price": float(precio),
+                "eps": float(ganancia), "pe": float(pg), "source": "FED / LSEG",
+                "definition": definicion, "frequency": str(fila.get("frecuencia") or "mensual"),
+                "quality": "tabular · ganancia derivada de precio/P-G futura", "ust10y_date": fecha_cierre,
+            })
+            pg_mensual[pd.Timestamp(fecha).to_period("M")] = (float(pg), 1)
+
+    fechas_factset_cierre = pd.to_datetime(
+        factset_df.get("fecha_precio", pd.Series(dtype="datetime64[ns]")), errors="coerce"
+    ).dropna()
+    meses_factset_con_cierre = {
+        fecha.to_period("M") for fecha in fechas_factset_cierre
+        if fecha.strftime("%Y-%m-%d") in tasas_ust
+    }
+
+    meses_lseg_con_cierre = set()
+    if os.path.isfile(SP500_LSEG_EXTENDIDO_CSV):
+        lseg = pd.read_csv(SP500_LSEG_EXTENDIDO_CSV)
+        lseg["fecha"] = pd.to_datetime(lseg["fecha"], errors="coerce")
+        for fila in lseg.to_dict("records"):
+            fecha = fila.get("fecha")
+            if pd.isna(fecha) or pd.Timestamp(fecha) < pd.Timestamp("2017-06-01"):
+                continue
+            valores = [
+                pd.to_numeric(pd.Series([fila.get(col)]), errors="coerce").iloc[0]
+                for col in ("precio_indice", "forward_pe", "forward_eps")
+            ]
+            precio, pg, ganancia = valores
+            if any(pd.isna(v) or v <= 0 for v in valores):
+                continue
+            fecha_mes = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+            fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+            fecha_curva = fecha_cierre or fecha_mes
+            if fecha_cierre and fecha_cierre in tasas_ust:
+                meses_lseg_con_cierre.add(pd.Timestamp(fecha).to_period("M"))
+            registros.append({
+                "fecha": fecha_curva, "fecha_informe": fecha_mes, "precio_indice": float(precio),
+                "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+                "fecha_tasa_ust10y": fecha_cierre, "rendimiento_ganancias_pct": None, "ust10y_pct": None, "brecha_pp": None,
+                "fuente": "FED / LSEG · control de empalme",
+                "definicion": str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses"),
+                "frecuencia": "mensual", "calidad": "tabular · control de solapamiento",
+                "tipo_dato": "control_empalme", "rol": "control_solapamiento",
+                "url": str(fila.get("url_forward_pe") or ""),
+            })
+            # Si FactSet no ofrece cierre de mercado verificable en ese mes,
+            # LSEG conserva el dato mensual tabular con precio y UST10Y del mismo cierre.
+            if pd.Timestamp(fecha).to_period("M") not in meses_factset_con_cierre:
+                series.append({
+                    "date": fecha_curva, "report_date": fecha_mes, "price": float(precio),
+                    "eps": float(ganancia), "pe": float(pg), "source": "FED / LSEG",
+                    "definition": str(fila.get("definicion") or "Consenso agregado de ganancias esperadas a doce meses"),
+                    "frequency": "mensual", "quality": "tabular · control de empalme usado como cierre mensual",
+                    "ust10y_date": fecha_cierre,
+                })
+            pg_mensual[pd.Timestamp(fecha).to_period("M")] = (float(pg), 1)
+
+    factset = factset_df.copy()
+    factset["fecha"] = pd.to_datetime(factset["fecha"], errors="coerce")
+    factset["fecha_precio"] = pd.to_datetime(factset["fecha_precio"], errors="coerce") if "fecha_precio" in factset else pd.NaT
+    factset["fecha_efectiva"] = factset["fecha_precio"].fillna(factset["fecha"])
+    factset = factset.sort_values(["fecha_efectiva", "fecha"]).drop_duplicates("fecha_efectiva", keep="last")
+    pg_factset_mes = {}
+    factset_sin_cierre_mes = {}
+    for fila in factset.to_dict("records"):
+        fecha = fila.get("fecha_efectiva")
+        fecha_informe = fila.get("fecha")
+        valores = [
+            pd.to_numeric(pd.Series([fila.get(col)]), errors="coerce").iloc[0]
+            for col in ("price_clean", "forward_pe", "eps")
+        ]
+        precio, pg, ganancia = valores
+        if pd.isna(fecha) or any(pd.isna(v) or v <= 0 for v in valores):
+            continue
+        fecha_txt = pd.Timestamp(fecha).strftime("%Y-%m-%d")
+        definicion = "Consenso FactSet de ganancias esperadas a doce meses; ganancia implícita como precio/P-G futura"
+        informe_txt = pd.Timestamp(fecha_informe).strftime("%Y-%m-%d") if pd.notna(fecha_informe) else fecha_txt
+        fecha_cierre_explicita = pd.notna(fila.get("fecha_precio"))
+        if not fecha_cierre_explicita:
+            fecha_ref = pd.Timestamp(fecha_informe) if pd.notna(fecha_informe) else pd.Timestamp(fecha)
+            periodo_ref = fecha_ref.to_period("M")
+            previo_mes = factset_sin_cierre_mes.get(periodo_ref)
+            if previo_mes is None or fecha_ref > previo_mes[0]:
+                factset_sin_cierre_mes[periodo_ref] = (fecha_ref, fila)
+        frecuencia = (
+            "cierre de mercado explícito · semanal/bi-semanal"
+            if fecha_cierre_explicita else "fecha de publicación · cierre no identificado"
+        )
+        registro = {
+            "fecha": fecha_txt, "fecha_informe": informe_txt, "precio_indice": float(precio),
+            "ganancia_esperada_12m": float(ganancia), "pg_futura": float(pg),
+            "fecha_tasa_ust10y": fecha_txt if fecha_cierre_explicita else None,
+            "rendimiento_ganancias_pct": None, "ust10y_pct": None, "brecha_pp": None,
+            "fuente": "FactSet", "definicion": definicion, "frecuencia": frecuencia,
+            "calidad": "informe PDF · ganancia derivada de precio/P-G futura",
+            "tipo_dato": "consenso_derivado_factset", "rol": "principal",
+            "url": str(fila.get("url") or ""),
+        }
+        registros.append(registro)
+        series.append({
+            "date": fecha_txt, "report_date": informe_txt, "price": float(precio),
+            "eps": float(ganancia), "pe": float(pg), "source": "FactSet",
+            "definition": definicion, "frequency": frecuencia,
+            "quality": registro["calidad"], "ust10y_date": fecha_txt if fecha_cierre_explicita else None,
+        })
+        periodo = pd.Timestamp(fecha).to_period("M")
+        previo = pg_factset_mes.get(periodo)
+        if previo is None or pd.Timestamp(fecha) > previo[0]:
+            pg_factset_mes[periodo] = (pd.Timestamp(fecha), float(pg))
+
+    # Cuando un mes no tiene cierre FactSet explícito ni dato mensual LSEG,
+    # se usa el último consenso FactSet publicado dentro del mes. El EPS queda
+    # fechado por separado; precio ^GSPC y DGS10 se toman del mismo cierre mensual.
+    # No se arrastra la tasa de otro día ni se inventa un cierre.
+    for periodo, (fecha_informe, fila) in factset_sin_cierre_mes.items():
+        if periodo in meses_factset_con_cierre or periodo in meses_lseg_con_cierre:
+            continue
+        fecha_mes = periodo.start_time.strftime("%Y-%m-%d")
+        fecha_cierre = fecha_cierre_mensual.get(fecha_mes)
+        precio = precio_mensual.get(fecha_mes)
+        tasas_fecha = tasas_ust.get(fecha_cierre, {}) if fecha_cierre else {}
+        hay_tasa = any(tasas_fecha.get(k) is not None for k in ("ust1y_pct", "ust5y_pct", "ust10y_pct"))
+        ganancia = pd.to_numeric(pd.Series([fila.get("eps")]), errors="coerce").iloc[0]
+        if (
+            not fecha_cierre or precio is None or not hay_tasa
+            or not np.isfinite(ganancia) or ganancia <= 0
+        ):
+            continue
+        pg = float(precio / ganancia)
+        informe_txt = pd.Timestamp(fecha_informe).strftime("%Y-%m-%d")
+        fecha_txt = fecha_cierre
+        definicion = "Consenso FactSet de ganancias esperadas a doce meses; último informe del mes"
+        frecuencia = "último informe disponible del mes · cierre mensual verificable"
+        calidad = "EPS FactSet fechado por informe; precio S&P 500 y DGS10 del mismo cierre mensual"
+        url = str(fila.get("url") or "")
+        registro = {
+            "fecha": fecha_txt, "fecha_informe": informe_txt, "precio_indice": float(precio),
+            "ganancia_esperada_12m": float(ganancia), "pg_futura": pg,
+            "fecha_tasa_ust10y": fecha_txt, "rendimiento_ganancias_pct": None,
+            "ust10y_pct": None, "brecha_pp": None, "fuente": "FactSet",
+            "definicion": definicion, "frecuencia": frecuencia, "calidad": calidad,
+            "tipo_dato": "consenso_factset_anclaje_cierre_mensual", "rol": "principal", "url": url,
+        }
+        registros.append(registro)
+        series.append({
+            "date": fecha_txt, "report_date": informe_txt, "price": float(precio),
+            "eps": float(ganancia), "pe": pg, "source": "FactSet",
+            "definition": definicion, "frequency": frecuencia, "quality": calidad,
+            "ust10y_date": fecha_txt,
+        })
+        pg_factset_mes[periodo] = (pd.Timestamp(fecha_cierre), pg)
+
+    for periodo, (fecha, pg) in pg_factset_mes.items():
+        pg_mensual[periodo] = (pg, 2)
+    percentil_pg = [
+        dato[0] for _, dato in sorted(pg_mensual.items(), key=lambda item: item[0])
+        if np.isfinite(dato[0]) and dato[0] > 0
+    ]
+
+    # La coincidencia es exacta: no se rellena una tasa de otro día.
+    def completar_brecha(fila, fecha_tasa):
+        try:
+            precio = float(fila.get("precio_indice", fila.get("price")))
+            ganancia = float(fila.get("ganancia_esperada_12m", fila.get("eps")))
+        except (TypeError, ValueError):
+            precio = ganancia = np.nan
+        tasas_fecha = tasas_ust.get(str(fecha_tasa), {}) if fecha_tasa else {}
+        tasa1 = tasas_fecha.get("ust1y_pct")
+        tasa5 = tasas_fecha.get("ust5y_pct")
+        tasa10 = tasas_fecha.get("ust10y_pct")
+        rendimiento = ganancia / precio * 100 if (
+            np.isfinite(precio) and precio > 0 and np.isfinite(ganancia) and ganancia > 0
+        ) else None
+        brecha1 = rendimiento - tasa1 if rendimiento is not None and tasa1 is not None else None
+        brecha5 = rendimiento - tasa5 if rendimiento is not None and tasa5 is not None else None
+        brecha10 = rendimiento - tasa10 if rendimiento is not None and tasa10 is not None else None
+        fila["fecha_tasa_ust1y"] = fecha_tasa if tasa1 is not None else None
+        fila["fecha_tasa_ust5y"] = fecha_tasa if tasa5 is not None else None
+        fila["fecha_tasa_ust10y"] = fecha_tasa if tasa10 is not None else None
+        fila["rendimiento_ganancias_pct"] = _numero_sp500(rendimiento, 6) if rendimiento is not None else None
+        fila["ust1y_pct"] = _numero_sp500(tasa1, 6) if tasa1 is not None else None
+        fila["ust5y_pct"] = _numero_sp500(tasa5, 6) if tasa5 is not None else None
+        fila["ust10y_pct"] = _numero_sp500(tasa10, 6) if tasa10 is not None else None
+        fila["brecha_ust1y_pp"] = _numero_sp500(brecha1, 6) if brecha1 is not None else None
+        fila["brecha_ust5y_pp"] = _numero_sp500(brecha5, 6) if brecha5 is not None else None
+        fila["brecha_ust10y_pp"] = _numero_sp500(brecha10, 6) if brecha10 is not None else None
+        fila["brecha_pp"] = fila["brecha_ust10y_pp"]
+
+    for fila in registros:
+        completar_brecha(fila, fila.get("fecha_tasa_ust10y"))
+    for fila in series:
+        completar_brecha(fila, fila.get("ust10y_date"))
+
+    fechas_factset = pd.to_datetime(factset_weekly.get("fecha_efectiva", factset_weekly["fecha"]), errors="coerce").dropna()
+    primer_factset = fechas_factset.min() if len(fechas_factset) else pd.Timestamp.max
+    precio_serie = []
+    if not precios.empty:
+        antes = precios[precios["fecha"].dt.to_period("M") < primer_factset.to_period("M")]
+        precio_serie.extend({
+            "date": pd.Timestamp(r.fecha_cierre).strftime("%Y-%m-%d")
+            if pd.notna(r.fecha_cierre) else pd.Timestamp(r.fecha).strftime("%Y-%m-%d"),
+            "price": float(r.precio),
+        } for r in antes.itertuples(index=False) if r.precio > 0)
+    for fila in factset_weekly.itertuples(index=False):
+        if np.isfinite(fila.price_clean) and fila.price_clean > 0:
+            precio_serie.append({
+                "date": pd.Timestamp(fila.fecha_efectiva).strftime("%Y-%m-%d"),
+                "price": float(fila.price_clean),
+            })
+
+    base = pd.DataFrame(registros, columns=columnas)
+    if not base.empty:
+        base = base.sort_values(["fecha", "fuente", "rol"]).reset_index(drop=True)
+        temporal = SP500_HISTORICO_CSV + ".tmp"
+        base.to_csv(temporal, index=False)
+        os.replace(temporal, SP500_HISTORICO_CSV)
+    # Un solo registro visible por fecha. Si un PDF FactSet carece de cierre
+    # explícito pero coincide con un cierre mensual LSEG, prevalece el dato
+    # LSEG que sí tiene precio y DGS10 verificables para esa fecha.
+    prioridad_visible = {"Yardeni": 1, "FED / LSEG": 2, "FactSet": 3}
+    unicas = {}
+    for fila in series:
+        fecha = fila["date"]
+        previo = unicas.get(fecha)
+        if previo is None:
+            unicas[fecha] = fila
+            continue
+        brecha_nueva = fila.get("brecha_pp") is not None
+        brecha_previa = previo.get("brecha_pp") is not None
+        if (brecha_nueva and not brecha_previa) or (
+            brecha_nueva == brecha_previa
+            and prioridad_visible.get(fila.get("source"), 0) > prioridad_visible.get(previo.get("source"), 0)
+        ):
+            unicas[fecha] = fila
+    series = sorted(unicas.values(), key=lambda fila: (fila["date"], fila["source"]))
+    # Completa la serie de precio en las fechas con Brecha válida: LSEG y el
+    # anclaje mensual FactSet también aportan un cierre S&P 500 verificable.
+    fechas_precios = {fila["date"] for fila in precio_serie}
+    for fila in series:
+        if fila.get("brecha_pp") is None or fila["date"] in fechas_precios:
+            continue
+        try:
+            precio = float(fila.get("price"))
+        except (TypeError, ValueError):
+            continue
+        if np.isfinite(precio) and precio > 0:
+            precio_serie.append({"date": fila["date"], "price": precio})
+            fechas_precios.add(fila["date"])
+    precio_serie.sort(key=lambda fila: fila["date"])
+    return series, precio_serie, percentil_pg
+
+
+
+def construir_serie_pasada_shiller_sp500(historico, precios):
+    """EPS S&P reportado por Shiller, con rezago de tres meses y cierre del mismo mes."""
+    if historico is None or precios is None:
+        return []
+    if not {"fecha", "eps"}.issubset(historico.columns) or not {"fecha", "precio"}.issubset(precios.columns):
+        raise ValueError("Shiller requiere fecha/eps y el histórico de precios fecha/precio.")
+    eps = historico[["fecha", "eps"]].copy()
+    eps["fecha"] = pd.to_datetime(eps["fecha"], errors="coerce")
+    eps["eps"] = pd.to_numeric(eps["eps"], errors="coerce")
+    eps = eps.dropna(subset=["fecha", "eps"])
+    eps = eps.loc[(eps["fecha"] >= pd.Timestamp("1979-01-01")) & (eps["eps"] > 0)].copy()
+    eps["fecha_origen"] = eps["fecha"]
+    eps["mes_efectivo"] = (eps["fecha"] + pd.DateOffset(months=3)).dt.to_period("M").dt.to_timestamp()
+    eps = eps.drop_duplicates("mes_efectivo", keep="last")
+    cierres = precios.copy()
+    cierres["fecha"] = pd.to_datetime(cierres["fecha"], errors="coerce")
+    cierres["precio"] = pd.to_numeric(cierres["precio"], errors="coerce")
+    if "fecha_cierre" not in cierres:
+        cierres["fecha_cierre"] = cierres["fecha"]
+    cierres["fecha_cierre"] = pd.to_datetime(cierres["fecha_cierre"], errors="coerce")
+    cierres = cierres.dropna(subset=["fecha", "precio"])
+    cierres = cierres.loc[cierres["precio"] > 0].drop_duplicates("fecha", keep="last")
+    cierres["mes_efectivo"] = cierres["fecha"].dt.to_period("M").dt.to_timestamp()
+    unido = eps.merge(cierres[["mes_efectivo", "fecha_cierre", "precio"]], on="mes_efectivo", how="inner")
+    unido["fecha_grafico"] = unido["fecha_cierre"].fillna(unido["mes_efectivo"])
+    unido = unido.dropna(subset=["fecha_grafico"]).sort_values("fecha_grafico")
+    salida = []
+    for fila in unido.itertuples(index=False):
+        precio, ganancia = float(fila.precio), float(fila.eps)
+        salida.append({
+            "date": pd.Timestamp(fila.fecha_grafico).strftime("%Y-%m-%d"),
+            "report_date": pd.Timestamp(fila.fecha_origen).strftime("%Y-%m-%d"),
+            "price": precio, "eps": ganancia, "pe": precio / ganancia,
+            "source": "Shiller",
+            "definition": "Ganancias reportadas del S&P 500 de cuatro trimestres; serie mensual interpolada por Shiller",
+            "frequency": "mensual · interpolación lineal desde totales trimestrales",
+            "quality": "rezago fijo de tres meses · cierre mensual emparejado",
+            "source_url": SHILLER_SOURCE_PAGE,
+        })
+    return salida
+
+
+def actualizar_serie_pasada_shiller_sp500():
+    """Actualiza EPS reportado desde el XLS oficial de Shiller sin reemplazar un caché válido ante fallos."""
+    try:
+        pagina = requests.get(SHILLER_SOURCE_PAGE, headers={"User-Agent": "Mozilla/5.0 InversionRacional/1.0"}, timeout=30)
+        pagina.raise_for_status()
+        etiqueta = re.search(r'<a\b[^>]*ie_data\.xls[^>]*>', pagina.text, flags=re.I)
+        atributo = re.search(r'href\s*=\s*["\']([^"\']+)["\']', etiqueta.group(0), flags=re.I) if etiqueta else None
+        if not atributo:
+            raise RuntimeError("No se encontró el enlace vigente a ie_data.xls en shillerdata.com.")
+        url = urljoin(SHILLER_SOURCE_PAGE, atributo.group(1))
+        descarga = requests.get(url, headers={"User-Agent": "Mozilla/5.0 InversionRacional/1.0"}, timeout=60)
+        descarga.raise_for_status()
+        hoja = xlrd.open_workbook(file_contents=descarga.content).sheet_by_name("Data")
+        encabezados = {
+            columna: " ".join(str(hoja.cell_value(fila, columna)).strip() for fila in range(1, min(8, hoja.nrows))).lower()
+            for columna in range(hoja.ncols)
+        }
+        col_fecha = next((c for c, h in encabezados.items() if "date" in h and "fraction" not in h), None)
+        col_eps = next((c for c, h in encabezados.items()
+                        if "earnings" in h and " e" in h
+                        and "real" not in h and "scaled" not in h and "ratio" not in h), None)
+        if col_fecha is None or col_eps is None:
+            raise RuntimeError("Cambió el encabezado de fecha/ganancias en el XLS de Shiller.")
+        registros = []
+        for fila in range(8, hoja.nrows):
+            bruto_fecha, bruto_eps = hoja.cell_value(fila, col_fecha), hoja.cell_value(fila, col_eps)
+            if not isinstance(bruto_fecha, (int, float)) or isinstance(bruto_fecha, bool):
+                continue
+            anio = int(bruto_fecha)
+            mes = int(round((float(bruto_fecha) - anio) * 100))
+            if anio < 1979 or not 1 <= mes <= 12 or not isinstance(bruto_eps, (int, float)) or isinstance(bruto_eps, bool):
+                continue
+            eps = float(bruto_eps)
+            if np.isfinite(eps) and eps > 0:
+                registros.append({"fecha": f"{anio:04d}-{mes:02d}-01", "eps": eps})
+        nuevo = pd.DataFrame(registros).drop_duplicates("fecha", keep="last").sort_values("fecha")
+        if len(nuevo) < 500 or nuevo.empty or nuevo.iloc[0]["fecha"] > "1979-01-01":
+            raise RuntimeError(f"Histórico Shiller incompleto: {len(nuevo)} observaciones.")
+        if os.path.isfile(SP500_SHILLER_EARNINGS_CSV):
+            anterior = pd.read_csv(SP500_SHILLER_EARNINGS_CSV)
+            if not anterior.empty and nuevo.iloc[-1]["fecha"] < str(anterior["fecha"].max()):
+                raise RuntimeError("El nuevo histórico Shiller retrocede respecto del archivo validado.")
+        temporal = SP500_SHILLER_EARNINGS_CSV + ".tmp"
+        nuevo.to_csv(temporal, index=False, float_format="%.6f")
+        os.replace(temporal, SP500_SHILLER_EARNINGS_CSV)
+        return None
+    except Exception as exc:
+        return f"Shiller EPS: {type(exc).__name__}: {str(exc)[:220]}"
+
+
+def construir_banda_brecha_sp500(series, tasas_tbill3m=None):
+    """Estadísticos expansivos y móviles para UST1Y, UST5Y, UST10Y y tasa base 0%."""
+    prioridad = {"Yardeni": 0, "FED / LSEG": 1, "FactSet": 2, "Shiller": 3}
+
+    def construir(campo_brecha=None, campo_tasa=None, rendimiento_base=False):
+        filas = []
+        for fila in series or []:
+            fuente = str(fila.get("source") or "")
+            if fuente not in prioridad:
+                continue
+            try:
+                fecha = pd.to_datetime(fila.get("date"), errors="coerce")
+                if rendimiento_base:
+                    precio = float(fila.get("price"))
+                    ganancia = float(fila.get("eps"))
+                    if not np.isfinite(precio) or precio <= 0 or not np.isfinite(ganancia) or ganancia <= 0:
+                        continue
+                    brecha = ganancia / precio * 100
+                    rendimiento = brecha
+                    tasa = 0.0
+                else:
+                    valor_bruto = fila.get(campo_brecha)
+                    if (valor_bruto is None or pd.isna(valor_bruto)) and campo_brecha == "brecha_ust10y_pp":
+                        valor_bruto = fila.get("brecha_pp")
+                    brecha = float(valor_bruto)
+                    tasa_bruta = pd.to_numeric(pd.Series([fila.get(campo_tasa)]), errors="coerce").iloc[0]
+                    tasa = float(tasa_bruta) if pd.notna(tasa_bruta) and np.isfinite(tasa_bruta) else None
+                    precio = pd.to_numeric(pd.Series([fila.get("price")]), errors="coerce").iloc[0]
+                    ganancia = pd.to_numeric(pd.Series([fila.get("eps")]), errors="coerce").iloc[0]
+                    rendimiento = (
+                        float(ganancia) / float(precio) * 100
+                        if pd.notna(precio) and pd.notna(ganancia) and float(precio) > 0 and float(ganancia) > 0
+                        else None
+                    )
+            except (TypeError, ValueError):
+                continue
+            if pd.isna(fecha) or not np.isfinite(brecha):
+                continue
+            filas.append({
+                "date": fecha.normalize(), "periodo": fecha.to_period("M"),
+                "priority": prioridad[fuente], "source": fuente,
+                "brecha_pp": brecha, "ust_pct": tasa,
+                "rendimiento_ganancias_pct": rendimiento,
+                "quality": fila.get("quality") or fila.get("calidad") or "",
+                "frequency": fila.get("frequency") or fila.get("frecuencia") or "",
+            })
+        if not filas:
+            return []
+        mensual = pd.DataFrame(filas).sort_values(
+            ["periodo", "priority", "date"], kind="stable"
+        ).drop_duplicates("periodo", keep="last").sort_values("date").reset_index(drop=True)
+        observaciones = []
+        for indice, fila in mensual.iterrows():
+            fecha = fila["date"]
+            valor = float(fila["brecha_pp"])
+            disponibles = mensual.iloc[:indice + 1]
+            estadisticos = {}
+            for clave, anios in (("total", None), ("1y", 1), ("5y", 5), ("10y", 10)):
+                muestra_df = disponibles
+                if anios is not None:
+                    corte = fecha - pd.DateOffset(years=anios)
+                    muestra_df = disponibles.loc[disponibles["date"] > corte]
+                muestra = muestra_df["brecha_pp"].to_numpy(dtype=float)
+                ordenada = np.sort(muestra)
+                menores = int(np.searchsorted(ordenada, valor, side="left"))
+                iguales = int(np.searchsorted(ordenada, valor, side="right") - menores)
+                percentil = 100 * (menores + iguales / 2) / len(ordenada) if len(ordenada) else None
+                estadisticos[clave] = {
+                    "p10": float(np.quantile(muestra, 0.10)) if len(muestra) else None,
+                    "p50": float(np.quantile(muestra, 0.50)) if len(muestra) else None,
+                    "p90": float(np.quantile(muestra, 0.90)) if len(muestra) else None,
+                    "mean": float(np.mean(muestra)) if len(muestra) else None,
+                    "percentil": percentil, "count": int(len(muestra)),
+                }
+            total = estadisticos["total"]
+            observaciones.append({
+                "date": fecha.strftime("%Y-%m-%d"), "brecha_pp": valor,
+                "ust_pct": fila["ust_pct"], "rendimiento_ganancias_pct": fila["rendimiento_ganancias_pct"],
+                "source": fila["source"], "quality": fila["quality"], "frequency": fila["frequency"],
+                "percentil": _numero_sp500(total["percentil"], 1),
+                "categoria": (
+                    "Venta" if total["percentil"] is not None and total["percentil"] <= 20
+                    else "Compra" if total["percentil"] is not None and total["percentil"] >= 80
+                    else "Zona intermedia" if total["percentil"] is not None else None
+                ),
+                "stats_total": estadisticos["total"], "stats_1y": estadisticos["1y"],
+                "stats_5y": estadisticos["5y"], "stats_10y": estadisticos["10y"],
+                "p10": _numero_sp500(total["p10"], 6), "p50": _numero_sp500(total["p50"], 6),
+                "p90": _numero_sp500(total["p90"], 6), "mean": _numero_sp500(total["mean"], 6),
+                "mean_1y": _numero_sp500(estadisticos["1y"]["mean"], 6),
+                "mean_5y": _numero_sp500(estadisticos["5y"]["mean"], 6),
+                "mean_10y": _numero_sp500(estadisticos["10y"]["mean"], 6),
+                "count_total": total["count"], "count_1y": estadisticos["1y"]["count"],
+                "count_5y": estadisticos["5y"]["count"], "count_10y": estadisticos["10y"]["count"],
+            })
+        return observaciones
+
+    serie_1y = construir("brecha_ust1y_pp", "ust1y_pct")
+    serie_5y = construir("brecha_ust5y_pp", "ust5y_pct")
+    serie_10y = construir("brecha_ust10y_pp", "ust10y_pct")
+    serie_0 = construir(rendimiento_base=True)
+    serie_tbill3m = []
+    if tasas_tbill3m is not None and not tasas_tbill3m.empty and {"fecha", "tbill3m_pct"}.issubset(tasas_tbill3m.columns):
+        tasas = tasas_tbill3m[["fecha", "tbill3m_pct"]].copy()
+        tasas["fecha"] = pd.to_datetime(tasas["fecha"], errors="coerce")
+        tasas["tbill3m_pct"] = pd.to_numeric(tasas["tbill3m_pct"], errors="coerce")
+        tasas = tasas.dropna().sort_values("fecha")
+        base = pd.DataFrame(series or [])
+        if not tasas.empty and not base.empty and {"date", "price", "eps", "source"}.issubset(base.columns):
+            base["fecha"] = pd.to_datetime(base["date"], errors="coerce")
+            base = base.dropna(subset=["fecha"]).sort_values("fecha")
+            base = base.drop(columns=["tbill3m_pct"], errors="ignore")
+            unido = pd.merge_asof(base, tasas, on="fecha", direction="backward")
+            if "tbill3m_pct" not in unido.columns:
+                raise RuntimeError("No se pudo emparejar la tasa DTB3 con las observaciones de Ganancias.")
+            unido["brecha_tbill3m_pp"] = pd.to_numeric(unido["eps"], errors="coerce") / pd.to_numeric(unido["price"], errors="coerce") * 100 - unido["tbill3m_pct"]
+            original = series
+            series = unido.dropna(subset=["tbill3m_pct", "brecha_tbill3m_pp"]).to_dict(orient="records")
+            serie_tbill3m = construir("brecha_tbill3m_pp", "tbill3m_pct")
+            series = original
+    principal = serie_10y or serie_5y or serie_1y or serie_0
+    ultima = principal[-1] if principal else {}
+    return {
+        "count": len(principal),
+        "from": principal[0]["date"] if principal else None,
+        "to": principal[-1]["date"] if principal else None,
+        "p10": ultima.get("p10"), "p50": ultima.get("p50"), "p90": ultima.get("p90"),
+        "percentil": ultima.get("percentil"), "categoria": ultima.get("categoria"),
+        "mean_1y": ultima.get("mean_1y"), "mean_5y": ultima.get("mean_5y"), "mean_10y": ultima.get("mean_10y"),
+        "mean_1y_count": ultima.get("count_1y", 0), "mean_5y_count": ultima.get("count_5y", 0),
+        "mean_10y_count": ultima.get("count_10y", 0),
+        "series": serie_10y, "series_ust10y": serie_10y, "series_ust5y": serie_5y,
+        "series_ust1y": serie_1y, "series_0": serie_0, "series_tbill3m": serie_tbill3m,
+    }
+
+def _curva_forward_tesoro_para_spx(curva_publicada, latest_date):
+    requeridas = {"fecha", "fwd_ust1y_1y_pct", "fwd_ust5y_1y_pct", "fwd_ust10y_1y_pct", "curve_source"}
+    if not requeridas.issubset(curva_publicada.columns):
+        return {}
+    curva = curva_publicada.copy()
+    curva["fecha"] = pd.to_datetime(curva["fecha"], errors="coerce")
+    for columna in ("fwd_ust1y_1y_pct", "fwd_ust5y_1y_pct", "fwd_ust10y_1y_pct"):
+        curva[columna] = pd.to_numeric(curva[columna], errors="coerce")
+    curva = curva.dropna(subset=["fecha", "fwd_ust1y_1y_pct", "fwd_ust10y_1y_pct"])
+    curva = curva[curva["curve_source"].astype(str).str.startswith("U.S. Treasury")]
+    if curva.empty:
+        return {}
+    fecha_fuente = curva["fecha"].max()
+    alineada = curva[curva["fecha"] <= pd.Timestamp(latest_date)]
+    if alineada.empty:
+        return {}
+    ultima = alineada.sort_values("fecha").iloc[-1]
+    return {
+        "date": ultima["fecha"].strftime("%Y-%m-%d"),
+        "source_date": fecha_fuente.strftime("%Y-%m-%d"),
+        "ust1y_pct": float(ultima["fwd_ust1y_1y_pct"]),
+        "ust5y_pct": float(ultima["fwd_ust5y_1y_pct"]),
+        "ust10y_pct": float(ultima["fwd_ust10y_1y_pct"]),
+        "source": str(ultima["curve_source"]),
+    }
+
+
+def procesar_datos_sp500(update_error=None):
+    if not os.path.isfile(SP500_CSV):
+        return {"error": "No se encontró data/sp500_forward_eps_full.csv.", "metrics": {}, "series": []}
+    df = pd.read_csv(SP500_CSV)
+    missing = set(SP500_COLUMNS).difference(df.columns)
+    if missing:
+        raise RuntimeError("El histórico de FactSet no contiene las columnas: " + ", ".join(sorted(missing)))
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce").dt.normalize()
+    # fecha identifica el informe; fecha_precio solo se usa cuando el PDF declara el cierre de referencia.
+    fecha_precio = pd.to_datetime(df["fecha_precio"], errors="coerce").dt.normalize() if "fecha_precio" in df else pd.Series(pd.NaT, index=df.index)
+    df["fecha_precio"] = fecha_precio
+    df["fecha_efectiva"] = fecha_precio.fillna(df["fecha"])
+    numeric = ["sp500_price", "forward_pe", "target_price_12m", "ret_12m_price_pct", "g_cy0", "g_cy1", "target_return_gap_pp"]
+    for column in numeric:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+    # EPS trailing publicado por FactSet; los faltantes permanecen ausentes.
+    df["sp500_actual_eps"] = pd.to_numeric(df.get("sp500_actual_eps", pd.Series(np.nan, index=df.index)), errors="coerce")
+    df = df.dropna(subset=["fecha"]).copy()
+    bad_price = (
+        df["target_price_12m"].notna()
+        & df["sp500_price"].notna()
+        & df["ret_12m_price_pct"].notna()
+        & ((df["sp500_price"] / df["target_price_12m"] - 1).abs() < 0.0005)
+        & (df["ret_12m_price_pct"].abs() > 0.5)
+    )
+    df.loc[bad_price, "sp500_price"] = df.loc[bad_price, "target_price_12m"] / (1 + df.loc[bad_price, "ret_12m_price_pct"] / 100)
+    df["eps"] = df["sp500_price"] / df["forward_pe"]
+    implied_return = (df["target_price_12m"] / df["sp500_price"] - 1) * 100
+    df["consistent"] = ((implied_return - df["ret_12m_price_pct"]).abs() <= 0.35).fillna(False).astype(int)
+    df["completeness"] = df[["sp500_price", "forward_pe", "target_price_12m", "g_cy1"]].notna().sum(axis=1)
+    revision = df["url"].astype(str).str.extract(r"_\d{6}([AB]?)\.pdf")[0].fillna("")
+    df["revision"] = revision.map({"": 0, "A": 1, "B": 2}).fillna(0)
+    df = df.sort_values(["fecha", "consistent", "completeness", "revision"], ascending=[True, False, False, False])
+    df = df.drop_duplicates("fecha", keep="first").sort_values("fecha").reset_index(drop=True)
+    implied_return = (df["target_price_12m"] / df["sp500_price"] - 1) * 100
+    df["verified"] = ((implied_return - df["ret_12m_price_pct"]).abs() <= 0.35).fillna(False)
+    implied_eps = df["sp500_price"] / df["forward_pe"]
+    verified_eps = implied_eps.where(df["verified"])
+    clean_price = df["sp500_price"].copy()
+    for index in range(len(df)):
+        if bool(df.at[index, "verified"]) or not np.isfinite(implied_eps.iloc[index]):
+            continue
+        neighbors = pd.concat([verified_eps.iloc[max(0, index - 3):index], verified_eps.iloc[index + 1:index + 4]]).dropna()
+        if len(neighbors) >= 2 and abs(np.log(implied_eps.iloc[index] / neighbors.median())) > 0.12:
+            clean_price.iloc[index] = np.nan
+    df["price_clean"] = clean_price
+    df.loc[(df["forward_pe"] <= 0) | (df["forward_pe"] > 100), "forward_pe"] = np.nan
+    df["eps"] = df["price_clean"] / df["forward_pe"]
+    df["ret_clean"] = df["ret_12m_price_pct"].where(
+        df["ret_12m_price_pct"].notna() & df["price_clean"].notna(),
+        (df["target_price_12m"] / df["price_clean"] - 1) * 100,
+    )
+    df.loc[df["price_clean"].isna(), ["eps", "ret_clean"]] = np.nan
+    df = df.replace([np.inf, -np.inf], np.nan)
+    df.loc[(df["sp500_price"] <= 0) | (df["price_clean"] <= 0), ["sp500_price", "price_clean"]] = np.nan
+    df["wk_end"] = df["fecha_efectiva"].dt.to_period("W-FRI").dt.end_time.dt.normalize()
+    weekly = (
+        df.dropna(subset=["price_clean", "forward_pe"])
+        .sort_values(["wk_end", "fecha_efectiva", "fecha"])
+        .drop_duplicates("wk_end", keep="last")
+        .sort_values("fecha_efectiva")
+        .reset_index(drop=True)
+    )
+    if weekly.empty:
+        return {"error": "No hay observaciones semanales válidas de FactSet.", "metrics": {}, "series": []}
+    dates = pd.DatetimeIndex(weekly["fecha_efectiva"])
+    prices = weekly["price_clean"].to_numpy(dtype=float)
+    eps = weekly["eps"].to_numpy(dtype=float)
+    pes = weekly["forward_pe"].to_numpy(dtype=float)
+    forecast = weekly["ret_clean"].to_numpy(dtype=float)
+    target = weekly["target_price_12m"].to_numpy(dtype=float)
+    back = dates.get_indexer(dates - pd.DateOffset(months=12), method="nearest", tolerance=pd.Timedelta(days=7))
+    pairs = []
+    for index, base in enumerate(back):
+        if base < 0 or not np.isfinite(forecast[base]) or not np.isfinite(prices[index]) or not np.isfinite(prices[base]):
+            continue
+        pairs.append({
+            "date": dates[index].strftime("%Y-%m-%d"),
+            "actual": (prices[index] / prices[base] - 1) * 100,
+            "forecast": forecast[base],
+        })
+    series, price_series, pe_historical = compilar_historico_ganancias_sp500(df, df)
+    if not series or not price_series:
+        return {"error": "No se pudo compilar la base histórica de ganancias esperadas.", "metrics": {}, "series": []}
+    # Ganancia pasada: EPS reportado de cuatro trimestres de Shiller, con tres meses de rezago.
+    if not os.path.isfile(SP500_SHILLER_EARNINGS_CSV) or not os.path.isfile(SP500_PRICE_CSV):
+        raise RuntimeError("Falta el histórico Shiller o el cierre mensual del S&P 500 para Ganancia pasada.")
+    shiller_eps = pd.read_csv(SP500_SHILLER_EARNINGS_CSV)
+    precios_pasados = pd.read_csv(SP500_PRICE_CSV)
+    past_series = construir_serie_pasada_shiller_sp500(shiller_eps, precios_pasados)
+    if len(past_series) < 500:
+        raise RuntimeError("La Ganancia pasada de Shiller no supera la validación mínima de cobertura.")
+    if not os.path.isfile(SP500_DIVIDENDOS_CSV):
+        raise RuntimeError("Falta el histórico de dividendos Shiller para completar el retorno total previo a SPY.")
+    dividendos = pd.read_csv(SP500_DIVIDENDOS_CSV)
+    if not {"fecha", "dividendo_anualizado"}.issubset(dividendos.columns):
+        raise RuntimeError("El histórico de dividendos Shiller no contiene fecha y dividendo anualizado.")
+    dividendos["fecha"] = pd.to_datetime(dividendos["fecha"], errors="coerce")
+    dividendos["dividendo_anualizado"] = pd.to_numeric(dividendos["dividendo_anualizado"], errors="coerce")
+    dividendos = dividendos.dropna(subset=["fecha", "dividendo_anualizado"]).copy()
+    dividendos["periodo"] = dividendos["fecha"].dt.to_period("M")
+    if len(dividendos) != 168 or dividendos["fecha"].min() > pd.Timestamp("1979-01-01") or dividendos["fecha"].max() < pd.Timestamp("1992-12-01"):
+        raise RuntimeError("La serie Shiller de dividendos debe cubrir los 168 meses de 1979–1992.")
+    dividendos_por_mes = dividendos.set_index("periodo")["dividendo_anualizado"].to_dict()
+    for fila in price_series:
+        periodo = pd.Timestamp(fila["date"]).to_period("M")
+        dividendo = dividendos_por_mes.get(periodo)
+        precio = float(fila.get("price") or 0)
+        if dividendo is not None and precio > 0 and pd.Timestamp(fila["date"]) < pd.Timestamp("1993-01-01"):
+            fila["dividend_yield_pct"] = float(dividendo / precio * 100)
+    # Conserva los percentiles móviles históricos que consumen otros análisis:
+    # se calculan sobre observaciones FactSet reales, nunca sobre líneas interpoladas.
+    for observacion in series:
+        p10 = p50 = p90 = None
+        if observacion["source"] == "FactSet":
+            fecha_obs = pd.Timestamp(observacion["date"])
+            muestra = pes[(dates > fecha_obs - pd.Timedelta(days=1826)) & (dates <= fecha_obs)]
+            if len(muestra) >= 52:
+                p10 = float(np.quantile(muestra, 0.10))
+                p50 = float(np.quantile(muestra, 0.50))
+                p90 = float(np.quantile(muestra, 0.90))
+        observacion.update({
+            "p10": _numero_sp500(p10, 2),
+            "p50": _numero_sp500(p50, 2),
+            "p90": _numero_sp500(p90, 2),
+        })
+    latest_date = dates[-1]
+    latest_row = weekly.iloc[-1]
+    current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
+    valuation_band = construir_banda_pg_forward_sp500(series, current_eps)
+    tasas_banda = pd.read_csv(SP500_UST10Y_CSV) if os.path.isfile(SP500_UST10Y_CSV) else pd.DataFrame()
+    brecha_band = construir_banda_brecha_sp500(series, tasas_banda)
+    # Empareja el EPS trailing con tasas publicadas previas, sin interpolar ni arrastrar más de cinco días.
+    past_brecha_band = {"series_ust1y": [], "series_ust5y": [], "series_ust10y": [], "series_tbill3m": []}
+    if past_series and not tasas_banda.empty and {"fecha", "ust1y_pct", "ust5y_pct", "ust10y_pct", "tbill3m_pct"}.issubset(tasas_banda.columns):
+        past_frame = pd.DataFrame(past_series)
+        past_frame["fecha"] = pd.to_datetime(past_frame["date"], errors="coerce")
+        tasas_past = tasas_banda.copy()
+        tasas_past["fecha"] = pd.to_datetime(tasas_past["fecha"], errors="coerce")
+        for campo in ("ust1y_pct", "ust5y_pct", "ust10y_pct", "tbill3m_pct"):
+            tasas_past[campo] = pd.to_numeric(tasas_past[campo], errors="coerce")
+        tasas_past = tasas_past.dropna(subset=["fecha"]).sort_values("fecha")
+        past_frame = pd.merge_asof(past_frame.sort_values("fecha"), tasas_past, on="fecha", direction="backward", tolerance=pd.Timedelta(days=5))
+        for plazo in ("1y", "5y", "10y"):
+            past_frame[f"brecha_ust{plazo}_pp"] = past_frame["eps"] / past_frame["price"] * 100 - past_frame[f"ust{plazo}_pct"]
+        past_frame = past_frame.drop(columns=["fecha"]).astype(object)
+        past_series = past_frame.where(pd.notna(past_frame), None).to_dict(orient="records")
+        past_brecha_band = construir_banda_brecha_sp500(past_series, tasas_banda)
+    decomposition = descomponer_precio_eps_pg_sp500(series)
+    ust1y_series, ust5y_series, ust10y_series, tbill3m_series = [], [], [], []
+    if os.path.isfile(SP500_UST10Y_CSV):
+        try:
+            tasas_publicadas = pd.read_csv(SP500_UST10Y_CSV)
+            if "fecha" in tasas_publicadas.columns:
+                tasas_publicadas["fecha"] = pd.to_datetime(tasas_publicadas["fecha"], errors="coerce")
+                for columna in ("ust1y_pct", "ust5y_pct", "ust10y_pct", "tbill3m_pct"):
+                    if columna not in tasas_publicadas.columns:
+                        tasas_publicadas[columna] = np.nan
+                    tasas_publicadas[columna] = pd.to_numeric(tasas_publicadas[columna], errors="coerce")
+                tasas_publicadas = tasas_publicadas.dropna(subset=["fecha"]).sort_values("fecha")
+                ust1y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust1y_pct": float(f.ust1y_pct)}
+                                for f in tasas_publicadas.itertuples(index=False)
+                                if pd.notna(f.ust1y_pct) and np.isfinite(f.ust1y_pct)]
+                ust5y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust5y_pct": float(f.ust5y_pct)}
+                                for f in tasas_publicadas.itertuples(index=False)
+                                if pd.notna(f.ust5y_pct) and np.isfinite(f.ust5y_pct)]
+                ust10y_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "ust10y_pct": float(f.ust10y_pct)}
+                                 for f in tasas_publicadas.itertuples(index=False)
+                                 if pd.notna(f.ust10y_pct) and np.isfinite(f.ust10y_pct)]
+                tbill3m_series = [{"date": f.fecha.strftime("%Y-%m-%d"), "tbill3m_pct": float(f.tbill3m_pct)}
+                                  for f in tasas_publicadas.itertuples(index=False)
+                                  if pd.notna(f.tbill3m_pct) and np.isfinite(f.tbill3m_pct)]
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            ust1y_series, ust5y_series, ust10y_series = [], [], []
+    curva_forward = {}
+    if os.path.isfile(SP500_FORWARD_CURVE_CSV):
+        try:
+            curva_forward = _curva_forward_tesoro_para_spx(
+                pd.read_csv(SP500_FORWARD_CURVE_CSV), latest_date
+            )
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            curva_forward = {}
+    ultimo_brecha = brecha_band["series"][-1] if brecha_band.get("series") else {}
+    ultimo_brecha_1y = brecha_band["series_ust1y"][-1] if brecha_band.get("series_ust1y") else {}
+    pe_window = pes[np.isfinite(pes)]
+    pe_window_5y = pes[dates > latest_date - pd.Timedelta(days=1826)]
+    pe_historical = np.asarray(pe_historical, dtype=float)
+    pe_historical = pe_historical[np.isfinite(pe_historical) & (pe_historical > 0)]
+    pe_rank = float(np.mean(pe_historical <= current_pe) * 100) if len(pe_historical) else None
+    pe_p10 = float(np.quantile(pe_window_5y, 0.10)) if len(pe_window_5y) >= 52 else None
+    pe_p50 = float(np.quantile(pe_window_5y, 0.50)) if len(pe_window_5y) >= 52 else None
+    pe_p90 = float(np.quantile(pe_window_5y, 0.90)) if len(pe_window_5y) >= 52 else None
+    recent_targets = weekly.dropna(subset=["target_price_12m"])
+    if len(recent_targets) and (latest_date - recent_targets.iloc[-1]["fecha_efectiva"]).days <= 21:
+        target_now = float(recent_targets.iloc[-1]["target_price_12m"])
+    else:
+        target_now = None
+    target_return = (target_now / current_price - 1) * 100 if target_now else None
+    latest_growth = pd.to_numeric(pd.Series([latest_row["g_cy1"]]), errors="coerce").iloc[0]
+    growth_missing = pd.isna(latest_growth)
+    g1 = float(latest_growth) if not growth_missing else None
+    if g1 is None:
+        g1 = (current_eps / eps[-53] - 1) * 100 if len(eps) > 53 else 0.0
+    weight = (pd.Timestamp(year=latest_date.year, month=12, day=31) - latest_date).days / 365
+    rate_cy1 = 1 + g1 / 100
+    rate_cy2 = rate_cy1  # FactSet no publica CY+2; se mantiene el crecimiento de CY+1.
+    eps_factor = rate_cy1 * (weight + (1 - weight) * rate_cy2) / (weight + (1 - weight) * rate_cy1)
+    eps_future = current_eps * eps_factor
+    projection = []
+    if target_now:
+        end = latest_date + pd.DateOffset(months=12)
+        for step in range(13):
+            point = latest_date + (end - latest_date) * (step / 12)
+            fraction = step / 12
+            projected_price = np.exp(np.log(current_price) + fraction * (np.log(target_now) - np.log(current_price)))
+            projected_eps = np.exp(np.log(current_eps) + fraction * np.log(eps_factor))
+            projection.append({
+                "date": point.strftime("%Y-%m-%d"),
+                "price": _numero_sp500(projected_price, 2),
+                "eps": _numero_sp500(projected_eps, 2),
+                "pe": _numero_sp500(projected_price / projected_eps, 2),
+            })
+    brecha_projection = []
+    def ultima_tasa_diaria(serie, campo):
+        fecha_maxima = latest_date.strftime("%Y-%m-%d")
+        candidatas = [r for r in serie if r.get("date") and r["date"] <= fecha_maxima]
+        if not candidatas:
+            return None
+        fecha_tasa = pd.Timestamp(candidatas[-1]["date"])
+        if (latest_date - fecha_tasa).days > 5:
+            return None
+        return float(candidatas[-1][campo])
+
+    tasa_actual_1y = ultima_tasa_diaria(ust1y_series, "ust1y_pct")
+    tasa_actual_5y = ultima_tasa_diaria(ust5y_series, "ust5y_pct")
+    tasa_actual_10y = ultima_tasa_diaria(ust10y_series, "ust10y_pct")
+    if projection and curva_forward:
+        for punto in projection:
+            fraccion = max(0.0, min(1.0, (pd.Timestamp(punto["date"]) - latest_date).days / 365.25))
+            rendimiento_ganancias = float(punto["eps"]) / float(punto["price"]) * 100
+            tasa1 = (
+                tasa_actual_1y + fraccion * (curva_forward["ust1y_pct"] - tasa_actual_1y)
+                if tasa_actual_1y is not None else None
+            )
+            tasa5 = (
+                tasa_actual_5y + fraccion * (curva_forward["ust5y_pct"] - tasa_actual_5y)
+                if tasa_actual_5y is not None else None
+            )
+            tasa10 = (
+                tasa_actual_10y + fraccion * (curva_forward["ust10y_pct"] - tasa_actual_10y)
+                if tasa_actual_10y is not None else None
+            )
+            brecha_projection.append({
+                "date": punto["date"],
+                "ust1y_pct": _numero_sp500(tasa1, 6) if tasa1 is not None else None,
+                "ust5y_pct": _numero_sp500(tasa5, 6) if tasa5 is not None else None,
+                "ust10y_pct": _numero_sp500(tasa10, 6) if tasa10 is not None else None,
+                "brecha_ust1y_pp": _numero_sp500(rendimiento_ganancias - tasa1, 6) if tasa1 is not None else None,
+                "brecha_ust5y_pp": _numero_sp500(rendimiento_ganancias - tasa5, 6) if tasa5 is not None else None,
+                "brecha_ust10y_pp": _numero_sp500(rendimiento_ganancias - tasa10, 6) if tasa10 is not None else None,
+            })
+    pair_frame = pd.DataFrame(pairs)
+    mae = float((pair_frame["actual"] - pair_frame["forecast"]).abs().mean()) if len(pair_frame) else None
+    annual_pairs = pares_anuales_no_superpuestos_sp500(weekly)
+    annual_stats = estadistica_correlacion_sp500([p["eps_pct"] for p in annual_pairs], [p["price_pct"] for p in annual_pairs])
+    annual_lag_stats = estadistica_correlacion_sp500([p["eps_pct"] for p in annual_pairs[:-1]], [p["price_pct"] for p in annual_pairs[1:]])
+    valuation_returns = cargar_analisis_valoracion_sp500()
+    valuation_returns["current_pe"] = _numero_sp500(current_pe, 2)
+    checked_date = ultimo_dia_chequeado_sp500()
+    source_url = str(latest_row.get("url", ""))
+    source_link = ""
+    if re.fullmatch(r"https://advantage\.factset\.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_\d{6}[AB]?\.pdf", source_url):
+        source_link = f' · <a href="{escape(source_url, quote=True)}" target="_blank" rel="noopener">informe más reciente</a>'
+    revisions = []
+    fechas_informes = pd.DatetimeIndex(df["fecha_efectiva"])
+    ganancias_informes = pd.to_numeric(df["eps"], errors="coerce").to_numpy(dtype=float)
+    for horizon in (7, 30, 90, 180, 365):
+        cutoff = latest_date - pd.Timedelta(days=horizon)
+        candidates = np.flatnonzero(fechas_informes <= cutoff)
+        if len(candidates):
+            base_index = int(candidates[-1])
+            base_eps = ganancias_informes[base_index]
+            if np.isfinite(base_eps) and base_eps > 0:
+                revisions.append({"days": horizon, "from": fechas_informes[base_index].strftime("%Y-%m-%d"),
+                                  "elapsed_days": int((latest_date - fechas_informes[base_index]).days),
+                                  "base_eps": _numero_sp500(base_eps, 2), "latest_eps": _numero_sp500(current_eps, 2),
+                                  "change_pct": _numero_sp500((current_eps / base_eps - 1) * 100, 2)})
+    notes = (
+        "Fuentes: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
+        + source_link
+        + ". La expectativa de ganancias a doce meses se muestra por fuente: Yardeni Operating (36 muestras trimestrales aproximadas desde 1979), FED/LSEG tabular (353 observaciones mensuales desde enero de 1988 hasta mayo de 2017), LSEG mensual para meses posteriores sin cierre FactSet verificable y FactSet semanal/bi-semanal. En FactSet, si el PDF identifica el cierre de mercado, ésa es la fecha efectiva y la publicación se conserva por separado. Si no lo identifica y no existe LSEG mensual válido, se usa el EPS del último informe del mes con precio ^GSPC y tasas DGS1/DGS5/DGS10 del mismo cierre mensual verificado; la fecha del informe se mantiene separada. "
+        + "Los ocho puntos Yardeni 1988–1989 y los 113 meses FED/LSEG solapados con FactSet se conservan como controles; Yardeni 1979–1987 aporta la semilla trimestral aproximada de los estadísticos de Brecha. "
+        + "No se calibran niveles entre proveedores porque las definiciones difieren. La línea conecta observaciones originales mediante interpolación lineal solo visual; no se crean registros sintéticos ni se usan interpolaciones en estadísticas. "
+        + "Brecha se calcula con la ganancia esperada, el cierre del S&P 500 y el rendimiento equivalente de inversión de DTB3 en la misma fecha. La señal y la posición defensiva del backtest utilizan esa misma tasa fija de la Letra del Tesoro de Estados Unidos a 3 meses. En 1979–1987 se utiliza la muestra Yardeni trimestral aproximada; en 1988–mayo de 2017, FED/LSEG mensual; desde junio de 2017, FactSet con cierre explícito o LSEG al cierre mensual. Si ninguno está disponible, el EPS del último informe FactSet del mes puede anclarse al último cierre mensual ^GSPC y a las tasas disponibles, con fechas de informe y cierre diferenciadas. "
+        + "La clasificación estadística se inicia con las muestras trimestrales aproximadas de Yardeni 1979–1987; desde 1988 usa FED/LSEG y FactSet mensuales, con prioridad FactSet. Los percentiles y la mediana se calculan sobre la totalidad del histórico disponible de la serie seleccionada y solo utilizan observaciones reales. Compra y Venta se activan por cruces de umbrales absolutos configurables; los percentiles y la mediana son descriptivos y no generan señales. "
+        + "Las revisiones muestran los días calendario reales entre la fecha del informe anterior disponible y la última observación. "
+        + ("Cuando falta la previsión de crecimiento del siguiente año calendario, se aproxima con la variación interanual de la ganancia por acción prevista. " if growth_missing else "")
+        + "La proyección de precio y ganancia combina el objetivo vigente (hasta 21 días) con la ganancia esperada. La Brecha se proyecta hasta doce meses desde el precio y EPS actuales, manteniendo constante el último rendimiento equivalente de inversión de DTB3 disponible. La proyección se muestra separada: no interviene en señales, backtest ni percentiles. Las curvas P10/P50/P90 y la mediana terminan en la última observación real. La proyección y las estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
+    )
+    metrics = {
+        "price": _numero_sp500(current_price, 2), "eps": _numero_sp500(current_eps, 2),
+        "pe": _numero_sp500(current_pe, 2), "pe_rank": _numero_sp500(pe_rank, 1),
+        "pe_p10": _numero_sp500(pe_p10, 2), "pe_p50": _numero_sp500(pe_p50, 2),
+        "pe_p90": _numero_sp500(pe_p90, 2),
+        "brecha_pp": _numero_sp500(ultimo_brecha.get("brecha_pp"), 6),
+        "ust1y_pct": _numero_sp500(ultimo_brecha_1y.get("ust_pct"), 6),
+        "ust5y_pct": _numero_sp500(brecha_band["series_ust5y"][-1].get("ust_pct"), 6) if brecha_band.get("series_ust5y") else None,
+        "ust10y_pct": _numero_sp500(ultimo_brecha.get("ust_pct"), 6),
+        "brecha_ust1y_pp": _numero_sp500(ultimo_brecha_1y.get("brecha_pp"), 6),
+        "brecha_ust10y_pp": _numero_sp500(ultimo_brecha.get("brecha_pp"), 6),
+        "brecha_percentil": _numero_sp500(ultimo_brecha.get("percentil"), 1),
+        "brecha_categoria": ultimo_brecha.get("categoria"),
+        "rendimiento_ganancias_pct": _numero_sp500(ultimo_brecha.get("rendimiento_ganancias_pct"), 6),
+        "brecha_date": ultimo_brecha.get("date"),
+        "target": _numero_sp500(target_now, 2), "target_return": _numero_sp500(target_return, 2),
+        "eps_12m": _numero_sp500(eps_future, 2),
+        "pe_12m": _numero_sp500(target_now / eps_future, 2) if target_now and eps_future > 0 else None,
+        "r2": _numero_sp500(annual_stats.get("r2"), 3),
+        "mae": _numero_sp500(mae, 2), "pairs": len(pairs),
+    }
+    daily_price_series = []
+    if os.path.isfile(SP500_PRICE_DAILY_CSV):
+        diario = pd.read_csv(SP500_PRICE_DAILY_CSV)
+        if {"fecha", "precio"}.issubset(diario.columns):
+            diario["fecha"] = pd.to_datetime(diario["fecha"], errors="coerce")
+            diario["precio"] = pd.to_numeric(diario["precio"], errors="coerce")
+            diario = diario.dropna(subset=["fecha", "precio"]).query("precio > 0").sort_values("fecha")
+            daily_price_series = [{"date": fila.fecha.strftime("%Y-%m-%d"), "price": float(fila.precio)} for fila in diario.itertuples(index=False)]
+    error = update_error or ""
+    if checked_date:
+        notes += f" Última revisión automática: {checked_date}."
+    if error:
+        notes += " La actualización diaria no se completó; se conserva el histórico validado."
+    return {
+        "error": error, "latest": latest_date.strftime("%d/%m/%Y"),
+        "report_date": pd.Timestamp(latest_row["fecha"]).strftime("%d/%m/%Y"),
+        "market_date_verified": bool(pd.notna(latest_row.get("fecha_precio"))),
+        "source_url": source_url,
+        "from": pd.to_datetime(series[0]["date"]).strftime("%d/%m/%Y"),
+        "to": latest_date.strftime("%d/%m/%Y"),
+        "count": len(series), "updated": checked_date, "metrics": metrics,
+        "series": series, "past_series": past_series, "price_series": price_series, "daily_price_series": daily_price_series,
+        "brecha_band": brecha_band, "past_brecha_band": past_brecha_band,
+        "ust1y_series": ust1y_series, "ust5y_series": ust5y_series, "ust10y_series": ust10y_series, "tbill3m_series": tbill3m_series,
+        "brecha_band": brecha_band, "projection": projection,
+        "brecha_projection": brecha_projection, "forward_curve": curva_forward, "pairs": pairs,
+        "annual_pairs": annual_pairs, "annual_stats": annual_stats,
+        "annual_lag_stats": annual_lag_stats, "valuation_returns": valuation_returns,
+        "valuation_band": valuation_band, "decomposition": decomposition,
+        "revisions": revisions,
+        "pe_window": [_numero_sp500(value, 3) for value in pe_window],
+        "notes": notes,
+    }
+
+def preparar_datos_sp500(refrescar=False):
+    errores = []
+    if refrescar:
+        error_shiller = actualizar_serie_pasada_shiller_sp500()
+        if error_shiller:
+            if os.path.isfile(SP500_SHILLER_EARNINGS_CSV):
+                print("Se conserva el histórico Shiller validado: " + error_shiller)
+            else:
+                errores.append(error_shiller)
+        try:
+            error_factset = actualizar_informes_sp500()
+            if error_factset:
+                errores.append(error_factset)
+        except requests.RequestException as exc:
+            errores.append(f"No se pudo consultar FactSet: {type(exc).__name__}: {exc}")
+        # El backfill histórico es exploratorio y manual: los 429 no deben
+        # provocar un reintento diario dentro del refresco normal de la cartera.
+        if os.environ.get("SP500_BACKFILL_ENABLED") == "1":
+            try:
+                avance = actualizar_backfill_factset_historico(max_dias=30)
+                if avance.get("error"):
+                    errores.append(avance["error"])
+            except Exception as exc:
+                errores.append(f"Backfill FactSet histórico: {type(exc).__name__}: {str(exc)[:180]}")
+    falta_fecha_cierre = True
+    if os.path.isfile(SP500_PRICE_CSV):
+        try:
+            falta_fecha_cierre = "fecha_cierre" not in pd.read_csv(SP500_PRICE_CSV, nrows=1).columns
+        except (OSError, ValueError, pd.errors.ParserError):
+            falta_fecha_cierre = True
+    if refrescar or falta_fecha_cierre or not (os.path.isfile(SP500_FORWARD_PE_CSV) and os.path.isfile(SP500_PRICE_CSV)):
+        error_series = actualizar_series_valoracion_sp500()
+        if error_series:
+            errores.append(error_series)
+    falta_dgs5 = True
+    if os.path.isfile(SP500_UST10Y_CSV):
+        try:
+            falta_dgs5 = "ust5y_pct" not in pd.read_csv(SP500_UST10Y_CSV, nrows=1).columns
+        except (OSError, ValueError, pd.errors.ParserError):
+            falta_dgs5 = True
+    falta_tbill3m = True
+    if os.path.isfile(SP500_UST10Y_CSV):
+        try:
+            historico_tbill = pd.read_csv(SP500_UST10Y_CSV, usecols=["fecha", "tbill3m_pct"])
+            fechas_tbill = pd.to_datetime(historico_tbill.loc[pd.to_numeric(historico_tbill["tbill3m_pct"], errors="coerce").notna(), "fecha"], errors="coerce").dropna()
+            falta_tbill3m = len(fechas_tbill) < 8000 or fechas_tbill.min() > pd.Timestamp("1954-01-04")
+        except (OSError, ValueError, KeyError, pd.errors.ParserError):
+            falta_tbill3m = True
+    falta_forward5 = True
+    if os.path.isfile(SP500_FORWARD_CURVE_CSV):
+        try:
+            falta_forward5 = "fwd_ust5y_1y_pct" not in pd.read_csv(SP500_FORWARD_CURVE_CSV, nrows=1).columns
+        except (OSError, ValueError, pd.errors.ParserError):
+            falta_forward5 = True
+    if (refrescar or falta_dgs5 or falta_tbill3m or falta_forward5 or not os.path.isfile(SP500_UST10Y_CSV)
+            or not os.path.isfile(SP500_FORWARD_CURVE_CSV)):
+        error_tasa = actualizar_tasa_ust10y_sp500()
+        if error_tasa:
+            errores.append(error_tasa)
+    return procesar_datos_sp500("; ".join(errores) or None)
+
+
+def actualizar_fila_fecha_sp500(payload):
+    payload["fechas"] = re.sub(
+        r"<tr><td>S(?:&amp;|&)P 500 · (?:FactSet|Ganancias esperadas|valuación y retorno del precio)</td>.*?</tr>",
+        "",
+        payload["fechas"],
+        flags=re.I,
+    )
+    spx = payload.get("SPX", {})
+    ultima = escape(str(spx.get("latest") or "s/d"))
+    chequeo = escape(str(spx.get("updated") or "s/d"))
+    payload["fechas"] += (
+        f"<tr><td>S&amp;P 500 · Ganancias esperadas</td><td>{ultima}</td>"
+        f"<td>Ganancia esperada a doce meses; Brecha experimental con DTB3, convertida a rendimiento equivalente de inversión y emparejada por fecha efectiva; último chequeo FactSet {chequeo}</td></tr>"
+    )
+    analisis = spx.get("valuation_returns", {})
+    desde = escape(str(analisis.get("from") or "s/d"))
+    hasta = escape(str(analisis.get("to") or "s/d"))
+    payload["fechas"] += (
+        f"<tr><td>S&amp;P 500 · valuación y retorno del precio</td><td>{desde}—{hasta}</td>"
+        "<td>P/E mensual LSEG/IBES · índice de precio ^GSPC de Yahoo Finance, sin dividendos</td></tr>"
+    )
+
+
+def resultados_brk_validos(datos):
+    if not isinstance(datos, dict) or datos.get("err") or datos.get("unidad") != "US$ millones":
+        return False
+    periodo = re.fullmatch(r"Q([1-3]) (\d{4})", str(datos.get("periodo", "")))
+    if not periodo or datos.get("comparacion") != f"Q{periodo.group(1)} {int(periodo.group(2)) - 1}":
+        return False
+    trimestre, anio = int(periodo.group(1)), int(periodo.group(2))
+    mes, dia = {1: (3, 31), 2: (6, 30), 3: (9, 30)}[trimestre]
+    if datos.get("corte") != f"{anio}-{mes:02d}-{dia:02d}":
+        return False
+    if not re.fullmatch(r"https://www\.berkshirehathaway\.com/[^?#]+\.pdf(?:\?[^#]*)?", str(datos.get("fuente", "")), re.I):
+        return False
+    actuales, anteriores = datos.get("actual"), datos.get("anterior")
+    if not all(
+        isinstance(valores, dict)
+        and all(
+            isinstance(valores.get(clave), (int, float))
+            and not isinstance(valores.get(clave), bool)
+            and np.isfinite(valores[clave])
+            for clave in BRK_FILAS_RESULTADOS
+        )
+        for valores in (actuales, anteriores)
+    ):
+        return False
+    segmentos = datos.get("segmentos")
+    if not isinstance(segmentos, list) or [x.get("nombre") for x in segmentos if isinstance(x, dict)] != list(BRK_SEGMENTOS):
+        return False
+    if any(
+        not isinstance(x, dict)
+        or any(
+            not isinstance(x.get(campo), (int, float))
+            or isinstance(x.get(campo), bool)
+            or not np.isfinite(x[campo])
+            for campo in ("actual", "anterior")
+        )
+        for x in segmentos
+    ):
+        return False
+    for valores, campo in ((actuales, "actual"), (anteriores, "anterior")):
+        segmentos_periodo = [x[campo] for x in segmentos]
+        checks = (
+            (sum(segmentos_periodo), valores["ingresos"]),
+            (valores["ingresos"] - valores["gastos"] + valores["ganancias_inversion"], valores["antes_equity"]),
+            (valores["antes_equity"] + valores["equity"], valores["antes_impuestos"]),
+            (valores["antes_impuestos"] - valores["impuestos"], valores["neto"]),
+            (valores["neto"] - valores["no_controlantes"], valores["atribuible"]),
+        )
+        if any(not np.isclose(observado, esperado, atol=1.0, rtol=0) for observado, esperado in checks):
+            return False
+    operativo = actuales["ingresos"] - actuales["gastos"]
+    no_negativos = all(x["actual"] >= 0 for x in segmentos)
+    puente = all(actuales[k] >= 0 for k in (
+        "ingresos", "gastos", "antes_equity", "ganancias_inversion", "equity",
+        "antes_impuestos", "impuestos", "neto", "no_controlantes", "atribuible",
+    )) and operativo >= 0 and no_negativos
+    return (
+        isinstance(datos.get("operativo"), (int, float))
+        and np.isfinite(datos["operativo"])
+        and np.isclose(datos["operativo"], operativo, atol=1.0, rtol=0)
+        and datos.get("segmentos_no_negativos") is no_negativos
+        and datos.get("puente_completo") is puente
+    )
+
+def resultados_brk_con_respaldo(error):
+    mensaje = f"{type(error).__name__}: {error}"[:240]
+    if not os.path.exists(CACHE_DATOS):
+        return {"err": mensaje}
+    previo = leer_cache()["BRK_FIN"]
+    if not resultados_brk_validos(previo):
+        return {"err": mensaje}
+    try:
+        validar_balance_brk(previo.get("balance"))
+    except Exception:
+        return {"err": mensaje + " No existe un balance oficial previo validado."}
+    return {**previo, "actualizacion_error": mensaje}
+
+def normalizar_directorio_html(fragmento):
+    # Ordena alfabéticamente y sustituye destinos antiguos por las URL canónicas verificadas.
+    if not re.search(r"<(?:li|div)\b", fragmento, re.I):
+        return fragmento
+    from lxml import etree, html as lxml_html
+    raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
+    for enlace in raiz.xpath(".//a[@href]"):
+        enlace.set("href", url_subsidiaria_canonica(enlace.get("href")))
+        enlace.set("target", "_blank")
+        enlace.set("rel", "noopener noreferrer")
+    items = raiz.xpath(".//li[.//a[@href]]")
+    if items:
+        items.sort(key=lambda nodo: clave_alfabetica_subs(nodo.xpath(".//a[@href]")[0].text_content()))
+        return "".join(etree.tostring(item, encoding="unicode", method="html") for item in items)
+    enlaces = [(a.text_content().strip(), a.get("href", "")) for a in raiz.xpath(".//a[@href]")]
+    if not enlaces:
+        return fragmento
+    enlaces = sorted(enlaces, key=lambda item: clave_alfabetica_subs(item[0]))
+    return "".join(
+        f'<li><a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{escape(nombre)}</a></li>'
+        for nombre, url in enlaces if nombre and url
+    )
+
+
+def leer_citas_buffett():
+    # Diferencia citas traducidas de lecciones editoriales no literales; ambas requieren fuente primaria.
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "buffett_citas.json")
+    with open(ruta, "r", encoding="utf-8") as archivo:
+        citas = json.load(archivo)
+    if not isinstance(citas, list) or len(citas) < 40:
+        raise RuntimeError("El banco editorial de Buffett debe contener al menos 40 entradas.")
+    ids = [c.get("id") for c in citas if isinstance(c, dict)]
+    if len(ids) != len(citas) or len(ids) != len(set(ids)):
+        raise RuntimeError("El banco de citas contiene registros inválidos o identificadores repetidos.")
+    obligatorios = ("id", "text", "year", "kind", "source", "url")
+    dominios_primarios = {
+        "berkshirehathaway.com", "www.berkshirehathaway.com",
+        "buffett.cnbc.com", "www.nytimes.com",
+        "www.hbomax.com", "hbomax.com",
+        "fortune.com", "business.columbia.edu",
+        "www.ivey.uwo.ca", "ivey.uwo.ca",
+        "rbcpa.com", "www.rbcpa.com", "sec.gov", "www.sec.gov",
+    }
+    tipos_permitidos = {"traducción", "lección editorial"}
+    textos = []
+    for cita in citas:
+        if any(not cita.get(k) for k in obligatorios):
+            raise RuntimeError("Cada entrada debe tener texto, año, tipo, fuente y enlace.")
+        url = str(cita["url"])
+        dominio = url.split("/")[2].lower() if url.startswith("https://") and len(url.split("/")) > 2 else ""
+        if cita["kind"] not in tipos_permitidos or dominio not in dominios_primarios:
+            raise RuntimeError("Solo se admiten citas traducidas o lecciones editoriales con fuentes primarias autorizadas.")
+        if not isinstance(cita["year"], int):
+            raise RuntimeError(f"La entrada {cita['id']} debe tener un año numérico.")
+        cantidad_palabras = len(str(cita["text"]).split())
+        if cantidad_palabras > 25:
+            raise RuntimeError(f"La entrada {cita['id']} tiene {cantidad_palabras} palabras; el máximo es 25.")
+        if cita["kind"] == "lección editorial":
+            if cita["source"] == "Carta a los accionistas":
+                if (
+                    dominio not in {"berkshirehathaway.com", "www.berkshirehathaway.com"}
+                    or not 1977 <= cita["year"] <= 2024
+                ):
+                    raise RuntimeError("Cada lección de una carta debe enlazar la carta oficial correspondiente.")
+            elif dominio not in {
+                "berkshirehathaway.com", "www.berkshirehathaway.com",
+                "buffett.cnbc.com", "www.nytimes.com",
+                "fortune.com", "business.columbia.edu",
+                "www.ivey.uwo.ca", "ivey.uwo.ca",
+                "rbcpa.com", "www.rbcpa.com", "sec.gov", "www.sec.gov",
+            }:
+                raise RuntimeError("Las lecciones editoriales adicionales deben enlazar una fuente primaria autorizada.")
+        localizador = cita.get("locator")
+        if localizador is not None and (
+            not isinstance(localizador, str) or not localizador.strip() or len(localizador) > 160
+        ):
+            raise RuntimeError(f"La entrada {cita['id']} tiene un localizador inválido.")
+        if cita["source"] in {
+            "Carta a socios · Buffett Partnership",
+            "Conferencia y Q&A · University of Florida",
+            "Prefacio · A Plain English Handbook · SEC",
+        } and not localizador:
+            raise RuntimeError(f"La entrada {cita['id']} debe incluir un localizador verificable.")
+        normalizado = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(cita["text"])).strip()).casefold()
+        textos.append(normalizado)
+    if len(textos) != len(set(textos)):
+        raise RuntimeError("El banco editorial contiene textos duplicados.")
+    return citas
+
+
+def renderizar_payload(payload, guardar_publico=False):
+    subs_html = normalizar_directorio_html(payload["subs"])
+    meta_ui = dict(payload["meta"])
+    if meta_ui.get("consulta"):
+        meta_ui["consulta"] = re.sub(
+            r"(?<!\d)(\d{2}/\d{2}/)(\d{4})(?!\d)",
+            lambda m: m.group(1) + m.group(2)[-2:],
+            str(meta_ui["consulta"])
+        )
+
+    # Un único payload canónico para GitHub Pages y el caché del generador.
+    payload_web = dict(payload)
+    payload_web.setdefault("VOL", {"version": 1, "series": {"vix": []}, "sources": {}, "errors": []})
+    payload_web["meta"] = meta_ui
+    payload_web["AYUDA_FUENTES"] = datos_fuentes_ayuda(payload.get("fechas", ""))
+    payload_web["CITAS_BUFFETT"] = leer_citas_buffett()
+    serializado = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False)
+    serializado_citas = json.dumps(payload_web["CITAS_BUFFETT"], separators=(",", ":"), ensure_ascii=False)
+    import hashlib
+    digest = hashlib.sha256(serializado.encode("utf-8")).hexdigest()
+    digest_citas = hashlib.sha256(serializado_citas.encode("utf-8")).hexdigest()
+    if guardar_publico and not EN_COLAB:
+        os.makedirs(os.path.dirname(CACHE_DATOS), exist_ok=True)
+        temporal = CACHE_DATOS + ".tmp"
+        with open(temporal, "w", encoding="utf-8", newline="") as archivo:
+            archivo.write(serializado)
+        os.replace(temporal, CACHE_DATOS)
+        # Publica una copia gzip determinista; el JSON plano queda como fallback universal.
+        ruta_gzip = os.path.join(os.path.dirname(CACHE_DATOS), "ultima_publicacion.json.gz")
+        temporal_gzip = ruta_gzip + ".tmp"
+        comprimido = gzip.compress(serializado.encode("utf-8"), compresslevel=9, mtime=0)
+        with open(temporal_gzip, "wb") as archivo:
+            archivo.write(comprimido)
+        os.replace(temporal_gzip, ruta_gzip)
+        ruta_citas = os.path.join(os.path.dirname(CACHE_DATOS), "buffett_citas.json")
+        temporal_citas = ruta_citas + ".tmp"
+        with open(temporal_citas, "w", encoding="utf-8", newline="") as archivo:
+            archivo.write(serializado_citas)
+        os.replace(temporal_citas, ruta_citas)
+
+    html = (HTML_T.replace("__PAYLOAD_SHA256__", digest).replace("__CITAS_SHA256__", digest_citas)
+            .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
+            .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
+            .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])
+             .replace("__OTROS_ETF__", json.dumps(ETFS_EXTRA, ensure_ascii=False, separators=(",", ":"))))
+
+    # En Colab el HTML vive dentro de un iframe y no puede pedir el recurso bajo la ruta de Pages.
+    # Se inyecta el mismo payload en memoria, sin publicar ni depender de una URL externa.
+    if EN_COLAB:
+        literal = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+        marcador = "<script>\n(async function(){"
+        html = html.replace(marcador, "<script>window.__IR_INLINE_PAYLOAD=" + literal + ";</script>\n" + marcador, 1)
+    return html
+
+
+def metodologia_fechas(fragmento):
+    # Reduce años visibles, recupera la antigüedad dinámica desde el caché y enlaza cada fuente una sola vez.
+    from lxml import etree, html as lxml_html
+
+    fragmento = re.sub(
+        r"(?<!\d)(\d{2}/\d{2}/)(\d{4})(?!\d)",
+        lambda m: m.group(1) + m.group(2)[-2:],
+        fragmento
+    )
+    raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
+    enlaces = {
+        "SPY · State Street": "https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
+        "QQQ · Invesco": "https://www.invesco.com/qqq-etf/en/about.html",
+        "BRK · acciones": "https://www.cnbc.com/berkshire-hathaway-portfolio/",
+        "S&P 500 · FactSet": "https://www.factset.com/earningsinsight",
+    }
+    for fila in raiz.xpath(".//tr"):
+        celdas = fila.xpath("./td")
+        if len(celdas) < 3:
+            continue
+        fuente = celdas[0].text_content().strip()
+        if fuente in enlaces:
+            celdas[0].clear()
+            ancla = etree.SubElement(celdas[0], "a")
+            ancla.set("class", "source-link")
+            ancla.set("href", enlaces[fuente])
+            ancla.set("target", "_blank")
+            ancla.set("rel", "noopener")
+            ancla.text = fuente
+
+        # El caché conserva el texto pero no los atributos; reconstruir la antigüedad dinámica.
+        if fuente in ("SPY · State Street", "QQQ · Invesco"):
+            fecha_texto = celdas[1].text_content().strip()
+            m_fecha = re.match(r"(\d{2}/\d{2}/\d{2})", fecha_texto)
+            if m_fecha:
+                fecha = datetime.strptime(m_fecha.group(1), "%d/%m/%y").date()
+                fecha_iso = fecha.strftime("%Y-%m-%d")
+                dias = max(0, (AHORA.date() - fecha).days)
+                umbral = 4
+                celdas[1].clear()
+                celdas[1].text = m_fecha.group(1)
+                edad = etree.SubElement(celdas[1], "span")
+                edad.set("class", "w data-age" if dias > umbral else "data-age")
+                edad.set("data-date", fecha_iso)
+                edad.set("data-threshold", str(umbral))
+                edad.text = f" · {dias} d" + (": verificar" if dias > umbral else "")
+
+        if fuente != "BRK · acciones":
+            continue
+        fecha = celdas[1].text_content().strip()
+        m = re.search(
+            r"cantidades al (\d{2}/\d{2}/\d{2}) \(13F presentado el (\d{2}/\d{2}/\d{2})\), "
+            r"valuadas al cierre del (\d{2}/\d{2}/\d{2})",
+            fecha
+        )
+        if m:
+            celdas[1].text = f"13F: {m.group(1)} · presentado {m.group(2)} · valuado {m.group(3)}"
+        detalle = celdas[2].text_content().strip()
+        m = re.search(r"Excepciones de fecha:\s*(.*)", detalle)
+        if m:
+            excepciones = [x.strip() for x in m.group(1).split(",") if x.strip()]
+            celdas[2].clear()
+            desplegable = etree.SubElement(celdas[2], "details")
+            resumen = etree.SubElement(desplegable, "summary")
+            resumen.text = f"{len(excepciones)} excepciones con fecha propia"
+            lista = etree.SubElement(desplegable, "small")
+            lista.text = " · ".join(excepciones)
+        else:
+            celdas[2].text = "Tenencias del último 13F; excepciones con fecha particular."
+    return "".join(etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz)
+
+
+def datos_fuentes_ayuda(fragmento):
+    """Extrae fecha efectiva, descripción y URL de cada fuente para la ayuda contextual."""
+    from lxml import html as lxml_html
+    try:
+        raiz = lxml_html.fragment_fromstring(metodologia_fechas(fragmento or ""), create_parent="div")
+        salida = {}
+        for fila in raiz.xpath(".//tr"):
+            celdas = fila.xpath("./td")
+            if len(celdas) < 3:
+                continue
+            nombre = celdas[0].text_content().strip()
+            enlaces = celdas[0].xpath(".//a/@href")
+            salida[nombre] = {
+                "fecha": celdas[1].text_content().strip(),
+                "detalle": celdas[2].text_content().strip(),
+                "url": enlaces[0] if enlaces else None,
+            }
+        return salida
+    except Exception:
+        return {}
+
+def metodologia_criterios():
+    return ("<ul>"
+        "<li><b>Ganancia prevista:</b> expectativa de ganancia a doce meses; se muestra en su nivel nominal.</li>"
+        "<li><b>Brecha (experimental):</b> rendimiento de ganancias (ganancia futura / precio) menos el rendimiento equivalente de inversión de la Letra del Tesoro de Estados Unidos a 3 meses (DTB3). La tasa de señal y la posición defensiva son fijas. Compra y Venta se activan por cruces de umbrales absolutos configurables; los percentiles y la mediana histórica total son descriptivos y no generan operaciones. Se calculan sobre el histórico disponible de la serie seleccionada y solo utilizan observaciones reales.</li>"
+        "<li><b>Alcance:</b> Brecha se extiende hasta la primera muestra trimestral Yardeni disponible de 1979 (Operating EPS digitalizado y aproximado); desde 1988 usa FED/LSEG mensual. Desde 2017 utiliza FactSet con cierre explícito o LSEG al cierre mensual; si faltan ambos, el último informe FactSet del mes puede combinarse con precio y tasa disponible del cierre mensual verificado, conservando la fecha del informe por separado. Yardeni aporta una semilla trimestral aproximada a los estadísticos desde 1979; su procedencia y calidad se identifican en el cursor. La proyección a doce meses mantiene constante el último rendimiento equivalente de inversión de DTB3 y no interviene en las señales, el backtest ni los percentiles. No es una prima de riesgo de acciones validada ni un pronóstico de retorno.</li>"
+        "<li><b>Precio:</b> el gráfico muestra el índice S&amp;P 500 de precio, sin reinversión de dividendos. Para backtest y comparación anualizada se utiliza retorno total con dividendos netos reinvertidos al 65%, tanto en estrategia como en referencia. El P/G futuro se conserva en la auditoría de datos, pero la señal visible es Brecha.</li>"
+        "</ul>")
+
+def metodologia_salvedades():
+    return ("<ul>"
+        "<li>SPY y QQQ se contrastan con las posiciones oficiales; las acciones públicas de BRK usan el último 13F disponible. El 13F es trimestral y puede presentarse hasta 45 días después del cierre del trimestre; su fecha no representa una falla de refresco diario. La valuación de mercado y las posiciones japonesas se actualizan por separado.</li>"
+        "<li>Sin datos inventados ni interpolados: ante una fuente inválida se conserva el último conjunto validado. Se contemplan feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios requieren revisión.</li>"
+        "</ul>")
+
+
+def metodologia_comparativa():
+    return ("<ul>"
+        "<li><b>Retornos:</b> Yahoo Close (ajustado por splits) + 65% de las distribuciones registradas, reinvertidas en fecha ex. El 35% de retención supuesta es un supuesto del modelo aplicado a distribuciones, no al precio; no representa una retención fiscal individual. La regla general del <a href=\"https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens\" target=\"_blank\" rel=\"noopener\">IRS</a> para dividendos estadounidenses pagados a no residentes es 30%, salvo reducción por tratado.</li>"
+        "<li><b>Objetivo:</b> maximizar el cociente entre rendimiento anual y volatilidad negativa anualizada, calculada sobre retornos diarios inferiores a 0%; cartera sin posiciones vendidas.</li>"
+        "<li><b>Muestra:</b> período de ajuste configurable de 0% a 90%, en pasos de 10% (70% por defecto). Con 0% no hay optimización ni tramo de prueba.</li>"
+        "<li><b>Ejecución:</b> rebalanceo anual y fricción de 0,1815% sobre el volumen transado; sin costo inicial de conformación. Universo de ETF vigentes (sesgo de supervivencia); búsqueda multicomienzo y refinamiento local, sin garantía de óptimo global.</li>"
+        "</ul>")
+
+
+
+def enriquecer_cache_industrias():
+    """Completa una vez la columna de industria del caché sin alterar las tenencias ni los pesos."""
+    payload = leer_cache()
+    datos = payload.get("D", {})
+    tickers = datos.get("t", [])
+    existentes = dict(zip(tickers, datos.get("industria", [])))
+    industrias = resolver_industrias(tickers, existentes)
+    datos["industria"] = [industrias.get(t, "—") for t in tickers]
+    datos["ir"] = resolver_enlaces_ir(tickers, datos.get("ir", {}), reintentar_sin_ir=True)
+    payload["D"] = datos
+    guardar_cache(payload)
+    return sum(valor != "—" for valor in datos["industria"])
+
+
+def construir_desde_cache():
+    payload = leer_cache()
+    datos = payload.get("D", {})
+    datos.setdefault("industria", ["—"] * len(datos.get("t", [])))
+    # Los enlaces IR se revisan en enriquecer_cache_industrias antes de regenerar la página.
+    universo_ir = set(datos.get("t", []))
+    datos["ir"] = {ticker: url for ticker, url in datos.get("ir", {}).items()
+                   if ticker in universo_ir}
+    # El directorio oficial vigente prevalece sobre el caché, incluso al reconstruir solo la interfaz.
+    datos["ir"].update({ticker: url for ticker, url in IR_OFICIALES.items() if ticker in universo_ir})
+    payload["D"] = datos
+    # Normaliza también publicaciones reconstruidas desde caché; no revive claves históricas de otros indicadores.
+    payload["VOL"] = actualizar_historico_volatilidad(payload.get("VOL"), refrescar=False)
+    payload["SPX"] = preparar_datos_sp500()
+    actualizar_fila_fecha_sp500(payload)
+    migrar_px_a_retorno_neto(payload.get("PX"))
+    guardar_cache(payload)
+    payload["comparativa"] = metodologia_comparativa()
+    nota_calendario = (
+        "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; "
+        "los cierres extraordinarios no programados requieren revisión.</li>"
+    )
+    payload["salvedades"] = payload["salvedades"].replace(
+        "<li>El último cierre se determina con feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>", ""
+    )
+    if nota_calendario not in payload["salvedades"]:
+        payload["salvedades"] = payload["salvedades"].replace("</ul>", nota_calendario + "</ul>", 1)
+    return renderizar_payload(payload, guardar_publico=True)
+
+def qqq_desde_cache(payload, error=""):
+    """Usa la última captura QQQ ya publicada solo ante fallo y con hasta dos ruedas de antigüedad."""
+    if not isinstance(payload, dict):
+        raise RuntimeError(f"QQQ no se pudo actualizar y no hay una publicación previa utilizable: {error}")
+    datos = payload.get("D", {})
+    tickers, nombres, valores = datos.get("t"), datos.get("n"), datos.get("q")
+    if not all(isinstance(x, list) for x in (tickers, nombres, valores)) or not tickers:
+        raise RuntimeError(f"QQQ no se pudo actualizar y el caché no contiene posiciones completas: {error}")
+    if not (len(tickers) == len(nombres) == len(valores)) or len(set(tickers)) != len(tickers):
+        raise RuntimeError("QQQ no se pudo actualizar y el caché tiene vectores de posiciones inconsistentes.")
+    try:
+        pesos = np.asarray(valores, dtype=float)
+        efectivo = float(datos.get("cq"))
+    except (TypeError, ValueError):
+        raise RuntimeError("QQQ no se pudo actualizar y el caché contiene pesos inválidos.") from None
+    if (not np.isfinite(pesos).all() or (pesos < 0).any()
+            or not np.isfinite(efectivo) or efectivo < 0):
+        raise RuntimeError("QQQ no se pudo actualizar y el caché contiene pesos no finitos o negativos.")
+    bruto = float(pesos.sum() + efectivo)
+    faltante = 100.0 - bruto
+    if bruto > 100.0 + 1e-6 or faltante > TOL_FUENTE + 1e-6:
+        raise RuntimeError(f"QQQ no se pudo actualizar y el caché no concilia al 100% (suma {bruto:.4f}%).")
+    fechas = str(payload.get("fechas", ""))
+    fecha_html = re.search(
+        r"<tr>\s*<td>\s*QQQ\s*·\s*Invesco\s*</td>\s*<td>\s*(\d{2}/\d{2}/\d{2})",
+        fechas, re.I,
+    )
+    if not fecha_html:
+        raise RuntimeError("QQQ no se pudo actualizar y el caché no conserva una fecha efectiva verificable.")
+    fecha = datetime.strptime(fecha_html.group(1), "%d/%m/%y").strftime("%Y-%m-%d")
+    validar_vigencia_holdings(fecha, "QQQ · última captura oficial validada", max_sesiones=2)
+    w = pd.Series(pesos, index=tickers, dtype=float)
+    w = w[w > 0].copy()
+    if w.empty:
+        raise RuntimeError("QQQ no se pudo actualizar y el caché no conserva posiciones positivas.")
+    n = pd.Series([str(x or "") for x in nombres], index=tickers, dtype=object).reindex(w.index)
+    desconocido = float(w[[str(t).startswith("__QQQ_SIN_CLASIFICAR") for t in w.index]].sum())
+    salvedades_previas = str(payload.get("salvedades", ""))
+    m_desconocido = re.search(
+        r"<b>QQQ:</b>\s*([\d.]+)% corresponde a posiciones sin clasificar",
+        salvedades_previas, re.I,
+    )
+    m_sin_tna = re.search(
+        r"<b>QQQ:</b>\s*([\d.]+)% de dividendos pendientes sin %TNA",
+        salvedades_previas, re.I,
+    )
+    if m_desconocido:
+        desconocido = max(desconocido, float(m_desconocido.group(1)))
+    peso_sin_tna = float(m_sin_tna.group(1)) if m_sin_tna else 0.0
+    detalle = re.sub(r"\s+", " ", str(error or "fallo transitorio de Invesco")).strip()[:360]
+    print(f"QQQ: se conserva la última captura oficial validada al {fecha}; la consulta actual falló y se reintentará.")
+    return dict(
+        w=w, n=n, ef=efectivo, bruto=bruto, desconocido=desconocido,
+        peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(w),
+        respaldo_error=detalle,
+    )
+
+
+def validar_historico_volatilidad(vol):
+    """Exige un histórico VIX completo desde 1990 y un último cierre vigente."""
+    series = (vol or {}).get("series") or {}
+    filas = series.get("vix") or []
+    fechas = [str(f.get("date") or "") for f in filas if isinstance(f, dict)]
+    if len(filas) < 7000 or len(fechas) != len(filas):
+        raise RuntimeError(f"Histórico VIX incompleto: {len(filas)} observaciones; se requieren al menos 7000.")
+    if fechas != sorted(set(fechas)) or fechas[0] > "1990-01-09":
+        raise RuntimeError("Histórico VIX inválido: fechas duplicadas, desordenadas o inicio posterior a 09/01/1990.")
+    for fila in filas:
+        try:
+            valor = float(fila.get("value"))
+        except (TypeError, ValueError):
+            raise RuntimeError("Histórico VIX contiene valores no numéricos.")
+        if not math.isfinite(valor) or valor <= 0:
+            raise RuntimeError("Histórico VIX contiene valores no positivos o no finitos.")
+    resumen = {"vix": {"n": len(filas), "desde": fechas[0], "hasta": fechas[-1]}}
+    validar_vigencia_holdings(resumen["vix"]["hasta"], "VIX · Cboe", max_sesiones=2)
+    return resumen
+
+
+async def construir():
+    cache_previo, datos_previos = {}, {}
+    try:
+        cache_previo = leer_cache()
+        datos_previos = cache_previo.get("D", {})
+        industrias_previas = dict(zip(datos_previos.get("t", []), datos_previos.get("industria", [])))
+    except Exception:
+        industrias_previas = {}
+    raw = await traer()
+    loop = asyncio.get_running_loop()
+    tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
+    tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
+    tarea_volatilidad = loop.run_in_executor(None, actualizar_historico_volatilidad, cache_previo.get("VOL"), True)
+    S = proc_spy(raw["spy"])
+    if raw.get("qqq") is None:
+        raise RuntimeError("QQQ · Invesco: no se obtuvo una captura oficial actual. No se publica el caché anterior; se reintentará en la próxima ejecución. " + str(raw.get("qqq_err") or "Sin detalle del proveedor."))
+    Q = proc_qqq(*raw["qqq"])
+    try:
+        BRK_FIN = await tarea_resultados
+    except Exception as e:
+        BRK_FIN = resultados_brk_con_respaldo(e)
+    balance_oficial = validar_balance_brk(BRK_FIN.get("balance"))
+    B = proc_brk(*raw["brk"], balance=balance_oficial)
+    posiciones_japon = cargar_posiciones_brk_japon()
+    tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
+    # SPY y QQQ se validan por separado contra su última fecha oficial disponible.
+    # Ninguno reutiliza caché atrasado ni toma la fecha del otro fondo como referencia.
+    validar_vigencia_holdings(S["fecha"], "SPY · State Street", max_sesiones=1)
+    cotizaciones_japon = await tarea_cotizaciones_japon
+    B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
+    sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
+    D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
+    industrias = resolver_industrias(D["t"], industrias_previas)
+    D["industria"] = [industrias.get(t, "—") for t in D["t"]]
+    D["ir"] = resolver_enlaces_ir(D["t"], datos_previos.get("ir", {}), reintentar_sin_ir=True)
+    w0 = np.array([Peso_SPY, Peso_QQQ, Peso_BRK], float)
+    if w0.sum() <= 0: raise ValueError("La asignación original suma 0%.")
+    w = enteros(w0); aviso = "" if abs(w0.sum() - 100) < 1e-9 else f"La asignación ingresada sumaba {w0.sum():.0f}% y se reescaló a 100%. "
+    pb = w[2] + w[0] * D["bs"] / 100                                    # control de cierre con la asignación inicial
+    tot = w[0] * (sum(D["s"]) + D["cs"]) / 100 + w[1] * (sum(D["q"]) + D["cq"]) / 100 + pb * (sum(D["b"]) + D["cb"] + D["bp"]) / 100
+    assert abs(tot - 100) < 1e-4, f"la cartera no cierra en 100% ({tot:.6f}%)"
+    # --- precios para la comparativa (si fallan, la cartera igual se publica y la pestaña lo informa) ---
+    contrib = np.array(D["s"]) * w[0] / 100 + np.array(D["q"]) * w[1] / 100 + pb * np.array(D["b"]) / 100
+    top = [D["t"][i] for i in np.argsort(-contrib) if ":" not in D["t"][i] and not D["t"][i].startswith("__")][:20]
+    nombres = dict(zip(D["t"], D["n"])); nombres.update(NOMBRES_ETF); extras = leer_extras()
+    tks = list(dict.fromkeys(BASE + top + ETFS_EXTRA + extras))
+    try: PX = await asyncio.get_running_loop().run_in_executor(None, bajar_precios, tks, nombres, extras)
+    except Exception as e: PX = {"err": str(e)[:160]}
+    SPX = await tarea_sp500
+    VOL = await tarea_volatilidad
+    validar_historico_volatilidad(VOL)
+    cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
+    exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
+    fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), "Posiciones diarias oficiales") +
+              fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4),
+                   "Última captura oficial validada; se reintenta en cada actualización" if Q.get("respaldo_error") else "Fecha efectiva informada por la fuente") +
+              fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
+              fila("BRK · Japón", dmy(B["japon_fecha"]), "Seis posiciones valoradas en JPY y convertidas con USD/JPY en la misma fecha") +
+              fila("BRK · efectivo bruto", dmy(B["fecha_efectivo"]) + ant(B["fecha_efectivo"]),
+                   fmt_mil_millones(B["cash"]) + " · balance oficial: caja de Insurance and Other, T-Bills y efectivo de Rail, antes de netear pagos pendientes") +
+              fila("BRK · efectivo neto", dmy(B["fecha_efectivo"]),
+                   fmt_mil_millones(B["cash_neto"]) + " · balance oficial: caja y T-Bills de Insurance and Other menos compras pendientes; excluye Rail y se usa en Privados") +
+              fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', fmt_mil_millones(B["cap"])) +
+              fila("Precios de la comparativa", "Yahoo Finance · ajustados", "Descarga diaria completa; la fecha de consulta figura arriba") +
+              fila("S&amp;P 500 · FactSet", SPX.get("latest") or "s/d",
+                   f'Earnings Insight; verificación diaria, último chequeo {SPX.get("updated") or "s/d"}'))
+    if raw["subs"] is None:
+        subs_h = f'<div class="w">No se pudo validar el directorio oficial ({raw["subs_err"] or "respuesta vacía"}).</div>'
+        titulo_privados = "Privados: datos no disponibles"
+    else:
+        subs_h = "".join(
+            f'<li><a href="{escape(u, quote=True)}" target="_blank" rel="noopener">{escape(n)}</a></li>'
+            for n, u in subs
+        )
+        negocios = contar_negocios(subs)
+        titulo_privados = f"Privados: {negocios} {'negocio privado' if negocios == 1 else 'negocios privados'} de Berkshire Hathaway"
+    pub_base_cnbc = float(B.get("pub_cnbc", B["pub"]))
+    if B["total_cnbc"] is not None:
+        dif = B["dif_total"]
+        ctrl = (
+            f"<li><b>Control contra CNBC:</b> {B['lineas']} posiciones; "
+            f"suma CNBC US$ {pub_base_cnbc/1e9:.1f} mil millones frente a TOTAL US$ {B['total_cnbc']/1e9:.1f} mil millones; "
+            f"diferencia {dif:.2f}% (tolerancia máxima {TOL_TOTAL_BRK:.1f}%).</li>"
+        )
+    else:
+        ctrl = (
+            f"<li><b>Control de posiciones CNBC:</b> {B['lineas']} registros; "
+            f"valor agregado CNBC US$ {pub_base_cnbc/1e9:.1f} mil millones. "
+            f"Se verificó Holdings × Mkt. price contra Value en cada fila "
+            f"(desvío máximo {B['max_error_valor']:.3f}%; tolerancia {TOL_VALOR_BRK:.2f}%). "
+            f"CNBC dejó TOTAL sin importe; no se usa su columna Pct of portfolio porque no constituye "
+            f"una ponderación válida de la cartera.</li>"
+        )
+    criterios = ("<ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li>"
+        "<li><b>SPY:</b> cada peso diario publicado por State Street se conserva sin reescalarlo. Las diferencias de suma dentro de la tolerancia quedan como control interno de conciliación y no se muestran como posiciones en Ponderación.</li>"
+        "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
+        "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
+        "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
+        "<li><b>Privados:</b> valor de mercado implícito del conjunto de negocios no cotizados de BRK a la fecha de referencia: capitalización bursátil menos el valor de mercado de las posiciones públicas y el efectivo neto del último balance oficial. Es una valuación agregada por diferencia, no una tasación individual de cada subsidiaria.</li>"
+        "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
+        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
+        "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario con marcas explícitas en porcentaje; el remanente se resume como resto. Consolidado ofrece tres agrupaciones directas: Global (SPY, QQQ y BRK), Sector (GICS, efectivo y Privados) e Industria (clasificación complementaria de Yahoo Finance para las acciones cotizadas). Al seleccionar un sector se abre su distribución por industrias; al seleccionar una industria se muestran las empresas que la integran y sus aportes SPY, QQQ y BRK. Los tres botones permiten cambiar de nivel sin flechas ni navegación automática. Global restaura la asignación previa al elegir un componente de la macrocartera. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores de cartera siempre suman 100.</li></ul>")
+    alertas = []
+    if Q.get("respaldo_error"):
+        alertas.append(
+            f"<li><b>QQQ · Invesco:</b> falló la consulta actual; se conserva la última tabla oficial validada al {dmy(Q['fecha'])}. "
+            f"Motivo: {escape(Q['respaldo_error'])}. Se reintenta automáticamente en cada ejecución.</li>"
+        )
+    for alerta_japon in B.get("japon_alertas", []):
+        alertas.append(f"<li><b>BRK Japón:</b> {escape(alerta_japon)}</li>")
+    if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
+    if gap["Q"] > 1e-6: alertas.append(f"<li><b>QQQ:</b> {gap['Q']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
+    if gap["raro"] > 0: alertas.append(f"<li><b>SPY:</b> {gap['raro']:.2f}% corresponde a posiciones especiales; se conserva como categoría explícita.</li>")
+    if gap["desconocido"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['desconocido']:.2f}% corresponde a posiciones sin clasificar; se conserva aparte del efectivo.</li>")
+    if abs(float(gap.get("ajuste_neto_S", 0.0))) > 1e-6:
+        bruto_spy = 100.0 - float(gap["ajuste_neto_S"])
+        alertas.append(
+            f"<li><b>SPY:</b> el archivo oficial suma {bruto_spy:.4f}%; se conserva cada peso publicado "
+            f"y se registra un ajuste neto no desglosado de {float(gap['ajuste_neto_S']):+.4f}% "
+            "para cerrar el 100%, sin reescalar posiciones.</li>"
+        )
+    if gap["sin_tna_S"] > 0: alertas.append(f"<li><b>SPY:</b> {gap['sin_tna_S']:.4f}% de efectivo o dividendos pendientes se ponderó desde el valor de mercado porque la fuente no informó %TNA; las demás ponderaciones se ajustaron proporcionalmente.</li>")
+    if gap["sin_tna_Q"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['sin_tna_Q']:.4f}% de dividendos pendientes sin %TNA se ponderó desde el valor de mercado y se mantiene por separado de efectivo y colaterales; las demás ponderaciones se ajustaron proporcionalmente.</li>")
+    salvedades = ("<ul><li><b>Efectivo BRK:</b> se toma del último balance trimestral oficial de Berkshire, no de CNBC. Se calcula como caja de Insurance and Other más T-Bills, menos compras de T-Bills pendientes; excluye la caja de Rail. El efectivo bruto, que incluye Rail, se conserva solo como control.</li>"
+        "<li><b>Japón BRK:</b> las cantidades se contrastan con documentos de National Indemnity y comunicaciones de los emisores; se ajustan por splits y se valoran con cierres en yenes. Solo reemplazan CNBC cuando la fecha oficial es igual o posterior y la diferencia no supera 5%; discrepancias mayores quedan en CNBC y se advierten.</li>"
+        "<li><b>Fechas BRK:</b> efectivo del último balance oficial y posiciones públicas al último cierre disponible; Privados absorbe el desfase entre ambas referencias a través del valor implícito de mercado.</li>"
+        "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"
+        "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
+        f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
+    comparativa = metodologia_comparativa()
+    def fecha_iso_spx(valor):
+        try:
+            return datetime.strptime(str(valor), "%d/%m/%Y").date().isoformat() if valor else None
+        except (TypeError, ValueError):
+            return None
+
+    fuentes = {
+        "spy_efectiva": S.get("fecha"),
+        "qqq_efectiva": Q.get("fecha"),
+        "brk_13f": B.get("f13"),
+        "brk_13f_presentacion": B.get("f13p"),
+        "brk_japon": B.get("japon_fecha"),
+        "brk_efectivo": B.get("fecha_efectivo"),
+        "brk_balance_oficial": B.get("fecha_efectivo"),
+        "brk_valorizacion_cierre": cierre,
+        "brk_resultados_corte": BRK_FIN.get("corte"),
+        "factset_mercado": fecha_iso_spx(SPX.get("latest")),
+        "factset_informe": fecha_iso_spx(SPX.get("report_date")),
+        "factset_ultimo_chequeo": fecha_iso_spx(SPX.get("updated")),
+        "ust1y": (SPX.get("ust1y_series") or [{}])[-1].get("date"),
+        "ust5y": (SPX.get("ust5y_series") or [{}])[-1].get("date"),
+        "ust10y": (SPX.get("ust10y_series") or [{}])[-1].get("date"),
+        "tbill3m": (SPX.get("tbill3m_series") or [{}])[-1].get("date"),
+        "tesoro_forward": (SPX.get("forward_curve") or {}).get("source_date")
+            or (SPX.get("forward_curve") or {}).get("date"),
+    }
+    captura = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
+    meta = dict(
+        w=w,
+        consulta=captura.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)",
+        capturado_en=captura.isoformat(timespec="seconds"),
+        fuentes=fuentes,
+        otro=(Otro_activo or "").strip().upper(),
+    )
+    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, SPX=SPX, VOL=VOL, fechas=fechas,
+                    criterios=criterios, salvedades=salvedades, comparativa=comparativa,
+                    subs=subs_h, titulo_privados=titulo_privados)
+    guardar_cache(payload)
+    return renderizar_payload(payload, guardar_publico=True)
+
+# ---------- EJECUCIÓN ----------
+EN_COLAB = "google.colab" in sys.modules
+
+async def principal():  # en Colab muestra la página; en GitHub Actions escribe docs/index.html
+    if EN_COLAB:
+        display(HTML('<div style="font-family:sans-serif;padding:10px;color:#374151">Consultando SPY (State Street), QQQ (Invesco), BRK (CNBC) y precios (Yahoo Finance)… tarda entre 1 y 2 minutos la primera vez.</div>'))
+        try: frag = await construir()
+        except Exception as e:
+            clear_output(wait=True); display(HTML(f'<div style="font-family:sans-serif;color:#b91c1c;padding:12px;border:1px solid #fecaca;border-radius:8px"><b>Error:</b> {e}</div>')); return
+        clear_output(wait=True); display(HTML(frag))
+        display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (18:45; reintentos 00:15 y 06:15, hora de Buenos Aires): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
+    else:
+        if "--backfill-factset" in sys.argv:
+            try:
+                max_dias = int(os.environ.get("SP500_BACKFILL_MAX_DAYS", "3"))
+            except (TypeError, ValueError):
+                max_dias = 3
+            max_dias = max(1, min(max_dias, 10))
+            print(f"Backfill FactSet: tanda de hasta {max_dias} días; workers=1, corte ante HTTP 429.")
+            resultado = actualizar_backfill_factset_historico(max_dias=max_dias, workers=1)
+            print("Backfill FactSet:", json.dumps(resultado, ensure_ascii=False))
+            return
+        if "--refresh-industries-cache" in sys.argv:
+            cantidad = enriquecer_cache_industrias()
+            print(f"Industrias completadas: {cantidad} activos.")
+            return
+        frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
+        os.makedirs("docs", exist_ok=True)
+        filas_auditoria = generar_exportacion_auditoria_ganancias_sp500()
+        print(f"Exportación de auditoría de Ganancias: {filas_auditoria} observaciones.")
+        open("docs/index.html", "w", encoding="utf-8").write(pagina(frag))
+        open("docs/404.html", "w", encoding="utf-8").write(pagina_404())
+        modo = "caché validado" if "--build-from-cache" in sys.argv else "datos actualizados"
+        print("docs/index.html actualizado desde", modo, AHORA.strftime("%d/%m/%Y %H:%M"))
+
+if __name__ == "__main__": asyncio.run(principal())
++Math.round(Math.abs(Number(valor))).toLocaleString('en-US'):'s/d';
+}
 function spxEtiquetaFueraMuestra(corte){
  const periodo=String(corte?.corte||'').slice(0,4)||'s/f',r=corte?.resultado;
  if(!r)return periodo+': s/d';
