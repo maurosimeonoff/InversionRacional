@@ -7769,7 +7769,7 @@ function volBucketsConstruir(muestras,modo){
  }else{
   const bins=Array.from({length:10},(_,i)=>({lo:i*10,hi:(i+1)*10,rows:[]}));
   for(const m of muestras){const i=Math.max(0,Math.min(9,Math.floor(m.value/10)));bins[i].rows.push(m);}
-  for(const b of bins)if(b.rows.length)grupos.push({label:b.lo+'–'+(b.hi-1),short:b.lo+'–'+(b.hi-1),rows:b.rows});
+  for(const b of bins)if(b.rows.length)grupos.push({label:b.lo+'–'+b.hi,short:b.lo+'–'+b.hi,rows:b.rows});
  }
  return grupos;
 }
