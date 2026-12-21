@@ -2135,6 +2135,26 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(geometry["legal"]["bottom"],viewport["height"]+1,(viewport,geometry))
 
 
+    def test_ayudas_de_pantalla_entran_en_14_pulgadas_sin_recorte(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        for nav in ("nav1","nav2","nav4","nav5","nav6","nav8"):
+            page.locator("#"+nav).click()
+            page.locator("#screenHelpButton").click()
+            page.locator("#screenHelpBackdrop").wait_for(state="visible")
+            medida=page.evaluate("""() => {
+                const d=document.querySelector(".screen-help-dialog");
+                const g=document.querySelector(".screen-help-grid");
+                const cards=[...document.querySelectorAll(".screen-help-card")];
+                return {alto:d.clientHeight,contenido:d.scrollHeight,gridBottom:g.getBoundingClientRect().bottom,
+                    dialogBottom:d.getBoundingClientRect().bottom,cardBottom:Math.max(...cards.map(x=>x.getBoundingClientRect().bottom))};
+            }""")
+            self.assertLessEqual(medida["contenido"],medida["alto"]+1,(nav,medida))
+            self.assertLessEqual(medida["cardBottom"],medida["dialogBottom"]+1,(nav,medida))
+            page.locator("#screenHelpClose").click()
+            page.locator("#screenHelpBackdrop").wait_for(state="hidden")
+
     def test_volatilidad_pantalla_solo_vix_y_umbral_dinamico(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
