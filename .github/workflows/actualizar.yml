@@ -112,6 +112,8 @@ jobs:
               ),
               VigenciaHoldingsTests: (
                   "test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso",
+                  "test_qqq_acepta_ultima_fecha_visible_de_invesco_a_cinco_ruedas",
+                  "test_validar_historico_volatilidad_exige_historia_completa_y_vix_reciente",
                   "test_respaldo_qqq_reconstruye_cache_oficial_y_rechaza_mas_de_dos_ruedas",
               ),
           }
@@ -154,6 +156,9 @@ jobs:
           assert html.is_file() and html.stat().st_size > 1000, "HTML ausente o incompleto"
           assert payload.is_file() and payload.stat().st_size > 100, "Payload ausente o incompleto"
           datos = json.loads(payload.read_text(encoding="utf-8"))
+          import actualizar
+          volumen = actualizar.validar_historico_volatilidad(datos.get("VOL"))
+          print("VOL validado:", json.dumps(volumen, ensure_ascii=False))
           assert datos.get("schema") == 1 and isinstance(datos.get("D"), dict), "Payload inválido"
           payload_gzip = Path("docs/ultima_publicacion.json.gz")
           assert payload_gzip.is_file() and payload_gzip.stat().st_size < payload.stat().st_size * 0.5, "Payload gzip ausente o sin compresión suficiente"
@@ -188,7 +193,7 @@ jobs:
               ("tbill3m", "T-Bill 3M · FRED"),
               ("tesoro_forward", "Curva forward · U.S. Treasury"),
           ):
-              ruedas = 0 if campo in ("spy_efectiva", "qqq_efectiva") else 4 if campo == "tesoro_forward" else 2
+              ruedas = 0 if campo == "spy_efectiva" else 5 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2
               actualizar.validar_vigencia_holdings(fuentes[campo], fuente, max_sesiones=ruedas)
           for campo, fecha in fuentes.items():
               if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(fecha or "")):
