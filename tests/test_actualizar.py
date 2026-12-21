@@ -113,7 +113,7 @@ class CarteraInterfazTests(unittest.TestCase):
         fin = self.source.index("let q=0", inicio)
         render = self.source[inicio:fin]
         self.assertIn("const c=calc(),detalle=renderDetalle(c);", render)
-        self.assertLess(render.index("renderDetalle(c);"), render.index("renderTablaPonderacion(visibles,resto);"))
+        self.assertLess(render.index("renderDetalle(c);"), render.index("renderBarrasPonderacion(visibles,scopeTotal);"))
         detalle = self.source[self.source.index("function renderDetalle(c)"):self.source.index("function render(){")]
         self.assertIn("return {baseRows,filas:baseRows};", detalle)
         self.assertNotIn('id="tf"', self.source)
@@ -122,14 +122,17 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn("$('tf')", self.source)
 
 
-    def test_cartera_consolidado_izquierda_y_tabla_ponderacion_derecha(self):
+    def test_cartera_consolidado_izquierda_y_grafico_ponderacion_derecha(self):
         inicio = self.source.index('<section id="p1"')
         fin = self.source.index('<section id="p2"', inicio)
         cartera = self.source[inicio:fin]
         self.assertLess(cartera.index('class="consolidado-panel"'), cartera.index('class="ponderacion-panel"'))
-        self.assertIn('<table id="weightTable"', cartera)
-        self.assertIn("renderTablaPonderacion(visibles,resto);", self.source)
-        self.assertNotIn('id="g2"', cartera)
+        self.assertIn('<div id="g2" role="img"', cartera)
+        self.assertIn("renderBarrasPonderacion(visibles,scopeTotal);", self.source)
+        self.assertNotIn('id="weightTable"', self.source)
+        self.assertIn("barmode:'stack'", self.source)
+        self.assertIn("name:'Cobertura'", self.source)
+        self.assertIn("yaxis:'y2'", self.source)
         self.assertNotIn('id="tf"', cartera)
         self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", self.source)
         self.assertIn("pondera el '+concentracion+' del peso de la cartera.", self.source)
@@ -142,13 +145,13 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("r.l==='Privados'?'Privados'", self.source)
         self.assertIn("precio de mercado de CNBC del último cierre disponible", self.source)
         self.assertIn("el valor de mercado implícito del conjunto de negocios no cotizados", self.source)
-        self.assertIn("function renderTablaPonderacion(filas,resto=[])", self.source)
-        self.assertIn("class=\"ticker-ir\"", self.source)
-        self.assertIn("target=\"_blank\" rel=\"noopener noreferrer\"", self.source)
-        self.assertIn("data-private=\"1\"", self.source)
-        self.assertIn("text-decoration:none!important", self.source)
-        self.assertNotIn("textDecoration='underline'", self.source)
-        self.assertNotIn("function conectarEnlacesPonderacion", self.source)
+        self.assertIn("function renderBarrasPonderacion(visibles,scopeTotal)", self.source)
+        self.assertIn("function conectarEnlacesPonderacion(filas)", self.source)
+        self.assertIn("window.open(url,'_blank','noopener,noreferrer')", self.source)
+        self.assertIn("if(url==='/InversionRacional/privados')show(4)", self.source)
+        self.assertIn("n.style.fill='#E2C3FF'", self.source)
+        self.assertNotIn("function renderTablaPonderacion", self.source)
+        self.assertNotIn("weightTable", self.source)
         self.assertNotIn('id="tf"', self.source)
 
 
@@ -2768,8 +2771,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("clasesSector.join(' + ')", html)
         self.assertIn("gruposIndustria.length===1?'industria':'industrias'", html)
         self.assertIn("slice.style.opacity=i===p.pointNumber?'1':'.22'", html)
-        self.assertIn('id="weightTable"', html)
-        self.assertIn("renderTablaPonderacion(visibles,resto)", html)
+        self.assertIn('id="g2" role="img"', html)
+        self.assertIn("renderBarrasPonderacion(visibles,scopeTotal)", html)
+        self.assertNotIn("weightTable", html)
+        self.assertIn("barmode:'stack'", html)
         self.assertIn("textposition:'outside'", html)
         self.assertNotIn("Aportes: '+detalleOrigen", html)
         self.assertNotIn("State Street Global Advisors',Q:'QQQ", html)

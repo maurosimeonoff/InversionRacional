@@ -4989,26 +4989,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w #p6 #spxCombined{height:clamp(300px,58dvh,620px)!important;min-height:300px!important;flex:0 0 auto!important}
 }
 
-/* Cartera: consolidado a la izquierda, ponderación tabular a la derecha. */
+/* Cartera: consolidado y barras apiladas por posición con cobertura acumulada. */
 #w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;gap:8px;flex:1 1 0!important;height:0!important;min-height:0!important;margin-top:6px;padding:8px}
 #w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #30283E;border-radius:10px;background:linear-gradient(150deg,#171321,#100D17);padding:8px}
 #w #p1 .cartera-grid .graph-head,#w #p1 .cartera-grid .weight-head{flex:0 0 auto;min-width:0}
 #w #p1 .cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important;line-height:1.3!important;color:#A69DB4!important}
-#w #p1 .cartera-grid #g3{flex:1 1 0!important;width:100%;height:0!important;min-height:0!important;min-width:0;max-width:100%;overflow:hidden}
-#w #p1 .weight-table-wrap{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
-#w #p1 #weightTable{width:100%;min-width:490px;table-layout:fixed;border-collapse:collapse;color:#F5F1FA;font-size:11px;font-variant-numeric:tabular-nums}
-#w #p1 #weightTable th{position:sticky;top:0;z-index:3;padding:6px 5px;text-align:left;background:#241A30;color:#D9C4EB;font-size:10px;font-weight:700;white-space:nowrap;border-bottom:1px solid #574267}
-#w #p1 #weightTable td{padding:5px 5px;border-bottom:1px solid rgba(130,108,151,.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#w #p1 #weightTable th:nth-child(1),#w #p1 #weightTable td:nth-child(1){width:6%;text-align:center;color:#A69DB4}
-#w #p1 #weightTable th:nth-child(2),#w #p1 #weightTable td:nth-child(2){width:14%}
-#w #p1 #weightTable th:nth-child(3),#w #p1 #weightTable td:nth-child(3){width:32%}
-#w #p1 #weightTable th:nth-child(n+4),#w #p1 #weightTable td:nth-child(n+4){width:12%;text-align:right}
-#w #p1 #weightTable td:nth-child(3){color:#D8CEE1}
-#w #p1 #weightTable td:last-child{font-weight:750;color:#FFFFFF}
-#w #p1 #weightTable a.ticker-ir{color:#E2C3FF!important;text-decoration:none!important;text-decoration-line:none!important;cursor:pointer}
-#w #p1 #weightTable a.ticker-ir:hover{color:#FFFFFF!important;text-decoration:none!important;text-decoration-line:none!important}
-#w #p1 #weightTable tfoot td{position:sticky;bottom:0;background:#20172A;color:#F5F1FA;font-weight:750;border-top:1px solid #6B5380;border-bottom:0}
-@media(max-width:760px){#w #p1>.gr.cartera-grid{grid-template-columns:1fr!important;height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow:auto}#w #p1 .cartera-grid>.consolidado-panel{min-height:300px}#w #p1 .cartera-grid>.ponderacion-panel{min-height:320px}#w #p1 .weight-table-wrap{overflow:auto}}
+#w #p1 .cartera-grid #g2,#w #p1 .cartera-grid #g3{flex:1 1 0!important;width:100%;height:0!important;min-height:0!important;min-width:0;max-width:100%;overflow:hidden}
+@media(max-width:760px){#w #p1>.gr.cartera-grid{grid-template-columns:1fr!important;height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow:auto}#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{min-height:320px}}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -5078,7 +5065,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
  <div class="gr cartera-grid">
  <div class="consolidado-panel"><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><button id="drillBack" class="drill-back" type="button" aria-label="Volver al nivel anterior en Consolidado" title="Volver al nivel anterior" hidden>←</button></div><div id="g3"></div></div>
- <div class="ponderacion-panel"><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div class="weight-table-wrap"><table id="weightTable" aria-label="Ponderación de activos"></table></div></div>
+ <div class="ponderacion-panel"><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2" role="img" aria-label="Barras apiladas por posición y cobertura acumulada de la cartera"></div></div>
 </div>
 
 </section>
@@ -5297,7 +5284,7 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
-    lectura:'<ul><li><b>Ponderación:</b> ordena las posiciones por exposición, permite elegir cuántas mostrar y agrega el peso acumulado; el resto agrupa las posiciones no desplegadas.</li><li><b>Consolidado y detalle:</b> agrupan por sector y permiten profundizar por empresa. Los filtros sirven para explorar; no modifican la cartera ni sus porcentajes.</li></ul>',
+    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK, más una línea de cobertura acumulada; el selector permite elegir cuántas posiciones mostrar.</li><li><b>Consolidado y detalle:</b> agrupan por sector y permiten profundizar por empresa. Los filtros sirven para explorar; no modifican la cartera ni sus porcentajes.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria.</li></ul>'
   },
   2:{
@@ -5741,35 +5728,101 @@ function renderDetalle(c){
   return {baseRows,filas:baseRows};
 }
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderTablaPonderacion(filas,resto=[]){
-  const tabla=$('weightTable');if(!tabla)return;
-  const simbolo=r=>r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
-  const enlace=r=>{
-    const texto=escHtml(simbolo(r)),url=String(r.ir||'');
-    if(url==='/InversionRacional/privados')
-      return '<a class="ticker-ir" href="'+url+'" data-private="1" title="Abrir negocios privados de Berkshire Hathaway">'+texto+'</a>';
-    if(/^https?:\/\//i.test(url))
-      return '<a class="ticker-ir" href="'+escHtml(url)+'" target="_blank" rel="noopener noreferrer" title="Abrir relaciones con inversores oficiales">'+texto+'</a>';
-    return texto;
+
+function conectarEnlacesPonderacion(filas){
+  const el=$('g2');if(!el)return;
+  el.__irEtiquetas=new Map(filas.map(r=>{
+    const url=r.ir&&(r.ir.startsWith('https://')||r.ir.startsWith('http://')||r.ir==='/InversionRacional/privados')?r.ir:null;
+    const etiqueta=r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
+    return [etiqueta,url];
+  }));
+  const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
+    const url=el.__irEtiquetas.get(n.textContent.trim());
+    if(!url)return;
+    n.style.cursor='pointer';n.style.pointerEvents='all';n.style.fill='#E2C3FF';
+    n.setAttribute('role','link');n.setAttribute('tabindex','0');
+    n.setAttribute('aria-label','Abrir relaciones con inversores de '+n.textContent.trim());
+    n.setAttribute('title','Abrir relaciones con inversores oficiales');
+  });
+  const abrir=e=>{
+    const tick=e.target.closest('.xtick');if(!tick)return;
+    const texto=tick.querySelector('text'),url=texto&&el.__irEtiquetas.get(texto.textContent.trim());
+    if(!url)return;
+    if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
+    e.preventDefault();
+    if(url==='/InversionRacional/privados')show(4);
+    else window.open(url,'_blank','noopener,noreferrer');
   };
-  const datos=filas.map((r,i)=>({r,n:String(i+1)}));
-  if(resto.length){
-    const agrupado={t:'Resto',l:'Resto',n:resto.length+' posiciones agrupadas',S:0,Q:0,B:0,T:0,ir:null};
-    for(const r of resto)for(const k of ['S','Q','B','T'])agrupado[k]+=Number(r[k]||0);
-    datos.push({r:agrupado,n:'·'});
+  if(!el.__irEtiquetasConectadas){
+    el.on('plotly_afterplot',aplicar);
+    el.addEventListener('click',abrir);
+    el.addEventListener('keydown',abrir);
+    el.__irEtiquetasConectadas=true;
   }
-  const total=k=>filas.concat(resto).reduce((a,r)=>a+Number(r[k]||0),0);
-  tabla.innerHTML='<thead><tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th></tr></thead><tbody>'+
-    datos.map(({r,n})=>'<tr><td>'+n+'</td><td>'+enlace(r)+'</td><td title="'+escHtml(r.n||'')+'">'+escHtml(r.n||'')+'</td><td>'+p1(r.S||0)+'</td><td>'+p1(r.Q||0)+'</td><td>'+p1(r.B||0)+'</td><td>'+p1(r.T||0)+'</td></tr>').join('')+
-    '</tbody><tfoot><tr><td colspan="3">Total</td><td>'+p1(total('S'))+'</td><td>'+p1(total('Q'))+'</td><td>'+p1(total('B'))+'</td><td>'+p1(total('T'))+'</td></tr></tfoot>';
-  if(!tabla.__irLinksConectados){
-    tabla.addEventListener('click',e=>{
-      const link=e.target.closest('a[data-private="1"]');
-      if(link){e.preventDefault();show(4);}
-    });
-    tabla.__irLinksConectados=true;
-  }
+  aplicar();
 }
+function renderBarrasPonderacion(visibles,scopeTotal){
+  const etiquetas=visibles.map(r=>r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
+  const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];
+  let acumuladoActual=0;
+  visibles.forEach(r=>{
+    acumuladoActual+=valorTotal(r);
+    acumulado.push(scopeTotal>0?100*acumuladoActual/scopeTotal:0);
+  });
+  const cantidad=visibles.length,maxEtiquetas=Math.min(cantidad,18);
+  const pasoEtiquetas=Math.max(1,Math.ceil(cantidad/maxEtiquetas));
+  const etiquetasEje=etiquetas.filter((_,i)=>i%pasoEtiquetas===0||i===cantidad-1);
+  const trazas=[];
+  for(const k of ['S','Q','B']){
+    const nombre={S:'SPY',Q:'QQQ',B:'BRK'}[k];
+    trazas.push({
+      type:'bar',orientation:'v',name:nombre,x:etiquetas,
+      y:visibles.map(r=>valorFuente(r,k)),marker:{color:CS[k]},
+      customdata:detalleActivo,
+      hovertemplate:'<b>%{customdata[0]}</b><br>'+nombre+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'
+    });
+  }
+  trazas.push({
+    type:'scatter',mode:'lines+markers',name:'Cobertura',x:etiquetas,y:acumulado,yaxis:'y2',
+    line:{color:'#D7B8FF',width:2},
+    marker:{symbol:'cross',color:'#D7B8FF',size:cantidad>100?5:7,line:{color:'#D7B8FF',width:1}},
+    hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'
+  });
+  if(cantidad<=16)trazas.push({
+    type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),
+    text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',
+    textfont:{color:'#F1ECF6',size:11},showlegend:false,hoverinfo:'skip',cliponaxis:true
+  });
+  const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
+  const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
+  const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25));
+  const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
+  const bargap=cantidad>400?0.015:cantidad>200?0.035:cantidad>80?0.075:cantidad>35?0.13:0.24;
+  const fuenteEje=cantidad>80?10:11;
+  Plotly.react('g2',trazas,Object.assign({},L0,{
+    transition:{duration:140},barmode:'stack',bargap,
+    margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
+    xaxis:{
+      type:'category',categoryorder:'array',categoryarray:etiquetas,
+      tickmode:'array',tickvals:etiquetasEje,tickangle:-50,
+      tickfont:{size:fuenteEje,color:'#BFB4CC'},automargin:true,fixedrange:true
+    },
+    yaxis:{
+      ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',
+      linecolor:'rgba(229,229,229,.35)',zeroline:false,
+      range:[0,maxTotal/0.90],fixedrange:true
+    },
+    yaxis2:{
+      overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,
+      tickformat:'.0f',ticksuffix:'%',showgrid:false,zeroline:false,showline:false,
+      tickfont:{size:13,color:'#D7B8FF'},
+      title:{text:'Cobertura acumulada (%)',font:{size:13,color:'#D7B8FF'}}
+    }
+  }),cfg);
+  conectarHover('g2','bar');
+  conectarEnlacesPonderacion(visibles);
+}
+
 function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
@@ -5805,7 +5858,7 @@ function render(){
   if(visibleRows.some(r=>r.l==='Privados'))clasesSector.push('Privados');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
   $('s3').textContent=clasesSector.join(' + ');
-  renderTablaPonderacion(visibles,resto);
+  renderBarrasPonderacion(visibles,scopeTotal);
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' + ')||'Sin aporte material';
   if(industryDrill){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
