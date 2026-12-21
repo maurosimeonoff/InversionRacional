@@ -2156,12 +2156,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                 claves:Object.keys(VOL.series),filas:document.querySelectorAll('#volMainTable tbody tr').length,
                 fechaVIX:v.at(-1).date,fechaMercado:volMercado.at(-1)?.date,
                 share:document.getElementById('volThresholdShare')?.textContent||'',
-                frecuencia:(100*elevados/v.length).toFixed(1)};
+                frecuencia:(100*elevados/v.length).toFixed(1),
+                overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
+                alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height};
         }""")
         self.assertGreater(datos["n"],7000,datos)
         self.assertEqual(datos["claves"],["vix"],datos)
         self.assertEqual(datos["umbral"],datos["actual"],datos)
         self.assertGreaterEqual(datos["filas"],3,datos)
+        self.assertLessEqual(datos["overflow"],1,datos)
+        self.assertGreaterEqual(datos["alturaGrafico"],250,datos)
         self.assertEqual(datos["fechaMercado"],datos["fechaVIX"],datos)
         self.assertIn(datos["frecuencia"]+"%",datos["share"])
         self.assertIn("del tiempo observado",datos["share"])
