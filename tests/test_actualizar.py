@@ -1427,9 +1427,13 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 {"effectiveDate": self.FECHA, "totalNumberOfHoldings": 106, "holdings": holdings[:10]}
             )
 
-    def test_qqq_compara_fuentes_oficiales_y_elige_fecha_efectiva_mas_reciente(self):
+    def test_qqq_prioriza_tabla_web_solo_si_fecha_api_coincide_con_fecha_visible(self):
+        tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
+        tabla_web.attrs["fecha_api"] = "2026-12-11"
+        tabla_web.attrs["fecha_web"] = "2026-12-11"
+
         async def web(_nav):
-            return "tabla web", "2026-12-11"
+            return tabla_web, "2026-12-11"
 
         async def run():
             return await app.qqq_total(object(), asyncio.get_running_loop())
@@ -1444,12 +1448,12 @@ class ProcesamientoQqqTests(unittest.TestCase):
         ) as csv:
             tabla, fecha = asyncio.run(run())
 
-        self.assertEqual(tabla, "tabla web")
+        self.assertIs(tabla, tabla_web)
         self.assertEqual(fecha, "2026-12-11")
         api.assert_called_once()
         csv.assert_called_once()
 
-    def test_qqq_usa_fecha_visible_de_invesco_con_tabla_api_si_falla_all_holdings(self):
+    def test_qqq_rechaza_tabla_api_si_no_coincide_con_fecha_visible(self):
         tabla_api = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
 
         async def web(_nav):
@@ -1466,11 +1470,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         ), patch.object(
             app, "qqq_csv", side_effect=RuntimeError("CSV temporalmente no disponible")
         ):
-            tabla, fecha = asyncio.run(run())
-
-        self.assertIs(tabla, tabla_api)
-        self.assertEqual(fecha, "2026-12-11")
-        self.assertEqual(tabla.attrs["fecha_api"], "2026-12-12")
+            with self.assertRaisesRegex(RuntimeError, "Se rechaza mezclar fechas"):
+                asyncio.run(run())
 
     def test_api_deriva_dividendos_pendientes_si_los_pesos_conocidos_ya_suman_100(self):
         holdings = [
