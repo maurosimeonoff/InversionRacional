@@ -45,7 +45,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Interfaz: seis pantallas operativas; la metodología se presenta como ayuda contextual por pantalla, sin pestaña independiente. Gráficos de cartera sin zoom; comparativa y ganancias permiten explorar períodos.
 # =====================================================================================================
 
-import asyncio, glob, gzip, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
+import asyncio, glob, gzip, importlib.util, io, json, math, os, re, subprocess, sys, time, unicodedata, warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from html import escape, unescape
