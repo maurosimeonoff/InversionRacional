@@ -3571,7 +3571,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("una nueva por día", source)
         self.assertNotIn("una nueva por cada inicio", source)
         self.assertIn("total.toLocaleString('en-US')+' ideas'", source)
-        self.assertIn("['3','En tres'],['2','En dos']", source)
+        # La tabla inferior de Cartera fue retirada; ya no existe ese selector de fuentes.
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test random Buffett welcome selection")
     def test_bienvenida_elije_ideas_aleatorias_sin_repetir_hasta_agotar_el_catalogo(self):
