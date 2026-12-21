@@ -162,7 +162,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("pondera el '+concentracion+' del peso de la cartera.", self.source)
         self.assertIn("('+cantidad+' de '+posicionesRows.length+')", self.source)
         self.assertIn("const posicionesRows=visibleRows.filter(r=>!r.ajuste)", self.source)
-        self.assertIn("r.ajuste?'Ajuste neto SPY'", self.source)
+        self.assertNotIn("r.ajuste?'Ajuste neto SPY'", self.source)
         self.assertIn("range:[minTotal<0?minTotal*1.25:0,maxTotal/0.90]", self.source)
         self.assertIn("const base=Math.max(11,Math.min(13.5,ancho/30));", self.source)
         self.assertIn("ticktext:marcasEje.map(v=>fmtN(v,0)+'%')", self.source)
@@ -5321,7 +5321,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
 
     def test_parsea_historico_vix_cboe_con_bom_y_encabezado_descriptivo(self):
         fechas_csv = pd.bdate_range("1990-01-02", periods=101)
-        csv = "\\ufeffCboe VIX historical data\\n\\ufeffDATE,OPEN,HIGH,LOW,CLOSE\\n" + "\\n".join(
+        csv = "\ufeffCboe VIX historical data\n\ufeffDATE,OPEN,HIGH,LOW,CLOSE\n" + "\n".join(
             f"{f.month}/{f.day}/{f.year},20,21,19,{20 + i / 100}" for i, f in enumerate(fechas_csv)
         )
         filas = app._parsear_historico_volatilidad(csv)
