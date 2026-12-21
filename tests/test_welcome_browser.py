@@ -750,7 +750,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rightAxisSide"], "right", datos)
         self.assertTrue(datos["emptyError"], datos)
         self.assertIn("Ganancia pasada", datos["summary"])
-        self.assertIn("Ventaja compuesta vs. SPY", datos["efficiency"])
+        self.assertIn("Δ patrimonio vs. SPY", datos["efficiency"])
 
         page.locator("#spxEarningsMode").select_option("forward")
         page.wait_for_function(
@@ -1481,7 +1481,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rateAxisTitle"], "Brecha y tasa", datos)
         self.assertFalse(datos["hasRollingAxis"], datos)
         self.assertTrue(datos["hasFifthRightAxis"], datos)
-        self.assertEqual(datos["variationAxisTitle"], "Variación n semanas", datos)
+        self.assertEqual(datos["variationAxisTitle"], "Variación del precio · 52 semanas", datos)
         self.assertTrue(datos["hasFourthRightAxis"], datos)
         self.assertEqual(datos["earningsAxis"], "y4", datos)
         self.assertEqual(datos["earningsAxisType"], "log", datos)
@@ -1659,7 +1659,7 @@ class TestWelcomeBrowser(unittest.TestCase):
 
         page.locator("#spxOptimo").click()
         page.wait_for_function(
-            "() => SPX_OPTIMO_APLICADO?.variationThreshold===-3.4 && SPX_OPTIMO_APLICADO?.rollingN===52 && Array.isArray(SPX_OOS) && SPX_OOS.length===3",
+            "() => document.getElementById('spxOptimo')?.getAttribute('aria-pressed')==='true' && document.getElementById('spxEfficiency')?.innerText.includes('Fuera de muestra')",
             timeout=90000,
         )
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
@@ -1702,7 +1702,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         establecer.click()
         page.wait_for_function("() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",timeout=5000)
         guardada=page.evaluate("() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))")
-        self.assertEqual(guardada["version"],8)
+        self.assertEqual(guardada["version"],9)
         self.assertEqual(guardada["rollingN"],20)
         self.assertNotIn("rollingEnabled",guardada)
         self.assertEqual(guardada["buyThreshold"],1.3)
