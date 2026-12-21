@@ -5296,7 +5296,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="nav-group"><div class="nav-heading">S&amp;P 500</div>
   <button id="nav6" role="tab" aria-selected="false" aria-controls="p6" tabindex="-1" data-purpose="explorar la valuación fundamental, las ganancias forward y las proyecciones del S&amp;P 500."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/><path d="M16 5.5h3v3"/></svg><span>Ganancias</span></button>
-  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="medir retornos futuros del S&amp;P 500 según niveles del VIX y VXO, con umbrales configurables y episodios independientes."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18M4 15l4-5 3 2 4-7 5 4"/><path d="M4 4v14.5"/></svg><span>Volatilidad</span></button>
+  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="medir retornos futuros del S&amp;P 500 según niveles del VIX, con un umbral configurable."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18M4 15l4-5 3 2 4-7 5 4"/><path d="M4 4v14.5"/></svg><span>Volatilidad</span></button>
  </div>
  <div class="nav-group">
   <a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Sitio oficial de Berkshire Hathaway">Berkshire Hathaway</a>
@@ -5630,8 +5630,8 @@ function ayudaFuentes(n){
     return '<ul><li>Fuente: '+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','directorio oficial de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li></ul>';
   }
   if(n===8){
-    const fuentes=VOL&&VOL.sources||{},vix=fuentes.vix||{},vxo=fuentes.vxo||{};
-    return '<ul><li>VIX: '+ayudaEnlace('https://www.cboe.com/tradable_products/vix/vix_historical_data','Cboe · histórico oficial')+' · cobertura '+ayudaEsc(vix.from||'s/d')+' a '+ayudaEsc(vix.latest||'s/d')+'; última revisión '+ayudaEsc(vix.checked_at||'s/d')+'.</li><li>VXO: '+ayudaEnlace('https://fred.stlouisfed.org/series/VXOCLS','FRED · VXOCLS, fuente Cboe')+' · cobertura '+ayudaEsc(vxo.from||'s/d')+' a '+ayudaEsc(vxo.latest||'s/d')+'; última revisión '+ayudaEsc(vxo.checked_at||'s/d')+'.</li><li>Retorno del S&amp;P 500: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · ^GSPC y SPY')+'; dividendos históricos previos a 1993: Shiller Data; metodología neta al 65% de distribuciones.</li></ul>';
+    const fuentes=VOL&&VOL.sources||{},vix=fuentes.vix||{};
+    return '<ul><li>VIX: '+ayudaEnlace('https://www.cboe.com/tradable_products/vix/vix_historical_data','Cboe · histórico oficial')+' · cobertura '+ayudaEsc(vix.from||'s/d')+' a '+ayudaEsc(vix.latest||'s/d')+'; última revisión '+ayudaEsc(vix.checked_at||'s/d')+'.</li><li>Retorno del S&amp;P 500: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · ^GSPC y SPY')+'; dividendos históricos previos a 1993: Shiller Data; metodología neta al 65% de distribuciones.</li></ul>';
   }
   if(n===5){
     const url=BF&&BF.fuente?BF.fuente:'https://www.berkshirehathaway.com/reports.html';
@@ -11582,7 +11582,7 @@ def renderizar_payload(payload, guardar_publico=False):
 
     # Un único payload canónico para GitHub Pages y el caché del generador.
     payload_web = dict(payload)
-    payload_web.setdefault("VOL", {"version": 1, "series": {"vix": [], "vxo": []}, "sources": {}, "errors": []})
+    payload_web.setdefault("VOL", {"version": 1, "series": {"vix": []}, "sources": {}, "errors": []})
     payload_web["meta"] = meta_ui
     payload_web["AYUDA_FUENTES"] = datos_fuentes_ayuda(payload.get("fechas", ""))
     payload_web["CITAS_BUFFETT"] = leer_citas_buffett()
@@ -11768,7 +11768,7 @@ def construir_desde_cache():
     # El directorio oficial vigente prevalece sobre el caché, incluso al reconstruir solo la interfaz.
     datos["ir"].update({ticker: url for ticker, url in IR_OFICIALES.items() if ticker in universo_ir})
     payload["D"] = datos
-    payload.setdefault("VOL", {"version": 1, "series": {"vix": [], "vxo": []}, "sources": {}, "errors": []})
+    payload.setdefault("VOL", {"version": 1, "series": {"vix": []}, "sources": {}, "errors": []})
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
     migrar_px_a_retorno_neto(payload.get("PX"))
