@@ -3080,23 +3080,27 @@ def leer_extras():  # símbolo adicional opcional: parámetro Otro_activo (Colab
 
 
 VIX_HISTORICO_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
-VXO_HISTORICO_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VXOCLS"
+VXO_HISTORICO_URL = "https://www.cboe.com/tradable-products/vix/vix-historical-data"
+VXO_ACTUAL_URL = "https://cdn.cboe.com/resources/us/indices/vxocurrent.csv"
+VXO_ARCHIVO_URL = "https://cdn.cboe.com/resources/us/indices/vxoarchive.xls"
 
 
 def _parsear_historico_volatilidad(contenido, simbolo):
-    """Valida y normaliza cierres diarios oficiales de VIX o VXO."""
+    """Normaliza CSV históricos Cboe; la cobertura combinada se valida aparte."""
     tabla = pd.read_csv(io.StringIO(contenido), dtype=str)
     columnas = {str(col).strip().lower(): col for col in tabla.columns}
     fecha_col = next((columnas[k] for k in ("date", "observation_date", "fecha") if k in columnas), None)
     valor_col = next(
-        (columnas[k] for k in (("close", "vix close") if simbolo == "vix" else ("vxocls", "vxo_cls", "value"))
+        (columnas[k] for k in (("close", "vix close") if simbolo == "vix" else
+                               ("vxo", "close", "vxo close", "vxocls", "vxo_cls", "value"))
          if k in columnas),
         None,
     )
     if fecha_col is None or valor_col is None:
         raise ValueError(f"{simbolo.upper()}: encabezados de fecha/cierre no reconocidos.")
-    fechas = pd.to_datetime(tabla[fecha_col].astype(str).str.strip(),
-        format="%m/%d/%Y" if simbolo == "vix" else "%Y-%m-%d", errors="coerce")
+    fechas_raw = tabla[fecha_col].astype(str).str.strip()
+    fechas = (pd.to_datetime(fechas_raw, format="%m/%d/%Y", errors="coerce")
+              if simbolo == "vix" else pd.to_datetime(fechas_raw, errors="coerce"))
     valores = pd.to_numeric(tabla[valor_col].astype(str).str.strip(), errors="coerce")
     datos = pd.DataFrame({"fecha": fechas, "valor": valores}).dropna()
     datos = datos[(datos["valor"] > 0) & np.isfinite(datos["valor"])]
@@ -3105,24 +3109,68 @@ def _parsear_historico_volatilidad(contenido, simbolo):
     if datos["fecha"].duplicated().any():
         raise ValueError(f"{simbolo.upper()}: la fuente contiene fechas duplicadas.")
     datos = datos.sort_values("fecha").reset_index(drop=True)
-    minimo = pd.Timestamp("1990-01-02" if simbolo == "vix" else "1986-01-02")
-    if datos["fecha"].min() > minimo + pd.Timedelta(days=7) or len(datos) < 100:
+    if len(datos) < 100:
         raise ValueError(f"{simbolo.upper()}: cobertura histórica inesperada.")
+    if simbolo == "vix" and datos["fecha"].min() > pd.Timestamp("1990-01-09"):
+        raise ValueError("VIX: el CSV Cboe no comienza en el histórico esperado.")
     return [{"date": f.strftime("%Y-%m-%d"), "value": float(v)} for f, v in zip(datos["fecha"], datos["valor"])]
 
 
+def _parsear_archivo_vxo(contenido):
+    """Lee el archivo XLS oficial de Cboe para el tramo histórico 1986–2003."""
+    bruto = pd.read_excel(io.BytesIO(contenido), sheet_name=0, header=None, engine="xlrd")
+    if bruto.empty:
+        raise ValueError("VXO: el archivo XLS de Cboe está vacío.")
+    fila_encabezado = next(
+        (i for i in range(min(len(bruto), 20))
+         if any("date" in str(v).strip().lower() or str(v).strip().lower() == "fecha"
+                for v in bruto.iloc[i].tolist())),
+        None,
+    )
+    if fila_encabezado is None:
+        raise ValueError("VXO: no se encontró encabezado de fecha en el XLS.")
+    encabezados = [re.sub(r"[^a-z0-9]+", " ", str(v).strip().lower()).strip()
+                   for v in bruto.iloc[fila_encabezado].tolist()]
+    datos = bruto.iloc[fila_encabezado + 1:].copy()
+    datos.columns = encabezados
+    fecha_col = next((c for c in datos.columns if c == "date" or "date" in c or c == "fecha"), None)
+    valor_col = next((c for c in datos.columns if c in ("vxo", "close", "vxo close", "value", "vxo cls")), None)
+    if fecha_col is None:
+        raise ValueError("VXO: no se identificó la columna de fecha en el XLS.")
+    if valor_col is None:
+        candidatos = [c for c in datos.columns if c != fecha_col and pd.to_numeric(datos[c], errors="coerce").notna().any()]
+        if not candidatos:
+            raise ValueError("VXO: no se identificó el cierre en el XLS.")
+        valor_col = candidatos[-1]
+    fechas_raw = datos[fecha_col]
+    if pd.api.types.is_numeric_dtype(fechas_raw):
+        fechas = pd.to_datetime(pd.to_numeric(fechas_raw, errors="coerce"), unit="D", origin="1899-12-30", errors="coerce")
+    else:
+        fechas = pd.to_datetime(fechas_raw, errors="coerce")
+        if fechas.notna().sum() < 100:
+            seriales = pd.to_numeric(fechas_raw, errors="coerce")
+            fechas = pd.to_datetime(seriales, unit="D", origin="1899-12-30", errors="coerce")
+    valores = pd.to_numeric(datos[valor_col], errors="coerce")
+    limpio = pd.DataFrame({"fecha": fechas, "valor": valores}).dropna()
+    limpio = limpio[(limpio["valor"] > 0) & np.isfinite(limpio["valor"])]
+    limpio = limpio.sort_values("fecha").reset_index(drop=True)
+    if len(limpio) < 100 or limpio["fecha"].min() > pd.Timestamp("1986-01-09"):
+        raise ValueError("VXO: el XLS de Cboe no contiene la cobertura 1986–2003 esperada.")
+    return [{"date": f.strftime("%Y-%m-%d"), "value": float(v)} for f, v in zip(limpio["fecha"], limpio["valor"])]
+
+
 def actualizar_historico_volatilidad(anterior=None, refrescar=True):
-    """Actualiza y reconcilia una sola serie acumulada por metodología."""
+    """Actualiza y reconcilia VIX y el VXO histórico completo desde archivos Cboe."""
     anterior = anterior if isinstance(anterior, dict) else {}
     previas = anterior.get("series", {}) if isinstance(anterior.get("series"), dict) else {}
     fuentes_previas = anterior.get("sources", {}) if isinstance(anterior.get("sources"), dict) else {}
     series, fuentes, errores = {}, {}, []
     definiciones = {
-        "vix": (VIX_HISTORICO_URL, "Cboe · VIX moderno", "Cboe"),
-        "vxo": (VXO_HISTORICO_URL, "Cboe · VXO original vía FRED", "Cboe / FRED"),
+        "vix": ((VIX_HISTORICO_URL,), "Cboe · VIX moderno", "Cboe", VIX_HISTORICO_URL),
+        "vxo": ((VXO_ARCHIVO_URL, VXO_ACTUAL_URL), "Cboe · VXO original 1986–2021", "Cboe", VXO_HISTORICO_URL),
     }
     ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).isoformat(timespec="seconds")
-    for simbolo, (url, nombre, atribucion) in definiciones.items():
+    for simbolo, (urls, nombre, atribucion, url_referencia) in definiciones.items():
         previo = previas.get(simbolo, [])
         if not isinstance(previo, list):
             previo = []
@@ -3134,24 +3182,31 @@ def actualizar_historico_volatilidad(anterior=None, refrescar=True):
                     unicos[fecha] = valor
             except (KeyError, TypeError, ValueError):
                 continue
-        error = None
+        errores_fuente = []
         if refrescar:
-            try:
-                respuesta = requests.get(url, headers={"User-Agent": UA}, timeout=(10, 60))
-                respuesta.raise_for_status()
-                for fila in _parsear_historico_volatilidad(respuesta.text, simbolo):
-                    unicos[fila["date"]] = fila["value"]
-            except Exception as exc:
-                error = f"{type(exc).__name__}: {str(exc)[:220]}"
-                errores.append(f"{simbolo.upper()}: {error}")
+            for url in urls:
+                try:
+                    respuesta = requests.get(url, headers={"User-Agent": UA, "Referer": VXO_HISTORICO_URL},
+                                             timeout=(10, 60))
+                    respuesta.raise_for_status()
+                    if url.lower().endswith(".xls"):
+                        filas_fuente = _parsear_archivo_vxo(respuesta.content)
+                    else:
+                        filas_fuente = _parsear_historico_volatilidad(respuesta.text, simbolo)
+                    for fila in filas_fuente:
+                        unicos[fila["date"]] = fila["value"]
+                except Exception as exc:
+                    detalle = f"{type(exc).__name__}: {str(exc)[:220]}"
+                    errores_fuente.append(f"{url}: {detalle}")
+                    errores.append(f"{simbolo.upper()}: {detalle}")
         filas = [{"date": fecha, "value": unicos[fecha]} for fecha in sorted(unicos)]
         prev_meta = fuentes_previas.get(simbolo, {}) if isinstance(fuentes_previas.get(simbolo), dict) else {}
         fuentes[simbolo] = {
-            "name": nombre, "attribution": atribucion, "url": url,
+            "name": nombre, "attribution": atribucion, "url": url_referencia,
             "from": filas[0]["date"] if filas else prev_meta.get("from"),
             "latest": filas[-1]["date"] if filas else prev_meta.get("latest"),
             "count": len(filas), "checked_at": ahora if refrescar else prev_meta.get("checked_at"),
-            "error": error,
+            "error": " | ".join(errores_fuente) if errores_fuente else None,
         }
         series[simbolo] = filas
     return {"version": 1, "series": series, "sources": fuentes,
