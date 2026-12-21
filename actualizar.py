@@ -1411,6 +1411,12 @@ IR_OFICIALES = {
     "SYK": "https://investors.stryker.com/",
     "PYPL": "https://investor.pypl.com/",
     # Directorio ampliado: emisores con página oficial de Relaciones con Inversores.
+    "8001.T": "https://www.itochu.co.jp/en/ir/",
+    "8002.T": "https://www.marubeni.com/en/ir/",
+    "8031.T": "https://www.mitsui.com/jp/en/ir/",
+    "8053.T": "https://www.sumitomocorp.com/en/jp/ir/",
+    "8058.T": "https://www.mitsubishicorp.com/jp/en/ir/",
+    "8766.T": "https://www.tokiomarinehd.com/en/ir/",
     "8053:TYO": "https://www.sumitomocorp.com/en/jp/ir/",
     "SPCX": "https://ir.spacex.com/investors/",
     "8058:TYO": "https://www.mitsubishicorp.com/jp/en/ir/",
