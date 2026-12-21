@@ -5,6 +5,11 @@ Tablero interactivo que descompone una cartera repartida entre SPY, QQQ y Berksh
 **Tablero actualizado:** https://maurosimeonoff.github.io/InversionRacional/
 
 ## Cómo funciona
+
+## Resultados de Berkshire Hathaway
+
+En el diagrama de resultados, los segmentos que componen los ingresos totales se presentan ordenados dinámicamente por el importe absoluto del trimestre actual, de mayor a menor. El segmento con mayor contribución aparece primero, en la parte superior; el orden se recalcula con cada período publicado y no depende de una secuencia fija de categorías. La comparación interanual y los importes de cada segmento se mantienen sin cambios.
+
 Hay dos procesos independientes de GitHub Actions:
 
 - **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:45 (Buenos Aires), después del cierre de EE. UU.; vuelve a consultar a las 21:45 y hace una recuperación a las 09:45 de la mañana siguiente. Cada captura completa dispone de un segundo intento automático 90 segundos después de un fallo; si ambos fallan, no publica datos parciales y conserva el último conjunto validado. El reintento nocturno se omite cuando la captura del mismo día ya se publicó después de las 20:30; la corrida matutina vuelve a comprobar las fuentes. Consulta FactSet a diario; sus informes suelen publicarse semanalmente, por lo que un chequeo sin informe conserva la última observación válida. Los datos incorporan fecha efectiva por proveedor, hora de captura y controles de vigencia. Los procesos de actualización de datos, publicación visual y backfill comparten una cola de escritura sin cancelación. Así se evita que procesos que reconstruyen el payload o la página se pisen entre sí. Los errores de FactSet se muestran en la pestaña sin borrar el histórico disponible.
