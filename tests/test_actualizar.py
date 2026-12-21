@@ -136,7 +136,10 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn('id="tf"', cartera)
         self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", self.source)
         self.assertIn("pondera el '+concentracion+' del peso de la cartera.", self.source)
-        self.assertIn("('+cantidad+' de '+visibleRows.length+')", self.source)
+        self.assertIn("('+cantidad+' de '+posicionesRows.length+')", self.source)
+        self.assertIn("const posicionesRows=visibleRows.filter(r=>!r.ajuste)", self.source)
+        self.assertIn("r.ajuste?'Ajuste neto SPY'", self.source)
+        self.assertIn("range:[minTotal<0?minTotal*1.25:0,maxTotal/0.90]", self.source)
         self.assertIn(".cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important", self.source)
 
 
@@ -1175,10 +1178,24 @@ class ProcesamientoSpyTests(unittest.TestCase):
         self.assertEqual(out["diagnostico"]["especiales"], 0.5)
         self.assertEqual(len([k for k in out["w"].index if k.startswith("__SPY_ESPECIAL_")]), 2)
 
-    def test_rechaza_sobrepeso_spy_sin_reescalar_y_detalla_categorias(self):
-        out = self.parse([["AAPL", "Apple Inc.", 100.2686]])
-        with self.assertRaisesRegex(RuntimeError, r"100.2686%.*no se reescalan"):
+    def test_rechaza_sobrepeso_spy_mayor_a_la_tolerancia_sin_reescalar(self):
+        out = self.parse([["AAPL", "Apple Inc.", 101.01]])
+        with self.assertRaisesRegex(RuntimeError, r"101.0100%.*tolerancia absoluta de 1.0%"):
             app.validar_cierre_spy(out, "State Street")
+
+    def test_conserva_pesos_spy_y_expone_ajuste_neto_si_el_exceso_es_menor_a_uno_por_ciento(self):
+        out = self.parse([
+            ["AAPL", "Apple Inc.", 100.0128],
+            ["USD", "US Dollar", 0.2558],
+        ])
+        clave = "__SPY_AJUSTE_NETO_NO_DESGLOSADO"
+        self.assertAlmostEqual(out["bruto"], 100.2686, places=4)
+        self.assertAlmostEqual(out["w"]["AAPL"], 100.0128, places=4)
+        self.assertAlmostEqual(out["ef"], 0.2558, places=4)
+        self.assertAlmostEqual(out["w"][clave], -0.2686, places=4)
+        self.assertAlmostEqual(sum(out["w"]) + out["ef"], 100.0, places=6)
+        self.assertAlmostEqual(out["diagnostico"]["ajuste_neto"], -0.2686, places=4)
+        self.assertAlmostEqual(app.validar_cierre_spy(out, "State Street"), 100.2686, places=4)
 
     def test_acepta_brecha_spy_inferior_a_tolerancia_y_la_deja_sin_asignar(self):
         out = self.parse([["AAPL", "Apple Inc.", 99.8]])
@@ -2189,6 +2206,27 @@ class ConsolidacionTests(unittest.TestCase):
         spy["w"] = pd.Series({"AAPL": 101.0})
         with self.assertRaisesRegex(RuntimeError, "más de 100"):
             app.armar(spy, qqq, brk, [], "")
+
+    def test_ajuste_neto_spy_negativo_se_incorpora_sin_reescalar(self):
+        spy, qqq, brk = self.fuentes()
+        spy["w"] = pd.Series({
+            "AAPL": 100.0128,
+            "__SPY_AJUSTE_NETO_NO_DESGLOSADO": -0.2686,
+        })
+        spy["n"] = pd.Series({
+            "AAPL": "Apple",
+            "__SPY_AJUSTE_NETO_NO_DESGLOSADO": "SPY · ajuste neto no desglosado",
+        })
+        spy["ef"] = 0.2558
+        spy["bruto"] = 100.2686
+        spy["ajuste_neto_no_desglosado"] = -0.2686
+
+        data, _, gap = app.armar(spy, qqq, brk, [], "")
+        ajuste = data["t"].index("__SPY_AJUSTE_NETO_NO_DESGLOSADO")
+        self.assertAlmostEqual(data["s"][data["t"].index("AAPL")], 100.0128)
+        self.assertAlmostEqual(data["s"][ajuste], -0.2686)
+        self.assertAlmostEqual(sum(data["s"]) + data["cs"], 100.0)
+        self.assertAlmostEqual(gap["ajuste_neto_S"], -0.2686)
 
     def test_reemplaza_brk_en_spy_sin_doble_conteo(self):
         spy, qqq, brk = self.fuentes()

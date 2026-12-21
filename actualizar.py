@@ -21,7 +21,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Gráficos: Ponderación (posiciones principales configurables + resto, barras verticales y acumulado) y Consolidado.
 #           Ponderación ordena todos los activos por exposición final; el selector permite ajustar cuántas posiciones se muestran. Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
-#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Privados" =
+#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias netas de hasta 1% se exponen con signo como ajuste no desglosado; "Privados" =
 #           valor implícito de mercado: capitalización − posiciones públicas − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
 # Datos:    SPY y BRK no usan valores estáticos. QQQ puede conservar la última captura oficial validada solo si tiene hasta dos ruedas de antigüedad; se informa el fallo y se reintenta.
 #           SPY: rutas regionales oficiales de State Street; se elige la fecha efectiva más reciente. QQQ: API, All Holdings y CSV de Invesco se comparan;; BRK: CNBC (se reabre la
@@ -1835,35 +1835,49 @@ def proc_spy(b):
     peso_efectivo = float(df.loc[cash, "Weight"].sum())
     peso_dividendos = float(df.loc[dividendos, "Weight"].sum())
     peso_posiciones = float(df.loc[~cash & ~dividendos & ~especial, "Weight"].sum())
+    bruto = float(df["Weight"].sum())
+    ajuste_neto = 100.0 - bruto
+    # Se conservan los pesos oficiales. Una diferencia pequeña se identifica como
+    # ajuste neto no desglosado, con signo; nunca se prorratean las posiciones.
+    if ajuste_neto < -1e-6 and abs(ajuste_neto) <= TOL_FUENTE + 1e-6:
+        clave_ajuste = "__SPY_AJUSTE_NETO_NO_DESGLOSADO"
+        if clave_ajuste in w.index:
+            raise RuntimeError("SPY: la clave reservada para el ajuste neto ya existe en las posiciones.")
+        w.loc[clave_ajuste] = ajuste_neto
+        n.loc[clave_ajuste] = "SPY · ajuste neto no desglosado"
     diagnostico = {
         "posiciones": peso_posiciones,
         "efectivo": peso_efectivo,
         "dividendos": peso_dividendos,
         "especiales": raro,
+        "ajuste_neto": ajuste_neto,
         "filas_control": df.loc[cash | dividendos | especial, ["Ticker", "Name", "Weight"]].to_dict("records"),
     }
     return dict(w=w, n=n, sectores=sectores, ef=peso_efectivo, raro=raro,
-                peso_sin_tna_derivado=peso_sin_tna, bruto=float(df["Weight"].sum()),
+                peso_sin_tna_derivado=peso_sin_tna, bruto=bruto,
+                ajuste_neto_no_desglosado=ajuste_neto,
                 diagnostico=diagnostico, fecha=fecha, lineas=len(df))
 
 
 def validar_cierre_spy(datos, fuente):
-    """Rechaza sobreponderaciones; nunca reescala una tabla oficial para hacerla cerrar."""
+    """Acepta desvíos menores explícitos; nunca reescala los pesos oficiales."""
     bruto = float(datos.get("bruto", np.nan))
     if not np.isfinite(bruto):
         raise RuntimeError(f"{fuente}: falta una suma de pesos SPY finita.")
     faltante = 100.0 - bruto
-    if bruto > 100.0 + 1e-6 or faltante > TOL_FUENTE + 1e-6:
+    if abs(faltante) > TOL_FUENTE + 1e-6:
         detalle = datos.get("diagnostico", {})
         resumen = (
             f"posiciones={float(detalle.get('posiciones', 0)):.4f}%, "
             f"efectivo={float(detalle.get('efectivo', 0)):.4f}%, "
             f"dividendos={float(detalle.get('dividendos', 0)):.4f}%, "
-            f"especiales={float(detalle.get('especiales', 0)):.4f}%"
+            f"especiales={float(detalle.get('especiales', 0)):.4f}%, "
+            f"ajuste neto requerido={faltante:+.4f}%"
         )
         filas = detalle.get("filas_control", [])
         raise RuntimeError(
-            f"{fuente}: los pesos SPY suman {bruto:.4f}%; no se reescalan. "
+            f"{fuente}: los pesos SPY suman {bruto:.4f}%; el desvío de {faltante:+.4f}% "
+            f"supera la tolerancia absoluta de {TOL_FUENTE:.1f}%; no se reescalan. "
             f"Desglose: {resumen}. Filas de efectivo, dividendos y especiales: {filas[:12]}"
         )
     return bruto
@@ -2596,8 +2610,14 @@ def armar(S, Q, B, subs, subs_err, sectores=None):
     def fuente(datos, clave):
         w = datos["w"].astype(float).copy()
         ef = float(datos["ef"])
-        if not np.isfinite(w.to_numpy()).all() or not np.isfinite(ef) or (w < 0).any() or ef < 0:
-            raise RuntimeError(f"{clave}: pesos no finitos o negativos.")
+        ajuste_spy = "__SPY_AJUSTE_NETO_NO_DESGLOSADO"
+        negativos = w[w < -1e-10]
+        invalidos = [ticker for ticker in negativos.index if ticker != ajuste_spy]
+        ajuste_valor = float(w.get(ajuste_spy, 0.0))
+        if (not np.isfinite(w.to_numpy()).all() or not np.isfinite(ef) or ef < 0
+                or invalidos or (clave != "SPY" and abs(ajuste_valor) > 1e-10)
+                or ajuste_valor > 1e-10 or abs(ajuste_valor) > TOL_FUENTE + 1e-6):
+            raise RuntimeError(f"{clave}: pesos no finitos, negativos no autorizados o ajuste neto fuera de tolerancia.")
         bruto = float(w.sum() + ef)
         if bruto > 100 + 1e-6:
             raise RuntimeError(f"{clave}: los pesos suman {bruto:.4f}%, más de 100%; no se reescalan.")
@@ -2630,6 +2650,7 @@ def armar(S, Q, B, subs, subs_err, sectores=None):
         url = h.split("#", 1)[0].rstrip("/")
         if n and "berkshirehathaway.com" not in dom and url not in vistos: vistos.add(url); lst.append([n, h])
     gap = dict(S=gap_s, Q=gap_q, raro=S.get("raro", 0.0), desconocido=Q.get("desconocido", 0.0),
+               ajuste_neto_S=S.get("ajuste_neto_no_desglosado", 0.0),
                sin_tna_S=S.get("peso_sin_tna_derivado", 0.0), sin_tna_Q=Q.get("peso_sin_tna_derivado", 0.0))
     return D, lst, gap
 
@@ -5335,7 +5356,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK, más una línea de cobertura acumulada; el selector permite elegir cuántas posiciones mostrar.</li><li><b>Consolidado y detalle:</b> agrupan por sector y permiten profundizar por empresa. Los filtros sirven para explorar; no modifican la cartera ni sus porcentajes.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria.</li><li><b>Pesos SPY:</b> se conservan los pesos diarios publicados; si la suma difiere de 100% hasta 1%, la diferencia se muestra como «Ajuste neto SPY» con signo, sin reescalar posiciones. Desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -5696,12 +5717,24 @@ function seleccionarFuenteMacro(etiqueta){
 
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
-  for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados',l:'Privados',n:'Negocios privados implícitos de BRK',sector:'Privados',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
-  const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
-  const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
-  all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
-  const on=sp.filter(x=>x.T>1e-10),sel=acc.slice(0,10-on.length).concat(on).sort((a,b)=>b.T-a.T);
+  let ajuste=null;
+  for(let i=0;i<D.t.length;i++){
+    const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B,clave=D.t[i];
+    if(clave==='__SPY_AJUSTE_NETO_NO_DESGLOSADO'){
+      if(Math.abs(T)>1e-10)ajuste={t:clave,l:'Ajuste neto SPY',n:D.n[i],sector:'No aplica',industria:'—',ir:null,S:S,Q:Q,B:B,T:T,ajuste:true};
+      continue;
+    }
+    if(T>1e-10)R.push({t:clave,l:clave,n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[clave]||null,S:S,Q:Q,B:B,T:T});
+  }
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},
+    P={t:'Privados',l:'Privados',n:'Negocios privados implícitos de BRK',sector:'Privados',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
+  const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];
+  if(ajuste)sp.push(ajuste);
+  sp.forEach(x=>{if(x.T===undefined)x.T=x.S+x.Q+x.B;});
+  const on=sp.filter(x=>Math.abs(x.T)>1e-10),all=R.concat(on);
+  all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
+  all.forEach(r=>r.k=(Math.abs(r.S)>1e-10)+(Math.abs(r.Q)>1e-10)+(Math.abs(r.B)>1e-10));
+  const sel=acc.slice(0,10-on.length).concat(on).sort((a,b)=>b.T-a.T);
   const tot=all.reduce((s,r)=>s+r.T,0),rest=tot-sel.reduce((s,r)=>s+r.T,0);
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
@@ -5783,7 +5816,7 @@ function conectarEnlacesPonderacion(filas){
   const el=$('g2');if(!el)return;
   el.__irEtiquetas=new Map(filas.map(r=>{
     const url=r.ir&&(r.ir.startsWith('https://')||r.ir.startsWith('http://')||r.ir==='/InversionRacional/privados')?r.ir:null;
-    const etiqueta=r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
+    const etiqueta=r.ajuste?'Ajuste neto SPY':r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
     return [etiqueta,url];
   }));
   const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
@@ -5812,7 +5845,7 @@ function conectarEnlacesPonderacion(filas){
   aplicar();
 }
 function renderBarrasPonderacion(visibles,scopeTotal){
-  const etiquetas=visibles.map(r=>r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
+  const etiquetas=visibles.map(r=>r.ajuste?'Ajuste neto SPY':r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];
   let acumuladoActual=0;
   visibles.forEach(r=>{
@@ -5838,12 +5871,12 @@ function renderBarrasPonderacion(visibles,scopeTotal){
     marker:{symbol:'cross',color:'#D7B8FF',size:cantidad>100?5:7,line:{color:'#D7B8FF',width:1}},
     hovertemplate:'<b>%{x}</b><br>Cobertura: %{y:.1f}%<extra></extra>'
   });
-  if(cantidad<=16)trazas.push({
+  if(visibles.length<=16)trazas.push({
     type:'scatter',mode:'text',x:etiquetas,y:visibles.map(valorTotal),
     text:visibles.map(r=>p1(valorTotal(r))),textposition:'top center',
     textfont:{color:'#F1ECF6',size:11},showlegend:false,hoverinfo:'skip',cliponaxis:true
   });
-  const maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
+  const minTotal=Math.min(0,...visibles.map(r=>valorTotal(r))),maxTotal=Math.max(1e-9,...visibles.map(r=>valorTotal(r)));
   const maxAcumulado=Math.max(1,Math.min(100,(acumulado[acumulado.length-1]||0)*1.10));
   const limiteEje=Math.max(25,Math.min(100,Math.ceil(maxAcumulado/25)*25));
   const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
@@ -5860,7 +5893,7 @@ function renderBarrasPonderacion(visibles,scopeTotal){
     yaxis:{
       ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',
       linecolor:'rgba(229,229,229,.35)',zeroline:false,
-      range:[0,maxTotal/0.90],fixedrange:true
+      range:[minTotal<0?minTotal*1.25:0,maxTotal/0.90],fixedrange:true
     },
     yaxis2:{
       overlaying:'y',side:'right',range:[0,limiteEje],tickvals:marcasEje,
@@ -5877,7 +5910,8 @@ function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
   const visibleRows=(detalle?.filas||scopeRows).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
-  const ov=visibleRows.filter(r=>r.k>1).length;
+  const posicionesRows=visibleRows.filter(r=>!r.ajuste),ajusteRows=visibleRows.filter(r=>r.ajuste);
+  const ov=posicionesRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
   const botonConsolidado=$('drillBack');
   botonConsolidado.hidden=false;
@@ -5886,23 +5920,24 @@ function render(){
   else if(navStack.length){botonConsolidado.textContent='←';botonConsolidado.title='Volver a la cartera anterior';botonConsolidado.setAttribute('aria-label','Volver a la cartera anterior');}
   else if(vistaConsolidado==='macro'){botonConsolidado.textContent='→';botonConsolidado.title='Ver distribución por sectores, efectivo y privados';botonConsolidado.setAttribute('aria-label','Ver distribución por sectores, efectivo y privados');}
   else{botonConsolidado.textContent='←';botonConsolidado.title='Volver a macrocartera SPY, QQQ y BRK';botonConsolidado.setAttribute('aria-label','Volver a macrocartera SPY, QQQ y BRK');}
-  $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+visibleRows.length+' activos · '+ov+' con solapamiento</span>';
+  $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+posicionesRows.length+' activos · '+ov+' con solapamiento</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
   const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
-  const maxPosiciones=Math.max(1,visibleRows.length);
-  const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
-  const pesoSeleccionado=visibles.reduce((a,r)=>a+r.T,0);
+  const maxPosiciones=Math.max(1,posicionesRows.length);
+  const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10));
+  const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas.concat(ajusteRows),resto=posicionesRows.slice(cantidad);
+  const pesoSeleccionado=seleccionadas.reduce((a,r)=>a+r.T,0);
   const concentracion=scopeTotal>0?fmtN(100*pesoSeleccionado/scopeTotal,0)+'%':'0%';
-  const porcentajeActivos=visibleRows.length?Math.round(100*cantidad/visibleRows.length):0;
-  $('s2').textContent=!visibleRows.length
+  const porcentajeActivos=posicionesRows.length?Math.round(100*cantidad/posicionesRows.length):0;
+  $('s2').textContent=!posicionesRows.length
     ?'No hay posiciones para la selección actual.'
-    :'El '+porcentajeActivos+'% de las posiciones ('+cantidad+' de '+visibleRows.length+') pondera el '+concentracion+' del peso de la cartera.';
+    :'El '+porcentajeActivos+'% de las posiciones ('+cantidad+' de '+posicionesRows.length+') pondera el '+concentracion+' del peso de la cartera.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
   const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
   $('topCoverage').value=String(coberturaEntera);$('topCoverageRange').value=String(coberturaEntera);
   $('topCoverage').title='Cobertura real: '+fmtN(cobertura,2)+'%';
-  const sectoresPresentes=new Set(visibleRows.filter(r=>!['Efectivo','Privados'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
+  const sectoresPresentes=new Set(visibleRows.filter(r=>!r.ajuste&&!['Efectivo','Privados'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
   if(visibleRows.some(r=>r.l==='Privados'))clasesSector.push('Privados');
@@ -11592,6 +11627,7 @@ async def construir():
             f"una ponderación válida de la cartera.</li>"
         )
     criterios = ("<ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li>"
+        "<li><b>SPY:</b> cada peso diario de State Street se conserva; si el total se desvía hasta 1% de 100%, se muestra un «Ajuste neto no desglosado» con signo. No se reescalan posiciones.</li>"
         "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
         "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
@@ -11611,6 +11647,13 @@ async def construir():
     if gap["Q"] > 1e-6: alertas.append(f"<li><b>QQQ:</b> {gap['Q']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
     if gap["raro"] > 0: alertas.append(f"<li><b>SPY:</b> {gap['raro']:.2f}% corresponde a posiciones especiales; se conserva como categoría explícita.</li>")
     if gap["desconocido"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['desconocido']:.2f}% corresponde a posiciones sin clasificar; se conserva aparte del efectivo.</li>")
+    if abs(float(gap.get("ajuste_neto_S", 0.0))) > 1e-6:
+        bruto_spy = 100.0 - float(gap["ajuste_neto_S"])
+        alertas.append(
+            f"<li><b>SPY:</b> el archivo oficial suma {bruto_spy:.4f}%; se conserva cada peso publicado "
+            f"y se registra un ajuste neto no desglosado de {float(gap['ajuste_neto_S']):+.4f}% "
+            "para cerrar el 100%, sin reescalar posiciones.</li>"
+        )
     if gap["sin_tna_S"] > 0: alertas.append(f"<li><b>SPY:</b> {gap['sin_tna_S']:.4f}% de efectivo o dividendos pendientes se ponderó desde el valor de mercado porque la fuente no informó %TNA; las demás ponderaciones se ajustaron proporcionalmente.</li>")
     if gap["sin_tna_Q"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['sin_tna_Q']:.4f}% de dividendos pendientes sin %TNA se ponderó desde el valor de mercado y se mantiene por separado de efectivo y colaterales; las demás ponderaciones se ajustaron proporcionalmente.</li>")
     salvedades = ("<ul><li><b>Efectivo BRK:</b> se toma del último balance trimestral oficial de Berkshire, no de CNBC. Se calcula como caja de Insurance and Other más T-Bills, menos compras de T-Bills pendientes; excluye la caja de Rail. El efectivo bruto, que incluye Rail, se conserva solo como control.</li>"
