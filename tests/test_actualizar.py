@@ -5329,7 +5329,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn("Math.round(ultimaVIX.value)", source)
         self.assertIn("volMuestraGrupo(volMuestras,v=>v>=u,h.n)", source)
         self.assertIn("volMuestraGrupo(volMuestras,v=>v<u,h.n)", source)
-        self.assertIn("id=\\"volThreshold\\"", source)
+        self.assertIn('id="volThreshold"', source)
         self.assertNotIn("#volHeatmap", source)
         self.assertNotIn("VOL_TRAMOS", source)
         self.assertNotIn("VOL_UMBRALES", source)
