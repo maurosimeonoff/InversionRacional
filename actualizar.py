@@ -7683,7 +7683,7 @@ conectarControlesSPX();
 const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const volSeriesActiva='vix';let volMuestras=[],volMercado=[],volInicializado=false;
 const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
-const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
+const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:1}):'—';
 const volFecha=s=>s?String(s).split('-').reverse().join('/'):'s/d';
 function volConstruirRetornoTotal(){
  const ultimoCierreVIX=(VOL?.series?.vix||[]).at(-1)?.date||null;
@@ -7738,8 +7738,8 @@ function volActualizarTablaPrincipal(){
  const u=Number($('volThreshold').value),ths=VOL_HORIZONTES.map(h=>'<th>'+h.label+'</th>').join(''),altos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v>=u,h.n)),bajos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v<u,h.n));
  const dif=altos.map((a,i)=>({avg:a.avg!==null&&bajos[i].avg!==null?a.avg-bajos[i].avg:null,n:a.n+bajos[i].n,median:null,positive:null,worst:null,episodes:a.episodes+bajos[i].episodes,episodeAvg:a.episodeAvg!==null&&bajos[i].episodeAvg!==null?a.episodeAvg-bajos[i].episodeAvg:null}));
  $('volMainTitle').textContent=volSeriesActiva.toUpperCase()+' '+u+' · elevado frente a bajo';
- $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada ≥ '+u+'</td>'+altos.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n)).join('')+'</tr><tr><td>Volatilidad baja < '+u+'</td>'+bajos.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n)).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n))+'</tr></tbody>';
- volDibujarDiferencial(dif);volActualizarGrupos();
+ $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada ≥ '+u+'</td>'+altos.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n)).join('')+'</tr><tr><td>Volatilidad baja < '+u+'</td>'+bajos.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n)).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n)).join('')+'</tr></tbody>';
+ volDibujarDiferencial(dif);
 }
 function volDibujarDiferencial(dif){
  const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
