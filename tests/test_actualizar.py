@@ -3851,7 +3851,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         self.assertEqual(len(set(control["completed_years"] + control["pending_years"])), 48)
 
-    def test_ayuda_contextual_cubre_seis_pantallas_sin_scroll_y_sin_tab_metodologia(self):
+    def test_ayuda_contextual_cubre_siete_pantallas_sin_scroll_y_sin_tab_metodologia(self):
         source = leer_fuente_actualizar()
         self.assertNotIn('id="nav3"', source)
         self.assertNotIn('<section id="p3"', source)
