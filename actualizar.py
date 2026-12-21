@@ -2960,22 +2960,6 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p2[style*="display: none"]{display:none!important}
 
 
-/* Modelo: tres horizontes en una sola vista. */
-#w #p7{height:100%;min-height:0;display:flex!important;flex-direction:column;overflow:hidden;padding:0 2px;gap:7px}
-#w #p7 .section-head{flex:0 0 auto;margin:0}#w #p7 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p7 .modelo-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#BEB5CA;font-size:10px}
-#w #p7 .modelo-toolbar label{display:flex;align-items:center;gap:6px;font-weight:650}#w #p7 .modelo-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 7px}
-#w #p7 .modelo-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#w #p7 .modelo-card{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;padding:7px;border:1px solid #34243F;border-radius:8px;background:rgba(21,17,27,.72);overflow:hidden}
-#w #p7 .modelo-card>header{display:flex;justify-content:space-between;align-items:baseline;color:#EEE;font-size:12px}#w #p7 .modelo-card>header span{color:#A2A2A0;font-size:9px}
-#w #p7 .modelo-chart{height:225px;min-height:180px;flex:0 0 auto;width:100%}#w #p7 .modelo-stats{min-height:0;overflow:auto;color:#D8CEE1;font-size:9px;line-height:1.25}
-#w #p7 .modelo-phase{padding:4px 0;border-top:1px solid #34243F}#w #p7 .modelo-phase b{color:#DCAFFF}#w #p7 .modelo-phase table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#w #p7 .modelo-phase td{padding:2px 3px;border-bottom:1px solid rgba(90,75,103,.35);vertical-align:top}#w #p7 .modelo-phase td:first-child{color:#A2A2A0;width:54%}
-#w #p7 .modelo-footnote{flex:0 0 auto;margin:0;color:#A2A2A0;font-size:9px;line-height:1.3}#w #p7 .modelo-error{flex:0 0 auto;color:#EF9A9A;font-size:10px}
-@media(max-width:1050px){#w #p7 .modelo-grid{grid-template-columns:1fr;overflow:auto}#w #p7 .modelo-card{min-height:460px}#w #p7 .modelo-chart{height:260px}}
-@media(max-height:740px) and (min-width:1051px){#w #p7 .modelo-chart{height:180px;min-height:160px}#w #p7 .modelo-phase{padding:2px 0}#w #p7 .modelo-stats{font-size:8px}}
-
-
 /* Volatilidad: análisis separado, con los mismos tokens, escalas y tipografía del tablero. */
 #w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:7px;overflow:auto!important;padding:0 2px 8px}
 #w #p8 .section-head{flex:0 0 auto;margin:0}
@@ -5712,12 +5696,6 @@ function ayudaFuentes(n){
   if(n===4){
     return '<ul><li>Fuente: '+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','directorio oficial de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li></ul>';
   }
-  if(n===7){
-    return '<ul>'+
-      '<li>Brecha futura: '+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+', '+ayudaEnlace('https://www.yardeni.com/','Yardeni')+' y '+ayudaEnlace('https://www.federalreserve.gov/','Reserva Federal / LSEG-I/B/E/S')+'. Brecha pasada: '+ayudaEnlace('https://shillerdata.com/','Shiller Data')+'. Se reutilizan los históricos auditables de Ganancias.</li>'+
-      '<li>Letra del Tesoro a 3 meses: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED · DTB3')+'. Retorno total neto (65% de distribuciones): '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · SPY')+' desde 1993 y dividendos Shiller reconstruidos antes de SPY.</li>'+
-      '</ul>';
-  }
   if(n===8){
     const fuentes=VOL&&VOL.sources||{},vix=fuentes.vix||{},vxo=fuentes.vxo||{};
     return '<ul><li>VIX: '+ayudaEnlace('https://www.cboe.com/tradable_products/vix/vix_historical_data','Cboe · histórico oficial')+' · cobertura '+ayudaEsc(vix.from||'s/d')+' a '+ayudaEsc(vix.latest||'s/d')+'; última revisión '+ayudaEsc(vix.checked_at||'s/d')+'.</li><li>VXO: '+ayudaEnlace('https://fred.stlouisfed.org/series/VXOCLS','FRED · VXOCLS, fuente Cboe')+' · cobertura '+ayudaEsc(vxo.from||'s/d')+' a '+ayudaEsc(vxo.latest||'s/d')+'; última revisión '+ayudaEsc(vxo.checked_at||'s/d')+'.</li><li>Retorno del S&amp;P 500: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · ^GSPC y SPY')+'; dividendos históricos previos a 1993: Shiller Data; metodología neta al 65% de distribuciones.</li></ul>';
@@ -7301,7 +7279,7 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',8:'volatilidad',7:'modelo'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',8:'volatilidad'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
@@ -7348,7 +7326,7 @@ function programarComparativaVisible(redibujar=true){
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,4,5,6,7,8]){
+  for(const i of [1,2,4,5,6,8]){
     const activo=i===n,boton=$('nav'+i),panel=$('p'+i);
     panel.hidden=!activo;
     panel.style.removeProperty('display');
@@ -7385,7 +7363,6 @@ function show(n,actualizarUrl=true){
     renderSPX();
     requestAnimationFrame(resizeSPX);
   }));
-  else if(n===7)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab===7)renderModeloBrecha();}));
   else if(n===8)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab===8)renderVolatilidad();}));
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
@@ -7775,36 +7752,6 @@ function modeloFit(d){
  const cooks=d.map((r,i)=>{const h=1/n+(r.x-mx)**2/xx;return res[i]**2/(2*mse)*h/Math.max(1e-12,(1-h)**2);}),top=cooks.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v).slice(0,2).map(r=>r.i),without=d.filter((r,i)=>!top.includes(i)),half=Math.floor(n/2),h1=half>=3?modeloFitBasico(d.slice(0,half))?.b:null,h2=n-half>=3?modeloFitBasico(d.slice(half))?.b:null,crit=modeloTCrit(n-2),noCook=without.length>=3?modeloFitBasico(without):null;
  return {n,a,b,r2,r2adj:1-(1-r2)*(n-1)/(n-2),se,t,p:modeloTPvalue(Math.abs(t),n-2),ci:[b-crit*se,b+crit*se],rho,pRho:modeloTPvalue(Math.abs(tr),n-2),years:top.map(i=>d[i].year),bNoCook:noCook?.b??null,h1,h2,see:Math.sqrt(mse)};
 }
-function modeloFmt(v,d=2){return Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'s/d';}
-function modeloFmtP(v){return Number.isFinite(v)?(v<.001?'<0.001':modeloFmt(v,3)):'s/d';}
-function construirMuestrasModelo(modo){
- const band=(modo==='past'?SPX.past_brecha_band:SPX.brecha_band)?.series_tbill3m||[],brecha=new Map();
- for(const r of band){if(!r?.date||!Number.isFinite(Number(r.brecha_pp)))continue;const y=+r.date.slice(0,4);if(!brecha.has(y)||r.date>brecha.get(y).date)brecha.set(y,{date:r.date,x:+r.brecha_pp});}
- const prices=spxPrecioBacktest(),close=new Map();for(const r of prices){if(!r?.date||!Number.isFinite(+r.value))continue;const y=+r.date.slice(0,4);if(!close.has(y)||r.date>close.get(y).date)close.set(y,{date:r.date,value:+r.value});}
- const years=[...brecha.keys()].filter(y=>{const c=close.get(y);if(!c||c.date.slice(5,7)!=='12')return false;const dias=(Date.UTC(y+1,0,1)-Date.parse(c.date+'T00:00:00Z'))/86400000;return dias>=1&&dias<=4;}).sort((a,b)=>a-b);if(!years.length)return{years:[],horizons:[]};const first=years[0],last=years.at(-1),horizons=[];
- for(const h of [1,2,3]){const phases=[];for(let phase=0;phase<h;phase++){const rows=[];for(let y=first;y+h<=last;y++){if((y-first)%h!==phase)continue;const x=brecha.get(y),a=close.get(y),z=close.get(y+h);if(!x||!a||!z||a.date.slice(5,7)!=='12'||z.date.slice(5,7)!=='12'||x.date.slice(0,4)!==String(y)||x.date>a.date)continue;rows.push({year:y,x:x.x,y:(z.value/a.value-1)*100});}if(rows.length)phases.push({phase,rows,fit:modeloFit(rows)});}horizons.push({h,phases});}
- return{years:[first,last],horizons};
-}
-function modeloStatsHTML(p){
- const f=p.fit;if(!f)return'<div class="modelo-phase"><b>Fase '+(p.phase+1)+'</b> · n='+p.rows.length+' · insuficiente para regresión (mínimo 3 puntos).</div>';
- const sign=v=>v===null?'s/d':v>0?'positivo':v<0?'negativo':'cero',rows=[['Pendiente b',modeloFmt(f.b,3)],['Intercepto a',modeloFmt(f.a,2)+'%'],['R² / ajustado',modeloFmt(f.r2,3)+' / '+modeloFmt(f.r2adj,3)],['Error estándar b',modeloFmt(f.se,3)],['t / p MCO',modeloFmt(f.t,2)+' / '+modeloFmtP(f.p)],['IC 95% pendiente',modeloFmt(f.ci[0],3)+' a '+modeloFmt(f.ci[1],3)],['Spearman ρ / p',modeloFmt(f.rho,3)+' / '+modeloFmtP(f.pRho)],['b sin 2 Cook mayores',modeloFmt(f.bNoCook,3)],['Signo 1.ª / 2.ª mitad',sign(f.h1)+' / '+sign(f.h2)],['Error estándar regresión',modeloFmt(f.see,2)+'%']];
- return'<div class="modelo-phase"><b>Fase '+(p.phase+1)+'</b> · n='+f.n+'<table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table></div>';
-}
-function renderModeloBrecha(){
- const error=$('modeloError'),modo=$('modeloModo').value,data=construirMuestrasModelo(modo);
- if(!data.horizons.some(h=>h.phases.some(p=>p.rows.length))){error.hidden=false;error.textContent='No hay suficientes cierres anuales coincidentes entre Brecha y retorno total.';return;}
- error.hidden=true;$('modeloCobertura').textContent='Cobertura Brecha: '+data.years[0]+'–'+data.years[1]+' · Serie '+(modo==='past'?'pasada':'futura')+' · T-Bill 3M';
- const colors=['#A100FF','#FF50A0','#DCAFFF'];
- for(const h of data.horizons){const traces=[],stats=$('modeloStats'+h.h);h.phases.forEach(p=>{const c=colors[p.phase];traces.push({x:p.rows.map(r=>r.x),y:p.rows.map(r=>r.y),text:p.rows.map(r=>''+r.year),name:'Fase '+(p.phase+1),type:'scatter',mode:'markers',marker:{size:7,color:c},hovertemplate:'Inicio %{text}<br>Brecha %{x:.1f}%<br>Retorno total %{y:.0f}%<extra></extra>'});if(p.fit){const xs=p.rows.map(r=>r.x),lo=Math.min(...xs),hi=Math.max(...xs);traces.push({x:[lo,hi],y:[p.fit.a+p.fit.b*lo,p.fit.a+p.fit.b*hi],name:'Recta · fase '+(p.phase+1),type:'scatter',mode:'lines',line:{color:c,width:1.5,dash:'dash'},hoverinfo:'skip'});}});
-  $('modeloN'+h.h).textContent=h.phases.map(p=>'F'+(p.phase+1)+': '+p.rows.length+' ('+p.rows[0].year+'–'+p.rows[p.rows.length-1].year+')').join(' · ')||'Sin observaciones';stats.innerHTML=h.phases.map(modeloStatsHTML).join('')||'<div>Sin observaciones completas.</div>';
-  const ecuaciones=h.phases.filter(p=>p.fit).map((p,i)=>({xref:'paper',yref:'paper',x:0,y:1-i*.09,xanchor:'left',yanchor:'top',text:'F'+(p.phase+1)+': Y = '+modeloFmt(p.fit.a,1)+' + '+modeloFmt(p.fit.b,2)+'·X · R² '+modeloFmt(p.fit.r2,2)+' · n '+p.fit.n,showarrow:false,font:{size:8,color:colors[p.phase]}}));
-  Plotly.react('modeloChart'+h.h,traces,{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:9},margin:{l:38,r:8,t:ecuaciones.length?48:8,b:34},annotations:ecuaciones,showlegend:true,legend:{orientation:'h',x:0,y:1.12,font:{size:8}},xaxis:{title:{text:'Brecha (%)',font:{size:9}},tickformat:'.1f',ticksuffix:'%',tickfont:{size:8},gridcolor:'#342B40',zerolinecolor:'#5A4B67'},yaxis:{title:{text:'Retorno total neto (%)',font:{size:9}},ticksuffix:'%',tickformat:'.0f',tickfont:{size:8},gridcolor:'#342B40',zerolinecolor:'#5A4B67'},hovermode:'closest'},{displayModeBar:false,responsive:true});
- }
-}
-function redimensionarModelo(){for(const id of ['modeloChart1','modeloChart2','modeloChart3']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e);}catch(err){}}}
-$('modeloModo')?.addEventListener('change',()=>{if(tab===7)renderModeloBrecha();});
-
-
 const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const VOL_UMBRALES=[20,30,40,50,60,70,80];
 const VOL_TRAMOS=[{label:'< 15',min:-Infinity,max:15},{label:'15–20',min:15,max:20},{label:'20–30',min:20,max:30},{label:'30–40',min:30,max:40},{label:'40–50',min:40,max:50},{label:'50–60',min:50,max:60},{label:'60–70',min:60,max:70},{label:'70–80',min:70,max:80},{label:'≥ 80',min:80,max:Infinity}];
@@ -8443,7 +8390,6 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
   if(tab===6)resizeSPX();
-  if(tab===7)redimensionarModelo();
   if(tab===8)redimensionarVolatilidad();
 });});
 
