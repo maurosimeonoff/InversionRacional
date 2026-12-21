@@ -11,3 +11,5 @@ Reintento tras corregir captura completa y fecha visible de Invesco; conciliaci�
 Ejecución con pruebas de SPY y fecha pública de Invesco incorporadas al flujo.
 
 Reejecución de validación completa: confirmar cierre SPY y fecha visible QQQ.
+
+Ejecución única posterior a la finalización de validaciones concurrentes.
