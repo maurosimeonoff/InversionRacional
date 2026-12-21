@@ -77,8 +77,10 @@ jobs:
         run: |
           cd tests
           T=test_welcome_browser.TestWelcomeBrowser
-          # Smoke focalizado: solo Ganancias, serie diaria del índice, ejes y persistencia.
+          # Smoke focalizado: Ponderación, acceso a Privados y Ganancias.
           python -m unittest -v \
+            $T.test_cartera_14_pulgadas_mantiene_jerarquia_y_barras_visibles \
+            $T.test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar \
             $T.test_ganancia_pasada_disponible_y_sin_proyecciones \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
             $T.test_ganancias_tbill3m_muestra_mediana_historica_total_y_tarjetas_antes_del_grafico \

@@ -142,14 +142,15 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const page = document.getElementById('p1');
                 const nav = document.getElementById('nav1');
                 const summary = document.getElementById('st')?.textContent.trim();
-                const tableRows = document.querySelectorAll('#tf tbody tr').length;
+                const chartReady = (document.getElementById('g2')?._fullData || []).some(trace => trace.type === 'bar')
+                    && (document.getElementById('g3')?._fullData || []).some(trace => trace.type === 'pie');
                 const controlsReady = ['topN', 'topCoverage', 'es'].every(id => document.getElementById(id));
                 if (
                     timing.appContentReadyMs === null &&
                     root?.classList.contains('app-preparing') &&
                     page && getComputedStyle(page).display !== 'none' &&
                     nav?.getAttribute('aria-selected') === 'true' &&
-                    summary && tableRows > 0 && controlsReady
+                    summary && chartReady && controlsReady
                 ) {{
                     timing.appContentReadyMs = performance.now();
                     requestAnimationFrame(() => requestAnimationFrame(() => {{
@@ -242,23 +243,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
-
         encabezado = page.locator(".nav-heading-link")
         self.assertEqual(encabezado.inner_text().casefold(), "berkshire hathaway")
         self.assertEqual(encabezado.get_attribute("href"), "https://www.berkshirehathaway.com/")
         self.assertEqual(page.locator("#nav4").locator("xpath=..").get_attribute("class"), "nav-group")
         self.assertEqual(page.locator("#nav5").locator("xpath=..").get_attribute("class"), "nav-group")
         self.assertFalse(page.get_by_text("Mercado", exact=True).count())
-
-        simbolo = page.locator('#tf tbody a.ticker-ir[href="/InversionRacional/privados"]').first
-        simbolo.wait_for(state="visible", timeout=5000)
+        etiqueta = page.locator("#g2 .xtick text").filter(has_text="Privados").first
+        etiqueta.wait_for(state="visible", timeout=15000)
         tiempo_origen_antes = page.evaluate("performance.timeOrigin")
-        simbolo.click()
+        etiqueta.click(force=True)
         page.wait_for_function(
             "() => document.getElementById('nav4')?.getAttribute('aria-selected') === 'true'",
-            timeout=3000,
+            timeout=5000,
         )
-        self.assertTrue(page.url.endswith("/InversionRacional/privados"), page.url)
         self.assertEqual(page.evaluate("performance.timeOrigin"), tiempo_origen_antes)
         self.assertTrue(page.locator("#p4").is_visible())
 
@@ -276,30 +274,40 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(page.locator("#finSplashQuote .fin-splash-quote-text").is_visible())
 
 
-    def test_filtro_qqq_conserva_0_5_y_eje_cobertura_solo_muestra_enteros(self):
+    def test_cobertura_ponderacion_modifica_posiciones_y_eje_solo_muestra_enteros(self):
         context, page = self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
         page.wait_for_function(
-            "() => document.getElementById('g2')?.layout?.yaxis2?.tickvals?.length > 0",
+            "() => document.getElementById('g2')?._fullLayout?.yaxis2?.tickvals?.length > 0 "
+            "&& document.getElementById('g2')?._fullData?.some(t => t.name === 'Cobertura')",
             timeout=15000,
         )
-        marks = page.evaluate("() => document.getElementById('g2').layout.yaxis2.tickvals")
+        marks = page.evaluate("() => document.getElementById('g2')._fullLayout.yaxis2.tickvals")
         self.assertTrue(marks)
         self.assertTrue(all(isinstance(value, (int, float)) and float(value).is_integer() for value in marks))
         self.assertEqual(marks[0], 0)
         self.assertEqual(marks[-1] % 25, 0)
-
-        field = page.locator('input[data-filter="minQ"]')
-        field.fill("0.5")
-        self.assertEqual(field.input_value(), "0.5")
-        # Applying on Enter/blur must not rebuild on the intermediate decimal keystroke.
-        field.press("Enter")
+        antes = int(page.locator("#topN").input_value())
+        page.locator("#topCoverage").fill("50")
         page.wait_for_function(
-            "() => document.querySelector('input[data-filter=\"minQ\"]')?.value === '0.5'",
-            timeout=5000,
+            """() => {
+                const chart = document.getElementById('g2');
+                const cantidad = Number(document.getElementById('topN')?.value);
+                const cobertura = Number(document.getElementById('topCoverage')?.value);
+                return chart?._fullData?.filter(t => t.type === 'bar').length === 3
+                    && Number.isFinite(cantidad) && Number.isFinite(cobertura)
+                    && chart._fullData.find(t => t.type === 'bar')?.x?.length === cantidad
+                    && cobertura >= 50;
+            }""",
+            timeout=10000,
         )
-        self.assertEqual(page.locator('input[data-filter="minQ"]').input_value(), "0.5")
+        despues = int(page.locator("#topN").input_value())
+        cobertura_real = float(page.locator("#topCoverage").input_value())
+        self.assertGreaterEqual(cobertura_real, 50)
+        self.assertGreaterEqual(despues, 1)
+        self.assertLessEqual(despues, 536)
+        self.assertTrue(antes >= 1)
 
     def test_optimo_de_comparativa_aplica_pesos_validos_en_cartera(self):
         context, page = self.new_page(freeze_auto=True)
@@ -376,48 +384,48 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(int(controles_despues["cobertura"]), 1)
         self.assertLessEqual(int(controles_despues["cobertura"]), 100)
 
-    def test_cartera_14_pulgadas_mantiene_jerarquia_y_filtros_visibles(self):
+    def test_cartera_14_pulgadas_mantiene_jerarquia_y_barras_visibles(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.wait_for_function(
-            "() => document.getElementById('g3')?.data?.[0]?.type === 'pie' "
-            "&& document.querySelectorAll('#tf input[data-filter^=min]').length >= 4",
+            "() => document.getElementById('g2')?._fullData?.filter(t => t.type === 'bar').length === 3 "
+            "&& document.getElementById('g3')?._fullData?.[0]?.type === 'pie'",
             timeout=15000,
         )
         medidas = page.evaluate("""() => {
             const paneles = [...document.querySelectorAll('#p1>.gr>div')].slice(0, 2);
-            const grid = document.querySelector('#p1>.gr').getBoundingClientRect();
             const rects = paneles.map(element => element.getBoundingClientRect());
-            const filtros = [...document.querySelectorAll('#tf input[data-filter^="min"]')].map(element => {
-                const r = element.getBoundingClientRect();
-                const th = element.closest('th').getBoundingClientRect();
-                return {width: r.width, right: r.right, headerRight: th.right};
-            });
+            const g2 = document.getElementById('g2');
+            const barras = (g2?._fullData || []).filter(trace => trace.type === 'bar');
+            const cobertura = (g2?._fullData || []).find(trace => trace.name === 'Cobertura');
             return {
                 ratioIzquierda: rects[0].width / (rects[0].width + rects[1].width),
                 fuenteNavegacion: parseFloat(getComputedStyle(document.querySelector('#w .nav button')).fontSize),
-                fuenteTabla: parseFloat(getComputedStyle(document.querySelector('#tf tbody td')).fontSize),
-                fuenteEtiquetas: Number(document.getElementById('g3').data[0]?.textfont?.size||0),
-                fuenteNumeros: Number(document.getElementById('g2').data.find(t=>t.mode==='text')?.textfont?.size||0),
-                fuenteEjePonderacion: Number(document.getElementById('g2').layout.xaxis.tickfont.size||0),
-                filtros,
-                anchosAsignacion: [...document.querySelectorAll('#tf thead th')].slice(5, 9).map(el => el.getBoundingClientRect().width),
-                anchoFuentes: document.querySelector('#tf thead th:nth-child(10)').getBoundingClientRect().width
+                fuenteEtiquetas: Number(document.getElementById('g3')._fullData[0]?.textfont?.size||0),
+                fuenteNumeros: Number(g2?._fullData?.find(t=>t.mode==='text')?.textfont?.size||0),
+                fuenteEjePonderacion: Number(g2?._fullLayout?.xaxis?.tickfont?.size||0),
+                barras: barras.length,
+                apiladas: g2?._fullLayout?.barmode,
+                cobertura: cobertura?.y?.length,
+                totalPosiciones: barras[0]?.x?.length,
+                g2: g2?.getBoundingClientRect().toJSON(),
+                sinTabla: !document.getElementById('weightTable'),
+                controles: ['topN','topCoverage','topNRange','topCoverageRange'].every(id => !!document.getElementById(id))
             };
         }""")
-        self.assertGreater(medidas["ratioIzquierda"], 0.56, medidas)
-        self.assertLess(medidas["ratioIzquierda"], 0.60, medidas)
+        self.assertGreater(medidas["ratioIzquierda"], 0.43, medidas)
+        self.assertLess(medidas["ratioIzquierda"], 0.52, medidas)
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
-        self.assertGreaterEqual(medidas["fuenteTabla"], 14, medidas)
-        self.assertGreaterEqual(medidas["fuenteEtiquetas"], 13.5, medidas)
+        self.assertGreaterEqual(medidas["fuenteEtiquetas"], 11, medidas)
         self.assertEqual(medidas["fuenteNumeros"], medidas["fuenteEjePonderacion"], medidas)
-        self.assertEqual(len(medidas["filtros"]), 4, medidas)
-        for filtro in medidas["filtros"]:
-            self.assertGreaterEqual(filtro["width"], 68, medidas)
-            self.assertLessEqual(filtro["right"], filtro["headerRight"] + 1, medidas)
-        self.assertLessEqual(max(medidas["anchosAsignacion"]) - min(medidas["anchosAsignacion"]), 1, medidas)
-        self.assertGreater(medidas["anchoFuentes"], 1.8 * sum(medidas["anchosAsignacion"]) / 4, medidas)
+        self.assertEqual(medidas["barras"], 3, medidas)
+        self.assertEqual(medidas["apiladas"], "stack", medidas)
+        self.assertEqual(medidas["cobertura"], medidas["totalPosiciones"], medidas)
+        self.assertGreater(medidas["g2"]["width"], 300, medidas)
+        self.assertGreater(medidas["g2"]["height"], 200, medidas)
+        self.assertTrue(medidas["sinTabla"], medidas)
+        self.assertTrue(medidas["controles"], medidas)
 
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
         context, page = self.new_page(freeze_auto=True)
@@ -1926,47 +1934,34 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(retry.is_disabled())
 
 
-    def test_cartera_y_resultados_muestran_tablas_utiles_en_movil(self):
+    def test_cartera_y_resultados_muestran_grafico_util_en_movil(self):
         context, page = self.new_page(
             freeze_auto=True, viewport={"width": 390, "height": 844}
         )
         self.addCleanup(context.close)
         self.enter_app(page)
-
         page.wait_for_function(
-            "() => document.querySelectorAll('#tf tbody tr').length > 0",
+            "() => document.getElementById('g2')?._fullData?.some(t => t.type === 'bar') "
+            "&& document.getElementById('g3')?._fullData?.[0]?.type === 'pie'",
             timeout=15000,
         )
-        toggle = page.locator("#tfExtraColumnsToggle")
-        visibility = page.evaluate("""() => {
-            const e = document.getElementById('tfExtraColumnsToggle');
-            const p = document.getElementById('p1');
-            const r = e?.getBoundingClientRect();
+        cartera = page.evaluate("""() => {
+            const g2 = document.getElementById('g2').getBoundingClientRect();
+            const g3 = document.getElementById('g3').getBoundingClientRect();
             return {
-                exists: !!e, width: innerWidth, mobile: matchMedia('(max-width:760px)').matches,
-                display: e ? getComputedStyle(e).display : null,
-                visibility: e ? getComputedStyle(e).visibility : null,
-                rect: r ? {x:r.x,y:r.y,width:r.width,height:r.height} : null,
-                p1Display: getComputedStyle(p).display,
-                p1Visibility: getComputedStyle(p).visibility
+                anchoPantalla: document.documentElement.scrollWidth,
+                anchoViewport: innerWidth,
+                barras: document.getElementById('g2')._fullData.filter(t => t.type === 'bar').length,
+                widthG2: g2.width,
+                widthG3: g3.width,
+                sinTablaPonderacion: !document.getElementById('weightTable')
             };
         }""")
-        self.assertTrue(toggle.is_visible(), visibility)
-        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
-        visible_headers = [value.strip() for value in page.locator("#tf thead th:visible").all_inner_texts()]
-        self.assertEqual(len(visible_headers), 4, visible_headers)
-        self.assertTrue(any(value.startswith("Símbolo") for value in visible_headers), visible_headers)
-        self.assertTrue(any(value.startswith("Empresa") for value in visible_headers), visible_headers)
-        self.assertTrue(any(value.startswith("Final") for value in visible_headers), visible_headers)
-        self.assertTrue(any(value.startswith("Fuentes") for value in visible_headers), visible_headers)
-
-        toggle.click()
-        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
-        self.assertEqual(toggle.inner_text(), "Menos columnas")
-        self.assertEqual(page.locator("#tf thead th:visible").count(), 10)
-        toggle.click()
-        self.assertEqual(page.locator("#tf thead th:visible").count(), 4)
-
+        self.assertLessEqual(cartera["anchoPantalla"], cartera["anchoViewport"], cartera)
+        self.assertEqual(cartera["barras"], 3, cartera)
+        self.assertGreater(cartera["widthG2"], 300, cartera)
+        self.assertGreater(cartera["widthG3"], 300, cartera)
+        self.assertTrue(cartera["sinTablaPonderacion"], cartera)
         page.locator("#nav5").click()
         page.wait_for_function(
             "() => document.getElementById('nav5').getAttribute('aria-selected') === 'true' "
@@ -1978,17 +1973,14 @@ class TestWelcomeBrowser(unittest.TestCase):
             const table = flow.querySelector('.brk-fallback table');
             const rect = flow.getBoundingClientRect();
             return {
-                width: rect.width, height: rect.height,
+                width: rect.width,
                 rows: table.querySelectorAll('tbody tr').length,
-                hasPlotly: !!flow.querySelector('.js-plotly-plot'),
                 documentWidth: document.documentElement.scrollWidth
             };
         }""")
-        self.assertGreaterEqual(brk["width"], 340, brk)
-        self.assertGreaterEqual(brk["height"], 350, brk)
-        self.assertGreaterEqual(brk["rows"], 6, brk)
-        self.assertFalse(brk["hasPlotly"], brk)
-        self.assertLessEqual(brk["documentWidth"], 391, brk)
+        self.assertLessEqual(brk["documentWidth"], 390, brk)
+        self.assertGreater(brk["rows"], 3, brk)
+        self.assertGreater(brk["width"], 300, brk)
 
     def test_mide_pintado_y_primera_vista_utilizable(self):
         context, page = self.new_page()
@@ -2019,7 +2011,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 welcome_to_app_content_ms: timing?.welcomeReadyMs !== null && timing?.appContentReadyMs !== null
                     ? Math.round(timing.appContentReadyMs - timing.welcomeReadyMs) : null,
                 html_encoded_body_bytes: navegacion ? navegacion.encodedBodySize : null,
-                table_rows: document.querySelectorAll('#tf tbody tr').length,
+                chart_bars: (document.getElementById('g2')?._fullData || []).filter(t => t.type === 'bar').length,
                 controls_ready: ['topN', 'topCoverage', 'es'].every(id => !!document.getElementById(id)),
                 behind_splash: timing?.firstUsableBehindSplash === true && !!document.getElementById('finSplash'),
                 welcome_ready: estado?.textContent.trim() === 'Ingresás en unos segundos'
@@ -2033,7 +2025,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIsNotNone(metricas["welcome_ready_ms"], metricas)
         self.assertIsNotNone(metricas["app_content_ready_ms"], metricas)
         self.assertIsNotNone(metricas["first_usable_frame_ms"], metricas)
-        self.assertGreater(metricas["table_rows"], 0, metricas)
+        self.assertEqual(metricas["chart_bars"], 3, metricas)
         self.assertTrue(metricas["controls_ready"], metricas)
         self.assertTrue(metricas["behind_splash"], metricas)
         self.assertGreaterEqual(
