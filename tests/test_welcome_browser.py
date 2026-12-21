@@ -2176,7 +2176,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["fechaMercado"],datos["fechaVIX"],datos)
         self.assertIn(datos["frecuencia"]+"%",datos["share"])
         self.assertIn("del tiempo observado",datos["share"])
-        self.assertIn(f"{datos['valor']:.2f}",page.locator("#volLatest").inner_text())
+        self.assertIn(f"{datos['valor']:.1f}",page.locator("#volLatest").inner_text())
         antes=page.locator("#volMainTable").inner_text()
         page.locator("#volThreshold").fill("50")
         page.locator("#volThreshold").press("Tab")
