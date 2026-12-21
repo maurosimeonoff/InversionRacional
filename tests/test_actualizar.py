@@ -118,6 +118,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn('id="tf"', self.source)
         self.assertNotIn('class="sc"><table', self.source)
         self.assertNotIn('id="tfExtraColumnsToggle"', self.source)
+        self.assertNotIn("$('tf')", self.source)
 
 
     def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
