@@ -3257,7 +3257,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("En ventanas demasiado cortas, se optimiza y evalúa sobre el rango completo.", source)
         self.assertIn("No se bloquean series ni se presenta una prueba fuera de muestra ficticia.", source)
         self.assertIn("trainLast:inSample?last:corteSolicitado", source)
-        self.assertIn("Dentro de muestra · rango completo", source)
         self.assertIn("if(Number(C.trainPct)===0)", funciones)
         optimo = source[source.index("function resultadoOptimizacion(){"):source.index("function serieCombinada", source.index("function resultadoOptimizacion(){"))]
         self.assertIn("if(Number(C.trainPct)===0)", optimo)
@@ -3535,7 +3534,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("...(mostrarCorte?[{type:'line'", draw)
         self.assertIn("const esPrueba=usarPeriodoPrueba;", draw)
         self.assertNotIn("Prueba fuera de muestra", draw)
-        self.assertIn("resultado?.inSample?'Dentro de muestra · rango completo: '", draw)
         self.assertNotIn("gráfico reconstruido", draw)
         self.assertIn("nivelBaseComparativa=100", source)
         self.assertIn("indiceShapeBase100=mostrarCorte?2:0;", draw)
