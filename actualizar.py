@@ -5334,7 +5334,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-   <label class="it">Ajuste <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
+   <label class="it">Entrenamiento <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
@@ -5559,7 +5559,7 @@ const AYUDA_PANTALLAS={
   2:{
     titulo:'Comparativa',
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
-    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al ajuste. Si el rango permite al menos 2 años de ajuste y 6 meses de prueba, el tramo restante se evalúa fuera de muestra. En rangos más cortos con ajuste positivo, Óptimo e Igual utilizan todo el rango disponible y el resultado se informa dentro de muestra, sin inventar una prueba. Con ajuste 0%, no se calcula Óptimo porque no hay muestra de entrenamiento; Igual se mantiene sobre el período completo.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Igual» distribuye el capital en partes iguales. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
+    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al entrenamiento. Con 0%, las estadísticas se calculan sobre todo el período, de punta a punta, y Óptimo no se calcula porque no hay muestra de entrenamiento. Si el rango permite al menos 2 años de entrenamiento y 6 meses de prueba, el tramo restante se evalúa fuera de muestra. En rangos más cortos con entrenamiento positivo, Óptimo e Igual utilizan todo el rango y el resultado se informa dentro de muestra.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Igual» distribuye el capital en partes iguales. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
     lectura:'<ul><li>Base 100 compara el crecimiento desde un inicio común. Facilita comparar trayectorias desde un mismo punto; no representa el nivel nominal del activo. La tabla separa rendimiento, volatilidad negativa y diferencias entre las series elegidas.</li><li>La volatilidad negativa mide la dispersión de los retornos diarios inferiores a cero. Un mayor rendimiento no implica mejor resultado ajustado por riesgo ni estabilidad futura.</li></ul>',
     premisas:'<ul><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El objetivo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; además, el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
   },
@@ -7064,9 +7064,9 @@ function drawC(){
   const a2=st.a2;
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
-    ?'Un solo cierre seleccionado: no hay variación entre fechas.'
-    :(esPrueba?'Prueba fuera de muestra '+(100-Number(C.trainPct))+'%: ':resultado?.inSample?'Dentro de muestra · rango completo: ':Number(C.trainPct)===0?'Muestra completa: ':'Rango seleccionado: ')
-      +fd(a2)+' a '+fd(cb)+(st.dias>=30?' · '+(st.dias/365.25).toFixed(1)+'\u00a0años':' · variación del período')+' · métricas por serie según datos disponibles';
+    ?'Un cierre: sin variación entre fechas.'
+    :(esPrueba?'Prueba '+(100-Number(C.trainPct))+'% · ':resultado?.inSample?'Dentro de muestra · ':Number(C.trainPct)===0?'Período completo · ':'Rango · ')
+      +fd(a2)+'–'+fd(cb)+(st.dias>=30?' · '+(st.dias/365.25).toFixed(1)+' años':'');
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
