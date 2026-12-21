@@ -5653,13 +5653,13 @@ const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function conectarEnlacesPonderacion(filas){
   const el=$('g2');if(!el)return;
   el.__irEtiquetas=new Map(filas.map(r=>{
-    const url=r.ir&&(/^https?:\\/\\//.test(r.ir)||r.ir==='/InversionRacional/privados')?r.ir:null;
+    const url=r.ir&&(r.ir.startsWith('https://')||r.ir.startsWith('http://')||r.ir==='/InversionRacional/privados')?r.ir:null;
     return [r.l==='Residual BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t,url];
   }));
   const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
     const url=el.__irEtiquetas.get(n.textContent.trim());
     if(!url)return;
-    n.style.cursor='pointer';n.setAttribute('role','link');n.setAttribute('tabindex','0');
+    n.style.cursor='pointer';n.style.textDecoration='underline';n.style.textDecorationColor='rgba(213,169,255,.55)';n.setAttribute('role','link');n.setAttribute('tabindex','0');
     n.setAttribute('aria-label','Abrir relaciones con inversores de '+n.textContent.trim());
     n.setAttribute('title','Abrir relaciones con inversores oficiales');
   });
