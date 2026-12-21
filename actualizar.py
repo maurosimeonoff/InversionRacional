@@ -11284,6 +11284,8 @@ def construir_desde_cache():
     universo_ir = set(datos.get("t", []))
     datos["ir"] = {ticker: url for ticker, url in datos.get("ir", {}).items()
                    if ticker in universo_ir}
+    # El directorio oficial vigente prevalece sobre el caché, incluso al reconstruir solo la interfaz.
+    datos["ir"].update({ticker: url for ticker, url in IR_OFICIALES.items() if ticker in universo_ir})
     payload["D"] = datos
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
