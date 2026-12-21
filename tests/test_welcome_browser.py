@@ -289,7 +289,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(marks[0], 0)
         self.assertEqual(marks[-1] % 25, 0)
         antes = int(page.locator("#topN").input_value())
-        page.locator("#topCoverage").fill("50")
+        campo_cobertura = page.locator("#topCoverage")
+        campo_cobertura.fill("")
+        self.assertEqual(campo_cobertura.input_value(), "")
+        self.assertEqual(int(page.locator("#topN").input_value()), antes)
+        campo_cobertura.fill("50")
         page.wait_for_function(
             """() => {
                 const chart = document.getElementById('g2');
