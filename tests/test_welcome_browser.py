@@ -2199,11 +2199,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("Diferencial",page.locator("#volMainTable").inner_text())
         page.locator("#volTableMode").select_option("buckets")
         page.locator("#volBucketMode").select_option("deciles")
-        deciles=page.evaluate("""() => ({
-            filas:document.querySelectorAll('#volMainTable tbody tr').length,
-            casos:Array.from(document.querySelectorAll('#volMainTable tbody tr')).reduce((a,r)=>a+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0),
-            total:window.__IR_INLINE_PAYLOAD.VOL.series.vix.filter(x=>new Set(window.__IR_INLINE_PAYLOAD.SPX.daily_price_series.map(r=>r.date)).has(x.date)).length
-        })""")
+        deciles=page.evaluate("""() => {
+            const payload=window.__IR_INLINE_PAYLOAD,precios=new Set(payload.SPX.daily_price_series.map(r=>r.date));
+            return {
+                filas:document.querySelectorAll('#volMainTable tbody tr').length,
+                casos:Array.from(document.querySelectorAll('#volMainTable tbody tr')).reduce((a,r)=>a+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0),
+                total:payload.VOL.series.vix.filter(x=>precios.has(x.date)).length
+            };
+        }""")
         self.assertGreaterEqual(deciles["filas"],8,deciles)
         self.assertLessEqual(deciles["filas"],10,deciles)
         self.assertEqual(deciles["casos"],deciles["total"],deciles)
