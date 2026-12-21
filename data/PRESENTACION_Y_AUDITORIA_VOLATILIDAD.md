@@ -16,11 +16,16 @@ La fecha de observación debe existir en el calendario diario de precios del ín
 - La hipótesis de retención del 35% se aplica a distribuciones, no a la variación de precio.
 - No se completa ni interpola un horizonte que todavía no alcanzó su fecha final. Cada promedio usa solo los retornos observados y completos.
 
-## Umbrales y resúmenes
+## Umbral único y dinámico
 
-Para un umbral X, elevada significa cierre >= X y baja, cierre < X. El diferencial es media elevada menos media baja. Los umbrales fijos son 20, 30, 40, 50, 60, 70 y 80. Los tramos excluyentes son <15, 15–20, 20–30, 30–40, 40–50, 50–60, 60–70, 70–80 y >=80.
+La pantalla no enumera una grilla de umbrales ni episodios individuales. El usuario selecciona VIX o VXO y define un único umbral. Al abrir con VIX, el valor inicial se toma del último cierre disponible del VIX, redondeado al entero más cercano. Puede editarse manualmente y el botón de retorno restaura el valor actual.
 
-La media diaria pondera todos los cierres elegibles. Para el control de concentración, un episodio nuevo comienza cuando hay al menos 63 ruedas entre cierres elegibles; el promedio por episodio asigna el mismo peso a la primera observación de cada episodio. Esto reduce la dominancia de crisis largas, pero no elimina la dependencia ni convierte los retornos superpuestos en observaciones independientes. La mediana, porcentaje positivo, peor retorno, n y episodios acompañan la media.
+- Volatilidad elevada: cierre igual o superior al umbral.
+- Volatilidad baja: cierre inferior al umbral.
+- La tabla compara los promedios del retorno futuro neto en ambos grupos para cada horizonte y muestra el diferencial.
+- El gráfico presenta la diferencia entre esos promedios; no muestra umbrales fijos ni episodios individuales.
+- El recuento n corresponde a observaciones con horizonte completo. Las ventanas futuras se superponen, por lo que no son observaciones independientes.
+
 
 ## Limitaciones
 
