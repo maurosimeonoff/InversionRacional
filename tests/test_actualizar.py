@@ -3705,7 +3705,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('cron: "45 21 * * *"', workflow)
         self.assertIn('cron: "15 3 * * *"', workflow)
         self.assertIn('cron: "15 9 * * *"', workflow)
-        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 0 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 5 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
@@ -5297,7 +5297,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         ruta_workflow = os.path.join(os.path.dirname(app.__file__), ".github", "workflows", "actualizar.yml")
         with open(ruta_workflow, encoding="utf-8") as archivo:
             workflow = archivo.read()
-        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 0 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 5 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
 
     def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
