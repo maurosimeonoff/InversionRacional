@@ -90,6 +90,7 @@ jobs:
           casos = {
               CarteraInterfazTests: (
                   "test_cartera_consolidado_izquierda_y_grafico_ponderacion_derecha",
+                  "test_concentracion_usa_posiciones_y_muestra_quince_por_defecto",
                   "test_simbolos_privados_y_enlaces_ir_en_ponderacion",
                   "test_botones_consolidado_fijan_nivel_y_limpian_el_detalle",
                   "test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas",
