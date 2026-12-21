@@ -30,7 +30,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
 # Eficiencia: descargas en paralelo, un solo navegador, sin recálculo en Python al mover selectores, JSON mínimo, tabla completa solo al abrirla.
 # Espaciado transversal: retícula de 8 px (≈2 mm) entre paneles, gráficos y tablas; mismo criterio en futuras pantallas.
-# Publicación: GitHub Pages desde /docs; los datos se actualizan a las 18:30 y la interfaz puede publicarse por separado desde el último caché validado. Salida siempre en
+# Publicación: GitHub Pages desde /docs; actualización diaria a las 18:45, con reintentos a las 00:15 y 06:15 (Buenos Aires). Salida siempre en
 #           modo nocturno de alto contraste (negro, grises, violeta corporativo y tipografía Inter),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
@@ -874,7 +874,7 @@ async def traer():
     qqq, qqq_err = r[1], ""
     if isinstance(qqq, Exception):
         qqq_err, qqq = str(qqq), None
-        print(f"QQQ (Invesco): no hubo una captura oficial vigente; se intentará conservar la última publicación validada: {qqq_err}")
+        print(f"QQQ (Invesco): no hubo una captura oficial vigente; se rechaza la publicación para no usar datos anteriores: {qqq_err}")
     sector_map = {} if isinstance(r[4], Exception) else r[4]
     if isinstance(r[4], Exception): print(f"Select Sector SPDR no disponible; se usa fuente secundaria: {r[4]}")
     return dict(spy=r[0], qqq=qqq, qqq_err=qqq_err, brk=r[2], subs=None if isinstance(r[3], Exception) else r[3], subs_err=str(r[3]) if isinstance(r[3], Exception) else "", sector_map=sector_map)
@@ -11422,8 +11422,8 @@ async def construir():
     B = proc_brk(*raw["brk"], balance=balance_oficial)
     posiciones_japon = cargar_posiciones_brk_japon()
     tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
-    # SPY exige una captura actual de State Street. QQQ puede usar el último dato oficial
-    # publicado solo ante fallo y hasta dos ruedas de desfase; cada corrida vuelve a intentarlo.
+    # SPY y QQQ se validan por separado contra su última fecha oficial disponible.
+    # Ninguno reutiliza caché atrasado ni toma la fecha del otro fondo como referencia.
     validar_vigencia_holdings(S["fecha"], "SPY · State Street", max_sesiones=0)
     cotizaciones_japon = await tarea_cotizaciones_japon
     B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
@@ -11567,7 +11567,7 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         except Exception as e:
             clear_output(wait=True); display(HTML(f'<div style="font-family:sans-serif;color:#b91c1c;padding:12px;border:1px solid #fecaca;border-radius:8px"><b>Error:</b> {e}</div>')); return
         clear_output(wait=True); display(HTML(frag))
-        display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (se actualiza sola todos los días a las 18:30): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
+        display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (18:45; reintentos 00:15 y 06:15, hora de Buenos Aires): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
     else:
         if "--backfill-factset" in sys.argv:
             try:
