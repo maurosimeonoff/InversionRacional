@@ -321,7 +321,7 @@ def spy_bytes():
                 return None, f"{nombre}: HTTP {respuesta.status_code} o archivo inválido"
             datos = proc_spy(respuesta.content)
             fecha = datos["fecha"]
-            validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=0)
+            validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=1)
             bruto = validar_cierre_spy(datos, f"SPY · {nombre}")
             return (fecha, respuesta.content, nombre, bruto), None
         except Exception as exc:
