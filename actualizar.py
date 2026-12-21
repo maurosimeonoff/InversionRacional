@@ -6239,7 +6239,7 @@ function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BR
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
 function aplicarPosiciones(valor){
- const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
+ const filas=(renderDetalle(calc())?.filas||[]).filter(r=>!r.ajuste).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
  const max=Math.max(1,filas.length),anterior=posiciones;
  posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||15)));
  if(posiciones!==anterior)marcarCarteraDirty();
@@ -6248,8 +6248,9 @@ function aplicarPosiciones(valor){
 $('topN').oninput=e=>aplicarPosiciones(e.target.value);
 $('topNRange').oninput=e=>aplicarPosiciones(e.target.value);
 function aplicarCobertura(objetivo){
- const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
- const total=filas.reduce((a,r)=>a+r.T,0);objetivo=Math.max(1,Math.min(100,Math.round(Number(objetivo)||1)));
+ const todas=renderDetalle(calc())?.filas||[];
+ const filas=todas.filter(r=>!r.ajuste).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
+ const total=todas.reduce((a,r)=>a+r.T,0);objetivo=Math.max(1,Math.min(100,Math.round(Number(objetivo)||1)));
  let suma=0,n=0;
  for(const r of filas){suma+=r.T;n++;if(total>0&&100*suma/total>=objetivo)break;}
  const anterior=posiciones;
