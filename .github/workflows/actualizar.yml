@@ -127,6 +127,7 @@ jobs:
                   "test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso",
                   "test_validar_historico_volatilidad_exige_historia_completa_y_vix_reciente",
                   "test_parsea_archivos_historicos_vxo_de_cboe",
+                  "test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap",
                   "test_respaldo_qqq_reconstruye_cache_oficial_y_rechaza_mas_de_dos_ruedas",
               ),
           }
