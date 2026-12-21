@@ -5407,9 +5407,9 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
         source = leer_fuente_actualizar()
         self.assertIn("Math.round(ultimaVIX.value)", source)
-        self.assertIn("volMuestraGrupo(volMuestras,v=>v>=u,h.n)", source)
-        self.assertIn("volMuestraGrupo(volMuestras,v=>v<u,h.n)", source)
-        self.assertIn("const sobre=serie.filter(r=>Number(r.value)>=u).length", source)
+        self.assertIn("volMuestraGrupo(volMuestras,v=>volVIXElevado(v,u),h.n)", source)
+        self.assertIn("volMuestraGrupo(volMuestras,v=>!volVIXElevado(v,u),h.n)", source)
+        self.assertIn("const conteo=serie.filter(r=>volVIXElevado(r.value,u)).length", source)
         self.assertIn('id="volThreshold"', source)
         self.assertNotIn("#volHeatmap", source)
         self.assertNotIn("VOL_TRAMOS", source)
