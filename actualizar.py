@@ -21,7 +21,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Gráficos: Ponderación (posiciones principales configurables + resto, barras verticales y acumulado) y Consolidado.
 #           Ponderación ordena todos los activos por exposición final; el selector permite ajustar cuántas posiciones se muestran. Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
-#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias netas de hasta 1% se exponen con signo como ajuste no desglosado; "Privados" =
+#           doble clase por símbolo canónico; no se reescalan fuentes; diferencias netas de hasta 1% quedan como control interno y nunca como posición visible en Ponderación; "Privados" =
 #           valor implícito de mercado: capitalización − posiciones públicas − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
 # Datos:    SPY y BRK no usan valores estáticos. QQQ puede conservar la última captura oficial validada solo si tiene hasta dos ruedas de antigüedad; se informa el fallo y se reintenta.
 #           SPY: rutas regionales oficiales de State Street; se elige la fecha efectiva más reciente. QQQ: API, All Holdings y CSV de Invesco se comparan;; BRK: CNBC (se reabre la
@@ -11959,7 +11959,7 @@ async def construir():
             f"una ponderación válida de la cartera.</li>"
         )
     criterios = ("<ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li>"
-        "<li><b>SPY:</b> cada peso diario de State Street se conserva; si el total se desvía hasta 1% de 100%, se muestra un «Ajuste neto no desglosado» con signo. No se reescalan posiciones.</li>"
+        "<li><b>SPY:</b> cada peso diario publicado por State Street se conserva sin reescalarlo. Las diferencias de suma dentro de la tolerancia quedan como control interno de conciliación y no se muestran como posiciones en Ponderación.</li>"
         "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
         "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
