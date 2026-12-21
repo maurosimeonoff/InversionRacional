@@ -5282,6 +5282,26 @@ class VigenciaHoldingsTests(unittest.TestCase):
 
 
 
+    def test_parsea_archivos_historicos_vxo_de_cboe(self):
+        fechas_csv = pd.bdate_range("2004-01-02", periods=101)
+        csv = "DATE,OPEN,HIGH,LOW,CLOSE\n" + "\n".join(
+            f"{f.month}/{f.day}/{f.year},20,21,19,{20 + i / 100}" for i, f in enumerate(fechas_csv)
+        )
+        filas_csv = app._parsear_historico_volatilidad(csv, "vxo")
+        self.assertEqual(filas_csv[0]["date"], "2004-01-02")
+        self.assertEqual(len(filas_csv), 101)
+
+        fechas_xls = pd.bdate_range("1986-01-02", periods=101)
+        tabla_xls = pd.DataFrame([["Date", "VXO"]] + [
+            [f.to_pydatetime(), 20 + i / 100] for i, f in enumerate(fechas_xls)
+        ])
+        with patch.object(app.pd, "read_excel", return_value=tabla_xls):
+            filas_xls = app._parsear_archivo_vxo(b"archivo-xls-simulado")
+        self.assertEqual(filas_xls[0]["date"], "1986-01-02")
+        self.assertEqual(len(filas_xls), 101)
+
+
+
 class SonidoBienvenidaTests(unittest.TestCase):
     def test_sonido_se_solicita_al_iniciar_guino_y_no_queda_pendiente(self):
         source = leer_fuente_actualizar()
