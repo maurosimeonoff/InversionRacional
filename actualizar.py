@@ -811,10 +811,17 @@ async def qqq_total(nav, loop):
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
         fecha_web, tabla_web, _ = web
+        fecha_visible_web = tabla_web.attrs.get("fecha_web") if hasattr(tabla_web, "attrs") else None
         fecha_api_web = tabla_web.attrs.get("fecha_api") if hasattr(tabla_web, "attrs") else None
-        if fecha_api_web == fecha_web:
-            fecha, tabla, fuente = fecha_web, tabla_web, "All Holdings · web oficial"
+        if not fecha_visible_web:
+            raise RuntimeError(
+                "La página de Invesco no expuso una fecha visible de holdings; "
+                "no se sustituye por effectiveDate de la API."
+            )
+        if fecha_visible_web == fecha_web and fecha_api_web == fecha_visible_web:
+            fecha, tabla, fuente = fecha_visible_web, tabla_web, "All Holdings · web oficial"
         else:
+            fecha_web = fecha_visible_web
             coincidentes = [x for x in validos if x[2] != "All Holdings · web oficial" and x[0] == fecha_web]
             if not coincidentes:
                 raise RuntimeError(
