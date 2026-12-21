@@ -72,7 +72,7 @@ class CarteraInterfazTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn("textposition:'outside'", source)
         self.assertIn("grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)", source)
-        self.assertIn("text-decoration:none!important", source)
+        self.assertIn("n.style.fill='#E2C3FF'", source)
         self.assertIn("--ir-space:8px", source)
         self.assertIn("#w .pages{padding:8px!important;height:100%!important", source)
         self.assertIn("#w #p6 #spxCombined{flex:0 0 auto!important;height:auto!important", source)

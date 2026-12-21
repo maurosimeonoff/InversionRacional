@@ -2080,7 +2080,7 @@ def proc_brk(htmls, cuerpo, balance=None):
         return " Líneas halladas en la página: " + (" || ".join(ls) if ls else "ninguna con 'cash' o 'capitalization'") + "."
     # Esta pasada preliminar valida la tabla completa de CNBC mientras el balance
     # oficial se descarga en paralelo. No se usa el efectivo publicado por CNBC.
-    m2 = re.search(r"Berkshire Market Capitali[sz]ation:?[^\\$]{0,40}\\$\\s*([\\d,]+(?:\\.\\d+)?)\\s*(?:" + UN + r")?", cuerpo, re.I)
+    m2 = re.search(r"Berkshire Market Capitali[sz]ation:?[^\$]{0,40}\$\s*([\d,]+(?:\.\d+)?)\s*(?:" + UN + r")?", cuerpo, re.I)
     if not m2: raise RuntimeError("no se pudo leer la capitalización de mercado de Berkshire en CNBC." + diag())
     cap = float(m2.group(1).replace(",", "")) * esc[(m2.group(2) or "").lower()] if m2.group(2) else float(m2.group(1).replace(",", ""))
     # fechas de las posiciones: 13F base y excepciones con fecha propia, tal como las informa CNBC
