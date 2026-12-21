@@ -1453,6 +1453,33 @@ class ProcesamientoQqqTests(unittest.TestCase):
         api.assert_called_once()
         csv.assert_called_once()
 
+    def test_qqq_acepta_ultima_fecha_visible_de_invesco_a_cinco_ruedas(self):
+        tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
+        tabla_web.attrs["fecha_api"] = "2026-12-11"
+        tabla_web.attrs["fecha_web"] = "2026-12-11"
+
+        async def web(_nav):
+            return tabla_web, "2026-12-11"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", return_value=("tabla api", "2026-12-12")
+        ) as api, patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=("tabla csv", "2026-12-11")
+        ) as csv:
+            tabla, fecha = asyncio.run(run())
+
+        self.assertIs(tabla, tabla_web)
+        self.assertEqual(fecha, "2026-12-11")
+        api.assert_called_once()
+        csv.assert_called_once()
+
+
     def test_qqq_rechaza_tabla_api_si_no_coincide_con_fecha_visible(self):
         tabla_api = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
 
@@ -3851,7 +3878,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         self.assertEqual(len(set(control["completed_years"] + control["pending_years"])), 48)
 
-    def test_ayuda_contextual_cubre_siete_pantallas_sin_scroll_y_sin_tab_metodologia(self):
+    def test_ayuda_contextual_cubre_seis_pantallas_sin_scroll_y_sin_tab_metodologia(self):
         source = leer_fuente_actualizar()
         self.assertNotIn('id="nav3"', source)
         self.assertNotIn('<section id="p3"', source)
@@ -3885,14 +3912,18 @@ class CacheYRiesgoTests(unittest.TestCase):
         bloque_ayuda = source[inicio_ayuda:fin_ayuda]
         for campo in ("para", "lectura", "premisas"):
             listas = re.findall(campo + r":'(<ul>.*?</ul>)'", bloque_ayuda, re.S)
-            self.assertEqual(len(listas), 7)
+            self.assertEqual(len(listas), 6)
             for lista in listas:
                 self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
         self.assertIn("Base 100 compara el crecimiento desde un inicio común.", source)
         self.assertNotIn("CAGR", source)
-        for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500", "Volatilidad", "Modelo"):
+        for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500", "Volatilidad"):
             self.assertIn("titulo:'" + screen + "'", source)
+        self.assertNotIn('id="nav7"', source)
+        self.assertNotIn('<section id="p7"', source)
+        self.assertNotIn("spxRollingToggle", source)
+        self.assertNotIn('id="volHeatmap"', source)
         self.assertIn("overflow:hidden", source)
         self.assertIn("grid-template-rows:repeat(4,max-content)", source)
         self.assertIn("grid-template-columns:minmax(0,1fr)", source)
@@ -5190,7 +5221,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         with open(app.__file__, encoding="utf-8") as archivo:
             source = archivo.read()
         self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=0)', source)
-        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=0)', source)
+        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=5)', source)
         self.assertIn('if raw.get("qqq") is None:', source)
         self.assertIn("No se publica el caché anterior", source)
         self.assertIn("SPY: rutas oficiales no disponibles o rechazadas:", source)
@@ -5229,6 +5260,25 @@ class VigenciaHoldingsTests(unittest.TestCase):
             payload["fechas"] = "<tr><td>QQQ · Invesco</td><td>08/12/26</td></tr>"
             with self.assertRaisesRegex(RuntimeError, "3 ruedas detrás"):
                 app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
+
+
+
+    def test_validar_historico_volatilidad_exige_historia_completa_y_vix_reciente(self):
+        with self.assertRaisesRegex(RuntimeError, "Histórico VIX incompleto"):
+            app.validar_historico_volatilidad({})
+
+        vix_fechas = pd.bdate_range("1990-01-02", "2026-12-18")
+        vxo_fechas = pd.bdate_range("1986-01-02", "2021-09-30")
+        vol = {"series": {
+            "vix": [{"date": f.date().isoformat(), "value": 20.0} for f in vix_fechas],
+            "vxo": [{"date": f.date().isoformat(), "value": 20.0} for f in vxo_fechas],
+        }}
+        ahora = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", ahora):
+            resumen = app.validar_historico_volatilidad(vol)
+        self.assertLessEqual(resumen["vix"]["desde"], "1990-01-09")
+        self.assertLessEqual(resumen["vxo"]["desde"], "1986-01-09")
+        self.assertEqual(resumen["vix"]["hasta"], "2026-12-18")
 
 
 
