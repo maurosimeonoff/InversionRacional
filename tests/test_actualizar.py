@@ -3705,7 +3705,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('cron: "45 21 * * *"', workflow)
         self.assertIn('cron: "15 3 * * *"', workflow)
         self.assertIn('cron: "15 9 * * *"', workflow)
-        self.assertIn('ruedas = 0 if campo == "spy_efectiva" else 5 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('ruedas = 0 if campo in ("spy_efectiva", "qqq_efectiva") else 4 if campo == "tesoro_forward" else 2', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
