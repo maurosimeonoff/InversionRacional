@@ -5652,7 +5652,10 @@ function renderDetalle(c){
 const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function conectarEnlacesPonderacion(filas){
   const el=$('g2');if(!el)return;
-  el.__irEtiquetas=new Map(filas.map(r=>[r.l==='Residual BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t,r.ir||null]));
+  el.__irEtiquetas=new Map(filas.map(r=>{
+    const url=r.ir&&(/^https?:\\/\\//.test(r.ir)||r.ir==='/InversionRacional/privados')?r.ir:null;
+    return [r.l==='Residual BRK'?'Privados':r.l==='Efectivo'?'Efectivo':r.t,url];
+  }));
   const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
     const url=el.__irEtiquetas.get(n.textContent.trim());
     if(!url)return;
