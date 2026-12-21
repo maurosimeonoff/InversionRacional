@@ -1,3 +1,5 @@
 Forzar consulta y validación de las últimas publicaciones oficiales de State Street, Invesco y Berkshire Hathaway.
 
 Validación extraordinaria 21/12/2026: volver a consultar CNBC, cantidades oficiales y precios del último cierre.
+
+Nueva ejecución: descartar respuesta QQQ previa al clic y capturar la tabla completa posterior.
