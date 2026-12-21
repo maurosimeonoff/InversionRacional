@@ -76,8 +76,10 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertNotIn("Ajuste neto SPY", source)
         self.assertNotIn("ajuste", grafico.lower())
         self.assertIn("const posicionesRows=visibleRows.filter(r=>!r.ajuste)", source)
-        self.assertIn("const scopeTotal=posicionesRows.reduce((a,r)=>a+r.T,0)", source)
+        self.assertIn("const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0)", source)
         self.assertIn("const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas;", source)
+        self.assertIn("Math.min(100,100*acumuladoActual/scopeTotal)", source)
+        self.assertIn("Math.min(100,100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal)", source)
 
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
