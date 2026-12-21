@@ -8142,7 +8142,9 @@ function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
  const diferencialCiclos=(factorRelativoCiclos-1)*100;
  const cagrEstrategia=(Math.pow(patrimonio,365.25/dias)-1)*100;
  const cagrSPY=(Math.pow(referencia,365.25/dias)-1)*100;
- return {diferencial:diferencialCiclos,diferencialRelativo:(relativo-1)*100,diferencialAcumulado:(patrimonio-referencia)*100,deltaCagrPP:cagrEstrategia-cagrSPY,cagrEstrategia,cagrSPY,
+ return {diferencial:diferencialCiclos,diferencialRelativo:(relativo-1)*100,diferencialAcumulado:(patrimonio-referencia)*100,
+  capitalInicialUSD:100,capitalFinalEstrategiaUSD:patrimonio*100,capitalFinalSPYUSD:referencia*100,
+  deltaCagrPP:cagrEstrategia-cagrSPY,cagrEstrategia,cagrSPY,
   maxDrawdownEstrategia:maxCaida(serieEstrategia),maxDrawdownSPY:maxCaida(serieSPY),
   operaciones,diasBonos,cambios,detalle,estadoFinal:estado};
 }
@@ -8156,6 +8158,13 @@ function spxFmtPatrimonio(valor){
 }
 function spxFmtPct1(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Number(valor).toFixed(1)+'%':'s/d';
+}
+function spxEtiquetaFueraMuestra(corte){
+ const periodo=String(corte?.corte||'').slice(0,4)||'s/f',r=corte?.resultado;
+ if(!r)return periodo+': s/d';
+ const ciclos=Math.max(0,Math.floor(Number(r.operaciones)||0));
+ if(ciclos<10)return periodo+': pendiente ('+ciclos+'/10 ciclos)';
+ return periodo+': '+spxFmtPatrimonio(Number(r.diferencialAcumulado))+' ('+ciclos+' ciclos)';
 }
 function spxCagr(inicio,fin,fechaInicio,fechaFin){
  const a=Number(inicio),b=Number(fin),dias=(Date.parse(fechaFin)-Date.parse(fechaInicio))/864e5;
@@ -8204,8 +8213,8 @@ function renderSPXEfficiency(){
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Δ patrimonio vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPatrimonio(x.resultado.diferencialAcumulado)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
- const delta=Number(r.diferencialAcumulado),nota='Diferencia de patrimonio final en USD por cada USD 100 iniciales; no anualizada.';
+ const fuera=SPX_OOS?SPX_OOS.map(spxEtiquetaFueraMuestra).join(' · '):'Pendiente de ejecutar Óptimo';
+ const delta=Number(r.diferencialAcumulado),nota='Capital inicial USD '+spxFmtPatrimonio(r.capitalInicialUSD)+'. Capital final: Óptimo '+spxFmtPatrimonio(r.capitalFinalEstrategiaUSD)+' · SPY '+spxFmtPatrimonio(r.capitalFinalSPYUSD)+'. Δ = capital final Óptimo menos capital final SPY; no anualizado.';
  const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
  nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPatrimonio(delta)+'</b></div>'+
