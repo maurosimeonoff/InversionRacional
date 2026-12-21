@@ -11,7 +11,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # CRITERIOS DE DISEÑO (leer antes de modificar; vigentes para cualquier mejora futura)
 # Objetivo: ponderación económica final de una cartera SPY + QQQ + BRK desarmando cada una en sus empresas (descomposición recursiva).
 # Forma:    una sola celda oculta (formulario) y una sola salida; la salida es una página HTML autosuficiente (datos embebidos, Plotly por CDN).
-# Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Residual BRK", "Resto", "Símbolo"); mayúscula solo inicial.
+# Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Privados", "Resto", "Símbolo"); mayúscula solo inicial.
 # Números: miles con coma y decimales con punto (1,234.56); conservar decimales y cifras significativas justificadas por la fuente y el contexto; evitar redondeos que oculten información o precisión ficticia.
 # Porcentajes: usar siempre "%", también para diferencias entre porcentajes y márgenes; evitar abreviaturas de puntos porcentuales en textos, gráficos, ejes o ayudas.
 # Unidades: declarar base y unidad una sola vez; evitar sufijos redundantes (por ejemplo, "x" en múltiplos). Fechas visibles: dd/mm/aaaa; ISO queda para datos y trazabilidad.
@@ -5567,7 +5567,7 @@ function seleccionarFuenteMacro(etiqueta){
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
   for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[D.t[i]]||null,S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Residual implícito de BRK',sector:'Residual BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Negocios privados implícitos de BRK',sector:'Residual BRK',ir:'/InversionRacional/privados',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -11443,7 +11443,7 @@ async def construir():
         "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
         "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
-        "<li><b>Residual implícito de BRK:</b> capitalización bursátil menos el valor de las posiciones públicas y la liquidez neta a la fecha de referencia. Es un cálculo por diferencia; no constituye una evaluación ni una valuación independiente de los negocios privados.</li>"
+        "<li><b>Privados implícitos de BRK:</b> capitalización bursátil menos el valor de las posiciones públicas y la liquidez neta a la fecha de referencia. Es un cálculo por diferencia; no constituye una evaluación ni una valuación independiente de los negocios privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
         "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario; el remanente se resume como resto. Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
