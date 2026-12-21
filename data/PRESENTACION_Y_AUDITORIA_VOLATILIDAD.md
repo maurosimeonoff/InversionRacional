@@ -27,6 +27,10 @@ El usuario define un único umbral para VIX. Al abrir la pantalla, el valor inic
 - El gráfico presenta la diferencia entre esos promedios; no muestra umbrales fijos ni episodios individuales.
 - El recuento n corresponde a observaciones con horizonte completo. Las ventanas futuras se superponen, por lo que no son observaciones independientes.
 
+## Frecuencia del umbral
+
+Junto al gráfico se informa la cantidad y el porcentaje de cierres VIX iguales o superiores al umbral elegido. El denominador es el total de cierres VIX válidos disponibles en toda la serie histórica, no la submuestra de fechas cuyo retorno futuro ya completó cada horizonte. Por ejemplo, `VIX ≥ 50: 0.8% de los cierres (75/9,341)`. El recuento y el porcentaje se recalculan al modificar el umbral.
+
 ## Limitaciones
 
 - Antes de 1993, el componente diario por dividendos es una aproximación basada en el rendimiento mensual Shiller y su prorrateo por rueda.
