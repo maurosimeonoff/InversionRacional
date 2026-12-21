@@ -2177,6 +2177,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn(datos["frecuencia"]+"%",datos["share"])
         self.assertIn("del tiempo observado",datos["share"])
         self.assertIn(f"{datos['valor']:.1f}",page.locator("#volLatest").inner_text())
+        page.locator("#volTableMode").select_option("threshold")
         antes=page.locator("#volMainTable").inner_text()
         page.locator("#volThreshold").fill("50")
         page.locator("#volThreshold").press("Tab")
