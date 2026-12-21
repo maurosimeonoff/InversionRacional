@@ -1820,7 +1820,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
         filas = [*posiciones, ["TOTAL", "", total]]
         return pd.DataFrame(filas, columns=["Company", "Symbol", "Value"]).to_html(index=False)
 
-    def test_reconcilia_total_y_calcula_residual_con_efectivo_neto_cnbc(self):
+    def test_reconcilia_total_y_calcula_residual_con_efectivo_neto_oficial(self):
         out = app.proc_brk([self.tabla()], self.cuerpo(), self.balance())
 
         self.assertAlmostEqual(out["dif_total"], 0.5)
@@ -1860,7 +1860,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
             "Berkshire Market Capitalization: $200,000,000,000\n"
             "Berkshire Cash as of November 1, 2026: $10 billion",
         )
-        out = app.proc_brk([self.tabla()], cuerpo)
+        out = app.proc_brk([self.tabla()], cuerpo, self.balance())
 
         self.assertEqual(out["cap"], 200_000_000_000)
         self.assertAlmostEqual(out["ef"], 4)
@@ -1872,30 +1872,16 @@ class ProcesamientoBrkTests(unittest.TestCase):
             "US$ 1,245.8 mil millones",
         )
 
-    def test_extrae_variacion_trimestral_del_efectivo_bruto_y_neto(self):
+    def test_efectivo_neto_no_cambia_por_texto_de_caja_de_cnbc(self):
         cuerpo = self.cuerpo().replace(
-            "Berkshire Cash as of November 1, 2026: $10 billion",
-            "Berkshire Cash as of Sep 30, 2026: $10 billion "
-            "(Up 3.3% from Jun 30, 2026)",
-        ).replace(
             "Excluding Rail Cash: $8 billion",
-            "Excluding Rail Cash and Subtracting T-Bills Payable: $9 billion "
-            "(Down 1.9% from Jun 30, 2026)",
+            "Excluding Rail Cash: $9 billion (Down 1.9% from Jun 30, 2026)",
         )
-        out = app.proc_brk([self.tabla()], cuerpo)
-
-        self.assertEqual(out["fecha_efectivo"], "2026-09-30")
-        self.assertEqual(out["cash_neto"], 9_000_000_000)
-        self.assertAlmostEqual(out["ef"], 4.5)
-        self.assertAlmostEqual(out["pv"], 45.75)
-        self.assertEqual(out["cash_cambio"], 3.3)
-        self.assertEqual(out["cash_cambio_desde"], "2026-06-30")
-        self.assertEqual(out["cash_neto_cambio"], -1.9)
-        self.assertEqual(out["cash_neto_cambio_desde"], "2026-06-30")
-        self.assertEqual(
-            app.fmt_variacion(3.3, "2026-06-30"),
-            " · +3.3% vs. 30/06/26",
-        )
+        out = app.proc_brk([self.tabla()], cuerpo, self.balance())
+        self.assertEqual(out["cash_neto"], 8_000_000_000)
+        self.assertEqual(out["cash"], 10_000_000_000)
+        self.assertIsNone(out["cash_cambio"])
+        self.assertIsNone(out["cash_neto_cambio"])
 
     def test_efectivo_neto_proviene_del_balance_y_no_de_cnbc(self):
         cuerpo = self.cuerpo().replace("Excluding Rail Cash: $8 billion\\n", "")
