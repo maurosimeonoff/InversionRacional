@@ -4934,6 +4934,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;gap:8px;flex:1 1 0!important;height:0!important;min-height:0!important;margin-top:6px;padding:8px}
 #w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #30283E;border-radius:10px;background:linear-gradient(150deg,#171321,#100D17);padding:8px}
 #w #p1 .cartera-grid .graph-head,#w #p1 .cartera-grid .weight-head{flex:0 0 auto;min-width:0}
+#w #p1 .cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important;line-height:1.3!important;color:#A69DB4!important}
 #w #p1 .cartera-grid #g3{flex:1 1 0!important;width:100%;height:0!important;min-height:0!important;min-width:0;max-width:100%;overflow:hidden}
 #w #p1 .weight-table-wrap{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
 #w #p1 #weightTable{width:100%;min-width:490px;table-layout:fixed;border-collapse:collapse;color:#F5F1FA;font-size:11px;font-variant-numeric:tabular-nums}
@@ -5730,11 +5731,10 @@ function render(){
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10)),visibles=visibleRows.slice(0,cantidad),resto=visibleRows.slice(cantidad);
   const pesoSeleccionado=visibles.reduce((a,r)=>a+r.T,0);
   const concentracion=scopeTotal>0?fmtN(100*pesoSeleccionado/scopeTotal,0)+'%':'0%';
-  const referenciaConcentracion=industryDrill?'de la industria':sectorDrill?'del sector':'de la cartera';
   const porcentajeActivos=visibleRows.length?Math.round(100*cantidad/visibleRows.length):0;
   $('s2').textContent=!visibleRows.length
-    ?'No hay activos para la selección actual.'
-    :'El '+porcentajeActivos+'% de los activos concentra el '+concentracion+' '+referenciaConcentracion+'.';
+    ?'No hay posiciones para la selección actual.'
+    :'El '+porcentajeActivos+'% de las posiciones ('+cantidad+' de '+visibleRows.length+') pondera el '+concentracion+' del peso de la cartera.';
   $('topN').max=String(maxPosiciones);$('topN').value=String(cantidad);$('topNRange').max=String(maxPosiciones);$('topNRange').value=String(cantidad);
   const cobertura=scopeTotal>0?100*visibles.reduce((a,r)=>a+r.T,0)/scopeTotal:0;
   const coberturaEntera=Math.max(1,Math.min(100,Math.round(cobertura)));
