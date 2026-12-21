@@ -2477,44 +2477,30 @@ def procesar_resultados_brk(texto, trimestre, anio, fuente):
 
 def procesar_balance_brk(texto, trimestre, anio, fuente):
     """Obtiene caja y T-Bills del balance oficial; excluye Rail y netea compras pendientes."""
-    candidatos=list(re.finditer(r"CONSOLIDATED\\s+BALANCE\\s+SHEETS",texto,re.I))
+    candidatos=list(re.finditer(r"CONSOLIDATED\s+BALANCE\s+SHEETS",texto,re.I))
     if not candidatos:
         raise RuntimeError("Berkshire: el informe oficial no contiene Consolidated Balance Sheets.")
     bloque=None
-    patron_earnings=re.compile(r"CONSOLIDATED\\s+STATEMENTS\\s+OF\\s+EARNINGS",re.I)
+    patron_earnings=re.compile(r"CONSOLIDATED\s+STATEMENTS\s+OF\s+EARNINGS",re.I)
+    patron_cash=r"Cash\s+and\s+cash\s+equivalents\s*\*?\s*\$?\s*([\d,]+)\s*\$?\s*([\d,]+)"
+    patron_tbills=r"Short[- ]term\s+investments\s+in\s+U\.\s*S\.\s+Treasury\s+Bills\s*\*?\*?\s*\$?\s*([\d,]+)"
+    patron_payable=r"Payable\s+for\s+purchases\s+of\s+U\.\s*S\.\s+Treasury\s+Bills\s*\$?\s*([\d,]+)"
     for inicio in candidatos:
         fin=patron_earnings.search(texto,inicio.end())
-        if not fin: continue
+        if not fin:
+            continue
         prueba=texto[inicio.end():fin.start()]
-        cash_rows=list(re.finditer(
-            r"Cash\\s+and\\s+cash\\s+equivalents\\s*\\*?\\s*\\$?\\s*([\\d,]+)\\s*\\$?\\s*([\\d,]+)",
-            prueba,re.I
-        ))
-        tbills=re.search(
-            r"Short[- ]term\\s+investments\\s+in\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\*?\\*?\\s*\\$?\\s*([\\d,]+)",
-            prueba,re.I
-        )
-        payable=re.search(
-            r"Payable\\s+for\\s+purchases\\s+of\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\$?\\s*([\\d,]+)",
-            prueba,re.I
-        )
+        cash_rows=list(re.finditer(patron_cash,prueba,re.I))
+        tbills=re.search(patron_tbills,prueba,re.I)
+        payable=re.search(patron_payable,prueba,re.I)
         if len(cash_rows)>=2 and tbills and payable:
             bloque=prueba
             break
     if bloque is None:
         raise RuntimeError("Berkshire: el balance oficial no permite identificar caja de Insurance and Other, caja de Rail, T-Bills y compras pendientes.")
-    cash_rows=list(re.finditer(
-        r"Cash\\s+and\\s+cash\\s+equivalents\\s*\\*?\\s*\\$?\\s*([\\d,]+)\\s*\\$?\\s*([\\d,]+)",
-        bloque,re.I
-    ))
-    tbills=re.search(
-        r"Short[- ]term\\s+investments\\s+in\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\*?\\*?\\s*\\$?\\s*([\\d,]+)",
-        bloque,re.I
-    )
-    payable=re.search(
-        r"Payable\\s+for\\s+purchases\\s+of\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\$?\\s*([\\d,]+)",
-        bloque,re.I
-    )
+    cash_rows=list(re.finditer(patron_cash,bloque,re.I))
+    tbills=re.search(patron_tbills,bloque,re.I)
+    payable=re.search(patron_payable,bloque,re.I)
     a_millones=lambda token: float(token.replace(",",""))*1_000_000
     efectivo_insurance=a_millones(cash_rows[0].group(1))
     efectivo_rail=a_millones(cash_rows[1].group(1))
@@ -2542,7 +2528,7 @@ def validar_balance_brk(balance):
     requeridos=("fecha","efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto","fuente")
     if any(k not in balance for k in requeridos):
         raise RuntimeError("BRK: el balance oficial está incompleto.")
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",str(balance.get("fecha",""))):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance.get("fecha",""))):
         raise RuntimeError("BRK: fecha del balance oficial inválida.")
     numeros=[float(balance[k]) for k in requeridos[1:7]]
     if not np.isfinite(numeros).all() or min(numeros)<0:
@@ -2555,7 +2541,6 @@ def validar_balance_brk(balance):
             or not str(balance.get("fuente","")).startswith("https://www.berkshirehathaway.com/")):
         raise RuntimeError("BRK: los importes o la fuente del balance oficial no concilian.")
     return balance
-
 
 def armar(S, Q, B, subs, subs_err, sectores=None):
     def fuente(datos, clave):
