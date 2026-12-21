@@ -5552,7 +5552,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria. **Pesos SPY:** se conservan los pesos diarios publicados; si la suma difiere de 100% hasta 1%, la diferencia se muestra como «Ajuste neto SPY» con signo, sin reescalar posiciones. Desvíos mayores rechazan la fuente.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. Privados se calcula por diferencia entre la capitalización bursátil de BRK y el valor de mercado de sus posiciones públicas más el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria. **Pesos SPY:** se conservan los pesos publicados y no se reescalan. Las pequeñas diferencias técnicas de suma dentro de la tolerancia no se presentan como posiciones ni contaminan el gráfico de Ponderación; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -5898,7 +5898,7 @@ function calc(){
   for(let i=0;i<D.t.length;i++){
     const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B,clave=D.t[i];
     if(clave==='__SPY_AJUSTE_NETO_NO_DESGLOSADO'){
-      if(Math.abs(T)>1e-10)ajuste={t:clave,l:'Ajuste neto SPY',n:D.n[i],sector:'No aplica',industria:'—',ir:null,S:S,Q:Q,B:B,T:T,ajuste:true};
+      if(Math.abs(T)>1e-10)ajuste={t:clave,l:'Diferencia técnica',n:D.n[i],sector:'No aplica',industria:'—',ir:null,S:S,Q:Q,B:B,T:T,ajuste:true};
       continue;
     }
     if(T>1e-10)R.push({t:clave,l:clave,n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',industria:D.industria?.[i]||'—',ir:D.ir?.[clave]||null,S:S,Q:Q,B:B,T:T});
@@ -5980,7 +5980,7 @@ function conectarEnlacesPonderacion(filas){
   const el=$('g2');if(!el)return;
   el.__irEtiquetas=new Map(filas.map(r=>{
     const url=r.ir&&(r.ir.startsWith('https://')||r.ir.startsWith('http://')||r.ir==='/InversionRacional/privados')?r.ir:null;
-    const etiqueta=r.ajuste?'Ajuste neto SPY':r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
+    const etiqueta=r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t;
     return [etiqueta,url];
   }));
   const aplicar=()=>el.querySelectorAll('.xtick text').forEach(n=>{
@@ -6009,7 +6009,7 @@ function conectarEnlacesPonderacion(filas){
   aplicar();
 }
 function renderBarrasPonderacion(visibles,scopeTotal){
-  const etiquetas=visibles.map(r=>r.ajuste?'Ajuste neto SPY':r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
+  const etiquetas=visibles.map(r=>r.l==='Privados'?'Privados':r.l==='Efectivo'?'Efectivo':r.t);
   const detalleActivo=visibles.map(r=>[r.n,valorTotal(r)]),acumulado=[];
   let acumuladoActual=0;
   visibles.forEach(r=>{
@@ -6074,7 +6074,7 @@ function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
   const visibleRows=(detalle?.filas||scopeRows).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
-  const posicionesRows=visibleRows.filter(r=>!r.ajuste),ajusteRows=visibleRows.filter(r=>r.ajuste);
+  const posicionesRows=visibleRows.filter(r=>!r.ajuste);
   const ov=posicionesRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
   const nivelActivo=industryDrill?'industria':sectorDrill?'sector':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
@@ -6085,10 +6085,10 @@ function render(){
   });
   $('st').innerHTML=(filtrosDetalle.industria?'<span class="header-meta">Industria: '+escHtml(filtrosDetalle.industria)+'</span><span class="header-sep"> · </span>':sectorDrill?'<span class="header-meta">Sector: '+escHtml(sectorDrill)+'</span><span class="header-sep"> · </span>':'<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span>')+'<span class="header-meta">'+posicionesRows.length+' activos · '+ov+' con solapamiento</span>';
   $('weightTitle').textContent=industryDrill?'Acciones · '+industryDrill:sectorDrill?'Empresas · '+sectorDrill:'Ponderación';
-  const scopeTotal=visibleRows.reduce((a,r)=>a+r.T,0);
+  const scopeTotal=posicionesRows.reduce((a,r)=>a+r.T,0);
   const maxPosiciones=Math.max(1,posicionesRows.length);
   const cantidad=Math.min(maxPosiciones,Math.max(1,Math.round(posiciones)||10));
-  const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas.concat(ajusteRows),resto=posicionesRows.slice(cantidad);
+  const seleccionadas=posicionesRows.slice(0,cantidad),visibles=seleccionadas;
   const pesoSeleccionado=seleccionadas.reduce((a,r)=>a+r.T,0);
   const concentracion=scopeTotal>0?fmtN(100*pesoSeleccionado/scopeTotal,0)+'%':'0%';
   const porcentajeActivos=posicionesRows.length?Math.round(100*cantidad/posicionesRows.length):0;
