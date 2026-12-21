@@ -8198,7 +8198,7 @@ function renderSPXEfficiency(){
  const delta=Number(r.diferencialAcumulado),nota='Diferencia de patrimonio final en USD por cada USD 100 iniciales; no anualizada.';
  const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
- nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'"'+spxFmtPatrimonio(delta)+'</b></div>'+
+ nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPatrimonio(delta)+'</b></div>'+
   '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
   '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
   '<div class="spx-oos" title="Cada corte reoptimiza solo con datos anteriores"><span>Fuera de muestra · Δ patrimonio</span><b>'+fuera+'</b></div>'+muestra;
