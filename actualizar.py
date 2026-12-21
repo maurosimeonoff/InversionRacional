@@ -7064,9 +7064,8 @@ function drawC(){
   const a2=st.a2;
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
-    ?'Un cierre: sin variación entre fechas.'
-    :(esPrueba?'Prueba '+(100-Number(C.trainPct))+'% · ':resultado?.inSample?'Dentro de muestra · ':Number(C.trainPct)===0?'Período completo · ':'Rango · ')
-      +fd(a2)+'–'+fd(cb)+(st.dias>=30?' · '+(st.dias/365.25).toFixed(1)+' años':'');
+    ?'Un cierre seleccionado'
+    :fd(a2)+'–'+fd(cb);
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
