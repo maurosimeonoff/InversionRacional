@@ -83,10 +83,22 @@ jobs:
           import sys
           import unittest
           sys.path.insert(0, "tests")
-          from test_actualizar import GananciasSP500Tests, ProcesamientoQqqTests, ProcesamientoSpyTests, ConsolidacionTests, VigenciaHoldingsTests
+          from test_actualizar import CarteraInterfazTests, GananciasEficienciaTests, GananciasSP500Tests, ProcesamientoQqqTests, ProcesamientoSpyTests, ConsolidacionTests, VigenciaHoldingsTests\n          from test_modelo_brecha import PantallaModeloRetiradaTests
 
           suite = unittest.TestSuite()
           casos = {
+              CarteraInterfazTests: (
+                  "test_cartera_consolidado_izquierda_y_grafico_ponderacion_derecha",
+                  "test_simbolos_privados_y_enlaces_ir_en_ponderacion",
+                  "test_botones_consolidado_fijan_nivel_y_limpian_el_detalle",
+                  "test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas",
+                  "test_consolidado_no_cambia_de_nivel_automaticamente",
+              ),
+              GananciasEficienciaTests: (
+                  "test_script_ganancias_compila_sin_errores_sintacticos",
+                  "test_optimo_busca_conjuntamente_brecha_semanas_y_umbral_de_variacion",
+                  "test_ganancias_muestra_comparacion_compuesta_neta_de_friccion",
+              ),
               GananciasSP500Tests: (
                   "test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno",
                   "test_parser_factset_reconoce_el_informe_semanal_del_11_12_2026",
@@ -119,6 +131,10 @@ jobs:
           }
           for clase, nombres in casos.items():
               suite.addTests(clase(nombre) for nombre in nombres)
+          suite.addTests(PantallaModeloRetiradaTests(nombre) for nombre in (
+              "test_no_quedan_panel_navegacion_ni_ruta_modelo",
+              "test_volatilidad_conserva_su_panel_y_ruta",
+          ))
           resultado = unittest.TextTestRunner(verbosity=2).run(suite)
           raise SystemExit(0 if resultado.wasSuccessful() else 1)
           PY
