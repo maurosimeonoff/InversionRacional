@@ -405,8 +405,14 @@ async def qqq_web(nav):
                     return tabla, fecha_web
                 return tabla, fecha_api
             await pg.wait_for_timeout(500)
+        # Aunque la tabla completa no responda, la página puede haber publicado
+        # su fecha visible. Se devuelve sin tabla para combinarla con la API oficial.
+        texto = await pg.locator("body").inner_text()
+        fecha_web = fecha_qqq_publicada(texto)
+        if fecha_web:
+            return None, fecha_web
         detalle = "; ".join(dict.fromkeys(errores[-8:]))
-        raise RuntimeError("Invesco no entregó la tabla completa tras pulsar 'See all holdings'"
+        raise RuntimeError("Invesco no entregó tabla completa ni fecha visible de holdings"
                            + (f": {detalle}" if detalle else "."))
     finally:
         await ctx.close()
@@ -772,7 +778,7 @@ async def qqq_total(nav, loop):
         ("CSV oficial", loop.run_in_executor(None, qqq_csv)),
     )
     respuestas = await asyncio.gather(*(tarea for _, tarea in tareas), return_exceptions=True)
-    validos, errores = [], []
+    validos, errores, fechas_web = [], [], []
     for (nombre, _), respuesta in zip(tareas, respuestas):
         if isinstance(respuesta, Exception):
             errores.append(f"{nombre}: {type(respuesta).__name__}: {respuesta}")
@@ -780,6 +786,9 @@ async def qqq_total(nav, loop):
         try:
             tabla, fecha = respuesta
             validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=0)
+            if nombre == "All Holdings · web oficial" and tabla is None:
+                fechas_web.append(fecha)
+                continue
             validos.append((fecha, tabla, nombre))
         except Exception as exc:
             errores.append(f"{nombre}: {type(exc).__name__}: {exc}")
@@ -797,10 +806,20 @@ async def qqq_total(nav, loop):
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
 
     # La página pública de Invesco es la referencia para la fecha visible en IR.
-    # Si su captura completa está disponible, prevalece sobre la fecha técnica de la API.
+    # Si solo carga la fecha, se combina con la tabla completa de la API oficial.
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
-    fecha, tabla, fuente = web if web else max(validos, key=lambda x: x[0])
+    if web:
+        fecha, tabla, fuente = web
+    elif fechas_web:
+        fecha_api, tabla, fuente = max(validos, key=lambda x: x[0])
+        tabla.attrs["fecha_api"] = fecha_api
+        fecha = max(fechas_web)
+        fuente = f"{fuente} · fecha visible Invesco"
+    else:
+        fecha, tabla, fuente = max(validos, key=lambda x: x[0])
     comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
+    if fechas_web:
+        comparacion += ", fecha visible Invesco: " + ", ".join(fechas_web)
     print(f"QQQ: se selecciona {fuente}, al {fecha}; fuentes oficiales comparadas: {comparacion}.")
     if errores:
         print("QQQ: fuentes oficiales no disponibles o rechazadas: " + " | ".join(errores))
