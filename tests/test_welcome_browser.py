@@ -2152,16 +2152,18 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout",timeout=30000)
         page.wait_for_function("() => document.querySelectorAll('#volMainTable tbody tr').length>0",timeout=30000)
         datos=page.evaluate("""() => {
-            const v=VOL.series.vix,actual=Math.round(Number(v.at(-1).value));
+            const payload=window.__IR_INLINE_PAYLOAD,v=payload.VOL.series.vix,actual=Math.round(Number(v.at(-1).value));
+            const precios=new Set(payload.SPX.daily_price_series.map(x=>x.date));
+            const muestras=v.filter(x=>precios.has(x.date));
             const elevados=v.filter(x=>Number(x.value)>=actual).length;
             return {n:v.length,actual,valor:Number(v.at(-1).value),
                 umbral:Number(document.getElementById('volThreshold').value),
-                claves:Object.keys(VOL.series),filas:document.querySelectorAll('#volMainTable tbody tr').length,
-                fechaVIX:v.at(-1).date,fechaMercado:volMercado.at(-1)?.date,
+                claves:Object.keys(payload.VOL.series),filas:document.querySelectorAll('#volMainTable tbody tr').length,
+                fechaVIX:v.at(-1).date,fechaMercado:muestras.at(-1)?.date,
                 share:document.getElementById('volThresholdShare')?.textContent||'',
                 frecuencia:(100*elevados/v.length).toFixed(0),
                 sumaCasos:Array.from(document.querySelectorAll('#volMainTable tbody tr')).reduce((a,r)=>a+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0),
-                totalMuestras:volMuestras.length,
+                totalMuestras:muestras.length,
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height};
         }""")
@@ -2185,7 +2187,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertNotEqual(antes,despues)
         self.assertIn("Diferencial",despues)
         frecuencia_50=page.evaluate("""() => {
-            const v=VOL.series.vix,total=v.length;
+            const v=window.__IR_INLINE_PAYLOAD.VOL.series.vix,total=v.length;
             const cantidad=v.filter(x=>Number(x.value)>=50).length;
             return {cantidad,porcentaje:(100*cantidad/total).toFixed(1)};
         }""")
@@ -2200,7 +2202,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         deciles=page.evaluate("""() => ({
             filas:document.querySelectorAll('#volMainTable tbody tr').length,
             casos:Array.from(document.querySelectorAll('#volMainTable tbody tr')).reduce((a,r)=>a+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0),
-            total:volMuestras.length
+            total:window.__IR_INLINE_PAYLOAD.VOL.series.vix.filter(x=>new Set(window.__IR_INLINE_PAYLOAD.SPX.daily_price_series.map(r=>r.date)).has(x.date)).length
         })""")
         self.assertGreaterEqual(deciles["filas"],8,deciles)
         self.assertLessEqual(deciles["filas"],10,deciles)
