@@ -100,6 +100,7 @@ jobs:
               ProcesamientoQqqTests: (
                   "test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion",
                   "test_qqq_compara_fuentes_oficiales_y_elige_fecha_efectiva_mas_reciente",
+                  "test_qqq_usa_fecha_visible_de_invesco_con_tabla_api_si_falla_all_holdings",
                   "test_qqq_web_abre_la_pagina_oficial_y_pulsa_see_all_holdings",
                   "test_fecha_qqq_publicada_respeta_la_fecha_visible_de_invesco",
               ),
