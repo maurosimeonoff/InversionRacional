@@ -5568,7 +5568,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Brecha de valoración, precio del índice y estrategia defensiva frente a SPY.',
     para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de referencia. Los umbrales de compra y venta son niveles absolutos.</li><li><b>Semanas</b> define el horizonte de la señal de variación del precio del índice. La leyenda activa u oculta la serie.</li></ul>',
-    lectura:'<ul><li>La línea blanca es el precio del S&amp;P 500 sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa.</li><li>La referencia horizontal acompaña el umbral de variación vigente y se oculta junto con la señal desde la leyenda. Los ejes de Brecha, variación y ganancias se mantienen separados a la derecha.</li></ul>',
+    lectura:'<ul><li>La línea blanca es el precio del S&amp;P 500 sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a la cantidad de semanas con cierre de mercado disponibles.</li><li>La referencia horizontal acompaña el umbral de variación vigente y se oculta junto con la señal desde la leyenda. Los ejes de Brecha, variación y ganancias se mantienen separados a la derecha.</li></ul>',
     premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Óptimo maximiza la diferencia de patrimonio final frente a comprar y mantener SPY, expresada en USD por cada USD 100 iniciales y sin anualizar. Busca conjuntamente umbrales absolutos de Brecha, cantidad de semanas y umbral porcentual de variación. Cada señal utiliza el último cierre semanal conocido, sin anticipación; la validación vuelve a optimizar dentro de cada muestra de entrenamiento y mide el patrimonio posterior frente a SPY y T-Bill 3M.</li></ul>'
   },
   8:{
@@ -7717,7 +7717,7 @@ function volActualizarTablaPrincipal(){
  const u=Number($('volThreshold').value),ths=VOL_HORIZONTES.map(h=>'<th>'+h.label+'</th>').join(''),altos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>volVIXElevado(v,u),h.n)),bajos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>!volVIXElevado(v,u),h.n));
  const dif=altos.map((a,i)=>({avg:a.avg!==null&&bajos[i].avg!==null?a.avg-bajos[i].avg:null,n:a.n+bajos[i].n,median:null,positive:null,worst:null,episodes:a.episodes+bajos[i].episodes,episodeAvg:a.episodeAvg!==null&&bajos[i].episodeAvg!==null?a.episodeAvg-bajos[i].episodeAvg:null}));
  $('volMainTitle').textContent=volSeriesActiva.toUpperCase()+' '+u+' · elevado frente a bajo';
- $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada ≥ '+u+'</td>'+altos.map(volCelda).join('')+'</tr><tr><td>Volatilidad baja < '+u+'</td>'+bajos.map(volCelda).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map(volCelda).join('')+'</tr></tbody>';
+ $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada > '+u+'</td>'+altos.map(volCelda).join('')+'</tr><tr><td>Volatilidad baja ≤ '+u+'</td>'+bajos.map(volCelda).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map(volCelda).join('')+'</tr></tbody>';
  volDibujarDiferencial(dif);
 }
 function volDibujarDiferencial(dif){

@@ -2255,6 +2255,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         despues=page.locator("#volMainTable").inner_text()
         self.assertNotEqual(antes,despues)
         self.assertIn("Diferencial",despues)
+        self.assertIn("Volatilidad elevada > 50",despues)
+        self.assertIn("Volatilidad baja ≤ 50",despues)
         frecuencia_50=page.evaluate("""() => {
             const v=VOL.series.vix,total=v.length;
             const cantidad=v.filter(x=>Number(x.value)>50).length;
