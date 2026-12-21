@@ -319,9 +319,11 @@ def spy_bytes():
             respuesta = sesion.get(url, headers=cabeceras, timeout=25)
             if respuesta.status_code != 200 or len(respuesta.content) <= 10000 or respuesta.content[:2] != b"PK":
                 return None, f"{nombre}: HTTP {respuesta.status_code} o archivo inválido"
-            fecha = proc_spy(respuesta.content)["fecha"]
+            datos = proc_spy(respuesta.content)
+            fecha = datos["fecha"]
             validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=0)
-            return (fecha, respuesta.content, nombre), None
+            bruto = validar_cierre_spy(datos, f"SPY · {nombre}")
+            return (fecha, respuesta.content, nombre, bruto), None
         except Exception as exc:
             return None, f"{nombre}: {type(exc).__name__}: {str(exc)[:180]}"
 
@@ -334,9 +336,9 @@ def spy_bytes():
         raise RuntimeError("State Street no entregó posiciones oficiales completas dentro de la vigencia admitida."
                            + (f" Detalle: {detalle}" if detalle else ""))
 
-    fecha, contenido, fuente = max(validos, key=lambda x: x[0])
-    comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
-    print(f"SPY: se selecciona {fuente}, al {fecha}; fuentes oficiales comparadas: {comparacion}.")
+    fecha, contenido, fuente, peso_seleccionado = max(validos, key=lambda x: x[0])
+    comparacion = ", ".join(f"{nombre}: {dia} ({bruto:.4f}%)" for dia, _, nombre, bruto in validos)
+    print(f"SPY: se selecciona {fuente}, al {fecha}, con pesos por {peso_seleccionado:.4f}%; fuentes oficiales comparadas: {comparacion}.")
     if errores:
         print("SPY: rutas oficiales no disponibles o rechazadas: " + " | ".join(errores))
     if fecha < referencia:
@@ -1827,8 +1829,41 @@ def proc_spy(b):
     raro = float(esp["Weight"].sum())
     if raro > UMBRAL_DESCONOCIDO:
         raise RuntimeError(f"SPY: {raro:.2f}% está en posiciones especiales o sin clasificar; revisión requerida.")
-    return dict(w=w, n=n, sectores=sectores, ef=float(df.loc[cash, "Weight"].sum()), raro=raro, peso_sin_tna_derivado=peso_sin_tna,
-                bruto=float(df["Weight"].sum()), fecha=fecha, lineas=len(df))
+    peso_efectivo = float(df.loc[cash, "Weight"].sum())
+    peso_dividendos = float(df.loc[dividendos, "Weight"].sum())
+    peso_posiciones = float(df.loc[~cash & ~dividendos & ~especial, "Weight"].sum())
+    diagnostico = {
+        "posiciones": peso_posiciones,
+        "efectivo": peso_efectivo,
+        "dividendos": peso_dividendos,
+        "especiales": raro,
+        "filas_control": df.loc[cash | dividendos | especial, ["Ticker", "Name", "Weight"]].to_dict("records"),
+    }
+    return dict(w=w, n=n, sectores=sectores, ef=peso_efectivo, raro=raro,
+                peso_sin_tna_derivado=peso_sin_tna, bruto=float(df["Weight"].sum()),
+                diagnostico=diagnostico, fecha=fecha, lineas=len(df))
+
+
+def validar_cierre_spy(datos, fuente):
+    """Rechaza sobreponderaciones; nunca reescala una tabla oficial para hacerla cerrar."""
+    bruto = float(datos.get("bruto", np.nan))
+    if not np.isfinite(bruto):
+        raise RuntimeError(f"{fuente}: falta una suma de pesos SPY finita.")
+    faltante = 100.0 - bruto
+    if bruto > 100.0 + 1e-6 or faltante > TOL_FUENTE + 1e-6:
+        detalle = datos.get("diagnostico", {})
+        resumen = (
+            f"posiciones={float(detalle.get('posiciones', 0)):.4f}%, "
+            f"efectivo={float(detalle.get('efectivo', 0)):.4f}%, "
+            f"dividendos={float(detalle.get('dividendos', 0)):.4f}%, "
+            f"especiales={float(detalle.get('especiales', 0)):.4f}%"
+        )
+        filas = detalle.get("filas_control", [])
+        raise RuntimeError(
+            f"{fuente}: los pesos SPY suman {bruto:.4f}%; no se reescalan. "
+            f"Desglose: {resumen}. Filas de efectivo, dividendos y especiales: {filas[:12]}"
+        )
+    return bruto
 
 def proc_qqq(df, fecha):
     requeridas = {"Ticker", "Empresa", "Tipo", "Weight"}

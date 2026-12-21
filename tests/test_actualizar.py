@@ -1170,7 +1170,20 @@ class ProcesamientoSpyTests(unittest.TestCase):
         self.assertAlmostEqual(out["ef"], 0.7)
         self.assertAlmostEqual(out["raro"], 0.5)
         self.assertAlmostEqual(sum(out["w"]) + out["ef"], 100)
+        self.assertEqual(out["diagnostico"]["posiciones"], 98.8)
+        self.assertEqual(out["diagnostico"]["efectivo"], 0.7)
+        self.assertEqual(out["diagnostico"]["especiales"], 0.5)
         self.assertEqual(len([k for k in out["w"].index if k.startswith("__SPY_ESPECIAL_")]), 2)
+
+    def test_rechaza_sobrepeso_spy_sin_reescalar_y_detalla_categorias(self):
+        out = self.parse([["AAPL", "Apple Inc.", 100.2686]])
+        with self.assertRaisesRegex(RuntimeError, r"100.2686%.*no se reescalan"):
+            app.validar_cierre_spy(out, "State Street")
+
+    def test_acepta_brecha_spy_inferior_a_tolerancia_y_la_deja_sin_asignar(self):
+        out = self.parse([["AAPL", "Apple Inc.", 99.8]])
+        self.assertAlmostEqual(app.validar_cierre_spy(out, "State Street"), 99.8)
+        self.assertAlmostEqual(100 - out["bruto"], 0.2)
 
     def test_conserva_contra_posicion_con_ticker_alfanumerico_como_especial(self):
         out = self.parse(
