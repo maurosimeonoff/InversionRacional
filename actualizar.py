@@ -8276,14 +8276,19 @@ function spxDesempatarCombinaciones(candidatos){
   ((b.compra-centro.compra)**2+(b.venta-centro.venta)**2)||a.compra-b.compra||a.venta-b.venta);
  return empatados[0];
 }
-function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,incluirHasta=true,serieVariacion=null,umbralVariacion=null){
+function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,incluirHasta=true,serieVariacion=null,umbralVariacion=null,pasoBrecha=0.1,centro=null,radio=0.5){
  let mejorDiferencial=-Infinity,candidatos=[];
  const indiceInicio=desde?serieBrecha.findIndex(e=>e.date>=desde):0;
  const inicio=desde?Math.max(0,indiceInicio<0?serieBrecha.length:indiceInicio-1):0;
  const muestra=serieBrecha.slice(inicio).filter(e=>!hasta||(incluirHasta?e.date<=hasta:e.date<hasta));
- for(let compraTick=0;compraTick<=50;compraTick++){
+ const paso=Math.max(1,Math.round(pasoBrecha*10));
+ const compraMin=centro?Math.max(0,Math.round((centro.compra-radio)*10)):0;
+ const compraMax=centro?Math.min(50,Math.round((centro.compra+radio)*10)):50;
+ const ventaMin=centro?Math.max(-50,Math.round((centro.venta-radio)*10)):-50;
+ const ventaMax=centro?Math.min(0,Math.round((centro.venta+radio)*10)):0;
+ for(let compraTick=compraMin;compraTick<=compraMax;compraTick+=paso){
   const compra=compraTick/10;
-  for(let ventaTick=-50;ventaTick<=0;ventaTick++){
+  for(let ventaTick=ventaMin;ventaTick<=ventaMax;ventaTick+=paso){
    const venta=ventaTick/10;if(venta>=compra)continue;
    const crucesBase=spxCrearSenalesCruce(muestra,compra,venta).filter(e=>(!desde||e.date>=desde)&&(!hasta||(incluirHasta?e.date<=hasta:e.date<hasta)));
    const cruces=umbralVariacion===null?crucesBase:spxFiltrarSenalesVariacion(crucesBase,serieVariacion,umbralVariacion);
@@ -8295,27 +8300,60 @@ function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,inc
  }
  return candidatos;
 }
+function spxCandidatosSemanas(maximo){
+ const max=Math.max(1,Math.floor(maximo||1));
+ const base=[1,2,4,8,13,26,39,52,78,104,156,208,260,520,1040,1560,max];
+ return [...new Set(base.filter(n=>n<=max))].sort((a,b)=>a-b);
+}
+function spxOptimizarConjunto(serie,mercado,desde,hasta,incluirHasta=true,maxSemanas=null,refinar=true){
+ const maximo=Math.max(1,Math.min(spxMaxSemanasVariacion(),Math.floor(maxSemanas||spxMaxSemanasVariacion())));
+ const nBase=spxCandidatosSemanas(maximo),umbralesBase=[-12,-9,-7,-5,-4,-3,-2,-1,0],candidatos=[];
+ for(const n of nBase){
+  const variacion=spxSerieVariacionSemanas(n);
+  for(const umbral of umbralesBase){
+   const resultados=spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.5);
+   resultados.forEach(r=>candidatos.push({...r,rollingN:n,variationThreshold:umbral}));
+  }
+ }
+ const mejorBase=spxDesempatarCombinaciones(candidatos);
+ if(!mejorBase||!refinar)return mejorBase;
+ const pasoN=Math.max(1,Math.round(Math.max(4,mejorBase.rollingN*0.08)/2));
+ const nRefino=[mejorBase.rollingN-2*pasoN,mejorBase.rollingN-pasoN,mejorBase.rollingN,
+                mejorBase.rollingN+pasoN,mejorBase.rollingN+2*pasoN]
+  .map(n=>Math.max(1,Math.min(maximo,Math.round(n))));
+ const umbralCentro=mejorBase.variationThreshold,umbralesRefino=[];
+ for(let tick=-4;tick<=4;tick++)umbralesRefino.push(Math.round((umbralCentro+tick*0.25)*100)/100);
+ const refinados=[];
+ for(const n of [...new Set(nRefino)]){
+  const variacion=spxSerieVariacionSemanas(n);
+  for(const umbral of umbralesRefino){
+   const resultados=spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.1,
+    {compra:mejorBase.compra,venta:mejorBase.venta},0.5);
+   resultados.forEach(r=>refinados.push({...r,rollingN:n,variationThreshold:umbral}));
+  }
+ }
+ return spxDesempatarCombinaciones(candidatos.concat(refinados))||mejorBase;
+}
 let SPX_OOS=null;
-function spxValidarFueraMuestra(precios,modo='forward',nSemanas=52){
- const cortes=['1999-12-31','2006-12-31','2013-12-31'],tenores=['tbill3m'];
- const variacion=spxSerieVariacionSemanas(nSemanas),umbral=-3.4;
+function spxValidarFueraMuestra(precios,modo='forward'){
+ const cortes=['1999-12-31','2006-12-31','2013-12-31'],semanal=spxSeriePrecioSemanal();
  return cortes.map(corte=>{
   const entrenamiento=precios.filter(r=>r.date<=corte),mercadoEntrenamiento=spxPrepararMercado('tbill3m',entrenamiento);
   if(!mercadoEntrenamiento||mercadoEntrenamiento.precios.length<2)return {corte,resultado:null};
   const fechaBase=mercadoEntrenamiento.precios.at(-1).date,prueba=precios.filter(r=>r.date>=fechaBase),mercadoPrueba=spxPrepararMercado('tbill3m',prueba);
   if(!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
-  const candidatos=[],inicioMuestra=precios[0].date;
-  for(const tenor of tenores){
-   const serie=spxPrepararEventos(tenor,true,modo);
-   const empatados=spxBuscarMejorCombinacion(serie,mercadoEntrenamiento,inicioMuestra,corte,false,variacion,umbral);
-   empatados.forEach(r=>candidatos.push({...r,tenor}));
-  }
-  const elegido=spxDesempatarCombinaciones(candidatos);if(!elegido)return {corte,resultado:null};
-  const seriePrueba=spxPrepararEventos(elegido.tenor,true,modo);
-  const cruces=spxFiltrarSenalesVariacion(spxCrearSenalesCruce(seriePrueba,elegido.compra,elegido.venta).filter(e=>e.date>=fechaBase),variacion,umbral);
+  const inicioMuestra=precios[0].date,serie=spxPrepararEventos('tbill3m',true,modo);
+  const maxSemanas=semanal.filter(r=>r.date<=corte).length-1;
+  const elegido=spxOptimizarConjunto(serie,mercadoEntrenamiento,inicioMuestra,corte,false,maxSemanas,false);
+  if(!elegido)return {corte,resultado:null};
+  const variacion=spxSerieVariacionSemanas(elegido.rollingN);
+  const seriePrueba=spxPrepararEventos('tbill3m',true,modo);
+  const cruces=spxFiltrarSenalesVariacion(spxCrearSenalesCruce(seriePrueba,elegido.compra,elegido.venta).filter(e=>e.date>=fechaBase),variacion,elegido.variationThreshold);
   const eventos=spxVincularEventos(cruces,mercadoPrueba.precios);
   const resultado=spxSimularEstrategia(eventos,mercadoPrueba,elegido.compra,elegido.venta,elegido.estadoFinal);
-  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,tenor:elegido.tenor,rollingN:nSemanas,variationThreshold:umbral}:null};
+  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,
+   compra:elegido.compra,venta:elegido.venta,tenor:'tbill3m',rollingN:elegido.rollingN,
+   variationThreshold:elegido.variationThreshold}:null};
  });
 }
 function optimizarParametrosSPX(){
@@ -8325,23 +8363,21 @@ function optimizarParametrosSPX(){
  const serieActiva=parametros.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
  const inicioDisponible=serieActiva[0]?.date||'9999-12-31';
  const inicioOptimo=SPX_RANGE.from<inicioDisponible?inicioDisponible:SPX_RANGE.from;
- const precios=spxPrecioBacktest().filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to),mercado=spxPrepararMercado('tbill3m',precios);
+ const precios=spxPrecioBacktest().filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to);
+ const mercado=spxPrepararMercado('tbill3m',precios);
  if(!mercado){
   const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes de SPY y Letras del Tesoro a 3 meses para optimizar.</div>';return;
  }
- const variacion=spxSerieVariacionSemanas(parametros.rollingN),umbralVariacion=-3.4,candidatos=[],tenores=['tbill3m'];
- for(const tenor of tenores){
-  const serie=spxPrepararEventos(tenor,true,parametros.earningsMode);
-  const empatados=spxBuscarMejorCombinacion(serie,mercado,inicioOptimo,SPX_RANGE.to,true,variacion,umbralVariacion);
-  empatados.forEach(c=>candidatos.push({...c,tenor}));
- }
- const mejor=spxDesempatarCombinaciones(candidatos);
+ const serie=spxPrepararEventos('tbill3m',true,parametros.earningsMode);
+ const mejor=spxOptimizarConjunto(serie,mercado,inicioOptimo,SPX_RANGE.to,true,spxMaxSemanasVariacion(),true);
  if(!mejor){
-  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para optimizar Brecha y variación semanal.</div>';return;
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para optimizar Brecha, semanas y variación.</div>';return;
  }
- SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode,parametros.rollingN);
- $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);$('spxSignalTenor').value='tbill3m';
- SPX_OPTIMO_APLICADO={from:inicioOptimo,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:'tbill3m',earningsMode:parametros.earningsMode,rollingN:parametros.rollingN,variationThreshold:umbralVariacion};
+ SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode);
+ $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);
+ $('spxRollingN').value=String(mejor.rollingN);$('spxSignalTenor').value='tbill3m';
+ SPX_OPTIMO_APLICADO={from:inicioOptimo,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:'tbill3m',
+  earningsMode:parametros.earningsMode,rollingN:mejor.rollingN,variationThreshold:mejor.variationThreshold};
  actualizarLimitesSPX();actualizarEstadoOptimoSPX();marcarPreferenciaSPX();drawSPX();
 }
 function resizeSPX(){
