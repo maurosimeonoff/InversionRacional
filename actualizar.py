@@ -360,8 +360,17 @@ async def contexto(nav):
     await c.route("**/*", bloquear)
     return c
 
+async def fecha_qqq_publicada(texto):
+    """Fecha que Invesco muestra literalmente junto al texto 'holdings as of'."""
+    m = re.search(
+        r"Invesco\\s+QQQ\\s+holdings\\s+as\\s+of\\s+([A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}/\\d{1,2}/\\d{4})",
+        str(texto or ""), re.I,
+    )
+    return iso(m.group(1)) if m else None
+
+
 async def qqq_web(nav):
-    """Abre la página pública de QQQ, pulsa See all holdings y captura la respuesta completa."""
+    """Captura holdings completos y la fecha que Invesco muestra en su página pública."""
     ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
     async def on_resp(r):
         try:
@@ -370,30 +379,31 @@ async def qqq_web(nav):
             if r.status != 200:
                 errores.append(f"holdings oficial: HTTP {r.status}")
                 return
+            # Solo se guardan respuestas que pasan el control de recuento completo.
             hits.append(_tabla_qqq_oficial(await r.json()))
         except Exception as e:
             errores.append(f"holdings oficial: {type(e).__name__}: {e}")
     try:
-        # Invesco puede disparar la consulta completa durante la carga inicial,
-        # antes de que se pulse el bloque All Holdings.
         pg.on("response", on_resp)
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
-        # La carga inicial puede traer una respuesta anterior al clic (p. ej., la
-        # vista resumida). No debe ganar frente a la consulta que abre See all holdings.
-        hits.clear()
+        # No descartar una respuesta completa de la carga inicial: el clic puede
+        # limitarse a desplegar la tabla sin volver a consultar la API.
         boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
         try:
             await boton.scroll_into_view_if_needed(timeout=10000)
             await boton.click(timeout=15000)
         except Exception as e:
-            if hits:
-                return hits[-1]
-            raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
-        # El top 10 aparece primero. El botón abre el listado completo y dispara
-        # la consulta que contiene todas las posiciones; se valida el total declarado.
+            if not hits:
+                raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
         for _ in range(60):
             if hits:
-                return hits[-1]
+                tabla, fecha_api = hits[-1]
+                texto = await pg.locator("body").inner_text()
+                fecha_web = fecha_qqq_publicada(texto)
+                if fecha_web:
+                    tabla.attrs["fecha_api"] = fecha_api
+                    return tabla, fecha_web
+                return tabla, fecha_api
             await pg.wait_for_timeout(500)
         detalle = "; ".join(dict.fromkeys(errores[-8:]))
         raise RuntimeError("Invesco no entregó la tabla completa tras pulsar 'See all holdings'"
@@ -786,8 +796,10 @@ async def qqq_total(nav, loop):
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
 
-    # Si las fechas empatan, se conserva la prioridad declarada: API, web, CSV.
-    fecha, tabla, fuente = max(validos, key=lambda x: x[0])
+    # La página pública de Invesco es la referencia para la fecha visible en IR.
+    # Si su captura completa está disponible, prevalece sobre la fecha técnica de la API.
+    web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
+    fecha, tabla, fuente = web if web else max(validos, key=lambda x: x[0])
     comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
     print(f"QQQ: se selecciona {fuente}, al {fecha}; fuentes oficiales comparadas: {comparacion}.")
     if errores:
