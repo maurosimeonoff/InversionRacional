@@ -361,13 +361,15 @@ async def contexto(nav):
     return c
 
 def fecha_qqq_publicada(texto):
-    """Fecha que Invesco muestra literalmente junto al texto 'holdings as of'."""
-    m = re.search(
-        r"(?:Invesco\s+)?(?:All\s+)?QQQ\s+holdings\s+as\s+of\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{4})",
-        str(texto or ""), re.I,
-    )
+    """Prioriza la fecha de la tabla completa "All QQQ holdings" de Invesco."""
+    texto = str(texto or "")
+    fecha = r"([A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}/\\d{1,2}/\\d{4})"
+    # La fecha de Top 10 aparece antes en el DOM; la tabla emergente completa
+    # es la referencia que debe coincidir con las posiciones descargadas.
+    m = re.search(r"All\\s+QQQ\\s+holdings\\s+as\\s+of\\s+" + fecha, texto, re.I)
+    if not m:
+        m = re.search(r"(?:Invesco\\s+)?QQQ\\s+holdings\\s+as\\s+of\\s+" + fecha, texto, re.I)
     return iso(m.group(1)) if m else None
-
 
 async def qqq_web(nav):
     """Captura holdings completos y la fecha que Invesco muestra en su página pública."""
