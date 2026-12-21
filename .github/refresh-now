@@ -7,3 +7,5 @@ Nueva ejecución: descartar respuesta QQQ previa al clic y capturar la tabla com
 Conciliación de fechas visibles en las páginas oficiales de State Street e Invesco; validación de cierre SPY.
 
 Reintento tras corregir captura completa y fecha visible de Invesco; conciliación SPY 21/12/2026.
+
+Ejecución con pruebas de SPY y fecha pública de Invesco incorporadas al flujo.
