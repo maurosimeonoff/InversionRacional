@@ -3705,7 +3705,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('cron: "45 21 * * *"', workflow)
         self.assertIn('cron: "15 3 * * *"', workflow)
         self.assertIn('cron: "15 9 * * *"', workflow)
-        self.assertIn('ruedas = 0 if campo in ("spy_efectiva", "qqq_efectiva") else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 0 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
@@ -5272,6 +5272,19 @@ class VigenciaHoldingsTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
                 app.validar_vigencia_holdings("2026-12-17", "QQQ", max_sesiones=0)
 
+    def test_spy_admite_una_rueda_de_retraso_y_rechaza_dos(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        ahora = app.datetime(2026, 12, 21, 20, 30, tzinfo=zona)
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "ult_cierre", return_value="2026-12-21"
+        ):
+            self.assertEqual(
+                app.validar_vigencia_holdings("2026-12-18", "SPY · State Street", max_sesiones=1),
+                1,
+            )
+            with self.assertRaisesRegex(RuntimeError, "2 ruedas detrás"):
+                app.validar_vigencia_holdings("2026-12-17", "SPY · State Street", max_sesiones=1)
+
     def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
         with open(app.__file__, encoding="utf-8") as archivo:
             source = archivo.read()
@@ -5284,7 +5297,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         ruta_workflow = os.path.join(os.path.dirname(app.__file__), ".github", "workflows", "actualizar.yml")
         with open(ruta_workflow, encoding="utf-8") as archivo:
             workflow = archivo.read()
-        self.assertIn('ruedas = 0 if campo in ("spy_efectiva", "qqq_efectiva") else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 0 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
 
     def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
