@@ -2982,7 +2982,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-card>header span{color:#A2A2A0;font-size:9px;font-weight:500}
 #w #p8 .vol-horizon{display:flex;align-items:center;gap:6px;margin-top:3px;color:#BEB5CA;font-size:9px}
 #w #p8 .vol-horizon select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 10px Inter,system-ui,sans-serif}
-#w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(250px,43vh,360px);width:100%}
+#w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(250px,40vh,360px);width:100%}
 #w #p8 .vol-main-card{flex:0 0 auto}
 #w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 #w #p8 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9px}

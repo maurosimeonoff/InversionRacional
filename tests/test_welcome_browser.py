@@ -340,7 +340,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {retorno: fila?.cells[1]?.textContent.trim(), rango: document.getElementById('cs')?.textContent || ''};
         }""")
         self.assertTrue(tabla_corta["retorno"] not in (None, "-"), tabla_corta)
-        self.assertIn("variación del período", tabla_corta["rango"])
+        self.assertRegex(tabla_corta["rango"], r"^\\d{2}/\\d{2}/\\d{4}–\\d{2}/\\d{2}/\\d{4}$")
         page.locator("#trainPct").evaluate("""el => {
             el.value = '70';
             el.dispatchEvent(new Event('input', {bubbles:true}));
