@@ -4766,25 +4766,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
 #w #p2 .opt-w-layout{
-  display:grid;grid-template-columns:minmax(94px,.78fr) minmax(0,1.22fr);
-  align-items:center;gap:clamp(6px,.65vw,10px);flex:1 1 0;min-width:0;min-height:0;
+  display:flex;align-items:center;justify-content:center;flex:1 1 auto;
+  width:100%;min-width:0;min-height:0;
 }
-#w #p2 .opt-w-grid{
-  display:grid;grid-template-columns:minmax(0,1fr);
-  row-gap:clamp(4px,.45vmin,7px);align-content:center;
-  min-width:0;min-height:0;overflow:hidden;
+#w #p2 #optWeightDonut{
+  display:block;width:min(100%,520px);height:100%;min-width:0;min-height:150px;
+  margin:0 auto;
 }
-#w #p2 .opt-w-grid.many{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(5px,.55vw,8px)}
-#w #p2 .opt-w-item{
-  display:grid;grid-template-columns:7px minmax(0,1fr) auto;
-  grid-template-rows:auto 3px;align-items:center;column-gap:4px;row-gap:3px;min-width:0;
-}
-#w #p2 .opt-w-swatch{display:block;width:7px;height:7px;border-radius:2px;grid-column:1;grid-row:1}
-#w #p2 .opt-w-label{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D7D0E0}
-#w #p2 .opt-w-value{grid-column:3;color:#FFFFFF;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
-#w #p2 .opt-w-track{grid-column:1/-1;height:3px;overflow:hidden;border-radius:3px;background:#30283E}
-#w #p2 .opt-w-track i{display:block;height:100%;border-radius:inherit}
-#w #p2 .opt-w-foot{color:#BDB5C8;font-size:clamp(9px,.32vw,12px);line-height:1.25}
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
 #w #p2 .chart-panel .range-controls button:focus-visible,
@@ -6763,33 +6751,24 @@ function actualizarPanelOptimo(result){
   panel.dataset.firma=firma;
   const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
   const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
-  const leyenda=partes.map((x,i)=>{
-    const valor=Math.max(0,Math.min(100,x.valor));
-    return '<div class="opt-w-item" title="'+x.label+' '+fm(x.valor,0,'%')+'">'+
-      '<span class="opt-w-swatch" style="background:'+colores[i]+'"></span>'+
-      '<span class="opt-w-label">'+x.label+'</span>'+
-      '<span class="opt-w-value">'+fm(x.valor,0,'%')+'</span>'+
-      
-      '</div>';
-  }).join('');
-  panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+ 
-    '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
-    '<div class="opt-w-grid'+(partes.length>3?' many':'')+'">'+leyenda+'</div></div>';
+  panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+
+    '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div></div>';
   panel.hidden=false;
-  const grafico=$('optWeightDonut');
-  const renderDonut=Plotly.react('optWeightDonut',[{
-    type:'pie',hole:.68,sort:false,direction:'clockwise',
+  Plotly.react('optWeightDonut',[{
+    type:'pie',hole:.58,sort:false,direction:'clockwise',rotation:0,
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
-    marker:{colors:colores,line:{color:'#100D17',width:2}},
-    domain:{x:[0,1],y:[0,1]},textinfo:'none',
+    marker:{colors:colores,line:{color:BG,width:2}},
+    domain:{x:[.12,.88],y:[.08,.92]},
+    text:envolverEtiquetas(partes.map(x=>x.label),donutLabelMaxChars('g3',11)),
+    textfont:{size:11,color:'#F0E6FA'},
+    texttemplate:'%{text}<br>%{value:.0f}%',
+    textposition:'outside',automargin:false,showlegend:false,
     hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
-    autosize:true,margin:{l:3,r:3,t:3,b:3},transition:{duration:0},uirevision:'opt-weight-static',showlegend:false,
-    annotations:[]
+    autosize:true,margin:{l:18,r:18,t:8,b:8},transition:{duration:0},
+    uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
-  // Plotly administra el tamaño responsive; evitar un segundo resize que hace vibrar el anillo.
 }
-
 
 function reactOpt(traces,layout,options=cfg){
   const version=++optRenderVersion;
