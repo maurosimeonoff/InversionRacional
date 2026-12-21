@@ -1895,7 +1895,7 @@ def proc_qqq(df, fecha):
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
                 desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df))
 
-def proc_brk(htmls, cuerpo, balance):
+def proc_brk(htmls, cuerpo, balance=None):
     dfs = []
     for h in htmls:
         try: dfs.extend(pd.read_html(StringIO(h)))
@@ -2078,15 +2078,11 @@ def proc_brk(htmls, cuerpo, balance):
     def diag():
         ls = [l.strip()[:140] for l in cuerpo.splitlines() if re.search(r"cash|capitali", l, re.I) and l.strip()][:8]
         return " Líneas halladas en la página: " + (" || ".join(ls) if ls else "ninguna con 'cash' o 'capitalization'") + "."
-    balance = validar_balance_brk(balance)
-    cash = float(balance["cash_bruto"])
-    cash_neto = float(balance["cash_neto"])
-    fc = str(balance["fecha"])
-    cash_cambio = cash_cambio_desde = cash_neto_cambio = cash_neto_cambio_desde = None
-    m2 = re.search(r"Berkshire Market Capitali[sz]ation:?[^\$]{0,40}\$\s*([\d,]+(?:\.\d+)?)\s*(?:" + UN + r")?", cuerpo, re.I)
+    # Esta pasada preliminar valida la tabla completa de CNBC mientras el balance
+    # oficial se descarga en paralelo. No se usa el efectivo publicado por CNBC.
+    m2 = re.search(r"Berkshire Market Capitali[sz]ation:?[^\\$]{0,40}\\$\\s*([\\d,]+(?:\\.\\d+)?)\\s*(?:" + UN + r")?", cuerpo, re.I)
     if not m2: raise RuntimeError("no se pudo leer la capitalización de mercado de Berkshire en CNBC." + diag())
     cap = float(m2.group(1).replace(",", "")) * esc[(m2.group(2) or "").lower()] if m2.group(2) else float(m2.group(1).replace(",", ""))
-    if cap < pub + cash_neto: raise RuntimeError(f"inconsistencia: capitalización {cap:,.0f} < acciones {pub:,.0f} + efectivo neto {cash_neto:,.0f}")
     # fechas de las posiciones: 13F base y excepciones con fecha propia, tal como las informa CNBC
     mh = re.search(r"Holdings are as of\s+([A-Za-z]+ \d{1,2}, \d{4}).{0,200}?13F filing on\s+([A-Za-z]+ \d{1,2}, \d{4})", cuerpo, re.I | re.S)
     f13, f13p = (iso(mh.group(1)), iso(mh.group(2))) if mh else (None, None)
@@ -2102,6 +2098,22 @@ def proc_brk(htmls, cuerpo, balance):
     emp["P"] = emp["Value"] / cap * 100
     if (emp["T"] == "BRK").any():
         raise RuntimeError("CNBC incluye Berkshire como posición propia; no puede descomponerse recursivamente sin doble conteo.")
+    if balance is None:
+        return dict(
+            validacion_cnbc=True, lineas=len(emp), cap=cap, pub=pub,
+            f13=f13, f13p=f13p, exc=exc, total_cnbc=total_cnbc,
+            dif_total=dif_total, tipo_control=tipo_control,
+            max_error_valor=max_error_valor
+        )
+    balance = validar_balance_brk(balance)
+    cash = float(balance["cash_bruto"])
+    cash_neto = float(balance["cash_neto"])
+    fc = str(balance["fecha"])
+    cash_cambio = cash_cambio_desde = cash_neto_cambio = cash_neto_cambio_desde = None
+    if cap < pub + cash_neto:
+        raise RuntimeError(
+            f"inconsistencia: capitalización {cap:,.0f} < acciones {pub:,.0f} + efectivo neto {cash_neto:,.0f}"
+        )
     return dict(w=emp.groupby("T")["P"].sum(), n=emp.groupby("T")["Company"].first(),
                 ef=cash_neto / cap * 100, pv=(cap - pub - cash_neto) / cap * 100,
                 fecha_efectivo=fc, f13=f13, f13p=f13p, exc=exc, cap=cap, pub=pub, cash=cash, cash_neto=cash_neto,

@@ -143,7 +143,7 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_simbolos_privados_y_enlaces_ir_en_ponderacion(self):
         self.assertIn("P={t:'Privados',l:'Privados'", self.source)
         self.assertIn("r.l==='Privados'?'Privados'", self.source)
-        self.assertIn("precio de mercado de CNBC del último cierre disponible", self.source)
+        self.assertIn("precios de mercado de CNBC del último cierre disponible", self.source)
         self.assertIn("el valor de mercado implícito del conjunto de negocios no cotizados", self.source)
         self.assertIn("function renderBarrasPonderacion(visibles,scopeTotal)", self.source)
         self.assertIn("function conectarEnlacesPonderacion(filas)", self.source)
@@ -1751,6 +1751,10 @@ class ProcesamientoBrkTests(unittest.TestCase):
             filas,
             columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
         ).to_html(index=False)
+
+        preliminar = app.proc_brk([tabla], self.cuerpo())
+        self.assertTrue(preliminar["validacion_cnbc"])
+        self.assertEqual(preliminar["lineas"], 25)
 
         out = app.proc_brk([tabla], self.cuerpo(), self.balance())
 
