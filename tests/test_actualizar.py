@@ -1473,6 +1473,27 @@ class ProcesamientoQqqTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Se rechaza mezclar fechas"):
                 asyncio.run(run())
 
+    def test_qqq_no_sustituye_fecha_web_ausente_por_fecha_api(self):
+        tabla_api = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
+        tabla_api.attrs["fecha_api"] = "2026-12-12"
+
+        async def web(_nav):
+            return tabla_api, "2026-12-12"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", return_value=(tabla_api, "2026-12-12")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=(tabla_api, "2026-12-12")
+        ):
+            with self.assertRaisesRegex(RuntimeError, "fecha visible de holdings"):
+                asyncio.run(run())
+
     def test_api_deriva_dividendos_pendientes_si_los_pesos_conocidos_ya_suman_100(self):
         holdings = [
             {
