@@ -2983,6 +2983,17 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-card{display:flex;flex-direction:column}
 #w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(250px,43vh,360px);width:100%}
 #w #p8 .vol-main-card{flex:0 0 auto}
+#w #p8 .vol-bucket-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 6px;color:#BEB5CA;font-size:10px}
+#w #p8 .vol-bucket-toolbar label{display:flex;align-items:center;gap:5px}
+#w #p8 .vol-bucket-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 6px;font:600 10px Inter,system-ui,sans-serif}
+#w #p8 .vol-bucket-grid{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.15fr);gap:8px;align-items:stretch}
+#w #p8 #volBucketChart{height:245px;width:100%;min-width:0}
+#w #p8 .vol-bucket-table{min-width:0;overflow:auto;max-height:260px}
+#w #p8 #volBucketTable{width:100%;font-size:9px}
+#w #p8 #volBucketTable th,#w #p8 #volBucketTable td{padding:5px 6px}
+#w #p8 #volBucketTable td:not(:first-child){text-align:right}
+#w #p8 #volBucketTable .vol-bucket-diff{font-weight:750}
+@media(max-width:1050px){#w #p8 .vol-bucket-grid{grid-template-columns:1fr}#w #p8 #volBucketChart{height:220px}}
 #w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 #w #p8 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9px}
 #w #p8 th,#w #p8 td{padding:4px 5px;border-bottom:1px solid rgba(90,75,103,.42);text-align:right;white-space:nowrap}
@@ -5387,7 +5398,16 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <header><b id="volMainTitle">Promedio de retorno futuro según el umbral seleccionado</b><span>Retorno acumulado · neto de distribuciones</span></header>
   <div class="vol-table-scroll"><table id="volMainTable"></table></div>
  </article>
- <p class="vol-footnote">Cada celda muestra la media del retorno acumulado neto desde el cierre observado hasta el cierre de N ruedas después; n cuenta solo horizontes completos. El porcentaje del umbral usa todos los cierres válidos del VIX. Los cierres VIX sin una fecha coincidente del S&amp;P 500 se excluyen de la tabla; el mercado se corta en el último cierre VIX publicado para no incorporar sesiones parciales. Antes de 1993, los dividendos se aproximan con Shiller (rendimiento mensual prorrateado por 252 ruedas); desde 1993 se usa el índice diario neto de SPY. Se aplica 35% de retención solo a las distribuciones. Las ventanas se superponen: los promedios son descriptivos, no observaciones independientes ni evidencia causal. Al pasar por una celda se muestran mediana, frecuencia positiva, peor resultado y promedio por episodio.</p>
+ <article class="vol-card vol-buckets-card">
+  <header><b>Retornos según el nivel histórico del VIX</b><span>Media del S&amp;P 500 · retorno total neto</span></header>
+  <div class="vol-bucket-toolbar">
+   <label>Grupos <select id="volBucketMode"><option value="absolute">Intervalos de 10 puntos</option><option value="deciles">Deciles históricos</option></select></label>
+   <label>Horizonte <select id="volBucketHorizon"><option value="252">1 año</option><option value="504">2 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label>
+   <span>Retorno medio y diferencial frente al promedio histórico.</span>
+  </div>
+  <div class="vol-bucket-grid"><div id="volBucketChart" role="img" aria-label="Diferencial de retorno futuro por grupo de volatilidad"></div><div class="vol-bucket-table"><table id="volBucketTable"></table></div></div>
+ </article>
+ <p class="vol-footnote">Cada celda muestra la media del retorno acumulado neto desde el cierre observado hasta el cierre de N ruedas después; n cuenta solo horizontes completos. El porcentaje del umbral usa todos los cierres válidos del VIX. Los cierres VIX sin una fecha coincidente del S&amp;P 500 se excluyen de la tabla; el mercado se corta en el último cierre VIX publicado para no incorporar sesiones parciales. Antes de 1993, los dividendos se aproximan con Shiller (rendimiento mensual prorrateado por 252 ruedas); desde 1993 se usa el índice diario neto de SPY. Se aplica 35% de retención solo a las distribuciones. Las ventanas se superponen: los promedios son descriptivos, no observaciones independientes ni evidencia causal.</p>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -7679,7 +7699,7 @@ conectarControlesSPX();
 const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const volSeriesActiva='vix';let volMuestras=[],volMercado=[],volInicializado=false;
 const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
-const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
 const volFecha=s=>s?String(s).split('-').reverse().join('/'):'s/d';
 function volConstruirRetornoTotal(){
  const ultimoCierreVIX=(VOL?.series?.vix||[]).at(-1)?.date||null;
@@ -7722,18 +7742,18 @@ function volActualizarFrecuencia(){
  const serie=VOL?.series?.vix||[],u=Number($('volThreshold').value),total=serie.length;
  const conteo=serie.filter(r=>Number(r.value)>=u).length,porcentaje=total?conteo/total*100:NaN;
  const nodo=$('volThresholdShare');
- if(nodo)nodo.textContent=total?'VIX ≥ '+u+' · '+volFmt(porcentaje)+' del tiempo observado ('+conteo.toLocaleString('en-US')+'/'+total.toLocaleString('en-US')+' cierres)':'Frecuencia no disponible';
+ if(nodo)nodo.textContent=total?'VIX ≥ '+u+' · '+volFmt(porcentaje,0)+' del tiempo observado ('+conteo.toLocaleString('en-US')+'/'+total.toLocaleString('en-US')+' cierres)':'Frecuencia no disponible';
 }
 function volColor(v){return v===null||!Number.isFinite(v)?'vol-neutral':v>0.000001?'vol-positive':v< -0.000001?'vol-negative':'vol-neutral';}
-function volTituloEstadistica(s){return'Mediana: '+volFmt(s.median)+' · Positivos: '+volFmt(s.positive)+' · Peor: '+volFmt(s.worst)+' · n: '+s.n+' · Episodios: '+s.episodes+' · Promedio por episodio: '+volFmt(s.episodeAvg);}
-function volCelda(s){if(!s||s.avg===null)return'<td class="vol-neutral" title="Sin horizonte completo">—</td>';return'<td class="'+volColor(s.avg)+'" title="'+volTituloEstadistica(s)+'">'+volFmt(s.avg)+' <small>('+s.n+')</small></td>';}
+function volTituloEstadistica(s){return'Mediana: '+volFmt(s.median)+' · Positivos: '+volFmt(s.positive,0)+' · Peor: '+volFmt(s.worst)+' · n: '+s.n+' · Episodios: '+s.episodes+' · Promedio por episodio: '+volFmt(s.episodeAvg);}
+function volCelda(s,h){if(!s||s.avg===null)return'<td class="vol-neutral" title="Sin horizonte completo">—</td>';return'<td class="'+volColor(s.avg)+'" title="'+volTituloEstadistica(s)+'">'+volFmt(s.avg,h>=252?0:1)+' <small>('+s.n+')</small></td>';}
 function volActualizarTablaPrincipal(){
  volActualizarFrecuencia();
  const u=Number($('volThreshold').value),ths=VOL_HORIZONTES.map(h=>'<th>'+h.label+'</th>').join(''),altos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v>=u,h.n)),bajos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v<u,h.n));
  const dif=altos.map((a,i)=>({avg:a.avg!==null&&bajos[i].avg!==null?a.avg-bajos[i].avg:null,n:a.n+bajos[i].n,median:null,positive:null,worst:null,episodes:a.episodes+bajos[i].episodes,episodeAvg:a.episodeAvg!==null&&bajos[i].episodeAvg!==null?a.episodeAvg-bajos[i].episodeAvg:null}));
  $('volMainTitle').textContent=volSeriesActiva.toUpperCase()+' '+u+' · elevado frente a bajo';
- $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada ≥ '+u+'</td>'+altos.map(volCelda).join('')+'</tr><tr><td>Volatilidad baja < '+u+'</td>'+bajos.map(volCelda).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map(volCelda).join('')+'</tr></tbody>';
- volDibujarDiferencial(dif);
+ $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada ≥ '+u+'</td>'+altos.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n)).join('')+'</tr><tr><td>Volatilidad baja < '+u+'</td>'+bajos.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n)).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map((x,i)=>volCelda(x,VOL_HORIZONTES[i].n))+'</tr></tbody>';
+ volDibujarDiferencial(dif);volActualizarGrupos();
 }
 function volDibujarDiferencial(dif){
  const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
@@ -7743,6 +7763,40 @@ function volDibujarDiferencial(dif){
   showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:10}}
  },{displayModeBar:false,responsive:true});
 }
+function volBucketsConstruir(muestras,modo){
+ const ordenadas=muestras.slice().sort((a,b)=>a.value-b.value),grupos=[];
+ if(modo==='deciles'){
+  const cortes=Array.from({length:9},(_,i)=>ordenadas[Math.ceil((i+1)*ordenadas.length/10)-1]?.value).filter(Number.isFinite);
+  const asignados=Array.from({length:10},()=>[]);
+  for(const m of muestras){let k=0;while(k<cortes.length&&m.value>cortes[k])k++;asignados[Math.min(9,k)].push(m);}
+  for(let i=0;i<asignados.length;i++){const filas=asignados[i];if(!filas.length)continue;const min=Math.min(...filas.map(x=>x.value)),max=Math.max(...filas.map(x=>x.value));grupos.push({label:'D'+(i+1)+' · '+min.toFixed(1)+'–'+max.toFixed(1),short:'D'+(i+1),rows:filas});}
+ }else{
+  const bins=Array.from({length:10},(_,i)=>({lo:i*10,hi:(i+1)*10,rows:[]}));
+  for(const m of muestras){const i=Math.max(0,Math.min(9,Math.floor(m.value/10)));bins[i].rows.push(m);}
+  for(const b of bins)if(b.rows.length)grupos.push({label:b.lo+'–'+(b.hi-1),short:b.lo+'–'+(b.hi-1),rows:b.rows});
+ }
+ return grupos;
+}
+function volBucketsEstadistica(filas,horizonte){return volResumen(filas.map(m=>({i:m.index,ret:m.returns[horizonte]})));}
+function volActualizarGrupos(){
+ const modo=$('volBucketMode')?.value||'absolute',h=Number($('volBucketHorizon')?.value||252);
+ const grupos=volBucketsConstruir(volMuestras,modo),total=volMuestras.length;
+ const filas=grupos.map(g=>{
+  const share=total?g.rows.length/total*100:0;
+  const celdas=[252,504,1260,2520].map(n=>{const x=volBucketsEstadistica(g.rows,n),b=volBucketsEstadistica(volMuestras,n),delta=x.avg!==null&&b.avg!==null?x.avg-b.avg:null;return '<td class="'+volColor(delta)+'" title="n completo: '+x.n+' · media: '+volFmt(x.avg,0)+' · diferencial: '+volFmt(delta,0)+'">'+(x.avg===null?'—':volFmt(x.avg,0)+' <small>('+((delta>0?'+':'')+volFmt(delta,0))+')</small>')+'</td>';}).join('');
+  return '<tr><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td><td>'+volFmt(share,0)+'</td>'+celdas+'</tr>';
+ });
+ $('volBucketTable').innerHTML='<thead><tr><th>VIX</th><th>Casos</th><th>Frecuencia</th><th>1 año</th><th>2 años</th><th>5 años</th><th>10 años</th></tr></thead><tbody>'+filas.join('')+'</tbody>';
+ const base=volBucketsEstadistica(volMuestras,h),seleccionado=grupos.map(g=>{const st=volBucketsEstadistica(g.rows,h),delta=st.avg!==null&&base.avg!==null?st.avg-base.avg:null;return{label:g.short,avg:st.avg,delta,n:st.n,share:total?g.rows.length/total*100:0};});
+ const valores=seleccionado.map(x=>x.delta),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
+ Plotly.react('volBucketChart',[{type:'bar',x:seleccionado.map(x=>x.label),y:valores,marker:{color:colores},customdata:seleccionado.map(x=>[x.avg,x.n,x.share]),hovertemplate:'%{x}<br>Diferencial: %{y:.0f}%<br>Retorno medio: %{customdata[0]:.0f}%<br>Casos completos: %{customdata[1]}<br>Frecuencia: %{customdata[2]:.0f}%<extra></extra>'}],{
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:9},margin:{l:38,r:8,t:8,b:35},
+  xaxis:{tickfont:{size:8},showgrid:false,zeroline:false},yaxis:{ticksuffix:'%',tickformat:'.0f',tickfont:{size:8},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
+  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:9}}
+ },{displayModeBar:false,responsive:true});
+}
+$('volBucketMode').addEventListener('change',volActualizarGrupos);
+$('volBucketHorizon').addEventListener('change',volActualizarGrupos);
 function volDibujarSerie(){
  const serie=VOL.series&&VOL.series.vix||[],u=Number($('volThreshold').value);
  if(!serie.length){$('volChart').innerHTML='';$('volCoverage').textContent='Sin datos';return;}
@@ -7780,7 +7834,7 @@ function volCambiarUmbral(valor){
  const n=Math.max(1,Math.min(100,Math.round(Number(valor)||1)));$('volThreshold').value=String(n);$('volThresholdRange').value=String(n);
  if(!volMuestras.length)return;volDibujarSerie();volActualizarTablaPrincipal();
 }
-function redimensionarVolatilidad(){if(tab!==8||typeof Plotly==='undefined'||!Plotly.Plots)return;for(const id of ['volChart','volDiffChart']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e)}catch(error){console.warn('No se pudo redimensionar '+id,error);}}}
+function redimensionarVolatilidad(){if(tab!==8||typeof Plotly==='undefined'||!Plotly.Plots)return;for(const id of ['volChart','volDiffChart','volBucketChart']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e)}catch(error){console.warn('No se pudo redimensionar '+id,error);}}}
 $('volThreshold').addEventListener('input',e=>volCambiarUmbral(e.target.value));
 $('volThresholdRange').addEventListener('input',e=>volCambiarUmbral(e.target.value));
 $('volCurrent').addEventListener('click',()=>{const ultima=(VOL.series.vix||[]).at(-1);if(!ultima)return;volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
