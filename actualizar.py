@@ -2983,6 +2983,11 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-card{display:flex;flex-direction:column}
 #w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(250px,43vh,360px);width:100%}
 #w #p8 .vol-main-card{flex:0 0 auto}
+#w #p8 .vol-bucket-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#BEB5CA;font-size:9px}
+#w #p8 .vol-bucket-toolbar label{display:inline-flex;align-items:center;gap:4px}
+#w #p8 .vol-bucket-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 9px Inter,system-ui,sans-serif}
+#w #p8 .vol-table-scroll{max-height:210px;overflow:auto;overscroll-behavior:contain}
+#w #p8 #volMainTable thead th{position:sticky;top:0;z-index:2}
 #w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 #w #p8 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9px}
 #w #p8 th,#w #p8 td{padding:4px 5px;border-bottom:1px solid rgba(90,75,103,.42);text-align:right;white-space:nowrap}
