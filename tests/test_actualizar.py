@@ -5292,7 +5292,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertEqual(len(filas_csv), 101)
 
         # Cboe puede anteponer BOM y una línea descriptiva al CSV.
-        csv_bom = "\\ufeffCboe VXO historical data\\n\\ufeffTRADE DATE,OPEN,HIGH,LOW,VXO CLS\\n" + "\\n".join(
+        csv_bom = "\ufeffCboe VXO historical data\n\ufeffTRADE DATE,OPEN,HIGH,LOW,VXO CLS\n" + "\n".join(
             f"{f.month}/{f.day}/{f.year},20,21,19,{20 + i / 100}" for i, f in enumerate(fechas_csv)
         )
         filas_bom = app._parsear_historico_volatilidad(csv_bom, "vxo")
