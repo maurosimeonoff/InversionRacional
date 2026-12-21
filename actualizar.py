@@ -5561,7 +5561,7 @@ const AYUDA_PANTALLAS={
     titulo:'Resultados de Berkshire Hathaway',
     bajada:'Seguí la conciliación de ingresos, gastos y resultados del último trimestre publicado por Berkshire Hathaway.',
     para:'<ul><li>El diagrama conecta los ingresos y gastos operativos con el resultado consolidado, mostrando también las ganancias o pérdidas de inversiones cuando corresponde.</li><li>La comparación utiliza el mismo trimestre del año anterior para reducir distorsiones estacionales. La fecha y el período del informe utilizado se identifican junto al gráfico.</li></ul>',
-    lectura:'<ul><li>El ancho de cada flujo representa su importe en miles de millones de USD. Leé los nodos como partidas contables y los enlaces como la conciliación entre ellas; los valores comparativos permiten distinguir monto y variación.</li><li>El margen operativo relaciona el resultado operativo con los ingresos. Las variaciones de inversiones pueden mover mucho el resultado neto sin reflejar un cambio equivalente en la rentabilidad del negocio recurrente.</li></ul>',
+    lectura:'<ul><li>El ancho de cada flujo representa su importe en miles de millones de USD. Leé los nodos como partidas contables y los enlaces como la conciliación entre ellas; los valores comparativos permiten distinguir monto y variación.</li><li>Los segmentos que componen los ingresos totales se ordenan dinámicamente de mayor a menor según el importe del trimestre actual; el de mayor peso aparece arriba. El orden no depende de una prioridad fija.</li><li>El margen operativo relaciona el resultado operativo con los ingresos. Las variaciones de inversiones pueden mover mucho el resultado neto sin reflejar un cambio equivalente en la rentabilidad del negocio recurrente.</li></ul>',
     premisas:'<ul><li>Se prioriza el último informe trimestral oficial disponible y se compara con el trimestre equivalente del ejercicio anterior. Las cifras conservan la definición y el alcance con que fueron reportadas.</li><li>Es una representación contable simplificada, no un estado de flujo de efectivo, flujo de caja libre ni una valuación. Cuando una partida impide una conciliación completa, la vista limita el diagrama y conserva las cifras informadas.</li></ul>'
   },
   6:{
@@ -7409,9 +7409,12 @@ function renderBrkFinanzas(){
     }
   };
   const coloresSegmentos=['#3f83ad','#477f9e','#527d99','#598ca4','#648a99','#6b879b','#71889a'];
-  const seg=BF.segmentos.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,coloresSegmentos[i]||'#527d99',.015,.045+i*.145));
+  // Ordenar por el importe actual: el segmento de mayor peso queda siempre arriba.
+  const segmentosOrdenados=[...BF.segmentos].sort((a,b)=>Math.abs(Number(b.actual)||0)-Math.abs(Number(a.actual)||0));
+  const pasoSegmentos=.91/Math.max(segmentosOrdenados.length,1);
+  const seg=segmentosOrdenados.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,coloresSegmentos[i]||'#527d99',.015,.045+i*pasoSegmentos));
   const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#397797',.18,.50);
-  BF.segmentos.forEach((x,i)=>addFlow(seg[i],revenue,x.actual,x.anterior));
+  segmentosOrdenados.forEach((x,i)=>addFlow(seg[i],revenue,x.actual,x.anterior));
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c96c70',.36,.26);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
