@@ -5019,10 +5019,14 @@ class VigenciaHoldingsTests(unittest.TestCase):
                 app.validar_vigencia_holdings("2026-12-17", "SPY", max_sesiones=0)
 
     def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
-        self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=0)', app.__file__ and self.source)
-        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=0)', self.source)
-        self.assertIn('if raw.get("qqq") is None:', self.source)
-        self.assertIn("No se publica el caché anterior", self.source)
+        with open(app.__file__, encoding="utf-8") as archivo:
+            source = archivo.read()
+        self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=0)', source)
+        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=0)', source)
+        self.assertIn('if raw.get("qqq") is None:', source)
+        self.assertIn("No se publica el caché anterior", source)
+        self.assertIn("SPY: rutas oficiales no disponibles o rechazadas:", source)
+        self.assertIn("QQQ: fuentes oficiales no disponibles o rechazadas:", source)
 
     def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
