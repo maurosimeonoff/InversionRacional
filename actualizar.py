@@ -855,7 +855,10 @@ def bajar_resultados_brk():
         raise RuntimeError("Berkshire: falta pypdf para leer el informe trimestral oficial.") from e
     lector = PdfReader(io.BytesIO(respuesta.content))
     texto = "\n".join(p.extract_text() or "" for p in lector.pages)
-    return procesar_resultados_brk(texto, trimestre, anio, fuente_pdf)
+    resultado = procesar_resultados_brk(texto, trimestre, anio, fuente_pdf)
+    resultado["balance"] = procesar_balance_brk(texto, trimestre, anio, fuente_pdf)
+    validar_balance_brk(resultado["balance"])
+    return resultado
 
 async def traer():
     pw_listo()
@@ -1892,7 +1895,7 @@ def proc_qqq(df, fecha):
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
                 desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df))
 
-def proc_brk(htmls, cuerpo):
+def proc_brk(htmls, cuerpo, balance):
     dfs = []
     for h in htmls:
         try: dfs.extend(pd.read_html(StringIO(h)))
@@ -2000,7 +2003,10 @@ def proc_brk(htmls, cuerpo):
                 )
                 continue
 
-            pub = float(posiciones["Value"].sum())
+            # La valoración diaria se recalcula con cantidades vigentes (13F y excepciones)
+            # × precio de mercado de CNBC. Su columna Value queda como control, no como fuente.
+            posiciones["Value"] = calculado
+            pub = float(calculado.sum())
             valor_total = tr["Value"].iloc[0]
             if pd.notna(valor_total) and float(valor_total) > 0:
                 total_cnbc = float(valor_total)
@@ -2072,27 +2078,11 @@ def proc_brk(htmls, cuerpo):
     def diag():
         ls = [l.strip()[:140] for l in cuerpo.splitlines() if re.search(r"cash|capitali", l, re.I) and l.strip()][:8]
         return " Líneas halladas en la página: " + (" || ".join(ls) if ls else "ninguna con 'cash' o 'capitalization'") + "."
-    mc = re.search(r"Berkshire Cash[^\$]*\$\s*([\d,]+(?:\.\d+)?)\s*" + UN, cuerpo, re.I)          # efectivo bruto (balance trimestral)
-    if not mc: raise RuntimeError("no se pudo leer el efectivo de Berkshire en CNBC." + diag())
-    cash = float(mc.group(1).replace(",", "")) * esc[mc.group(2).lower()]
-    f = re.search(r"as of\s+" + FMT_ASOF, mc.group(0), re.I); fc = iso(f.group(1)) if f else None
-    if not fc: raise RuntimeError("no se pudo leer la fecha del efectivo bruto de Berkshire en CNBC.")
-    mn = re.search(r"Excluding Rail Cash[^\$]*\$\s*([\d,]+(?:\.\d+)?)\s*" + UN, cuerpo, re.I)
-    if not mn:
-        raise RuntimeError("no se pudo leer el efectivo neto de Berkshire en CNBC; no se reemplaza por el bruto." + diag())
-    cash_neto = float(mn.group(1).replace(",", "")) * esc[mn.group(2).lower()]
-    if not np.isfinite(cash_neto) or cash_neto <= 0 or cash_neto > cash:
-        raise RuntimeError(
-            f"CNBC: efectivo neto inválido ({cash_neto:,.0f}); debe ser positivo y no superar el bruto ({cash:,.0f})."
-        )
-    def variacion(frase):
-        patron = re.escape(frase) + r"[^\$]*\$\s*[\d,]+(?:\.\d+)?\s*" + UN + r"\s*\(\s*(Up|Down)\s+([\d.]+)%\s+from\s+" + FMT_ASOF + r"\s*\)"
-        m = re.search(patron, cuerpo, re.I)
-        if not m: return None, None
-        pct = float(m.group(3)) * (-1 if m.group(2).lower() == "down" else 1)
-        return pct, iso(m.group(4))
-    cash_cambio, cash_cambio_desde = variacion("Berkshire Cash")
-    cash_neto_cambio, cash_neto_cambio_desde = variacion("Excluding Rail Cash")
+    balance = validar_balance_brk(balance)
+    cash = float(balance["cash_bruto"])
+    cash_neto = float(balance["cash_neto"])
+    fc = str(balance["fecha"])
+    cash_cambio = cash_cambio_desde = cash_neto_cambio = cash_neto_cambio_desde = None
     m2 = re.search(r"Berkshire Market Capitali[sz]ation:?[^\$]{0,40}\$\s*([\d,]+(?:\.\d+)?)\s*(?:" + UN + r")?", cuerpo, re.I)
     if not m2: raise RuntimeError("no se pudo leer la capitalización de mercado de Berkshire en CNBC." + diag())
     cap = float(m2.group(1).replace(",", "")) * esc[(m2.group(2) or "").lower()] if m2.group(2) else float(m2.group(1).replace(",", ""))
@@ -2117,6 +2107,7 @@ def proc_brk(htmls, cuerpo):
                 fecha_efectivo=fc, f13=f13, f13p=f13p, exc=exc, cap=cap, pub=pub, cash=cash, cash_neto=cash_neto,
                 cash_cambio=cash_cambio, cash_cambio_desde=cash_cambio_desde,
                 cash_neto_cambio=cash_neto_cambio, cash_neto_cambio_desde=cash_neto_cambio_desde,
+                balance=balance,
                 total_cnbc=total_cnbc, dif_total=dif_total, tipo_control=tipo_control,
                 max_error_valor=max_error_valor, lineas=len(emp),
                 tickers_cnbc=emp["T"].astype(str).tolist(), pub_cnbc=pub,
@@ -2482,6 +2473,89 @@ def procesar_resultados_brk(texto, trimestre, anio, fuente):
         "segmentos_no_negativos": segmentos_no_negativos,
         "puente_completo": puente_completo,
     }
+
+
+def procesar_balance_brk(texto, trimestre, anio, fuente):
+    """Obtiene caja y T-Bills del balance oficial; excluye Rail y netea compras pendientes."""
+    candidatos=list(re.finditer(r"CONSOLIDATED\\s+BALANCE\\s+SHEETS",texto,re.I))
+    if not candidatos:
+        raise RuntimeError("Berkshire: el informe oficial no contiene Consolidated Balance Sheets.")
+    bloque=None
+    patron_earnings=re.compile(r"CONSOLIDATED\\s+STATEMENTS\\s+OF\\s+EARNINGS",re.I)
+    for inicio in candidatos:
+        fin=patron_earnings.search(texto,inicio.end())
+        if not fin: continue
+        prueba=texto[inicio.end():fin.start()]
+        cash_rows=list(re.finditer(
+            r"Cash\\s+and\\s+cash\\s+equivalents\\s*\\*?\\s*\\$?\\s*([\\d,]+)\\s*\\$?\\s*([\\d,]+)",
+            prueba,re.I
+        ))
+        tbills=re.search(
+            r"Short[- ]term\\s+investments\\s+in\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\*?\\*?\\s*\\$?\\s*([\\d,]+)",
+            prueba,re.I
+        )
+        payable=re.search(
+            r"Payable\\s+for\\s+purchases\\s+of\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\$?\\s*([\\d,]+)",
+            prueba,re.I
+        )
+        if len(cash_rows)>=2 and tbills and payable:
+            bloque=prueba
+            break
+    if bloque is None:
+        raise RuntimeError("Berkshire: el balance oficial no permite identificar caja de Insurance and Other, caja de Rail, T-Bills y compras pendientes.")
+    cash_rows=list(re.finditer(
+        r"Cash\\s+and\\s+cash\\s+equivalents\\s*\\*?\\s*\\$?\\s*([\\d,]+)\\s*\\$?\\s*([\\d,]+)",
+        bloque,re.I
+    ))
+    tbills=re.search(
+        r"Short[- ]term\\s+investments\\s+in\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\*?\\*?\\s*\\$?\\s*([\\d,]+)",
+        bloque,re.I
+    )
+    payable=re.search(
+        r"Payable\\s+for\\s+purchases\\s+of\\s+U\\.\\s*S\\.\\s+Treasury\\s+Bills\\s*\\$?\\s*([\\d,]+)",
+        bloque,re.I
+    )
+    a_millones=lambda token: float(token.replace(",",""))*1_000_000
+    efectivo_insurance=a_millones(cash_rows[0].group(1))
+    efectivo_rail=a_millones(cash_rows[1].group(1))
+    tbills_us=a_millones(tbills.group(1))
+    compras_pendientes=a_millones(payable.group(1))
+    efectivo_bruto=efectivo_insurance+tbills_us+efectivo_rail
+    efectivo_neto=efectivo_insurance+tbills_us-compras_pendientes
+    if (not np.isfinite([efectivo_insurance,efectivo_rail,tbills_us,compras_pendientes,efectivo_bruto,efectivo_neto]).all()
+            or min(efectivo_insurance,efectivo_rail,tbills_us,compras_pendientes)<0
+            or efectivo_neto<=0 or efectivo_neto>efectivo_bruto):
+        raise RuntimeError("Berkshire: los importes de caja del balance oficial son inválidos.")
+    mes,dia={1:(3,31),2:(6,30),3:(9,30)}[trimestre]
+    fecha=f"{anio}-{mes:02d}-{dia:02d}"
+    return {
+        "fecha":fecha,"efectivo_insurance":efectivo_insurance,"efectivo_rail":efectivo_rail,
+        "tbills":tbills_us,"tbills_pendientes":compras_pendientes,
+        "cash_bruto":efectivo_bruto,"cash_neto":efectivo_neto,
+        "unidad":"US$","fuente":fuente,
+    }
+
+
+def validar_balance_brk(balance):
+    if not isinstance(balance,dict):
+        raise RuntimeError("BRK: falta el balance oficial; CNBC no se utiliza como fuente de efectivo.")
+    requeridos=("fecha","efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto","fuente")
+    if any(k not in balance for k in requeridos):
+        raise RuntimeError("BRK: el balance oficial está incompleto.")
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",str(balance.get("fecha",""))):
+        raise RuntimeError("BRK: fecha del balance oficial inválida.")
+    numeros=[float(balance[k]) for k in requeridos[1:7]]
+    if not np.isfinite(numeros).all() or min(numeros)<0:
+        raise RuntimeError("BRK: importes del balance oficial no finitos o negativos.")
+    esperado_bruto=float(balance["efectivo_insurance"])+float(balance["tbills"])+float(balance["efectivo_rail"])
+    esperado_neto=float(balance["efectivo_insurance"])+float(balance["tbills"])-float(balance["tbills_pendientes"])
+    if (not np.isclose(float(balance["cash_bruto"]),esperado_bruto,atol=1,rtol=0)
+            or not np.isclose(float(balance["cash_neto"]),esperado_neto,atol=1,rtol=0)
+            or esperado_neto<=0 or esperado_neto>esperado_bruto
+            or not str(balance.get("fuente","")).startswith("https://www.berkshirehathaway.com/")):
+        raise RuntimeError("BRK: los importes o la fuente del balance oficial no concilian.")
+    return balance
+
 
 def armar(S, Q, B, subs, subs_err, sectores=None):
     def fuente(datos, clave):
@@ -10972,6 +11046,10 @@ def resultados_brk_con_respaldo(error):
     previo = leer_cache()["BRK_FIN"]
     if not resultados_brk_validos(previo):
         return {"err": mensaje}
+    try:
+        validar_balance_brk(previo.get("balance"))
+    except Exception:
+        return {"err": mensaje + " No existe un balance oficial previo validado."}
     return {**previo, "actualizacion_error": mensaje}
 
 def normalizar_directorio_html(fragmento):
@@ -11351,7 +11429,12 @@ async def construir():
     if raw.get("qqq") is None:
         raise RuntimeError("QQQ · Invesco: no se obtuvo una captura oficial actual. No se publica el caché anterior; se reintentará en la próxima ejecución. " + str(raw.get("qqq_err") or "Sin detalle del proveedor."))
     Q = proc_qqq(*raw["qqq"])
-    B = proc_brk(*raw["brk"])
+    try:
+        BRK_FIN = await tarea_resultados
+    except Exception as e:
+        BRK_FIN = resultados_brk_con_respaldo(e)
+    balance_oficial = validar_balance_brk(BRK_FIN.get("balance"))
+    B = proc_brk(*raw["brk"], balance=balance_oficial)
     posiciones_japon = cargar_posiciones_brk_japon()
     tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
     # SPY exige una captura actual de State Street. QQQ puede usar el último dato oficial
@@ -11377,8 +11460,6 @@ async def construir():
     tks = list(dict.fromkeys(BASE + top + ETFS_EXTRA + extras))
     try: PX = await asyncio.get_running_loop().run_in_executor(None, bajar_precios, tks, nombres, extras)
     except Exception as e: PX = {"err": str(e)[:160]}
-    try: BRK_FIN = await tarea_resultados
-    except Exception as e: BRK_FIN = resultados_brk_con_respaldo(e)
     SPX = await tarea_sp500
     cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
     exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
@@ -11388,10 +11469,9 @@ async def construir():
               fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
               fila("BRK · Japón", dmy(B["japon_fecha"]), "Seis posiciones valoradas en JPY y convertidas con USD/JPY en la misma fecha") +
               fila("BRK · efectivo bruto", dmy(B["fecha_efectivo"]) + ant(B["fecha_efectivo"]),
-                   fmt_mil_millones(B["cash"]) + fmt_variacion(B["cash_cambio"], B["cash_cambio_desde"]) + " · incluye caja de Rail y T-Bills a pagar; referencia de control, no se descuenta") +
+                   fmt_mil_millones(B["cash"]) + " · balance oficial: caja de Insurance and Other, T-Bills y efectivo de Rail, antes de netear pagos pendientes") +
               fila("BRK · efectivo neto", dmy(B["fecha_efectivo"]),
-                   fmt_mil_millones(B["cash_neto"]) +
-                   fmt_variacion(B["cash_neto_cambio"], B["cash_neto_cambio_desde"]) + " · excluye Rail y resta T-Bills a pagar; usado en el residual") +
+                   fmt_mil_millones(B["cash_neto"]) + " · balance oficial: caja y T-Bills de Insurance and Other menos compras pendientes; excluye Rail y se usa en Privados") +
               fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', fmt_mil_millones(B["cap"])) +
               fila("Precios de la comparativa", "Yahoo Finance · ajustados", "Descarga diaria completa; la fecha de consulta figura arriba") +
               fila("S&amp;P 500 · FactSet", SPX.get("latest") or "s/d",
@@ -11465,6 +11545,7 @@ async def construir():
         "brk_13f_presentacion": B.get("f13p"),
         "brk_japon": B.get("japon_fecha"),
         "brk_efectivo": B.get("fecha_efectivo"),
+        "brk_balance_oficial": B.get("fecha_efectivo"),
         "brk_valorizacion_cierre": cierre,
         "brk_resultados_corte": BRK_FIN.get("corte"),
         "factset_mercado": fecha_iso_spx(SPX.get("latest")),
