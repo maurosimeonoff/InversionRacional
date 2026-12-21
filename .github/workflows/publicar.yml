@@ -77,7 +77,7 @@ jobs:
         run: |
           cd tests
           T=test_welcome_browser.TestWelcomeBrowser
-          # Smoke focalizado: Consolidado, Ponderación, Privados y Ganancias.
+          # Smoke focalizado de VIX y ayuda contextual.
           python -m unittest -v \
             $T.test_volatilidad_pantalla_solo_vix_y_umbral_dinamico \
             $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook
