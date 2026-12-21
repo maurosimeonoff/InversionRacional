@@ -2135,20 +2135,27 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(geometry["legal"]["bottom"],viewport["height"]+1,(viewport,geometry))
 
 
-    def test_volatilidad_pantalla_y_umbral_dinamico(self):
+    def test_volatilidad_pantalla_solo_vix_y_umbral_dinamico(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.locator("#nav8").click()
         page.wait_for_function("() => document.getElementById('volThreshold') && !document.getElementById('p8').hidden")
+        self.assertEqual(page.locator("#volSeries").count(),0)
+        self.assertFalse(page.get_by_text("VXO",exact=False).count())
         self.assertEqual(page.locator("#volHeatHorizon").count(),0)
         self.assertEqual(page.locator("#volHeatmap").count(),0)
         self.assertEqual(page.locator("#volBucketsTable").count(),0)
         self.assertFalse(page.locator("#volError").is_visible(),page.locator("#volError").inner_text())
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout",timeout=30000)
-        datos=page.evaluate("""() => {const v=VOL.series.vix;return {n:v.length,actual:Math.round(Number(v.at(-1).value)),umbral:Number(document.getElementById('volThreshold').value),vxo:VOL.series.vxo.length,filas:document.querySelectorAll('#volMainTable tbody tr').length};}""")
+        datos=page.evaluate("""() => {
+            const v=VOL.series.vix;
+            return {n:v.length,actual:Math.round(Number(v.at(-1).value)),
+                umbral:Number(document.getElementById('volThreshold').value),
+                claves:Object.keys(VOL.series),filas:document.querySelectorAll('#volMainTable tbody tr').length};
+        }""")
         self.assertGreater(datos["n"],7000,datos)
-        self.assertGreater(datos["vxo"],7000,datos)
+        self.assertEqual(datos["claves"],["vix"],datos)
         self.assertEqual(datos["umbral"],datos["actual"],datos)
         self.assertGreaterEqual(datos["filas"],3,datos)
         antes=page.locator("#volMainTable").inner_text()
