@@ -2164,6 +2164,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         despues=page.locator("#volMainTable").inner_text()
         self.assertNotEqual(antes,despues)
         self.assertIn("Diferencial",despues)
+        frecuencia=page.evaluate("""() => {const v=VOL.series.vix;const u=Number(document.getElementById("volThreshold").value);const sobre=v.filter(x=>Number(x.value)>=u).length;return {n:v.length,sobre,pct:(sobre/v.length*100).toFixed(1)};}""")
+        cobertura=page.locator("#volCoverage").inner_text()
+        self.assertIn("VIX ≥ 50: "+frecuencia["pct"]+"% de los cierres",cobertura)
+        self.assertIn("("+frecuencia["sobre"].toLocaleString("en-US")+"/"+frecuencia["n"].toLocaleString("en-US")+")",cobertura)
         page.locator("#volCurrent").click()
         self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
 
