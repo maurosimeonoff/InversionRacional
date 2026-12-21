@@ -3563,7 +3563,7 @@ class CacheYRiesgoTests(unittest.TestCase):
                 with open(salida, encoding="utf-8") as archivo:
                     return archivo.read().strip()
 
-        # Una publicación matutina o la primera de las 18:30 no omite la segunda consulta.
+        # Una publicación matutina o la primera de las 18:45 no omite la segunda consulta.
         madrugada = DateTime(2026, 12, 10, 3, 5)
         self.assertEqual(evaluar("10/12/26 02:55 (hora de Buenos Aires)", madrugada), "skip=false")
         self.assertEqual(evaluar("09/12/26 20:00 (hora de Buenos Aires)", madrugada), "skip=false")
