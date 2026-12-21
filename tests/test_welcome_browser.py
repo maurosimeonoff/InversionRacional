@@ -2146,8 +2146,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#volHeatHorizon").count(),0)
         self.assertEqual(page.locator("#volHeatmap").count(),0)
         self.assertEqual(page.locator("#volBucketsTable").count(),0)
+        self.assertEqual(page.locator("#volTableMode").input_value(),"buckets")
+        self.assertEqual(page.locator("#volBucketMode").input_value(),"absolute")
         self.assertFalse(page.locator("#volError").is_visible(),page.locator("#volError").inner_text())
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout",timeout=30000)
+        page.wait_for_function("() => document.querySelectorAll('#volMainTable tbody tr').length>0",timeout=30000)
         datos=page.evaluate("""() => {
             const v=VOL.series.vix,actual=Math.round(Number(v.at(-1).value));
             const elevados=v.filter(x=>Number(x.value)>=actual).length;
@@ -2156,7 +2159,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 claves:Object.keys(VOL.series),filas:document.querySelectorAll('#volMainTable tbody tr').length,
                 fechaVIX:v.at(-1).date,fechaMercado:volMercado.at(-1)?.date,
                 share:document.getElementById('volThresholdShare')?.textContent||'',
-                frecuencia:(100*elevados/v.length).toFixed(1),
+                frecuencia:(100*elevados/v.length).toFixed(0),
+                sumaCasos:Array.from(document.querySelectorAll('#volMainTable tbody tr')).reduce((a,r)=>a+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0),
+                totalMuestras:volMuestras.length,
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height};
         }""")
@@ -2164,6 +2169,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["claves"],["vix"],datos)
         self.assertEqual(datos["umbral"],datos["actual"],datos)
         self.assertGreaterEqual(datos["filas"],3,datos)
+        self.assertEqual(datos["sumaCasos"],datos["totalMuestras"],datos)
+        self.assertGreater(datos["totalMuestras"],9000,datos)
         self.assertLessEqual(datos["overflow"],1,datos)
         self.assertGreaterEqual(datos["alturaGrafico"],250,datos)
         self.assertEqual(datos["fechaMercado"],datos["fechaVIX"],datos)
@@ -2183,8 +2190,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         share_50=page.locator("#volThresholdShare").inner_text()
         self.assertIn("VIX ≥ 50",share_50)
-        self.assertIn(frecuencia_50["porcentaje"]+"%",share_50)
+        self.assertIn(str(round(float(frecuencia_50["porcentaje"])))+"%",share_50)
         self.assertIn(f"{frecuencia_50['cantidad']:,}",share_50)
+        page.locator("#volTableMode").select_option("threshold")
+        self.assertIn("Diferencial",page.locator("#volMainTable").inner_text())
+        page.locator("#volTableMode").select_option("buckets")
+        page.locator("#volBucketMode").select_option("deciles")
+        deciles=page.evaluate("""() => ({
+            filas:document.querySelectorAll('#volMainTable tbody tr').length,
+            casos:Array.from(document.querySelectorAll('#volMainTable tbody tr')).reduce((a,r)=>a+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0),
+            total:volMuestras.length
+        })""")
+        self.assertGreaterEqual(deciles["filas"],8,deciles)
+        self.assertLessEqual(deciles["filas"],10,deciles)
+        self.assertEqual(deciles["casos"],deciles["total"],deciles)
         page.locator("#volCurrent").click()
         self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
 
