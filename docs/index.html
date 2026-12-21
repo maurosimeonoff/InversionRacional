@@ -105,20 +105,44 @@
 #w #p2[style*="display: none"]{display:none!important}
 
 
-/* Modelo: tres horizontes en una sola vista. */
-#w #p7{height:100%;min-height:0;display:flex!important;flex-direction:column;overflow:hidden;padding:0 2px;gap:7px}
-#w #p7 .section-head{flex:0 0 auto;margin:0}#w #p7 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p7 .modelo-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#BEB5CA;font-size:10px}
-#w #p7 .modelo-toolbar label{display:flex;align-items:center;gap:6px;font-weight:650}#w #p7 .modelo-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 7px}
-#w #p7 .modelo-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#w #p7 .modelo-card{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;padding:7px;border:1px solid #34243F;border-radius:8px;background:rgba(21,17,27,.72);overflow:hidden}
-#w #p7 .modelo-card>header{display:flex;justify-content:space-between;align-items:baseline;color:#EEE;font-size:12px}#w #p7 .modelo-card>header span{color:#A2A2A0;font-size:9px}
-#w #p7 .modelo-chart{height:225px;min-height:180px;flex:0 0 auto;width:100%}#w #p7 .modelo-stats{min-height:0;overflow:auto;color:#D8CEE1;font-size:9px;line-height:1.25}
-#w #p7 .modelo-phase{padding:4px 0;border-top:1px solid #34243F}#w #p7 .modelo-phase b{color:#DCAFFF}#w #p7 .modelo-phase table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#w #p7 .modelo-phase td{padding:2px 3px;border-bottom:1px solid rgba(90,75,103,.35);vertical-align:top}#w #p7 .modelo-phase td:first-child{color:#A2A2A0;width:54%}
-#w #p7 .modelo-footnote{flex:0 0 auto;margin:0;color:#A2A2A0;font-size:9px;line-height:1.3}#w #p7 .modelo-error{flex:0 0 auto;color:#EF9A9A;font-size:10px}
-@media(max-width:1050px){#w #p7 .modelo-grid{grid-template-columns:1fr;overflow:auto}#w #p7 .modelo-card{min-height:460px}#w #p7 .modelo-chart{height:260px}}
-@media(max-height:740px) and (min-width:1051px){#w #p7 .modelo-chart{height:180px;min-height:160px}#w #p7 .modelo-phase{padding:2px 0}#w #p7 .modelo-stats{font-size:8px}}
+/* Volatilidad: análisis separado, con los mismos tokens, escalas y tipografía del tablero. */
+#w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:7px;overflow:auto!important;padding:0 2px 8px}
+#w #p8 .section-head{flex:0 0 auto;margin:0}
+#w #p8 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
+#w #p8 .vol-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#15111E;border:1px solid #30283E;border-radius:8px;color:#D8CEE1;font-size:11px}
+#w #p8 .vol-toolbar label{display:inline-flex;align-items:center;gap:5px;font-weight:650}
+#w #p8 .vol-toolbar select,#w #p8 .vol-toolbar input[type=number]{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 6px;font:600 11px Inter,system-ui,sans-serif}
+#w #p8 #volThreshold{width:54px}
+#w #p8 #volThresholdRange{width:clamp(85px,11vw,150px);accent-color:#BE82FF}
+#w #p8 .vol-toolbar button{border:1px solid #493653;background:#21182B;color:#E9D8FA;border-radius:6px;padding:5px 9px;font:650 10px Inter,system-ui,sans-serif;cursor:pointer}
+#w #p8 .vol-toolbar button:disabled{opacity:.4;cursor:not-allowed}
+#w #p8 .vol-check input{accent-color:#BE82FF}
+#w #p8 #volLatest{margin-left:auto;color:#BEB5CA;font-variant-numeric:tabular-nums}
+#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:8px;min-width:0}
+#w #p8 .vol-card{min-width:0;min-height:0;padding:7px 9px;border:1px solid #34243F;border-radius:8px;background:rgba(21,17,27,.72);overflow:hidden}
+#w #p8 .vol-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px;color:#EEE;font-size:11px}
+#w #p8 .vol-card>header span{color:#A2A2A0;font-size:9px;font-weight:500}
+#w #p8 .vol-horizon{display:flex;align-items:center;gap:6px;margin-top:3px;color:#BEB5CA;font-size:9px}
+#w #p8 .vol-horizon select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 10px Inter,system-ui,sans-serif}
+#w #p8 #volChart{height:260px;width:100%}
+#w #p8 #volDiffChart{height:260px;width:100%}
+#w #p8 #volHeatmap{height:280px;width:100%}
+#w #p8 .vol-main-card{flex:0 0 auto}
+#w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#w #p8 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9px}
+#w #p8 th,#w #p8 td{padding:4px 5px;border-bottom:1px solid rgba(90,75,103,.42);text-align:right;white-space:nowrap}
+#w #p8 th{color:#BEB5CA;font-size:8.5px;font-weight:700;background:#171321}
+#w #p8 th:first-child,#w #p8 td:first-child{text-align:left;position:sticky;left:0;background:#171321;z-index:1}
+#w #p8 td:first-child{color:#EEE;font-weight:650}
+#w #p8 .vol-positive{color:#55C98B}
+#w #p8 .vol-negative{color:#F08A8A}
+#w #p8 .vol-neutral{color:#A2A2A0}
+#w #p8 .vol-row-diff td{border-top:1px solid #695078;font-weight:750}
+#w #p8 .vol-footnote{flex:0 0 auto;margin:0;color:#A2A2A0;font-size:9px;line-height:1.35}
+#w #p8 .vol-error{color:#F0A0A0;font-size:10px}
+@media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
+@media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 #volHeatmap{height:300px}#w #p8 table{min-width:700px}}
+@media(max-height:740px) and (min-width:1051px){#w #p8 #volChart,#w #p8 #volDiffChart{height:220px}#w #p8 #volHeatmap{height:245px}}
 
 </style></head><body>
 <style>
@@ -1168,7 +1192,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
 #w #p6 .spx-signals #spxRollingN{width:58px;min-width:58px}
-#w #p6 .spx-signals #spxRollingToggle.on{border-color:#C58AFF;background:#321B43;color:#FFF}
  #w #p6 .spx-efficiency{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 0 auto;padding:5px 7px;border:1px solid #34243F;border-radius:7px;background:rgba(21,17,27,.72);font:10px/1.25 var(--font-ui),sans-serif;color:#D6CDDF}
 #w #p6 .spx-efficiency>div{min-width:0;display:flex;flex-direction:column;gap:2px}
 #w #p6 .spx-efficiency span{color:#AFA2BA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2057,7 +2080,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p4[hidden],
 #w #p5[hidden],
 #w #p6[hidden],
-#w #p7[hidden]{display:none!important}
+#w #p7[hidden],
+#w #p8[hidden]{display:none!important}
 
 /* Sistema espacial transversal: 8 px (≈2 mm) entre componentes y dentro de cada panel. */
 #w{--ir-space:8px;--ir-inset:8px}
@@ -2091,6 +2115,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .cartera-grid .graph-head,#w #p1 .cartera-grid .weight-head{flex:0 0 auto;min-width:0}
 #w #p1 .cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important;line-height:1.3!important;color:#A69DB4!important}
 #w #p1 .consolidado-panel .graph-head>div:first-child{flex:1 1 auto;min-width:0}
+#w #p1 .consolidado-panel>.graph-head{height:42px;min-height:42px;max-height:42px;overflow:hidden;align-items:center}
+#w #p1 .consolidado-panel>.graph-head>div:first-child{height:100%;display:flex;flex-direction:column;justify-content:center;min-height:0}
+#w #p1 .consolidado-panel>.graph-head p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #w #p1 .consolidado-tabs{display:flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap}
 #w #p1 .consolidado-tab{min-height:28px;padding:4px clamp(5px,.48vw,9px);border:1px solid #493653;border-radius:7px;background:#171320;color:#BFB4CC;font:650 10.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p1 .consolidado-tab:hover{border-color:#A77BC5;color:#FFFFFF}
@@ -2142,7 +2169,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="nav-group"><div class="nav-heading">S&amp;P 500</div>
   <button id="nav6" role="tab" aria-selected="false" aria-controls="p6" tabindex="-1" data-purpose="explorar la valuación fundamental, las ganancias forward y las proyecciones del S&amp;P 500."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/><path d="M16 5.5h3v3"/></svg><span>Ganancias</span></button>
-  <button id="nav7" role="tab" aria-selected="false" aria-controls="p7" tabindex="-1" data-purpose="evaluar la relación histórica entre Brecha y retorno total futuro del S&amp;P 500 con ventanas anuales independientes."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/></svg><span>Modelo</span></button>
+  <button id="nav8" role="tab" aria-selected="false" aria-controls="p8" tabindex="-1" data-purpose="medir retornos futuros del S&amp;P 500 según niveles del VIX y VXO, con umbrales configurables y episodios independientes."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18M4 15l4-5 3 2 4-7 5 4"/><path d="M4 4v14.5"/></svg><span>Volatilidad</span></button>
  </div>
  <div class="nav-group">
   <a class="nav-heading nav-heading-link" href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener noreferrer" title="Sitio oficial de Berkshire Hathaway">Berkshire Hathaway</a>
@@ -2205,26 +2232,36 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <label title="Venta cuando la Brecha cruza hacia abajo este nivel">Venta ≤ <input type="number" id="spxSellThreshold" min="-5" max="0" step="0.1" value="-0.5" aria-label="Umbral absoluto de venta en puntos porcentuales"></label>
   <span class="spx-fixed-setting" title="La tasa de señal y la posición defensiva usan la Letra del Tesoro de Estados Unidos a 3 meses">Letra 3 meses</span><input type="hidden" id="spxSignalTenor" value="tbill3m">
   <input type="hidden" id="spxStatsWindow" value="total">
-  <label title="La línea blanca muestra el último cierre disponible de cada semana; N compara semanas consecutivas del índice S&P 500.">N semanas <input type="number" id="spxRollingN" min="1" max="5" step="1" value="5" aria-label="Cantidad de semanas para la variación del precio del índice S&P 500"></label>
-  <button type="button" id="spxRollingToggle" class="on" aria-pressed="true" title="Mostrar u ocultar la señal Variación n semanas">Variación n semanas</button>
-  <button type="button" id="spxOptimo" aria-pressed="false" title="Optimiza los umbrales absolutos con la tasa fija de la Letra del Tesoro de Estados Unidos a 3 meses frente a SPY">Óptimo</button>
+  <label title="La línea blanca muestra el último cierre disponible de cada semana; Semanas define el intervalo de cálculo del índice S&P 500.">Semanas <input type="number" id="spxRollingN" min="1" max="5000" step="1" value="52" aria-label="Cantidad de semanas para la variación del precio del índice S&P 500"></label>
+  <button type="button" id="spxOptimo" aria-pressed="false" title="Optimiza conjuntamente Brecha, semanas y umbral de variación; valida fuera de muestra frente a SPY y T-Bill 3M">Óptimo</button>
   <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
  </div>
- <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha y tasa en un eje derecho y Variación n semanas en otro eje derecho"></div>
+ <div id="spxCombined" class="spx-chart" role="img" aria-label="Precio y ganancia del S&amp;P 500 con escalas independientes; Brecha, variación del precio y ganancias en ejes derechos separados"></div>
 </section>
-<section id="p7" class="view" role="tabpanel" aria-labelledby="nav7" tabindex="-1" style="display:none">
- <div class="section-head"><h1>Modelo</h1><div class="sub">Brecha al cierre anual frente al retorno total neto futuro del S&amp;P 500</div></div>
- <div class="modelo-toolbar"><label>Ganancia <select id="modeloModo" aria-label="Serie de ganancias"><option value="forward">Futura</option><option value="past">Pasada</option></select></label><span id="modeloCobertura" aria-live="polite"></span><span>Ventanas independientes · cierre de diciembre · sin señales operativas</span></div>
- <div class="modelo-grid">
-  <article class="modelo-card"><header><b>1 año</b><span id="modeloN1"></span></header><div id="modeloChart1" class="modelo-chart" role="img" aria-label="Regresión a un año"></div><div id="modeloStats1" class="modelo-stats"></div></article>
-  <article class="modelo-card"><header><b>2 años</b><span id="modeloN2"></span></header><div id="modeloChart2" class="modelo-chart" role="img" aria-label="Regresiones a dos años por fase"></div><div id="modeloStats2" class="modelo-stats"></div></article>
-  <article class="modelo-card"><header><b>3 años</b><span id="modeloN3"></span></header><div id="modeloChart3" class="modelo-chart" role="img" aria-label="Regresiones a tres años por fase"></div><div id="modeloStats3" class="modelo-stats"></div></article>
+<section id="p8" class="view" role="tabpanel" aria-labelledby="nav8" tabindex="-1" style="display:none">
+ <div class="section-head"><h1>Volatilidad</h1><div class="sub" id="volSubtitle">Retorno total neto futuro del S&amp;P 500 según el nivel de volatilidad.</div></div>
+ <div id="volError" class="vol-error" role="status" hidden></div>
+ <div class="vol-toolbar">
+  <label>Serie <select id="volSeries"><option value="vix">VIX · S&amp;P 500 · 1990–actualidad</option><option value="vxo">VXO · S&amp;P 100 · 1986–2021</option></select></label>
+  <label>Umbral <input id="volThreshold" type="number" min="1" max="100" step="1" value="20"></label>
+  <input id="volThresholdRange" type="range" min="1" max="100" step="1" value="20" aria-label="Deslizador del umbral de volatilidad">
+  <button id="volCurrent" type="button">Volver al VIX actual</button>
+  <label class="vol-check"><input id="volShowSPX" type="checkbox"> S&amp;P 500 en eje derecho</label>
+  <span id="volLatest" aria-live="polite"></span>
  </div>
- <p class="modelo-footnote">Cada fase usa cierres de diciembre separados por el horizonte completo. Para 2 y 3 años se muestran todas las fases posibles; no se elige la más favorable. Las fases se superponen entre sí y no deben combinarse: la ausencia de solapamiento se cumple dentro de cada fase. El retorno total es neto: reinvierte el 65% de las distribuciones (retención supuesta del 35%) tanto en la reconstrucción Shiller anterior a 1993 como en el índice de retorno total de SPY desde 1993. No se extrapolan fechas finales faltantes y se excluye el último año si todavía no tiene cierre anual completo. Los p-valores e intervalos clásicos suponen residuos independientes; no solapar retornos elimina la dependencia mecánica de ventanas, pero no garantiza independencia estadística. Asociación histórica, no causalidad ni regla de inversión.</p>
- <div id="modeloError" class="modelo-error" role="status" hidden></div>
+ <div class="vol-top-grid">
+  <article class="vol-card"><header><b>Volatilidad histórica y zonas sobre el umbral</b><span id="volCoverage"></span></header><div id="volChart" role="img" aria-label="Evolución histórica del indicador de volatilidad"></div></article>
+  <article class="vol-card"><header><b>Diferencial de retorno futuro</b><span>Elevado menos bajo</span></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
+ </div>
+ <article class="vol-card vol-main-card">
+  <header><b id="volMainTitle">Promedio de retorno futuro según el umbral seleccionado</b><span>Retorno acumulado · neto de distribuciones</span></header>
+  <div class="vol-table-scroll"><table id="volMainTable"></table></div>
+ </article>
+ <p class="vol-footnote">Los promedios diarios ponderan cada cierre válido; el promedio por episodio otorga igual peso al primer cierre de cada episodio, agrupando observaciones extremas separadas por menos de 63 ruedas. Los retornos futuros de fechas cercanas se superponen y no son observaciones independientes. «—» indica horizonte todavía no completado y queda fuera de su propio promedio. Antes de enero de 1993, el componente de dividendos usa el rendimiento mensual Shiller disponible prorrateado por rueda; desde 1993 se reutiliza el índice diario neto de SPY. El 35% es un supuesto de retención sobre distribuciones, no sobre la variación de precio.</p>
 </section>
+
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
 <h1 id="privadosTitle">Privados: 67 negocios privados de Berkshire Hathaway</h1>
 <div class="sub">El listado sigue los enlaces publicados por Berkshire Hathaway; el conteo es por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer" title="Abrir directorio de subsidiarias según el sitio oficial de Berkshire Hathaway">Subsidiarias según el sitio oficial de Berkshire Hathaway</a>.</div>
@@ -2332,9 +2369,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='466495f4bb94f185c41bb9bfb6c954375d05008d2e0c2437ef1a6fe9e584a07e';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=466495f4bb94f185c41bb9bfb6c954375d05008d2e0c2437ef1a6fe9e584a07e';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=466495f4bb94f185c41bb9bfb6c954375d05008d2e0c2437ef1a6fe9e584a07e';
+const PAYLOAD_SHA256='4accc5f2cc0e80d9e7914bdebe480b1344daaa420a275fd56f87f75746515665';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=4accc5f2cc0e80d9e7914bdebe480b1344daaa420a275fd56f87f75746515665';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=4accc5f2cc0e80d9e7914bdebe480b1344daaa420a275fd56f87f75746515665';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2359,7 +2396,7 @@ try{
   if(hashReal!==PAYLOAD_SHA256)throw new Error('El archivo de datos no coincide con la versión de esta página.');
   payload=JSON.parse(new TextDecoder('utf-8').decode(bytes));
  }
- if(!payload||payload.schema!==1||!payload.D||!payload.meta||!payload.PX||!payload.BRK_FIN||!payload.SPX||!payload.AYUDA_FUENTES||!Array.isArray(payload.CITAS_BUFFETT))throw new Error('El archivo de datos no cumple el esquema esperado.');
+ if(!payload||payload.schema!==1||!payload.D||!payload.meta||!payload.PX||!payload.BRK_FIN||!payload.SPX||!payload.VOL||!payload.AYUDA_FUENTES||!Array.isArray(payload.CITAS_BUFFETT))throw new Error('El archivo de datos no cumple el esquema esperado.');
 }catch(error){
  console.error('No se pudieron cargar los datos de Inversión racional:',error);
  const status=$('finSplashStatus');
@@ -2372,7 +2409,7 @@ try{
  if(controles)controles.appendChild(reintentar);
  return;
 }
-const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,
+const D=payload.D,M=payload.meta,PX=payload.PX,BF=payload.BRK_FIN,SPX=payload.SPX,VOL=payload.VOL,
  AYUDA_FUENTES=payload.AYUDA_FUENTES;
 if(!CITA_BUFFETT_ACTUAL&&Array.isArray(payload.CITAS_BUFFETT)){
  CITAS_BUFFETT=payload.CITAS_BUFFETT;
@@ -2413,17 +2450,17 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Contrastá precio, ganancias y Brecha; simulá señales frente a mantener SPY.',
-    para:'<ul><li>Elegí <b>Ganancia futura</b> (consenso a 12 meses) o <b>Ganancia pasada</b> (cuatro trimestres reportados, Shiller; mensualizada y con 3 meses de rezago). Compra/Venta se activan al cruzar sus umbrales absolutos.</li><li><b>Variación n semanas</b> calcula el cambio porcentual entre los últimos cierres disponibles de semanas separadas por N semanas, usando la misma serie blanca del gráfico y sin dividendos. Modificá N entre 1 y todas las semanas históricas disponibles, o apagá las barras con su botón. El cálculo usa la historia completa antes de recortar el período visible. «Óptimo» evalúa umbrales de Brecha sobre el mismo período y serie.</li></ul>',
-    lectura:'<ul><li>Precio y Ganancia tienen escalas logarítmicas independientes; Brecha y tasa comparten el primer eje derecho. Variación n semanas se integra al gráfico principal como barras sobre un eje derecho porcentual propio, independiente del eje de Brecha y tasa: verde indica variación positiva y rojo suave, negativa. La línea punteada rosa marca el último valor visible. Se reducen las líneas horizontales de referencia para despejar la lectura.</li><li>La variación usa el precio nominal del índice S&P 500 de la misma serie blanca, muestreado con el último cierre de cada semana, sin dividendos ni reinversión. El encabezado muestra precio, ganancia elegida, P/G, E/P, Brecha y percentil histórico; La mediana histórica (P50) es la única referencia estadística visible; no genera operaciones. Las flechas y triángulos indican operaciones.</li></ul>',
-    premisas:'<ul><li>Futura: Yardeni, FED/LSEG y FactSet. Pasada: Shiller, cuatro trimestres reportados, mensualizada y con 3 meses de rezago; no equivale exactamente a una serie GAAP moderna.</li><li>La variación usa el precio nominal del índice, sin dividendos ni reinversión, y puede recorrer la historia disponible desde los años ochenta. N se limita a la cantidad de semanas con cierre de mercado disponibles menos uno; se usa el último cierre negociado de cada semana, no siete días calendario fijos. DTB3 se convierte de tasa de descuento a rendimiento de inversión; la posición defensiva renueva Letras del Tesoro a 3 meses. Óptimo es retrospectivo; Brecha es experimental y no constituye asesoramiento financiero.</li></ul>'
+    bajada:'Brecha de valoración, precio del índice y estrategia defensiva frente a SPY.',
+    para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de referencia. Los umbrales de compra y venta son niveles absolutos.</li><li><b>Semanas</b> define el horizonte de la señal de variación del precio del índice. La leyenda activa u oculta la serie.</li></ul>',
+    lectura:'<ul><li>La línea blanca es el precio del S&amp;P 500 sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa.</li><li>La referencia horizontal acompaña el umbral de variación vigente y se oculta junto con la señal desde la leyenda. Los ejes de Brecha, variación y ganancias se mantienen separados a la derecha.</li></ul>',
+    premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Óptimo busca conjuntamente umbrales absolutos de Brecha, cantidad de semanas y umbral porcentual de variación. Cada señal utiliza el último cierre semanal conocido, sin anticipación; la validación vuelve a optimizar dentro de cada muestra de entrenamiento y mide el resultado posterior frente a SPY y T-Bill 3M.</li></ul>'
   },
-  7:{
-    titulo:'Modelo',
-    bajada:'Evaluá si la Brecha al cierre anual se relaciona con el retorno total posterior del S&P 500.',
-    para:'<ul><li>La variable independiente es la última Brecha disponible dentro de cada año, tomada como información conocida al cierre de diciembre (en los tramos trimestrales puede provenir de una fecha anterior): rendimiento de ganancias (E/P) menos rendimiento equivalente de la Letra del Tesoro de Estados Unidos a 3 meses.</li><li>La variable dependiente es el retorno total neto acumulado del S&P 500 hasta el cierre de diciembre de uno, dos o tres años después. Se reutilizan las series existentes; no se recalculan señales ni backtest.</li></ul>',
-    lectura:'<ul><li>Cada punto representa un año de inicio. La recta es una regresión lineal por mínimos cuadrados. Se informan pendiente, R², error, significancia, correlación de rangos y pruebas de sensibilidad.</li><li>En dos y tres años se presentan todas las fases posibles de muestreo espaciado. Las fases se superponen entre sí: se interpretan por separado y no se combinan ni se elige la más favorable.</li></ul>',
-    premisas:'<ul><li>El retorno total es neto: reinvierte el 65% de las distribuciones (retención supuesta del 35%) tanto en la reconstrucción Shiller anterior a 1993 como en el índice de retorno total de SPY desde 1993. El tramo reconstruido es aproximado. Se excluye el año final si todavía no cuenta con su último cierre hábil de diciembre.</li><li>Dentro de cada fase no se solapan retornos, pero eso no garantiza residuos estadísticamente independientes. Los p-valores e intervalos clásicos son orientativos; las muestras pequeñas limitan la potencia. El análisis es descriptivo, no produce señales operativas y no garantiza resultados futuros.</li></ul>'
+  8:{
+    titulo:'Volatilidad',
+    bajada:'Retorno total neto futuro del S&amp;P 500 condicionado por el nivel de volatilidad.',
+    para:'<ul><li>Elegí VIX o VXO y un único umbral. Al abrir VIX, el umbral se inicializa con el último cierre disponible redondeado; podés editarlo o volver al valor actual.</li><li>Se compara la media del retorno futuro cuando la volatilidad está elevada (≥ umbral) frente a cuando está baja (&lt; umbral).</li></ul>',
+    lectura:'<ul><li>La tabla muestra solamente los promedios de ambos grupos y su diferencial para cada horizonte. El gráfico resume ese diferencial; no enumera umbrales fijos ni episodios individuales.</li><li>El recuento <b>n</b> indica observaciones con horizonte completo. Las ventanas futuras se superponen y no son observaciones independientes.</li></ul>',
+    premisas:'<ul><li>VIX: histórico diario desde 1990. VXO: serie histórica independiente desde 1986; no se empalman como si fueran una única serie.</li><li>Se usa retorno total neto de SPY, con retención fiscal modelada del 35%. El umbral separa observaciones históricas; no constituye por sí solo una señal de compra o venta.</li></ul>'
   },
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -2465,11 +2502,9 @@ function ayudaFuentes(n){
   if(n===4){
     return '<ul><li>Fuente: '+ayudaEnlace('https://www.berkshirehathaway.com/subs/sublinks.html','directorio oficial de Berkshire Hathaway')+'. Consulta: '+consulta+' (Buenos Aires).</li></ul>';
   }
-  if(n===7){
-    return '<ul>'+
-      '<li>Brecha futura: '+ayudaEnlace('https://www.factset.com/earningsinsight','FactSet Earnings Insight')+', '+ayudaEnlace('https://www.yardeni.com/','Yardeni')+' y '+ayudaEnlace('https://www.federalreserve.gov/','Reserva Federal / LSEG-I/B/E/S')+'. Brecha pasada: '+ayudaEnlace('https://shillerdata.com/','Shiller Data')+'. Se reutilizan los históricos auditables de Ganancias.</li>'+
-      '<li>Letra del Tesoro a 3 meses: '+ayudaEnlace('https://fred.stlouisfed.org/series/DTB3','FRED · DTB3')+'. Retorno total neto (65% de distribuciones): '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · SPY')+' desde 1993 y dividendos Shiller reconstruidos antes de SPY.</li>'+
-      '</ul>';
+  if(n===8){
+    const fuentes=VOL&&VOL.sources||{},vix=fuentes.vix||{},vxo=fuentes.vxo||{};
+    return '<ul><li>VIX: '+ayudaEnlace('https://www.cboe.com/tradable_products/vix/vix_historical_data','Cboe · histórico oficial')+' · cobertura '+ayudaEsc(vix.from||'s/d')+' a '+ayudaEsc(vix.latest||'s/d')+'; última revisión '+ayudaEsc(vix.checked_at||'s/d')+'.</li><li>VXO: '+ayudaEnlace('https://fred.stlouisfed.org/series/VXOCLS','FRED · VXOCLS, fuente Cboe')+' · cobertura '+ayudaEsc(vxo.from||'s/d')+' a '+ayudaEsc(vxo.latest||'s/d')+'; última revisión '+ayudaEsc(vxo.checked_at||'s/d')+'.</li><li>Retorno del S&amp;P 500: '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance · ^GSPC y SPY')+'; dividendos históricos previos a 1993: Shiller Data; metodología neta al 65% de distribuciones.</li></ul>';
   }
   if(n===5){
     const url=BF&&BF.fuente?BF.fuente:'https://www.berkshirehathaway.com/reports.html';
@@ -4050,7 +4085,7 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',7:'modelo'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',4:'privados',5:'resultados',6:'ganancias',8:'volatilidad'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
@@ -4097,7 +4132,7 @@ function programarComparativaVisible(redibujar=true){
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(const i of [1,2,4,5,6,7]){
+  for(const i of [1,2,4,5,6,8]){
     const activo=i===n,boton=$('nav'+i),panel=$('p'+i);
     panel.hidden=!activo;
     panel.style.removeProperty('display');
@@ -4134,7 +4169,7 @@ function show(n,actualizarUrl=true){
     renderSPX();
     requestAnimationFrame(resizeSPX);
   }));
-  else if(n===7)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab===7)renderModeloBrecha();}));
+  else if(n===8)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab===8)renderVolatilidad();}));
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
 // Un solo manejador mantiene activas las pantallas disponibles.
@@ -4340,7 +4375,7 @@ function spxMaxSemanasVariacion(){
  return Math.max(1,spxSeriePrecioSemanal().length-1);
 }
 function spxNormalizarSemanasVariacion(valor){
- const numero=valor===null||valor===undefined||String(valor).trim()===''?NaN:Number(valor),base=Number.isFinite(numero)?Math.round(numero):5;
+ const numero=valor===null||valor===undefined||String(valor).trim()===''?NaN:Number(valor),base=Number.isFinite(numero)?Math.round(numero):52;
  return Math.max(1,Math.min(spxMaxSemanasVariacion(),base));
 }
 function valoresParametrosSPX(){
@@ -4348,7 +4383,6 @@ function valoresParametrosSPX(){
  return {buyThreshold:n.compra,sellThreshold:n.venta,
   earningsMode:$('spxEarningsMode')?.value==='past'?'past':'forward',
   rollingN:spxNormalizarSemanasVariacion($('spxRollingN')?.value),
-  rollingEnabled:$('spxRollingToggle')?.getAttribute('aria-pressed')!=='false',
   signalTenor:'tbill3m',
   defensiveTenor:'tbill3m',
   statsWindow:'total',
@@ -4357,16 +4391,14 @@ function valoresParametrosSPX(){
 function actualizarLimitesSPX(){
  $('spxBuyThreshold').min='0';$('spxBuyThreshold').max='5';$('spxSellThreshold').min='-5';$('spxSellThreshold').max='0';
  const semanas=$('spxRollingN'),max=spxMaxSemanasVariacion();
- if(semanas){semanas.min='1';semanas.max=String(max);semanas.value=String(spxNormalizarSemanasVariacion(semanas.value||5));}
+ if(semanas){semanas.min='1';semanas.max=String(max);semanas.value=String(spxNormalizarSemanasVariacion(semanas.value||52));}
 }
 function aplicarParametrosSPX(p={}){
  const n=spxNormalizarUmbrales(p.buyThreshold,p.sellThreshold);
  $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);
  $('spxSignalTenor').value='tbill3m';
  $('spxEarningsMode').value=p.earningsMode==='past'?'past':'forward';
- $('spxRollingN').value=String(spxNormalizarSemanasVariacion(p.rollingN??5));
- const rollingEnabled=p.rollingEnabled!==false,rollingButton=$('spxRollingToggle');
- rollingButton.classList.toggle('on',rollingEnabled);rollingButton.setAttribute('aria-pressed',rollingEnabled?'true':'false');
+ $('spxRollingN').value=String(spxNormalizarSemanasVariacion(p.rollingN??52));
  actualizarLimitesSPX();
  $('spxStatsWindow').value='total';
  const show=true;$('spxStatsToggle').classList.add('on');$('spxStatsToggle').setAttribute('aria-pressed','true');
@@ -4381,21 +4413,21 @@ function marcarPreferenciaSPX(){SPX_PREF_DIRTY=true;actualizarEstadoPreferenciaS
 function actualizarEstadoOptimoSPX(){
  const boton=$('spxOptimo');if(!boton)return;
  const p=valoresParametrosSPX(),o=SPX_OPTIMO_APLICADO;
- const activo=!!o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to&&o.compra===p.buyThreshold&&o.venta===p.sellThreshold&&o.tenor==='tbill3m'&&o.earningsMode===p.earningsMode;
+ const activo=!!o&&o.from===SPX_RANGE.from&&o.to===SPX_RANGE.to&&o.compra===p.buyThreshold&&o.venta===p.sellThreshold&&o.tenor==='tbill3m'&&o.earningsMode===p.earningsMode&&o.rollingN===p.rollingN&&Number.isFinite(o.variationThreshold);
  boton.classList.toggle('on',activo);boton.setAttribute('aria-pressed',activo?'true':'false');
 }
 function limpiarOptimoSPX(){SPX_OPTIMO_APLICADO=null;actualizarEstadoOptimoSPX();}
 function guardarPreferenciaSPX(){
- const preferencia={version:7,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()},boton=$('spxEstablecer');
+ const preferencia={version:8,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()},boton=$('spxEstablecer');
  try{localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));SPX_PREF_SAVED=preferencia;SPX_PREF_DIRTY=false;boton.disabled=true;boton.classList.remove('dirty');boton.textContent='Establecido';}
  catch(error){boton.textContent='No guardado';}
  window.setTimeout(()=>{if(boton&&boton.isConnected)actualizarEstadoPreferenciaSPX();},1600);
 }
 function restaurarPreferenciaSPX(){
  const p=SPX_PREF_SAVED;
- if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5||p.version===6||p.version===7)){
+ if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5||p.version===6||p.version===7||p.version===8)){
   // Las preferencias anteriores guardaban percentiles; no se reinterpretan como niveles absolutos.
-  aplicarParametrosSPX(p.version===5||p.version===6||p.version===7?p:{});
+  aplicarParametrosSPX(p.version===5||p.version===6||p.version===7||p.version===8?p:{});
   const rango=fechasDisponiblesSPX();if(!rango)return;
   if(p.period==='custom'&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.from||''))&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.to||''))){
    const desde=p.from<rango.min?rango.min:p.from>rango.max?rango.max:p.from,hasta=p.to>rango.max?rango.max:p.to<rango.min?rango.min:p.to;
@@ -4488,12 +4520,7 @@ function conectarControlesSPX(){
   });
   $('spxRollingN').addEventListener('change',()=>{
    $('spxRollingN').value=String(spxNormalizarSemanasVariacion($('spxRollingN').value));
-   marcarPreferenciaSPX();if(tab===6)drawSPX();
-  });
-  $('spxRollingToggle').addEventListener('click',()=>{
-   const boton=$('spxRollingToggle'),activo=boton.getAttribute('aria-pressed')!=='true';
-   boton.setAttribute('aria-pressed',activo?'true':'false');boton.classList.toggle('on',activo);
-   marcarPreferenciaSPX();if(tab===6)drawSPX();
+   limpiarOptimoSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();
   });
   $('spxSignalTenor').value='tbill3m';
  $('spxEarningsMode').addEventListener('change',()=>{
@@ -4509,56 +4536,111 @@ function conectarControlesSPX(){
 }
 conectarControlesSPX();
 
-function modeloGammaLog(z){
- const c=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
- if(z<0.5)return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-modeloGammaLog(1-z);
- z-=1;let x=0.9999999999998099;for(let i=0;i<c.length;i++)x+=c[i]/(z+i+1);const t=z+c.length-0.5;return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(x);
-}
-function modeloBetaCF(a,b,x){
- const max=180,eps=3e-14,fp=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<fp)d=fp;d=1/d;let h=d;
- for(let m=1;m<=max;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<fp)d=fp;c=1+aa/c;if(Math.abs(c)<fp)c=fp;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<fp)d=fp;c=1+aa/c;if(Math.abs(c)<fp)c=fp;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<eps)break;}return h;
-}
-function modeloIBeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(modeloGammaLog(a+b)-modeloGammaLog(a)-modeloGammaLog(b)+a*Math.log(x)+b*Math.log1p(-x));return x<(a+1)/(a+b+2)?bt*modeloBetaCF(a,b,x)/a:1-bt*modeloBetaCF(b,a,1-x)/b;}
-function modeloTPvalue(t,df){return df>0?modeloIBeta(df/(df+t*t),df/2,.5):NaN;}
-function modeloTCrit(df){let lo=0,hi=20;for(let i=0;i<70;i++){const m=(lo+hi)/2;if(modeloTPvalue(m,df)>.05)lo=m;else hi=m;}return(lo+hi)/2;}
-function modeloRanks(v){const o=v.map((x,i)=>({x,i})).sort((a,b)=>a.x-b.x),r=Array(v.length);for(let i=0;i<o.length;){let j=i+1;while(j<o.length&&o[j].x===o[i].x)j++;for(let k=i;k<j;k++)r[o[k].i]=(i+j-1)/2+1;i=j;}return r;}
-function modeloPearson(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let xy=0,xx=0,yy=0;for(let i=0;i<n;i++){const a=x[i]-mx,b=y[i]-my;xy+=a*b;xx+=a*a;yy+=b*b;}return xx>0&&yy>0?xy/Math.sqrt(xx*yy):NaN;}
-function modeloFitBasico(d){const n=d.length,mx=d.reduce((v,r)=>v+r.x,0)/n,my=d.reduce((v,r)=>v+r.y,0)/n;let xx=0,xy=0;for(const r of d){xx+=(r.x-mx)**2;xy+=(r.x-mx)*(r.y-my);}return xx>0?{a:my-xy/xx*mx,b:xy/xx}:null;}
-function modeloFit(d){
- const n=d.length;if(n<3)return null;const x=d.map(r=>r.x),y=d.map(r=>r.y),mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let xx=0,xy=0,yy=0;
- for(let i=0;i<n;i++){xx+=(x[i]-mx)**2;xy+=(x[i]-mx)*(y[i]-my);yy+=(y[i]-my)**2;}if(!(xx>0))return null;
- const b=xy/xx,a=my-b*mx,res=d.map(r=>r.y-a-b*r.x),sse=res.reduce((v,e)=>v+e*e,0),mse=sse/(n-2),se=Math.sqrt(mse/xx),t=se>0?b/se:NaN,r2=yy>0?Math.max(0,1-sse/yy):0,rx=modeloRanks(x),ry=modeloRanks(y),rho=modeloPearson(rx,ry),tr=Math.abs(rho)<1?rho*Math.sqrt((n-2)/(1-rho*rho)):Infinity;
- const cooks=d.map((r,i)=>{const h=1/n+(r.x-mx)**2/xx;return res[i]**2/(2*mse)*h/Math.max(1e-12,(1-h)**2);}),top=cooks.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v).slice(0,2).map(r=>r.i),without=d.filter((r,i)=>!top.includes(i)),half=Math.floor(n/2),h1=half>=3?modeloFitBasico(d.slice(0,half))?.b:null,h2=n-half>=3?modeloFitBasico(d.slice(half))?.b:null,crit=modeloTCrit(n-2),noCook=without.length>=3?modeloFitBasico(without):null;
- return {n,a,b,r2,r2adj:1-(1-r2)*(n-1)/(n-2),se,t,p:modeloTPvalue(Math.abs(t),n-2),ci:[b-crit*se,b+crit*se],rho,pRho:modeloTPvalue(Math.abs(tr),n-2),years:top.map(i=>d[i].year),bNoCook:noCook?.b??null,h1,h2,see:Math.sqrt(mse)};
-}
-function modeloFmt(v,d=2){return Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'s/d';}
-function modeloFmtP(v){return Number.isFinite(v)?(v<.001?'<0.001':modeloFmt(v,3)):'s/d';}
-function construirMuestrasModelo(modo){
- const band=(modo==='past'?SPX.past_brecha_band:SPX.brecha_band)?.series_tbill3m||[],brecha=new Map();
- for(const r of band){if(!r?.date||!Number.isFinite(Number(r.brecha_pp)))continue;const y=+r.date.slice(0,4);if(!brecha.has(y)||r.date>brecha.get(y).date)brecha.set(y,{date:r.date,x:+r.brecha_pp});}
- const prices=spxPrecioBacktest(),close=new Map();for(const r of prices){if(!r?.date||!Number.isFinite(+r.value))continue;const y=+r.date.slice(0,4);if(!close.has(y)||r.date>close.get(y).date)close.set(y,{date:r.date,value:+r.value});}
- const years=[...brecha.keys()].filter(y=>{const c=close.get(y);if(!c||c.date.slice(5,7)!=='12')return false;const dias=(Date.UTC(y+1,0,1)-Date.parse(c.date+'T00:00:00Z'))/86400000;return dias>=1&&dias<=4;}).sort((a,b)=>a-b);if(!years.length)return{years:[],horizons:[]};const first=years[0],last=years.at(-1),horizons=[];
- for(const h of [1,2,3]){const phases=[];for(let phase=0;phase<h;phase++){const rows=[];for(let y=first;y+h<=last;y++){if((y-first)%h!==phase)continue;const x=brecha.get(y),a=close.get(y),z=close.get(y+h);if(!x||!a||!z||a.date.slice(5,7)!=='12'||z.date.slice(5,7)!=='12'||x.date.slice(0,4)!==String(y)||x.date>a.date)continue;rows.push({year:y,x:x.x,y:(z.value/a.value-1)*100});}if(rows.length)phases.push({phase,rows,fit:modeloFit(rows)});}horizons.push({h,phases});}
- return{years:[first,last],horizons};
-}
-function modeloStatsHTML(p){
- const f=p.fit;if(!f)return'<div class="modelo-phase"><b>Fase '+(p.phase+1)+'</b> · n='+p.rows.length+' · insuficiente para regresión (mínimo 3 puntos).</div>';
- const sign=v=>v===null?'s/d':v>0?'positivo':v<0?'negativo':'cero',rows=[['Pendiente b',modeloFmt(f.b,3)],['Intercepto a',modeloFmt(f.a,2)+'%'],['R² / ajustado',modeloFmt(f.r2,3)+' / '+modeloFmt(f.r2adj,3)],['Error estándar b',modeloFmt(f.se,3)],['t / p MCO',modeloFmt(f.t,2)+' / '+modeloFmtP(f.p)],['IC 95% pendiente',modeloFmt(f.ci[0],3)+' a '+modeloFmt(f.ci[1],3)],['Spearman ρ / p',modeloFmt(f.rho,3)+' / '+modeloFmtP(f.pRho)],['b sin 2 Cook mayores',modeloFmt(f.bNoCook,3)],['Signo 1.ª / 2.ª mitad',sign(f.h1)+' / '+sign(f.h2)],['Error estándar regresión',modeloFmt(f.see,2)+'%']];
- return'<div class="modelo-phase"><b>Fase '+(p.phase+1)+'</b> · n='+f.n+'<table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table></div>';
-}
-function renderModeloBrecha(){
- const error=$('modeloError'),modo=$('modeloModo').value,data=construirMuestrasModelo(modo);
- if(!data.horizons.some(h=>h.phases.some(p=>p.rows.length))){error.hidden=false;error.textContent='No hay suficientes cierres anuales coincidentes entre Brecha y retorno total.';return;}
- error.hidden=true;$('modeloCobertura').textContent='Cobertura Brecha: '+data.years[0]+'–'+data.years[1]+' · Serie '+(modo==='past'?'pasada':'futura')+' · T-Bill 3M';
- const colors=['#A100FF','#FF50A0','#DCAFFF'];
- for(const h of data.horizons){const traces=[],stats=$('modeloStats'+h.h);h.phases.forEach(p=>{const c=colors[p.phase];traces.push({x:p.rows.map(r=>r.x),y:p.rows.map(r=>r.y),text:p.rows.map(r=>''+r.year),name:'Fase '+(p.phase+1),type:'scatter',mode:'markers',marker:{size:7,color:c},hovertemplate:'Inicio %{text}<br>Brecha %{x:.1f}%<br>Retorno total %{y:.0f}%<extra></extra>'});if(p.fit){const xs=p.rows.map(r=>r.x),lo=Math.min(...xs),hi=Math.max(...xs);traces.push({x:[lo,hi],y:[p.fit.a+p.fit.b*lo,p.fit.a+p.fit.b*hi],name:'Recta · fase '+(p.phase+1),type:'scatter',mode:'lines',line:{color:c,width:1.5,dash:'dash'},hoverinfo:'skip'});}});
-  $('modeloN'+h.h).textContent=h.phases.map(p=>'F'+(p.phase+1)+': '+p.rows.length+' ('+p.rows[0].year+'–'+p.rows[p.rows.length-1].year+')').join(' · ')||'Sin observaciones';stats.innerHTML=h.phases.map(modeloStatsHTML).join('')||'<div>Sin observaciones completas.</div>';
-  const ecuaciones=h.phases.filter(p=>p.fit).map((p,i)=>({xref:'paper',yref:'paper',x:0,y:1-i*.09,xanchor:'left',yanchor:'top',text:'F'+(p.phase+1)+': Y = '+modeloFmt(p.fit.a,1)+' + '+modeloFmt(p.fit.b,2)+'·X · R² '+modeloFmt(p.fit.r2,2)+' · n '+p.fit.n,showarrow:false,font:{size:8,color:colors[p.phase]}}));
-  Plotly.react('modeloChart'+h.h,traces,{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:9},margin:{l:38,r:8,t:ecuaciones.length?48:8,b:34},annotations:ecuaciones,showlegend:true,legend:{orientation:'h',x:0,y:1.12,font:{size:8}},xaxis:{title:{text:'Brecha (%)',font:{size:9}},tickformat:'.1f',ticksuffix:'%',tickfont:{size:8},gridcolor:'#342B40',zerolinecolor:'#5A4B67'},yaxis:{title:{text:'Retorno total neto (%)',font:{size:9}},ticksuffix:'%',tickformat:'.0f',tickfont:{size:8},gridcolor:'#342B40',zerolinecolor:'#5A4B67'},hovermode:'closest'},{displayModeBar:false,responsive:true});
+const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
+const VOL_UMBRALES=[20,30,40,50,60,70,80];
+const VOL_TRAMOS=[{label:'< 15',min:-Infinity,max:15},{label:'15–20',min:15,max:20},{label:'20–30',min:20,max:30},{label:'30–40',min:30,max:40},{label:'40–50',min:40,max:50},{label:'50–60',min:50,max:60},{label:'60–70',min:60,max:70},{label:'70–80',min:70,max:80},{label:'≥ 80',min:80,max:Infinity}];
+let volSeriesActiva='vix',volMuestras=[],volMercado=[],volInicializado=false;
+const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
+const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+const volFecha=s=>s?String(s).split('-').reverse().join('/'):'s/d';
+function volConstruirRetornoTotal(){
+ const diarios=(SPX.daily_price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const spy=PX&&PX.a&&PX.a.SPY,fechas=PX&&Array.isArray(PX.f)?PX.f:[],spyMap=new Map();
+ if(spy&&Array.isArray(spy.v))for(let i=0;i<spy.v.length;i++){const f=fechas[Number(spy.s||0)+i],v=Number(spy.v[i]);if(f&&Number.isFinite(v)&&v>0)spyMap.set(f,v);}
+ const rendimientos=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.dividend_yield_pct))&&Number(r.dividend_yield_pct)>=0).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ let j=-1,ultimoYield=null,nivel=100,anteriorSPY=null;const salida=[];
+ for(let i=0;i<diarios.length;i++){
+  const fila=diarios[i],fecha=fila.date,precio=Number(fila.price);
+  while(j+1<rendimientos.length&&rendimientos[j+1].date<fecha){j++;ultimoYield=Number(rendimientos[j].dividend_yield_pct);}
+  if(i>0){
+   const previo=Number(diarios[i-1].price);let factor=precio/previo;const spyValue=spyMap.get(fecha);
+   if(fecha>='1993-01-01'&&Number.isFinite(spyValue)&&Number.isFinite(anteriorSPY)&&anteriorSPY>0)factor=spyValue/anteriorSPY;
+   else if(fecha<'1993-01-01'&&Number.isFinite(ultimoYield)&&ultimoYield>=0)factor*=1+(ultimoYield/100)*0.65/252;
+   if(!Number.isFinite(factor)||factor<=0)continue;nivel*=factor;
+  }
+  const spyValue=spyMap.get(fecha);if(Number.isFinite(spyValue)&&spyValue>0)anteriorSPY=spyValue;
+  salida.push({date:fecha,index:salida.length,level:nivel,price:precio});
  }
+ return salida;
 }
-function redimensionarModelo(){for(const id of ['modeloChart1','modeloChart2','modeloChart3']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e);}catch(err){}}}
-$('modeloModo').addEventListener('change',()=>{if(tab===7)renderModeloBrecha();});
+function volMediana(valores){if(!valores.length)return null;const a=valores.slice().sort((x,y)=>x-y),m=(a.length-1)/2,lo=Math.floor(m);return(a[lo]+a[Math.ceil(m)])/2;}
+function volResumen(filas){
+ const validas=filas.filter(x=>Number.isFinite(x.ret));if(!validas.length)return{avg:null,median:null,positive:null,worst:null,n:0,episodes:0,episodeAvg:null};
+ const valores=validas.map(x=>x.ret),episodios=[];
+ for(const x of validas){const ultimo=episodios.at(-1);if(!ultimo||x.i-ultimo.last>=63)episodios.push({first:x,last:x.i});else ultimo.last=x.i;}
+ const reps=episodios.map(e=>e.first.ret).filter(Number.isFinite);
+ return{avg:valores.reduce((a,b)=>a+b,0)/valores.length,median:volMediana(valores),positive:valores.filter(v=>v>0).length/valores.length*100,worst:Math.min(...valores),n:valores.length,episodes:reps.length,episodeAvg:reps.length?reps.reduce((a,b)=>a+b,0)/reps.length:null};
+}
+function volMuestraGrupo(muestras,selector,horizonte){
+ const filas=[];for(const m of muestras){if(!selector(m.value))continue;const ret=m.returns[horizonte];if(Number.isFinite(ret))filas.push({i:m.index,ret});}return volResumen(filas);
+}
+function volMuestrasPorHorizonte(){
+ const serie=VOL&&VOL.series&&VOL.series[volSeriesActiva]||[],indice=volMercado.length?new Map(volMercado.map((r,i)=>[r.date,i])):new Map(),items=[];
+ for(const f of serie){const i=indice.get(f.date);if(i===undefined)continue;const returns={};for(const h of VOL_HORIZONTES){const destino=volMercado[i+h.n];returns[h.n]=destino?((destino.level/volMercado[i].level)-1)*100:NaN;}items.push({date:f.date,value:Number(f.value),index:i,returns});}
+ return items;
+}
+function volColor(v){return v===null||!Number.isFinite(v)?'vol-neutral':v>0.000001?'vol-positive':v< -0.000001?'vol-negative':'vol-neutral';}
+function volTituloEstadistica(s){return'Mediana: '+volFmt(s.median)+' · Positivos: '+volFmt(s.positive)+' · Peor: '+volFmt(s.worst)+' · n: '+s.n+' · Episodios: '+s.episodes+' · Promedio por episodio: '+volFmt(s.episodeAvg);}
+function volCelda(s){if(!s||s.avg===null)return'<td class="vol-neutral" title="Sin horizonte completo">—</td>';return'<td class="'+volColor(s.avg)+'" title="'+volTituloEstadistica(s)+'">'+volFmt(s.avg)+' <small>('+s.n+')</small></td>';}
+function volActualizarTablaPrincipal(){
+ const u=Number($('volThreshold').value),ths=VOL_HORIZONTES.map(h=>'<th>'+h.label+'</th>').join(''),altos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v>=u,h.n)),bajos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>v<u,h.n));
+ const dif=altos.map((a,i)=>({avg:a.avg!==null&&bajos[i].avg!==null?a.avg-bajos[i].avg:null,n:a.n+bajos[i].n,median:null,positive:null,worst:null,episodes:a.episodes+bajos[i].episodes,episodeAvg:a.episodeAvg!==null&&bajos[i].episodeAvg!==null?a.episodeAvg-bajos[i].episodeAvg:null}));
+ $('volMainTitle').textContent=volSeriesActiva.toUpperCase()+' '+u+' · elevado frente a bajo';
+ $('volMainTable').innerHTML='<thead><tr><th>Condición</th>'+ths+'</tr></thead><tbody><tr><td>Volatilidad elevada ≥ '+u+'</td>'+altos.map(volCelda).join('')+'</tr><tr><td>Volatilidad baja < '+u+'</td>'+bajos.map(volCelda).join('')+'</tr><tr class="vol-row-diff"><td>Diferencial</td>'+dif.map(volCelda).join('')+'</tr></tbody>';
+ volDibujarDiferencial(dif);
+}
+function volDibujarDiferencial(dif){
+ const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
+ Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n,r.episodes,r.episodeAvg]),hovertemplate:'%{x}<br>Diferencial: %{y:.1f}%<br>n total: %{customdata[0]}<br>Episodios aprox.: %{customdata[1]}<br>Diferencial por episodio: %{customdata[2]:.1f}%<extra></extra>'}],{
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:42,r:8,t:8,b:42},
+  xaxis:{tickfont:{size:8},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:9}},ticksuffix:'%',tickfont:{size:9},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
+  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:10}}
+ },{displayModeBar:false,responsive:true});
+}
+function volDibujarSerie(){
+ const serie=VOL.series[volSeriesActiva]||[],u=Number($('volThreshold').value);
+ if(!serie.length){$('volChart').innerHTML='';$('volCoverage').textContent='Sin datos';return;}
+ const shapes=[];let inicio=null,previo=null;
+ for(const f of serie){const alto=Number(f.value)>=u;if(alto&&!inicio)inicio=f.date;if(!alto&&inicio){shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:previo,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});inicio=null;}previo=f.date;}
+ if(inicio)shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:serie.at(-1).date,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});
+ const trazas=[{type:'scatter',mode:'lines',x:serie.map(r=>r.date),y:serie.map(r=>Number(r.value)),name:volSeriesActiva.toUpperCase(),line:{color:'#BE82FF',width:1.5},hovertemplate:'%{x|%d/%m/%Y}<br>'+volSeriesActiva.toUpperCase()+': %{y:.1f}<extra></extra>'}];
+ if($('volShowSPX').checked&&volMercado.length){const mapa=new Map(volMercado.map(r=>[r.date,r.price])),line=serie.map(r=>({date:r.date,value:mapa.get(r.date)})).filter(r=>Number.isFinite(r.value));if(line.length)trazas.push({type:'scatter',mode:'lines',x:line.map(r=>r.date),y:line.map(r=>r.value),name:'S&P 500 · precio',yaxis:'y2',line:{color:'#F0F0E8',width:1.2},hovertemplate:'%{x|%d/%m/%Y}<br>S&P 500: %{y:,.0f}<extra></extra>'});}
+ Plotly.react('volChart',trazas,{
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:42,r:($('volShowSPX').checked?58:12),t:8,b:28},
+  xaxis:{type:'date',showgrid:false,tickfont:{size:8},zeroline:false},yaxis:{title:{text:volSeriesActiva.toUpperCase(),font:{size:9}},showgrid:true,gridcolor:'#342B40',tickfont:{size:8},rangemode:'tozero'},
+  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:9}},tickfont:{size:8}},
+  shapes:shapes.concat([{type:'line',xref:'paper',x0:0,x1:1,yref:'y',y0:u,y1:u,line:{color:'#FF50A0',width:1.4,dash:'dash'}}]),
+  legend:{orientation:'h',x:0,y:1.13,font:{size:8}},hovermode:'x unified',showlegend:true
+ },{displayModeBar:false,responsive:true});
+ $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres · '+serie.filter(r=>Number(r.value)>=u).length.toLocaleString('en-US')+' sobre umbral';
+}
+function renderVolatilidad(){
+ const error=$('volError'),fuente=VOL.sources&&VOL.sources[volSeriesActiva]||{},serie=VOL.series&&VOL.series[volSeriesActiva]||[];
+ error.hidden=true;error.textContent='';
+ if(!volMercado.length)volMercado=volConstruirRetornoTotal();
+ if(!serie.length||!volMercado.length){
+  error.hidden=false;error.textContent=fuente.error?'No se pudo actualizar '+volSeriesActiva.toUpperCase()+'. Se conserva el último histórico validado, si existe. '+fuente.error:'Todavía no hay un histórico de '+volSeriesActiva.toUpperCase()+' incorporado al conjunto publicado. La actualización automática descargará la serie completa.';
+  $('volCoverage').textContent='Datos no disponibles';$('volChart').innerHTML='';$('volDiffChart').innerHTML='';$('volMainTable').innerHTML='';return;
+ }
+ volMuestras=volMuestrasPorHorizonte();
+ const ultimaVIX=(VOL.series.vix||[]).at(-1),esVIX=volSeriesActiva==='vix';
+ if(!volInicializado){$('volThreshold').value=String(esVIX&&ultimaVIX?Math.round(ultimaVIX.value):50);$('volThresholdRange').value=$('volThreshold').value;volInicializado=true;}
+ $('volCurrent').disabled=!esVIX||!ultimaVIX;$('volCurrent').textContent=esVIX?'Volver al VIX actual':'VXO sin dato actual';
+ $('volLatest').textContent=esVIX&&ultimaVIX?'Último VIX '+volFmtNum(ultimaVIX.value)+' · '+volFecha(ultimaVIX.date):'VXO discontinuado · último cierre '+volFecha(serie.at(-1).date);
+ $('volSubtitle').textContent=volSeriesActiva.toUpperCase()+' · '+(esVIX?'metodología actual sobre opciones del S&P 500':'metodología original sobre opciones del S&P 100')+' · '+volMercado[0].date.slice(0,4)+'–'+volMercado.at(-1).date.slice(0,4);
+ volDibujarSerie();volActualizarTablaPrincipal();
+}
+function volCambiarUmbral(valor){
+ const n=Math.max(1,Math.min(100,Math.round(Number(valor)||1)));$('volThreshold').value=String(n);$('volThresholdRange').value=String(n);
+ if(!volMuestras.length)return;volDibujarSerie();volActualizarTablaPrincipal();
+}
+function redimensionarVolatilidad(){if(tab!==8||typeof Plotly==='undefined'||!Plotly.Plots)return;for(const id of ['volChart','volDiffChart']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e)}catch(error){console.warn('No se pudo redimensionar '+id,error);}}}
+$('volSeries').addEventListener('change',()=>{volSeriesActiva=$('volSeries').value;volInicializado=false;renderVolatilidad();});
+$('volThreshold').addEventListener('input',e=>volCambiarUmbral(e.target.value));
+$('volThresholdRange').addEventListener('input',e=>volCambiarUmbral(e.target.value));
+$('volCurrent').addEventListener('click',()=>{const ultima=(VOL.series.vix||[]).at(-1);if(!ultima)return;$('volSeries').value='vix';volSeriesActiva='vix';volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
+$('volShowSPX').addEventListener('change',()=>{if(tab===8)volDibujarSerie();});
+
 
 function renderSPX(){
  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
@@ -4623,7 +4705,8 @@ function drawSPX(){
  const peActual=lastEPS>0?lastPrice/lastEPS:NaN,epActual=lastPrice>0?lastEPS/lastPrice*100:NaN;
  const percentilActual=Number.isFinite(Number(latestRow?.percentil))?Math.round(Number(latestRow.percentil))+'':'s/d';
  $('spxSummary').textContent='Precio '+lastPrice.toLocaleString('en-US',{maximumFractionDigits:0})+' · '+(p.earningsMode==='past'?'Ganancia pasada ':'Ganancia futura ')+lastEPS.toLocaleString('en-US',{maximumFractionDigits:0})+' · P/G '+(Number.isFinite(peActual)?peActual.toFixed(1):'s/d')+' · E/P '+(Number.isFinite(epActual)?epActual.toFixed(1)+'%':'s/d')+' · Brecha '+spxSigned(latestRow?.brecha_pp,1)+' · Percentil '+percentilActual;
- const rollingRows=p.rollingEnabled?spxSerieVariacionSemanas(p.rollingN).filter(dentro):[];
+ const rollingRows=spxSerieVariacionSemanas(p.rollingN).filter(dentro);
+ const umbralVariacionActivo=spxUmbralVariacion(p);
  const rollingPaneVisible=false;
  const font='Inter,system-ui,sans-serif',cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
  const traces=[
@@ -4635,12 +4718,14 @@ function drawSPX(){
  ];
  if(rollingRows.length){
   const n=p.rollingN,unidad=n===1?'semana':'semanas';
-  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación '+n+' '+unidad,type:'bar',xaxis:'x',yaxis:'y5',showlegend:false,width:432000000,
+  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación del precio de '+n+' '+unidad,type:'bar',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion',width:432000000,
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
-   customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice,r.startDate,r.endDate]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Ventana: %{customdata[0]} '+unidad+' · %{customdata[3]} a %{customdata[4]}<extra></extra>'});
+   customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice,r.startDate,r.endDate]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.0f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Ventana: %{customdata[0]} '+unidad+' · %{customdata[3]} a %{customdata[4]}<extra></extra>'});
   const ultimo=rollingRows.at(-1);
-  traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación n semanas',type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y5',showlegend:false,
-   line:{color:'#FF50A0',width:2,dash:'dot'},marker:{color:'#FF50A0',size:5},hovertemplate:'Último valor del intervalo · %{x|%d/%m/%Y}: <b>%{y:+.2f}%</b><extra></extra>'});
+  const nivelVariacion=umbralVariacionActivo;
+  traces.push({uid:'rolling-threshold',x:[firstDate,xEnd],y:[nivelVariacion,nivelVariacion],name:'Referencia '+spxSigned(nivelVariacion,1),type:'scatter',mode:'lines',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion',line:{color:nivelVariacion<0?'#E7838D':'#45B77B',width:1.5,dash:'dash'},hovertemplate:'Referencia de variación: %{y:.1f}%<extra></extra>'});
+  traces.push({uid:'rolling-current',x:[rollingRows[0].date,xEnd],y:[ultimo.value,ultimo.value],name:'Último valor · Variación del precio de '+n+' '+unidad,type:'scatter',mode:'lines+markers',xaxis:'x',yaxis:'y5',showlegend:false,legendgroup:'variacion',
+   line:{color:'#FF50A0',width:2,dash:'dot'},marker:{color:'#FF50A0',size:5},hovertemplate:'Último valor del intervalo · %{x|%d/%m/%Y}: <b>%{y:+.0f}%</b><extra></extra>'});
  }
  // Las proyecciones solo existen en la vista futura; no se agregan trazas vacías en la vista pasada.
  if(projection.length){
@@ -4652,11 +4737,12 @@ function drawSPX(){
  const shapes=[],annotations=[],pricesBT=spxPrecioBacktest().filter(r=>r.date>=inicioSerie&&r.date>=SPX_RANGE.from&&r.date<=SPX_RANGE.to);
  if(rollingRows.length){
   const ultimo=rollingRows.at(-1);
-  annotations.push({xref:'x',yref:'y5',x:xEnd,y:ultimo.value,text:spxSigned(ultimo.value,1),showarrow:false,xanchor:'right',yanchor:'middle',xshift:-5,
+  annotations.push({xref:'x',yref:'y5',x:xEnd,y:ultimo.value,text:spxSigned(ultimo.value,0),showarrow:false,xanchor:'right',yanchor:'middle',xshift:-5,
    font:{family:font,size:12,color:'#FF50A0'},bgcolor:'rgba(15,11,19,.82)',bordercolor:'rgba(255,80,160,.35)',borderwidth:1,borderpad:3});
  }
  const defensiveMarket=spxPrepararMercado('tbill3m',pricesBT);
- const crossings=spxCrearSenalesCruce(spxPrepararEventos(tenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
+ const crossingsBase=spxCrearSenalesCruce(spxPrepararEventos(tenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
+ const crossings=spxFiltrarSenalesVariacion(crossingsBase,spxSerieVariacionSemanas(p.rollingN),umbralVariacionActivo);
  const events=defensiveMarket?spxVincularEventos(crossings,defensiveMarket.precios):[];
  const strategy=defensiveMarket?spxSimularEstrategia(events,defensiveMarket,p.buyThreshold,p.sellThreshold):null;
  if(strategy){
@@ -4688,7 +4774,7 @@ function drawSPX(){
    if(!values.length)return null;const ordered=values.slice().sort((a,b)=>a-b),pos=(ordered.length-1)*q,base=Math.floor(pos),rest=pos-base;
    return ordered[base]+(ordered[Math.min(base+1,ordered.length-1)]-ordered[base])*rest;
   };
-  const refs=[['p50','Mediana histórica · P50',0.50,'#A2A2A0']];
+  const refs=[['p50','Mediana histórica de brecha',0.50,'#A2A2A0']];
   for(const [key,label,q,color] of refs){
    // Los percentiles son estadísticos de observaciones reales; nunca incorporan proyecciones.
    const points=bandRows.map(r=>{const stats=r['stats_'+p.statsWindow],value=stats&&stats['p'+(q*100)];return {date:r.date,value:value===null||value===undefined?NaN:Number(value)};}).filter(r=>Number.isFinite(r.value));
@@ -4705,15 +4791,15 @@ function drawSPX(){
  }
  resizeSPX();
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:50,r:104,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:50,r:190,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,1],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  xaxis:{type:'date',domain:[0,0.78],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis:{type:'log',domain:[0,1],nticks:7,tickformat:',.0f',title:{text:'Precio',font:{size:13}},showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.84,title:{text:'Brecha y tasa',font:{size:11,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.93,title:{text:'Variación n semanas',font:{size:10,color:'#FF50A0'}},tickformat:',.1f',ticksuffix:'%',nticks:7,zeroline:true,zerolinecolor:'#77677F',rangemode:'tozero',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#FF50A0',tickfont:{size:10,color:'#FF50A0'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(255,80,160,.45)'},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.82,visible:true,title:{text:'Brecha y tasa',font:{size:11,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.90,visible:rollingRows.length>0,title:{text:'Variación del precio · '+p.rollingN+' '+(p.rollingN===1?'semana':'semanas'),font:{size:10,color:'#FF50A0'}},tickformat:',.0f',ticksuffix:'%',nticks:7,zeroline:true,zerolinecolor:'#77677F',rangemode:'tozero',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#FF50A0',tickfont:{size:10,color:'#FF50A0'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(255,80,160,.45)'},
   yaxis3:{visible:false,showticklabels:false,showgrid:false},
-  yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.995,showgrid:false,title:{text:'Ganancia',font:{size:12,color:'#A100FF'}},tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:11,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.98,visible:true,showgrid:false,title:{text:'Ganancia',font:{size:12,color:'#A100FF'}},tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:11,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
  if(drawing&&typeof drawing.then==='function')drawing.then(()=>{
@@ -4722,6 +4808,13 @@ function drawSPX(){
     if(!Array.isArray(change)||!change[0]||!Array.isArray(change[1])||!Object.prototype.hasOwnProperty.call(change[0],'visible'))return;
     const values=change[0].visible;
     change[1].forEach((index,pos)=>{const trace=graph._fullData?.[index]||graph.data?.[index];if(trace?.uid)graph.__spxVisibility[trace.uid]=Array.isArray(values)?values[pos]:values;});
+    const visible=ids=>ids.some(uid=>{const t=(graph._fullData||[]).find(x=>x.uid===uid);return !!t&&t.visible!==false&&t.visible!=='legendonly';});
+    Plotly.relayout(graph,{
+     'yaxis.visible':visible(['price','price-projection']),
+     'yaxis2.visible':visible(['brecha','ust-real','percentile-median','expensive-band','cheap-band']),
+     'yaxis4.visible':visible(['earnings','earnings-projection']),
+     'yaxis5.visible':visible(['rolling-bars','rolling-current','rolling-threshold'])
+    });
    });graph.__spxVisibilityListener=true;
   }
   if(tab===6)requestAnimationFrame(resizeSPX);
@@ -4796,6 +4889,20 @@ function spxCrearSenalesCruce(serie,compra,venta){
   anterior=actual;
  }
  return eventos;
+}
+function spxFiltrarSenalesVariacion(eventos,serieVariacion,umbral=-3.4){
+ const salida=[],serie=Array.isArray(serieVariacion)?serieVariacion:[];
+ let indice=0,ultimo=null;
+ for(const evento of eventos){
+  while(indice<serie.length&&serie[indice].date<=evento.date){ultimo=serie[indice];indice++;}
+  if(!ultimo)continue;
+  const variacion=Number(ultimo.value);
+  if(!Number.isFinite(variacion))continue;
+  if(evento.tipo==='Compra'?variacion<=umbral:variacion>umbral){
+   salida.push({...evento,variacionSemanas:variacion,umbralVariacion:umbral});
+  }
+ }
+ return salida;
 }
 function spxFactorBono(tasas,inicio,fin){
  let lo=0,hi=tasas.length;
@@ -4942,6 +5049,10 @@ function spxEficienciaRelativa(r,mercado){
  const anios=dias/365.25,vol=Math.sqrt(down/anios),volSpy=Math.sqrt(downSpy/anios);
  return vol>0&&volSpy>0?((cagr/vol)/(cagrSpy/volSpy)-1)*100:NaN;
 }
+function spxUmbralVariacion(p){
+ return SPX_OPTIMO_APLICADO&&SPX_OPTIMO_APLICADO.rollingN===p.rollingN
+  ?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
+}
 function renderSPXEfficiency(){
  const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
  const p=valoresParametrosSPX(),bandaActiva=p.earningsMode==='past'?SPX.past_brecha_band:SPX.brecha_band;
@@ -4950,7 +5061,8 @@ function renderSPXEfficiency(){
  const inicio=SPX_RANGE.from>(serieActiva[0]?.date||'0000-00-00')?SPX_RANGE.from:(serieActiva[0]?.date||SPX_RANGE.from);
  const precios=spxPrecioBacktest().filter(r=>r.date>=inicio&&r.date<=SPX_RANGE.to);
  const mercado=spxPrepararMercado('tbill3m',precios);
- const cruces=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
+ const crucesBase=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
+ const cruces=spxFiltrarSenalesVariacion(crucesBase,spxSerieVariacionSemanas(p.rollingN),spxUmbralVariacion(p));
  const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Ventaja compuesta vs. SPY</span><b>s/d</b></div>';return;}
@@ -4976,16 +5088,22 @@ function spxDesempatarCombinaciones(candidatos){
   ((b.compra-centro.compra)**2+(b.venta-centro.venta)**2)||a.compra-b.compra||a.venta-b.venta);
  return empatados[0];
 }
-function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,incluirHasta=true){
+function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,incluirHasta=true,serieVariacion=null,umbralVariacion=null,pasoBrecha=0.1,centro=null,radio=0.5){
  let mejorDiferencial=-Infinity,candidatos=[];
  const indiceInicio=desde?serieBrecha.findIndex(e=>e.date>=desde):0;
  const inicio=desde?Math.max(0,indiceInicio<0?serieBrecha.length:indiceInicio-1):0;
  const muestra=serieBrecha.slice(inicio).filter(e=>!hasta||(incluirHasta?e.date<=hasta:e.date<hasta));
- for(let compraTick=0;compraTick<=50;compraTick++){
+ const paso=Math.max(1,Math.round(pasoBrecha*10));
+ const compraMin=centro?Math.max(0,Math.round((centro.compra-radio)*10)):0;
+ const compraMax=centro?Math.min(50,Math.round((centro.compra+radio)*10)):50;
+ const ventaMin=centro?Math.max(-50,Math.round((centro.venta-radio)*10)):-50;
+ const ventaMax=centro?Math.min(0,Math.round((centro.venta+radio)*10)):0;
+ for(let compraTick=compraMin;compraTick<=compraMax;compraTick+=paso){
   const compra=compraTick/10;
-  for(let ventaTick=-50;ventaTick<=0;ventaTick++){
+  for(let ventaTick=ventaMin;ventaTick<=ventaMax;ventaTick+=paso){
    const venta=ventaTick/10;if(venta>=compra)continue;
-   const cruces=spxCrearSenalesCruce(muestra,compra,venta).filter(e=>(!desde||e.date>=desde)&&(!hasta||(incluirHasta?e.date<=hasta:e.date<hasta)));
+   const crucesBase=spxCrearSenalesCruce(muestra,compra,venta).filter(e=>(!desde||e.date>=desde)&&(!hasta||(incluirHasta?e.date<=hasta:e.date<hasta)));
+   const cruces=umbralVariacion===null?crucesBase:spxFiltrarSenalesVariacion(crucesBase,serieVariacion,umbralVariacion);
    const eventos=spxVincularEventos(cruces,mercado.precios),r=spxSimularEstrategia(eventos,mercado,compra,venta);
    if(!r||!Number.isFinite(r.diferencial))continue;
    if(r.diferencial>mejorDiferencial+1e-9){mejorDiferencial=r.diferencial;candidatos=[];}
@@ -4994,27 +5112,60 @@ function spxBuscarMejorCombinacion(serieBrecha,mercado,desde=null,hasta=null,inc
  }
  return candidatos;
 }
+function spxCandidatosSemanas(maximo){
+ const max=Math.max(1,Math.floor(maximo||1));
+ const base=[1,2,4,8,13,26,39,52,78,104,156,208,260,520,1040,1560,max];
+ return [...new Set(base.filter(n=>n<=max))].sort((a,b)=>a-b);
+}
+function spxOptimizarConjunto(serie,mercado,desde,hasta,incluirHasta=true,maxSemanas=null,refinar=true){
+ const maximo=Math.max(1,Math.min(spxMaxSemanasVariacion(),Math.floor(maxSemanas==null?spxMaxSemanasVariacion():maxSemanas)));
+ const nBase=spxCandidatosSemanas(maximo),umbralesBase=[-12,-9,-7,-5,-4,-3,-2,-1,0,1,2,4],candidatos=[];
+ for(const n of nBase){
+  const variacion=spxSerieVariacionSemanas(n);
+  for(const umbral of umbralesBase){
+   const resultados=spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.5);
+   resultados.forEach(r=>candidatos.push({...r,rollingN:n,variationThreshold:umbral}));
+  }
+ }
+ const mejorBase=spxDesempatarCombinaciones(candidatos);
+ if(!mejorBase||!refinar)return mejorBase;
+ const pasoN=Math.max(1,Math.round(Math.max(4,mejorBase.rollingN*0.08)/2));
+ const nRefino=[mejorBase.rollingN-2*pasoN,mejorBase.rollingN-pasoN,mejorBase.rollingN,
+                mejorBase.rollingN+pasoN,mejorBase.rollingN+2*pasoN]
+  .map(n=>Math.max(1,Math.min(maximo,Math.round(n))));
+ const umbralCentro=mejorBase.variationThreshold,umbralesRefino=[];
+ for(let tick=-4;tick<=4;tick++)umbralesRefino.push(Math.round((umbralCentro+tick*0.25)*100)/100);
+ const refinados=[];
+ for(const n of [...new Set(nRefino)]){
+  const variacion=spxSerieVariacionSemanas(n);
+  for(const umbral of umbralesRefino){
+   const resultados=spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.1,
+    {compra:mejorBase.compra,venta:mejorBase.venta},0.5);
+   resultados.forEach(r=>refinados.push({...r,rollingN:n,variationThreshold:umbral}));
+  }
+ }
+ return spxDesempatarCombinaciones(candidatos.concat(refinados))||mejorBase;
+}
 let SPX_OOS=null;
 function spxValidarFueraMuestra(precios,modo='forward'){
- const cortes=['1999-12-31','2006-12-31','2013-12-31'],tenores=['tbill3m'];
+ const cortes=['1999-12-31','2006-12-31','2013-12-31'],semanal=spxSeriePrecioSemanal();
  return cortes.map(corte=>{
   const entrenamiento=precios.filter(r=>r.date<=corte),mercadoEntrenamiento=spxPrepararMercado('tbill3m',entrenamiento);
   if(!mercadoEntrenamiento||mercadoEntrenamiento.precios.length<2)return {corte,resultado:null};
   const fechaBase=mercadoEntrenamiento.precios.at(-1).date,prueba=precios.filter(r=>r.date>=fechaBase),mercadoPrueba=spxPrepararMercado('tbill3m',prueba);
   if(!mercadoPrueba||mercadoPrueba.precios.length<2)return {corte,resultado:null};
-  const candidatos=[];
-  const inicioMuestra=precios[0].date;
-  for(const tenor of tenores){
-   const serie=spxPrepararEventos(tenor,true,modo);
-   const empatados=spxBuscarMejorCombinacion(serie,mercadoEntrenamiento,inicioMuestra,corte,false);
-   empatados.forEach(r=>candidatos.push({...r,tenor}));
-  }
-  const elegido=spxDesempatarCombinaciones(candidatos);if(!elegido)return {corte,resultado:null};
-  const seriePrueba=spxPrepararEventos(elegido.tenor,true,modo);
-  const eventos=spxVincularEventos(spxCrearSenalesCruce(seriePrueba,elegido.compra,elegido.venta)
-   .filter(e=>e.date>=fechaBase),mercadoPrueba.precios);
+  const inicioMuestra=precios[0].date,serie=spxPrepararEventos('tbill3m',true,modo);
+  const maxSemanas=semanal.filter(r=>r.date<=corte).length-1;
+  const elegido=spxOptimizarConjunto(serie,mercadoEntrenamiento,inicioMuestra,corte,false,maxSemanas,false);
+  if(!elegido)return {corte,resultado:null};
+  const variacion=spxSerieVariacionSemanas(elegido.rollingN);
+  const seriePrueba=spxPrepararEventos('tbill3m',true,modo);
+  const cruces=spxFiltrarSenalesVariacion(spxCrearSenalesCruce(seriePrueba,elegido.compra,elegido.venta).filter(e=>e.date>=fechaBase),variacion,elegido.variationThreshold);
+  const eventos=spxVincularEventos(cruces,mercadoPrueba.precios);
   const resultado=spxSimularEstrategia(eventos,mercadoPrueba,elegido.compra,elegido.venta,elegido.estadoFinal);
-  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,compra:elegido.compra,venta:elegido.venta,tenor:elegido.tenor}:null};
+  return {corte,resultado:resultado?{diferencial:resultado.diferencial,operaciones:resultado.operaciones,
+   compra:elegido.compra,venta:elegido.venta,tenor:'tbill3m',rollingN:elegido.rollingN,
+   variationThreshold:elegido.variationThreshold}:null};
  });
 }
 function optimizarParametrosSPX(){
@@ -5024,23 +5175,21 @@ function optimizarParametrosSPX(){
  const serieActiva=parametros.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
  const inicioDisponible=serieActiva[0]?.date||'9999-12-31';
  const inicioOptimo=SPX_RANGE.from<inicioDisponible?inicioDisponible:SPX_RANGE.from;
- const precios=spxPrecioBacktest().filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to),mercado=spxPrepararMercado('tbill3m',precios);
+ const precios=spxPrecioBacktest().filter(r=>r.date>=inicioOptimo&&r.date<=SPX_RANGE.to);
+ const mercado=spxPrepararMercado('tbill3m',precios);
  if(!mercado){
   const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes de SPY y Letras del Tesoro a 3 meses para optimizar.</div>';return;
  }
- const candidatos=[],tenores=['tbill3m'];
- for(const tenor of tenores){
-  const serie=spxPrepararEventos(tenor,true,parametros.earningsMode);
-  const empatados=spxBuscarMejorCombinacion(serie,mercado,inicioOptimo,SPX_RANGE.to,true);
-  empatados.forEach(c=>candidatos.push({...c,tenor}));
- }
- const mejor=spxDesempatarCombinaciones(candidatos);
+ const serie=spxPrepararEventos('tbill3m',true,parametros.earningsMode);
+ const mejor=spxOptimizarConjunto(serie,mercado,inicioOptimo,SPX_RANGE.to,true,spxMaxSemanasVariacion(),true);
  if(!mejor){
-  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para optimizar los umbrales absolutos.</div>';return;
+  const nodo=$('spxEfficiency');if(nodo)nodo.innerHTML='<div><span>Óptimo</span><b>s/d</b></div><div class="eff-note">No hay datos suficientes para optimizar Brecha, semanas y variación.</div>';return;
  }
  SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode);
- $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);$('spxSignalTenor').value='tbill3m';
- SPX_OPTIMO_APLICADO={from:inicioOptimo,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:'tbill3m',earningsMode:parametros.earningsMode};
+ $('spxBuyThreshold').value=mejor.compra.toFixed(1);$('spxSellThreshold').value=mejor.venta.toFixed(1);
+ $('spxRollingN').value=String(mejor.rollingN);$('spxSignalTenor').value='tbill3m';
+ SPX_OPTIMO_APLICADO={from:inicioOptimo,to:SPX_RANGE.to,compra:mejor.compra,venta:mejor.venta,tenor:'tbill3m',
+  earningsMode:parametros.earningsMode,rollingN:mejor.rollingN,variationThreshold:mejor.variationThreshold};
  actualizarLimitesSPX();actualizarEstadoOptimoSPX();marcarPreferenciaSPX();drawSPX();
 }
 function resizeSPX(){
@@ -5067,7 +5216,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
   if(tab===6)resizeSPX();
-  if(tab===7)redimensionarModelo();
+  if(tab===8)redimensionarVolatilidad();
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
