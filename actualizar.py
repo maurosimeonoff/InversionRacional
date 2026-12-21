@@ -5388,7 +5388,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </div>
  <div class="gr cartera-grid">
  <div class="consolidado-panel"><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><div class="consolidado-tabs" role="group" aria-label="Nivel de detalle de Consolidado"><button id="consolidadoGlobal" class="consolidado-tab" type="button" aria-pressed="true">Global</button><button id="consolidadoSector" class="consolidado-tab" type="button" aria-pressed="false">Sector</button><button id="consolidadoIndustria" class="consolidado-tab" type="button" aria-pressed="false">Industria</button></div></div><div id="g3"></div></div>
- <div class="ponderacion-panel"><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="10" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2" role="img" aria-label="Barras apiladas por posición y cobertura acumulada de la cartera"></div></div>
+ <div class="ponderacion-panel"><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="15" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="15" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2" role="img" aria-label="Barras apiladas por posición y cobertura acumulada de la cartera"></div></div>
 </div>
 
 </section>
@@ -5870,7 +5870,7 @@ const pesosGuardadosCartera=carteraConfigGuardada?.pesos||LS.get('cg_pesos_v1');
 const pesosBaseCartera=pesosGuardadosCartera&&[pesosGuardadosCartera.S,pesosGuardadosCartera.Q,pesosGuardadosCartera.B].every(x=>Number.isInteger(x)&&x>=0)&&pesosGuardadosCartera.S+pesosGuardadosCartera.Q+pesosGuardadosCartera.B===100
   ?{S:pesosGuardadosCartera.S,Q:pesosGuardadosCartera.Q,B:pesosGuardadosCartera.B}
   :{S:M.w[0],Q:M.w[1],B:M.w[2]};
-const posicionesBaseCartera=Math.max(1,Math.round(Number(carteraConfigGuardada?.posiciones??LS.get(TOP_N_KEY))||10));
+const posicionesBaseCartera=Math.max(1,Math.round(Number(carteraConfigGuardada?.posiciones??LS.get(TOP_N_KEY))||15));
 let posiciones=posicionesBaseCartera;
 let carteraParametrosEstablecidos={pesos:{...pesosBaseCartera},posiciones:posicionesBaseCartera};
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
@@ -6307,7 +6307,7 @@ for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k)
 function aplicarPosiciones(valor){
  const filas=(renderDetalle(calc())?.filas||[]).slice().sort((a,b)=>b.T-a.T||String(a.t).localeCompare(String(b.t)));
  const max=Math.max(1,filas.length),anterior=posiciones;
- posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||10)));
+ posiciones=Math.min(max,Math.max(1,Math.round(Number(valor)||15)));
  if(posiciones!==anterior)marcarCarteraDirty();
  $('topN').value=String(posiciones);$('topNRange').value=String(posiciones);go();
 }
