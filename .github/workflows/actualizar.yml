@@ -85,6 +85,7 @@ jobs:
           sys.path.insert(0, "tests")
           from test_actualizar import CarteraInterfazTests, GananciasEficienciaTests, GananciasSP500Tests, ProcesamientoQqqTests, ProcesamientoSpyTests, ConsolidacionTests, VigenciaHoldingsTests
           from test_modelo_brecha import PantallaModeloRetiradaTests
+          from test_volatilidad import VolatilidadHistoricalDataTests
 
           suite = unittest.TestSuite()
           casos = {
@@ -124,6 +125,12 @@ jobs:
               ),
               ConsolidacionTests: (
                   "test_ajuste_neto_spy_negativo_se_incorpora_sin_reescalar",
+              ),
+              VolatilidadHistoricalDataTests: (
+                  "test_parsea_y_valida_el_csv_de_vix_de_cboe",
+                  "test_rechaza_fechas_duplicadas",
+                  "test_actualizacion_concilia_solo_vix_y_ignora_cache_legado_vxo",
+                  "test_modo_cache_no_consulta_fuentes_y_descarta_vxo_legado",
               ),
               VigenciaHoldingsTests: (
                   "test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso",
