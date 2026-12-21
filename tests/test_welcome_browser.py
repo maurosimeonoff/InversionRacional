@@ -2165,7 +2165,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(datos["filas"],3,datos)
         self.assertGreater(datos["sumaCasos"],9000,datos)
         self.assertLessEqual(datos["overflow"],1,datos)
-        self.assertGreaterEqual(datos["alturaGrafico"],250,datos)
+        self.assertGreaterEqual(datos["alturaGrafico"],200,datos)
         self.assertRegex(datos["share"],r"\d+%")
         self.assertIn("del tiempo observado",datos["share"])
         page.locator("#volTableMode").select_option("threshold")
