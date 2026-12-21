@@ -1884,7 +1884,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
         self.assertIsNone(out["cash_neto_cambio"])
 
     def test_efectivo_neto_proviene_del_balance_y_no_de_cnbc(self):
-        cuerpo = self.cuerpo().replace("Excluding Rail Cash: $8 billion\\n", "")
+        cuerpo = self.cuerpo().replace("Excluding Rail Cash: $8 billion\n", "")
         out = app.proc_brk([self.tabla()], cuerpo, self.balance())
         self.assertEqual(out["cash"], 10_000_000_000)
         self.assertEqual(out["cash_neto"], 8_000_000_000)
@@ -2227,7 +2227,7 @@ class ResultadosBrkTests(unittest.TestCase):
         )
 
     def texto_balance(self):
-        return "\\n".join([
+        return "\n".join([
             "CONSOLIDATED BALANCE SHEETS",
             "Assets",
             "Insurance and Other:",
