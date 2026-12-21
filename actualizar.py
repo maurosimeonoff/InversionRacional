@@ -2456,7 +2456,7 @@ def integrar_posiciones_brk_japon(datos_brk, posiciones, cotizaciones):
         japon_reemplazos=sum(x["decision"] == "reemplaza CNBC" for x in auditoria),
     )
 
-    print("\\nBRK Japón · comparación CNBC vs. fuente oficial")
+    print("\nBRK Japón · comparación CNBC vs. fuente oficial")
     print("Ticker | CNBC al | Oficial al | Acciones ajustadas | Precio JPY | USD/JPY | Valor oficial USD | Valor CNBC USD | Dif. | Decisión")
     for x in auditoria:
         print(
@@ -3088,11 +3088,11 @@ VXO_ARCHIVO_URL = "https://cdn.cboe.com/resources/us/indices/vxoarchive.xls"
 def _parsear_historico_volatilidad(contenido, simbolo):
     """Normaliza CSV Cboe aunque incluya BOM o líneas introductorias."""
     import csv
-    lineas = str(contenido).lstrip("\\ufeff").splitlines()
+    lineas = str(contenido).lstrip("\ufeff").splitlines()
     fila_encabezado = None
     for i, linea in enumerate(lineas[:20]):
         try:
-            encabezados = [re.sub(r"[^a-z0-9]+", " ", x.strip().lower().lstrip("\\ufeff")).strip()
+            encabezados = [re.sub(r"[^a-z0-9]+", " ", x.strip().lower().lstrip("\ufeff")).strip()
                            for x in next(csv.reader([linea]))]
         except (csv.Error, StopIteration):
             continue
@@ -3104,8 +3104,8 @@ def _parsear_historico_volatilidad(contenido, simbolo):
             break
     if fila_encabezado is None:
         raise ValueError(f"{simbolo.upper()}: no se encontró encabezado fecha/cierre en CSV Cboe.")
-    tabla = pd.read_csv(io.StringIO("\\n".join(lineas[fila_encabezado:])), dtype=str)
-    columnas = {re.sub(r"[^a-z0-9]+", " ", str(col).strip().lower().lstrip("\\ufeff")).strip(): col
+    tabla = pd.read_csv(io.StringIO("\n".join(lineas[fila_encabezado:])), dtype=str)
+    columnas = {re.sub(r"[^a-z0-9]+", " ", str(col).strip().lower().lstrip("\ufeff")).strip(): col
                 for col in tabla.columns}
     fecha_col = next((col for nombre, col in columnas.items()
                       if nombre == "date" or "date" in nombre or nombre == "fecha"), None)
