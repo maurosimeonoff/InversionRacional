@@ -2301,5 +2301,30 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#volCurrent").click()
         self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
 
+
+    def test_comparativa_flechas_entrenamiento_respetan_pasos_y_limites(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav2").click()
+        selector=page.locator("#trainPct")
+        selector.wait_for(state="visible")
+        self.assertEqual(selector.input_value(),"70")
+        self.assertEqual(page.locator("#trainPctUp").get_attribute("aria-label"),"Aumentar entrenamiento 10 puntos")
+        self.assertEqual(page.locator("#trainPctDown").get_attribute("aria-label"),"Reducir entrenamiento 10 puntos")
+
+        page.locator("#trainPctUp").click()
+        self.assertEqual(selector.input_value(),"80")
+        page.locator("#trainPctDown").click()
+        self.assertEqual(selector.input_value(),"70")
+
+        selector.select_option("90")
+        page.locator("#trainPctUp").click()
+        self.assertEqual(selector.input_value(),"90")
+        selector.select_option("0")
+        page.locator("#trainPctDown").click()
+        self.assertEqual(selector.input_value(),"0")
+
+
 if __name__ == "__main__":
     unittest.main()
