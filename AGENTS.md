@@ -26,6 +26,11 @@
 - Los PR solo validan; la publicación y los commits automáticos se realizan desde `main`, con concurrencia protegida.
 - Ante un fallo, inspeccionar el job y el paso exactos, corregir la causa y reintentar solo lo fallido cuando corresponda. No sumar reintentos genéricos ni ampliar pruebas por reflejo.
 
+## Sistema visual transversal
+- Leer y aplicar `data/GUIA_DISENO_INTERFAZ.md` antes de cualquier cambio visual o de layout.
+- La retícula vigente es de 12 px (aprox. 3 mm a escala 1x), con el mismo criterio de separación y relleno interior; los tokens CSS compartidos prevalecen sobre reglas locales antiguas.
+- Cartera es la referencia tipográfica y cromática de controles y cifras. No reducir tamaños en otras pantallas.
+
 ## Presentación y lenguaje de interfaz
 - Priorizar castellano claro y consistente en todos los textos visibles; evitar anglicismos, siglas y etiquetas técnicas innecesarias. Usar «ganancia futura» y «P/G futura» en lugar de EPS/forward cuando se habla con el usuario.
 - Evitar falsa precisión: mostrar enteros para precios, niveles de índice, ganancias esperadas, múltiplos, medias y percentiles, salvo que un decimal aporte información material. Porcentajes de variación: un decimal como regla general. Mantener intacta la precisión de los datos y de los cálculos internos.
