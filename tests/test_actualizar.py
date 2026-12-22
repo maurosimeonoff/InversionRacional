@@ -5561,13 +5561,13 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_homologa_tipografia_legible_en_graficos_y_tabla(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function volDibujarDiferencial(")
-        fin = source.index("\\nfunction volBucketsConstruir(", inicio)
+        fin = source.index("\nfunction volBucketsConstruir(", inicio)
         diferencial = source[inicio:fin]
         inicio = source.index("function volActualizarGrupos(){")
-        fin = source.index("\\nfunction volDibujarSerie()", inicio)
+        fin = source.index("\nfunction volDibujarSerie()", inicio)
         grupos = source[inicio:fin]
         inicio = source.index("function volDibujarSerie(){")
-        fin = source.index("\\nfunction renderVolatilidad()", inicio)
+        fin = source.index("\nfunction renderVolatilidad()", inicio)
         vix = source[inicio:fin]
         for bloque in (diferencial, grupos, vix):
             self.assertIn("tickfont:{size:12,color:'#D8CEE1'}", bloque)
