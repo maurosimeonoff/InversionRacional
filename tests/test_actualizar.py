@@ -3581,6 +3581,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(Number(C.trainPct)===0)", funciones)
         optimo = source[source.index("function resultadoOptimizacion(){"):source.index("function serieCombinada", source.index("function resultadoOptimizacion(){"))]
         self.assertIn("if(Number(C.trainPct)===0)", optimo)
+        self.assertIn("font-size:11.5px", source[source.index("#w #p6 .spx-date-controls label"):source.index("@media(max-height:730px)", source.index("#w #p6 .spx-date-controls label"))])
+        self.assertIn("font:650 10.5px/1.1", source)
+        self.assertIn("domain:[0,0.86]", source)
+        self.assertIn("margin:{l:44,r:136,t:18,b:30}", source)
 
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
         source = leer_fuente_actualizar()
