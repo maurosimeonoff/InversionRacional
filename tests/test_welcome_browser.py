@@ -373,7 +373,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {retorno: fila?.cells[1]?.textContent.trim(), rango: document.getElementById('cs')?.textContent || ''};
         }""")
         self.assertTrue(tabla_corta["retorno"] not in (None, "-"), tabla_corta)
-        self.assertRegex(tabla_corta["rango"], r"^\d{2}/\d{2}/\d{4}–\d{2}/\d{2}/\d{4}$")
+        self.assertRegex(tabla_corta["rango"], r"^\d{2}/\d{2}/\d{4} – \d{2}/\d{2}/\d{4}$")
         page.locator("#trainPct").evaluate("""el => {
             el.value = '70';
             el.dispatchEvent(new Event('input', {bubbles:true}));
@@ -2385,6 +2385,51 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
         self.assertEqual(page.locator("#volCurrent").get_attribute("aria-pressed"),"true")
 
+    def test_comparativa_eje_derecho_opcional_muestra_eficiencia_o_caida(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav2").click()
+        page.wait_for_function("() => document.getElementById('cch')?._fullLayout && document.getElementById('cmpAxisMetric')")
+        page.wait_for_function("() => document.getElementById('cf')?.innerText.includes('Prueba fuera de muestra de entrenamiento')",timeout=45000)
+        inicial=page.evaluate("""() => {
+            const g=document.getElementById('cch'),t=g._fullData||[],ct=document.getElementById('ct');
+            return {
+                selector:document.getElementById('cmpAxisMetric').value,
+                ejeDerecho:t.some(x=>x.yaxis==='y2'),
+                fecha:document.getElementById('cs').textContent.trim(),
+                nota:document.getElementById('cf').innerText.trim(),
+                notaDebajo:ct.nextElementSibling?.id==='cf',
+                flecha:getComputedStyle(document.getElementById('trainPct')).appearance,
+                botonAltura:document.getElementById('ce').getBoundingClientRect().height
+            };
+        }""")
+        self.assertEqual(inicial["selector"],"",inicial)
+        self.assertFalse(inicial["ejeDerecho"],inicial)
+        self.assertRegex(inicial["fecha"],r"^\d{2}/\d{2}/\d{4} – \d{2}/\d{2}/\d{4}$")
+        self.assertRegex(inicial["nota"],r"Prueba fuera de muestra de entrenamiento: \d+\.\d años")
+        self.assertTrue(inicial["notaDebajo"],inicial)
+        self.assertEqual(inicial["flecha"],"none",inicial)
+        self.assertGreaterEqual(inicial["botonAltura"],29,inicial)
+
+        page.locator("#cmpAxisMetric").select_option("eff")
+        page.wait_for_function("() => (document.getElementById('cch')._fullData||[]).some(x=>x.uid?.startsWith('cmp-metric-eff-'))")
+        eficiencia=page.evaluate("""() => {
+            const g=document.getElementById('cch'),t=g._fullData||[],a=g._fullLayout.yaxis2;
+            return {trazas:t.filter(x=>x.uid?.startsWith('cmp-metric-eff-')).length,
+                titulo:a?.title?.text,nticks:a?.nticks,lado:a?.side};
+        }""")
+        self.assertGreater(eficiencia["trazas"],0,eficiencia)
+        self.assertEqual(eficiencia["titulo"],"Eficiencia (%)",eficiencia)
+        self.assertEqual(eficiencia["nticks"],7,eficiencia)
+        self.assertEqual(eficiencia["lado"],"right",eficiencia)
+
+        page.locator("#cmpAxisMetric").select_option("mdd")
+        page.wait_for_function("() => (document.getElementById('cch')._fullData||[]).some(x=>x.uid?.startsWith('cmp-metric-mdd-'))")
+        caida=page.evaluate("""() => document.getElementById('cch')._fullLayout.yaxis2?.title?.text""")
+        self.assertEqual(caida,"Máxima caída (%)")
+        page.locator("#cmpAxisMetric").select_option("")
+        page.wait_for_function("() => !(document.getElementById('cch')._fullData||[]).some(x=>x.yaxis==='y2')")
     def test_comparativa_flechas_entrenamiento_respetan_pasos_y_limites(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
@@ -2393,6 +2438,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         selector=page.locator("#trainPct")
         selector.wait_for(state="visible")
         self.assertEqual(selector.input_value(),"70")
+        self.assertEqual(selector.evaluate("(el)=>getComputedStyle(el).appearance"),"none")
         self.assertEqual(page.locator("#trainPctUp").get_attribute("aria-label"),"Aumentar entrenamiento 10 puntos")
         self.assertEqual(page.locator("#trainPctDown").get_attribute("aria-label"),"Reducir entrenamiento 10 puntos")
 
