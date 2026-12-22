@@ -23,6 +23,10 @@ N es un número entero de semanas con cierre de mercado. El valor inicial es 52;
 
 La Brecha se calcula como EPS / Precio × 100 − rendimiento equivalente de inversión de la Letra del Tesoro de Estados Unidos a 3 meses (DTB3). La tasa de señal y la posición defensiva del backtest utilizan siempre esa misma referencia; no hay selector de vencimiento. Compra ocurre al cruzar la Brecha hacia arriba el umbral absoluto configurable (0 a 5), y Venta al cruzar hacia abajo el umbral configurable (-5 a 0). La normalización impide que ambos umbrales se superpongan. P10, P50 y P90 se conservan como estadísticas del histórico total disponible, pero en la pantalla solo se dibuja la mediana P50 como referencia descriptiva; ninguna de estas estadísticas dispara operaciones.
 
+## Presentación y legibilidad
+
+Los controles de Ganancias mantienen una jerarquía tipográfica equivalente a Cartera: rótulos de 11,5 px, campos de 11 px y botones de 11,5 px. Se conserva espacio para dos filas de controles cuando hace falta, sin desbordamiento horizontal ni scroll general en escritorios de 1280 × 680 y 1920 × 1080. El área de trazado se amplía mediante un dominio horizontal de 0,86 y márgenes más ajustados; los tres ejes derechos permanecen separados y visibles, sin superponer sus etiquetas.
+
 ## Fechas, fuentes y proyecciones
 
 La ganancia futura integra Yardeni 1979–1987 (36 muestras trimestrales aproximadas), FED/LSEG-I/B/E/S desde enero de 1988 y FactSet desde junio de 2017, priorizando FactSet cuando hay observaciones comparables. La ganancia pasada utiliza ganancias reportadas de cuatro trimestres de Shiller, mensualizadas e incorporadas con tres meses de rezago; la definición difiere del consenso futuro de FactSet. No se empalman ni se mezclan ambas series.
