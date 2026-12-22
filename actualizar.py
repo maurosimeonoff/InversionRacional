@@ -8658,11 +8658,10 @@ function drawSPX(){
   {uid:'cheap-band',x:[firstDate,xEnd],y:[p.buyThreshold,p.buyThreshold],name:'Compra ≥ '+spxSigned(p.buyThreshold,1),type:'scatter',mode:'lines',showlegend:true,xaxis:'x2',yaxis:'y2',legendgroup:'cheap-band',line:{color:'#45C17A',width:1.8,dash:'dash'},hovertemplate:'Umbral de compra: %{y:.1f}%<extra></extra>'}
  ];
  if(rollingRows.length){
-  const n=p.rollingN,unidad=n===1?'semana':'semanas';
+  const n=p.rollingN,unidad=n===1?'semana':'semanas',ultimo=rollingRows.at(-1);
   traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación del precio · '+n+' '+unidad+' (actual: '+spxSigned(ultimo.value,1)+'%)',type:'bar',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion',width:432000000,
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
    customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice,r.startDate,r.endDate]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.0f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Ventana: %{customdata[0]} '+unidad+' · %{customdata[3]} a %{customdata[4]}<extra></extra>'});
-  const ultimo=rollingRows.at(-1);
   traces.push({uid:'rolling-reference',x:[firstDate,xEnd],y:[ultimo.value,ultimo.value],name:'Referencia del valor actual',type:'scatter',mode:'lines',xaxis:'x',yaxis:'y5',showlegend:false,legendgroup:'variacion',line:{color:ultimo.value>=0?'#45C17A':'#E7838D',width:1.8,dash:'dot'},hoverinfo:'skip'});
  }
  // Las proyecciones solo existen en la vista futura; no se agregan trazas vacías en la vista pasada.
