@@ -565,7 +565,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                     ["rgb(161, 0, 255)", "rgb(255, 80, 160)", "rgb(230, 230, 220)"],
                     medidas,
                 )
-                self.assertTrue(all(b["color"] not in ("rgb(245, 241, 250)", "rgb(255, 255, 255)") for b in medidas["buttons"]), medidas)
+                self.assertEqual(
+                    [b["color"] for b in medidas["buttons"]],
+                    ["rgb(217, 178, 255)", "rgb(255, 154, 198)", "rgb(230, 230, 220)"],
+                    medidas,
+                )
 
         page.locator("#nS").fill("60")
         page.locator("#nS").press("Tab")
