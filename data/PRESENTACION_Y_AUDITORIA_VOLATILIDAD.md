@@ -74,3 +74,15 @@ Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número
 - Antes de 1993, el componente de dividendos depende de una aproximación con datos mensuales de Shiller.
 - La frecuencia describe la proporción de sesiones coincidentes que cumplen una condición de VIX; no es una probabilidad de caída o suba futura.
 - El umbral clasifica observaciones históricas. No constituye por sí solo una señal de compra o venta.
+
+## Presentación unificada — revisión 22/12/2026
+
+- El gráfico, la tabla por deciles y las condiciones de umbral utilizan la **intersección de fechas VIX–S&P 500**. El VIX bruto puede contener observaciones sin precio del índice; se excluyen de la muestra comparativa. No se muestran conteos brutos separados en el encabezado: arriba queda únicamente el rango temporal de la muestra común.
+- El botón **VIX actual** queda activo mientras el umbral coincide con el último cierre VIX que también tiene precio S&P 500. Si el usuario modifica el umbral, se desactiva; al volver a pulsarlo, recupera ese último valor coincidente.
+- La tabla única contiene D1–D10, las dos condiciones del umbral vigente y, al final, **Histórico total**. No hay selector entre vistas «Históricos» y «Umbral actual».
+- Orden de columnas: Decil, VIX, Casos, 1, 2, 3, 4, 5 y 10 años, Acum. La columna VIX es deliberadamente angosta.
+- La columna **Acum.** queda al extremo derecho y representa la secuencia nominal del decil: 10%, 20%, …, 100%. Los tamaños efectivos de cada grupo siguen visibles en **Casos**, porque los empates pueden producir cantidades distintas. Histórico total cierra con 100%.
+- Las filas D1–D10 y las condiciones VIX ≥ umbral / VIX < umbral muestran el diferencial frente al retorno medio histórico del mismo horizonte. La fila Histórico total muestra el retorno medio absoluto. Las condiciones no se rotulan como «elevada» o «baja».
+- Los encabezados de horizonte son interactivos. Al elegir una columna, se resalta y el gráfico de diferencial representa D1–D10 para ese horizonte. El gráfico usa etiquetas D1–D10, no las etiquetas de los horizontes.
+- Horizontes: 1, 2, 3, 4, 5 y 10 años. La tabla y los gráficos se compactan para la referencia de 1280 × 680 px sin scroll vertical accidental.
+
