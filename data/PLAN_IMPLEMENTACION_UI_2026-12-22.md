@@ -159,19 +159,22 @@ Antes de implementar cada pantalla, actualizar su entrada de `AYUDA_PANTALLAS` e
 - La preparación de sonido previa al guiño tiene cambios recientes y tests verdes, pero la falla de reproducción sin interacción reportada por el usuario sigue abierta hasta una comprobación real.
 
 
-## Seguimiento de ejecución — 22/12/2026
+## Seguimiento de ejecución — 22/12/2026 (actualizado)
 
-### Implementado en código (pendiente de CI y publicación)
+### Implementado y publicado
 - [x] El anillo inicial Global de Cartera usa un diámetro ampliado y centrado, sin cambiar la geometría base de los gráficos de detalle.
 - [x] Al terminar la bienvenida, Cartera programa el paso automático de Global a Sector a los 7 segundos; una selección manual cancela el temporizador y no se modifican los pesos.
 - [x] El texto de Industria usa «1 empresa destacada» cuando corresponde.
 - [x] La retícula CSS transversal pasó de 8 px a 12 px (referencia aproximada de 3 mm a escala 1x), también aplicada al relleno interior de los paneles y al contenedor principal.
-- [x] La ayuda de Cartera y su documentación metodológica describen estos cambios.
+- [x] Sector se representa con barras verticales ordenadas por peso, etiquetas GICS completas, porcentaje por categoría, acumulado 0–100% y detalle de aportes. Pruebas de navegador reparadas y publicación validada en #2043; Pages #2620 y #2621 completaron correctamente.
+- [x] PR #91 desacopló la solicitud del sonido de la animación visual. Se integró por squash en `213c044`; #2044, Pages #2622 y #2623 finalizaron correctamente. Esto valida la solicitud del sonido, no el autoplay audible sin gesto previo, sujeto a la política del navegador.
 
-### Pendiente de implementación
-- [ ] Sustituir la representación de Sector por barras con porcentajes acumulados y descripciones completas, sin desbordamiento.
-- [ ] Homologar selectores SPY/QQQ/BRK, porcentajes internos, colores y barras de carga.
-- [ ] Resolver la orientación de las barras de Sector: la propuesta aceptada anteriormente describía barras horizontales con descripción completa a la izquierda y porcentaje alineado a la derecha; el dictado del 22/12/2026 pide barras verticales. Mantener pendiente esta decisión para no implementar una orientación equivocada.
+### En validación
+- [ ] Selectores SPY/QQQ/BRK: porcentaje dentro de cada control, paleta semántica, progreso del deslizador y presets coloreados. PR #92; el primer smoke (#2046) detectó una lectura incorrecta del pseudo-elemento del deslizador y 3 px de exceso en la ayuda. Ambos corregidos en el SHA `d815bc3`; nueva validación #2047 en curso. No fusionar hasta que CI esté verde.
+
+### Pendiente de validación visual
+- [ ] Revisar Sector publicado en 1280 × 680 y 1920 × 1080, especialmente altura y legibilidad de etiquetas verticales completas.
+- [ ] Comprobar la bienvenida en navegadores objetivo; registrar explícitamente si Chrome bloquea el sonido sin interacción previa.
 - [ ] El resto de los paquetes 2 a 7 continúa pendiente según sus criterios de aceptación.
 
 ### Regla de ejecución
