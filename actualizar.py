@@ -3868,7 +3868,7 @@ HTML_T = r'''
 #w .ctl label.it input[type=checkbox]{accent-color:#A100FF}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:4px 9px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;margin-right:5px}
 .delta-col{font-weight:750!important;border-left:1px solid rgba(229,185,64,.35);background:rgba(229,185,64,.035)}
-#trainPct{min-width:62px}
+#trainPctValue{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:4px 7px;border:1px solid var(--bd);border-radius:6px;background:#171320;color:#FFFFFF;font:650 13px/1 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
 .cmp-train-stepper{display:inline-flex;align-items:center;gap:3px}
 .cmp-train-arrows{display:inline-flex;flex-direction:column;gap:2px}
 .cmp-train-arrows button{display:flex;align-items:center;justify-content:center;width:17px;height:12px;padding:0;border:1px solid #59416A;border-radius:3px;background:#171320;color:#E8DDF2;font:700 9px/1 var(--font-ui),sans-serif;cursor:pointer}
@@ -5967,7 +5967,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-   <label class="it">Entrenamiento <span class="cmp-train-stepper"><select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
+   <label class="it">Entrenamiento <span class="cmp-train-stepper"><output id="trainPctValue" class="cmp-train-value" aria-label="Porcentaje de entrenamiento" aria-live="polite">70%</output><input type="hidden" id="trainPct" value="70"><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
    <label class="it cmp-metric">Eje derecho <select id="cmpMetric" aria-label="Métrica adicional del eje derecho"><option value="">Ninguna</option><option value="rr">Eficiencia</option><option value="mdd">Máx. caída</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
@@ -7558,7 +7558,7 @@ function initC(){
   renderSelector();
   $('cx').innerHTML='<option value="'+TODOS_ETF+'">Todos</option><option value="">Ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,34):'')+'</option>').join('');
   $('cx').value=C.x;$('cmpMetric').value=C.metric;
-  actualizarDeltas();$('trainPct').value=String(C.trainPct);
+  actualizarDeltas();$('trainPct').value=String(C.trainPct);$('trainPctValue').textContent=C.trainPct+'%';
   $('cx').onchange=e=>{
     const anterior=C.x;C.x=e.target.value;
     if(C.x&&C.x!==TODOS_ETF)C.chk[C.x]=1;
@@ -7567,7 +7567,7 @@ function initC(){
   };
   $('da').onchange=e=>{C.dA=e.target.value;if(C.dA&&C.dA===C.dB)C.dB='';sincronizarSelectoresDiferencial();drawC();};
   $('db').onchange=e=>{C.dB=e.target.value;if(C.dB&&C.dB===C.dA)C.dA='';sincronizarSelectoresDiferencial();drawC();};
-  $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
+  $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);$('trainPctValue').textContent=C.trainPct+'%';delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
    $('cmpMetric').onchange=e=>{C.metric=['rr','mdd'].includes(e.target.value)?e.target.value:'';drawC();};
   const ajustarEntrenamiento=delta=>{const selector=$('trainPct'),actual=Number(selector.value)||0,nuevo=Math.max(0,Math.min(90,actual+delta));if(nuevo===actual)return;selector.value=String(nuevo);selector.dispatchEvent(new Event('change',{bubbles:true}));};
   $('trainPctUp').onclick=()=>ajustarEntrenamiento(10);
@@ -7764,7 +7764,7 @@ function drawC(){
   const seriesCorte=clavesOptimizacion(ca,cb).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
   const mostrarCorte=!!(ventanaCorte&&!ventanaCorte.inSample&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25);
-  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('cmpMetric').value=C.metric;$('trainPct').value=String(C.trainPct);
+  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('cmpMetric').value=C.metric;$('trainPct').value=String(C.trainPct);$('trainPctValue').textContent=C.trainPct+'%';
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
@@ -7892,7 +7892,7 @@ function drawC(){
           if(cb>primero){
             const nuevo=porcentajeEntrenamientoDesdeCorte(fechaCorte,primero,cb);
             if(nuevo!==Number(C.trainPct)){
-              C.trainPct=nuevo;$('trainPct').value=String(nuevo);
+              C.trainPct=nuevo;$('trainPct').value=String(nuevo);$('trainPctValue').textContent=nuevo+'%';
               delete cache.CG;delete cache.OPT;delete cache.markowitz;
               drawC();
             }
