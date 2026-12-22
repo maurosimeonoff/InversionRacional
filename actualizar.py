@@ -7985,7 +7985,7 @@ function drawSPX(){
    const points=bandRows.map(r=>{const stats=r['stats_'+p.statsWindow],value=stats&&stats['p'+(q*100)];return {date:r.date,value:value===null||value===undefined?NaN:Number(value)};}).filter(r=>Number.isFinite(r.value));
    if(!points.length)continue;
    const uid=key==='p10'?'percentile-lower':key==='p90'?'percentile-upper':'percentile-median';
-   traces.push({uid,x:points.map(r=>r.date),y:points.map(r=>r.value),name:label+' · '+(p.statsWindow==='total'?'Total histórico':p.statsWindow),type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color,width:1.4,dash:'dot'},hovertemplate:label+' · %{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>'});
+   traces.push({uid,x:points.map(r=>r.date),y:points.map(r=>r.value),name:label,type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color,width:1.4,dash:'dot'},hovertemplate:label+' · %{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>'});
   }
  }
  const graph=$('spxCombined');
