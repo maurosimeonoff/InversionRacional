@@ -16,7 +16,7 @@ Este archivo registra únicamente trabajo no cerrado y evidencia comprobada. La 
 
 - `publicar.yml` **no tiene disparador `schedule`**. Sus disparadores son `push`, `pull_request` y `workflow_dispatch`; por lo tanto no existe una “última corrida programada” de ese workflow.
 - La última ejecución previa completada de publicación con validación y publicación fue la **#2003**, exitosa en ambos jobs: [run #2003](https://github.com/maurosimeonoff/InversionRacional/actions/runs/51061868061).
-- La ejecución más reciente observada fue la **#2038**, disparada por `push` sobre `11d9ebe`. Las pruebas unitarias y la reconstrucción desde caché habían terminado bien; el smoke de navegador seguía en curso al corte de esta auditoría. **Resultado final: no verificado**: [run #2038](https://github.com/maurosimeonoff/InversionRacional/actions/runs/51140920199).
+- La ejecución **#2038** sobre `11d9ebe` terminó en `failure`: **246 pruebas unitarias pasaron**, la reconstrucción desde caché terminó bien, pero falló 1 de 16 smoke tests de navegador. Causa identificada: el gráfico de diferenciales VIX construía el eje X con 6 nombres de horizontes y el eje Y con 10 valores de deciles; Plotly mostraba 6 barras. Se corrigió en esta rama para usar D1–D10 y se añadió una aserción explícita sobre ambas longitudes. El arreglo todavía no está validado por Actions: [run #2038](https://github.com/maurosimeonoff/InversionRacional/actions/runs/51140920199).
 - GitHub Pages **build/deployment #2611** terminó en `success` sobre el commit `11d9ebe`: [run #2611](https://github.com/maurosimeonoff/InversionRacional/actions/runs/51140918313). La respuesta efectiva servida por el dominio público no pudo verificarse independientemente; **contenido live: no verificado**.
 
 ## Snapshot financiero publicado — no confundir con una actualización actual
@@ -68,6 +68,7 @@ Evidencia:
 
 ### P1 — Revalidar vigencia de fuentes públicas antes de la próxima publicación de datos
 
+- El gráfico de Volatilidad estaba dibujando seis barras en vez de diez deciles aunque la tabla y la muestra contienen D1–D10. Corrección de etiquetas y prueba de regresión en esta rama; no integrar hasta que CI termine correctamente.
 - Confirmar en State Street la fecha efectiva actual del archivo Daily y de Fund Top Holdings; resolver la diferencia entre el snapshot 21/12, los logs internos y la referencia externa que indica 18/12. **No verificado**.
 - Confirmar en Invesco la fecha efectiva y la integridad de la tabla completa del QQQ. **No verificado**.
 - Verificar si las seis cantidades de Japón siguen siendo las últimas divulgaciones pertinentes; distinguir claramente fecha de cantidad, fecha de presentación, fecha de split y fecha de valuación.
@@ -106,14 +107,14 @@ Evidencia:
 ## Tareas cerradas o superadas
 
 - La tabla VIX histórica/deciles y umbral actual quedó unificada; horizontes 1, 2, 3, 4, 5 y 10 años están incorporados en el código.
-- Las pruebas unitarias obsoletas de los selectores de nivel de Consolidado, geometría del anillo y conteo de muestras VIX se alinearon en el commit `11d9ebe`. En la ejecución #2038, las pruebas unitarias terminaron correctamente; el smoke de navegador seguía pendiente al corte.
+- Las pruebas unitarias obsoletas de Consolidado y VIX se alinearon en el commit `11d9ebe`; allí pasaron las 246 pruebas unitarias. El smoke posterior detectó el desajuste real del eje X/Y del gráfico VIX, corregido en esta rama con prueba de regresión. Pendiente de CI.
 - El anillo Global ampliado, la transición inicial de 7 segundos, el singular de Industria y la retícula común de 12 px están documentados e implementados en `actualizar.py`.
 - La conciliación del balance y la capitalización A+B de Berkshire está incorporada como control automático; no volver a agregar como pendiente el control que ya existe.
 
 ## Mejoras detectadas en esta auditoría
 
 1. `PENDIENTES.md` no existía en `main`; esta rama lo incorpora como registro único de bloqueos y próximos pasos.
-2. `publicar.yml` no tiene ejecución programada y sus filtros de rutas no incluyen `PENDIENTES.md`. Un cambio exclusivo de este archivo no dispara CI; por eso este PR documental no demuestra pruebas de aplicación.
+2. `publicar.yml` no tiene ejecución programada. Se añadió `PENDIENTES.md` a los filtros de `push` y `pull_request` en esta rama, de modo que el propio registro active CI al abrir el PR. Esta modificación aún espera validación.
 3. Diferenciar siempre fecha de publicación/validación de un archivo, fecha de tenencia, fecha de presentación y fecha de valuación. La fila de BRK Japón ya evidencia por qué no deben confundirse.
 4. El estado “Pages deployment success” acredita el job de despliegue, pero no sustituye una comprobación independiente del contenido servido desde el dominio público.
 
