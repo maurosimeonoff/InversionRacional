@@ -3583,6 +3583,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(Number(C.trainPct)===0)", optimo)
         self.assertIn("font-size:11.5px", source[source.index("#w #p6 .spx-date-controls label"):source.index("@media(max-height:730px)", source.index("#w #p6 .spx-date-controls label"))])
         self.assertIn("font:650 10.5px/1.1", source)
+        self.assertIn("en un gráfico conjunto con escalas independientes", source)
         self.assertIn("domain:[0,0.86]", source)
         self.assertIn("margin:{l:44,r:136,t:18,b:30}", source)
 
