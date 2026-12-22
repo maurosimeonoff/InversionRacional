@@ -89,7 +89,7 @@ jobs:
             $T.test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar \
             $T.test_ganancia_pasada_disponible_y_sin_proyecciones \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
-            $T.test_ganancias_tbill3m_muestra_mediana_historica_total_y_tarjetas_antes_del_grafico \
+            $T.test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico \
             $T.test_ganancias_tbill3m_grafica_brecha_percentiles_y_senales \
             $T.test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion \
             $T.test_optimo_de_comparativa_aplica_pesos_validos_en_cartera \

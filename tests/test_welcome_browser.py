@@ -961,8 +961,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 axis:g._fullLayout.yaxis?.title?.text||'',
                 rightAxis:g._fullLayout.yaxis2?.title?.text||'',
                 summary:document.getElementById('spxSummary')?.textContent||'',
-                efficiency:document.getElementById('spxEfficiency')?.innerText||'',
-                efficiencyValue:document.querySelector('#spxEfficiency>div:first-child b')?.textContent||'',
+                optimizerPanelAbsent:!document.getElementById('spxEfficiency'),
+                optimizerButtonAbsent:!document.getElementById('spxOptimo'),
                 gapCount:b?.x?.length||0,
                 lowerAxis:g._fullLayout.xaxis2?.matches||'',
                 rightAxisOverlay:g._fullLayout.yaxis2?.overlaying||'',
@@ -980,9 +980,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rightAxisSide"], "right", datos)
         self.assertTrue(datos["emptyError"], datos)
         self.assertIn("Ganancia pasada", datos["summary"])
-        self.assertIn("Δ patrimonio vs. SPY", datos["efficiency"])
-        self.assertIn("$", datos["efficiencyValue"], datos)
-        self.assertNotIn("%", datos["efficiencyValue"], datos)
+        self.assertTrue(datos["optimizerPanelAbsent"] and datos["optimizerButtonAbsent"], datos)
 
         page.locator("#spxEarningsMode").select_option("forward")
         page.wait_for_function(
@@ -1639,7 +1637,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const find=uid=>t.find(x=>x.uid===uid);
             const price=find('price'),earnings=find('earnings'),brecha=find('brecha'),cash=find('ust-real');
             const rolling=find('rolling-bars'),rollingCurrent=find('rolling-reference');
-            const median=find('percentile-median'),eff=document.getElementById('spxEfficiency');
+            const median=find('percentile-median');
             const controls=document.querySelector('#p6 .spx-controls');
             const graph=document.getElementById('spxCombined');
             const box=e=>{const r=e?.getBoundingClientRect(),c=e&&getComputedStyle(e);return r?{height:r.height,top:r.top,bottom:r.bottom,display:c.display,heightCss:c.height,flex:c.flex}:null;};
@@ -1695,8 +1693,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 statsTogglePressed:document.getElementById('spxStatsToggle')?.getAttribute('aria-pressed'),
                 buyValue:document.getElementById('spxBuyThreshold')?.value,
                 sellValue:document.getElementById('spxSellThreshold')?.value,
-                efficiencyCards:[...eff.children].filter(x=>!x.classList.contains('eff-note')).length,
-                efficiencyTop:eff.getBoundingClientRect().top,
+                optimizerPanelAbsent:!document.getElementById('spxEfficiency'),
+                optimizerButtonAbsent:!document.getElementById('spxOptimo'),
                 controlsTop:controls.getBoundingClientRect().top,
                 graphTop:graph.getBoundingClientRect().top,
                 chartHeight:graph.getBoundingClientRect().height,
@@ -1754,8 +1752,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["statsTogglePressed"], "true", datos)
         self.assertEqual(datos["buyValue"], "0.5", datos)
         self.assertEqual(datos["sellValue"], "-0.5", datos)
-        self.assertEqual(datos["efficiencyCards"], 4, datos)
-        self.assertLess(datos["efficiencyTop"], datos["controlsTop"], datos)
+        self.assertTrue(datos["optimizerPanelAbsent"] and datos["optimizerButtonAbsent"], datos)
         self.assertLess(datos["controlsTop"], datos["graphTop"], datos)
         self.assertGreater(datos["chartHeight"], 250, datos)
         self.assertIn("Brecha", datos["summary"])
@@ -1794,7 +1791,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.evaluate("() => document.getElementById('cch')._fullLayout.yaxis.type"), "log")
 
 
-    def test_ganancias_tbill3m_muestra_mediana_historica_total_y_tarjetas_antes_del_grafico(self):
+    def test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
         self.enter_app(page)
@@ -1808,7 +1805,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[];
             const mediana=t.find(x=>x.uid==='percentile-median');
-            const eff=document.getElementById('spxEfficiency');
             const controls=document.querySelector('#p6 .spx-controls');
             const chart=g.getBoundingClientRect();
             const box=e=>{const r=e?.getBoundingClientRect(),c=e&&getComputedStyle(e);return r?{height:r.height,top:r.top,bottom:r.bottom,display:c.display,heightCss:c.height,flex:c.flex}:null;};
@@ -1823,8 +1819,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 estadisticosOcultos:getComputedStyle(document.getElementById('spxStatsToggle')).display==='none',
                 proyeccion:document.getElementById('spxShowProjection')?.value??null,
                 proyeccionVisible:t.some(x=>x.uid==='brecha-projection'),
-                tarjetas:[...eff.children].filter(x=>!x.classList.contains('eff-note')).length,
-                tarjetasAntes:eff.getBoundingClientRect().top<controls.getBoundingClientRect().top,
+                optimizerPanelAbsent:!document.getElementById('spxEfficiency'),
+                optimizerButtonAbsent:!document.getElementById('spxOptimo'),
                 controlesAntes:controls.getBoundingClientRect().top<chart.top,
                 altoGrafico:chart.height,
                 ejeDerecho:g._fullLayout.yaxis2?.overlaying==='y'&&g._fullLayout.yaxis2?.side==='right'
@@ -1838,8 +1834,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["ventanaOculta"] and datos["estadisticosOcultos"],datos)
         self.assertIsNone(datos["proyeccion"],datos)
         self.assertTrue(datos["proyeccionVisible"],datos)
-        self.assertEqual(datos["tarjetas"],4,datos)
-        self.assertTrue(datos["tarjetasAntes"] and datos["controlesAntes"],datos)
+        self.assertTrue(datos["optimizerPanelAbsent"] and datos["optimizerButtonAbsent"],datos)
+        self.assertTrue(datos["controlesAntes"],datos)
         self.assertGreater(datos["altoGrafico"],250,datos)
         self.assertTrue(datos["ejeDerecho"],datos)
 
@@ -1873,7 +1869,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 refY:ref?.y,refColor:ref?.line?.color,refDash:ref?.line?.dash,refLegend:ref?.showlegend,refHover:ref?.hoverinfo,
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
                 domain:l.xaxis?.domain,positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
-                tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text};
+                tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
+                axisTicks:[l.yaxis?.nticks,l.yaxis2?.nticks,l.yaxis5?.nticks,l.yaxis4?.tickvals?.length]};
         }""")
         self.assertGreater(datos["bars"],1000,datos)
         self.assertTrue(datos["first"].startswith("1980"),datos)
@@ -1892,15 +1889,15 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["suffix"],"%",datos)
         self.assertAlmostEqual(datos["domain"][1],0.84,places=3,msg=str(datos))
         self.assertEqual(datos["positions"],[0.86,0.92,0.98],datos)
+        self.assertEqual(len(set(datos["axisTicks"])),1,datos)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
         self.assertEqual(page.locator("#spxRollingToggle").count(),0)
         self.assertIn("Semanas",page.locator("#spxRollingN").evaluate("(el)=>el.parentElement.innerText"))
 
-        page.locator("#spxOptimo").click()
-        page.wait_for_function(
-            "() => document.getElementById('spxOptimo')?.getAttribute('aria-pressed')==='true' && document.getElementById('spxEfficiency')?.innerText.includes('Fuera de muestra')",
-            timeout=90000,
-        )
+        self.assertEqual(page.locator("#spxOptimo").count(),0)
+        self.assertEqual(page.locator("#spxEfficiency").count(),0)
+        self.assertEqual(page.locator("#spxBuyThreshold").input_value(),"0.5")
+        self.assertEqual(page.locator("#spxSellThreshold").input_value(),"-0.5")
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
@@ -1941,7 +1938,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         establecer.click()
         page.wait_for_function("() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",timeout=5000)
         guardada=page.evaluate("() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))")
-        self.assertEqual(guardada["version"],9)
+        self.assertEqual(guardada["version"],10)
         self.assertEqual(guardada["rollingN"],20)
         self.assertNotIn("rollingEnabled",guardada)
         self.assertEqual(guardada["buyThreshold"],1.3)
