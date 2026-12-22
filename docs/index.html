@@ -2121,6 +2121,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .cartera-grid #g2,#w #p1 .cartera-grid #g3{flex:1 1 0!important;width:100%;height:0!important;min-height:0!important;min-width:0;max-width:100%;overflow:hidden}
 @media(min-width:761px) and (max-width:980px){#w #p1 .consolidado-tab{padding:4px 4px;font-size:9.5px}#w #p1 .consolidado-tabs{gap:3px}}
 @media(max-width:760px){#w #p1>.gr.cartera-grid{grid-template-columns:1fr!important;height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow:auto}#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{min-height:320px}}
+/* Berkshire · lenguaje visual App Economy Insights adaptado a la identidad ACN. */
+#w #p5 #brkFlow{border:1px solid #34263F;border-radius:12px;background:#0E0B14;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+#w #p5 .brk-fallback{border:1px solid #34263F;border-radius:10px;background:#100D17;color:#F0EAF5}
+#w #p5 .brk-fallback th{background:#21152C;color:#FFFFFF;border-bottom:1px solid #4B315D}
+#w #p5 .brk-fallback td{border-bottom:1px solid #30243A;color:#E6DDEC}
+#w #p5 .brk-fallback td strong{color:#FFFFFF}
+#w #p5 #brkFinSub{color:#D4C9DF}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -2445,7 +2452,7 @@ const AYUDA_PANTALLAS={
     titulo:'Resultados de Berkshire Hathaway',
     bajada:'Seguí la conciliación de ingresos, gastos y resultados del último trimestre publicado por Berkshire Hathaway.',
     para:'<ul><li>El diagrama conecta los ingresos y gastos operativos con el resultado consolidado, mostrando también las ganancias o pérdidas de inversiones cuando corresponde.</li><li>La comparación utiliza el mismo trimestre del año anterior para reducir distorsiones estacionales. La fecha y el período del informe utilizado se identifican junto al gráfico.</li></ul>',
-    lectura:'<ul><li>El ancho de cada flujo representa su importe en miles de millones de USD. Leé los nodos como partidas contables y los enlaces como la conciliación entre ellas; los valores comparativos permiten distinguir monto y variación.</li><li>Los segmentos de ingresos se ordenan dinámicamente de mayor a menor según el importe del trimestre actual, con el de mayor peso arriba y sin prioridad fija; el margen operativo relaciona el resultado operativo con los ingresos. Las variaciones de inversiones pueden mover mucho el resultado neto sin reflejar un cambio equivalente en la rentabilidad recurrente.</li></ul>',
+    lectura:'<ul><li>El ancho de cada flujo representa su importe en miles de millones de USD. Leé los nodos como partidas contables y los enlaces como la conciliación entre ellas; los valores comparativos permiten distinguir monto y variación.</li><li>Los segmentos de ingresos se ordenan dinámicamente de mayor a menor según el importe del trimestre actual, con el de mayor peso arriba y sin prioridad fija. El violeta identifica los ingresos, el verde los resultados positivos y el coral los costos e impuestos; el color orienta la lectura, pero solo el ancho representa importes. El margen operativo relaciona el resultado operativo con los ingresos. Las variaciones de inversiones pueden mover mucho el resultado neto sin reflejar un cambio equivalente en la rentabilidad recurrente.</li></ul>',
     premisas:'<ul><li>Se prioriza el último informe trimestral oficial disponible y se compara con el trimestre equivalente del ejercicio anterior. Las cifras conservan la definición y el alcance con que fueron reportadas.</li><li>Es una representación contable simplificada, no un estado de flujo de efectivo, flujo de caja libre ni una valuación. Cuando una partida impide una conciliación completa, la vista limita el diagrama y conserva las cifras informadas.</li></ul>'
   },
   6:{
@@ -4284,54 +4291,53 @@ function renderBrkFinanzas(){
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
-  const addFlow=(from,to,value,prior)=>{
+  const addFlow=(from,to,value,prior,color='rgba(164,124,191,.30)')=>{
     if(value>0){
       sources.push(from);targets.push(to);flows.push(value);
-      const rgb=colors[to].match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));
-      flowColors.push('rgba(161,0,255,.28)');
+      flowColors.push(color);
       flowComparisons.push([fmtG(value),fmtG(prior),variacionPorcentualBrk(value,prior)]);
     }
   };
-  const coloresSegmentos=['#3f83ad','#477f9e','#527d99','#598ca4','#648a99','#6b879b','#71889a'];
+  const coloresSegmentos=['#806394','#8E6AA5','#9A74AF','#A680BA','#B28AC4','#8A6C9D','#9C79AF'];
   // Ordenar por el importe actual: el segmento de mayor peso queda siempre arriba.
   const segmentosOrdenados=[...BF.segmentos].sort((a,b)=>Math.abs(Number(b.actual)||0)-Math.abs(Number(a.actual)||0));
   const pasoSegmentos=.91/Math.max(segmentosOrdenados.length,1);
   const seg=segmentosOrdenados.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,coloresSegmentos[i]||'#527d99',.015,.045+i*pasoSegmentos));
-  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#397797',.18,.50);
+  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#A100FF',.18,.50);
   segmentosOrdenados.forEach((x,i)=>addFlow(seg[i],revenue,x.actual,x.anterior));
   if(puedeMostrarOperacion){
-    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c96c70',.36,.26);
-    addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
+    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#D36D85',.36,.26);
+    addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos,'rgba(211,109,133,.43)');
     const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.36,.75);
-    addFlow(revenue,operating,BF.operativo,resultadoOperativoAnterior);
+    addFlow(revenue,operating,BF.operativo,resultadoOperativoAnterior,'rgba(92,186,140,.46)');
     if(BF.puente_completo){
-      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5eaa83',.53,.12);
-      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#69b68a',.53,.50);
-      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#80bd9a',.53,.88);
-      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#269d70',.70,.50);
-      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c76b70',.85,.13);
-      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#2da574',.85,.64);
-      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#8296a4',.985,.34);
-      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#34a878',.985,.86);
-      addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
-      addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion);
-      addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity);
-      addFlow(equity,pretax,BF.actual.equity,BF.anterior.equity);
-      addFlow(pretax,tax,BF.actual.impuestos,BF.anterior.impuestos);
-      addFlow(pretax,net,BF.actual.neto,BF.anterior.neto);
-      addFlow(net,noncontrolling,BF.actual.no_controlantes,BF.anterior.no_controlantes);
-      addFlow(net,attributable,BF.actual.atribuible,BF.anterior.atribuible);
+      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#59B58A',.53,.12);
+      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#A100FF',.53,.50);
+      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#75C49A',.53,.88);
+      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.70,.50);
+      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#D36D85',.85,.13);
+      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#47B985',.85,.64);
+      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#81798B',.985,.34);
+      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#59C493',.985,.86);
+      addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'rgba(92,186,140,.42)');
+      addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'rgba(92,186,140,.52)');
+      addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity,'rgba(92,186,140,.42)');
+      addFlow(equity,pretax,BF.actual.equity,BF.anterior.equity,'rgba(92,186,140,.50)');
+      addFlow(pretax,tax,BF.actual.impuestos,BF.anterior.impuestos,'rgba(211,109,133,.43)');
+      addFlow(pretax,net,BF.actual.neto,BF.anterior.neto,'rgba(92,186,140,.46)');
+      addFlow(net,noncontrolling,BF.actual.no_controlantes,BF.anterior.no_controlantes,'rgba(129,121,139,.35)');
+      addFlow(net,attributable,BF.actual.atribuible,BF.anterior.atribuible,'rgba(92,186,140,.52)');
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
-    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F7F1FC'},
-      node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:14,thickness:compacto?15:18,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F4EFF8'},
+      node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:14,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
         hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
       link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
         hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-    }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
+    }],{...L0,height:height,margin:{l:18,r:18,t:14,b:12},paper_bgcolor:'#0E0B14',plot_bgcolor:'#0E0B14',font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:13,color:'#F4EFF8'},hoverlabel:{bgcolor:'#1A1422',bordercolor:'#8D54B3',font:{color:'#F7F1FA',size:12}}},cfg);
   }catch(error){
     console.error('No se pudo dibujar el Sankey de Berkshire:',error);
     tablaRespaldo('No se pudo renderizar el gráfico. Se muestran los importes validados.');
