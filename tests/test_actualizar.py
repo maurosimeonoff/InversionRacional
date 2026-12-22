@@ -93,8 +93,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('id="consolidadoIndustria"', source)
         self.assertNotIn('id="drillBack"', source)
         self.assertIn("n.style.fill='#E2C3FF'", source)
-        self.assertIn("--ir-space:8px", source)
-        self.assertIn("#w .pages{padding:8px!important;height:100%!important", source)
+        self.assertIn("--ir-space:12px", source)
+        self.assertIn("#w .pages{padding:12px!important;height:100%!important", source)
         self.assertIn("#w #p6 #spxCombined{flex:0 0 auto!important;height:auto!important", source)
         resize_spx = source[source.index("function resizeSPX()"):source.index("// El sonido sintetizado anterior")]
         self.assertIn("pageRect.bottom-graphRect.top-4", resize_spx)
