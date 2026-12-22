@@ -8119,7 +8119,7 @@ function renderBrkFinanzas(){
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
     const i=labels.length;
-    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+variacionPorcentualBrk(current,prior));
+    labels.push(nombresGrafico[label]||label);
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -8164,7 +8164,7 @@ function renderBrkFinanzas(){
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
-    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:11,color:'#F4EFF8'},
+    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F4EFF8'},
       node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:12,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
         hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
       link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
