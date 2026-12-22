@@ -6,13 +6,7 @@ on:
       timezone: "America/Argentina/Buenos_Aires"
     - cron: "15 0 * * *"     # 00:15 Buenos Aires: reintento nocturno.
       timezone: "America/Argentina/Buenos_Aires"
-    - cron: "15 5 * * *"     # 05:15 Buenos Aires: primer control matutino.
-      timezone: "America/Argentina/Buenos_Aires"
-    - cron: "45 5 * * *"     # 05:45 Buenos Aires: segundo control.
-      timezone: "America/Argentina/Buenos_Aires"
-    - cron: "15 6 * * *"     # 06:15 Buenos Aires: tercer control.
-      timezone: "America/Argentina/Buenos_Aires"
-    - cron: "45 6 * * *"     # 06:45 Buenos Aires: último control antes del objetivo de las 07:00.
+    - cron: "30 7 * * *"     # 07:30 Buenos Aires: captura final, con 30 minutos de margen para las 08:00.
       timezone: "America/Argentina/Buenos_Aires"
   workflow_dispatch:           # ejecución manual desde la pestaña Actions; conviene hacerlo después del cierre
   push:

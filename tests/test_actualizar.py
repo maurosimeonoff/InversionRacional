@@ -1632,6 +1632,36 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 asyncio.run(run())
 
 
+    def test_qqq_acepta_tabla_visible_completa_sin_dependencia_de_api_coincidente(self):
+        tabla_web = pd.DataFrame([
+            {"Ticker": f"T{i:02}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
+            for i in range(50)
+        ])
+        tabla_web.attrs["fecha_web"] = "2026-12-11"
+        tabla_web.attrs["fecha_api"] = None
+        tabla_web.attrs["tabla_visible_invesco"] = True
+
+        async def web(_nav):
+            return tabla_web, "2026-12-11"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", side_effect=RuntimeError("API desfasada")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", side_effect=RuntimeError("CSV no disponible")
+        ), patch.object(
+            app, "qqq_selenium", side_effect=RuntimeError("Chrome no disponible")
+        ):
+            tabla, fecha = asyncio.run(run())
+
+        self.assertIs(tabla, tabla_web)
+        self.assertEqual(fecha, "2026-12-11")
+
     def test_qqq_rechaza_tabla_api_si_no_coincide_con_fecha_visible(self):
         tabla_api = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
 
@@ -1828,10 +1858,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn("fecha_qqq_publicada", source)
         self.assertNotIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
 
-    def test_fecha_qqq_publicada_usa_solo_all_holdings_y_acepta_ano_corto(self):
+    def test_fecha_qqq_publicada_concilia_landing_y_all_holdings(self):
         self.assertEqual(
             app.fecha_qqq_publicada(
-                "Invesco QQQ holdings as of December 21, 2026. "
+                "Invesco QQQ holdings as of December 20, 2026. "
                 "All QQQ holdings as of 12/20/26."
             ),
             "2026-12-20",
@@ -1844,10 +1874,36 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app.fecha_qqq_publicada("All QQQ holdings as of December 20, 2026."),
             "2026-12-20",
         )
-        self.assertIsNone(
-            app.fecha_qqq_publicada("Invesco QQQ holdings as of December 21, 2026.")
+        self.assertEqual(
+            app.fecha_qqq_publicada("Invesco QQQ holdings as of December 21, 2026."),
+            "2026-12-21",
         )
+        with self.assertRaisesRegex(RuntimeError, "fechas diferentes"):
+            app.fecha_qqq_publicada(
+                "Invesco QQQ holdings as of December 21, 2026. "
+                "All QQQ holdings as of 12/20/2026."
+            )
         self.assertIsNone(app.fecha_qqq_publicada("Página de Invesco sin fecha de holdings"))
+
+    def test_tabla_visible_qqq_reconstruye_las_posiciones_y_usa_referencias_solo_para_tickers(self):
+        filas = "".join(
+            f'<tr data-ticker="T{i:02d}"><td>Company {i}</td><td>{2.0:.2f}%</td><td></td></tr>'
+            for i in range(50)
+        )
+        html = (
+            "<table><thead><tr><th>Company</th>"
+            "<th>Selecting an option will update the content below</th>"
+            "<th>Allocation</th></tr></thead><tbody>" + filas + "</tbody></table>"
+        )
+        referencias = pd.DataFrame([
+            {"Ticker": f"T{i:02d}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 1.0}
+            for i in range(50)
+        ])
+        tabla = app._tabla_qqq_visible([html], referencias=[referencias])
+        self.assertEqual(len(tabla), 50)
+        self.assertAlmostEqual(float(tabla["Weight"].sum()), 100.0)
+        self.assertEqual(tabla.loc[0, "Ticker"], "T00")
+        self.assertEqual(tabla.loc[0, "Weight"], 2.0)
 
 class CNBCWebTests(unittest.TestCase):
     def test_espera_y_revalida_hasta_tabla_completa_sin_recargar(self):

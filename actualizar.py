@@ -30,7 +30,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
 # Eficiencia: descargas en paralelo, un solo navegador, sin recálculo en Python al mover selectores, JSON mínimo, tabla completa solo al abrirla.
 # Espaciado transversal: retícula de 8 px (≈2 mm) entre paneles, gráficos y tablas; mismo criterio en futuras pantallas.
-# Publicación: GitHub Pages desde /docs; actualización a las 18:45 y controles a las 00:15, 05:15, 05:45, 06:15 y 06:45 (Buenos Aires), con objetivo de disponibilidad 07:00. Salida siempre en
+# Publicación: GitHub Pages desde /docs; actualización a las 18:45 y 00:15, más captura final 07:30 (Buenos Aires), con objetivo de disponibilidad 08:00. Salida siempre en
 #           modo nocturno de alto contraste (negro, grises, violeta corporativo y tipografía Inter),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
@@ -457,25 +457,124 @@ async def contexto(nav):
     return c
 
 def fecha_qqq_publicada(texto):
-    """Lee solo la fecha visible de la tabla completa 'All QQQ holdings'."""
+    """Lee y concilia las dos fechas efectivas que Invesco publica en la landing y All Holdings."""
     texto = " ".join(str(texto or "").split())
-    fecha = r"(\d{1,2}/\d{1,2}/\d{2,4}|[A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})"
-    m = re.search(r"\bAll\s+QQQ\s+holdings\s+as\s+of\s*:?\s*" + fecha, texto, re.I)
-    if not m:
-        return None
-
-    valor = m.group(1)
+    patron_fecha = r"(\d{1,2}/\d{1,2}/\d{2,4}|[A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})"
+    patrones = {
+        "landing": r"\bInvesco\s+QQQ\s+holdings\s+as\s+of\s*:?\s*" + patron_fecha,
+        "tabla": r"\bAll\s+QQQ\s+holdings\s+as\s+of\s*:?\s*" + patron_fecha,
+    }
     formatos = ("%m/%d/%Y", "%m/%d/%y", "%B %d, %Y", "%B %d %Y",
                 "%b %d, %Y", "%b %d %Y", "%Y-%m-%d")
-    for formato in formatos:
-        try:
-            return datetime.strptime(valor, formato).strftime("%Y-%m-%d")
-        except ValueError:
+    fechas = {}
+    for nombre, patron in patrones.items():
+        coincidencia = re.search(patron, texto, re.I)
+        if not coincidencia:
             continue
-    return None
+        valor = coincidencia.group(1)
+        for formato in formatos:
+            try:
+                fechas[nombre] = datetime.strptime(valor, formato).strftime("%Y-%m-%d")
+                break
+            except ValueError:
+                continue
+    if "landing" in fechas and "tabla" in fechas and fechas["landing"] != fechas["tabla"]:
+        raise RuntimeError(
+            "Invesco publica fechas diferentes en la landing y All Holdings: "
+            f"{fechas['landing']} frente a {fechas['tabla']}."
+        )
+    return fechas.get("tabla") or fechas.get("landing")
+
+
+def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
+    """Reconstruye posiciones desde las filas visibles de All QQQ Holdings; API solo aporta identificadores."""
+    from lxml import html as lxml_html
+
+    mapa = {}
+    for referencia in referencias or ():
+        if not isinstance(referencia, pd.DataFrame):
+            continue
+        for _, fila in referencia.iterrows():
+            empresa = str(fila.get("Empresa", "") or "").strip()
+            if empresa:
+                mapa[nk(empresa)] = {
+                    "Ticker": str(fila.get("Ticker", "") or "").strip(),
+                    "Tipo": str(fila.get("Tipo", "") or "").strip(),
+                }
+
+    patron_peso = re.compile(r"(?<![\w.])([+\-−–]?\d+(?:,\d{3})*(?:\.\d+)?)\s*%")
+    candidatos = []
+    for html_tabla in tablas_html or ():
+        try:
+            raiz = lxml_html.fromstring(str(html_tabla))
+        except (TypeError, ValueError):
+            continue
+        filas = raiz.xpath(".//tr | .//*[@role='row']")
+        posiciones = []
+        for fila in filas:
+            celdas = fila.xpath("./th|./td|./*[@role='cell']|./*[@role='columnheader']")
+            if len(celdas) < 2:
+                continue
+            textos = [" ".join(c.itertext()).strip() for c in celdas]
+            empresa = textos[0] if textos else ""
+            if not empresa or nk(empresa) in ("company", "companyname", "name", "holding", "ticker"):
+                continue
+            peso = None
+            for texto_celda in textos[1:]:
+                m = patron_peso.search(texto_celda)
+                if m:
+                    peso = float(m.group(1).replace(",", "").replace("−", "-").replace("–", "-"))
+                    break
+            if peso is None:
+                continue
+
+            referencia = mapa.get(nk(empresa), {})
+            ticker = referencia.get("Ticker", "")
+            tipo = referencia.get("Tipo", "")
+            for elemento in [fila, *fila.iterdescendants()]:
+                for atributo in ("data-ticker", "data-symbol", "data-instrument-ticker"):
+                    valor = str(elemento.get(atributo, "") or "").strip()
+                    if re.fullmatch(r"[A-Za-z][A-Za-z0-9.-]{0,14}", valor):
+                        ticker = valor.upper()
+                        break
+                if ticker:
+                    break
+                href = str(elemento.get("href", "") or "")
+                for patron in (r"[?&](?:symbol|ticker)=([A-Za-z0-9.-]+)",
+                               r"/(?:quote|quotes|symbol)/([A-Za-z0-9.-]+)(?:/|$)"):
+                    m = re.search(patron, href, re.I)
+                    if m:
+                        ticker = m.group(1).upper()
+                        break
+                if ticker:
+                    break
+
+            posiciones.append({
+                "Ticker": ticker,
+                "Empresa": empresa,
+                "Tipo": tipo or ("Common Stock" if ticker else ""),
+                "Weight": peso,
+            })
+
+        if len(posiciones) >= minimo:
+            tabla = pd.DataFrame(posiciones, columns=["Ticker", "Empresa", "Tipo", "Weight"])
+            try:
+                _validar_tabla_qqq_completa(tabla, "QQQ · tabla visible de Invesco", minimo=minimo)
+            except RuntimeError as exc:
+                candidatos.append(str(exc))
+                continue
+            tabla.attrs["peso_sin_tna_derivado"] = 0.0
+            return tabla
+
+    detalle = "; ".join(candidatos[-3:])
+    raise RuntimeError(
+        f"Invesco: no se pudo reconstruir una tabla visible completa "
+        f"({minimo} posiciones como mínimo)." + (f" {detalle}" if detalle else "")
+    )
+
 
 async def qqq_web(nav):
-    """Captura holdings completos y la fecha que Invesco muestra en su página pública."""
+    """Lee la fecha y las posiciones de All Holdings en la propia página oficial de Invesco."""
     ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
     async def on_resp(r):
         try:
@@ -484,15 +583,12 @@ async def qqq_web(nav):
             if r.status != 200:
                 errores.append(f"holdings oficial: HTTP {r.status}")
                 return
-            # Solo se guardan respuestas que pasan el control de recuento completo.
             hits.append(_tabla_qqq_oficial(await r.json()))
         except Exception as e:
             errores.append(f"holdings oficial: {type(e).__name__}: {e}")
     try:
         pg.on("response", on_resp)
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
-        # No descartar una respuesta completa de la carga inicial: el clic puede
-        # limitarse a desplegar la tabla sin volver a consultar la API.
         boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
         try:
             await boton.scroll_into_view_if_needed(timeout=10000)
@@ -500,34 +596,59 @@ async def qqq_web(nav):
         except Exception as e:
             if not hits:
                 raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
+        try:
+            await pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        except Exception:
+            pass
+
         fecha_web = None
-        texto = ""
-        # La primera respuesta puede corresponder al caché previo al clic.
-        # Se espera la carga posterior y se elige solo la tabla cuya fecha coincide
-        # exactamente con la fecha visible en la web de Invesco.
-        for _ in range(16):
+        for _ in range(24):
             texto = await pg.locator("body").inner_text()
             fecha_web = fecha_qqq_publicada(texto)
-            if fecha_web and any(fecha == fecha_web for _, fecha in hits):
-                exactas = [(tabla, fecha) for tabla, fecha in hits if fecha == fecha_web]
-                tabla, fecha_api = exactas[-1]
-                tabla.attrs["fecha_api"] = fecha_api
-                tabla.attrs["fecha_web"] = fecha_web
-                return tabla, fecha_web
+            try:
+                tablas_html = await pg.locator(
+                    "table, [role='table'], [role='grid']"
+                ).evaluate_all("els => els.map(x => x.outerHTML)")
+            except Exception as exc:
+                tablas_html = []
+                errores.append(f"tabla visible: {type(exc).__name__}: {exc}")
+
+            if fecha_web:
+                try:
+                    tabla_visible = _tabla_qqq_visible(
+                        tablas_html, referencias=[tabla for tabla, _ in hits]
+                    )
+                    tabla_visible.attrs["fecha_web"] = fecha_web
+                    tabla_visible.attrs["fecha_api"] = next(
+                        (fecha for _, fecha in hits if fecha == fecha_web), None
+                    )
+                    tabla_visible.attrs["tabla_visible_invesco"] = True
+                    return tabla_visible, fecha_web
+                except Exception as exc:
+                    errores.append(f"tabla visible: {type(exc).__name__}: {exc}")
+
+                coincidentes = [(tabla, fecha) for tabla, fecha in hits if fecha == fecha_web]
+                if coincidentes:
+                    tabla, fecha_api = coincidentes[-1]
+                    tabla.attrs["fecha_api"] = fecha_api
+                    tabla.attrs["fecha_web"] = fecha_web
+                    tabla.attrs["tabla_visible_invesco"] = False
+                    return tabla, fecha_web
             await pg.wait_for_timeout(500)
-        if fecha_web:
-            return None, fecha_web
+
         detalle = "; ".join(dict.fromkeys(errores[-8:]))
         fechas_api = ", ".join(fecha for _, fecha in hits[-5:])
         raise RuntimeError(
-            "Invesco no expuso una fecha visible de holdings; "
-            + (f"fechas API recibidas: {fechas_api}. " if fechas_api else "")
-            + (f"errores: {detalle}" if detalle else "No hubo respuesta completa.")
+            "Invesco no expuso una tabla visible completa con fecha efectiva verificable. "
+            + (f"Fecha de la página: {fecha_web}. " if fecha_web else "No se leyó la fecha de la página. ")
+            + (f"Fechas API: {fechas_api}. " if fechas_api else "")
+            + (f"Errores: {detalle}" if detalle else "")
         )
     finally:
         await ctx.close()
 
-async def brk_web(nav):
+
+async def brk_web(nav):async def brk_web(nav):
     err = None
     ctx = await contexto(nav)
     try:
@@ -825,7 +946,7 @@ def chrome_listo():
     if not os.path.exists("/usr/bin/google-chrome"):
         subprocess.run(["bash", "-c", "wget -q -O /tmp/gc.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && apt-get update -qq && apt-get install -y -qq /tmp/gc.deb"], check=True, capture_output=True)
 
-def qqq_selenium():  # último respaldo: navegador real y clic en See all holdings
+def qqq_selenium():  # último respaldo: navegador real y lectura de All Holdings
     chrome_listo()
     from selenium import webdriver
     from selenium.webdriver.chrome.options import Options
@@ -850,7 +971,8 @@ def qqq_selenium():  # último respaldo: navegador real y clic en See all holdin
         d.execute_script("arguments[0].scrollIntoView({block:'center'});", boton)
         boton.click()
         time.sleep(3)
-        pendientes = {}
+
+        referencias, respaldo_api, pendientes = [], [], {}
         for e in d.get_log("performance"):
             try:
                 m = json.loads(e["message"])["message"]
@@ -859,32 +981,51 @@ def qqq_selenium():  # último respaldo: navegador real y clic en See all holdin
             metodo, p = m.get("method"), m.get("params", {})
             if metodo == "Network.responseReceived":
                 response = p.get("response", {})
-                url = response.get("url", "")
-                if _es_api_qqq(url):
+                if _es_api_qqq(response.get("url", "")):
                     if response.get("status") == 200:
-                        pendientes[p["requestId"]] = url
+                        pendientes[p["requestId"]] = response["url"]
                     else:
                         errores.append(f"holdings oficial HTTP {response.get('status')}")
             elif metodo == "Network.loadingFinished" and p.get("requestId") in pendientes:
                 request_id = p["requestId"]
                 try:
                     cuerpo = d.execute_cdp_cmd("Network.getResponseBody", {"requestId": request_id}).get("body", "")
-                    return _tabla_qqq_oficial(json.loads(cuerpo))
+                    tabla_api, fecha_api = _tabla_qqq_oficial(json.loads(cuerpo))
+                    referencias.append(tabla_api)
+                    respaldo_api.append((tabla_api, fecha_api))
                 except Exception as e:
                     errores.append(f"respuesta oficial incompleta: {type(e).__name__}: {e}")
                 finally:
                     pendientes.pop(request_id, None)
-        for request_id in list(pendientes):
+
+        texto = d.find_element(By.TAG_NAME, "body").text
+        fecha_visible = fecha_qqq_publicada(texto)
+        elementos = d.find_elements(By.XPATH, "//table | //*[@role='table'] | //*[@role='grid']")
+        tablas_html = [el.get_attribute("outerHTML") for el in elementos if el.is_displayed()]
+        if fecha_visible:
             try:
-                cuerpo = d.execute_cdp_cmd("Network.getResponseBody", {"requestId": request_id}).get("body", "")
-                return _tabla_qqq_oficial(json.loads(cuerpo))
+                tabla_visible = _tabla_qqq_visible(tablas_html, referencias=referencias)
+                tabla_visible.attrs["fecha_web"] = fecha_visible
+                tabla_visible.attrs["fecha_api"] = next(
+                    (fecha for _, fecha in respaldo_api if fecha == fecha_visible), None
+                )
+                tabla_visible.attrs["tabla_visible_invesco"] = True
+                return tabla_visible, fecha_visible
             except Exception as e:
-                errores.append(f"respuesta oficial incompleta: {type(e).__name__}: {e}")
-        raise RuntimeError("No se recibió la respuesta completa de holdings después del clic: " + "; ".join(errores[-8:]))
+                errores.append(f"tabla visible: {type(e).__name__}: {e}")
+
+        coincidentes = [(tabla, fecha) for tabla, fecha in respaldo_api if fecha == fecha_visible]
+        if coincidentes:
+            return coincidentes[-1]
+        raise RuntimeError(
+            "Chrome no pudo leer una tabla visible completa que coincida con la fecha de Invesco. "
+            + "; ".join(errores[-8:])
+        )
     finally:
         d.quit()
 
-async def qqq_total(nav, loop):
+
+async def qqq_total(nav, loop):async def qqq_total(nav, loop):
     # API, All Holdings y CSV son rutas oficiales independientes. Se consultan
     # en cada ejecución y se elige la tabla con la fecha efectiva más reciente.
     tareas = (
@@ -950,8 +1091,9 @@ async def qqq_total(nav, loop):
         if x[0] == fecha_objetivo
         and (x[2] != "All Holdings · web oficial"
              or (hasattr(x[1], "attrs")
-                 and x[1].attrs.get("fecha_api") == fecha_objetivo
-                 and x[1].attrs.get("fecha_web") == fecha_objetivo))
+                 and x[1].attrs.get("fecha_web") == fecha_objetivo
+                 and (x[1].attrs.get("tabla_visible_invesco") is True
+                      or x[1].attrs.get("fecha_api") == fecha_objetivo)))
     ]
     if not coincidentes:
         try:
@@ -977,9 +1119,11 @@ async def qqq_total(nav, loop):
     # Preferir la tabla capturada desde All Holdings; API directa/CSV son respaldo
     # solo si demuestran exactamente el mismo effectiveDate que la página.
     coincidentes.sort(key=lambda x: (
-        0 if x[2] == "All Holdings · web oficial" else
-        1 if x[2] == "API oficial directa" else
-        2 if x[2] == "CSV oficial" else 3
+        0 if x[2] == "All Holdings · web oficial"
+             and getattr(x[1], "attrs", {}).get("tabla_visible_invesco") is True else
+        1 if x[2] == "All Holdings · web oficial" else
+        2 if x[2] == "API oficial directa" else
+        3 if x[2] == "CSV oficial" else 4
     ))
     fecha, tabla, fuente = coincidentes[0]
     if fecha != fecha_objetivo:
