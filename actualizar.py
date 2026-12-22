@@ -4873,15 +4873,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
 #w #p6 .spx-signals #spxRollingN{width:58px;min-width:58px}
- #w #p6 .spx-efficiency{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 0 auto;padding:5px 7px;border:1px solid #34243F;border-radius:7px;background:rgba(21,17,27,.72);font:10px/1.25 var(--font-ui),sans-serif;color:#D6CDDF}
-#w #p6 .spx-efficiency>div{min-width:0;display:flex;flex-direction:column;gap:2px}
-#w #p6 .spx-efficiency span{color:#AFA2BA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#w #p6 .spx-efficiency b{font-size:12px;color:#F5F0FA;font-variant-numeric:tabular-nums}
-#w #p6 .spx-efficiency b.positive{color:#69D69B}
-#w #p6 .spx-efficiency b.negative{color:#FF8585}
-#w #p6 .spx-efficiency .eff-note{grid-column:1/-1;color:#AFA2BA;font-size:9px}
 #w #p6 .spx-fixed-setting{height:22px;display:inline-flex;align-items:center;padding:0 7px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#D6CDDF;font:600 9.5px var(--font-ui),sans-serif;white-space:nowrap}
-@media(max-width:760px){#w #p6 .spx-efficiency{grid-template-columns:repeat(2,minmax(0,1fr));font-size:11px}}
 #w #p6 #spxCombined{flex:1 1 0%;width:100%;max-width:100%;min-width:0;margin:0;height:100%;min-height:0}
 @media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
 @media(max-width:760px){
@@ -5765,9 +5757,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p6 .spx-card{flex:0 0 auto!important;min-height:0!important;gap:3px!important;padding:5px 7px!important}
 #w #p6 .spx-controls{margin-bottom:0!important}
 #w #p6 #spxCombined{flex:0 0 auto!important;height:auto!important;min-height:0!important;width:100%!important}
-#w #p6 .spx-efficiency{padding:4px 6px!important}
-#w #p6 .spx-oos{min-width:0!important}
-#w #p6 .spx-oos b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 @media(max-width:760px){
  #w .pages{padding:7px 4px!important;height:auto!important}
  #w #p1>.gr{gap:8px!important}
