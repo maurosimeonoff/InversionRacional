@@ -4317,6 +4317,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('Más información sobre esta pantalla', source)
         self.assertIn('aria-label="Cerrar ayuda"', source)
         self.assertIn("AYUDA_PANTALLAS", source)
+        self.assertIn("con las flechas, en pasos de 10 puntos entre 0% y 90%", source)
         inicio_ganancias = source.index('<section id="p6"')
         inicio_volatilidad = source.index('<section id="p8"')
         cierre_ganancias = source.index('</section>', source.index('id="spxCombined"', inicio_ganancias))
