@@ -6,7 +6,7 @@ Los selectores de SPY, QQQ y BRK agrupan en una misma ficha el nombre del activo
 
 ## Sankey de Resultados
 
-El Sankey de Berkshire limita su altura máxima a 760 px en escritorio y usa márgenes laterales y verticales más amplios. Las etiquetas largas se dividen en líneas para evitar recortes. El rótulo visible «Seguros corporativos y otros» no modifica el nombre original del segmento, que permanece en los datos de origen y en el tooltip.
+El Sankey de Berkshire limita su altura máxima a 760 px en escritorio y usa márgenes laterales y verticales más amplios. Las etiquetas largas se dividen en líneas para evitar recortes. Los nodos muestran solo el nombre completo para evitar saturar el gráfico; importes actuales, anteriores y variaciones permanecen en el tooltip. El rótulo visible «Seguros corporativos y otros» no modifica el nombre original del segmento, que permanece en los datos de origen y en el tooltip.
 
 ## Consolidado
 
