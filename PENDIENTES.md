@@ -27,18 +27,18 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 3. Comparativa
 
-- [ ] Centrar y dimensionar el anillo de distribución Óptima; igualar anchos de Retorno, Riesgo y Eficiencia.
-- [ ] Completar encabezado de RESULTADOS, rango temporal y duración de prueba fuera de muestra.
-- [ ] Mostrar diferenciales enteros en los tooltips; retirar Brecha relativa si no aporta lectura clara.
-- [ ] Evaluar el índice patrimonial base 100 con un único selector opcional entre Eficiencia y Máxima caída; apagado por defecto.
+- [x] Centrar y dimensionar el anillo de distribución Óptima; igualar anchos de Retorno, Riesgo y Eficiencia (PR #95).
+- [x] Completar encabezado de RESULTADOS, rango temporal y duración de prueba fuera de muestra (PR #95).
+- [x] Mostrar diferenciales enteros en los tooltips y retirar Brecha relativa (PR #95).
+- [x] Agregar un selector opcional excluyente entre Eficiencia y Máxima caída en eje derecho, apagado por defecto y con métricas expansivas sin anticipación (PR #95).
 - [ ] Simplificar el control de entrenamiento a flechas arriba/abajo y homologar la botonera con Cartera.
 
 ## 4. Ganancias
 
 - [ ] Homologar tamaños tipográficos con Cartera y aprovechar el ancho útil del gráfico.
 - [ ] En Variación del precio de N semanas, mostrar el valor actual real en la etiqueta y usarlo como referencia horizontal punteada; color verde/rojo según signo. Retirar la referencia fija y el rótulo flotante del último dato.
-- [ ] Retirar temporalmente la interfaz del optimizador y sus métricas auxiliares, conservando históricos y señales manuales reutilizables.
-- [ ] Normalizar cantidad y presentación de divisiones entre ejes del mismo gráfico, sin igualar escalas de unidades distintas.
+- [x] Retirar temporalmente el botón y panel del optimizador y las métricas auxiliares; conservar históricos, medianas y señales manuales (PR #96).
+- [x] Homologar la cantidad de divisiones de los ejes de Ganancias sin igualar escalas de unidades distintas (PR #96).
 
 ## 5. Volatilidad
 
@@ -70,3 +70,11 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 ## Regla de cierre
 
 Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentación y las pruebas aplicables están alineados; el commit está en `main`; CI y Pages finalizan correctamente; y el resultado publicado fue comprobado. Las restricciones de autoplay, fuentes oficiales o datos incompletos deben quedar explícitas, nunca simuladas.
+
+
+## Validación consolidada — 22/12/2026
+
+- PR #92 (selectores SPY/QQQ/BRK), PR #93 (referencia actual de variación semanal), PR #94 (encuadre Sankey) y PR #96 (suspensión del optimizador de Ganancias y conservación de señales manuales) se integraron en main. Verificar su CI posterior y la publicación Pages correspondiente antes de cerrar cada paquete.
+
+- PR integrados verificados en esta actualización: #95, #96.
+- Siguen bloqueados por evidencia externa o verificación humana: la tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual manual de Sector, Volatilidad y Sankey en ambas resoluciones.
