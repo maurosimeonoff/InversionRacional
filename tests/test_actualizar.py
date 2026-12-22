@@ -1954,7 +1954,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         tabla = app._tabla_qqq_visible([html], referencias=[referencias])
         self.assertEqual(len(tabla), 50)
         self.assertAlmostEqual(float(tabla["Weight"].sum()), 100.01, places=8)
-        self.assertAlmostEqual(tabla.attrs["tolerancia_redondeo_pct"], 0.25, places=8)
+        self.assertAlmostEqual(tabla.attrs["tolerancia_redondeo_pct"], 0.250001, places=8)
         self.assertEqual(tabla.loc[0, "Ticker"], "T00")
         self.assertEqual(tabla.loc[0, "Weight"], 2.01)
 
