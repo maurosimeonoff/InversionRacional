@@ -1568,14 +1568,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function(
             "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
             "return !!g?._fullLayout && t.some(x=>x.uid==='brecha') "
-            "&& t.some(x=>x.uid==='ust-real') && t.some(x=>x.uid==='percentile-median') && t.some(x=>x.uid==='rolling-bars') && t.some(x=>x.uid==='rolling-current') && !!g._fullLayout.yaxis4; }",
+            "&& t.some(x=>x.uid==='ust-real') && t.some(x=>x.uid==='percentile-median') && t.some(x=>x.uid==='rolling-bars') && t.some(x=>x.uid==='rolling-reference') && !!g._fullLayout.yaxis4; }",
             timeout=30000,
         )
         datos = page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[];
             const find=uid=>t.find(x=>x.uid===uid);
             const price=find('price'),earnings=find('earnings'),brecha=find('brecha'),cash=find('ust-real');
-            const rolling=find('rolling-bars'),rollingCurrent=find('rolling-current');
+            const rolling=find('rolling-bars'),rollingCurrent=find('rolling-reference');
             const median=find('percentile-median'),eff=document.getElementById('spxEfficiency');
             const controls=document.querySelector('#p6 .spx-controls');
             const graph=document.getElementById('spxCombined');
@@ -1600,6 +1600,10 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rollingMax:document.getElementById('spxRollingN')?.max,
                 rollingCurrentColor:rollingCurrent?.line?.color||'',
                 rollingCurrentDash:rollingCurrent?.line?.dash||'',
+                rollingCurrentValue:rollingCurrent?.y?.at(-1),
+                rollingBarLast:rolling?.y?.at(-1),
+                rollingName:rolling?.name||'',
+                noLegacyReference:!t.some(x=>x.uid==='rolling-threshold'||x.uid==='rolling-current'),
                 rateScale:g._fullLayout.yaxis2?.type,
                 rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
@@ -1662,8 +1666,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rollingN"], "52", datos)
         self.assertGreater(int(datos["rollingMax"]), 1000, datos)
         self.assertLess(int(datos["rollingMax"]), 5000, datos)
-        self.assertEqual(datos["rollingCurrentColor"], "#FF50A0", datos)
+        self.assertEqual(datos["rollingCurrentColor"], "#45C17A" if datos["rollingCurrentValue"] >= 0 else "#E7838D", datos)
         self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
+        self.assertAlmostEqual(datos["rollingCurrentValue"], datos["rollingBarLast"], places=8, msg=str(datos))
+        self.assertIn("(actual: ", datos["rollingName"], datos)
+        self.assertTrue(datos["noLegacyReference"], datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
         self.assertEqual(datos["medianName"], "Mediana histórica de brecha")
@@ -1792,30 +1799,30 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
             "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars') "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-threshold')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-reference')",
             timeout=30000,
         )
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[],l=g._fullLayout;
-            const bars=t.find(x=>x.uid==='rolling-bars'),current=t.find(x=>x.uid==='rolling-current'),ref=t.find(x=>x.uid==='rolling-threshold');
+            const bars=t.find(x=>x.uid==='rolling-bars'),ref=t.find(x=>x.uid==='rolling-reference');
             return {bars:bars?.y?.length||0,first:bars?.x?.[0]||'',name:bars?.name||'',axis:bars?.yaxis||'',
-                legend:bars?.showlegend,group:bars?.legendgroup,currentColor:current?.line?.color,currentDash:current?.line?.dash,
-                refY:ref?.y,refColor:ref?.line?.color,refLegend:ref?.showlegend,
+                legend:bars?.showlegend,group:bars?.legendgroup,
+                refY:ref?.y,refColor:ref?.line?.color,refDash:ref?.line?.dash,refLegend:ref?.showlegend,refHover:ref?.hoverinfo,
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
                 domain:l.xaxis?.domain,positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
                 tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text};
         }""")
         self.assertGreater(datos["bars"],1000,datos)
         self.assertTrue(datos["first"].startswith("1980"),datos)
-        self.assertEqual(datos["name"],"Variación del precio de 52 semanas",datos)
+        self.assertTrue(datos["name"].startswith("Variación del precio · 52 semanas (actual: "),datos)
         self.assertEqual(datos["axis"],"y5",datos)
         self.assertTrue(datos["legend"],datos)
         self.assertEqual(datos["group"],"variacion",datos)
-        self.assertEqual(datos["currentColor"],"#FF50A0",datos)
-        self.assertEqual(datos["currentDash"],"dot",datos)
-        self.assertEqual(datos["refY"],[-3.4,-3.4],datos)
-        self.assertEqual(datos["refColor"],"#E7838D",datos)
-        self.assertTrue(datos["refLegend"],datos)
+        self.assertEqual(datos["refY"],[datos["refY"][0],datos["refY"][0]],datos)
+        self.assertEqual(datos["refColor"],"#45C17A" if datos["refY"][0] >= 0 else "#E7838D",datos)
+        self.assertEqual(datos["refDash"],"dot",datos)
+        self.assertFalse(datos["refLegend"],datos)
+        self.assertEqual(datos["refHover"],"skip",datos)
         self.assertIn("Mediana histórica de brecha",datos["median"])
         self.assertIn("52 semanas",datos["title"])
         self.assertEqual(datos["tickformat"],",.0f",datos)
@@ -1838,13 +1845,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         semanas=page.locator("#spxRollingN")
         semanas.fill("1")
         semanas.press("Tab")
-        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación del precio de 1 semana'",timeout=15000)
+        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name.startsWith('Variación del precio · 1 semana (actual: ')",timeout=15000)
         calculo=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
             const [n,base,cierre,desde,hasta]=b.customdata.at(-1);
             const esperado=(Number(cierre)/Number(base)-1)*100;
             const lunes=d=>{const f=new Date(d+'T00:00:00Z'),n=(f.getUTCDay()+6)%7;return Date.UTC(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-n);};
-            return {n,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),dias:(lunes(hasta)-lunes(desde))/86400000};
+            return {n,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-reference').y.at(-1)),dias:(lunes(hasta)-lunes(desde))/86400000};
         }""")
         self.assertEqual(calculo["n"],1,msg=str(calculo))
         self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
@@ -1886,8 +1893,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function("() => document.getElementById('spxCombined')?._fullLayout && document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",timeout=30000)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"20")
-        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars'&&t.name==='Variación del precio de 20 semanas')"))
-        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-threshold')"))
+        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars'&&t.name.startsWith('Variación del precio · 20 semanas (actual: '))"))
+        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-reference')"))
         self.assertTrue(page.locator("#spxEstablecer").is_disabled())
 
     def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
