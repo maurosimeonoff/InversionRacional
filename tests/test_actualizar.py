@@ -5849,5 +5849,32 @@ class SonidoBienvenidaTests(unittest.TestCase):
         self.assertNotIn("prepararAudioLectura", source)
         self.assertNotIn("retirarPreparadoresAudioInicio", source)
 
+class SubsidiariasUrlTests(unittest.TestCase):
+    def test_directorio_oficial_conserva_subpaginas_de_grupos_y_canoniza_redirecciones(self):
+        externos = "".join(
+            f'<a href="https://empresa{indice:02d}.example/">Empresa {indice:02d}</a>'
+            for indice in range(20)
+        )
+        internos = (
+            '<a href="justin.html">Justin Brands</a>'
+            '<a href="scotfetz.html">Scott Fetzer Companies</a>'
+            '<a href="fruit.html">Fruit of the Loom Companies</a>'
+        )
+        html = (
+            '<html><head><title>Links to Berkshire Hathaway Sub. Companies</title></head>'
+            '<body>' + externos + internos + '</body></html>'
+        )
+        enlaces = app.extraer_subsidiarias(html, app.URL_SUBS)
+        por_nombre = {item["texto"]: item["href"] for item in enlaces}
+        self.assertEqual(len(enlaces), 23)
+        self.assertEqual(por_nombre["Justin Brands"], "https://www.berkshirehathaway.com/subs/justin.html")
+        self.assertEqual(por_nombre["Scott Fetzer Companies"], "https://www.berkshirehathaway.com/subs/scotfetz.html")
+        self.assertEqual(por_nombre["Fruit of the Loom Companies"], "https://www.berkshirehathaway.com/subs/fruit.html")
+        self.assertEqual(app.url_subsidiaria_canonica("https://www.genre.com"), "https://www.genre.com/us")
+        self.assertEqual(app.url_subsidiaria_canonica("https://www.tti.com"), "https://www.tti.com/")
+        self.assertEqual(app.url_subsidiaria_canonica("https://www.larsonjuhl.com"), "https://www.larsonjuhl.com/")
+        self.assertEqual(app.url_subsidiaria_canonica("http://www.bhhc.com"), "https://bhhc.com/")
+
+
 if __name__ == "__main__":
     unittest.main()

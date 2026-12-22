@@ -800,6 +800,8 @@ SUBS_ENLACES_GENERICOS = {
 
 # Destinos canónicos observados al auditar los enlaces publicados por Berkshire Hathaway.
 # El resto conserva su dominio original y pasa a HTTPS.
+SUBS_PAGINAS_INTERNAS = {"/subs/justin.html", "/subs/scotfetz.html", "/subs/fruit.html"}
+
 SUBS_URLS_CANONICAS = {
     "www.brick.com": "https://brick.com/",
     "www.berkshirehathawayenergyco.com": "https://www.brkenergy.com/",
@@ -810,15 +812,15 @@ SUBS_URLS_CANONICAS = {
     "www.csi-omaha.com": "https://csi-omaha.com/",
     "www.dairyqueen.com": "https://www.dairyqueen.com/en-us/",
     "www.duracell.com": "https://duracell.com/",
-    "www.genre.com": "https://www.genre.com/int",
+    "www.genre.com": "https://www.genre.com/us",
     "www.hhbrown.com": "https://www.berkshirehathawayshoes.com/",
-    "www.larsonjuhl.com": "https://www.larsonjuhl.com/en-US/",
+    "www.larsonjuhl.com": "https://www.larsonjuhl.com/",
     "www.louis-moto.com": "https://www.louis-moto.com/en-ww/startseite",
     "www.netjets.com": "https://www.netjets.com/en-us/",
     "pilotflyingj.com": "https://pilotcompany.com/",
     "www.shawinc.com": "https://shawinc.com/",
     "www.starfurniture.com": "https://starfurniture.com/",
-    "www.tti.com": "https://www.tti.com/content/ttiinc/en.html",
+    "www.tti.com": "https://www.tti.com/",
 }
 
 def url_subsidiaria_canonica(url):
@@ -856,13 +858,16 @@ def extraer_subsidiarias(html, pagina=URL_SUBS):
     for atributos, contenido in re.findall(r"<a\b([^>]*)>(.*?)</a\s*>", html, re.I | re.S):
         href = re.search(r"\bhref\s*=\s*(['\"])(.*?)\1", atributos, re.I | re.S)
         nombre = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", contenido))).strip()
+        nombre = re.sub(r"\s+([.,;:!?®™])", r"\1", nombre)
         if not href or not nombre or nombre.casefold() in SUBS_ENLACES_GENERICOS:
             continue
         url = urljoin(pagina, unescape(href.group(2).strip()))
         partes = urlparse(url)
         host = (partes.hostname or "").lower()
+        es_sitio_oficial = host in ("berkshirehathaway.com", "www.berkshirehathaway.com")
+        es_subpagina_oficial = es_sitio_oficial and (partes.path or "").lower() in SUBS_PAGINAS_INTERNAS
         if (partes.scheme not in ("http", "https") or not host
-                or host == "berkshirehathaway.com" or host.endswith(".berkshirehathaway.com")):
+                or (es_sitio_oficial and not es_subpagina_oficial)):
             continue
         destino = url.split("#", 1)[0].rstrip("/")
         if destino in destinos:
@@ -871,7 +876,7 @@ def extraer_subsidiarias(html, pagina=URL_SUBS):
         resultado.append({"texto": nombre, "href": url})
     if len(resultado) < SUBS_MIN_ENLACES:
         raise RuntimeError(
-            f"El directorio oficial parece incompleto: {len(resultado)} enlaces externos válidos "
+            f"El directorio oficial parece incompleto: {len(resultado)} destinos oficiales válidos "
             f"(mínimo {SUBS_MIN_ENLACES})."
         )
     return ordenar_subsidiarias_columnas(resultado)
