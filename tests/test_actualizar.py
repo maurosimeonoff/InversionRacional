@@ -1582,33 +1582,6 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
     def test_qqq_acepta_ultima_fecha_visible_de_invesco_a_dos_ruedas(self):
         tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
-        tabla_web.attrs["fecha_api"] = "2026-12-17"
-        tabla_web.attrs["fecha_web"] = "2026-12-17"
-
-        async def web(_nav):
-            return tabla_web, "2026-12-17"
-
-        async def run():
-            return await app.qqq_total(object(), asyncio.get_running_loop())
-
-        fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
-        with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=("tabla api", "2026-12-18")
-        ) as api, patch.object(
-            app, "qqq_web", side_effect=web
-        ), patch.object(
-            app, "qqq_csv", return_value=("tabla csv", "2026-12-17")
-        ) as csv:
-            tabla, fecha = asyncio.run(run())
-
-        self.assertIs(tabla, tabla_web)
-        self.assertEqual(fecha, "2026-12-17")
-        api.assert_called_once()
-        csv.assert_called_once()
-
-
-    def test_qqq_rechaza_fecha_oficial_a_tres_ruedas(self):
-        tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
         tabla_web.attrs["fecha_api"] = "2026-12-16"
         tabla_web.attrs["fecha_web"] = "2026-12-16"
 
@@ -1621,10 +1594,37 @@ class ProcesamientoQqqTests(unittest.TestCase):
         fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
             app, "qqq_api", return_value=("tabla api", "2026-12-16")
-        ), patch.object(
+        ) as api, patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
             app, "qqq_csv", return_value=("tabla csv", "2026-12-16")
+        ) as csv:
+            tabla, fecha = asyncio.run(run())
+
+        self.assertIs(tabla, tabla_web)
+        self.assertEqual(fecha, "2026-12-16")
+        api.assert_called_once()
+        csv.assert_called_once()
+
+
+    def test_qqq_rechaza_fecha_oficial_a_tres_ruedas(self):
+        tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
+        tabla_web.attrs["fecha_api"] = "2026-12-15"
+        tabla_web.attrs["fecha_web"] = "2026-12-15"
+
+        async def web(_nav):
+            return tabla_web, "2026-12-15"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", return_value=("tabla api", "2026-12-15")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=("tabla csv", "2026-12-15")
         ), patch.object(
             app, "qqq_selenium", side_effect=RuntimeError("Chrome de prueba no disponible")
         ):
