@@ -9015,8 +9015,6 @@ const preparacionSonidoGuino=(()=>{
 })();
 function reproducirSonidoGuino(){
   if(sonidoGuinoEmitido)return Promise.resolve();
-  // El archivo ya está reproduciéndose en silencio: se reinicia y se desmutea
-  // en el mismo instante que comienza el primer cuadro del guiño.
   sonidoGuinoEmitido=true;
   return new Promise(resolve=>{
     let finalizado=false,temporizador=0;
@@ -9034,21 +9032,29 @@ function reproducirSonidoGuino(){
       sonidoGuino.addEventListener('error',finalizar,{once:true});
       temporizador=window.setTimeout(finalizar,7000);
       try{
-        if(!sonidoGuinoPreparado||sonidoGuino.paused){
-          sonidoGuino.pause();
-          try{sonidoGuino.currentTime=0;}catch(e){}
-        }else{
-          try{sonidoGuino.currentTime=0;}catch(e){}
-        }
         sonidoGuino.loop=false;
         sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
-        sonidoGuino.muted=false;
-        Promise.resolve(sonidoGuino.play()).then(()=>{
+        if(sonidoGuinoPreparado){
+          // El audio ya está reproduciéndose en silencio. No llamar play()
+          // por segunda vez: algunos navegadores vuelven a aplicar autoplay
+          // y bloquean esa segunda orden aunque la pista ya esté activa.
+          try{sonidoGuino.currentTime=0;}catch(e){}
+          sonidoGuino.muted=false;
           const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
             ?sonidoGuino.duration*1000+350:7000;
           window.clearTimeout(temporizador);
           temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
-        }).catch(finalizar);
+        }else{
+          // Si el navegador bloqueó incluso la preparación silenciosa, se
+          // intenta una única reproducción audible sincronizada con el guiño.
+          sonidoGuino.muted=false;
+          Promise.resolve(sonidoGuino.play()).then(()=>{
+            const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
+              ?sonidoGuino.duration*1000+350:7000;
+            window.clearTimeout(temporizador);
+            temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
+          }).catch(finalizar);
+        }
       }catch(e){finalizar();}
     };
     preparacionSonidoGuino.then(iniciar,iniciar);
