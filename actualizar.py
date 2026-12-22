@@ -5979,7 +5979,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="vol-top-grid">
   <article class="vol-card"><header><b>Volatilidad histórica y zonas sobre el umbral</b><span id="volCoverage"></span></header><div id="volChart" role="img" aria-label="Evolución histórica del indicador de volatilidad"></div></article>
-  <article class="vol-card"><header><b id="volDiffTitle">Diferencial respecto del histórico total</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="756">3 años</option><option value="1008">4 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
+  <article class="vol-card"><header><b id="volDiffTitle">Diferencial respecto del histórico total</b><input type="hidden" id="volDiffHorizon" value="252"></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno por decil frente a la media histórica"></div></article>
  </div>
  <article class="vol-card vol-main-card">
   <header><b id="volMainTitle">Deciles y umbral actual</b></header>
@@ -8300,8 +8300,12 @@ function volResumen(filas){
 function volMuestraGrupo(muestras,selector,horizonte){
  const filas=[];for(const m of muestras){if(!selector(m.value))continue;const ret=m.returns[horizonte];if(Number.isFinite(ret))filas.push({i:m.index,ret});}return volResumen(filas);
 }
+function volSerieAlineada(){
+ const fechas=new Set(volMercado.map(r=>r.date));
+ return (VOL?.series?.vix||[]).filter(r=>fechas.has(r.date)).slice().sort((a,b)=>a.date.localeCompare(b.date));
+}
 function volMuestrasPorHorizonte(){
- const serie=VOL&&VOL.series&&VOL.series.vix||[],indice=volMercado.length?new Map(volMercado.map((r,i)=>[r.date,i])):new Map(),items=[];
+ const serie=volSerieAlineada(),indice=volMercado.length?new Map(volMercado.map((r,i)=>[r.date,i])):new Map(),items=[];
  for(const f of serie){const i=indice.get(f.date);if(i===undefined)continue;const returns={};for(const h of VOL_HORIZONTES){const destino=volMercado[i+h.n];returns[h.n]=destino?((destino.level/volMercado[i].level)-1)*100:NaN;}items.push({date:f.date,value:Number(f.value),index:i,returns});}
  return items;
 }
@@ -8313,14 +8317,14 @@ function volActualizarFrecuencia(){
  const u=Number($('volThreshold').value),total=volMuestras.length;
  const conteo=volMuestras.filter(r=>volVIXElevado(r.value,u)).length,porcentaje=total?conteo/total*100:NaN;
  const nodo=$('volThresholdShare');
- if(nodo)nodo.textContent=total?'Mayor o igual a '+u+' · '+volFmt(porcentaje,0)+' ('+conteo.toLocaleString('en-US')+'/'+total.toLocaleString('en-US')+')':'Frecuencia no disponible';
+ if(nodo)nodo.textContent=total?'VIX ≥ '+u+' · '+volFmt(porcentaje,0)+' ('+conteo.toLocaleString('en-US')+'/'+total.toLocaleString('en-US')+')':'Frecuencia no disponible';
 }
 function volActualizarTablaPrincipal(){
  volActualizarFrecuencia();
  const u=Number($('volThreshold').value),h=Number($('volDiffHorizon')?.value||252);
  const grupos=volBucketsConstruir(volMuestras),total=volMuestras.length;
  $('volMainTitle').textContent='Deciles y umbral actual';
- $('volDiffTitle').textContent='Diferencial respecto del histórico total · '+(VOL_HORIZONTES.find(x=>x.n===h)?.label||'');
+ $('volDiffTitle').textContent='Diferencial frente a la media histórica · '+(VOL_HORIZONTES.find(x=>x.n===h)?.label||'');
  if(!total||!grupos.length){
   $('volMainTable').innerHTML='<tbody><tr><td colspan="10">Sin observaciones coincidentes.</td></tr></tbody>';
   Plotly.react('volDiffChart',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',margin:{l:38,r:8,t:8,b:35}},{displayModeBar:false,responsive:true});
@@ -8328,10 +8332,8 @@ function volActualizarTablaPrincipal(){
  }
  const horizontes=VOL_HORIZONTES.map(x=>x.n),base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
  const claseActiva=n=>n===h?' vol-horizon-active':'';
- let acumulado=0;
  const filas=grupos.map((g,i)=>{
-  acumulado+=g.rows.length;
-  const acumuladoPct=total?acumulado/total*100:0;
+  const acumuladoPct=(i+1)*10;
   const celdas=horizontes.map((n,j)=>{
    const x=volBucketsEstadistica(g.rows,n),delta=x.avg!==null&&base[j].avg!==null?x.avg-base[j].avg:null;
    const signo=delta!==null&&delta>0?'+':'';
@@ -8339,9 +8341,9 @@ function volActualizarTablaPrincipal(){
    const titulo='Casos completos: '+x.n+' · Retorno medio: '+volFmt(x.avg,0)+' · Diferencial frente a la media histórica: '+valor;
    return '<td class="'+volColor(delta)+claseActiva(n)+'" title="'+titulo+'">'+valor+'</td>';
   }).join('');
-  return '<tr><td>D'+(i+1)+'</td><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td><td>'+volFmt(acumuladoPct,0)+'</td>'+celdas+'</tr>';
+  return '<tr><td>D'+(i+1)+'</td><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td>'+celdas+'<td>'+volFmt(acumuladoPct,0)+'</td></tr>';
  });
- const historicos='<tr class="vol-row-diff"><td colspan="2">Histórico total</td><td>'+total.toLocaleString('en-US')+'</td><td>100%</td>'+base.map((x,j)=>'<td class="'+volColor(x.avg)+claseActiva(horizontes[j])+'" title="Casos completos: '+x.n+'">'+volFmt(x.avg,0)+'</td>').join('')+'</tr>';
+ const historicos='<tr class="vol-row-diff"><td colspan="2">Histórico total</td><td>'+total.toLocaleString('en-US')+'</td>'+base.map((x,j)=>'<td class="'+volColor(x.avg)+claseActiva(horizontes[j])+'" title="Casos completos: '+x.n+' · Retorno medio histórico: '+volFmt(x.avg,0)+'">'+volFmt(x.avg,0)+'</td>').join('')+'<td>100%</td></tr>';
  const crearCondicion=(nombre,selector)=>{
   const observaciones=volMuestras.filter(m=>selector(m.value)),frecuencia=total?observaciones.length/total*100:0;
   const estadisticas=horizontes.map((n,j)=>{
@@ -8349,20 +8351,20 @@ function volActualizarTablaPrincipal(){
    const signo=delta!==null&&delta>0?'+':'',valor=delta===null?'—':signo+volFmt(delta,0);
    return '<td class="'+volColor(delta)+claseActiva(n)+'" title="Casos completos: '+x.n+' · Retorno medio: '+volFmt(x.avg,0)+' · Diferencial frente a la media histórica: '+valor+'">'+valor+'</td>';
   }).join('');
-  return '<tr class="vol-row-threshold"><td>'+nombre+'</td><td>—</td><td>'+observaciones.length.toLocaleString('en-US')+'</td><td>'+volFmt(frecuencia,0)+'</td>'+estadisticas+'</tr>';
+  return '<tr class="vol-row-threshold"><td>'+nombre+'</td><td>—</td><td>'+observaciones.length.toLocaleString('en-US')+' <small>('+volFmt(frecuencia,0)+')</small></td>'+estadisticas+'<td>—</td></tr>';
  };
- const umbralMayor=crearCondicion('Mayor ≥ '+u,v=>volVIXElevado(v,u));
- const umbralMenor=crearCondicion('Menor < '+u,v=>!volVIXElevado(v,u));
- const encabezado='<thead><tr><th>Decil</th><th>VIX</th><th>Casos</th><th>Acum.</th>'+VOL_HORIZONTES.map(x=>'<th class="'+claseActiva(x.n).trim()+'">'+x.label+'</th>').join('')+'</tr></thead>';
- $('volMainTable').innerHTML=encabezado+'<tbody>'+filas.join('')+historicos+umbralMayor+umbralMenor+'</tbody>';
+ const umbralMayor=crearCondicion('VIX ≥ '+u,v=>volVIXElevado(v,u));
+ const umbralMenor=crearCondicion('VIX < '+u,v=>!volVIXElevado(v,u));
+ const encabezado='<thead><tr><th>Decil</th><th>VIX</th><th>Casos</th>'+VOL_HORIZONTES.map(x=>'<th class="'+claseActiva(x.n).trim()+'"><button type="button" class="vol-horizon-select" data-vol-horizon="'+x.n+'" aria-pressed="'+(x.n===h?'true':'false')+'">'+x.label+'</button></th>').join('')+'<th>Acum.</th></tr></thead>';
+ $('volMainTable').innerHTML=encabezado+'<tbody>'+filas.join('')+umbralMayor+umbralMenor+historicos+'</tbody>';
  const seleccionado=grupos.map(g=>{
   const st=volBucketsEstadistica(g.rows,h),promedio=base[horizontes.indexOf(h)];
   return{avg:st.avg!==null&&promedio?.avg!==null?st.avg-promedio.avg:null,n:st.n,episodes:0,episodeAvg:null};
  });
- volDibujarDiferencial(seleccionado);
+ volDibujarDiferencial(seleccionado,grupos.map(g=>g.short));
 }
-function volDibujarDiferencial(dif){
- const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
+function volDibujarDiferencial(dif,labels){
+ const valores=dif.map(x=>x.avg),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
  Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n]),hovertemplate:'%{x}<br>Diferencial frente al histórico: %{y:.0f}%<br>Casos completos: %{customdata[0]}<extra></extra>'}],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:52},
   xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:12}},ticksuffix:'%',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
@@ -8384,41 +8386,8 @@ function volBucketsEstadistica(filas,horizonte){
  const v=filas.map(m=>m.returns[horizonte]).filter(Number.isFinite);
  return{avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,n:v.length};
 }
-function volActualizarGrupos(){
- const h=Number($('volDiffHorizon')?.value||252),grupos=volBucketsConstruir(volMuestras),total=volMuestras.length;
- $('volDiffTitle').textContent='Diferencial respecto del histórico total';
- $('volMainTitle').textContent='Históricos';
- if(!total||!grupos.length){
-  $('volMainTable').innerHTML='<tbody><tr><td colspan="7">Sin observaciones coincidentes.</td></tr></tbody>';
-  Plotly.react('volDiffChart',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',margin:{l:38,r:8,t:8,b:35}},{displayModeBar:false,responsive:true});
-  return;
- }
- const horizontes=VOL_HORIZONTES.map(x=>x.n),base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
- const filas=grupos.map(g=>{
-  const share=total?g.rows.length/total*100:0;
-  const celdas=horizontes.map((n,i)=>{
-   const x=volBucketsEstadistica(g.rows,n),delta=x.avg!==null&&base[i].avg!==null?x.avg-base[i].avg:null;
-   const diferencia=delta===null?'—':(delta>0?'+':'')+volFmt(delta,0);
-   return '<td class="'+volColor(delta)+'" title="Casos completos: '+x.n+' · media: '+volFmt(x.avg,0)+' · diferencial: '+diferencia+'">'+(x.avg===null?'—':volFmt(x.avg,0)+' <small>('+diferencia+')</small>')+'</td>';
-  }).join('');
-  return '<tr><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td><td>'+volFmt(share,0)+'</td>'+celdas+'</tr>';
- });
- const historicos='<tr class="vol-row-diff"><td>Histórico · todos los casos</td><td>'+total.toLocaleString('en-US')+'</td><td>100%</td>'+base.map(x=>'<td class="'+volColor(x.avg)+'" title="Casos completos: '+x.n+'">'+volFmt(x.avg,0)+' <small>('+x.n+')</small></td>').join('')+'</tr>';
- $('volMainTable').innerHTML='<thead><tr><th>VIX</th><th>Casos</th><th>Frecuencia</th>'+VOL_HORIZONTES.map(x=>'<th>'+x.label+'</th>').join('')+'</tr></thead><tbody>'+historicos+filas.join('')+'</tbody>';
- const promedio=volBucketsEstadistica(volMuestras,h),seleccionado=grupos.map(g=>{
-  const st=volBucketsEstadistica(g.rows,h),delta=st.avg!==null&&promedio.avg!==null?st.avg-promedio.avg:null;
-  return{label:g.short,avg:st.avg,delta,n:st.n,share:total?g.rows.length/total*100:0};
- });
- const valores=seleccionado.map(x=>x.delta),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
- Plotly.react('volDiffChart',[{type:'bar',x:seleccionado.map(x=>x.label),y:valores,marker:{color:colores},customdata:seleccionado.map(x=>[x.avg,x.n,x.share]),hovertemplate:'%{x}<br>Diferencial: %{y:.0f}%<br>Retorno medio: %{customdata[0]:.0f}%<br>Casos completos: %{customdata[1]}<br>Frecuencia: %{customdata[2]:.0f}%<extra></extra>'}],{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:44},
-  xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false},yaxis:{ticksuffix:'%',tickformat:'.0f',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
-  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:11}}
- },{displayModeBar:false,responsive:true});
-}
-$('volDiffHorizon').addEventListener('change',volActualizarTablaPrincipal);
 function volDibujarSerie(){
- const serie=VOL.series&&VOL.series.vix||[],u=Number($('volThreshold').value);
+ const serie=volSerieAlineada(),u=Number($('volThreshold').value);
  if(!serie.length){$('volChart').innerHTML='';$('volCoverage').textContent='Sin datos';return;}
  const shapes=[];let inicio=null,previo=null;
  for(const f of serie){const alto=volVIXElevado(f.value,u);if(alto&&!inicio)inicio=f.date;if(!alto&&inicio){shapes.push({type:'rect',xref:'x',yref:'paper',x0:inicio,x1:previo,y0:0,y1:1,fillcolor:'rgba(190,130,255,.11)',line:{width:0},layer:'below'});inicio=null;}previo=f.date;}
@@ -8435,9 +8404,10 @@ function volDibujarSerie(){
  $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date);
 }
 function renderVolatilidad(){
- const error=$('volError'),fuente=VOL.sources&&VOL.sources.vix||{},serie=VOL.series&&VOL.series.vix||[];
+ const error=$('volError'),fuente=VOL.sources&&VOL.sources.vix||{};
  error.hidden=true;error.textContent='';
  if(!volMercado.length)volMercado=volConstruirRetornoTotal();
+ const serie=volSerieAlineada();
  if(!serie.length||!volMercado.length){
   error.hidden=false;error.textContent=fuente.error?'No se pudo actualizar VIX. Se conserva el último histórico validado, si existe. '+fuente.error:'Todavía no hay un histórico VIX incorporado al conjunto publicado. La actualización automática descargará la serie completa.';
   $('volCoverage').textContent='Datos no disponibles';$('volChart').innerHTML='';$('volDiffChart').innerHTML='';$('volMainTable').innerHTML='';return;
@@ -8447,11 +8417,11 @@ function renderVolatilidad(){
  if(!volInicializado){$('volThreshold').value=String(ultimaVIX?Math.round(ultimaVIX.value):50);$('volThresholdRange').value=$('volThreshold').value;volInicializado=true;}
  $('volCurrent').disabled=!ultimaVIX;$('volCurrent').textContent='VIX actual';
  $('volLatest').textContent=ultimaVIX?'Último VIX '+volFmtNum(ultimaVIX.value)+' · '+volFecha(ultimaVIX.date):'VIX sin dato actual';
- $('volSubtitle').textContent='VIX · Cboe · opciones del S&P 500 · '+volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date);
+ $('volSubtitle').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date);
  volActualizarBotonActual();volDibujarSerie();volActualizarTablaPrincipal();
 }
 function volActualizarBotonActual(){
- const boton=$('volCurrent'),ultima=(VOL?.series?.vix||[]).at(-1),actual=!!ultima&&Number($('volThreshold').value)===Math.round(ultima.value);
+ const boton=$('volCurrent'),ultima=volSerieAlineada().at(-1),actual=!!ultima&&Number($('volThreshold').value)===Math.round(ultima.value);
  if(!boton)return;
  boton.classList.toggle('on',actual);boton.setAttribute('aria-pressed',actual?'true':'false');
 }
@@ -8463,7 +8433,7 @@ function volCambiarUmbral(valor){
 function redimensionarVolatilidad(){if(tab!==8||typeof Plotly==='undefined'||!Plotly.Plots)return;for(const id of ['volChart','volDiffChart']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e)}catch(error){console.warn('No se pudo redimensionar '+id,error);}}}
 $('volThreshold').addEventListener('input',e=>volCambiarUmbral(e.target.value));
 $('volThresholdRange').addEventListener('input',e=>volCambiarUmbral(e.target.value));
-$('volCurrent').addEventListener('click',()=>{const ultima=(VOL?.series?.vix||[]).at(-1);if(!ultima)return;volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
+$('volCurrent').addEventListener('click',()=>{const ultima=volSerieAlineada().at(-1);if(!ultima)return;volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
 $('volShowSPX').addEventListener('change',()=>{if(tab===8)volDibujarSerie();});
 
 
