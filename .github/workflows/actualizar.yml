@@ -197,7 +197,7 @@ jobs:
           meta = datos.get("meta", {})
           fuentes = meta.get("fuentes", {})
           requeridas = (
-              "spy_efectiva", "spy_web_efectiva", "qqq_efectiva",
+              "spy_efectiva", "spy_web_efectiva", "spy_nav_efectiva", "qqq_efectiva",
               "brk_13f", "brk_13f_presentacion", "brk_acciones_publicadas", "brk_cap_cierre",
               "brk_japon", "brk_efectivo", "brk_balance_oficial", "brk_valorizacion_cierre",
               "brk_resultados_corte", "factset_mercado", "factset_informe",
