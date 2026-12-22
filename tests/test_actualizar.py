@@ -3413,14 +3413,14 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const document={createElement(){return {};},createTextNode(text){return text;}};"
             "const cfg={},L0={};"
             "const fmtN=(v,d=0)=>Number(v).toFixed(d);"
-            "let llamadas=0,etiquetas=[];const Plotly={purge(){},react(id,trazas){"
+            "let llamadas=0,etiquetas=[],datosNodos=[];const Plotly={purge(){},react(id,trazas){"
             "if(id!=='brkFlow'||trazas[0].type!=='sankey')throw new Error('Sankey no generado');"
-            "etiquetas=trazas[0].node.label;llamadas++;}};"
+            "etiquetas=trazas[0].node.label;datosNodos=trazas[0].node.customdata;llamadas++;}};"
             + funcion
             + "renderBrkFinanzas();"
             "if(llamadas!==1||!elementos.brkFinSub.textContent.includes(BF.periodo))"
             "throw new Error('La vista de Berkshire no se completó');"
-            "if(!etiquetas.some(x=>x.includes('+14%')))throw new Error('No se calcularon las variaciones de los nodos');"
+            "if(!datosNodos.some(x=>String(x[3]).includes('+14%')))throw new Error('No se calcularon las variaciones en customdata');if(!etiquetas.includes('Seguros corporativos y otros'))throw new Error('Falta el nombre completo del segmento');"
             "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
             "const variacion=(BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100-(BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100;"
             "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
@@ -4004,19 +4004,21 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null", source)
         self.assertIn("margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null", source)
         self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.38,.74)", source)
-        self.assertIn("'Resultado antes de participadas':'Resultado antes de<br>participadas'", source)
-        self.assertIn("'Resultado antes de impuestos':'Resultado antes de<br>impuestos'", source)
+        self.assertIn("'Resultado antes de participadas':'Resultado antes de participadas'", source)
+        self.assertIn("'Resultado antes de impuestos':'Resultado antes de impuestos'", source)
         self.assertIn("const height=Math.max(360,flow.clientHeight||Math.max(360,window.innerHeight-180));", source)
-        self.assertIn("pad:compacto?10:14", source)
+        self.assertIn("pad:compacto?10:12", source)
         self.assertIn("size:compacto?10:12", source)
         self.assertIn("textContent='Según el informe oficial'", source)
         self.assertIn("box.textContent='Variación porcentual interanual. '+nota;", source)
         self.assertIn("delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)'", source)
         self.assertNotIn("Ingresos segmentados y resultado consolidado, conciliados con el", source)
         self.assertNotIn("detalleMargen", source)
-        self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+variacionPorcentualBrk(current,prior))", source)
+        self.assertIn("labels.push(nombresGrafico[label]||label);", source)
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
+        self.assertIn("max-height:clamp(430px,calc(100vh - 280px),760px)", source)
+        self.assertIn("'Seguros, corporativo y otros':'Seguros corporativos y otros'", source)
         self.assertIn("segmentos_no_negativos", source)
 
 
