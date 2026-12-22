@@ -11,7 +11,7 @@ La pantalla Ganancias presenta una única serie de ganancias por vez:
 - Mediana histórica de la Brecha: única curva estadística visible (P50); P10 y P90 se mantienen fuera del gráfico para reducir la saturación.
 - Señales: compra verde y venta roja.
 
-Precio y Ganancia conservan sus escalas logarítmicas independientes. Brecha y tasa comparten un eje derecho; Variación del precio de N semanas utiliza otro eje derecho porcentual independiente. El encabezado resume precio, ganancia seleccionada, P/G, E/P, Brecha y percentil histórico calculado solo con observaciones reales de esa serie. En el gráfico se conserva únicamente la curva de mediana histórica total (P50) de la Brecha; las referencias P10 y P90 no se dibujan. La opción Futura utiliza el consenso de EPS a doce meses. La opción Pasada utiliza ganancias reportadas de cuatro trimestres de Shiller, mensualizadas por interpolación lineal entre totales trimestrales. No es una definición idéntica a FactSet ni debe describirse como GAAP puro. Para evitar anticipación, cada dato se aplica con tres meses de rezago y se empareja con el cierre del mes efectivo. No se extrapolan observaciones ausentes. Al elegir Pasada, el gráfico, las señales, el backtest y el optimizador utilizan exclusivamente esta serie rezagada.
+Precio y Ganancia conservan sus escalas logarítmicas independientes. Brecha y tasa comparten un eje derecho; Variación del precio de N semanas utiliza otro eje derecho porcentual independiente. El encabezado resume precio, ganancia seleccionada, P/G, E/P, Brecha y percentil histórico calculado solo con observaciones reales de esa serie. En el gráfico se conserva únicamente la curva de mediana histórica total (P50) de la Brecha; las referencias P10 y P90 no se dibujan. La opción Futura utiliza el consenso de EPS a doce meses. La opción Pasada utiliza ganancias reportadas de cuatro trimestres de Shiller, mensualizadas por interpolación lineal entre totales trimestrales. No es una definición idéntica a FactSet ni debe describirse como GAAP puro. Para evitar anticipación, cada dato se aplica con tres meses de rezago y se empareja con el cierre del mes efectivo. No se extrapolan observaciones ausentes. Al elegir Pasada, el gráfico y las señales históricas utilizan exclusivamente esta serie rezagada.
 
 La serie «Variación del precio de N semanas» utiliza el precio nominal del índice S&P 500 de `SPX.daily_price_series`: agrupa los cierres diarios por semana ISO y conserva el último cierre bursátil disponible de cada semana. La línea blanca del gráfico muestra esos mismos cierres semanales. No utiliza SPY, dividendos, ajustes por distribuciones ni reinversión. Para cada semana t se calcula:
 
@@ -33,11 +33,11 @@ Las proyecciones de precio, ganancia futura, Brecha y tasa se muestran activadas
 
 La posición defensiva del backtest se compara con la Letra del Tesoro de Estados Unidos a 3 meses. El índice de referencia utiliza retorno total: antes de enero de 1993 se aproxima reinvirtiendo el 65% neto del dividendo anualizado de Shiller; desde el inicio de SPY se utiliza su serie ajustada con el mismo tratamiento neto. La reconstrucción previa a SPY es mensual y aproximada, no un registro exacto de distribuciones.
 
-## Optimización y lectura del resultado
+## Señales manuales y alcance de la interfaz
 
-El optimizador evalúa combinaciones de umbrales absolutos de Brecha con la tasa de señal fija en la Letra del Tesoro de Estados Unidos a 3 meses, sobre el período y la serie seleccionados, filtrando compras y ventas por la variación semanal del precio del índice. En Futura incluye las muestras aproximadas de Yardeni desde 1979, que deben interpretarse con su incertidumbre documentada; en Pasada utiliza la serie Shiller ya rezagada. La detección del cruce conserva la observación previa al inicio del rango, igual que el gráfico. No se optimiza la ventana estadística ni la tasa defensiva, que permanece fija en la Letra del Tesoro de Estados Unidos a 3 meses.
+Los umbrales de Compra y Venta se editan manualmente como diferenciales absolutos de Brecha; su normalización impide que se superpongan. La señal de variación utiliza el filtro histórico indicado abajo y el horizonte semanal elegido. La mediana P50 de Brecha es una referencia descriptiva y no activa operaciones.
 
-El optimizador maximiza la **diferencia absoluta de patrimonio final frente a comprar y mantener SPY**, no la ventaja compuesta promedio de los ciclos. Parte de USD 100: el patrimonio de la estrategia y el de SPY se capitalizan en paralelo sobre las mismas fechas. Al cierre, el diferencial mostrado es `capital final de la estrategia − capital final de SPY`, expresado en USD por cada USD 100 iniciales; no es porcentaje ni rentabilidad anualizada. La ayuda emergente del indicador permite auditar el capital inicial y ambos capitales finales. Cada cambio de posición aplica una fricción de 0,1815% en cada una de las dos patas, es decir, dos factores de costo por transición. Un ciclo completo (salir a T-Bill 3M y volver a SPY) tiene dos transiciones y cuatro factores de costo. La cantidad «ciclos cerrados» cuenta solo los reingresos efectivamente completados; una última posición defensiva que continúa al final de la muestra forma un ciclo abierto y no incrementa esa cuenta, aunque su evolución hasta el último cierre sí integra el patrimonio final. El indicador auxiliar de ventaja compuesta de ciclos cerrados no se utiliza como objetivo del optimizador. La caída máxima se calcula sobre toda la trayectoria de estrategia y SPY. En cada corte fuera de muestra, los parámetros se vuelven a optimizar únicamente con la historia previa. **Si la prueba posterior contiene menos de diez ciclos cerrados, su diferencial se muestra como «pendiente (n/10 ciclos)» y no se publica un resultado numérico ni se interpreta como validación.** En la vista Pasada, la cobertura temporal corta exige especial cautela.
+La interfaz actual conserva los gráficos de precio, ganancias, Brecha, tasa, variación semanal, mediana histórica y marcadores Compra/Venta, pero no expone el optimizador, su botón, el panel comparativo de patrimonio, la caída máxima de estrategia ni la validación fuera de muestra. Los controles de señales manuales y los datos históricos permanecen disponibles. Las rutinas internas de optimización se conservan en el código para una posible revisión futura, pero no se ejecutan desde la interfaz ni alteran los umbrales manuales.
 
 ## Tasas y limitaciones
 
@@ -45,7 +45,7 @@ DTB3 publica una tasa de descuento sobre base 360 días. Se convierte a rendimie
 
 Para proyectar UST1Y, UST5Y y UST10Y, la aplicación deriva tasas forward desde la curva par diaria del U.S. Treasury mediante bootstrap semestral e interpolación lineal. Es una aproximación propia: el Tesoro publica tasas par, no forwards ni una curva diaria cero cupón, y su metodología oficial utiliza una interpolación monotone-convex distinta. Las tasas derivadas no son previsiones oficiales.
 
-Óptimo es retrospectivo, no un pronóstico. La Brecha es experimental y no constituye una prima de riesgo validada. Los resultados no garantizan resultados futuros ni constituyen asesoramiento financiero.
+La Brecha es experimental y no constituye una prima de riesgo validada. Las señales son descriptivas, no pronósticos ni recomendaciones. Los datos históricos no garantizan resultados futuros.
 
 ## Regla de mantenimiento
 
@@ -62,12 +62,10 @@ Antes de cada implementación que modifique una pantalla, actualizar su entrada 
 
 ## Filtro conjunto de Brecha y variación semanal
 
-La estrategia y el optimizador combinan los cruces absolutos de Brecha con la variación del precio del índice en el horizonte N seleccionado. El valor inicial de N es 52 semanas y se conserva en las preferencias. La serie se calcula con cierres semanales del S&P 500 sin dividendos, no con el retorno total de SPY.
+La señal histórica combina los cruces absolutos de Brecha con la variación del precio del índice en el horizonte N seleccionado. El valor inicial de N es 52 semanas y se conserva en las preferencias. La serie se calcula con cierres semanales del S&P 500 sin dividendos, no con el retorno total de SPY.
 
 - Compra: cruce alcista de Brecha y variación del precio de N semanas menor o igual a −3,4%.
 - Venta: cruce bajista de Brecha y variación del precio de N semanas mayor a −3,4%.
 - El umbral −3,4% permanece como filtro interno del backtest de señales; no se dibuja como referencia del gráfico. La referencia visible representa exclusivamente la variación actual calculada para N semanas.
 - Para cada señal se utiliza el último cierre semanal disponible en esa fecha; no se usa información futura.
-- Óptimo busca los umbrales absolutos de Brecha que maximizan la diferencia de patrimonio compuesto frente a SPY, con Letras del Tesoro de Estados Unidos a 3 meses como posición defensiva y fricciones netas.
-- La validación fuera de muestra repite el mismo filtro y el mismo horizonte N. Si cambia N, la combinación optimizada deja de estar vigente.
 
