@@ -20,8 +20,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Transición automática desde Global a Sector después de la bienvenida; la selección manual debe seguir cancelándola.
 - [x] Singular de Industria («1 empresa destacada»).
 - [x] Retícula común de 12 px aplicada.
-- [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría.
-- [ ] Homologar selectores SPY/QQQ/BRK: porcentajes dentro de cada control, jerarquía, color semántico y barras de carga. PR #92 está abierto con esta implementación y prueba específica; run #2046 debe terminar en verde antes del merge. Verificar ambos tamaños de pantalla.
+- [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría. `publicar.yml #2043` pasó CI; Pages #2620 y #2621 finalizaron correctamente; commit de publicación `736f527`.
+- [ ] Homologar selectores SPY/QQQ/BRK: porcentajes dentro de cada control, jerarquía, color semántico y barras de carga. PR #92 está abierto; #2046 falló en la lectura de un pseudo-elemento CSS y por 3 px de exceso en la ayuda; #2047 falló por una expectativa textual obsoleta en `test_actualizar.py`. Ambos puntos fueron corregidos. #2048 (`521d4c9`) pasó unitarias y generación; smoke pendiente. La prueba específica cubre 1280 × 680 y 1920 × 1080, cambios de peso y suma 100%. No fusionar hasta CI verde.
 - [ ] Revisar el nuevo gráfico sectorial publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas.
 
 ## 3. Comparativa
@@ -50,8 +50,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 6. Privados
 
-- [ ] Auditar todos los enlaces visibles, priorizando fuentes primarias oficiales.
-- [ ] Corregir destinos caídos o genéricos y sumar una validación automatizada que no dependa de red inestable en la suite unitaria.
+- [x] Auditar los 67 enlaces publicados contra el directorio oficial de Berkshire: la página contiene 70 nombres, 67 con hipervínculo y tres sin URL (Justin Brands, Scott Fetzer y Fruit of the Loom); la aplicación conserva exactamente los 67 enlaces existentes y omite los tres sin destino. 58 destinos abrieron directamente; los 9 restantes se contrastaron con la lista oficial de Berkshire o fuentes oficiales de las compañías. No se encontró un destino caído que justifique reemplazo.
+- [x] La suite unitaria ya valida parseo de directorio, deduplicación, rechazo de páginas incompletas/genéricas, orden alfabético, URLs canónicas y migración HTTP → HTTPS sin depender de red externa. No se agregan 67 requests remotos al CI.
 
 ## 7. Resultados / Sankey
 
@@ -61,6 +61,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## Auditoría de fuentes y BRK — 22/12/2026
 
+- [x] Último payload capturado el 22/12/2026 a las 10:42 (Buenos Aires): SPY posiciones y NAV 21/12 con conciliación diaria/Top 10; QQQ conserva 21/12 como último corte guardado, pero #174 no lo revalidó en la web oficial y no debe tratarse como actualización confirmada del día; BRK combina 13F al 30/09 presentado el 16/11, Japón al 22/12, capitalización al 21/12 y balance oficial al 30/09.
 - [x] Balance oficial de Berkshire (10-Q al 30/09/2026) conciliado: Insurance and Other US$36.034B + T-Bills de corto plazo US$336.735B + caja de Rail US$4.666B = bruto US$377.435B. Las compras de T-Bills pendientes (US$20.489B) se descuentan del neto; Privados usa US$352.280B (Insurance and Other + T-Bills − compras pendientes, excluyendo Rail). La nota del 10-Q identifica US$7.1B de T-Bills de vencimiento original de hasta tres meses incluidos dentro de equivalentes de efectivo; no se suman otra vez a la partida separada de inversiones en T-Bills.
 - [x] Capitalización de BRK conciliada al cierre del 21/12/2026: CNBC US$1,228,341,022,730 frente a acciones Clase A+B × cierres por US$1,228,341,009,020.52. Acciones del 10-Q al 28/10/2026: 480,476 Clase A y 1,403,805,594 Clase B.
 - [ ] QQQ sigue pendiente de actualización efectiva. La ejecución #174 no obtuvo fecha visible ni una tabla completa de All Holdings; el corte 20/12 que figura en un fixture de prueba no corresponde a la captura real de producción. La página oficial revisada el 22/12 presenta «Unable to load data» y fecha vacía. Reintentar solo cuando Invesco vuelva a exponer una tabla íntegra y fechada; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
