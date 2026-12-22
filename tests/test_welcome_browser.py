@@ -1841,7 +1841,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("() => document.getElementById('spxCombined')?._fullLayout && document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",timeout=30000)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"20")
         self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars'&&t.name==='Variación del precio de 20 semanas')"))
-        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-threshold')"))
+        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-current'&&t.name.includes('(actual '))"))
         self.assertTrue(page.locator("#spxEstablecer").is_disabled())
 
     def test_comparativa_muestra_reintento_y_recupera_el_grafico(self):
