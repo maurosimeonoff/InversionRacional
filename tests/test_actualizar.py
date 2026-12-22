@@ -495,6 +495,86 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertAlmostEqual(datos["diferencial"], esperado, places=9)
         self.assertEqual(datos["detalle"], [{"venta": "2020-01-02", "compra": "2020-01-04"}])
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to reconcile absolute strategy capital")
+    def test_spx_reconcilia_capital_final_delta_costos_y_ciclos_abiertos(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("const SPX_FRICCION=")
+        fin = source.index("\nfunction spxFmtPct", inicio)
+        funciones = source[inicio:fin]
+        precios = [
+            {"date": "2020-01-01", "value": 100},
+            {"date": "2020-01-02", "value": 110},
+            {"date": "2020-01-03", "value": 105},
+            {"date": "2020-01-04", "value": 90},
+            {"date": "2020-01-05", "value": 120},
+            {"date": "2020-01-06", "value": 130},
+        ]
+        eventos = [
+            {"date": "2019-12-31", "tipo": "Venta"},
+            {"date": "2020-01-03", "tipo": "Compra"},
+            {"date": "2020-01-05", "tipo": "Venta"},
+        ]
+        bonos = [1, 1.005, 1.01, 1.015, 1.02, 1.025]
+        mercado = {"precios": precios, "indiceBonos": bonos, "tenor": "tbill3m"}
+        script = (
+            funciones
+            + ";const precios=" + json.dumps(precios) + ";"
+            + "const eventos=" + json.dumps(eventos) + ";"
+            + "const mercado=" + json.dumps(mercado) + ";"
+            + "const vinculados=spxVincularEventos(eventos,precios);"
+            + "const r=spxSimularEstrategia(vinculados,mercado,1,-1);"
+            + "console.log(JSON.stringify({r,vinculados}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        r = datos["r"]
+        costo = 0.001815
+        factor_estrategia = (1 - costo) ** 6 * 1.015 * (130 / 90)
+        factor_spy = 130 / 100
+        capital_estrategia = 100 * factor_estrategia
+        capital_spy = 100 * factor_spy
+        self.assertEqual(r["capitalInicialUSD"], 100)
+        self.assertAlmostEqual(r["capitalFinalEstrategiaUSD"], capital_estrategia, places=9)
+        self.assertAlmostEqual(r["capitalFinalSPYUSD"], capital_spy, places=9)
+        self.assertAlmostEqual(r["diferencialAcumulado"], capital_estrategia - capital_spy, places=9)
+        self.assertEqual(r["operaciones"], 1)
+        self.assertEqual(len([x for x in r["detalle"] if not x.get("cierreFinal")]), 1)
+        self.assertEqual(len(r["detalle"]), 2)
+        self.assertTrue(r["detalle"][-1]["cierreFinal"])
+        self.assertAlmostEqual(
+            r["diferencial"],
+            ((1.015 / (90 / 100)) * (1 - costo) ** 4 - 1) * 100,
+            places=9,
+        )
+        self.assertLess(abs(r["diferencialAcumulado"]), 100, r)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to verify the out-of-sample minimum")
+    def test_spx_fuera_de_muestra_oculta_delta_con_menos_de_diez_ciclos(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxFmtPct(")
+        fin = source.index("\nfunction spxCagr", inicio)
+        funciones = source[inicio:fin]
+        resultados = [
+            {"corte": "1999-12-31", "resultado": {"operaciones": 2, "diferencialAcumulado": -10896}},
+            {"corte": "2006-12-31", "resultado": {"operaciones": 10, "diferencialAcumulado": 125.7}},
+            {"corte": "2013-12-31", "resultado": None},
+        ]
+        script = (
+            funciones
+            + ";const resultados=" + json.dumps(resultados) + ";"
+            + "console.log(JSON.stringify(resultados.map(spxEtiquetaFueraMuestra)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        etiquetas = json.loads(resultado.stdout)
+        self.assertEqual(etiquetas, [
+            "1999: pendiente (2/10 ciclos)",
+            "2006: +$126 (10 ciclos)",
+            "2013: s/d",
+        ])
+        self.assertNotIn("10,896", etiquetas[0])
+        self.assertIn("spxEtiquetaFueraMuestra", source)
+        self.assertIn("ciclos<10", source)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test UST daily compounding")
     def test_tasa_ust_se_capitaliza_sin_anticipar_observaciones_futuras(self):
         source = leer_fuente_actualizar()
