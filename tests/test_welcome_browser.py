@@ -2280,7 +2280,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["modo"],"buckets",datos)
         self.assertEqual(datos["fuentesEjes"],[12,12,12,12,12],datos)
         self.assertEqual(datos["titulo"],"Históricos",datos)
-        self.assertEqual(datos["tituloDiferencial"],"Diferencia respecto del histórico total",datos)
+        self.assertEqual(datos["tituloDiferencial"],"Diferencial respecto del histórico total",datos)
         self.assertEqual(datos["encabezados"],["VIX","Casos","Frecuencia","1 año","2 años","5 años","10 años"],datos)
         self.assertGreaterEqual(datos["filas"],6,datos)
         self.assertLessEqual(datos["filas"],10,datos)
