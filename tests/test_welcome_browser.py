@@ -533,7 +533,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 page.set_viewport_size({"width": width, "height": height})
                 page.wait_for_function("""() => {
                     const flow=document.getElementById('brkFlow');
-                    return !!flow?._fullLayout && flow.querySelectorAll('.sankey .node text').length>=12;
+                    return !!flow?._fullLayout
+                        && Math.abs(flow._fullLayout.height-flow.clientHeight)<5
+                        && flow.querySelectorAll('.sankey .node text').length>=12;
                 }""", timeout=10000)
                 metricas = page.evaluate("""() => {
                     const flow=document.getElementById('brkFlow'),box=flow.getBoundingClientRect();
@@ -542,7 +544,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         const r=e.getBoundingClientRect();
                         return {text:e.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom};
                     });
-                    const longLabel=trace.node.label.find(x=>x.includes('Seguros corporativos'));
+                    const longLabel=trace.node.label.find(x=>x.includes('Seguros corporativos y otros'));
                     const sourceLabel=trace.node.customdata.find(x=>x?.[0]==='Seguros, corporativo y otros');
                     const outside=labels.filter(x=>
                         x.left<box.left+2 || x.right>box.right-2 ||
@@ -563,7 +565,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(metricas["scrollWidth"], metricas["viewportWidth"] + 1, metricas)
                 self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
                 self.assertEqual(metricas["outside"], [], metricas)
-                self.assertIn("Seguros corporativos<br>y otros", metricas["longLabel"], metricas)
+                self.assertIn("Seguros corporativos y otros", metricas["longLabel"], metricas)
                 self.assertIsNotNone(metricas["sourceLabel"], metricas)
                 self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
                 self.assertEqual(metricas["background"], "rgb(14, 11, 20)")
