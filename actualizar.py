@@ -5801,6 +5801,86 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p5 .brk-fallback td{border-bottom:1px solid #30243A;color:#E6DDEC}
 #w #p5 .brk-fallback td strong{color:#FFFFFF}
 #w #p5 #brkFinSub{color:#D4C9DF}
+/* Cartera: controles compactos con porcentaje integrado y color semántico por activo. */
+#w #p1>.ctl .asset-control{
+  display:grid;grid-template-columns:auto minmax(38px,1fr) auto;align-items:center;
+  flex:0 1 176px;min-width:0;gap:clamp(5px,.48vw,8px);
+  padding:5px 7px;border:1px solid rgba(255,255,255,.13);border-radius:8px;
+  background:#0E0B15;color:var(--spy);
+}
+#w #p1>.ctl .asset-control.Q{color:var(--qqq)}
+#w #p1>.ctl .asset-control.B{color:var(--brk)}
+#w #p1>.ctl .asset-name{
+  min-width:0;color:inherit;font-size:clamp(10px,.68vw,12px);
+  font-weight:800;letter-spacing:.025em;
+}
+#w #p1>.ctl .asset-value{
+  display:inline-flex;align-items:center;justify-content:center;gap:2px;
+  min-width:0;padding:2px 5px;border:1px solid currentColor;border-radius:6px;
+  background:rgba(255,255,255,.035);color:inherit;
+}
+#w #p1>.ctl .asset-value input[type=number]{
+  box-sizing:border-box;width:31px;min-width:31px;height:21px;padding:1px 0;
+  border:0!important;border-radius:0;background:transparent!important;
+  color:#FFFFFF!important;font:750 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;
+  text-align:right;font-variant-numeric:tabular-nums;
+}
+#w #p1>.ctl .asset-percent{color:inherit;font-size:11px;font-weight:800;line-height:1}
+#w #p1>.ctl .asset-control input[type=range]{
+  width:100%;min-width:34px;height:16px;margin:0;padding:0;
+  appearance:none;-webkit-appearance:none;background:transparent;
+  accent-color:currentColor;cursor:pointer;
+}
+#w #p1>.ctl .asset-control input[type=range]::-webkit-slider-runnable-track{
+  height:5px;border-radius:99px;
+  background:linear-gradient(90deg,currentColor 0%,currentColor var(--ir-range-fill,0%),
+    rgba(255,255,255,.17) var(--ir-range-fill,0%),rgba(255,255,255,.17) 100%);
+}
+#w #p1>.ctl .asset-control input[type=range]::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-3.5px;
+  border:2px solid #F8F4FB;border-radius:50%;background:currentColor;
+  box-shadow:0 0 0 1px rgba(0,0,0,.45);
+}
+#w #p1>.ctl .asset-control input[type=range]::-moz-range-track{
+  height:5px;border-radius:99px;background:rgba(255,255,255,.17);
+}
+#w #p1>.ctl .asset-control input[type=range]::-moz-range-progress{
+  height:5px;border-radius:99px;background:currentColor;
+}
+#w #p1>.ctl .asset-control input[type=range]::-moz-range-thumb{
+  width:9px;height:9px;border:2px solid #F8F4FB;border-radius:50%;
+  background:currentColor;box-shadow:0 0 0 1px rgba(0,0,0,.45);
+}
+#w #p1>.ctl .asset-control input[type=range]:focus-visible{
+  outline:2px solid currentColor;outline-offset:3px;border-radius:99px;
+}
+#w #p1>.ctl #spy100{
+  border-color:rgba(161,0,255,.58)!important;color:#D9B2FF!important;
+  background:rgba(161,0,255,.10)!important;
+}
+#w #p1>.ctl #qqq100{
+  border-color:rgba(255,80,160,.58)!important;color:#FF9AC6!important;
+  background:rgba(255,80,160,.10)!important;
+}
+#w #p1>.ctl #brk100{
+  border-color:rgba(230,230,220,.52)!important;color:#E6E6DC!important;
+  background:rgba(230,230,220,.09)!important;
+}
+#w #p1>.ctl #spy100.preset-selected{background:rgba(161,0,255,.24)!important;border-color:#C77AFF!important}
+#w #p1>.ctl #qqq100.preset-selected{background:rgba(255,80,160,.24)!important;border-color:#FF88BB!important}
+#w #p1>.ctl #brk100.preset-selected{background:rgba(230,230,220,.20)!important;border-color:#F5F5EC!important}
+@media(min-width:761px){
+  #w #p1>.ctl .asset-control{flex-basis:clamp(145px,12.2vw,190px)}
+}
+@media(min-width:761px) and (max-width:980px){
+  #w #p1>.ctl .asset-control{flex-basis:145px;gap:4px;padding:4px 5px}
+  #w #p1>.ctl .asset-name{font-size:10px}
+  #w #p1>.ctl .asset-value{padding:2px 4px}
+  #w #p1>.ctl .asset-value input[type=number]{width:28px;min-width:28px;font-size:10px}
+}
+@media(max-width:760px){
+  #w #p1>.ctl .asset-control{width:100%;box-sizing:border-box;grid-template-columns:auto minmax(40px,1fr) auto}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -5863,9 +5943,21 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
 <div class="section-head"><h1 id="tt"></h1><div class="sub" id="st"></div></div>
 <div class="ctl">
- <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
- <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
- <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
+ <div class="it S asset-control" data-asset="SPY">
+  <span class="asset-name">SPY</span>
+  <input id="rS" type="range" min="0" max="100" step="1" aria-label="Deslizador de peso de SPY">
+  <span class="asset-value"><input id="nS" type="number" min="0" max="100" step="1" aria-label="Porcentaje de SPY"><span class="asset-percent">%</span></span>
+ </div>
+ <div class="it Q asset-control" data-asset="QQQ">
+  <span class="asset-name">QQQ</span>
+  <input id="rQ" type="range" min="0" max="100" step="1" aria-label="Deslizador de peso de QQQ">
+  <span class="asset-value"><input id="nQ" type="number" min="0" max="100" step="1" aria-label="Porcentaje de QQQ"><span class="asset-percent">%</span></span>
+ </div>
+ <div class="it B asset-control" data-asset="BRK">
+  <span class="asset-name">BRK</span>
+  <input id="rB" type="range" min="0" max="100" step="1" aria-label="Deslizador de peso de BRK">
+  <span class="asset-value"><input id="nB" type="number" min="0" max="100" step="1" aria-label="Porcentaje de BRK"><span class="asset-percent">%</span></span>
+ </div>
  <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
  <div class="gr cartera-grid">
@@ -6098,7 +6190,7 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> modificá la participación de SPY, QQQ y BRK con el deslizador o el campo numérico. El porcentaje queda integrado en la misma ficha y usa el color del activo: violeta para SPY, rosa para QQQ y marfil para BRK; el tramo completado del deslizador y los botones de asignación total siguen esa paleta. Los pesos se ajustan conjuntamente y siempre suman 100%. Igual reparte el capital en 34/33/33. Guardá la configuración con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> al ingresar desde la bienvenida, Global muestra el anillo de SPY, QQQ y BRK ampliado; luego de 7 segundos pasa automáticamente a Sector si no elegiste otra vista. Los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
   },
@@ -6803,7 +6895,7 @@ const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),p
   delete cache.CG; if(tab==2&&cmpOK)drawC();
 }
 let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render);};
-function sync(){for(const k of ['S','Q','B']){$('r'+k).value=w[k];$('n'+k).value=w[k];}}
+function sync(){for(const k of ['S','Q','B']){const r=$('r'+k);r.value=w[k];r.style.setProperty('--ir-range-fill',w[k]+'%');$('n'+k).value=w[k];}}
 const PRESET_IDS=['applyOpt','restore','equalWeights','spy100','qqq100','brk100','es'];
 const PRESET_KEY='cg_preset_activo_v1';
 // La cartera guardada es la vista inicial; el estado visual antiguo no se reutiliza.
