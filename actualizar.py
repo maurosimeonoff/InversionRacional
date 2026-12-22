@@ -5380,7 +5380,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="vol-top-grid">
   <article class="vol-card"><header><b>Volatilidad histórica y zonas sobre el umbral</b><span id="volCoverage"></span></header><div id="volChart" role="img" aria-label="Evolución histórica del indicador de volatilidad"></div></article>
-  <article class="vol-card"><header><b>Diferencia entre retornos futuros</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
+  <article class="vol-card"><header><b id="volDiffTitle">Diferencia respecto del histórico total</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
  </div>
  <article class="vol-card vol-main-card">
   <header><b id="volMainTitle">Retorno futuro por nivel de volatilidad</b><div class="vol-bucket-toolbar">
@@ -7730,7 +7730,7 @@ function volActualizarFrecuencia(){
 function volActualizarTablaPrincipal(){
  volActualizarFrecuencia();
  if($('volTableMode')?.value==='buckets'){volActualizarGrupos();return;}
- $('volDiffChart').previousElementSibling.querySelector('span').textContent='Elevado menos bajo';
+ $('volDiffTitle').textContent='Elevado menos bajo';
  const u=Number($('volThreshold').value),ths=VOL_HORIZONTES.map(h=>'<th>'+h.label+'</th>').join(''),altos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>volVIXElevado(v,u),h.n)),bajos=VOL_HORIZONTES.map(h=>volMuestraGrupo(volMuestras,v=>!volVIXElevado(v,u),h.n));
  const dif=altos.map((a,i)=>({avg:a.avg!==null&&bajos[i].avg!==null?a.avg-bajos[i].avg:null,n:a.n+bajos[i].n,median:null,positive:null,worst:null,episodes:a.episodes+bajos[i].episodes,episodeAvg:a.episodeAvg!==null&&bajos[i].episodeAvg!==null?a.episodeAvg-bajos[i].episodeAvg:null}));
  $('volMainTitle').textContent=volSeriesActiva.toUpperCase()+' '+u+' · elevado frente a bajo';
@@ -7762,7 +7762,7 @@ function volBucketsEstadistica(filas,horizonte){
 }
 function volActualizarGrupos(){
  const h=Number($('volDiffHorizon')?.value||252),grupos=volBucketsConstruir(volMuestras),total=volMuestras.length;
- $('volDiffChart').previousElementSibling.querySelector('span').textContent='Diferencial respecto del histórico total';
+ $('volDiffTitle').textContent='Diferencial respecto del histórico total';
  $('volMainTitle').textContent='Históricos';
  if(!total||!grupos.length){
   $('volMainTable').innerHTML='<tbody><tr><td colspan="7">Sin observaciones coincidentes.</td></tr></tbody>';
