@@ -119,7 +119,10 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'}", source)
         self.assertIn("tickfont:{size:13,color:'#D8CEE1'}", source)
 
-        self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
+        self.assertNotIn('id="spxOptimo"', source)
+        self.assertNotIn('id="spxEfficiency"', source)
+        self.assertNotIn("Δ patrimonio vs. SPY", source)
+        self.assertNotIn("Caída máxima · estrategia / SPY", source)
         self.assertIn(".toFixed(1)+' años'", source)
         self.assertIn("fmtN(margenActual,0)+'%'", source)
         self.assertIn("fmtN(Math.abs(deltaMargen),0)+'%)'", source)
