@@ -7,12 +7,12 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Corregido el gráfico de diferenciales VIX: diez valores y diez etiquetas `D1…D10`, con prueba de navegador que comprueba cantidad y etiquetas. `publicar.yml #2039` pasó pruebas unitarias, generación y navegador rápido; también finalizó correctamente el job «Publicar en GitHub Pages». Pages #2612 fue exitoso.
 - [ ] Comprobar visualmente la pantalla Volatilidad en 1280 × 680 y 1920 × 1080; la prueba rápida no reemplaza la revisión visual integral.
 
-- [ ] QQQ sigue bloqueado por Invesco. La ejecución #173 (#51146772787) no llegó a consultar la fuente por una referencia obsoleta de test, corregida en `6c967cc`. La #174 (#51147432734) superó las pruebas focalizadas y consultó la web: landing al 21/12, `All QQQ holdings` sin fecha ni tabla visible (menos de 50 posiciones), CSV redirigido a la página genérica de ETFs y Chrome agotó el tiempo. Falló el segundo intento y no publicó el caché. El usuario reportó 20/12 en la página madre; no se debe reemplazar por API/CSV de otra fecha ni proveedor secundario.
+- [ ] QQQ sigue bloqueado por Invesco. La ejecución #173 (#51146772787) no llegó a consultar la fuente por una referencia obsoleta de test, corregida en `6c967cc`. La #174 (#51147432734) no obtuvo de `All QQQ holdings` una fecha visible ni una tabla completa; API/CSV indicaban 21/12, pero no acreditaban una composición íntegra con ese mismo corte. El CSV redirigió a la página genérica de ETF y el respaldo Chrome agotó el tiempo. No se publicó el caché. La revisión directa del 22/12 en la página oficial sigue mostrando «Unable to load data» en Top 10 y All Holdings, con el campo de fecha vacío. No sustituir por API/CSV de otra fecha ni por proveedor secundario.
 
 ## 1. Bienvenida — audio del guiño
 
-- [ ] PR #91 (`Bienvenida: desacoplar sonido de la animación visual`) sigue abierto. Revisar su integración con el estado actual de `main`.
-- [ ] Comprobar reproducción audible real sin clic previo en Chrome y otros navegadores objetivo. La prueba que simula `HTMLMediaElement.play()` no demuestra que el navegador permita autoplay audible; respetar la política del navegador y documentar cualquier bloqueo.
+- [x] PR #91 integrado por squash en `213c044`; `publicar.yml #2044` pasó unitarias, generación, 16 pruebas smoke y publicación. Pages #2622 y #2623 finalizaron correctamente; commit de publicación `9781294`.
+- [ ] Comprobar reproducción audible real sin clic previo en Chrome y otros navegadores objetivo. La prueba de navegador verifica la solicitud del sonido y su independencia de la animación, no que el navegador permita autoplay audible. Documentar el resultado por navegador; no simular éxito si se bloquea.
 
 ## 2. Cartera
 
@@ -21,7 +21,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Singular de Industria («1 empresa destacada»).
 - [x] Retícula común de 12 px aplicada.
 - [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría.
-- [ ] Homologar selectores SPY/QQQ/BRK: porcentajes dentro de cada control, jerarquía, color semántico y barras de carga. Verificar ambos tamaños de pantalla.
+- [ ] Homologar selectores SPY/QQQ/BRK: porcentajes dentro de cada control, jerarquía, color semántico y barras de carga. PR #92 está abierto con esta implementación y prueba específica; run #2046 debe terminar en verde antes del merge. Verificar ambos tamaños de pantalla.
 - [ ] Revisar el nuevo gráfico sectorial publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas.
 
 ## 3. Comparativa
@@ -63,7 +63,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 - [x] Balance oficial de Berkshire (10-Q al 30/09/2026) conciliado: Insurance and Other US$36.034B + T-Bills de corto plazo US$336.735B + caja de Rail US$4.666B = bruto US$377.435B. Las compras de T-Bills pendientes (US$20.489B) se descuentan del neto; Privados usa US$352.280B (Insurance and Other + T-Bills − compras pendientes, excluyendo Rail). La nota del 10-Q identifica US$7.1B de T-Bills de vencimiento original de hasta tres meses incluidos dentro de equivalentes de efectivo; no se suman otra vez a la partida separada de inversiones en T-Bills.
 - [x] Capitalización de BRK conciliada al cierre del 21/12/2026: CNBC US$1,228,341,022,730 frente a acciones Clase A+B × cierres por US$1,228,341,009,020.52. Acciones del 10-Q al 28/10/2026: 480,476 Clase A y 1,403,805,594 Clase B.
-- [ ] QQQ sigue pendiente de actualización efectiva. El último payload conocido conserva qqq_efectiva=2026-12-21, mientras el proceso programado #170 registró que la página oficial mostraba All Holdings al 20/12/2026 y que API/CSV no entregaron una tabla completa con esa fecha. El intento anterior #171 también rechazó 100.01% antes de que se corrigiera la tolerancia de redondeo en el código. Se solicita una nueva captura íntegra con el parser corregido; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
+- [ ] QQQ sigue pendiente de actualización efectiva. La ejecución #174 no obtuvo fecha visible ni una tabla completa de All Holdings; el corte 20/12 que figura en un fixture de prueba no corresponde a la captura real de producción. La página oficial revisada el 22/12 presenta «Unable to load data» y fecha vacía. Reintentar solo cuando Invesco vuelva a exponer una tabla íntegra y fechada; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
 
 ## Regla de cierre
 
