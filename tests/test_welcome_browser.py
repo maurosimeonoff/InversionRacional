@@ -1845,13 +1845,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         semanas=page.locator("#spxRollingN")
         semanas.fill("1")
         semanas.press("Tab")
-        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación del precio de 1 semana'",timeout=15000)
+        page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name.startsWith('Variación del precio · 1 semana (actual: ')",timeout=15000)
         calculo=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
             const [n,base,cierre,desde,hasta]=b.customdata.at(-1);
             const esperado=(Number(cierre)/Number(base)-1)*100;
             const lunes=d=>{const f=new Date(d+'T00:00:00Z'),n=(f.getUTCDay()+6)%7;return Date.UTC(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-n);};
-            return {n,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),dias:(lunes(hasta)-lunes(desde))/86400000};
+            return {n,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-reference').y.at(-1)),dias:(lunes(hasta)-lunes(desde))/86400000};
         }""")
         self.assertEqual(calculo["n"],1,msg=str(calculo))
         self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
