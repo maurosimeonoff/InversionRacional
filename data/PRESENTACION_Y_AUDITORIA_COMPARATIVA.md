@@ -10,6 +10,10 @@ El encabezado RESULTADOS muestra el intervalo efectivo en formato día/mes/año 
 
 Los diferenciales entre las series elegidas se expresan en porcentajes enteros en los tooltips. Se elimina la antigua área de «Brecha relativa» del gráfico: el diferencial patrimonial ya está disponible en las interacciones y no necesita un segundo trazado de área que compita con la evolución base 100.
 
+## Control de entrenamiento
+
+El porcentaje de entrenamiento se modifica únicamente con las flechas arriba/abajo, en incrementos de diez puntos y con límites de 0% y 90%. El valor queda visible junto a los controles; no se ofrece un desplegable para elegir porcentajes. El estado interno se conserva en un campo oculto para mantener la compatibilidad con el cálculo, el guardado y la restauración de preferencias.
+
 ## Métrica adicional del eje derecho
 
 El selector «Eje derecho» admite una sola opción, apagada por defecto:
