@@ -7,6 +7,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Corregido el gráfico de diferenciales VIX: diez valores y diez etiquetas `D1…D10`, con prueba de navegador que comprueba cantidad y etiquetas. `publicar.yml #2039` pasó pruebas unitarias, generación y navegador rápido; también finalizó correctamente el job «Publicar en GitHub Pages». Pages #2612 fue exitoso.
 - [ ] Comprobar visualmente la pantalla Volatilidad en 1280 × 680 y 1920 × 1080; la prueba rápida no reemplaza la revisión visual integral.
 
+- [ ] La actualización automática QQQ no concluyó: el workflow #? se detuvo antes de consultar Invesco por una referencia obsoleta a un test de Cartera. Se reemplaza por el nombre vigente del test de transición automática y se vuelve a ejecutar el refresco; no se altera la validación de fechas ni de pesos.
+
 ## 1. Bienvenida — audio del guiño
 
 - [ ] PR #91 (`Bienvenida: desacoplar sonido de la animación visual`) sigue abierto. Revisar su integración con el estado actual de `main`.

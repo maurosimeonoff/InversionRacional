@@ -99,7 +99,7 @@ jobs:
                   "test_simbolos_privados_y_enlaces_ir_en_ponderacion",
                   "test_botones_consolidado_fijan_nivel_y_limpian_el_detalle",
                   "test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas",
-                  "test_consolidado_no_cambia_de_nivel_automaticamente",
+                  "test_consolidado_pasa_a_sector_siete_segundos_despues_de_la_bienvenida",
               ),
               GananciasEficienciaTests: (
                   "test_script_ganancias_compila_sin_errores_sintacticos",
