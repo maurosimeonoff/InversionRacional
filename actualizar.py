@@ -908,8 +908,8 @@ async def qqq_total(nav, loop):
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
 
-    # La fecha visible en la web de Invesco y la fecha efectiva de la tabla
-    # deben coincidir. Nunca se etiqueta una tabla de otra fecha como si fuera la web.
+    # La fecha visible en la web es el patrón de verdad. Si API/CSV llegan atrasados,
+    # se consulta también el navegador real antes de declarar que la tabla del día no existe.
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
         fecha_web, tabla_web, _ = web
@@ -920,33 +920,59 @@ async def qqq_total(nav, loop):
                 "La página de Invesco no expuso una fecha visible de holdings; "
                 "no se sustituye por effectiveDate de la API."
             )
-        if fecha_visible_web == fecha_web and fecha_api_web == fecha_visible_web:
-            fecha, tabla, fuente = fecha_visible_web, tabla_web, "All Holdings · web oficial"
-        else:
-            fecha_web = fecha_visible_web
-            coincidentes = [x for x in validos if x[2] != "All Holdings · web oficial" and x[0] == fecha_web]
-            if not coincidentes:
-                raise RuntimeError(
-                    f"Invesco muestra holdings al {fecha_web}, pero ninguna tabla completa disponible "
-                    "acredita esa misma fecha efectiva. Se rechaza mezclar fechas."
-                )
-            fecha, tabla, fuente = coincidentes[0]
-            fuente = f"{fuente} · fecha efectiva coincidente con la web"
-    elif fechas_web:
-        fecha_web = max(fechas_web)
-        coincidentes = [x for x in validos if x[0] == fecha_web]
-        if not coincidentes:
-            raise RuntimeError(
-                f"Invesco muestra holdings al {fecha_web}, pero API/CSV no entregaron una tabla completa "
-                "con esa misma fecha efectiva. Se rechaza mezclar fechas."
+        if fecha_api_web != fecha_visible_web:
+            errores.append(
+                f"All Holdings web: fecha visible {fecha_visible_web}, API asociada {fecha_api_web}; respuesta no coincidente."
             )
-        fecha, tabla, fuente = coincidentes[0]
-        fuente = f"{fuente} · fecha efectiva coincidente con la web"
+        fecha_objetivo = fecha_visible_web
+    elif fechas_web:
+        fecha_objetivo = max(fechas_web)
     else:
         raise RuntimeError(
             "No se pudo leer la fecha visible de holdings en Invesco; no se publica QQQ "
             "con una fecha sustituida por la API."
         )
+
+    coincidentes = [
+        x for x in validos
+        if x[0] == fecha_objetivo
+        and (x[2] != "All Holdings · web oficial"
+             or (hasattr(x[1], "attrs")
+                 and x[1].attrs.get("fecha_api") == fecha_objetivo
+                 and x[1].attrs.get("fecha_web") == fecha_objetivo))
+    ]
+    if not coincidentes:
+        try:
+            tabla_chrome, fecha_chrome = await loop.run_in_executor(None, qqq_selenium)
+            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo", max_sesiones=5)
+            if fecha_chrome == fecha_objetivo:
+                coincidentes.append((fecha_chrome, tabla_chrome, "Chrome · respaldo con fecha coincidente"))
+            else:
+                errores.append(
+                    f"Chrome: tabla completa al {fecha_chrome}, pero la web visible informa {fecha_objetivo}."
+                )
+        except Exception as exc:
+            errores.append(f"Chrome tras discrepancia de fecha: {type(exc).__name__}: {exc}")
+
+    if not coincidentes:
+        fuentes_fecha = ", ".join(f"{nombre}={dia}" for dia, _, nombre in validos)
+        raise RuntimeError(
+            f"Invesco muestra holdings al {fecha_objetivo}, pero no se obtuvo una tabla completa "
+            f"con esa misma fecha. Fuentes: {fuentes_fecha or 'ninguna'}. "
+            + " | ".join(errores[-6:])
+        )
+
+    # Preferir la tabla capturada desde All Holdings; API directa/CSV son respaldo
+    # solo si demuestran exactamente el mismo effectiveDate que la página.
+    coincidentes.sort(key=lambda x: (
+        0 if x[2] == "All Holdings · web oficial" else
+        1 if x[2] == "API oficial directa" else
+        2 if x[2] == "CSV oficial" else 3
+    ))
+    fecha, tabla, fuente = coincidentes[0]
+    if fecha != fecha_objetivo:
+        raise RuntimeError("Invesco: error interno al seleccionar fecha efectiva no coincidente.")
+    fuente = f"{fuente} · fecha efectiva coincidente con la web"
     comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
     if fechas_web:
         comparacion += ", fecha visible Invesco: " + ", ".join(fechas_web)
