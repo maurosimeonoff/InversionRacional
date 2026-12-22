@@ -3559,6 +3559,14 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p1 .cartera-grid{gap:12px;padding:12px}
 #w #p1 .consolidado-panel,#w #p1 .ponderacion-panel{padding:12px}
 #w #p1 .consolidado-panel #g3{min-width:0;overflow:hidden}
+
+#w #p2 .cmp-axis-selector{display:flex;align-items:center;gap:5px;flex:0 0 auto;white-space:nowrap;font:650 11px var(--font-ui),sans-serif;color:var(--t2)}
+#w #p2 .cmp-axis-selector select{max-width:125px;min-width:105px;padding:5px 7px;border:1px solid var(--bd);border-radius:6px;background:#171320;color:#F0E8F7;font:600 11px var(--font-ui),sans-serif}
+#w #p2 #trainPct{width:52px;min-width:52px;padding:3px 4px;text-align:center;appearance:textfield;-moz-appearance:textfield}
+#w #p2 #trainPct::-webkit-inner-spin-button,#w #p2 #trainPct::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#w #p2 .cmp-train-arrows button{width:20px;height:13px}
+#w #p2 .cmp-oos-note{margin:3px 0 5px;padding:3px 0 5px;border-bottom:1px solid rgba(197,138,255,.22);font-size:11px;line-height:1.25;color:#DCC7F0;font-variant-numeric:tabular-nums}
+#w #p2 .chart-tools .range-controls button{min-height:28px;padding:6px 9px;font-size:12px}
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -3895,10 +3903,10 @@ HTML_T = r'''
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 5px!important}
 #ct{flex:0 0 auto;table-layout:fixed;width:100%;border-collapse:collapse}
 #ct th:first-child,#ct td:first-child{width:32%;white-space:nowrap;text-align:left;overflow-wrap:normal}
-#ct th:nth-child(2),#ct td:nth-child(2){width:16%}
-#ct th:nth-child(3),#ct td:nth-child(3){width:16%}
-#ct th:nth-child(4),#ct td:nth-child(4){width:20%}
-#ct th:nth-child(5),#ct td:nth-child(5){width:16%}
+#ct th:nth-child(2),#ct td:nth-child(2){width:17%}
+#ct th:nth-child(3),#ct td:nth-child(3){width:17%}
+#ct th:nth-child(4),#ct td:nth-child(4){width:17%}
+#ct th:nth-child(5),#ct td:nth-child(5){width:17%}
 #ct th:not(:first-child),#ct td:not(:first-child){text-align:center;white-space:nowrap}
 #ct th,#ct td{padding:3px 2px!important;font-size:10.3px!important;line-height:1.2}
 #ct tr.metric-first td{border-top:2px solid var(--bd)}
@@ -5331,12 +5339,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
 #w #p2 .opt-w-layout{
-  display:flex;align-items:center;justify-content:center;flex:1 1 auto;
-  width:100%;min-width:0;min-height:0;
+  display:flex;align-items:center;justify-content:center;flex:0 0 180px;
+  width:100%;min-width:0;min-height:0;overflow:hidden;
 }
 #w #p2 #optWeightDonut{
-  display:block;width:min(100%,520px);height:100%;min-width:0;min-height:150px;
-  margin:0 auto;
+  display:block;width:min(100%,260px);height:170px;min-width:0;min-height:170px;max-height:170px;
+  flex:0 0 170px;margin:0 auto;
 }
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
@@ -5893,11 +5901,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-   <label class="it">Entrenamiento <span class="cmp-train-stepper"><select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
+   <label class="it">Entrenamiento <span class="cmp-train-stepper"><input type="number" id="trainPct" min="0" max="90" step="10" value="70" readonly aria-label="Porcentaje de entrenamiento"><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
- </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><button id="cmpRetry" class="cmp-retry" type="button" aria-controls="cch" hidden>Reintentar gráfico</button><div class="chart-wrap"><div id="cch"></div></div></div></div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="2y">2a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="4y">4a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div><label class="cmp-axis-selector">Eje derecho <select id="cmpMetricAxis" aria-label="Métrica del segundo eje"><option value="none" selected>Desactivado</option><option value="efficiency">Eficiencia</option><option value="drawdown">Máxima caída</option></select></label></div><button id="cmpRetry" class="cmp-retry" type="button" aria-controls="cch" hidden>Reintentar gráfico</button><div class="chart-wrap"><div id="cch"></div></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -6120,8 +6128,8 @@ const AYUDA_PANTALLAS={
   2:{
     titulo:'Comparativa',
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
-    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al entrenamiento. Con 0%, las estadísticas se calculan sobre todo el período, de punta a punta, y Óptimo no se calcula porque no hay muestra de entrenamiento. Si el rango permite al menos 2 años de entrenamiento y 6 meses de prueba, el tramo restante se evalúa fuera de muestra. En rangos más cortos con entrenamiento positivo, Óptimo e Igual utilizan todo el rango y el resultado se informa dentro de muestra.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Igual» distribuye el capital en partes iguales. «Cartera» conserva la asignación guardada y las series individuales sirven de referencia.</li></ul>',
-    lectura:'<ul><li>Base 100 compara el crecimiento desde un inicio común. Facilita comparar trayectorias desde un mismo punto; no representa el nivel nominal del activo. La tabla separa rendimiento, volatilidad negativa y diferencias entre las series elegidas.</li><li>La volatilidad negativa mide la dispersión de los retornos diarios inferiores a cero. Un mayor rendimiento no implica mejor resultado ajustado por riesgo ni estabilidad futura.</li></ul>',
+    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al entrenamiento. Con 0%, las estadísticas se calculan sobre todo el período y Óptimo no se calcula. Con entrenamiento positivo, la parte restante se identifica como prueba fuera de muestra cuando cumple los mínimos de duración.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK que mejor cumplen el objetivo definido. «Igual» distribuye el capital en partes iguales. «Cartera» conserva la asignación guardada. El control de entrenamiento se modifica con las flechas arriba/abajo.</li><li>Los intervalos incluyen 1, 2, 3, 4, 5 y 10 años, además de los rangos cortos y el histórico completo.</li></ul>',
+    lectura:'<ul><li>Base 100 compara el crecimiento desde un inicio común. La tabla separa rendimiento, volatilidad negativa, eficiencia y máxima caída.</li><li>El eje derecho está apagado por defecto. Se puede activar una sola métrica adicional: Eficiencia o Máxima caída. Ambas se calculan de forma acumulada desde la misma fecha base del gráfico; no alteran el índice de precios.</li></ul>',
     premisas:'<ul><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El objetivo prioriza rendimiento frente a volatilidad negativa.</li><li>Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; además, el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
   },
   4:{
@@ -7150,6 +7158,26 @@ function metricasSerie(o,inicio,fin){
   return {tot:tot*100,ann:ann*100,retorno:(dias>=30?ann:tot)*100,vol:vol*100,dsd:dsd,mdd:mdd,dist:dist,
     rr:rr,start:desde,n:fin-desde,dias:dias};
 }
+function serieMetricaAcumulada(o,inicio,fin,tipo){
+  const salida=new Array(N).fill(null);
+  if(!o||inicio>fin||!(Number.isFinite(o.p[inicio])&&o.p[inicio]>0))return salida;
+  let pico=o.p[inicio],caidaMaxima=0,negativos2=0;
+  for(let i=inicio+1;i<=fin;i++){
+    const actual=o.p[i],anterior=o.p[i-1];
+    if(!(Number.isFinite(actual)&&actual>0)){salida[i]=null;continue;}
+    if(actual>pico)pico=actual;
+    caidaMaxima=Math.min(caidaMaxima,(actual/pico-1)*100);
+    if(tipo==='drawdown'){salida[i]=caidaMaxima;continue;}
+    if(!(Number.isFinite(anterior)&&anterior>0)){salida[i]=null;continue;}
+    const retorno=actual/anterior-1;if(retorno<0)negativos2+=retorno*retorno;
+    const dias=(TS[i]-TS[inicio])/864e5,anios=dias/365.25;
+    if(i-inicio<20||!(anios>0)){salida[i]=null;continue;}
+    const anualizado=(Math.pow(actual/o.p[inicio],365.25/dias)-1)*100;
+    const desviacionNegativa=Math.sqrt(negativos2/anios)*100;
+    salida[i]=desviacionNegativa>1e-12?(anualizado/desviacionNegativa-1)*100:anualizado>1e-12?Infinity:anualizado< -1e-12?-Infinity:NaN;
+  }
+  return salida;
+}
 function stats(keys,a,b,ref,anchors){
   const S=keys.map(get),res={};
   const disponibles=S.some(o=>o&&o.s<=b&&Number.isFinite(o.p[b])&&o.p[b]>0);
@@ -7390,14 +7418,14 @@ function actualizarPanelOptimo(result){
     type:'pie',hole:.58,sort:false,direction:'clockwise',rotation:0,
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
     marker:{colors:colores,line:{color:BG,width:2}},
-    domain:{x:[.12,.88],y:[.08,.92]},
-    text:envolverEtiquetas(partes.map(x=>x.label),donutLabelMaxChars('optWeightDonut',11)),
-    textfont:{size:11,color:'#F0E6FA'},
+    domain:{x:[.18,.82],y:[.12,.88]},
+    text:partes.map(x=>x.label),
+    textfont:{size:10,color:'#F0E6FA'},
     texttemplate:'%{text}<br>%{value:.0f}%',
-    textposition:'outside',automargin:false,showlegend:false,
+    textposition:'inside',automargin:false,showlegend:false,
     hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
-    autosize:true,margin:{l:18,r:18,t:8,b:8},transition:{duration:0},
+    autosize:true,width:260,height:170,margin:{l:0,r:0,t:0,b:0},transition:{duration:0},
     uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
 }
@@ -7468,6 +7496,8 @@ function initC(){
   const ajustarEntrenamiento=delta=>{const selector=$('trainPct'),actual=Number(selector.value)||0,nuevo=Math.max(0,Math.min(90,actual+delta));if(nuevo===actual)return;selector.value=String(nuevo);selector.dispatchEvent(new Event('change',{bubbles:true}));};
   $('trainPctUp').onclick=()=>ajustarEntrenamiento(10);
   $('trainPctDown').onclick=()=>ajustarEntrenamiento(-10);
+  $('cmpMetricAxis').value='none';
+  $('cmpMetricAxis').onchange=()=>drawC();
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
   $('dateFromText').onchange=()=>{const iso=fechaDMYtoISO($('dateFromText').value);if(!iso){syncPeriodControls();return;}$('dateFrom').value=iso;aplicarFechas();};
   $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
@@ -7536,7 +7566,7 @@ function aplicarPeriodo(periodo,redraw=true){
     if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
     else if(periodo==='ytd')inicio.setUTCMonth(0,1);
     else{
-      const meses={'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[periodo];if(!meses)return;
+      const meses={'1m':1,'3m':3,'6m':6,'1y':12,'2y':24,'3y':36,'4y':48,'5y':60,'10y':120}[periodo];if(!meses)return;
       const dia=inicio.getUTCDate();inicio.setUTCDate(1);inicio.setUTCMonth(inicio.getUTCMonth()-meses);
       const ultimo=new Date(Date.UTC(inicio.getUTCFullYear(),inicio.getUTCMonth()+1,0)).getUTCDate();
       inicio.setUTCDate(Math.min(dia,ultimo));
@@ -7679,9 +7709,10 @@ function drawC(){
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
     ?'Un cierre seleccionado'
-    :fd(a2)+'–'+fd(cb);
+    :fd(a2)+' – '+fd(cb);
   renderEstadisticos(resultado,st);
-  $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
+  const notaFueraMuestra=usarPeriodoPrueba?'<div class="cmp-oos-note">Prueba fuera de muestra de entrenamiento: '+fmtN(ventanaCorte.testDays/365.25,1)+' años</div>':'';
+  $('cf').innerHTML=notaFueraMuestra+'<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
   drawMarkowitz(ca,cb);
   const ys=[];let lo=Infinity,hi=-Infinity;
@@ -7715,37 +7746,26 @@ function drawC(){
     line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,dash:'solid'},
     hovertemplate:'<b>%{fullData.name}</b> %{y:,.0f}'+(C.dB?'<br>'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
   }));
-  let hayDelta=false,rangoDelta=[-1,1];
-  if(mostrarCorte&&C.dA&&C.dB&&C.dA!==C.dB){
-    const serieA=get(C.dA),serieB=get(C.dB);
-    const desdeDelta=serieA&&serieB?Math.max(st.a2,serieA.s,serieB.s):N;
-    if(serieA&&serieB&&desdeDelta<=cb&&Number.isFinite(serieA.p[desdeDelta])&&serieA.p[desdeDelta]>0&&Number.isFinite(serieB.p[desdeDelta])&&serieB.p[desdeDelta]>0){
-      const baseA=serieA.p[desdeDelta],baseB=serieB.p[desdeDelta],delta=new Array(N).fill(null);
-      let minimo=0,maximo=0,observaciones=0;
-      for(let i=desdeDelta;i<=cb;i++){
-        const a=serieA.p[i],b=serieB.p[i];
-        if(!(Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0))continue;
-        const valor=((a/baseA)/(b/baseB)-1)*100;
-        delta[i]=valor;minimo=Math.min(minimo,valor);maximo=Math.max(maximo,valor);observaciones++;
-      }
-      if(observaciones>0){
-        const etiquetaDelta=nmK(C.dA)+' vs '+nmK(C.dB);
-        tr.push({
-          x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v>=0?v:null),name:etiquetaDelta,
-          type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
-          line:{color:'#55D6A5',width:1.25},fill:'tozeroy',fillcolor:'rgba(85,214,165,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha relativa %{y:+,.1f}%<extra></extra>'
-        });
-        tr.push({
-          x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v<0?v:null),name:etiquetaDelta,
-          type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
-          line:{color:'#FF6696',width:1.25},fill:'tozeroy',fillcolor:'rgba(255,102,150,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha relativa %{y:+,.1f}%<extra></extra>'
-        });
-        const margenDelta=Math.max((maximo-minimo)*.12,Math.max(Math.abs(minimo),Math.abs(maximo))*.08,.5);
-        rangoDelta=[Math.min(0,minimo-margenDelta),Math.max(0,maximo+margenDelta)];
-        hayDelta=true;
-      }
+  const metricaEje=$('cmpMetricAxis')?.value||'none';
+  let hayMetrica=false,rangoMetrica=[-1,1];
+  if(metricaEje!=='none'){
+    const valores=[];
+    keys.forEach(k=>{
+      const o=get(k);if(!o)return;
+      const inicioMetrica=mostrarCorte?Math.max(splitIdx,o.s):Math.max(ca,o.s);
+      if(inicioMetrica>=cb)return;
+      const serieMetrica=serieMetricaAcumulada(o,inicioMetrica,cb,metricaEje);
+      if(!serieMetrica.some(Number.isFinite))return;
+      const etiqueta=metricaEje==='efficiency'?'Eficiencia':'Máxima caída';
+      tr.push({x:PX.f,y:serieMetrica,name:etiqueta+' · '+nmK(k),uid:'metric-'+metricaEje+'-'+k,
+        type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
+        line:{color:chartColor(k),width:1.45,dash:'dot'},
+        hovertemplate:'<b>'+etiqueta+' · '+nmK(k)+'</b><br>%{y:+.0f}%<extra></extra>'});
+      serieMetrica.forEach(v=>{if(Number.isFinite(v))valores.push(v);});
+    });
+    if(valores.length){
+      const minimo=Math.min(0,...valores),maximo=Math.max(0,...valores),margen=Math.max((maximo-minimo)*.08,.5);
+      rangoMetrica=[minimo-margen,maximo+margen];hayMetrica=true;
     }
   }
   const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
@@ -7757,7 +7777,7 @@ function drawC(){
   const margenIzquierdo=Math.max(52,Math.min(68,fuenteGrafico*5.2));
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
-    margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
+    margin:{l:margenIzquierdo,r:hayMetrica?58:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
     uirevision:'comparativa-base100-v6-rango-'+PX.f[ca]+'-'+PX.f[cb],
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
@@ -7765,9 +7785,9 @@ function drawC(){
       tickformat:',.0f',title:{text:'Índice base 100',font:{size:fuenteGrafico,color:'#C9C1D2'}},
       tickfont:{color:'#C9C1D2',size:fuenteGrafico},gridcolor:'#30283E',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
-    yaxis2:hayDelta?{
-      overlaying:'y',side:'right',type:'linear',range:rangoDelta,nticks:5,
-      tickformat:'+,.0f',title:{text:'Brecha relativa (%)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+    yaxis2:hayMetrica?{
+      overlaying:'y',side:'right',type:'linear',range:rangoMetrica,nticks:6,
+      tickformat:'+,.0f',title:{text:(metricaEje==='efficiency'?'Eficiencia (%)':'Máxima caída (%)'),font:{size:fuenteGrafico,color:'#C9C1D2'}},
       tickfont:{color:'#C9C1D2',size:fuenteGrafico},ticksuffix:'%',showgrid:false,zeroline:true,zerolinecolor:'#78658A',
       fixedrange:true,automargin:true
     }:undefined,
@@ -8233,7 +8253,7 @@ function aplicarSPXPeriodo(periodo,redraw=true){
  else if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
  else if(periodo==='ytd')inicio.setUTCMonth(0,1);
  else if(periodo!=='all'){
-  const meses={'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[periodo];if(!meses)return;
+  const meses={'1m':1,'3m':3,'6m':6,'1y':12,'2y':24,'3y':36,'4y':48,'5y':60,'10y':120}[periodo];if(!meses)return;
   const dia=inicio.getUTCDate();inicio.setUTCDate(1);inicio.setUTCMonth(inicio.getUTCMonth()-meses);
   const ultimo=new Date(Date.UTC(inicio.getUTCFullYear(),inicio.getUTCMonth()+1,0)).getUTCDate();
   inicio.setUTCDate(Math.min(dia,ultimo));

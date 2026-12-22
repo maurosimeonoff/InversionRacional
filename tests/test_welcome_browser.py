@@ -464,13 +464,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["tipo"], "pie", datos)
         self.assertGreaterEqual(len(datos["labels"]), 1, datos)
         self.assertAlmostEqual(sum(datos["valores"]), 100, delta=0.1, msg=str(datos))
-        self.assertEqual(datos["textposition"], "outside", datos)
+        self.assertEqual(datos["textposition"], "inside", datos)
         self.assertIn("%{value:.0f}%", datos["texttemplate"], datos)
         self.assertFalse(datos["showlegend"], datos)
         self.assertFalse(datos["leyendaLateral"], datos)
         self.assertLessEqual(datos["deltaCentroX"], 1.0, datos)
         self.assertLessEqual(datos["deltaCentroY"], 1.0, datos)
-        self.assertGreater(datos["anchoPanel"], 300, datos)
+        self.assertLessEqual(datos["anchoPanel"], 420, datos)
 
 
     def test_cartera_14_pulgadas_mantiene_jerarquia_y_barras_visibles(self):
@@ -2362,6 +2362,28 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
 
 
+    def test_comparativa_eje_secundario_opcional_y_horizontes_dos_y_cuatro_anos(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav2").click()
+        page.locator("#rangeControls button[data-period='all']").click()
+        selector=page.locator("#cmpMetricAxis")
+        self.assertEqual(selector.input_value(),"none")
+        page.wait_for_function("() => document.getElementById('cch')?._fullLayout")
+        selector.select_option("efficiency")
+        page.wait_for_function("() => document.getElementById('cch')?._fullLayout?.yaxis2?.title?.text==='Eficiencia (%)'")
+        self.assertTrue(page.evaluate("() => document.getElementById('cch')._fullData.some(t=>String(t.uid||'').startsWith('metric-efficiency-'))"))
+        selector.select_option("drawdown")
+        page.wait_for_function("() => document.getElementById('cch')?._fullLayout?.yaxis2?.title?.text==='Máxima caída (%)'")
+        self.assertTrue(page.evaluate("() => document.getElementById('cch')._fullData.some(t=>String(t.uid||'').startsWith('metric-drawdown-'))"))
+        selector.select_option("none")
+        page.wait_for_function("() => !document.getElementById('cch')?._fullLayout?.yaxis2?.title?.text")
+        for period in ["2y","4y"]:
+            page.locator("#rangeControls button[data-period='"+period+"']").click()
+            dates=page.evaluate("() => document.getElementById('cs').textContent")
+            self.assertIn(" – ",dates)
+            self.assertIn("active",page.locator("#rangeControls button[data-period='"+period+"']").get_attribute("class") or "")
     def test_comparativa_flechas_entrenamiento_respetan_pasos_y_limites(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
@@ -2370,18 +2392,19 @@ class TestWelcomeBrowser(unittest.TestCase):
         selector=page.locator("#trainPct")
         selector.wait_for(state="visible")
         self.assertEqual(selector.input_value(),"70")
+        self.assertEqual(selector.get_attribute("readonly"),"")
         self.assertEqual(page.locator("#trainPctUp").get_attribute("aria-label"),"Aumentar entrenamiento 10 puntos")
         self.assertEqual(page.locator("#trainPctDown").get_attribute("aria-label"),"Reducir entrenamiento 10 puntos")
-
         page.locator("#trainPctUp").click()
         self.assertEqual(selector.input_value(),"80")
         page.locator("#trainPctDown").click()
         self.assertEqual(selector.input_value(),"70")
-
-        selector.select_option("90")
+        for _ in range(2):page.locator("#trainPctUp").click()
+        self.assertEqual(selector.input_value(),"90")
         page.locator("#trainPctUp").click()
         self.assertEqual(selector.input_value(),"90")
-        selector.select_option("0")
+        for _ in range(9):page.locator("#trainPctDown").click()
+        self.assertEqual(selector.input_value(),"0")
         page.locator("#trainPctDown").click()
         self.assertEqual(selector.input_value(),"0")
 
