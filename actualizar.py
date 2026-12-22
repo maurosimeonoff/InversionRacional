@@ -5882,9 +5882,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
    <label class="it">Otro ETF <select id="cx"></select></label>
    <label class="it">Entrenamiento <span class="cmp-train-stepper"><select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
+   <label class="it cmp-metric">Eje derecho <select id="cmpAxisMetric"><option value="" selected>Desactivado</option><option value="eff">Eficiencia</option><option value="mdd">Máxima caída</option></select></label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
- </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div><div id="cf" class="cmp-panel-meta stats-context"></div><table id="ct"></table><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><button id="cmpRetry" class="cmp-retry" type="button" aria-controls="cch" hidden>Reintentar gráfico</button><div class="chart-wrap"><div id="cch"></div></div></div></div>
+ </div><div class="cmp" id="cmp"><div class="stats-overlay"><div class="cmp-meta cmp-panel-head"><h2>RESULTADOS</h2><span id="cs" class="cmp-panel-meta" role="status" aria-live="polite"></span></div><table id="ct"></table><div id="cf" class="cmp-panel-meta stats-context"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside><div id="opt" hidden aria-hidden="true"></div></div><div class="chart-panel"><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><button id="cmpRetry" class="cmp-retry" type="button" aria-controls="cch" hidden>Reintentar gráfico</button><div class="chart-wrap"><div id="cch"></div></div></div></div>
 
 </section>
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
@@ -6874,7 +6875,7 @@ const CP={OPT:token('--optimal'),CG:token('--portfolio'),EQ:'#E5B85C',SPY:CS.S,Q
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
-let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null,cmpActivationId=0;
+let chartRenderQueue=Promise.resolve(),chartRenderVersion=0,cmpResizeObserver=null,cmpActivationId=0,cmpAxisMetric='';
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
 let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=true,ca=0,cb=0,busy=false,bound=false,nivelBaseComparativa=100,indiceShapeBase100=0,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};let omitirOptimizacion=false;
 window.addEventListener('resize',()=>{if(tab===1)['g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)programarComparativaVisible(false);});
@@ -7310,20 +7311,20 @@ function actualizarPanelOptimo(result){
   const paleta=['#BE82FF','#FF50A0','#58C4D9','#E5B85C','#FFFFFF','#78B88D'];
   const colores=partes.map((x,i)=>Object.prototype.hasOwnProperty.call(CP,x.k)?chartColor(x.k):paleta[i%paleta.length]);
   panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+
-    '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div></div>';
+    '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div>'+
+    '<div class="opt-w-legend">'+partes.map((x,i)=>'<div class="opt-w-row"><span class="opt-w-swatch" style="background:'+colores[i]+'"></span><span>'+x.label+'</span><b>'+x.valor.toFixed(1)+'%</b></div>').join('')+'</div></div>';
   panel.hidden=false;
   Plotly.react('optWeightDonut',[{
-    type:'pie',hole:.58,sort:false,direction:'clockwise',rotation:0,
+    type:'pie',hole:.62,sort:false,direction:'clockwise',rotation:0,
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
     marker:{colors:colores,line:{color:BG,width:2}},
-    domain:{x:[.12,.88],y:[.08,.92]},
-    text:envolverEtiquetas(partes.map(x=>x.label),donutLabelMaxChars('optWeightDonut',11)),
-    textfont:{size:11,color:'#F0E6FA'},
-    texttemplate:'%{text}<br>%{value:.0f}%',
-    textposition:'outside',automargin:false,showlegend:false,
+    domain:{x:[.08,.92],y:[.08,.92]},
+    texttemplate:'%{value:.0f}%',
+    textfont:{size:10,color:'#F0E6FA'},
+    textposition:'inside',automargin:false,showlegend:false,
     hovertemplate:'<b>%{label}</b><br>%{percent:.0%} del Óptimo<extra></extra>'
   }],Object.assign({},L0,{
-    autosize:true,margin:{l:18,r:18,t:8,b:8},transition:{duration:0},
+    autosize:true,margin:{l:2,r:2,t:2,b:2},transition:{duration:0},
     uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
 }
@@ -7390,6 +7391,7 @@ function initC(){
   };
   $('da').onchange=e=>{C.dA=e.target.value;if(C.dA&&C.dA===C.dB)C.dB='';sincronizarSelectoresDiferencial();drawC();};
   $('db').onchange=e=>{C.dB=e.target.value;if(C.dB&&C.dB===C.dA)C.dA='';sincronizarSelectoresDiferencial();drawC();};
+  $('cmpAxisMetric').onchange=e=>{cmpAxisMetric=e.target.value;drawC();};
   $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
   const ajustarEntrenamiento=delta=>{const selector=$('trainPct'),actual=Number(selector.value)||0,nuevo=Math.max(0,Math.min(90,actual+delta));if(nuevo===actual)return;selector.value=String(nuevo);selector.dispatchEvent(new Event('change',{bubbles:true}));};
   $('trainPctUp').onclick=()=>ajustarEntrenamiento(10);
@@ -7550,6 +7552,25 @@ function ocultarReintentoComparativa(){
   const boton=$('cmpRetry');
   if(boton){boton.hidden=true;boton.disabled=false;boton.textContent='Reintentar gráfico';}
 }
+function serieMetricaAcumulada(o,desde,hasta,tipo){
+  const y=new Array(N).fill(null);if(!o||!o.p||desde>=hasta)return y;
+  let nav=1,techo=1,downside2=0,cuenta=0,caidaMax=0;
+  for(let i=desde+1;i<=hasta;i++){
+    const previo=o.p[i-1],actual=o.p[i];
+    if(!(Number.isFinite(previo)&&previo>0&&Number.isFinite(actual)&&actual>0))continue;
+    const r=actual/previo-1;nav*=1+r;cuenta++;
+    if(r<0)downside2+=r*r;
+    if(nav>techo)techo=nav;
+    const caida=(nav/techo-1)*100;caidaMax=Math.min(caidaMax,caida);
+    if(tipo==='mdd'){y[i]=caidaMax;continue;}
+    const dias=(TS[i]-TS[desde])/864e5,anios=dias/365.25;
+    if(cuenta<20||dias<30||!(nav>0))continue;
+    const ann=(Math.pow(nav,1/anios)-1)*100,dsd=Math.sqrt(downside2/anios)*100;
+    const eficiencia=dsd>1e-12?(ann/dsd-1)*100:(ann>0?Infinity:ann<0?-Infinity:null);
+    y[i]=Number.isFinite(eficiencia)?eficiencia:null;
+  }
+  return y;
+}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
   ocultarReintentoComparativa();
@@ -7586,7 +7607,7 @@ function drawC(){
   const seriesCorte=clavesOptimizacion(ca,cb).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
   const mostrarCorte=!!(ventanaCorte&&!ventanaCorte.inSample&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25);
-  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);
+  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);$('cmpAxisMetric').value=cmpAxisMetric;
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
@@ -7605,9 +7626,10 @@ function drawC(){
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1
     ?'Un cierre seleccionado'
-    :fd(a2)+'–'+fd(cb);
+    :fd(a2)+' – '+fd(cb);
   renderEstadisticos(resultado,st);
-  $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
+  const notaPrueba=usarPeriodoPrueba&&ventanaCorte?'<div class="cmp-oos-note">Prueba fuera de muestra de entrenamiento: '+(ventanaCorte.testDays/365.25).toFixed(1)+' años</div>':'';
+  $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+notaPrueba+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
   drawMarkowitz(ca,cb);
   const ys=[];let lo=Infinity,hi=-Infinity;
@@ -7641,38 +7663,21 @@ function drawC(){
     line:{color:chartColor(k),width:k==='CG'?2.9:k==='OPT'?2.7:1.9,dash:'solid'},
     hovertemplate:'<b>%{fullData.name}</b> %{y:,.0f}'+(C.dB?'<br>'+nmK(k)+' vs '+nmK(C.dB)+' %{customdata[0]:+,.0f}%':'')+'<extra></extra>'
   }));
-  let hayDelta=false,rangoDelta=[-1,1];
-  if(mostrarCorte&&C.dA&&C.dB&&C.dA!==C.dB){
-    const serieA=get(C.dA),serieB=get(C.dB);
-    const desdeDelta=serieA&&serieB?Math.max(st.a2,serieA.s,serieB.s):N;
-    if(serieA&&serieB&&desdeDelta<=cb&&Number.isFinite(serieA.p[desdeDelta])&&serieA.p[desdeDelta]>0&&Number.isFinite(serieB.p[desdeDelta])&&serieB.p[desdeDelta]>0){
-      const baseA=serieA.p[desdeDelta],baseB=serieB.p[desdeDelta],delta=new Array(N).fill(null);
-      let minimo=0,maximo=0,observaciones=0;
-      for(let i=desdeDelta;i<=cb;i++){
-        const a=serieA.p[i],b=serieB.p[i];
-        if(!(Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0))continue;
-        const valor=((a/baseA)/(b/baseB)-1)*100;
-        delta[i]=valor;minimo=Math.min(minimo,valor);maximo=Math.max(maximo,valor);observaciones++;
-      }
-      if(observaciones>0){
-        const etiquetaDelta=nmK(C.dA)+' vs '+nmK(C.dB);
-        tr.push({
-          x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v>=0?v:null),name:etiquetaDelta,
-          type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
-          line:{color:'#55D6A5',width:1.25},fill:'tozeroy',fillcolor:'rgba(85,214,165,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha relativa %{y:+,.1f}%<extra></extra>'
-        });
-        tr.push({
-          x:PX.f,y:delta.map(v=>Number.isFinite(v)&&v<0?v:null),name:etiquetaDelta,
-          type:'scatter',mode:'lines',yaxis:'y2',connectgaps:false,showlegend:false,
-          line:{color:'#FF6696',width:1.25},fill:'tozeroy',fillcolor:'rgba(255,102,150,.22)',
-          hovertemplate:'<b>'+etiquetaDelta+'</b><br>Brecha relativa %{y:+,.1f}%<extra></extra>'
-        });
-        const margenDelta=Math.max((maximo-minimo)*.12,Math.max(Math.abs(minimo),Math.abs(maximo))*.08,.5);
-        rangoDelta=[Math.min(0,minimo-margenDelta),Math.max(0,maximo+margenDelta)];
-        hayDelta=true;
-      }
-    }
+  let hayEjeMetric=false;
+  if(cmpAxisMetric==='eff'||cmpAxisMetric==='mdd'){
+    const nombre=cmpAxisMetric==='eff'?'Eficiencia':'Máxima caída';
+    keys.forEach(k=>{
+      const o=get(k);if(!o)return;
+      const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie;
+      if(baseIdx>=cb)return;
+      const valores=serieMetricaAcumulada(o,baseIdx,cb,cmpAxisMetric);
+      if(!valores.some(Number.isFinite))return;
+      tr.push({uid:'cmp-metric-'+cmpAxisMetric+'-'+k,x:PX.f,y:valores,name:nmK(k)+' · '+nombre,type:'scatter',mode:'lines',
+        yaxis:'y2',connectgaps:false,showlegend:false,legendgroup:k,
+        line:{color:chartColor(k),width:1.6,dash:'dot'},
+        hovertemplate:'<b>'+nmK(k)+' · '+nombre+'</b><br>%{y:+,.0f}%<extra></extra>'});
+      hayEjeMetric=true;
+    });
   }
   const anchoGrafico=$('cch').clientWidth||800,altoGrafico=$('cch').clientHeight||420;
   const fuenteGrafico=13;
@@ -7683,17 +7688,17 @@ function drawC(){
   const margenIzquierdo=Math.max(52,Math.min(68,fuenteGrafico*5.2));
   const lay=Object.assign({},L0,{
     title:{text:'',subtitle:{text:''}},dragmode:'pan',
-    margin:{l:margenIzquierdo,r:hayDelta?62:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
-    uirevision:'comparativa-base100-v6-rango-'+PX.f[ca]+'-'+PX.f[cb],
+    margin:{l:margenIzquierdo,r:hayEjeMetric?62:12,t:10,b:Math.max(30,fuenteGrafico*2.5)},hovermode:'x unified',showlegend:false,
+    uirevision:'comparativa-base100-v7-rango-'+PX.f[ca]+'-'+PX.f[cb]+'-metric-'+cmpAxisMetric,
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,nticks:Math.max(3,Math.min(12,Math.floor(anchoGrafico/90))),tickfont:{color:'#C9C1D2',size:fuenteGrafico},title:{text:''}}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',nticks:Math.max(3,Math.min(8,Math.floor(altoGrafico/48))),
       tickformat:',.0f',title:{text:'Índice base 100',font:{size:fuenteGrafico,color:'#C9C1D2'}},
       tickfont:{color:'#C9C1D2',size:fuenteGrafico},gridcolor:'#30283E',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
-    yaxis2:hayDelta?{
-      overlaying:'y',side:'right',type:'linear',range:rangoDelta,nticks:5,
-      tickformat:'+,.0f',title:{text:'Brecha relativa (%)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
+    yaxis2:hayEjeMetric?{
+      overlaying:'y',side:'right',type:'linear',nticks:7,
+      tickformat:'+,.0f',title:{text:(cmpAxisMetric==='eff'?'Eficiencia':'Máxima caída')+' (%)',font:{size:fuenteGrafico,color:'#C9C1D2'}},
       tickfont:{color:'#C9C1D2',size:fuenteGrafico},ticksuffix:'%',showgrid:false,zeroline:true,zerolinecolor:'#78658A',
       fixedrange:true,automargin:true
     }:undefined,
@@ -7701,7 +7706,7 @@ function drawC(){
       ...(mostrarCorte?[{type:'line',editable:true,xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#BE82FF',width:1.7,dash:'dot'}},
         {type:'rect',editable:false,xref:'x',yref:'paper',x0:PX.f[ca],x1:PX.f[splitIdx],y0:0,y1:1,fillcolor:'rgba(161,0,255,.09)',line:{width:0},layer:'below'}]:[]),
       {type:'line',editable:true,xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8E8799',width:1,dash:'dot'}},
-      ...(hayDelta?[{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:0,y1:0,line:{color:'#8E8799',width:1,dash:'dot'}}]:[])
+      ...(hayEjeMetric?[{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:0,y1:0,line:{color:'#8E8799',width:1,dash:'dot'}}]:[])
     ],
     annotations:annotations
   });
