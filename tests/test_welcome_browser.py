@@ -1552,7 +1552,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
-        self.assertIn("Total histórico", datos["medianName"])
+        self.assertEqual(datos["medianName"], "Mediana histórica de brecha")
         self.assertGreater(datos["statsCount"], 0, datos)
         self.assertTrue(all(fecha <= datos["latestBrecha"] for fecha in datos["statsLastDates"]), datos)
         self.assertGreater(datos["buyMarkers"], 0, datos)
@@ -1646,7 +1646,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ejeDerecho:g._fullLayout.yaxis2?.overlaying==='y'&&g._fullLayout.yaxis2?.side==='right'
             };
         }""")
-        self.assertIn("Total histórico",datos["mediana"],datos)
+        self.assertEqual(datos["mediana"],"Mediana histórica de brecha",datos)
         self.assertGreater(datos["medianaPuntos"],100,datos)
         self.assertEqual(datos["tasa"],"tbill3m",datos)
         self.assertTrue(datos["tasaOculta"],datos)
@@ -1706,8 +1706,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("52 semanas",datos["title"])
         self.assertEqual(datos["tickformat"],",.0f",datos)
         self.assertEqual(datos["suffix"],"%",datos)
-        self.assertAlmostEqual(datos["domain"][1],0.78,places=3,msg=str(datos))
-        self.assertEqual(datos["positions"],[0.82,0.9,0.98],datos)
+        self.assertAlmostEqual(datos["domain"][1],0.84,places=3,msg=str(datos))
+        self.assertEqual(datos["positions"],[0.86,0.92,0.98],datos)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
         self.assertEqual(page.locator("#spxRollingToggle").count(),0)
         self.assertIn("Semanas",page.locator("#spxRollingN").evaluate("(el)=>el.parentElement.innerText"))
