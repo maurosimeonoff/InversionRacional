@@ -1632,6 +1632,37 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 asyncio.run(run())
 
 
+    def test_qqq_usa_chrome_para_confirmar_fecha_si_playwright_no_expone_fecha_visible(self):
+        tabla_api = pd.DataFrame([
+            {"Ticker": f"T{i:02}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
+            for i in range(50)
+        ])
+        tabla_chrome = tabla_api.copy()
+        tabla_chrome.attrs["fecha_web"] = "2026-12-20"
+        tabla_chrome.attrs["tabla_visible_invesco"] = True
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        fecha_simulada = app.datetime(
+            2026, 12, 21, 15, 30,
+            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires")
+        )
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", return_value=(tabla_api, "2026-12-21")
+        ), patch.object(
+            app, "qqq_web", side_effect=RuntimeError("Playwright no expuso la fecha visible")
+        ), patch.object(
+            app, "qqq_csv", return_value=(tabla_api, "2026-12-21")
+        ), patch.object(
+            app, "qqq_selenium", return_value=(tabla_chrome, "2026-12-20")
+        ) as chrome:
+            tabla, fecha = asyncio.run(run())
+
+        self.assertIs(tabla, tabla_chrome)
+        self.assertEqual(fecha, "2026-12-20")
+        chrome.assert_called_once()
+
     def test_qqq_acepta_tabla_visible_completa_sin_dependencia_de_api_coincidente(self):
         tabla_web = pd.DataFrame([
             {"Ticker": f"T{i:02}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
@@ -1877,6 +1908,17 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(
             app.fecha_qqq_publicada("Invesco QQQ holdings as of December 21, 2026."),
             "2026-12-21",
+        )
+        self.assertEqual(
+            app.fecha_qqq_publicada(
+                "Invesco QQQ holdings as of diciembre 20, 2026. "
+                "All QQQ holdings as of 12/20/2026."
+            ),
+            "2026-12-20",
+        )
+        self.assertEqual(
+            app.fecha_qqq_publicada("All QQQ holdings as of 20/12/2026."),
+            "2026-12-20",
         )
         with self.assertRaisesRegex(RuntimeError, "fechas diferentes"):
             app.fecha_qqq_publicada(
