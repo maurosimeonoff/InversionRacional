@@ -373,7 +373,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {retorno: fila?.cells[1]?.textContent.trim(), rango: document.getElementById('cs')?.textContent || ''};
         }""")
         self.assertTrue(tabla_corta["retorno"] not in (None, "-"), tabla_corta)
-        self.assertRegex(tabla_corta["rango"], r"^\d{2}/\d{2}/\d{4}–\d{2}/\d{2}/\d{4}$")
+        self.assertRegex(tabla_corta["rango"], r"^\d{2}/\d{2}/\d{4} a \d{2}/\d{2}/\d{4} · \d+\.\d años$")
         page.locator("#trainPct").evaluate("""el => {
             el.value = '70';
             el.dispatchEvent(new Event('input', {bubbles:true}));
@@ -2519,6 +2519,78 @@ class TestWelcomeBrowser(unittest.TestCase):
         selector.select_option("0")
         page.locator("#trainPctDown").click()
         self.assertEqual(selector.input_value(),"0")
+
+
+    def test_comparativa_metrica_derecha_es_opcional_y_separada_por_unidades(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav2").click()
+        page.locator("#cmpMetric").wait_for(state="visible")
+        self.assertEqual(page.locator("#cmpMetric").input_value(), "")
+        page.wait_for_function(
+            "() => document.getElementById('cch')?._fullData?.some(t=>t.type==='scatter')",
+            timeout=45000,
+        )
+        contexto = page.evaluate("""() => ({
+            titulo:document.querySelector('#p2 .stats-overlay h2')?.textContent?.trim(),
+            rango:document.getElementById('cs')?.textContent||'',
+            prueba:document.getElementById('cf')?.textContent||'',
+            anchoDocumento:document.documentElement.scrollWidth,
+            anchoViewport:document.documentElement.clientWidth
+        })""")
+        self.assertEqual(contexto["titulo"], "RESULTADOS", contexto)
+        self.assertIn("años", contexto["rango"], contexto)
+        self.assertIn("Prueba fuera de muestra", contexto["prueba"], contexto)
+
+        for width, height, label in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
+            with self.subTest(pantalla=label):
+                page.set_viewport_size({"width": width, "height": height})
+                page.wait_for_timeout(150)
+                overflow = page.evaluate("""() => ({
+                    documentWidth:document.documentElement.scrollWidth,
+                    viewportWidth:document.documentElement.clientWidth,
+                    chartWidth:document.getElementById('cch').getBoundingClientRect().width,
+                    chartHeight:document.getElementById('cch').getBoundingClientRect().height
+                })""")
+                self.assertLessEqual(overflow["documentWidth"], overflow["viewportWidth"] + 1, overflow)
+                self.assertGreater(overflow["chartWidth"], 250, overflow)
+                self.assertGreater(overflow["chartHeight"], 180, overflow)
+
+        selector = page.locator("#cmpMetric")
+        selector.select_option("rr")
+        page.wait_for_function(
+            "() => document.getElementById('cch')?._fullData?.some(t=>t.uid==='metric-SPY')"
+            " && document.getElementById('cch')._fullLayout?.yaxis2?.title?.text==='Eficiencia (%)'",
+            timeout=30000,
+        )
+        ejes = page.evaluate("""() => {
+            const g=document.getElementById('cch'),l=g._fullLayout;
+            return {left:l.yaxis.nticks,right:l.yaxis2.nticks,title:l.yaxis2.title.text,
+                trace:g._fullData.find(t=>t.uid==='metric-SPY')};
+        }""")
+        self.assertEqual(ejes["title"], "Eficiencia (%)", ejes)
+        self.assertEqual(ejes["left"], ejes["right"], ejes)
+        self.assertEqual(ejes["trace"]["line"]["dash"], "dot", ejes)
+
+        selector.select_option("mdd")
+        page.wait_for_function(
+            "() => document.getElementById('cch')?._fullLayout?.yaxis2?.title?.text==='Máx. caída (%)'",
+            timeout=30000,
+        )
+        self.assertEqual(
+            page.locator("#cch").evaluate("(g)=>g._fullLayout.yaxis2.title.text"),
+            "Máx. caída (%)",
+        )
+
+        selector.select_option("")
+        page.wait_for_function(
+            "() => !document.getElementById('cch')?._fullData?.some(t=>t.uid?.startsWith('metric-'))",
+            timeout=30000,
+        )
+        self.assertIsNone(
+            page.locator("#cch").evaluate("(g)=>g._fullLayout.yaxis2?.title?.text||null")
+        )
 
 
 if __name__ == "__main__":
