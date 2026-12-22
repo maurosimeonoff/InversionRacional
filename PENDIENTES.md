@@ -12,6 +12,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 ## 1. Bienvenida — audio del guiño
 
 - [x] PR #91 integrado por squash en `213c044`; `publicar.yml #2044` pasó unitarias, generación, 16 pruebas smoke y publicación. Pages #2622 y #2623 finalizaron correctamente; commit de publicación `9781294`.
+- [x] Selectores SPY/QQQ/BRK integrados por PR #92 (`8dde0f3`); PR CI #2048, publicación principal #2049 y Pages #2627 exitosos.
 - [ ] Comprobar reproducción audible real sin clic previo en Chrome y otros navegadores objetivo. La prueba de navegador verifica la solicitud del sonido y su independencia de la animación, no que el navegador permita autoplay audible. Documentar el resultado por navegador; no simular éxito si se bloquea.
 
 ## 2. Cartera
@@ -21,7 +22,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Singular de Industria («1 empresa destacada»).
 - [x] Retícula común de 12 px aplicada.
 - [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría. `publicar.yml #2043` pasó CI; Pages #2620 y #2621 finalizaron correctamente; commit de publicación `736f527`.
-- [ ] Homologar selectores SPY/QQQ/BRK: porcentajes dentro de cada control, jerarquía, color semántico y barras de carga. PR #92 está abierto; #2046 falló en la lectura de un pseudo-elemento CSS y por 3 px de exceso en la ayuda; #2047 falló por una expectativa textual obsoleta en `test_actualizar.py`. Ambos puntos fueron corregidos. #2048 (`521d4c9`) pasó unitarias y generación; smoke pendiente. La prueba específica cubre 1280 × 680 y 1920 × 1080, cambios de peso y suma 100%. No fusionar hasta CI verde.
+- [x] Homologar selectores SPY/QQQ/BRK: porcentaje integrado en cada ficha, color semántico, progreso del deslizador y presets. PR #92 integrado por squash en `8dde0f3`; #2048 y Pages #2627 exitosos. Publicación principal #2049 pasó CI luego de su cierre. Smoke cubre 1280 × 680 y 1920 × 1080, suma 100% y desbordamiento. Pendiente revisión visual manual.
 - [ ] Revisar el nuevo gráfico sectorial publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas.
 
 ## 3. Comparativa
@@ -55,8 +56,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 7. Resultados / Sankey
 
-- [ ] Corregir altura y encuadre para pantallas de 14 y 22 pulgadas.
-- [ ] Evitar recorte de nodos; en particular, mostrar completa la etiqueta «Seguros corporativos y otros».
+- [ ] Corregir altura y encuadre para pantallas de 14 y 22 pulgadas. Rama `fix/sankey-encuadre-etiquetas-20261222`: altura máxima, márgenes y distribución ajustados; se agregó prueba de recorte SVG a 1280 × 680 y 1920 × 1080. Pendiente CI y publicación.
+- [ ] Evitar recorte de nodos; mostrar completa la etiqueta «Seguros corporativos y otros» sin alterar el nombre original en datos ni tooltips.
 - [ ] Conservar contraste y estética oscura.
 
 ## Auditoría de fuentes y BRK — 22/12/2026
