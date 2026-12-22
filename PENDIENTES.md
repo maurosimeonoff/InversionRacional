@@ -4,9 +4,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## Estado de CI y publicación
 
-- [ ] Validar el arreglo del gráfico de diferenciales VIX en Actions. La corrida `publicar.yml #2038` falló en la prueba de navegador porque el gráfico recibía diez valores (deciles) y seis etiquetas (horizontes); el cambio de este commit alinea las diez etiquetas `D1…D10`. La prueba ahora comprueba tanto la cantidad como el nombre de cada barra.
-- [x] La compilación de GitHub Pages `#2611` finalizó correctamente sobre el commit anterior; no sustituye la validación de CI ni demuestra cambios que todavía no hayan pasado por el flujo.
-- [ ] Confirmar el siguiente `publicar.yml` exitoso y la publicación Pages posterior antes de cerrar esta corrección.
+- [x] Corregido el gráfico de diferenciales VIX: diez valores y diez etiquetas `D1…D10`, con prueba de navegador que comprueba cantidad y etiquetas. `publicar.yml #2039` pasó pruebas unitarias, generación y navegador rápido; también finalizó correctamente el job «Publicar en GitHub Pages». Pages #2612 fue exitoso.
+- [ ] Comprobar visualmente la pantalla Volatilidad en 1280 × 680 y 1920 × 1080; la prueba rápida no reemplaza la revisión visual integral.
 
 ## 1. Bienvenida — audio del guiño
 
@@ -43,7 +42,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Muestra común VIX/S&P 500, denominadores y limitaciones documentados.
 - [x] Umbral editable y estado «VIX actual»; condiciones Mayor/Menor.
 - [x] Tabla única con diez deciles, acumulados, histórico total, dos condiciones del umbral y seis horizontes (1, 2, 3, 4, 5 y 10 años).
-- [ ] Validar en CI que el gráfico de diferenciales representa diez barras etiquetadas D1–D10 para el horizonte elegido; cambio preparado en este commit.
+- [x] El gráfico de diferenciales representa diez barras etiquetadas D1–D10 para el horizonte elegido; comprobado por CI #2039.
 - [ ] Verificar legibilidad y ausencia de scroll general en 1280 × 680 y 1920 × 1080 tras la publicación.
 
 ## 6. Privados
@@ -56,6 +55,12 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [ ] Corregir altura y encuadre para pantallas de 14 y 22 pulgadas.
 - [ ] Evitar recorte de nodos; en particular, mostrar completa la etiqueta «Seguros corporativos y otros».
 - [ ] Conservar contraste y estética oscura.
+
+## Auditoría de fuentes y BRK — 22/12/2026
+
+- [x] Balance oficial de Berkshire (10-Q al 30/09/2026) conciliado: Insurance and Other US$36.034B + T-Bills de corto plazo US$336.735B + caja de Rail US$4.666B = bruto US$377.435B. Las compras de T-Bills pendientes (US$20.489B) se descuentan del neto; Privados usa US$352.280B (Insurance and Other + T-Bills − compras pendientes, excluyendo Rail). La nota del 10-Q identifica US$7.1B de T-Bills de vencimiento original de hasta tres meses incluidos dentro de equivalentes de efectivo; no se suman otra vez a la partida separada de inversiones en T-Bills.
+- [x] Capitalización de BRK conciliada al cierre del 21/12/2026: CNBC US$1,228,341,022,730 frente a acciones Clase A+B × cierres por US$1,228,341,009,020.52. Acciones del 10-Q al 28/10/2026: 480,476 Clase A y 1,403,805,594 Clase B.
+- [ ] QQQ sigue pendiente de actualización efectiva. El último payload conocido conserva qqq_efectiva=2026-12-21, mientras el proceso programado #170 registró que la página oficial mostraba All Holdings al 20/12/2026 y que API/CSV no entregaron una tabla completa con esa fecha. El intento anterior #171 también rechazó 100.01% antes de que se corrigiera la tolerancia de redondeo en el código. Se solicita una nueva captura íntegra con el parser corregido; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
 
 ## Regla de cierre
 
