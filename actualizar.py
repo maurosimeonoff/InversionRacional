@@ -5828,13 +5828,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1>.ctl .asset-percent{color:inherit;font-size:11px;font-weight:800;line-height:1}
 #w #p1>.ctl .asset-control input[type=range]{
   width:100%;min-width:34px;height:16px;margin:0;padding:0;
-  appearance:none;-webkit-appearance:none;background:transparent;
+  appearance:none;-webkit-appearance:none;
+  background:linear-gradient(90deg,currentColor 0%,currentColor var(--ir-range-fill,0%),
+    rgba(255,255,255,.17) var(--ir-range-fill,0%),rgba(255,255,255,.17) 100%) center / 100% 5px no-repeat;
   accent-color:currentColor;color:inherit;cursor:pointer;
 }
 #w #p1>.ctl .asset-control input[type=range]::-webkit-slider-runnable-track{
   height:5px;border-radius:99px;
-  background:linear-gradient(90deg,currentColor 0%,currentColor var(--ir-range-fill,0%),
-    rgba(255,255,255,.17) var(--ir-range-fill,0%),rgba(255,255,255,.17) 100%);
+  background:transparent;
 }
 #w #p1>.ctl .asset-control input[type=range]::-webkit-slider-thumb{
   appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-3.5px;
@@ -5842,10 +5843,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   box-shadow:0 0 0 1px rgba(0,0,0,.45);
 }
 #w #p1>.ctl .asset-control input[type=range]::-moz-range-track{
-  height:5px;border-radius:99px;background:rgba(255,255,255,.17);
+  height:5px;border-radius:99px;background:transparent;
 }
 #w #p1>.ctl .asset-control input[type=range]::-moz-range-progress{
-  height:5px;border-radius:99px;background:currentColor;
+  height:5px;border-radius:99px;background:transparent;
 }
 #w #p1>.ctl .asset-control input[type=range]::-moz-range-thumb{
   width:9px;height:9px;border:2px solid #F8F4FB;border-radius:50%;
@@ -6190,7 +6191,7 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li><b>Cartera:</b> modificá la participación de SPY, QQQ y BRK con el deslizador o el campo numérico. El porcentaje queda integrado en la misma ficha y usa el color del activo: violeta para SPY, rosa para QQQ y marfil para BRK; el tramo completado del deslizador y los botones de asignación total siguen esa paleta. Los pesos se ajustan conjuntamente y siempre suman 100%. Igual reparte el capital en 34/33/33. Guardá la configuración con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> al ingresar desde la bienvenida, Global muestra el anillo de SPY, QQQ y BRK ampliado; luego de 7 segundos pasa automáticamente a Sector si no elegiste otra vista. Los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
   },
