@@ -810,19 +810,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         datos = page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[];
             const e=t.find(x=>x.uid==='earnings'),b=t.find(x=>x.uid==='brecha');
+            const resumen=document.getElementById('spxSummary')?.textContent||'';
             return {
                 first:String(e?.x?.[0]||'').slice(0,10),
                 last:String(e?.x?.at(-1)||'').slice(0,10),
                 count:e?.x?.length||0,
                 axis:g._fullLayout.yaxis?.title?.text||'',
                 rightAxis:g._fullLayout.yaxis2?.title?.text||'',
-                summary:document.getElementById('spxSummary')?.textContent||'',
-                efficiency:document.getElementById('spxEfficiency')?.innerText||'',
-                efficiencyValue:document.querySelector('#spxEfficiency>div:first-child b')?.textContent||'',
+                summary:resumen,
                 gapCount:b?.x?.length||0,
                 lowerAxis:g._fullLayout.xaxis2?.matches||'',
                 rightAxisOverlay:g._fullLayout.yaxis2?.overlaying||'',
                 rightAxisSide:g._fullLayout.yaxis2?.side||'',
+                optimizerButton:!!document.getElementById('spxOptimo'),
+                optimizerPanel:!!document.getElementById('spxEfficiency'),
                 emptyError:document.getElementById('spxError')?.hidden===true
             };
         }""")
@@ -835,10 +836,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rightAxisOverlay"], "y", datos)
         self.assertEqual(datos["rightAxisSide"], "right", datos)
         self.assertTrue(datos["emptyError"], datos)
+        self.assertFalse(datos["optimizerButton"], datos)
+        self.assertFalse(datos["optimizerPanel"], datos)
         self.assertIn("Ganancia pasada", datos["summary"])
-        self.assertIn("Δ patrimonio vs. SPY", datos["efficiency"])
-        self.assertIn("$", datos["efficiencyValue"], datos)
-        self.assertNotIn("%", datos["efficiencyValue"], datos)
+        self.assertIn("P/G", datos["summary"])
+        self.assertIn("E/P", datos["summary"])
+        self.assertIn("Brecha", datos["summary"])
+        self.assertIn("Percentil", datos["summary"])
 
         page.locator("#spxEarningsMode").select_option("forward")
         page.wait_for_function(
