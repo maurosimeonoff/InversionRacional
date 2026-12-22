@@ -14,10 +14,21 @@ En cada actualización se consulta el histórico completo y se concilia por fech
 
 El usuario define un solo umbral. Al abrir la pantalla, el valor inicial toma el último cierre VIX disponible, redondeado al entero más cercano. Se puede editar manualmente o restaurar con el botón correspondiente.
 
-- Volatilidad elevada: cierre VIX **estrictamente superior** al umbral.
-- Volatilidad baja: cierre VIX igual o inferior al umbral.
-- La frecuencia mostrada es: cierres VIX estrictamente superiores al umbral / total de cierres VIX válidos de Cboe. El denominador incluye todo el histórico VIX observado, independientemente de que exista un precio del S&P 500 coincidente.
+- Volatilidad elevada: cierre VIX **mayor o igual** al umbral (`VIX ≥ umbral`).
+- Volatilidad baja: cierre VIX **inferior** al umbral (`VIX < umbral`).
+- La frecuencia mostrada es: cierres VIX mayores o iguales al umbral / total de cierres VIX válidos de Cboe. El denominador incluye todo el histórico VIX observado, independientemente de que exista un precio del S&P 500 coincidente.
 - La tabla de retornos exige que la fecha VIX coincida con una fecha de precio del S&P 500. Por eso puede haber cierres VIX que cuentan para la frecuencia pero no para los promedios de retorno. En el conjunto auditado hay 9.341 cierres VIX y 9.306 coincidencias con el calendario de precios del índice.
+
+## Distribución agrupada por nivel de VIX
+
+La vista principal agrupa las observaciones coincidentes de VIX y S&P 500 de dos formas:
+
+- **Intervalos absolutos de 10 puntos:** [0,10), [10,20), …, [90,100]. El límite inferior pertenece al grupo y el superior al siguiente, salvo el último intervalo.
+- **Deciles históricos:** los puntos de corte se calculan sobre la distribución observada del VIX. Los valores empatados permanecen juntos; por eso los grupos pueden no tener exactamente el mismo número de observaciones.
+
+Para cada grupo se presentan cantidad de casos y frecuencia sobre el total de fechas coincidentes. A 1, 2, 5 y 10 años se informa el retorno medio total neto; entre paréntesis figura la diferencia frente al promedio histórico de **todas** las observaciones coincidentes para ese mismo horizonte. El gráfico representa esas diferencias y permite elegir el plazo.
+
+La cantidad de casos de una fila incluye todas las observaciones VIX/S&P 500 del grupo. Cada media utiliza solo los casos que ya alcanzaron el horizonte completo correspondiente; la cantidad válida de cada plazo se informa al pasar sobre la celda. Los grupos sin observaciones no se muestran.
 
 ## Retorno total neto futuro del S&P 500
 
@@ -31,9 +42,11 @@ La fecha de observación debe existir en el calendario diario de precios del ín
 
 ## Estadística presentada
 
-Para cada horizonte y régimen, la tabla informa la media aritmética de los retornos acumulados netos de todas las fechas completas. El diferencial se calcula con las medias de precisión completa y recién después se redondea para mostrarlo; restar porcentajes ya redondeados puede producir diferencias aparentes de 0,1 puntos porcentuales.
+En la vista «Umbral actual», para cada horizonte y régimen la tabla informa la media aritmética de los retornos acumulados netos de todas las fechas completas. El diferencial entre volatilidad elevada y baja se calcula con las medias de precisión completa y recién después se redondea para mostrarlo.
 
-El detalle emergente de cada celda incluye mediana, porcentaje de retornos positivos, peor retorno, cantidad de episodios y media por episodio. Los episodios se forman dentro de cada régimen: observaciones separadas por menos de 63 ruedas consecutivas se agrupan, y cada episodio aporta su primer cierre válido. No son episodios de inversión ni operaciones ejecutadas.
+En la vista agrupada, cada celda presenta el retorno medio del grupo y, entre paréntesis, la diferencia frente al promedio histórico del mismo plazo. El gráfico usa el horizonte elegido en el control.
+
+El detalle emergente de las celdas del umbral incluye mediana, porcentaje de retornos positivos, peor retorno, cantidad de episodios y media por episodio. Los episodios se forman dentro de cada régimen: observaciones separadas por menos de 63 ruedas consecutivas se agrupan, y cada episodio aporta su primer cierre válido. No son episodios de inversión ni operaciones ejecutadas.
 
 Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número de cierres no equivale al número de observaciones estadísticas independientes; los promedios y diferenciales son descriptivos y no demuestran capacidad predictiva ni causalidad.
 
@@ -42,5 +55,5 @@ Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número
 - La media de retornos acumulados no es un CAGR ni una rentabilidad anualizada.
 - No se incorporan costos de entrada/salida, impuestos personales ni deslizamiento.
 - Antes de 1993, el componente de dividendos depende de una aproximación con datos mensuales de Shiller.
-- El porcentaje de frecuencia describe cuántas sesiones tuvieron VIX en el régimen seleccionado; no es una probabilidad de caída o suba futura.
+- La frecuencia describe cuántas sesiones tuvieron VIX igual o superior al umbral; no es una probabilidad de caída o suba futura.
 - El umbral clasifica observaciones históricas. No constituye por sí solo una señal de compra o venta.

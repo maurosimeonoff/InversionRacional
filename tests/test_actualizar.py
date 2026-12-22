@@ -5352,8 +5352,8 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertEqual(json.loads(resultado.stdout), ["2026-12-18"])
 
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate strict VIX threshold semantics")
-    def test_volatilidad_umbral_estricto_excluye_el_valor_igual(self):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate inclusive VIX threshold semantics")
+    def test_volatilidad_umbral_inclusivo_incluye_el_valor_igual(self):
         source = leer_fuente_actualizar()
         inicio = source.index("const volVIXElevado=(")
         fin = source.index("\nfunction volActualizarFrecuencia()", inicio)
@@ -5365,18 +5365,48 @@ class VigenciaHoldingsTests(unittest.TestCase):
             "const nodos={volThreshold:{value:'50'},volThresholdShare:{textContent:''}};"
             "const $=id=>nodos[id];"
             "const VOL={series:{vix:[{value:49.9},{value:50},{value:50.1}]}};"
-            "const volFmt=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';\n"
+            "const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';\n"
             + funcion + "\n" + frecuencia
             + "\nvolActualizarFrecuencia();"
-            + "\nconsole.log(nodos.volThresholdShare.textContent);"
+            + "\nconsole.log(JSON.stringify({incluyeIgual:volVIXElevado(50,50),excluyeMenor:!volVIXElevado(49.9,50),texto:nodos.volThresholdShare.textContent}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(resultado.stdout.strip(), "VIX > 50 · 33.3% del tiempo observado (1/3 cierres)")
+        datos = json.loads(resultado.stdout)
+        self.assertTrue(datos["incluyeIgual"], datos)
+        self.assertTrue(datos["excluyeMenor"], datos)
+        self.assertEqual(datos["texto"], "VIX ≥ 50 · 67% del tiempo observado (2/3 cierres)")
         inicio_tabla = source.index("function volActualizarTablaPrincipal(){")
-        fin_tabla = source.index(chr(10) + "function volDibujarDiferencial", inicio_tabla)
+        fin_tabla = source.index("\nfunction volDibujarDiferencial", inicio_tabla)
         tabla = source[inicio_tabla:fin_tabla]
-        self.assertIn("Volatilidad elevada > '+u", tabla)
-        self.assertIn("Volatilidad baja ≤ '+u", tabla)
+        self.assertIn("Volatilidad elevada ≥ '+u", tabla)
+        self.assertIn("Volatilidad baja < '+u", tabla)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX grouping")
+    def test_volatilidad_distribucion_por_intervalos_y_deciles_conserva_empates(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function volBucketsConstruir(")
+        fin = source.index("\nfunction volBucketsEstadistica", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const muestras=[1,1,...Array.from({length:18},(_,i)=>i+2)].map(value=>({value}));\n"
+            + funcion
+            + "\nconst deciles=volBucketsConstruir(muestras,'deciles');"
+            + "\nconst intervalos=volBucketsConstruir([5,10,15,90,95,100].map(value=>({value})),'absolute');"
+            + "\nconsole.log(JSON.stringify({deciles:deciles.map(g=>({n:g.rows.length,values:g.rows.map(x=>x.value)})),"
+            + "intervalos:intervalos.map(g=>({label:g.label,n:g.rows.length})),"
+            + "total:deciles.reduce((n,g)=>n+g.rows.length,0)}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(len(datos["deciles"]), 10, datos)
+        self.assertEqual(datos["deciles"][0]["n"], 2, datos)
+        self.assertEqual(datos["total"], 20, datos)
+        self.assertEqual(sum(g["n"] for g in datos["intervalos"]), 6, datos)
+        self.assertEqual(datos["intervalos"], [
+            {"label": "0–10", "n": 1},
+            {"label": "10–20", "n": 2},
+            {"label": "90–100", "n": 3},
+        ], datos)
 
 
     def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):
