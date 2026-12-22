@@ -2497,6 +2497,35 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(int(float(page.locator("#volThreshold").input_value())),datos["actual"])
         self.assertEqual(page.locator("#volCurrent").get_attribute("aria-pressed"),"true")
 
+        for width, height, label in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
+            with self.subTest(pantalla=label):
+                page.set_viewport_size({"width": width, "height": height})
+                page.wait_for_timeout(250)
+                medidas = page.evaluate("""() => {
+                    const root=document.documentElement;
+                    const panel=document.querySelector('#p8');
+                    const chart=panel?.querySelector('#volChart');
+                    const diffChart=panel?.querySelector('#volDiffChart');
+                    const table=panel?.querySelector('#volMainTable');
+                    const rect=e=>{const r=e?.getBoundingClientRect();return r?{width:r.width,height:r.height,top:r.top,bottom:r.bottom}:null;};
+                    return {
+                        viewport:{width:root.clientWidth,height:root.clientHeight},
+                        document:{width:root.scrollWidth,height:root.scrollHeight},
+                        panel:rect(panel),chart:rect(chart),diffChart:rect(diffChart),table:rect(table),
+                        bodyOverflowX:getComputedStyle(document.body).overflowX
+                    };
+                }""")
+                self.assertLessEqual(medidas["document"]["width"], medidas["viewport"]["width"] + 1, medidas)
+                self.assertLessEqual(medidas["document"]["height"], medidas["viewport"]["height"] + 1, medidas)
+                self.assertIsNotNone(medidas["chart"], medidas)
+                self.assertGreater(medidas["chart"]["width"], 300, medidas)
+                self.assertGreater(medidas["chart"]["height"], 120, medidas)
+                self.assertIsNotNone(medidas["diffChart"], medidas)
+                self.assertGreater(medidas["diffChart"]["width"], 300, medidas)
+                self.assertGreater(medidas["diffChart"]["height"], 120, medidas)
+                self.assertIsNotNone(medidas["table"], medidas)
+                self.assertGreater(medidas["table"]["width"], 500, medidas)
+
     def test_comparativa_flechas_entrenamiento_respetan_pasos_y_limites(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
