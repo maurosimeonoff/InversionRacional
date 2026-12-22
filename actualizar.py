@@ -5588,9 +5588,9 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Brecha de valoración, precio del índice y estrategia defensiva frente a SPY.',
-    para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de referencia. Los umbrales de compra y venta son niveles absolutos.</li><li><b>Semanas</b> define el horizonte de la señal de variación del precio del índice. La leyenda activa u oculta la serie.</li></ul>',
-    lectura:'<ul><li>La línea blanca es el precio del S&amp;P 500 sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a la cantidad de semanas con cierre de mercado disponibles.</li><li>La referencia horizontal acompaña el umbral de variación vigente y se oculta junto con la señal desde la leyenda. Los ejes de Brecha, variación y ganancias se mantienen separados a la derecha.</li></ul>',
-    premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Óptimo maximiza la diferencia de patrimonio final frente a comprar y mantener SPY, expresada en USD por cada USD 100 iniciales y sin anualizar. Busca conjuntamente umbrales absolutos de Brecha, cantidad de semanas y umbral porcentual de variación. Cada señal utiliza el último cierre semanal conocido, sin anticipación; la validación vuelve a optimizar dentro de cada muestra de entrenamiento y mide el patrimonio posterior frente a SPY y T-Bill 3M.</li></ul>'
+    para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de referencia; compra y venta usan niveles absolutos. <b>Óptimo</b> busca la combinación de Brecha, semanas y variación que maximiza la diferencia absoluta de patrimonio final frente a comprar y mantener SPY.</li><li><b>Semanas</b> define el horizonte de la señal de variación del precio del índice. La leyenda activa u oculta la serie.</li></ul>',
+    lectura:'<ul><li>La línea blanca es el precio del S&amp;P 500 sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a la cantidad de semanas con cierre de mercado disponibles.</li><li>La referencia horizontal acompaña el umbral vigente y se oculta junto con la señal desde la leyenda. Los ejes de Brecha, variación y ganancias se mantienen separados a la derecha. «Δ patrimonio vs. SPY» resta ambos capitales finales; su detalle muestra el capital inicial y los dos capitales finales.</li></ul>',
+    premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Óptimo maximiza la diferencia absoluta de patrimonio final frente a comprar y mantener SPY, por cada USD 100 iniciales y sin anualizar. El capital inicial, el final de la estrategia y el final de SPY se concilian en la ayuda emergente del indicador. Cada cambio aplica una fricción de 0,1815% en cada pata; un ciclo completo tiene dos cambios y cuatro factores de costo. La posición final abierta afecta el patrimonio, pero no cuenta como ciclo cerrado. La defensa usa T-Bill 3M y el S&amp;P 500 se compara con retorno total: Shiller neto al 65% antes de 1993 y SPY ajustado desde 1993. La validación fuera de muestra reoptimiza solo con la historia anterior; si el tramo posterior contiene menos de 10 ciclos cerrados, el diferencial queda como «pendiente (n/10 ciclos)» y no se muestra como resultado validado.</li></ul>'
   },
   8:{
     titulo:'Volatilidad',
@@ -7991,7 +7991,7 @@ function drawSPX(){
    const points=bandRows.map(r=>{const stats=r['stats_'+p.statsWindow],value=stats&&stats['p'+(q*100)];return {date:r.date,value:value===null||value===undefined?NaN:Number(value)};}).filter(r=>Number.isFinite(r.value));
    if(!points.length)continue;
    const uid=key==='p10'?'percentile-lower':key==='p90'?'percentile-upper':'percentile-median';
-   traces.push({uid,x:points.map(r=>r.date),y:points.map(r=>r.value),name:label+' · '+(p.statsWindow==='total'?'Total histórico':p.statsWindow),type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color,width:1.4,dash:'dot'},hovertemplate:label+' · %{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>'});
+   traces.push({uid,x:points.map(r=>r.date),y:points.map(r=>r.value),name:label,type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color,width:1.4,dash:'dot'},hovertemplate:label+' · %{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>'});
   }
  }
  const graph=$('spxCombined');
@@ -8220,7 +8220,9 @@ function spxSimularEstrategia(eventos,mercado,compra,venta,estadoInicial='SPY'){
  const diferencialCiclos=(factorRelativoCiclos-1)*100;
  const cagrEstrategia=(Math.pow(patrimonio,365.25/dias)-1)*100;
  const cagrSPY=(Math.pow(referencia,365.25/dias)-1)*100;
- return {diferencial:diferencialCiclos,diferencialRelativo:(relativo-1)*100,diferencialAcumulado:(patrimonio-referencia)*100,deltaCagrPP:cagrEstrategia-cagrSPY,cagrEstrategia,cagrSPY,
+ return {diferencial:diferencialCiclos,diferencialRelativo:(relativo-1)*100,diferencialAcumulado:(patrimonio-referencia)*100,
+  capitalInicialUSD:100,capitalFinalEstrategiaUSD:patrimonio*100,capitalFinalSPYUSD:referencia*100,
+  deltaCagrPP:cagrEstrategia-cagrSPY,cagrEstrategia,cagrSPY,
   maxDrawdownEstrategia:maxCaida(serieEstrategia),maxDrawdownSPY:maxCaida(serieSPY),
   operaciones,diasBonos,cambios,detalle,estadoFinal:estado};
 }
@@ -8234,6 +8236,17 @@ function spxFmtPatrimonio(valor){
 }
 function spxFmtPct1(valor){
  return Number.isFinite(valor)?(valor>0?'+':'')+Number(valor).toFixed(1)+'%':'s/d';
+}
+function spxFmtCapital(valor){
+ const numero=Number(valor);
+ return Number.isFinite(numero)?'USD '+Math.round(Math.abs(numero)).toLocaleString('en-US'):'s/d';
+}
+function spxEtiquetaFueraMuestra(corte){
+ const periodo=String(corte?.corte||'').slice(0,4)||'s/f',r=corte?.resultado;
+ if(!r)return periodo+': s/d';
+ const ciclos=Math.max(0,Math.floor(Number(r.operaciones)||0));
+ if(ciclos<10)return periodo+': pendiente ('+ciclos+'/10 ciclos)';
+ return periodo+': '+spxFmtPatrimonio(Number(r.diferencialAcumulado))+' ('+ciclos+' ciclos)';
 }
 function spxCagr(inicio,fin,fechaInicio,fechaFin){
  const a=Number(inicio),b=Number(fin),dias=(Date.parse(fechaFin)-Date.parse(fechaInicio))/864e5;
@@ -8282,8 +8295,8 @@ function renderSPXEfficiency(){
  const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
  if(!r){nodo.innerHTML='<div><span>Δ patrimonio vs. SPY</span><b>s/d</b></div>';return;}
  const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(x=>x.resultado?x.corte.slice(0,4)+': '+spxFmtPatrimonio(x.resultado.diferencialAcumulado)+' ('+x.resultado.operaciones+' ciclos)':x.corte.slice(0,4)+': s/d').join(' · '):'Pendiente de ejecutar Óptimo';
- const delta=Number(r.diferencialAcumulado),nota='Diferencia de patrimonio final en USD por cada USD 100 iniciales; no anualizada.';
+ const fuera=SPX_OOS?SPX_OOS.map(spxEtiquetaFueraMuestra).join(' · '):'Pendiente de ejecutar Óptimo';
+ const delta=Number(r.diferencialAcumulado),nota='Capital inicial '+spxFmtCapital(r.capitalInicialUSD)+'. Capital final: Óptimo '+spxFmtCapital(r.capitalFinalEstrategiaUSD)+' · SPY '+spxFmtCapital(r.capitalFinalSPYUSD)+'. Δ = capital final Óptimo menos capital final SPY; no anualizado.';
  const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
  const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
  nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPatrimonio(delta)+'</b></div>'+

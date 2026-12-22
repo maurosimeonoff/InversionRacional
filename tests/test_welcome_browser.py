@@ -1552,7 +1552,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
-        self.assertIn("Total histórico", datos["medianName"])
+        self.assertEqual(datos["medianName"], "Mediana histórica de brecha")
         self.assertGreater(datos["statsCount"], 0, datos)
         self.assertTrue(all(fecha <= datos["latestBrecha"] for fecha in datos["statsLastDates"]), datos)
         self.assertGreater(datos["buyMarkers"], 0, datos)
@@ -1646,7 +1646,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 ejeDerecho:g._fullLayout.yaxis2?.overlaying==='y'&&g._fullLayout.yaxis2?.side==='right'
             };
         }""")
-        self.assertIn("Total histórico",datos["mediana"],datos)
+        self.assertEqual(datos["mediana"],"Mediana histórica de brecha",datos)
         self.assertGreater(datos["medianaPuntos"],100,datos)
         self.assertEqual(datos["tasa"],"tbill3m",datos)
         self.assertTrue(datos["tasaOculta"],datos)
