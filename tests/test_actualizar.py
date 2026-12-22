@@ -2876,7 +2876,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_escala_logaritmica_de_ganancias_usa_marcas_equiespaciadas(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxEscalaLogaritmica(")
-        fin = source.index("\\nfunction spxPrecioBacktest()", inicio)
+        fin = source.index("\nfunction spxPrecioBacktest()", inicio)
         funcion = source[inicio:fin]
         script = (
             funcion
