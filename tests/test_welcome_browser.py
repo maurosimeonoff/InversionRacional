@@ -1499,7 +1499,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const find=uid=>t.find(x=>x.uid===uid);
             const price=find('price'),earnings=find('earnings'),brecha=find('brecha'),cash=find('ust-real');
             const rolling=find('rolling-bars'),rollingCurrent=find('rolling-current');
-            const median=find('percentile-median'),eff=document.getElementById('spxEfficiency');
+            const median=find('percentile-median');
             const controls=document.querySelector('#p6 .spx-controls');
             const graph=document.getElementById('spxCombined');
             const box=e=>{const r=e?.getBoundingClientRect(),c=e&&getComputedStyle(e);return r?{height:r.height,top:r.top,bottom:r.bottom,display:c.display,heightCss:c.height,flex:c.flex}:null;};
@@ -1523,6 +1523,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rollingMax:document.getElementById('spxRollingN')?.max,
                 rollingCurrentColor:rollingCurrent?.line?.color||'',
                 rollingCurrentDash:rollingCurrent?.line?.dash||'',
+                rollingCurrentName:rollingCurrent?.name||'',rollingCurrentLegend:rollingCurrent?.showlegend,
+                rollingCurrentMarker:rollingCurrent?.marker?.symbol||'',barsLegend:rolling?.showlegend,
                 rateScale:g._fullLayout.yaxis2?.type,
                 rateTickFormat:g._fullLayout.yaxis2?.tickformat||'',
                 rateAxisTitle:g._fullLayout.yaxis2?.title?.text||'',
@@ -1551,8 +1553,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 statsTogglePressed:document.getElementById('spxStatsToggle')?.getAttribute('aria-pressed'),
                 buyValue:document.getElementById('spxBuyThreshold')?.value,
                 sellValue:document.getElementById('spxSellThreshold')?.value,
-                efficiencyCards:[...eff.children].filter(x=>!x.classList.contains('eff-note')).length,
-                efficiencyTop:eff.getBoundingClientRect().top,
+                optimizerPanel:!!document.getElementById('spxEfficiency'),optimizerButton:!!document.getElementById('spxOptimo'),
                 controlsTop:controls.getBoundingClientRect().top,
                 graphTop:graph.getBoundingClientRect().top,
                 chartHeight:graph.getBoundingClientRect().height,
@@ -1585,10 +1586,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rollingN"], "52", datos)
         self.assertGreater(int(datos["rollingMax"]), 1000, datos)
         self.assertLess(int(datos["rollingMax"]), 5000, datos)
-        self.assertEqual(datos["rollingCurrentColor"], "#FF50A0", datos)
-        self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
+        self.assertEqual(datos["rollingCurrentColor"], "#45C17A", datos)
+        self.assertEqual(datos["rollingCurrentDash"], "dash", datos)
+        self.assertIn("(actual +", datos["rollingCurrentName"])
+        self.assertTrue(datos["rollingCurrentLegend"], datos)
+        self.assertEqual(datos["rollingCurrentMarker"], "square", datos)
+        self.assertFalse(datos["barsLegend"], datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
-        self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
+        self.assertEqual(datos["rateName"], "Letra del Tesoro de EE. UU. a 3 meses", datos)
         self.assertEqual(datos["medianName"], "Mediana histórica de brecha")
         self.assertGreater(datos["statsCount"], 0, datos)
         self.assertTrue(all(fecha <= datos["latestBrecha"] for fecha in datos["statsLastDates"]), datos)
@@ -1607,8 +1612,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["statsTogglePressed"], "true", datos)
         self.assertEqual(datos["buyValue"], "0.5", datos)
         self.assertEqual(datos["sellValue"], "-0.5", datos)
-        self.assertEqual(datos["efficiencyCards"], 4, datos)
-        self.assertLess(datos["efficiencyTop"], datos["controlsTop"], datos)
+        self.assertFalse(datos["optimizerPanel"], datos)
+        self.assertFalse(datos["optimizerButton"], datos)
         self.assertLess(datos["controlsTop"], datos["graphTop"], datos)
         self.assertGreater(datos["chartHeight"], 250, datos)
         self.assertIn("Brecha", datos["summary"])
