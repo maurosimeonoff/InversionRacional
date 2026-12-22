@@ -8163,25 +8163,25 @@ function aplicarFechasSPX(){
 function conectarControlesSPX(){
  const desde=$('spxDateFrom'),hasta=$('spxDateTo');
  if(!desde||!hasta)return;
- desde.addEventListener('change',()=>{aplicarFechasSPX();marcarPreferenciaSPX();});hasta.addEventListener('change',()=>{aplicarFechasSPX();limpiarOptimoSPX();marcarPreferenciaSPX();});
+ desde.addEventListener('change',()=>{aplicarFechasSPX();marcarPreferenciaSPX();});hasta.addEventListener('change',()=>{aplicarFechasSPX();marcarPreferenciaSPX();});
  $('spxDateFromText').addEventListener('change',()=>{
   const iso=fechaDMYtoISO($('spxDateFromText').value);if(!iso){sincronizarFechasSPX();return;}
-  desde.value=iso;aplicarFechasSPX();limpiarOptimoSPX();marcarPreferenciaSPX();
+  desde.value=iso;aplicarFechasSPX();marcarPreferenciaSPX();
  });
  $('spxDateToText').addEventListener('change',()=>{
   const iso=fechaDMYtoISO($('spxDateToText').value);if(!iso){sincronizarFechasSPX();return;}
-  hasta.value=iso;aplicarFechasSPX();limpiarOptimoSPX();marcarPreferenciaSPX();
+  hasta.value=iso;aplicarFechasSPX();marcarPreferenciaSPX();
  });
  document.querySelectorAll('#p6 .calendar-button').forEach(btn=>btn.addEventListener('click',()=>{
   const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}
  }));
- document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);limpiarOptimoSPX();marcarPreferenciaSPX();}));
+ document.querySelectorAll('#spxRangeControls [data-spx-period]').forEach(btn=>btn.addEventListener('click',()=>{aplicarSPXPeriodo(btn.dataset.spxPeriod);marcarPreferenciaSPX();}));
  actualizarLimitesSPX();
   ['spxBuyThreshold','spxSellThreshold'].forEach(id=>{
    $(id).addEventListener('input',()=>{
     const n=spxNormalizarUmbrales($('spxBuyThreshold').value,$('spxSellThreshold').value,id==='spxBuyThreshold'?'compra':'venta');
     $('spxBuyThreshold').value=n.compra.toFixed(1);$('spxSellThreshold').value=n.venta.toFixed(1);
-    actualizarLimitesSPX();limpiarOptimoSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();
+    actualizarLimitesSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();
    });
    $(id).addEventListener('change',()=>{
     const n=spxNormalizarUmbrales($('spxBuyThreshold').value,$('spxSellThreshold').value);
@@ -8190,11 +8190,11 @@ function conectarControlesSPX(){
   });
   $('spxRollingN').addEventListener('change',()=>{
    $('spxRollingN').value=String(spxNormalizarSemanasVariacion($('spxRollingN').value));
-   limpiarOptimoSPX();marcarPreferenciaSPX();if(tab===6)drawSPX();
+   marcarPreferenciaSPX();if(tab===6)drawSPX();
   });
   $('spxSignalTenor').value='tbill3m';
  $('spxEarningsMode').addEventListener('change',()=>{
-  SPX_OOS=null;limpiarOptimoSPX();SPX_RANGE.initialized=false;
+  SPX_RANGE.initialized=false;
   const rango=fechasDisponiblesSPX();if(rango){SPX_RANGE={period:'all',from:rango.min,to:rango.max,initialized:true};sincronizarFechasSPX();}
   marcarPreferenciaSPX();if(tab===6)drawSPX();
  });
