@@ -562,33 +562,6 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertLess(abs(r["diferencialAcumulado"]), 100, r)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to verify the out-of-sample minimum")
-    def test_spx_fuera_de_muestra_oculta_delta_con_menos_de_diez_ciclos(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function spxFmtPct(")
-        fin = source.index("\nfunction spxCagr", inicio)
-        funciones = source[inicio:fin]
-        resultados = [
-            {"corte": "1999-12-31", "resultado": {"operaciones": 2, "diferencialAcumulado": -10896}},
-            {"corte": "2006-12-31", "resultado": {"operaciones": 10, "diferencialAcumulado": 125.7}},
-            {"corte": "2013-12-31", "resultado": None},
-        ]
-        script = (
-            funciones
-            + ";const resultados=" + json.dumps(resultados) + ";"
-            + "console.log(JSON.stringify(resultados.map(spxEtiquetaFueraMuestra)));"
-        )
-        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        etiquetas = json.loads(resultado.stdout)
-        self.assertEqual(etiquetas, [
-            "1999: pendiente (2/10 ciclos)",
-            "2006: +$126 (10 ciclos)",
-            "2013: s/d",
-        ])
-        self.assertNotIn("10,896", etiquetas[0])
-        self.assertIn("spxEtiquetaFueraMuestra", source)
-        self.assertIn("ciclos<10", source)
-
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test UST daily compounding")
     def test_tasa_ust_se_capitaliza_sin_anticipar_observaciones_futuras(self):
         source = leer_fuente_actualizar()
         inicio = source.index("const SPX_FRICCION=")
@@ -705,47 +678,6 @@ class GananciasEficienciaTests(unittest.TestCase):
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test stable optimizer tie-breaking")
-    def test_desempate_prioriza_menos_ciclos_y_luego_centro(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function spxDesempatarCombinaciones(")
-        fin = source.index("function spxBuscarMejorCombinacion", inicio)
-        funcion = source[inicio:fin]
-        candidatos = [
-            {"compra": 20, "venta": 10, "diferencial": 10, "operaciones": 2},
-            {"compra": 40, "venta": 30, "diferencial": 10, "operaciones": 1},
-            {"compra": 60, "venta": 50, "diferencial": 10, "operaciones": 1},
-            {"compra": 80, "venta": 70, "diferencial": 10, "operaciones": 1},
-        ]
-        script = funcion + ";console.log(JSON.stringify(spxDesempatarCombinaciones(" + json.dumps(candidatos) + ")));"
-        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout)["compra"], 60)
-        self.assertEqual(json.loads(resultado.stdout)["venta"], 50)
-
-
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test out-of-sample position continuity")
-    def test_fuera_de_muestra_conserva_la_posicion_al_corte(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function spxSimularEstrategia(")
-        fin = source.index("function spxFmtPct", inicio)
-        funcion = source[inicio:fin]
-        script = (
-            "const SPX_FRICCION=0;"
-            + funcion
-            + ";const entrenamiento=spxSimularEstrategia([{tipo:'Venta',indice:1,date:'2020-01-01'}],"
-            + "{precios:[{date:'2020-01-01',value:100},{date:'2020-01-02',value:110}],"
-            + "indiceBonos:[1,1.01],inicioTasa:null},80,20);"
-            + "const prueba=spxSimularEstrategia([],"
-            + "{precios:[{date:'2020-01-02',value:110},{date:'2020-01-03',value:121}],"
-            + "indiceBonos:[1,1.02],inicioTasa:null},80,20,entrenamiento.estadoFinal);"
-            + "console.log(JSON.stringify({estado:entrenamiento.estadoFinal,diferencial:prueba.diferencial}));"
-        )
-        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        datos = json.loads(resultado.stdout)
-        self.assertEqual(datos["estado"], "BONO")
-        self.assertAlmostEqual(datos["diferencial"], 0.0, places=9)
-
-
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test pre-SPY net dividends")
     def test_reinvierte_dividendos_netos_65_por_ciento_una_vez_por_mes(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function spxPrecioBacktest(){")
@@ -822,86 +754,44 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertIn("0.65/12", source)
 
 
-    def test_optimo_busca_conjuntamente_brecha_semanas_y_umbral_de_variacion(self):
+
+    def test_ganancias_elimina_el_optimizador_y_sus_metricas(self):
         source = leer_fuente_actualizar()
-        self.assertIn("function spxCandidatosSemanas(maximo)", source)
-        self.assertIn("function spxOptimizarConjunto(", source)
-        self.assertIn("const nBase=spxCandidatosSemanas(maximo),umbralesBase=", source)
-        self.assertIn("spxSerieVariacionSemanas(n)", source)
-        self.assertIn("spxBuscarMejorCombinacion(serie,mercado,desde,hasta,incluirHasta,variacion,umbral,0.5)", source)
-        self.assertIn("variationThreshold:umbral", source)
-        self.assertIn("SPX_OOS=spxValidarFueraMuestra(precios,parametros.earningsMode)", source)
-        self.assertIn("spxOptimizarConjunto(serie,mercadoEntrenamiento,inicioMuestra,corte,false,maxSemanas,false)", source)
-        self.assertIn("rollingN:elegido.rollingN", source)
-        self.assertIn("variationThreshold:elegido.variationThreshold", source)
-        self.assertIn("function restaurarOptimoSPX(preferencia)", source)
-        self.assertIn("optimo:spxOptimoVigente()?{...SPX_OPTIMO_APLICADO}:null", source)
-        self.assertIn("function spxOptimoVigente()", source)
-        self.assertIn("version:9", source)
+        for elemento in (
+            'id="spxOptimo"', 'id="spxEfficiency"', "function optimizarParametrosSPX",
+            "function spxDesempatarCombinaciones", "SPX_OPTIMO_APLICADO", "SPX_OOS",
+            "renderSPXEfficiency", "rolling-threshold", "Referencia -3.4",
+            "Δ patrimonio vs. SPY", "Caída máxima · estrategia / SPY",
+            "Fuera de muestra · Δ patrimonio",
+        ):
+            self.assertNotIn(elemento, source)
+        self.assertIn("function spxUmbralVariacion(){return null;}", source)
+        self.assertIn("function spxSimularEstrategia(", source)
         self.assertIn("spxCrearSenalesCruce", source)
-        self.assertIn("spxDesempatarCombinaciones", source)
-        self.assertIn("const objetivo=x=>Number.isFinite(x.diferencialAcumulado)?x.diferencialAcumulado:x.diferencial", source)
-        self.assertIn("Number.isFinite(r.diferencialAcumulado)", source)
-        self.assertIn("diferencia absoluta de patrimonio final frente a comprar y mantener SPY", source)
-        self.assertIn("SPX_OPTIMO_APLICADO", source)
-        self.assertIn("actualizarEstadoOptimoSPX", source)
-        self.assertIn("limpiarOptimoSPX", source)
-        inicio_optimo=source.index("function optimizarParametrosSPX")
-        fin_optimo=source.index("function resizeSPX",inicio_optimo)
-        self.assertNotIn("brechaProjection", source[inicio_optimo:fin_optimo])
-        self.assertIn("const serieActiva=parametros.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[])", source)
-        self.assertIn("spxPrepararEventos('tbill3m',true,parametros.earningsMode)", source)
-        for corte in ("1999-12-31", "2006-12-31", "2013-12-31"):
-            self.assertIn(corte, source)
-        self.assertIn("spxPrepararMercado('tbill3m',precios)", source)
-        self.assertNotIn("MIN_OPERACIONES", source)
-        self.assertNotIn("diferencialMedio", source)
-        self.assertIn("<span>Δ patrimonio vs. SPY</span>", source)
-        self.assertIn("maxDrawdownEstrategia", source)
-        self.assertIn("diferencialAcumulado", source)
-        self.assertIn("spxFmtPatrimonio(delta)", source)
-        self.assertIn("SPX_OOS.map(spxEtiquetaFueraMuestra)", source)
-        self.assertIn("ciclos<10", source)
-        self.assertNotIn("Diferencial compuesto medio por operación", source)
-        self.assertNotIn("spxFechaMas12Meses", source)
-        self.assertNotIn("12 meses por episodio", source)
 
-
-    def test_ganancias_muestra_comparacion_compuesta_neta_de_friccion(self):
+    def test_variacion_semanal_usa_referencia_actual_y_no_filtra_senales(self):
         source = leer_fuente_actualizar()
-        self.assertIn('id="spxOptimo"', source)
-        self.assertIn('id="spxEfficiency"', source)
-        self.assertIn("Δ patrimonio vs. SPY", source)
-        self.assertIn("Capital inicial '+spxFmtCapital(r.capitalInicialUSD)", source)
-        self.assertIn("capitalFinalEstrategiaUSD:patrimonio*100", source)
-        self.assertIn("capitalFinalSPYUSD:referencia*100", source)
-        self.assertIn("Fuera de muestra · Δ patrimonio", source)
-        self.assertNotIn("Diferencia anualizada vs. SPY:", source)
-        self.assertIn("Caída máxima · estrategia / SPY", source)
-        self.assertIn("function spxFmtPct1", source)
-        self.assertIn("Muestra insuficiente: menos de 10 ciclos cerrados", source)
-        self.assertIn("deltaCagrPP", source)
-        self.assertIn("maxDrawdownEstrategia", source)
+        self.assertIn("uid:'rolling-bars'", source)
+        self.assertIn("uid:'rolling-current'", source)
+        self.assertIn("actual '+spxSigned(ultimo.value,0)", source)
+        self.assertIn("colorActual=ultimo.value>=0?'#45C17A':'#E7838D'", source)
+        self.assertIn("marker:{symbol:'square',color:colorActual,size:7}", source)
+        self.assertIn("line:{color:colorActual,width:1.8,dash:'dash'}", source)
+        self.assertIn("showlegend:false,legendgroup:'variacion'", source)
+        self.assertIn("showlegend:true,legendgroup:'variacion'", source)
+        self.assertIn("return Array.isArray(eventos)?eventos.slice():[]", source)
+        self.assertNotIn("rolling-threshold", source)
+
+    def test_ganancias_conserva_resumen_estadistico_y_simulacion_manual(self):
+        source = leer_fuente_actualizar()
+        self.assertIn("$('spxSummary').textContent='Precio '", source)
+        for etiqueta in ("P/G ", "E/P ", "Brecha ", "Percentil "):
+            self.assertIn(etiqueta, source)
+        self.assertIn("label:'Letra del Tesoro de EE. UU. a 3 meses'", source)
         self.assertIn("SPX_FRICCION", source)
-        self.assertIn("spxRetornosAnualizados", source)
-        self.assertIn("SPX ", source)
-        self.assertIn("Gan. ", source)
-        self.assertNotIn("0,1815% por cada compra y venta", source)
-        self.assertNotIn("SPY reinvierte dividendos netos al 65%", source)
-        self.assertNotIn("Diferencial compuesto medio por operación", source)
-        self.assertNotIn("Configuración', 'Compra", source)
-
-
-    def test_ganancias_encabezado_usa_retorno_total_del_backtest(self):
-        source = leer_fuente_actualizar()
-        inicio = source.index("function spxRetornosAnualizados")
-        fin = source.index("\nfunction renderSPXCoverage", inicio)
-        funcion = source[inicio:fin]
-        self.assertIn("spxPrecioBacktest().filter(dentro)", funcion)
-        self.assertIn("spxCagr(precios[0].value,precios[ip].value", funcion)
-        self.assertNotIn("SPX.price_series", funcion)
-        self.assertIn("S&P 500 total", source)
-
+        self.assertIn("spxPrepararMercado('tbill3m'", source)
+        self.assertIn("spxPrecioBacktest()", source)
+        self.assertIn("spxSimularEstrategia", source)
 
 
 class GananciaPasadaShillerTests(unittest.TestCase):
