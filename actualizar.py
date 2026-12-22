@@ -628,7 +628,7 @@ async def qqq_web(nav):
     try:
         pg.on("response", on_resp)
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
-        boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
+        boton = pg.get_by_text(re.compile(r"^\s*See all holdings\s*>?\s*$", re.I)).last
         try:
             await boton.scroll_into_view_if_needed(timeout=10000)
             await boton.click(timeout=15000)
