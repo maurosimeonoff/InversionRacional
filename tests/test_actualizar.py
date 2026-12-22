@@ -1580,31 +1580,56 @@ class ProcesamientoQqqTests(unittest.TestCase):
         api.assert_called_once()
         csv.assert_called_once()
 
-    def test_qqq_acepta_ultima_fecha_visible_de_invesco_a_cinco_ruedas(self):
+    def test_qqq_acepta_ultima_fecha_visible_de_invesco_a_dos_ruedas(self):
         tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
-        tabla_web.attrs["fecha_api"] = "2026-12-11"
-        tabla_web.attrs["fecha_web"] = "2026-12-11"
+        tabla_web.attrs["fecha_api"] = "2026-12-16"
+        tabla_web.attrs["fecha_web"] = "2026-12-16"
 
         async def web(_nav):
-            return tabla_web, "2026-12-11"
+            return tabla_web, "2026-12-16"
 
         async def run():
             return await app.qqq_total(object(), asyncio.get_running_loop())
 
         fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=("tabla api", "2026-12-12")
+            app, "qqq_api", return_value=("tabla api", "2026-12-16")
         ) as api, patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
-            app, "qqq_csv", return_value=("tabla csv", "2026-12-11")
+            app, "qqq_csv", return_value=("tabla csv", "2026-12-16")
         ) as csv:
             tabla, fecha = asyncio.run(run())
 
         self.assertIs(tabla, tabla_web)
-        self.assertEqual(fecha, "2026-12-11")
+        self.assertEqual(fecha, "2026-12-16")
         api.assert_called_once()
         csv.assert_called_once()
+
+
+    def test_qqq_rechaza_fecha_oficial_a_tres_ruedas(self):
+        tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
+        tabla_web.attrs["fecha_api"] = "2026-12-15"
+        tabla_web.attrs["fecha_web"] = "2026-12-15"
+
+        async def web(_nav):
+            return tabla_web, "2026-12-15"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", fecha_simulada), patch.object(
+            app, "qqq_api", return_value=("tabla api", "2026-12-15")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=("tabla csv", "2026-12-15")
+        ), patch.object(
+            app, "qqq_selenium", side_effect=RuntimeError("Chrome de prueba no disponible")
+        ):
+            with self.assertRaisesRegex(RuntimeError, "No se pudo obtener una tabla QQQ oficial vigente"):
+                asyncio.run(run())
 
 
     def test_qqq_rechaza_tabla_api_si_no_coincide_con_fecha_visible(self):
@@ -3852,7 +3877,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('cron: "45 21 * * *"', workflow)
         self.assertIn('cron: "15 3 * * *"', workflow)
         self.assertIn('cron: "15 9 * * *"', workflow)
-        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 5 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 2 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
@@ -5471,7 +5496,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         with open(app.__file__, encoding="utf-8") as archivo:
             source = archivo.read()
         self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=1)', source)
-        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=5)', source)
+        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=2)', source)
         self.assertIn('if raw.get("qqq") is None:', source)
         self.assertIn("No se publica el caché anterior", source)
         self.assertIn("SPY: rutas oficiales no disponibles o rechazadas:", source)
@@ -5479,7 +5504,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         ruta_workflow = os.path.join(os.path.dirname(app.__file__), ".github", "workflows", "actualizar.yml")
         with open(ruta_workflow, encoding="utf-8") as archivo:
             workflow = archivo.read()
-        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 5 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 2 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
 
     def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")

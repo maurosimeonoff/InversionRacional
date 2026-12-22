@@ -893,7 +893,7 @@ async def qqq_total(nav, loop):
             continue
         try:
             tabla, fecha = respuesta
-            validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=5)
+            validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=2)
             if nombre == "All Holdings · web oficial" and tabla is None:
                 fechas_web.append(fecha)
                 continue
@@ -905,7 +905,7 @@ async def qqq_total(nav, loop):
     if not validos:
         try:
             tabla, fecha = await loop.run_in_executor(None, qqq_selenium)
-            validar_vigencia_holdings(fecha, "QQQ · Chrome", max_sesiones=5)
+            validar_vigencia_holdings(fecha, "QQQ · Chrome", max_sesiones=2)
             validos.append((fecha, tabla, "Chrome · respaldo"))
         except Exception as exc:
             errores.append(f"Chrome: {type(exc).__name__}: {exc}")
@@ -949,7 +949,7 @@ async def qqq_total(nav, loop):
     if not coincidentes:
         try:
             tabla_chrome, fecha_chrome = await loop.run_in_executor(None, qqq_selenium)
-            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo", max_sesiones=5)
+            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo", max_sesiones=2)
             if fecha_chrome == fecha_objetivo:
                 coincidentes.append((fecha_chrome, tabla_chrome, "Chrome · respaldo con fecha coincidente"))
             else:
