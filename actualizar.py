@@ -2801,8 +2801,8 @@ def extraer_acciones_brk(texto):
     if not m:
         raise RuntimeError("Berkshire: el 10-Q no informa la fecha y cantidad de acciones A y B.")
     bloque = m.group(2)
-    ma = re.search(r"Class\s+A\s*(?:\|\s*)?([\d,]+)\s+shares", bloque, re.I)
-    mb = re.search(r"Class\s+B\s*(?:\|\s*)?([\d,]+)\s+shares", bloque, re.I)
+    ma = re.search(r"Class\s+A(?:\s+common\s+stock)?\s*(?:[|—–-]\s*)?([\d,]+)\s+shares", bloque, re.I)
+    mb = re.search(r"Class\s+B(?:\s+common\s+stock)?\s*(?:[|—–-]\s*)?([\d,]+)\s+shares", bloque, re.I)
     if not ma or not mb:
         raise RuntimeError("Berkshire: no se pudieron leer las cantidades en circulación de Clase A y B.")
     acciones_a = int(ma.group(1).replace(",", ""))
