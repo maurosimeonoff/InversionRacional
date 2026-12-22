@@ -958,8 +958,8 @@ async def qqq_total(nav, loop):
         fuentes_fecha = ", ".join(f"{nombre}={dia}" for dia, _, nombre in validos)
         raise RuntimeError(
             f"Invesco muestra holdings al {fecha_objetivo}, pero no se obtuvo una tabla completa "
-            f"con esa misma fecha. Fuentes: {fuentes_fecha or 'ninguna'}. "
-            + " | ".join(errores[-6:])
+            f"con esa misma fecha. Se rechaza mezclar fechas. "
+            f"Fuentes: {fuentes_fecha or 'ninguna'}. " + " | ".join(errores[-6:])
         )
 
     # Preferir la tabla capturada desde All Holdings; API directa/CSV son respaldo
@@ -2819,19 +2819,14 @@ def extraer_acciones_brk(texto):
 def validar_balance_brk(balance):
     if not isinstance(balance,dict):
         raise RuntimeError("BRK: falta el balance oficial; CNBC no se utiliza como fuente de efectivo.")
-    requeridos=("fecha","efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto","fuente",
-                "fecha_acciones","acciones_clase_a","acciones_clase_b")
+    requeridos=("fecha","efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto","fuente")
     if any(k not in balance for k in requeridos):
-        raise RuntimeError("BRK: el balance o la cantidad oficial de acciones A/B está incompleto.")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance.get("fecha",""))) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance.get("fecha_acciones",""))):
-        raise RuntimeError("BRK: fecha del balance o de acciones inválida.")
-    numeros=[float(balance[k]) for k in ("efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto")]
+        raise RuntimeError("BRK: el balance oficial está incompleto.")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance.get("fecha",""))):
+        raise RuntimeError("BRK: fecha del balance oficial inválida.")
+    numeros=[float(balance[k]) for k in requeridos[1:7]]
     if not np.isfinite(numeros).all() or min(numeros)<0:
         raise RuntimeError("BRK: importes del balance oficial no finitos o negativos.")
-    if int(balance["acciones_clase_a"]) <= 0 or int(balance["acciones_clase_b"]) <= 0:
-        raise RuntimeError("BRK: cantidad de acciones A/B inválida.")
-    if datetime.strptime(balance["fecha_acciones"], "%Y-%m-%d").date() > AHORA.date():
-        raise RuntimeError("BRK: la fecha de acciones informada es futura.")
     esperado_bruto=float(balance["efectivo_insurance"])+float(balance["tbills"])+float(balance["efectivo_rail"])
     esperado_neto=float(balance["efectivo_insurance"])+float(balance["tbills"])-float(balance["tbills_pendientes"])
     if (not np.isclose(float(balance["cash_bruto"]),esperado_bruto,atol=1,rtol=0)
@@ -2842,9 +2837,26 @@ def validar_balance_brk(balance):
     return balance
 
 
+def validar_acciones_brk(balance):
+    """Exige la cantidad A/B del 10-Q para el control de capitalización, no para parsear CNBC."""
+    if not isinstance(balance, dict):
+        raise RuntimeError("BRK: falta el balance oficial para validar acciones A/B.")
+    requeridos=("fecha_acciones","acciones_clase_a","acciones_clase_b")
+    if any(k not in balance for k in requeridos):
+        raise RuntimeError("BRK: el 10-Q oficial no contiene fecha y acciones Clase A/B.")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance["fecha_acciones"])):
+        raise RuntimeError("BRK: fecha de acciones A/B inválida.")
+    if int(balance["acciones_clase_a"]) <= 0 or int(balance["acciones_clase_b"]) <= 0:
+        raise RuntimeError("BRK: cantidad de acciones A/B inválida.")
+    if datetime.strptime(balance["fecha_acciones"], "%Y-%m-%d").date() > AHORA.date():
+        raise RuntimeError("BRK: la fecha de acciones informada es futura.")
+    return balance
+
+
+
 def controlar_capitalizacion_brk(balance, precio_a, precio_b, fecha_a, fecha_b, fecha_cierre, cap_cnbc, tolerancia=0.5):
     """Contrasta capitalización CNBC con acciones Clase A + B × sus cierres independientes."""
-    balance = validar_balance_brk(balance)
+    balance = validar_acciones_brk(validar_balance_brk(balance))
     referencia = ult_cierre()
     if not (fecha_a == fecha_b == fecha_cierre == referencia):
         raise RuntimeError(
@@ -5812,7 +5824,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. Las fechas de SPY, QQQ, acciones de BRK, efectivo y capitalización pueden diferir.</li><li><b>SPY:</b> se acepta el archivo Daily completo solo cuando su fecha coincide con la fecha de Fund Top Holdings de la página oficial y sus diez mayores pesos concilian con una tolerancia de 0,05 puntos porcentuales. La fecha de cotización o del NAV no reemplaza la fecha de las posiciones.</li><li><b>QQQ:</b> se acepta una tabla completa solo si su fecha efectiva coincide con la fecha visible de All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador antes de rechazar la publicación.</li><li>Las acciones de BRK incluidas dentro de SPY se sustituyen por la composición de Berkshire para evitar contarlas dos veces. Las posiciones públicas de BRK se valorizan con los precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas por CNBC, con contraste de cantidades oficiales para las posiciones japonesas. El efectivo neto se toma del último balance trimestral oficial. La capitalización de CNBC se concilia contra las acciones Clase A y B del último 10-Q multiplicadas por sus cierres del mismo día; el desvío máximo admitido es 0,50%. Privados se calcula por diferencia entre esa capitalización bursátil, el valor de mercado de las posiciones públicas y el efectivo neto. Es el valor de mercado implícito del conjunto de negocios no cotizados, no una tasación individual de cada subsidiaria. **Pesos SPY:** se conservan los pesos publicados y no se reescalan. Las pequeñas diferencias técnicas de suma dentro de la tolerancia no se presentan como posiciones ni contaminan el gráfico de Ponderación; los desvíos mayores rechazan la fuente.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con datos CNBC del último cierre; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
