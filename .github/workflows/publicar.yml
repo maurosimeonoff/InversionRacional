@@ -103,7 +103,7 @@ jobs:
         if: inputs.completa == true
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
       - name: Conservar el sitio validado
-        if: success() && github.event_name == 'push'
+        if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sitio-validado-${{ steps.origen.outputs.sha }}
@@ -113,6 +113,7 @@ jobs:
             docs/ultima_publicacion.json.gz
             docs/buffett_citas.json
             docs/ganancias_sp500_auditoria.csv
+            artifacts/visual/**
             data/sp500_forward_eps_full.csv
             data/sp500_forward_eps_integrado.csv
             data/sp500_price_monthly.csv
