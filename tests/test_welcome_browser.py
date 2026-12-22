@@ -544,7 +544,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         const r=e.getBoundingClientRect();
                         return {text:e.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom};
                     });
-                    const longLabel=trace.node.label.find(x=>x.includes('Seguros corporativos y otros'));
+                    const longLabel=trace.node.label.find(x=>x==='Seguros corporativos y otros');
                     const sourceLabel=trace.node.customdata.find(x=>x?.[0]==='Seguros, corporativo y otros');
                     const outside=labels.filter(x=>
                         x.left<box.left+2 || x.right>box.right-2 ||
@@ -565,7 +565,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(metricas["scrollWidth"], metricas["viewportWidth"] + 1, metricas)
                 self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
                 self.assertEqual(metricas["outside"], [], metricas)
-                self.assertIn("Seguros corporativos y otros", metricas["longLabel"], metricas)
+                self.assertEqual(metricas["longLabel"], "Seguros corporativos y otros", metricas)
+                self.assertIn("Seguros corporativos y otros", [x["text"] for x in metricas["labels"]], metricas)
                 self.assertIsNotNone(metricas["sourceLabel"], metricas)
                 self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
                 self.assertEqual(metricas["background"], "rgb(14, 11, 20)")
