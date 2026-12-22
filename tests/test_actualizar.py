@@ -459,10 +459,15 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertLessEqual(datos["sectorChars"], 18)
 
 
-    def test_consolidado_no_cambia_de_nivel_automaticamente(self):
-        self.assertNotIn("programarCambioAutomaticoConsolidado", self.source)
-        self.assertNotIn("consolidadoAutoTimer", self.source)
-        self.assertIn("seleccionarNivelConsolidado(nivel)", self.source)
+    def test_consolidado_pasa_a_sector_siete_segundos_despues_de_la_bienvenida(self):
+        self.assertIn("consolidadoAutoTimer", self.source)
+        self.assertIn("},7000);", self.source)
+        self.assertIn("if(tab===1&&vistaConsolidado==='macro'&&!sectorDrill&&!industryDrill)", self.source)
+        self.assertIn("if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}", self.source)
+        self.assertIn("seleccionarNivelConsolidado('sector')", self.source)
+
+    def test_industria_usa_singular_cuando_hay_una_empresa_destacada(self):
+        self.assertIn("principales.length===1?'empresa destacada':'empresas destacadas'", self.source)
 
 
 class GananciasEficienciaTests(unittest.TestCase):
