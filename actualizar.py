@@ -457,34 +457,73 @@ async def contexto(nav):
     return c
 
 def fecha_qqq_publicada(texto):
-    """Lee y concilia las dos fechas efectivas que Invesco publica en la landing y All Holdings."""
+    """Lee y concilia las fechas visibles de la landing y All QQQ Holdings."""
     texto = " ".join(str(texto or "").split())
-    patron_fecha = r"(\d{1,2}/\d{1,2}/\d{2,4}|[A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})"
+    patron_fecha = r"(\d{1,2}/\d{1,2}/\d{2,4}|[A-Za-záéíóúñ]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})"
     patrones = {
         "landing": r"\bInvesco\s+QQQ\s+holdings\s+as\s+of\s*:?\s*" + patron_fecha,
         "tabla": r"\bAll\s+QQQ\s+holdings\s+as\s+of\s*:?\s*" + patron_fecha,
     }
     formatos = ("%m/%d/%Y", "%m/%d/%y", "%B %d, %Y", "%B %d %Y",
                 "%b %d, %Y", "%b %d %Y", "%Y-%m-%d")
+    meses_es = {
+        "enero": 1, "ene": 1,
+        "febrero": 2, "feb": 2,
+        "marzo": 3, "mar": 3,
+        "abril": 4, "abr": 4,
+        "mayo": 5, "may": 5,
+        "junio": 6, "jun": 6,
+        "julio": 7, "jul": 7,
+        "agosto": 8, "ago": 8,
+        "septiembre": 9, "setiembre": 9, "sep": 9, "set": 9,
+        "octubre": 10, "oct": 10,
+        "noviembre": 11, "nov": 11,
+        "diciembre": 12, "dic": 12,
+    }
+
+    def parsear_fecha(valor):
+        valor = str(valor or "").strip()
+        for formato in formatos:
+            try:
+                return datetime.strptime(valor, formato).strftime("%Y-%m-%d")
+            except ValueError:
+                continue
+
+        # La localización del navegador puede traducir el mes aunque la página sea /en/.
+        m = re.fullmatch(r"([A-Za-záéíóúñ]+)\s+(\d{1,2}),?\s+(\d{4})", valor, re.I)
+        if m:
+            mes = meses_es.get(m.group(1).casefold().replace(".", ""))
+            if mes:
+                try:
+                    return datetime(int(m.group(3)), mes, int(m.group(2))).strftime("%Y-%m-%d")
+                except ValueError:
+                    pass
+
+        # Invesco US publica normalmente MM/DD/YYYY; aceptar DD/MM/YYYY solo
+        # cuando el primer campo > 12 y el orden queda inequívoco.
+        m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", valor)
+        if m and int(m.group(1)) > 12:
+            for formato in ("%d/%m/%Y", "%d/%m/%y"):
+                try:
+                    return datetime.strptime(valor, formato).strftime("%Y-%m-%d")
+                except ValueError:
+                    continue
+        return None
+
     fechas = {}
     for nombre, patron in patrones.items():
         coincidencia = re.search(patron, texto, re.I)
-        if not coincidencia:
-            continue
-        valor = coincidencia.group(1)
-        for formato in formatos:
-            try:
-                fechas[nombre] = datetime.strptime(valor, formato).strftime("%Y-%m-%d")
-                break
-            except ValueError:
-                continue
+        if coincidencia:
+            fecha = parsear_fecha(coincidencia.group(1))
+            if fecha:
+                fechas[nombre] = fecha
+
     if "landing" in fechas and "tabla" in fechas and fechas["landing"] != fechas["tabla"]:
         raise RuntimeError(
             "Invesco publica fechas diferentes en la landing y All Holdings: "
             f"{fechas['landing']} frente a {fechas['tabla']}."
         )
     return fechas.get("tabla") or fechas.get("landing")
-
 
 def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
     """Reconstruye posiciones desde las filas visibles de All QQQ Holdings; API solo aporta identificadores."""
@@ -1026,8 +1065,8 @@ def qqq_selenium():  # último respaldo: navegador real y lectura de All Holding
 
 
 async def qqq_total(nav, loop):
-    # API, All Holdings y CSV son rutas oficiales independientes. Se consultan
-    # en cada ejecución y se elige la tabla con la fecha efectiva más reciente.
+    # API, landing/All Holdings y CSV se consultan en paralelo. La fecha
+    # que manda siempre es la visible en Invesco, nunca effectiveDate aislada.
     tareas = (
         ("API oficial directa", loop.run_in_executor(None, qqq_api)),
         ("All Holdings · web oficial", qqq_web(nav)),
@@ -1049,42 +1088,45 @@ async def qqq_total(nav, loop):
         except Exception as exc:
             errores.append(f"{nombre}: {type(exc).__name__}: {exc}")
 
-    # Chrome queda como respaldo si fallan las tres rutas oficiales habituales.
-    if not validos:
-        try:
-            tabla, fecha = await loop.run_in_executor(None, qqq_selenium)
-            validar_vigencia_holdings(fecha, "QQQ · Chrome", max_sesiones=2)
-            validos.append((fecha, tabla, "Chrome · respaldo"))
-        except Exception as exc:
-            errores.append(f"Chrome: {type(exc).__name__}: {exc}")
-
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
 
-    # La fecha visible en la web es el patrón de verdad. Si API/CSV llegan atrasados,
-    # se consulta también el navegador real antes de declarar que la tabla del día no existe.
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
         fecha_web, tabla_web, _ = web
         fecha_visible_web = tabla_web.attrs.get("fecha_web") if hasattr(tabla_web, "attrs") else None
         fecha_api_web = tabla_web.attrs.get("fecha_api") if hasattr(tabla_web, "attrs") else None
         if not fecha_visible_web:
-            raise RuntimeError(
-                "La página de Invesco no expuso una fecha visible de holdings; "
-                "no se sustituye por effectiveDate de la API."
-            )
-        if fecha_api_web != fecha_visible_web:
-            errores.append(
-                f"All Holdings web: fecha visible {fecha_visible_web}, API asociada {fecha_api_web}; respuesta no coincidente."
-            )
-        fecha_objetivo = fecha_visible_web
+            errores.append("All Holdings web devolvió una tabla sin fecha visible verificable.")
+            fecha_objetivo = None
+        else:
+            fecha_objetivo = fecha_visible_web
+            if fecha_api_web != fecha_visible_web:
+                errores.append(
+                    f"All Holdings web: fecha visible {fecha_visible_web}, API asociada {fecha_api_web}; "
+                    "la tabla visible prevalece."
+                )
     elif fechas_web:
         fecha_objetivo = max(fechas_web)
     else:
-        raise RuntimeError(
-            "No se pudo leer la fecha visible de holdings en Invesco; no se publica QQQ "
-            "con una fecha sustituida por la API."
-        )
+        fecha_objetivo = None
+
+    # Si Playwright no pudo leer la fecha visible, abrir Chrome real como respaldo.
+    # Esto evita rechazar la actualización antes de intentar la segunda lectura del mismo sitio.
+    tabla_chrome = None
+    fecha_chrome = None
+    if fecha_objetivo is None:
+        try:
+            tabla_chrome, fecha_chrome = await loop.run_in_executor(None, qqq_selenium)
+            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo", max_sesiones=2)
+            fecha_objetivo = fecha_chrome
+            validos.append((fecha_chrome, tabla_chrome, "Chrome · respaldo con fecha visible"))
+        except Exception as exc:
+            errores.append(f"Chrome no pudo confirmar la fecha visible de Invesco: {type(exc).__name__}: {exc}")
+            raise RuntimeError(
+                "No se pudo leer una fecha visible verificable en Invesco ni en el respaldo Chrome; "
+                "no se usa la fecha de API/CSV como sustituto. " + " | ".join(errores[-8:])
+            )
 
     coincidentes = [
         x for x in validos
@@ -1095,7 +1137,10 @@ async def qqq_total(nav, loop):
                  and (x[1].attrs.get("tabla_visible_invesco") is True
                       or x[1].attrs.get("fecha_api") == fecha_objetivo)))
     ]
-    if not coincidentes:
+
+    # Si la web mostró la fecha pero no la tabla completa, Chrome intenta leer
+    # las filas HTML visibles y no se limita a devolver los metadatos de la API.
+    if not coincidentes and tabla_chrome is None:
         try:
             tabla_chrome, fecha_chrome = await loop.run_in_executor(None, qqq_selenium)
             validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo", max_sesiones=2)
@@ -1103,7 +1148,7 @@ async def qqq_total(nav, loop):
                 coincidentes.append((fecha_chrome, tabla_chrome, "Chrome · respaldo con fecha coincidente"))
             else:
                 errores.append(
-                    f"Chrome: tabla completa al {fecha_chrome}, pero la web visible informa {fecha_objetivo}."
+                    f"Chrome: tabla completa al {fecha_chrome}, pero Invesco informa {fecha_objetivo}."
                 )
         except Exception as exc:
             errores.append(f"Chrome tras discrepancia de fecha: {type(exc).__name__}: {exc}")
@@ -1113,17 +1158,17 @@ async def qqq_total(nav, loop):
         raise RuntimeError(
             f"Invesco muestra holdings al {fecha_objetivo}, pero no se obtuvo una tabla completa "
             f"con esa misma fecha. Se rechaza mezclar fechas. "
-            f"Fuentes: {fuentes_fecha or 'ninguna'}. " + " | ".join(errores[-6:])
+            f"Fuentes: {fuentes_fecha or 'ninguna'}. " + " | ".join(errores[-8:])
         )
 
-    # Preferir la tabla capturada desde All Holdings; API directa/CSV son respaldo
-    # solo si demuestran exactamente el mismo effectiveDate que la página.
     coincidentes.sort(key=lambda x: (
         0 if x[2] == "All Holdings · web oficial"
              and getattr(x[1], "attrs", {}).get("tabla_visible_invesco") is True else
-        1 if x[2] == "All Holdings · web oficial" else
-        2 if x[2] == "API oficial directa" else
-        3 if x[2] == "CSV oficial" else 4
+        1 if x[2] == "Chrome · respaldo con fecha visible"
+             and getattr(x[1], "attrs", {}).get("tabla_visible_invesco") is True else
+        2 if x[2] == "All Holdings · web oficial" else
+        3 if x[2] == "API oficial directa" else
+        4 if x[2] == "CSV oficial" else 5
     ))
     fecha, tabla, fuente = coincidentes[0]
     if fecha != fecha_objetivo:
@@ -1136,7 +1181,6 @@ async def qqq_total(nav, loop):
     if errores:
         print("QQQ: fuentes oficiales no disponibles o rechazadas: " + " | ".join(errores))
     return tabla, fecha
-
 def bajar_resultados_brk():
     informes = "https://www.berkshirehathaway.com/reports.html"
     sesion = requests.Session()
