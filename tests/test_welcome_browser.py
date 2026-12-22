@@ -373,7 +373,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {retorno: fila?.cells[1]?.textContent.trim(), rango: document.getElementById('cs')?.textContent || ''};
         }""")
         self.assertTrue(tabla_corta["retorno"] not in (None, "-"), tabla_corta)
-        self.assertRegex(tabla_corta["rango"], r"^\d{2}/\d{2}/\d{4}–\d{2}/\d{2}/\d{4}$")
+        self.assertRegex(tabla_corta["rango"], r"^\d{2}/\d{2}/\d{4} a \d{2}/\d{2}/\d{4} · \d+\.\d años$")
         page.locator("#trainPct").evaluate("""el => {
             el.value = '70';
             el.dispatchEvent(new Event('input', {bubbles:true}));
