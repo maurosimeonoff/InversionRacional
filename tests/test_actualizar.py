@@ -5769,7 +5769,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_serie_vix_se_limita_a_ruedas_con_precio_sp500(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function volSerieAlineada(){")
-        fin = source.index("\\nfunction volMuestrasPorHorizonte()", inicio)
+        fin = source.index("\nfunction volMuestrasPorHorizonte()", inicio)
         funcion = source[inicio:fin]
         script = (
             "const VOL={series:{vix:["
@@ -5785,7 +5785,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_tabla_unica_ubica_acumulado_al_final_y_total_ultimo(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function volActualizarTablaPrincipal(){")
-        fin = source.index("\\nfunction volDibujarDiferencial", inicio)
+        fin = source.index("\nfunction volDibujarDiferencial", inicio)
         tabla = source[inicio:fin]
         self.assertIn("const acumuladoPct=Number(g.short.slice(1))*10", tabla)
         self.assertIn("'<th>Acum.</th></tr></thead>'", tabla)
