@@ -80,6 +80,7 @@ jobs:
           # Smoke focalizado: Consolidado, Ponderación, Privados y Ganancias.
           python -m unittest -v \
             $T.test_cartera_14_pulgadas_mantiene_jerarquia_y_barras_visibles \
+            $T.test_selectores_cartera_integran_porcentaje_y_colores_sin_desbordamiento_en_14_y_22 \
             $T.test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente \
             $T.test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle \
             $T.test_cartera_14_y_22_pulgadas_conserva_proporcion_y_graficos_visibles \
