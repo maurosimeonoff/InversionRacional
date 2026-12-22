@@ -1666,7 +1666,6 @@ class TestWelcomeBrowser(unittest.TestCase):
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[];
             const mediana=t.find(x=>x.uid==='percentile-median');
-            const eff=document.getElementById('spxEfficiency');
             const controls=document.querySelector('#p6 .spx-controls');
             const chart=g.getBoundingClientRect();
             const box=e=>{const r=e?.getBoundingClientRect(),c=e&&getComputedStyle(e);return r?{height:r.height,top:r.top,bottom:r.bottom,display:c.display,heightCss:c.height,flex:c.flex}:null;};
@@ -1681,8 +1680,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 estadisticosOcultos:getComputedStyle(document.getElementById('spxStatsToggle')).display==='none',
                 proyeccion:document.getElementById('spxShowProjection')?.value??null,
                 proyeccionVisible:t.some(x=>x.uid==='brecha-projection'),
-                tarjetas:[...eff.children].filter(x=>!x.classList.contains('eff-note')).length,
-                tarjetasAntes:eff.getBoundingClientRect().top<controls.getBoundingClientRect().top,
+                optimizerPanel:!!document.getElementById('spxEfficiency'),
+                optimizerButton:!!document.getElementById('spxOptimo'),
                 controlesAntes:controls.getBoundingClientRect().top<chart.top,
                 altoGrafico:chart.height,
                 ejeDerecho:g._fullLayout.yaxis2?.overlaying==='y'&&g._fullLayout.yaxis2?.side==='right'
@@ -1696,8 +1695,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["ventanaOculta"] and datos["estadisticosOcultos"],datos)
         self.assertIsNone(datos["proyeccion"],datos)
         self.assertTrue(datos["proyeccionVisible"],datos)
-        self.assertEqual(datos["tarjetas"],4,datos)
-        self.assertTrue(datos["tarjetasAntes"] and datos["controlesAntes"],datos)
+        self.assertFalse(datos["optimizerPanel"],datos)
+        self.assertFalse(datos["optimizerButton"],datos)
+        self.assertTrue(datos["controlesAntes"],datos)
         self.assertGreater(datos["altoGrafico"],250,datos)
         self.assertTrue(datos["ejeDerecho"],datos)
 
