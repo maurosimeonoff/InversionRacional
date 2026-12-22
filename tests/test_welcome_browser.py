@@ -534,8 +534,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
         self.assertGreaterEqual(datos["labelSize"],11)
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F0E6FA")
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F1ECF6")
 
 
     def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
@@ -551,7 +551,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2,
                     m:{l:gd._fullLayout.margin.l,r:gd._fullLayout.margin.r,t:gd._fullLayout.margin.t,b:gd._fullLayout.margin.b}};
             }""")
-        def labels():return page.evaluate("() => document.getElementById('g3').data[0].labels")
+        def labels():return page.evaluate("() => {const t=document.getElementById('g3').data[0];return t.labels||t.customdata?.map(x=>x?.[2])||t.x}")
         def stable(ref,where):
             now=center()
             self.assertIsNotNone(now,where)
@@ -561,14 +561,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#drillBack").count(),0)
         ref=center()
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología')",timeout=5000)
-        stable(ref,"Sector")
-        before=labels()
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].type"),"bar")
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').layout.xaxis.tickangle"),-90)
         sector=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),names=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
-            const label=gd.data[0].labels.find(x=>names.includes(x));if(!label||!gd.__finClickAction)throw new Error('Sector no seleccionable');gd.__finClickAction({label});return label;
+            const gd=document.getElementById('g3'),indice=gd.data[0].customdata?.findIndex(x=>x?.[2]==='Tecnología')??-1;
+            const label=indice>=0?gd.data[0].customdata[indice][2]:null;
+            if(!label||!gd.__finClickAction)throw new Error('Sector no seleccionable');
+            gd.__finClickAction({customdata:gd.data[0].customdata[indice],x:gd.data[0].x[indice]});return label;
         }""")
-        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='pie' && document.getElementById('g3')?.data?.[0]?.labels?.length>0",timeout=5000)
         self.assertEqual(page.locator("#consolidadoSector").get_attribute("aria-pressed"),"true")
         stable(ref,f"industrias de {sector}")
         before=labels()
