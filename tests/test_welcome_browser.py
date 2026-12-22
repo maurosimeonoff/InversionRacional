@@ -555,6 +555,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                         width:box.width,height:box.height,
                         scrollWidth:document.documentElement.scrollWidth,
                         viewportWidth:document.documentElement.clientWidth,
+                        scrollHeight:document.documentElement.scrollHeight,
+                        viewportHeight:document.documentElement.clientHeight,
                         labels,outside,longLabel,sourceLabel,formatted,hovertemplate:trace.node.hovertemplate,
                         chartHeight:flow._fullLayout.height,
                         background:getComputedStyle(flow).backgroundColor
@@ -564,6 +566,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreaterEqual(metricas["height"], 420, metricas)
                 self.assertLessEqual(metricas["height"], 780, metricas)
                 self.assertLessEqual(metricas["scrollWidth"], metricas["viewportWidth"] + 1, metricas)
+                self.assertLessEqual(metricas["scrollHeight"], metricas["viewportHeight"] + 1, metricas)
                 self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
                 self.assertEqual(metricas["outside"], [], metricas)
                 self.assertEqual(metricas["longLabel"], "Seguros corporativos y otros", metricas)
