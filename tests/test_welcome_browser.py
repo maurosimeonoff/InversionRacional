@@ -1806,7 +1806,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 refY:ref?.y,refColor:ref?.line?.color,refDash:ref?.line?.dash,refLegend:ref?.showlegend,refHover:ref?.hoverinfo,
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
                 domain:l.xaxis?.domain,positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
-                tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text};
+                tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
+                axisTicks:[l.yaxis?.nticks,l.yaxis2?.nticks,l.yaxis5?.nticks,l.yaxis4?.tickvals?.length]};
         }""")
         self.assertGreater(datos["bars"],1000,datos)
         self.assertTrue(datos["first"].startswith("1980"),datos)
@@ -1825,6 +1826,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["suffix"],"%",datos)
         self.assertAlmostEqual(datos["domain"][1],0.84,places=3,msg=str(datos))
         self.assertEqual(datos["positions"],[0.86,0.92,0.98],datos)
+        self.assertEqual(len(set(datos["axisTicks"])),1,datos)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
         self.assertEqual(page.locator("#spxRollingToggle").count(),0)
         self.assertIn("Semanas",page.locator("#spxRollingN").evaluate("(el)=>el.parentElement.innerText"))
@@ -1873,7 +1875,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         establecer.click()
         page.wait_for_function("() => document.getElementById('spxEstablecer')?.textContent === 'Establecido'",timeout=5000)
         guardada=page.evaluate("() => JSON.parse(localStorage.getItem('ir_ganancias_preferencia_v2'))")
-        self.assertEqual(guardada["version"],9)
+        self.assertEqual(guardada["version"],10)
         self.assertEqual(guardada["rollingN"],20)
         self.assertNotIn("rollingEnabled",guardada)
         self.assertEqual(guardada["buyThreshold"],1.3)
