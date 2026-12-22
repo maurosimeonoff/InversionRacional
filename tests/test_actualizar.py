@@ -5575,6 +5575,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn("font:{size:12}", diferencial)
         self.assertIn("font:{size:12}", vix)
         self.assertIn("#w #p8 #volMainTable th,#w #p8 #volMainTable td", source)
+        self.assertIn("#w #p8 #volMainTable small{font-size:10px}", source)
         self.assertIn("font-size:11px", source[source.index("#w #p8 .vol-toolbar{"):source.index("</style>")])
         self.assertIn("#w #p8 .vol-footnote", source)
 
