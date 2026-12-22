@@ -328,7 +328,12 @@ def extraer_top_holdings_spy(texto, tablas):
             break
     if not pesos or len(pesos) != 10:
         raise RuntimeError("State Street: no se pudieron leer los diez pesos de Fund Top Holdings.")
-    return {"fecha": fecha, "pesos": pesos}
+    nav_match = re.search(
+        r"\bNAV\b.{0,320}?\bas of\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})",
+        str(texto or ""), re.I | re.S,
+    )
+    nav_fecha = iso(nav_match.group(1)) if nav_match else None
+    return {"fecha": fecha, "pesos": pesos, "nav_fecha": nav_fecha}
 
 
 def validar_top_holdings_spy(datos, pagina):
@@ -5824,7 +5829,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con datos CNBC del último cierre; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -12247,6 +12252,9 @@ async def construir():
     S = proc_spy(raw["spy"])
     spy_diferencia_top10 = validar_top_holdings_spy(S, raw.get("spy_web"))
     S["pagina_efectiva"] = raw["spy_web"]["fecha"]
+    S["nav_fecha"] = raw["spy_web"].get("nav_fecha")
+    if not S["nav_fecha"]:
+        raise RuntimeError("SPY: la página oficial no informa la fecha efectiva del NAV.")
     S["top10_diferencia"] = spy_diferencia_top10
     print(
         f"SPY: XLSX Daily y Fund Top Holdings de State Street concilian al {S['fecha']}; "
@@ -12312,7 +12320,8 @@ async def construir():
         f"Acciones informadas al {dmy(cap_ctrl['fecha_acciones'])}; cierres A y B al {dmy(cap_ctrl['fecha_cierre'])}."
     )
     fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4),
-                   f"Daily completo; Top 10 de la página oficial conciliado en fecha y pesos "
+                   f"Posiciones del fondo al {dmy(S['fecha'])}; NAV al {dmy(S['nav_fecha'])}. "
+                   f"Daily completo y Top 10 oficial conciliados "
                    f"(diferencia máx. {S['top10_diferencia']:.3f} puntos)") +
               fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4),
                    "Última captura oficial validada; se reintenta en cada actualización" if Q.get("respaldo_error") else "Fecha efectiva informada por la fuente") +
@@ -12400,6 +12409,7 @@ async def construir():
     fuentes = {
         "spy_efectiva": S.get("fecha"),
         "spy_web_efectiva": S.get("pagina_efectiva"),
+        "spy_nav_efectiva": S.get("nav_fecha"),
         "qqq_efectiva": Q.get("fecha"),
         "brk_13f": B.get("f13"),
         "brk_13f_presentacion": B.get("f13p"),
