@@ -2374,6 +2374,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 }:null,
                 condiciones:condiciones.map(r=>r.cells[0]?.textContent.trim()),
                 barras:barras?.x?.length||0,labelsBarras:barras?.x||[],
+                puntosVIX:document.getElementById('volChart')._fullData?.[0]?.x?.length||0,
+                puntosSPX:document.getElementById('volChart')._fullData?.[1]?.x?.length||0,
                 anchoVix:document.querySelector('#volMainTable thead th:nth-child(2)').getBoundingClientRect().width,
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height,
@@ -2402,6 +2404,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["condiciones"],["VIX ≥ 17","VIX < 17"],datos)
         self.assertEqual(datos["barras"],10,datos)
         self.assertEqual(datos["labelsBarras"],[f"D{i}" for i in range(1,11)],datos)
+        self.assertGreater(datos["puntosVIX"],0,datos)
+        self.assertEqual(datos["puntosVIX"],datos["puntosSPX"],datos)
         self.assertLessEqual(datos["anchoVix"],42.5,datos)
         self.assertLessEqual(datos["overflow"],1,datos)
         self.assertGreaterEqual(datos["alturaGrafico"],120,datos)
