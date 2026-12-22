@@ -1919,6 +1919,13 @@ class ProcesamientoQqqTests(unittest.TestCase):
             "2026-12-20",
         )
         self.assertEqual(
+            app.fechas_qqq_publicadas(
+                "Invesco QQQ holdings as of diciembre 20, 2026. "
+                "All QQQ holdings as of 12/20/2026."
+            ),
+            {"landing": "2026-12-20", "tabla": "2026-12-20"},
+        )
+        self.assertEqual(
             app.fecha_qqq_publicada("All QQQ holdings as of 20/12/2026."),
             "2026-12-20",
         )
@@ -1929,9 +1936,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
             )
         self.assertIsNone(app.fecha_qqq_publicada("Página de Invesco sin fecha de holdings"))
 
-    def test_tabla_visible_qqq_reconstruye_las_posiciones_y_usa_referencias_solo_para_tickers(self):
+    def test_tabla_visible_qqq_acepta_100_01_por_redondeo_y_no_reescala(self):
         filas = "".join(
-            f'<tr data-ticker="T{i:02d}"><td>Company {i}</td><td>{2.0:.2f}%</td><td></td></tr>'
+            f'<tr data-ticker="T{i:02d}"><td>Company {i}</td>'
+            f'<td>{(2.01 if i == 0 else 2.00):.2f}%</td><td></td></tr>'
             for i in range(50)
         )
         html = (
@@ -1945,9 +1953,23 @@ class ProcesamientoQqqTests(unittest.TestCase):
         ])
         tabla = app._tabla_qqq_visible([html], referencias=[referencias])
         self.assertEqual(len(tabla), 50)
-        self.assertAlmostEqual(float(tabla["Weight"].sum()), 100.0)
+        self.assertAlmostEqual(float(tabla["Weight"].sum()), 100.01, places=8)
+        self.assertAlmostEqual(tabla.attrs["tolerancia_redondeo_pct"], 0.25, places=8)
         self.assertEqual(tabla.loc[0, "Ticker"], "T00")
-        self.assertEqual(tabla.loc[0, "Weight"], 2.0)
+        self.assertEqual(tabla.loc[0, "Weight"], 2.01)
+
+    def test_tabla_visible_qqq_rechaza_exceso_superior_al_redondeo(self):
+        filas = "".join(
+            f'<tr data-ticker="T{i:02d}"><td>Company {i}</td><td>2.02%</td><td></td></tr>'
+            for i in range(50)
+        )
+        html = (
+            "<table><thead><tr><th>Company</th>"
+            "<th>Selecting an option will update the content below</th>"
+            "<th>Allocation</th></tr></thead><tbody>" + filas + "</tbody></table>"
+        )
+        with self.assertRaisesRegex(RuntimeError, "fuera de tolerancia"):
+            app._tabla_qqq_visible([html])
 
 class CNBCWebTests(unittest.TestCase):
     def test_espera_y_revalida_hasta_tabla_completa_sin_recargar(self):

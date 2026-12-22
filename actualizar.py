@@ -261,13 +261,17 @@ def _validar_tabla_qqq(df, fuente, minimo=50):
         raise RuntimeError(f"{fuente}: los pesos superan 100% ({peso.sum():.4f}%).")
     return float(peso.sum())
 
-def _validar_tabla_qqq_completa(df, fuente, minimo=50):
+def _validar_tabla_qqq_completa(df, fuente, minimo=50, tolerancia_redondeo=None):
     if len(df) < minimo:
         raise RuntimeError(f"{fuente}: tabla incompleta ({len(df)} filas; se esperaban al menos {minimo}).")
     peso = _pesos_qqq(df, fuente)
     suma = float(peso.sum())
-    if suma > 100 + 1e-6 or 100 - suma > TOL_FUENTE:
-        raise RuntimeError(f"{fuente}: los pesos suman {suma:.4f}%, fuera de tolerancia.")
+    tolerancia = TOL_FUENTE if tolerancia_redondeo is None else max(TOL_FUENTE, float(tolerancia_redondeo))
+    if abs(100.0 - suma) > tolerancia + 1e-6:
+        raise RuntimeError(
+            f"{fuente}: los pesos suman {suma:.4f}%, fuera de tolerancia "
+            f"({tolerancia:.4f} puntos porcentuales)."
+        )
     return suma
 
 def _elegir_qqq(candidatos):
@@ -456,8 +460,8 @@ async def contexto(nav):
     await c.route("**/*", bloquear)
     return c
 
-def fecha_qqq_publicada(texto):
-    """Lee y concilia las fechas visibles de la landing y All QQQ Holdings."""
+def fechas_qqq_publicadas(texto):
+    """Devuelve por separado la fecha del texto principal y la del encabezado All Holdings."""
     texto = " ".join(str(texto or "").split())
     patron_fecha = r"(\d{1,2}/\d{1,2}/\d{2,4}|[A-Za-záéíóúñ]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})"
     patrones = {
@@ -518,6 +522,12 @@ def fecha_qqq_publicada(texto):
             if fecha:
                 fechas[nombre] = fecha
 
+    return fechas
+
+
+def fecha_qqq_publicada(texto):
+    """Conciliación estricta: si ambos rótulos están presentes deben coincidir."""
+    fechas = fechas_qqq_publicadas(texto)
     if "landing" in fechas and "tabla" in fechas and fechas["landing"] != fechas["tabla"]:
         raise RuntimeError(
             "Invesco publica fechas diferentes en la landing y All Holdings: "
@@ -526,7 +536,7 @@ def fecha_qqq_publicada(texto):
     return fechas.get("tabla") or fechas.get("landing")
 
 def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
-    """Reconstruye posiciones desde las filas visibles de All QQQ Holdings; API solo aporta identificadores."""
+    """Reconstruye posiciones desde All QQQ Holdings y valida el redondeo publicado."""
     from lxml import html as lxml_html
 
     mapa = {}
@@ -549,7 +559,7 @@ def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
         except (TypeError, ValueError):
             continue
         filas = raiz.xpath(".//tr | .//*[@role='row']")
-        posiciones = []
+        posiciones, precisiones = [], []
         for fila in filas:
             celdas = fila.xpath("./th|./td|./*[@role='cell']|./*[@role='columnheader']")
             if len(celdas) < 2:
@@ -559,10 +569,13 @@ def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
             if not empresa or nk(empresa) in ("company", "companyname", "name", "holding", "ticker"):
                 continue
             peso = None
+            precision = None
             for texto_celda in textos[1:]:
                 m = patron_peso.search(texto_celda)
                 if m:
-                    peso = float(m.group(1).replace(",", "").replace("−", "-").replace("–", "-"))
+                    bruto = m.group(1).replace(",", "").replace("−", "-").replace("–", "-")
+                    peso = float(bruto)
+                    precision = len(bruto.rsplit(".", 1)[1]) if "." in bruto else 0
                     break
             if peso is None:
                 continue
@@ -594,15 +607,28 @@ def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
                 "Tipo": tipo or ("Common Stock" if ticker else ""),
                 "Weight": peso,
             })
+            precisiones.append(precision)
 
         if len(posiciones) >= minimo:
             tabla = pd.DataFrame(posiciones, columns=["Ticker", "Empresa", "Tipo", "Weight"])
+            # Cada Allocation está redondeada a la cantidad de decimales que
+            # efectivamente muestra Invesco. La suma puede apartarse del 100%
+            # hasta media unidad por fila sin que las ponderaciones originales
+            # estén mal. Se tolera solo ese error máximo, no se reescala.
+            tolerancia = sum(0.5 * (10.0 ** (-p)) for p in precisiones) + 1e-6
             try:
-                _validar_tabla_qqq_completa(tabla, "QQQ · tabla visible de Invesco", minimo=minimo)
+                _validar_tabla_qqq_completa(
+                    tabla, "QQQ · tabla visible de Invesco",
+                    minimo=minimo, tolerancia_redondeo=tolerancia
+                )
             except RuntimeError as exc:
-                candidatos.append(str(exc))
+                candidatos.append(
+                    f"{exc} Filas={len(tabla)}; tolerancia por redondeo={tolerancia:.4f}."
+                )
                 continue
             tabla.attrs["peso_sin_tna_derivado"] = 0.0
+            tabla.attrs["tolerancia_redondeo_pct"] = float(tolerancia)
+            tabla.attrs["suma_pesos_visibles"] = float(tabla["Weight"].sum())
             return tabla
 
     detalle = "; ".join(candidatos[-3:])
@@ -631,18 +657,37 @@ async def qqq_web(nav):
         boton = pg.get_by_text(re.compile(r"^\s*See all holdings\s*>?\s*$", re.I)).last
         try:
             await boton.scroll_into_view_if_needed(timeout=10000)
+            texto_boton = " ".join((await boton.inner_text()).split())
             await boton.click(timeout=15000)
+            print(f"Invesco: se pulsó See all holdings; texto={texto_boton!r}.")
         except Exception as e:
-            if not hits:
-                raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
+            errores.append(f"No se pudo pulsar See all holdings: {type(e).__name__}: {e}")
+
+        # Esperar el encabezado del panel completo; no confundir el Top 10 con All Holdings.
+        try:
+            await pg.wait_for_function(
+                "() => /All\\s+QQQ\\s+holdings/i.test(document.body.innerText)",
+                timeout=15000
+            )
+        except Exception:
+            errores.append("La página no mostró el encabezado All QQQ holdings después del clic.")
         try:
             await pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         except Exception:
             pass
 
+        fechas_diagnosticadas = False
         fecha_web = None
-        for _ in range(24):
+        for _ in range(40):
             texto = await pg.locator("body").inner_text()
+            fechas = fechas_qqq_publicadas(texto)
+            if not fechas_diagnosticadas and fechas:
+                print(
+                    "Invesco fechas visibles: "
+                    f"landing={fechas.get('landing') or 's/d'}; "
+                    f"All QQQ holdings={fechas.get('tabla') or 's/d'}."
+                )
+                fechas_diagnosticadas = True
             fecha_web = fecha_qqq_publicada(texto)
             try:
                 tablas_html = await pg.locator(
@@ -662,6 +707,11 @@ async def qqq_web(nav):
                         (fecha for _, fecha in hits if fecha == fecha_web), None
                     )
                     tabla_visible.attrs["tabla_visible_invesco"] = True
+                    print(
+                        f"Invesco All Holdings: {len(tabla_visible)} filas visibles; "
+                        f"pesos={tabla_visible.attrs['suma_pesos_visibles']:.4f}%; "
+                        f"tolerancia por redondeo={tabla_visible.attrs['tolerancia_redondeo_pct']:.4f} puntos."
+                    )
                     return tabla_visible, fecha_web
                 except Exception as exc:
                     errores.append(f"tabla visible: {type(exc).__name__}: {exc}")
@@ -675,11 +725,13 @@ async def qqq_web(nav):
                     return tabla, fecha_web
             await pg.wait_for_timeout(500)
 
-        detalle = "; ".join(dict.fromkeys(errores[-8:]))
+        detalle = "; ".join(dict.fromkeys(errores[-10:]))
         fechas_api = ", ".join(fecha for _, fecha in hits[-5:])
+        fechas = fechas_qqq_publicadas(await pg.locator("body").inner_text())
         raise RuntimeError(
             "Invesco no expuso una tabla visible completa con fecha efectiva verificable. "
-            + (f"Fecha de la página: {fecha_web}. " if fecha_web else "No se leyó la fecha de la página. ")
+            + (f"Fechas visibles: landing={fechas.get('landing') or 's/d'}, "
+               f"All Holdings={fechas.get('tabla') or 's/d'}. " if fechas else "No se leyeron fechas visibles. ")
             + (f"Fechas API: {fechas_api}. " if fechas_api else "")
             + (f"Errores: {detalle}" if detalle else "")
         )
@@ -1003,13 +1055,28 @@ def qqq_selenium():  # último respaldo: navegador real y lectura de All Holding
     try:
         d.execute_cdp_cmd("Network.enable", {})
         d.get(LANDINGS[0])
-        boton = WebDriverWait(d, 25).until(lambda driver: next(
-            (el for el in driver.find_elements(By.XPATH,
-             "//*[self::button or self::a][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'see all holdings')]")
-             if el.is_displayed()), None))
+
+        def localizar_see_all(driver):
+            selectores = (
+                "button, a, [role='button'], [role='link']"
+            )
+            candidatos = []
+            for elemento in driver.find_elements(By.CSS_SELECTOR, selectores):
+                try:
+                    texto = " ".join(elemento.text.split())
+                    if elemento.is_displayed() and re.search(r"^See all holdings\s*>?$", texto, re.I):
+                        candidatos.append((len(texto), elemento))
+                except Exception:
+                    continue
+            return min(candidatos, key=lambda x: x[0])[1] if candidatos else None
+
+        boton = WebDriverWait(d, 35).until(localizar_see_all)
         d.execute_script("arguments[0].scrollIntoView({block:'center'});", boton)
-        boton.click()
-        time.sleep(3)
+        try:
+            boton.click()
+        except Exception:
+            d.execute_script("arguments[0].click();", boton)
+        time.sleep(4)
 
         referencias, respaldo_api, pendientes = [], [], {}
         for e in d.get_log("performance"):
@@ -1038,7 +1105,13 @@ def qqq_selenium():  # último respaldo: navegador real y lectura de All Holding
                     pendientes.pop(request_id, None)
 
         texto = d.find_element(By.TAG_NAME, "body").text
+        fechas = fechas_qqq_publicadas(texto)
         fecha_visible = fecha_qqq_publicada(texto)
+        print(
+            "Invesco Chrome fechas visibles: "
+            f"landing={fechas.get('landing') or 's/d'}; "
+            f"All QQQ holdings={fechas.get('tabla') or 's/d'}."
+        )
         elementos = d.find_elements(By.XPATH, "//table | //*[@role='table'] | //*[@role='grid']")
         tablas_html = [el.get_attribute("outerHTML") for el in elementos if el.is_displayed()]
         if fecha_visible:
