@@ -8918,29 +8918,21 @@ function reproducirSonidoGuino(){
       sonidoGuino.addEventListener('error',finalizar,{once:true});
       temporizador=window.setTimeout(finalizar,7000);
       try{
+        // Reproducir de nuevo al iniciar el guiño: la precarga muda no garantiza
+        // que el navegador permita desmutear una pista iniciada sin interacción.
         sonidoGuino.loop=false;
         sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
-        if(sonidoGuinoPreparado){
-          // El audio ya está reproduciéndose en silencio. No llamar play()
-          // por segunda vez: algunos navegadores vuelven a aplicar autoplay
-          // y bloquean esa segunda orden aunque la pista ya esté activa.
-          try{sonidoGuino.currentTime=0;}catch(e){}
-          sonidoGuino.muted=false;
+        sonidoGuino.muted=false;
+        try{sonidoGuino.currentTime=0;}catch(e){}
+        Promise.resolve(sonidoGuino.play()).then(()=>{
           const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
             ?sonidoGuino.duration*1000+350:7000;
           window.clearTimeout(temporizador);
           temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
-        }else{
-          // Si el navegador bloqueó incluso la preparación silenciosa, se
-          // intenta una única reproducción audible sincronizada con el guiño.
-          sonidoGuino.muted=false;
-          Promise.resolve(sonidoGuino.play()).then(()=>{
-            const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
-              ?sonidoGuino.duration*1000+350:7000;
-            window.clearTimeout(temporizador);
-            temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
-          }).catch(finalizar);
-        }
+        }).catch(error=>{
+          console.warn('El navegador bloqueó el sonido de bienvenida; requiere permiso de reproducción automática.',error);
+          finalizar();
+        });
       }catch(e){finalizar();}
     };
     preparacionSonidoGuino.then(iniciar,iniciar);
@@ -9106,10 +9098,10 @@ prepararMusicaSilenciosa();
 const DURACION_CUADRO_GUINO_MS=90,PAUSA_FIN_GUINO_MS=120;
 function animarRetratoIngreso(){
   const guino=document.getElementById('finGuino');
-  if(!guino||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  const sonido=reproducirSonidoGuino();
+  if(!guino||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return sonido;
   const retrato=document.getElementById('finSplashPortrait');
   retrato.classList.add('is-winking');
-  const sonido=reproducirSonidoGuino();
   const animacion=new Promise(resolve=>{
     let k=0;
     const paso=()=>{
