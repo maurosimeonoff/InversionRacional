@@ -3541,6 +3541,24 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 @media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
 @media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 table{min-width:700px}}
 
+/* Cartera: escala de separación homogénea y selectores cromáticos. */
+#w #p1>.ctl{gap:12px;padding:9px 12px}
+#w #p1>.ctl .it{gap:5px}
+#w #p1>.ctl .asset-selector{min-width:0;white-space:nowrap}
+#w #p1>.ctl .asset-name{min-width:32px}
+#w #p1>.ctl .asset-selector input[type=range]{width:94px;min-width:64px}
+#w #p1>.ctl .asset-value{display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border:1px solid currentColor;border-radius:7px;background:rgba(255,255,255,.045)}
+#w #p1>.ctl .asset-value input[type=number]{width:39px;padding:2px 0;border:0;background:transparent!important;color:#FFFFFF!important;text-align:right;font-variant-numeric:tabular-nums}
+#w #p1>.ctl .asset-percent{color:currentColor;font-size:12px;font-weight:800}
+#w #p1>.ctl #spy100{border-color:#A100FF;color:#A100FF!important}
+#w #p1>.ctl #qqq100{border-color:#FF50A0;color:#FF50A0!important}
+#w #p1>.ctl #brk100{border-color:#E6E6DC;color:#E6E6DC!important}
+#w #p1>.ctl #spy100:hover{background:rgba(161,0,255,.15)!important}
+#w #p1>.ctl #qqq100:hover{background:rgba(255,80,160,.15)!important}
+#w #p1>.ctl #brk100:hover{background:rgba(230,230,220,.10)!important}
+#w #p1 .cartera-grid{gap:12px;padding:12px}
+#w #p1 .consolidado-panel,#w #p1 .ponderacion-panel{padding:12px}
+#w #p1 .consolidado-panel #g3{min-width:0;overflow:hidden}
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -3853,7 +3871,7 @@ HTML_T = r'''
 .sc{max-height:440px;overflow:auto;border:1px solid var(--bd);border-radius:10px}
 .sb{columns:3 230px;column-gap:24px;font-size:13px;line-height:1.5;color:var(--t2)}.sb div{break-inside:avoid}.sb a{color:var(--ac);text-decoration:none}.sb a:hover{text-decoration:underline}
 .w{color:#ff8585}.nt{font-size:12px;color:var(--t3);line-height:1.4;margin-top:14px;border-top:1px solid var(--bd);padding-top:8px}
-.S{color:#6FA3DB}.Q{color:#F5973A}.B{color:#6CBF6A}.S,.Q,.B{font-weight:650}
+.S{color:#A100FF}.Q{color:#FF50A0}.B{color:#E6E6DC}.S,.Q,.B{font-weight:650}
 
 .ctl select{background:#FFFFFF!important;color:var(--tx)!important;border:1px solid var(--bd);border-radius:7px;padding:4px 6px;font-size:13px;max-width:190px}
 .ctl label.it{font-weight:600;color:var(--t2)}
@@ -5858,9 +5876,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
 <div class="section-head"><h1 id="tt"></h1><div class="sub" id="st"></div></div>
 <div class="ctl">
- <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
- <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
- <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
+ <div class="it S asset-selector"><span class="asset-name">SPY</span><input id="rS" type="range" min="0" max="100" step="1"><span class="asset-value"><input id="nS" type="number" min="0" max="100" step="1"><span class="asset-percent">%</span></span></div>
+ <div class="it Q asset-selector"><span class="asset-name">QQQ</span><input id="rQ" type="range" min="0" max="100" step="1"><span class="asset-value"><input id="nQ" type="number" min="0" max="100" step="1"><span class="asset-percent">%</span></span></div>
+ <div class="it B asset-selector"><span class="asset-name">BRK</span><input id="rB" type="range" min="0" max="100" step="1"><span class="asset-value"><input id="nB" type="number" min="0" max="100" step="1"><span class="asset-percent">%</span></span></div>
  <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
  <div class="gr cartera-grid">
@@ -6096,7 +6114,7 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> modificá la participación de cada vehículo y guardá la configuración con Establecer. Igual reparte el capital en 34/33/33. Los pesos suman exactamente 100%.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
-    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
+    lectura:'<ul><li><b>Consolidado:</b> Global comienza con el anillo de mayor tamaño disponible. Ocho segundos después de finalizar la bienvenida pasa automáticamente a Sector, salvo que hayas intervenido antes. Podés cambiar de nivel manualmente en cualquier momento.</li><li><b>Sector:</b> usa barras verticales apiladas por aporte de SPY, QQQ y BRK; la línea del eje derecho muestra el porcentaje acumulado. A la derecha se presenta el peso y la composición de cada sector. Seleccionar una barra abre las industrias de ese sector.</li><li><b>Industria:</b> conserva el anillo para explorar empresas; seleccionar una industria muestra sus compañías. Los rótulos adaptan singular y plural según la cantidad.</li><li><b>Ponderación:</b> muestra barras apiladas por posición y cobertura acumulada. Los controles permiten elegir cuántas posiciones mostrar o el porcentaje de cobertura. Los selectores de SPY, QQQ y BRK usan sus colores de referencia.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
@@ -6354,7 +6372,7 @@ let posiciones=posicionesBaseCartera;
 let carteraParametrosEstablecidos={pesos:{...pesosBaseCartera},posiciones:posicionesBaseCartera};
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
 let sectorDrill=null,industryDrill=null,pesoAnteriorMacro=null;
-let vistaConsolidado='macro',consolidadoFadePendiente=false,consolidadoFadeTimer=0;
+let vistaConsolidado='macro',consolidadoFadePendiente=false,consolidadoFadeTimer=0,consolidadoAutoTimer=0,consolidadoManual=false;
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
@@ -6391,6 +6409,7 @@ function limpiarFiltrosExploracion(){
 function entrarSector(sector){
   if(sectorDrill||!SECTORES_GICS.includes(sector))return;
   if(!calc().all.some(r=>r.sector===sector))return;
+  consolidadoManual=true;cancelarTransicionConsolidado();
   limpiarFiltrosExploracion();sectorDrill=sector;industryDrill=null;
   go();
 }
@@ -6398,12 +6417,15 @@ function entrarIndustria(industria){
   if(industryDrill)return;
   const filas=calc().all.filter(r=>(!sectorDrill||r.sector===sectorDrill)&&!['Efectivo','Privados'].includes(r.l)&&r.sector!=='No aplica'&&(r.industria&&r.industria!=='—'?r.industria:'Sin industria informada')===industria);
   if(!filas.length)return;
+  consolidadoManual=true;cancelarTransicionConsolidado();
   limpiarFiltrosExploracion();industryDrill=industria;go();
 }
-function seleccionarNivelConsolidado(nivel){
+function seleccionarNivelConsolidado(nivel,automatico=false){
   const vistas={global:'macro',sector:'sectores',industria:'industrias'};
   const vista=vistas[nivel];
   if(!vista)return;
+  if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
+  if(!automatico)consolidadoManual=true;
   if(nivel==='global'&&pesoAnteriorMacro){
     const anterior=pesoAnteriorMacro;pesoAnteriorMacro=null;
     w={...anterior.w};
@@ -6416,6 +6438,17 @@ function seleccionarNivelConsolidado(nivel){
   consolidadoFadePendiente=true;
   go();
 }
+function cancelarTransicionConsolidado(){
+  if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
+}
+function programarTransicionConsolidado(){
+  cancelarTransicionConsolidado();
+  if(consolidadoManual||vistaConsolidado!=='macro')return;
+  consolidadoAutoTimer=window.setTimeout(()=>{
+    consolidadoAutoTimer=0;
+    if(!consolidadoManual&&tab===1&&vistaConsolidado==='macro')seleccionarNivelConsolidado('sector',true);
+  },8000);
+}
 
 
 function seleccionarFuenteMacro(etiqueta){
@@ -6425,6 +6458,7 @@ function seleccionarFuenteMacro(etiqueta){
     BRK:{w:{S:0,Q:0,B:100},preset:'brk100'}
   }[etiqueta];
   if(!seleccion)return;
+  consolidadoManual=true;cancelarTransicionConsolidado();
   if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
   consolidadoFadePendiente=false;
   sectorDrill=null;industryDrill=null;
@@ -6462,9 +6496,9 @@ function calc(){
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id){
-  // Geometría fija y centrada: no depende del nivel ni de la cantidad de porciones.
+  // El anillo global usa casi todo el espacio útil y conserva el centro entre niveles.
   const actual=$(id),w=Math.max(1,(actual?.clientWidth||320)-48),h=Math.max(1,(actual?.clientHeight||420)-48);
-  const diametro=Math.min(w*.44,h*.52);
+  const diametro=Math.min(w*.86,h*.88);
   const dx=diametro/w,dy=diametro/h;
   return {x:[.5-dx/2,.5+dx/2],y:[.5-dy/2,.5+dy/2]};
 }
@@ -6615,6 +6649,49 @@ function renderBarrasPonderacion(visibles,scopeTotal){
   conectarEnlacesPonderacion(visibles);
 }
 
+
+function dibujarSectoresConsolidado(grupos){
+  const total=grupos.reduce((s,g)=>s+g.T,0);
+  if(!grupos.length||!(total>0)){dibujarConsolidado([],{...L0,annotations:[]});return;}
+  const etiquetas=grupos.map(g=>g.sector),acumulado=[];
+  let suma=0;
+  grupos.forEach(g=>{suma+=g.T;acumulado.push(100*suma/total);});
+  const trazas=[];
+  for(const k of ['S','Q','B']){
+    const nombre={S:'SPY',Q:'QQQ',B:'BRK'}[k];
+    trazas.push({
+      type:'bar',orientation:'v',name:nombre,x:etiquetas,
+      y:grupos.map(g=>g[k]),marker:{color:CS[k]},
+      customdata:grupos.map(g=>[g.sector,g.T]),
+      hovertemplate:'<b>%{customdata[0]}</b><br>'+nombre+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'
+    });
+  }
+  trazas.push({
+    type:'scatter',mode:'lines+markers',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',
+    line:{color:'#D7B8FF',width:2},marker:{color:'#D7B8FF',size:6,symbol:'circle'},
+    hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'
+  });
+  const anotaciones=grupos.map((g,i)=>{
+    const detalle=[['SPY',g.S],['QQQ',g.Q],['BRK',g.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
+    return{x:.51,y:1-(i+.5)/grupos.length,xref:'paper',yref:'paper',xanchor:'left',yanchor:'middle',
+      showarrow:false,align:'left',font:{family:'Inter,system-ui,sans-serif',size:10,color:col(g.sector)},
+      text:'<b>'+escHtml(g.sector)+'</b> · '+p1(100*g.T/total)+'<br>'+escHtml(detalle)};
+  });
+  const maximo=Math.max(1,...grupos.map(g=>g.T));
+  dibujarConsolidado(trazas,Object.assign({},L0,{
+    barmode:'stack',bargap:.28,showlegend:false,hovermode:'x unified',
+    margin:{l:38,r:8,t:8,b:8},
+    xaxis:{domain:[0,.42],type:'category',categoryorder:'array',categoryarray:etiquetas,
+      showticklabels:false,fixedrange:true,showgrid:false,zeroline:false},
+    yaxis:{domain:[0,1],range:[0,maximo*1.14],ticksuffix:'%',tickfont:{size:11,color:'#BFB4CC'},
+      gridcolor:'rgba(205,196,220,.20)',zeroline:false,title:{text:'Peso',font:{size:10,color:'#BFB4CC'}}},
+    yaxis2:{overlaying:'y',side:'right',range:[0,100],tickmode:'array',tickvals:[0,25,50,75,100],
+      ticktext:['0%','25%','50%','75%','100%'],showgrid:false,zeroline:false,
+      tickfont:{size:10,color:'#D7B8FF'},title:{text:'Acumulado',font:{size:10,color:'#D7B8FF'}}},
+    annotations:anotaciones,transition:{duration:0}
+  }));
+}
+
 function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
@@ -6660,7 +6737,7 @@ function render(){
     const filasPie=principales.map(r=>({l:r.t,v:totalIndustria>0?100*r.T/totalIndustria:0,info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
     if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasPie.push({l:'Resto',v:totalIndustria>0?100*pesoResto/totalIndustria:0,info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
     const etiquetasAcciones=filasPie.map(r=>r.l),pesosIndustria=filasPie.map(r=>r.v),infoAcciones=filasPie.map(r=>r.info);
-    $('s3').textContent=(sectorDrill||industryDrill)+': '+principales.length+' empresas destacadas'+(restantes.length?' + '+restantes.length+' empresas agrupadas en Resto':'');
+    $('s3').textContent=(sectorDrill||industryDrill)+': '+principales.length+' '+(principales.length===1?'empresa destacada':'empresas destacadas')+(restantes.length?' + '+restantes.length+' empresas agrupadas en Resto':'');
     const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',filasPie.length,etiquetasAcciones));
     dibujarConsolidado([trazaAcciones],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
   }else if(sectorDrill){
@@ -6718,14 +6795,12 @@ function render(){
       $('s3').textContent=gruposIndustria.length+' industrias en la cartera';
       dibujarConsolidado([pie(lb,vl,lb.map(l=>l==='Resto'?'#77717F':col(l)),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
     }else{
-      const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
-      const infoSector=gruposSector.map(g=>detalleOrigen(g));
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+      dibujarSectoresConsolidado(gruposSector);
     }
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{
-    const etiqueta=String(p.label||'');
+    const etiqueta=String(p.label||p.x||'');
     if(vistaConsolidado==='macro'){seleccionarFuenteMacro(etiqueta);return;}
     if(industryDrill)return;
     if(sectorDrill||vistaConsolidado==='industrias'){entrarIndustria(etiqueta);return;}
@@ -6767,6 +6842,7 @@ function marcarPreset(id,guardar=true){
   if(guardar)LS.set(PRESET_KEY,id);
 }
 function aplicarPesosPreset(pesos,preset){
+  consolidadoManual=true;cancelarTransicionConsolidado();
   const cambio=pesos.S!==w.S||pesos.Q!==w.Q||pesos.B!==w.B;
   w={...pesos};
   marcarPreset(preset);sync();go();
@@ -6774,6 +6850,7 @@ function aplicarPesosPreset(pesos,preset){
 }
 limpiarCarteraDirty();
 function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BRK; QQQ solo mueve a BRK; BRK reparte entre SPY y QQQ
+  consolidadoManual=true;cancelarTransicionConsolidado();
   limpiarNavegacion();
   const anterior={...w};
   v=Math.max(0,Math.min(100,Math.round(+v||0)));
@@ -9274,7 +9351,7 @@ function cerrarBienvenida(){
       if(paginas)paginas.removeAttribute('inert');
       const app=document.getElementById('w');
       if(app)app.classList.remove('app-preparing');
-      
+      programarTransicionConsolidado();
       const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
       if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
       if(finSplash)finSplash.classList.add('is-hidden');

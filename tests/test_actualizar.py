@@ -411,7 +411,7 @@ class CarteraInterfazTests(unittest.TestCase):
         fin = self.source.index("\nfunction seleccionarFuenteMacro", inicio)
         funcion = self.source[inicio:fin]
         script = (
-            "let vistaConsolidado='macro',sectorDrill='Salud',industryDrill='Software',pesoAnteriorMacro=null,consolidadoFadePendiente=false,dibujados=0;"
+            "let vistaConsolidado='macro',sectorDrill='Salud',industryDrill='Software',pesoAnteriorMacro=null,consolidadoFadePendiente=false,dibujados=0,consolidadoAutoTimer=0,consolidadoManual=false;const window={clearTimeout:()=>{}};"
             "const go=()=>dibujados++;const limpiarNavegacion=()=>{sectorDrill=null;industryDrill=null;};"
             "const marcarPreset=()=>{};const actualizarEstadoEstablecer=()=>{};const sync=()=>{};"
             + funcion
@@ -450,8 +450,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertFalse(datos["sectorAutomargin"])
         self.assertEqual(datos["macroTextPosition"], "outside")
         self.assertEqual(datos["sectorTextPosition"], "outside")
-        self.assertLess(datos["dm"]["x"][1] - datos["dm"]["x"][0], 0.45)
-        self.assertLess(datos["dm"]["y"][1] - datos["dm"]["y"][0], 0.55)
+        self.assertGreater(datos["dm"]["x"][1] - datos["dm"]["x"][0], 0.60)
+        self.assertGreater(datos["dm"]["y"][1] - datos["dm"]["y"][0], 0.85)
         self.assertGreaterEqual(datos["macroSize"], 13.5)
         self.assertGreaterEqual(datos["sectorSize"], 12.5)
         self.assertLess(datos["sectorSize"], datos["macroSize"])
@@ -459,10 +459,12 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertLessEqual(datos["sectorChars"], 18)
 
 
-    def test_consolidado_no_cambia_de_nivel_automaticamente(self):
-        self.assertNotIn("programarCambioAutomaticoConsolidado", self.source)
-        self.assertNotIn("consolidadoAutoTimer", self.source)
-        self.assertIn("seleccionarNivelConsolidado(nivel)", self.source)
+    def test_consolidado_programa_transicion_automatica_a_sector(self):
+        self.assertIn("function programarTransicionConsolidado()", self.source)
+        self.assertIn("consolidadoAutoTimer=window.setTimeout", self.source)
+        self.assertIn("seleccionarNivelConsolidado('sector',true)", self.source)
+        self.assertIn("programarTransicionConsolidado();", self.source)
+        self.assertIn("consolidadoManual=true", self.source)
 
 
 class GananciasEficienciaTests(unittest.TestCase):

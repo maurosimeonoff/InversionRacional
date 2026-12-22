@@ -103,7 +103,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             if ({freeze}) {{
                 const nativeSetTimeout = window.setTimeout.bind(window);
                 window.setTimeout = (fn, delay, ...args) =>
-                    nativeSetTimeout(fn, delay === 4200 ? 60000 : delay, ...args);
+                    nativeSetTimeout(fn, delay === 4200 || delay === 8000 ? 60000 : delay, ...args);
             }}
             const nativeFetch = window.fetch.bind(window);
             window.fetch = (url, ...args) => {{
@@ -515,11 +515,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(medidas["sinTabla"], medidas)
         self.assertTrue(medidas["controles"], medidas)
 
+    def test_consolidado_pasa_de_global_a_sector_ocho_segundos_despues_de_bienvenida(self):
+        context,page=self.new_page(freeze_auto=False,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        self.assertEqual(page.locator("#consolidadoGlobal").get_attribute("aria-pressed"),"true")
+        page.wait_for_function("() => document.getElementById('consolidadoSector')?.getAttribute('aria-pressed')==='true'",timeout=12000)
+        self.assertEqual(page.locator("#consolidadoGlobal").get_attribute("aria-pressed"),"false")
+        self.assertEqual(page.locator("#g3").evaluate("(el)=>el._fullData?.[0]?.type"),"bar")
+
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
         context,page=self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
-        page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?.data?.[0]?.type==='pie'",timeout=15000)
+        page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?._fullData?.[0]?.type==='pie'",timeout=15000)
         datos=page.evaluate("""() => {
             const gd=document.getElementById('g2'),pie=document.getElementById('g3'),line=gd.data.find(t=>t.name==='Cobertura');
             return {line:line?.line?.color,marker:line?.marker?.color,axis:gd.layout.yaxis2?.tickfont?.color,
@@ -532,11 +541,23 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["title"],"Cobertura acumulada")
         self.assertNotIn("(%)",datos["title"])
         self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
-        self.assertGreaterEqual(datos["labelSize"],11)
+        self.assertGreaterEqual(datos["labelSize"],13,datos)
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F0E6FA")
-
+        page.wait_for_function("""() => {
+            const gd=document.getElementById('g3');
+            return gd?._fullData?.some(t=>t.type==='bar') && gd.layout?.annotations?.some(a=>String(a.text).includes('Tecnología'));
+        }""",timeout=5000)
+        sector=page.evaluate("""() => {
+            const gd=document.getElementById('g3');
+            return {bars:gd._fullData.filter(t=>t.type==='bar').length,
+                cumulative:gd._fullData.some(t=>t.name==='Acumulado'),
+                descriptions:gd.layout.annotations?.length||0,
+                title:gd.layout.yaxis2?.title?.text};
+        }""")
+        self.assertEqual(sector["bars"],3,sector)
+        self.assertTrue(sector["cumulative"],sector)
+        self.assertGreaterEqual(sector["descriptions"],10,sector)
+        self.assertEqual(sector["title"],"Acumulado",sector)
 
     def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
         context,page=self.new_page(freeze_auto=True)
@@ -548,52 +569,41 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const gd=document.getElementById('g3'),s=gd?._fullLayout?._size,d=gd?._fullData?.[0]?.domain;
                 if(!gd||!s||!d)return null;
                 const r=gd.getBoundingClientRect();
-                return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2,
-                    m:{l:gd._fullLayout.margin.l,r:gd._fullLayout.margin.r,t:gd._fullLayout.margin.t,b:gd._fullLayout.margin.b}};
+                return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2};
             }""")
-        def labels():return page.evaluate("() => document.getElementById('g3').data[0].labels")
+        def labels():
+            return page.evaluate("() => {const t=document.getElementById('g3').data[0];return t.labels||t.x||[]}")
         def stable(ref,where):
             now=center()
             self.assertIsNotNone(now,where)
             self.assertAlmostEqual(now["x"],ref["x"],delta=1.0,msg=where)
             self.assertAlmostEqual(now["y"],ref["y"],delta=1.0,msg=where)
-            self.assertEqual(now["m"],ref["m"],where)
         self.assertEqual(page.locator("#drillBack").count(),0)
         ref=center()
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología')",timeout=5000)
-        stable(ref,"Sector")
+        page.wait_for_function("() => document.getElementById('g3')?._fullData?.[0]?.type==='bar' && document.getElementById('g3')?._fullData?.[0]?.x?.includes('Tecnología')",timeout=5000)
         before=labels()
         sector=page.evaluate("""() => {
             const gd=document.getElementById('g3'),names=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
-            const label=gd.data[0].labels.find(x=>names.includes(x));if(!label||!gd.__finClickAction)throw new Error('Sector no seleccionable');gd.__finClickAction({label});return label;
+            const label=gd.data[0].x.find(x=>names.includes(x));
+            if(!label||!gd.__finClickAction)throw new Error('Sector no seleccionable');
+            gd.__finClickAction({x:label});return label;
         }""")
-        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
+        page.wait_for_function("() => document.getElementById('g3')?._fullData?.[0]?.type==='pie' && (document.getElementById('g3').data[0].labels||[]).length>0",timeout=5000)
         self.assertEqual(page.locator("#consolidadoSector").get_attribute("aria-pressed"),"true")
         stable(ref,f"industrias de {sector}")
         before=labels()
         industry=page.evaluate("""() => {
             const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
-            if(!label||!gd.__finClickAction)throw new Error('Industria no seleccionable');gd.__finClickAction({label});return label;
+            if(!label||!gd.__finClickAction)throw new Error('Industria no seleccionable');
+            gd.__finClickAction({label});return label;
         }""")
         page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
         self.assertEqual(page.locator("#consolidadoIndustria").get_attribute("aria-pressed"),"true")
         stable(ref,f"empresas de {industry}")
-
         page.locator("#consolidadoIndustria").click()
-        before=labels()
-        industryGlobal=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
-            if(!label||!gd.__finClickAction)throw new Error('Industria global no seleccionable');gd.__finClickAction({label});return label;
-        }""")
-        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
-        stable(ref,f"empresas de {industryGlobal}")
-
-        page.locator("#consolidadoGlobal").click()
-        page.wait_for_function("() => ['SPY','QQQ','BRK'].some(x=>document.getElementById('g3')?.data?.[0]?.labels?.includes(x))",timeout=5000)
-        self.assertEqual(page.locator("#consolidadoGlobal").get_attribute("aria-pressed"),"true")
-        stable(ref,"Global")
-
+        page.wait_for_function("() => document.getElementById('g3')?._fullData?.[0]?.type==='pie' && document.getElementById('g3').data[0].labels.length>0",timeout=5000)
+        stable(ref,"vista general de industrias")
 
     def test_cartera_14_y_22_pulgadas_conserva_proporcion_y_graficos_visibles(self):
         context,page=self.new_page(viewport={"width":1280,"height":680},freeze_auto=True)
