@@ -5332,16 +5332,30 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
-// Efecto sonoro del guiño: se prepara en silencio con el primer gesto y se reproduce al salir de bienvenida.
-// Es independiente de la preferencia de música de fondo.
+// El audio arranca en silencio y en bucle al cargar la página.
+// En Chrome esto permite que el guiño lo vuelva audible sin depender de un clic previo.
 const sonidoGuino=new Audio('/InversionRacional/sounds/cash-register.mp3');
-sonidoGuino.preload='auto';sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.load();
+sonidoGuino.preload='auto';sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.loop=true;sonidoGuino.load();
 const VOLUMEN_FINAL_SONIDO=.18;
-let sonidoGuinoEmitido=false,sonidoGuinoHabilitado=false,sonidoGuinoPreparando=false,sonidoGuinoFadeFrame=0;
+let sonidoGuinoEmitido=false,sonidoGuinoPreparado=false;
+const preparacionSonidoGuino=(()=>{
+  try{
+    return Promise.resolve(sonidoGuino.play()).then(()=>{
+      sonidoGuinoPreparado=true;
+      return true;
+    }).catch(()=>{
+      sonidoGuinoPreparado=false;
+      return false;
+    });
+  }catch(e){
+    sonidoGuinoPreparado=false;
+    return Promise.resolve(false);
+  }
+})();
 function reproducirSonidoGuino(){
   if(sonidoGuinoEmitido)return Promise.resolve();
-  // Un único intento, exclusivamente al comenzar el guiño. Nunca se difiere
-  // al primer clic posterior ni se dispara desde la navegación de la aplicación.
+  // El archivo ya está reproduciéndose en silencio: se reinicia y se desmutea
+  // en el mismo instante que comienza el primer cuadro del guiño.
   sonidoGuinoEmitido=true;
   return new Promise(resolve=>{
     let finalizado=false,temporizador=0;
@@ -5354,22 +5368,29 @@ function reproducirSonidoGuino(){
       try{sonidoGuino.pause();sonidoGuino.volume=0;sonidoGuino.muted=true;sonidoGuino.currentTime=0;}catch(e){}
       resolve();
     };
-    sonidoGuino.addEventListener('ended',finalizar,{once:true});
-    sonidoGuino.addEventListener('error',finalizar,{once:true});
-    temporizador=window.setTimeout(finalizar,7000);
-    try{
-      sonidoGuino.pause();
-      try{sonidoGuino.currentTime=0;}catch(e){}
-      sonidoGuino.loop=false;
-      sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
-      sonidoGuino.muted=false;
-      Promise.resolve(sonidoGuino.play()).then(()=>{
-        const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
-          ?sonidoGuino.duration*1000+350:7000;
-        window.clearTimeout(temporizador);
-        temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
-      }).catch(finalizar);
-    }catch(e){finalizar();}
+    const iniciar=()=>{
+      sonidoGuino.addEventListener('ended',finalizar,{once:true});
+      sonidoGuino.addEventListener('error',finalizar,{once:true});
+      temporizador=window.setTimeout(finalizar,7000);
+      try{
+        if(!sonidoGuinoPreparado||sonidoGuino.paused){
+          sonidoGuino.pause();
+          try{sonidoGuino.currentTime=0;}catch(e){}
+        }else{
+          try{sonidoGuino.currentTime=0;}catch(e){}
+        }
+        sonidoGuino.loop=false;
+        sonidoGuino.volume=VOLUMEN_FINAL_SONIDO;
+        sonidoGuino.muted=false;
+        Promise.resolve(sonidoGuino.play()).then(()=>{
+          const duracion=Number.isFinite(sonidoGuino.duration)&&sonidoGuino.duration>0
+            ?sonidoGuino.duration*1000+350:7000;
+          window.clearTimeout(temporizador);
+          temporizador=window.setTimeout(finalizar,Math.min(15000,duracion));
+        }).catch(finalizar);
+      }catch(e){finalizar();}
+    };
+    preparacionSonidoGuino.then(iniciar,iniciar);
   });
 }
 
