@@ -536,7 +536,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                             name:e.dataset.asset,rect:rect(e),color:getComputedStyle(e).color,
                             number:rect(input),percent:rect(pct),percentText:pct.textContent,
                             fill:range.style.getPropertyValue('--ir-range-fill'),
-                            rangeTrack:getComputedStyle(range,'::-webkit-slider-runnable-track').backgroundImage
+                            rangeTrack:getComputedStyle(range).backgroundImage
                         };
                     });
                     const buttons=['spy100','qqq100','brk100'].map(id=>{
