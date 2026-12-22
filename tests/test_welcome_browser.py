@@ -2526,5 +2526,30 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
 
+    def test_comparativa_entrenamiento_solo_flechas_sin_desplegable(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav2").click()
+        page.locator("#trainPctUp").wait_for(state="visible")
+        self.assertEqual(page.locator("#trainPct").get_attribute("type"), "hidden")
+        self.assertEqual(page.locator("select#trainPct").count(), 0)
+        self.assertEqual(page.locator("#trainPctLabel").inner_text(), "70%")
+
+        page.locator("#trainPctUp").click()
+        page.wait_for_function("() => document.getElementById('trainPct').value === '80'")
+        self.assertEqual(page.locator("#trainPctLabel").inner_text(), "80%")
+
+        page.locator("#trainPctUp").click()
+        page.locator("#trainPctUp").click()
+        page.wait_for_function("() => document.getElementById('trainPct').value === '90'")
+        self.assertEqual(page.locator("#trainPctLabel").inner_text(), "90%")
+
+        for _ in range(9):
+            page.locator("#trainPctDown").click()
+        page.wait_for_function("() => document.getElementById('trainPct').value === '0'")
+        self.assertEqual(page.locator("#trainPctLabel").inner_text(), "0%")
+
+
 if __name__ == "__main__":
     unittest.main()
