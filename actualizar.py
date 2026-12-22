@@ -7251,8 +7251,9 @@ function serieMetricaExpansiva(o,inicio,fin,tipo){
       continue;
     }
     if(i-desde<20)continue;
-    const anios=(TS[i]-TS[desde])/864e5/365.25;
-    if(!(anios>0))continue;
+    const dias=TS[i]-TS[desde];
+    if(!(dias>=30*864e5))continue;
+    const anios=dias/864e5/365.25;
     const dsd=Math.sqrt(negativos2/anios)*100;
     const cagr=(Math.pow(actual/base,1/anios)-1)*100;
     if(Number.isFinite(cagr)&&dsd>1e-12)salida[i]=(cagr/dsd-1)*100;
