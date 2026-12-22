@@ -266,7 +266,7 @@ def _validar_tabla_qqq_completa(df, fuente, minimo=50, tolerancia_redondeo=None)
         raise RuntimeError(f"{fuente}: tabla incompleta ({len(df)} filas; se esperaban al menos {minimo}).")
     peso = _pesos_qqq(df, fuente)
     suma = float(peso.sum())
-    tolerancia = TOL_FUENTE if tolerancia_redondeo is None else max(TOL_FUENTE, float(tolerancia_redondeo))
+    tolerancia = TOL_FUENTE if tolerancia_redondeo is None else float(tolerancia_redondeo)
     if abs(100.0 - suma) > tolerancia + 1e-6:
         raise RuntimeError(
             f"{fuente}: los pesos suman {suma:.4f}%, fuera de tolerancia "
