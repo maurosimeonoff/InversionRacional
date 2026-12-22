@@ -3931,10 +3931,9 @@ class CacheYRiesgoTests(unittest.TestCase):
             workflow = archivo.read()
         self.assertIn('cron: "45 18 * * *"', workflow)
         self.assertIn('cron: "15 0 * * *"', workflow)
-        self.assertIn('cron: "15 6 * * *"', workflow)
-        self.assertIn('cron: "45 5 * * *"', workflow)
-        self.assertIn('cron: "15 5 * * *"', workflow)
-        self.assertIn('cron: "45 6 * * *"', workflow)
+        self.assertIn('cron: "30 7 * * *"', workflow)
+        for cron_anterior in ('15 5 * * *', '45 5 * * *', '15 6 * * *', '45 6 * * *'):
+            self.assertNotIn(f'cron: "{cron_anterior}"', workflow)
         self.assertIn('timezone: "America/Argentina/Buenos_Aires"', workflow)
         self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 2 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]

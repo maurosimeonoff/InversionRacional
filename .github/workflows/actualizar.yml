@@ -122,7 +122,9 @@ jobs:
                   "test_qqq_acepta_ultima_fecha_visible_de_invesco_a_dos_ruedas",
                   "test_qqq_rechaza_fecha_oficial_a_tres_ruedas",
                   "test_qqq_web_abre_la_pagina_oficial_y_pulsa_see_all_holdings",
-                  "test_fecha_qqq_publicada_usa_solo_all_holdings_y_acepta_ano_corto",
+                  "test_fecha_qqq_publicada_concilia_landing_y_all_holdings",
+                  "test_tabla_visible_qqq_reconstruye_las_posiciones_y_usa_referencias_solo_para_tickers",
+                  "test_qqq_acepta_tabla_visible_completa_sin_dependencia_de_api_coincidente",
               ),
               ProcesamientoSpyTests: (
                   "test_conserva_pesos_spy_y_expone_ajuste_neto_si_el_exceso_es_menor_a_uno_por_ciento",
