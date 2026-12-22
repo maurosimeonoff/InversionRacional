@@ -2240,7 +2240,11 @@ class TestWelcomeBrowser(unittest.TestCase):
             const grupos=filas.filter(r=>!r.classList.contains('vol-row-diff'));
             const casos=grupos.reduce((s,r)=>s+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0);
             const barras=document.getElementById('volDiffChart')._fullData?.[0];
+            const vix=document.getElementById('volChart')._fullLayout,diff=document.getElementById('volDiffChart')._fullLayout;
+            const fuentesEjes=[vix?.xaxis?.tickfont?.size,vix?.yaxis?.tickfont?.size,vix?.yaxis2?.tickfont?.size,
+                diff?.xaxis?.tickfont?.size,diff?.yaxis?.tickfont?.size];
             return {
+                fuentesEjes,
                 cierres:n?Number(n[1].replace(/,/g,'')):0,
                 coincidentes:n?Number(n[2].replace(/,/g,'')):0,
                 actual:ultimo?Math.round(Number(ultimo[1].replace(/,/g,''))):NaN,
@@ -2271,6 +2275,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["fechaUltima"],datos["fechaSubtitulo"],datos)
         self.assertEqual(datos["umbral"],datos["actual"],datos)
         self.assertEqual(datos["modo"],"buckets",datos)
+        self.assertEqual(datos["fuentesEjes"],[12,12,12,12,12],datos)
         self.assertEqual(datos["titulo"],"Históricos",datos)
         self.assertEqual(datos["encabezados"],["VIX","Casos","Frecuencia","1 año","2 años","5 años","10 años"],datos)
         self.assertGreaterEqual(datos["filas"],6,datos)
