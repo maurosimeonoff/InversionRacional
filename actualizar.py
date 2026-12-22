@@ -6354,7 +6354,7 @@ let posiciones=posicionesBaseCartera;
 let carteraParametrosEstablecidos={pesos:{...pesosBaseCartera},posiciones:posicionesBaseCartera};
 const filtrosDetalle={q:'',empresa:'',sector:'',industria:'',fuente:'all',minS:'',minQ:'',minB:'',minT:'',orden:'T',direccion:-1};
 let sectorDrill=null,industryDrill=null,pesoAnteriorMacro=null;
-let vistaConsolidado='macro',consolidadoFadePendiente=false,consolidadoFadeTimer=0;
+let vistaConsolidado='macro',consolidadoFadePendiente=false,consolidadoFadeTimer=0,consolidadoAutoTimer=0;
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
@@ -6401,6 +6401,7 @@ function entrarIndustria(industria){
   limpiarFiltrosExploracion();industryDrill=industria;go();
 }
 function seleccionarNivelConsolidado(nivel){
+  if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
   const vistas={global:'macro',sector:'sectores',industria:'industrias'};
   const vista=vistas[nivel];
   if(!vista)return;
@@ -6419,6 +6420,7 @@ function seleccionarNivelConsolidado(nivel){
 
 
 function seleccionarFuenteMacro(etiqueta){
+  if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}
   const seleccion={
     SPY:{w:{S:100,Q:0,B:0},preset:'spy100'},
     QQQ:{w:{S:0,Q:100,B:0},preset:'qqq100'},
@@ -6461,10 +6463,10 @@ function calc(){
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
-function donutDomain(id){
-  // Geometría fija y centrada: no depende del nivel ni de la cantidad de porciones.
+function donutDomain(id,grande=false){
+  // Geometría fija y centrada: el anillo inicial aprovecha el panel sin invadir las etiquetas.
   const actual=$(id),w=Math.max(1,(actual?.clientWidth||320)-48),h=Math.max(1,(actual?.clientHeight||420)-48);
-  const diametro=Math.min(w*.44,h*.52);
+  const diametro=grande?Math.min(w*.74,h*.76):Math.min(w*.44,h*.52);
   const dx=diametro/w,dy=diametro/h;
   return {x:[.5-dx/2,.5+dx/2],y:[.5-dy/2,.5+dy/2]};
 }
@@ -6660,7 +6662,7 @@ function render(){
     const filasPie=principales.map(r=>({l:r.t,v:totalIndustria>0?100*r.T/totalIndustria:0,info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
     if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasPie.push({l:'Resto',v:totalIndustria>0?100*pesoResto/totalIndustria:0,info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
     const etiquetasAcciones=filasPie.map(r=>r.l),pesosIndustria=filasPie.map(r=>r.v),infoAcciones=filasPie.map(r=>r.info);
-    $('s3').textContent=(sectorDrill||industryDrill)+': '+principales.length+' empresas destacadas'+(restantes.length?' + '+restantes.length+' empresas agrupadas en Resto':'');
+    $('s3').textContent=(sectorDrill||industryDrill)+': '+principales.length+' '+(principales.length===1?'empresa destacada':'empresas destacadas')+(restantes.length?' + '+restantes.length+' empresas agrupadas en Resto':'');
     const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',filasPie.length,etiquetasAcciones));
     dibujarConsolidado([trazaAcciones],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
   }else if(sectorDrill){
@@ -6696,7 +6698,7 @@ function render(){
       ];
       const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
       $('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');
-      const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3'),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
+      const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3',true),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
       dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
     }else if(vistaConsolidado==='industrias'){
       const porIndustria=new Map();
@@ -9274,6 +9276,13 @@ function cerrarBienvenida(){
       if(paginas)paginas.removeAttribute('inert');
       const app=document.getElementById('w');
       if(app)app.classList.remove('app-preparing');
+      if(tab===1&&vistaConsolidado==='macro'&&!sectorDrill&&!industryDrill){
+        if(consolidadoAutoTimer)window.clearTimeout(consolidadoAutoTimer);
+        consolidadoAutoTimer=window.setTimeout(()=>{
+          consolidadoAutoTimer=0;
+          if(tab===1&&vistaConsolidado==='macro'&&!sectorDrill&&!industryDrill)seleccionarNivelConsolidado('sector');
+        },7000);
+      }
       
       const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
       if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
