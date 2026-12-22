@@ -475,6 +475,44 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["anchoPanel"], 300, datos)
 
 
+    def test_cartera_selectores_incorporan_porcentaje_y_color_de_activo(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function("() => document.getElementById('carteraGrid')?.classList.contains('consolidado-global')")
+        datos=page.evaluate("""() => {
+            const activos=['S','Q','B'],ids=['spy100','qqq100','brk100'];
+            return {
+                controles:activos.map(k=>{
+                    const c=document.querySelector('#p1 .allocation-control.'+k),r=c.querySelector('input[type=range]'),n=c.querySelector('input[type=number]');
+                    return {ticker:c.querySelector('.asset-name')?.textContent.trim(),value:n.value,
+                        suffix:n.parentElement?.querySelector('.allocation-unit')?.textContent,
+                        accent:getComputedStyle(r).accentColor,color:getComputedStyle(n).color,
+                        width:c.getBoundingClientRect().width,overflow:c.scrollWidth>c.clientWidth};
+                }),
+                botones:ids.map(id=>({id,color:getComputedStyle(document.getElementById(id)).borderTopColor})),
+                gap:getComputedStyle(document.querySelector('#p1>.ctl')).columnGap,
+                gridGap:getComputedStyle(document.getElementById('carteraGrid')).gap,
+                scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,
+                ratio:(()=>{const c=document.querySelector('#p1 .consolidado-panel').getBoundingClientRect(),p=document.querySelector('#p1 .ponderacion-panel').getBoundingClientRect();return c.width/(c.width+p.width);})()
+            };
+        }""")
+        self.assertEqual([x["ticker"] for x in datos["controles"]],["SPY","QQQ","BRK"],datos)
+        self.assertTrue(all(x["suffix"]=="%" and not x["overflow"] and x["width"]<=210 for x in datos["controles"]),datos)
+        self.assertEqual(datos["controles"][0]["accent"],"rgb(161, 0, 255)",datos)
+        self.assertEqual(datos["controles"][1]["accent"],"rgb(255, 80, 160)",datos)
+        self.assertEqual(datos["controles"][2]["accent"],"rgb(230, 230, 220)",datos)
+        self.assertEqual(datos["controles"][0]["color"],"rgb(161, 0, 255)",datos)
+        self.assertEqual(datos["controles"][1]["color"],"rgb(255, 80, 160)",datos)
+        self.assertEqual(datos["controles"][2]["color"],"rgb(230, 230, 220)",datos)
+        self.assertEqual([x["color"] for x in datos["botones"]],[
+            "rgb(161, 0, 255)","rgb(255, 80, 160)","rgb(230, 230, 220)"
+        ],datos)
+        self.assertEqual(datos["gap"],"12px",datos)
+        self.assertIn("12px",datos["gridGap"])
+        self.assertLessEqual(datos["scrollWidth"],datos["clientWidth"]+1,datos)
+        self.assertAlmostEqual(datos["ratio"],1.55/2.55,delta=.04,msg=str(datos))
+
     def test_cartera_14_pulgadas_mantiene_jerarquia_y_barras_visibles(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
@@ -505,7 +543,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 controles: ['topN','topCoverage','topNRange','topCoverageRange'].every(id => !!document.getElementById(id))
             };
         }""")
-        self.assertAlmostEqual(medidas["ratioIzquierda"], 1/3, delta=0.03, msg=str(medidas))
+        self.assertAlmostEqual(medidas["ratioIzquierda"], 1.55/2.55, delta=0.04, msg=str(medidas))
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
         self.assertGreaterEqual(medidas["fuenteEtiquetas"], 11, medidas)
         self.assertEqual(medidas["fuenteNumeros"], medidas["fuenteEjePonderacion"], medidas)
@@ -615,7 +653,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         fit:g3.right<=c.right+1&&g2.right<=p.right+1};
                 }""")
                 self.assertLessEqual(m["s"],m["v"]+1,m)
-                self.assertAlmostEqual(m["ratio"],0.5,delta=0.08,msg=f"{label}: {m}")
+                self.assertAlmostEqual(m["ratio"],1.55/2.55,delta=0.06,msg=f"{label}: {m}")
                 self.assertGreater(m["g3"]["w"],220,m)
                 self.assertGreater(m["g2"]["w"],420,m)
                 self.assertGreater(m["g3"]["h"],160,m)
