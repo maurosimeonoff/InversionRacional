@@ -810,15 +810,15 @@ SUBS_URLS_CANONICAS = {
     "www.csi-omaha.com": "https://csi-omaha.com/",
     "www.dairyqueen.com": "https://www.dairyqueen.com/en-us/",
     "www.duracell.com": "https://duracell.com/",
-    "www.genre.com": "https://www.genre.com/int",
+    "www.genre.com": "https://www.genre.com/us",
     "www.hhbrown.com": "https://www.berkshirehathawayshoes.com/",
-    "www.larsonjuhl.com": "https://www.larsonjuhl.com/en-US/",
-    "www.louis-moto.com": "https://www.louis-moto.com/en-ww/startseite",
+    "www.larsonjuhl.com": "https://www.larsonjuhl.com/",
+    "www.louis-moto.com": "https://www.louis-moto.com/en",
     "www.netjets.com": "https://www.netjets.com/en-us/",
     "pilotflyingj.com": "https://pilotcompany.com/",
     "www.shawinc.com": "https://shawinc.com/",
     "www.starfurniture.com": "https://starfurniture.com/",
-    "www.tti.com": "https://www.tti.com/content/ttiinc/en.html",
+    "www.tti.com": "https://www.tti.com/",
 }
 
 def url_subsidiaria_canonica(url):
