@@ -559,7 +559,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         viewportHeight:document.documentElement.clientHeight,
                         labels,outside,longLabel,sourceLabel,formatted,hovertemplate:trace.node.hovertemplate,
                         chartHeight:flow._fullLayout.height,
-                        background:getComputedStyle(flow).backgroundColor
+                        background:flow._fullLayout.paper_bgcolor
                     };
                 }""")
                 self.assertGreater(metricas["width"], 800, metricas)
@@ -576,7 +576,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertEqual(metricas["formatted"], [], metricas)
                 self.assertIn("Actual:", metricas["hovertemplate"])
                 self.assertIn("Anterior:", metricas["hovertemplate"])
-                self.assertEqual(metricas["background"], "rgb(14, 11, 20)")
+                self.assertEqual(metricas["background"], "#0E0B14")
 
     def test_selectores_cartera_integran_porcentaje_y_colores_sin_desbordamiento_en_14_y_22(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
