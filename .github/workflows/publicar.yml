@@ -94,6 +94,7 @@ jobs:
             $T.test_optimo_de_comparativa_aplica_pesos_validos_en_cartera \
             $T.test_optimo_distribucion_es_un_anillo_centrado_con_etiquetas \
             $T.test_comparativa_flechas_entrenamiento_respetan_pasos_y_limites \
+            $T.test_comparativa_metrica_derecha_es_opcional_y_separada_por_unidades \
             $T.test_volatilidad_pantalla_solo_vix_y_umbral_dinamico \
             $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook
       - name: Navegador (completa)
