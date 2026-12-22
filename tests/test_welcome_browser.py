@@ -456,7 +456,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 domain: d,
                 deltaCentroX: Math.abs(centro.x - centroDisponible.x),
                 deltaCentroY: Math.abs(centro.y - centroDisponible.y),
-                leyendaLateral: !!panel.querySelector(".opt-w-grid, .opt-w-item"),
+                deltaCentroPanelX: Math.abs(centro.x - (panel.getBoundingClientRect().left + panel.getBoundingClientRect().width/2)),
+                leyenda: !!panel.querySelector(".opt-w-legend"),
                 anchoPanel: panel.getBoundingClientRect().width
             };
         }""")
@@ -464,12 +465,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["tipo"], "pie", datos)
         self.assertGreaterEqual(len(datos["labels"]), 1, datos)
         self.assertAlmostEqual(sum(datos["valores"]), 100, delta=0.1, msg=str(datos))
-        self.assertEqual(datos["textposition"], "outside", datos)
+        self.assertEqual(datos["textposition"], "inside", datos)
         self.assertIn("%{value:.0f}%", datos["texttemplate"], datos)
         self.assertFalse(datos["showlegend"], datos)
-        self.assertFalse(datos["leyendaLateral"], datos)
+        self.assertTrue(datos["leyenda"], datos)
         self.assertLessEqual(datos["deltaCentroX"], 1.0, datos)
         self.assertLessEqual(datos["deltaCentroY"], 1.0, datos)
+        self.assertLessEqual(datos["deltaCentroPanelX"], 1.0, datos)
         self.assertGreater(datos["anchoPanel"], 300, datos)
 
 
