@@ -171,7 +171,7 @@ Antes de implementar cada pantalla, actualizar su entrada de `AYUDA_PANTALLAS` e
 
 ### En validación
 - [ ] Sankey Berkshire: rama `fix/sankey-encuadre-etiquetas-20261222` con altura máxima, márgenes ajustados, etiquetas largas en dos líneas y test de recorte SVG en 1280 × 680 / 1920 × 1080. Pendiente CI y publicación.
-- [x] Selectores SPY/QQQ/BRK: porcentaje integrado, paleta semántica, progreso del deslizador y presets. PR #92 integrado en `8dde0f3`; CI #2048, publicación principal #2049 y Pages #2627 exitosos.
+- [x] Selectores SPY/QQQ/BRK: porcentaje integrado, paleta semántica, progreso del deslizador y presets. PR #92 integrado en `8dde0f3`; CI #2048 y Pages #2627 exitosos; publicación principal #2049 en curso.
 
 ### Pendiente de validación visual
 - [ ] Revisar Sector publicado en 1280 × 680 y 1920 × 1080, especialmente altura y legibilidad de etiquetas verticales completas.
