@@ -3332,6 +3332,12 @@ HTML_T = r'''
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:4px 9px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;margin-right:5px}
 .delta-col{font-weight:750!important;border-left:1px solid rgba(229,185,64,.35);background:rgba(229,185,64,.035)}
 #trainPct{min-width:62px}
+.cmp-train-stepper{display:inline-flex;align-items:center;gap:3px}
+.cmp-train-arrows{display:inline-flex;flex-direction:column;gap:2px}
+.cmp-train-arrows button{display:flex;align-items:center;justify-content:center;width:17px;height:12px;padding:0;border:1px solid #59416A;border-radius:3px;background:#171320;color:#E8DDF2;font:700 9px/1 var(--font-ui),sans-serif;cursor:pointer}
+.cmp-train-arrows button:hover{border-color:#C58AFF;color:#FFFFFF}
+.cmp-train-arrows button:active{background:#382247;transform:scale(.96)}
+.cmp-train-arrows button:focus-visible{outline:2px solid #C58AFF;outline-offset:1px}
 .chip input{accent-color:var(--ac)}
 .cmp{display:grid;grid-template-columns:minmax(500px,1.08fr) minmax(0,1fr);gap:10px;margin-top:8px;height:calc(100vh - 205px);min-height:0}
 .cmp>div{min-width:0;min-height:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:7px 8px;overflow:hidden}
@@ -5330,7 +5336,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-   <label class="it">Entrenamiento <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
+   <label class="it">Entrenamiento <span class="cmp-train-stepper"><select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
   </div>
@@ -6846,6 +6852,9 @@ function initC(){
   $('da').onchange=e=>{C.dA=e.target.value;if(C.dA&&C.dA===C.dB)C.dB='';sincronizarSelectoresDiferencial();drawC();};
   $('db').onchange=e=>{C.dB=e.target.value;if(C.dB&&C.dB===C.dA)C.dA='';sincronizarSelectoresDiferencial();drawC();};
   $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
+  const ajustarEntrenamiento=delta=>{const selector=$('trainPct'),actual=Number(selector.value)||0,nuevo=Math.max(0,Math.min(90,actual+delta));if(nuevo===actual)return;selector.value=String(nuevo);selector.dispatchEvent(new Event('change',{bubbles:true}));};
+  $('trainPctUp').onclick=()=>ajustarEntrenamiento(10);
+  $('trainPctDown').onclick=()=>ajustarEntrenamiento(-10);
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
   $('dateFromText').onchange=()=>{const iso=fechaDMYtoISO($('dateFromText').value);if(!iso){syncPeriodControls();return;}$('dateFrom').value=iso;aplicarFechas();};
   $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
