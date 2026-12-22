@@ -2963,7 +2963,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 
 
 /* Volatilidad: análisis separado, con los mismos tokens, escalas y tipografía del tablero. */
-#w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:7px;overflow:auto!important;padding:0 2px 8px}
+#w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:6px;overflow:hidden!important;padding:0 2px 2px}
 #w #p8 .section-head{flex:0 0 auto;margin:0}
 #w #p8 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
 #w #p8 .vol-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#15111E;border:1px solid #30283E;border-radius:8px;color:#D8CEE1;font-size:12px}
@@ -2982,12 +2982,12 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-card>header span{color:#A2A2A0;font-size:10px;font-weight:500}
 #w #p8 .vol-horizon{display:flex;align-items:center;gap:6px;margin-top:3px;color:#BEB5CA;font-size:11px}
 #w #p8 .vol-horizon select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 10px Inter,system-ui,sans-serif}
-#w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(250px,40vh,360px);width:100%}
+#w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(175px,29vh,245px);width:100%}
 #w #p8 .vol-main-card{flex:0 0 auto}
 #w #p8 .vol-bucket-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#BEB5CA;font-size:11px}
 #w #p8 .vol-bucket-toolbar label{display:inline-flex;align-items:center;gap:4px}
 #w #p8 .vol-bucket-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 11px Inter,system-ui,sans-serif}
-#w #p8 .vol-table-scroll{max-height:210px;overflow:auto;overscroll-behavior:contain}
+#w #p8 .vol-table-scroll{max-height:none;min-height:0;overflow:visible;overscroll-behavior:contain}
 #w #p8 #volMainTable thead th{position:sticky;top:0;z-index:2}
 #w #p8 #volMainTable small{font-size:10px}
 #w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:4px 5px;line-height:1.2;font-size:11px}
@@ -3005,7 +3005,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-negative{color:#F08A8A}
 #w #p8 .vol-neutral{color:#A2A2A0}
 #w #p8 .vol-row-diff td{border-top:1px solid #695078;font-weight:750}
-#w #p8 .vol-footnote{flex:0 0 auto;margin:0;color:#A2A2A0;font-size:11px;line-height:1.4}
+#w #p8 .vol-footnote{display:none}
 #w #p8 .vol-error{color:#F0A0A0;font-size:11px}
 @media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
 @media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 table{min-width:700px}}
@@ -5380,17 +5380,15 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="vol-top-grid">
   <article class="vol-card"><header><b>Volatilidad histórica y zonas sobre el umbral</b><span id="volCoverage"></span></header><div id="volChart" role="img" aria-label="Evolución histórica del indicador de volatilidad"></div></article>
-  <article class="vol-card"><header><b>Diferencial de retorno futuro</b><span>Elevado menos bajo</span></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
+  <article class="vol-card"><header><b>Diferencia entre retornos futuros</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="756">3 años</option><option value="1008">4 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
  </div>
  <article class="vol-card vol-main-card">
   <header><b id="volMainTitle">Retorno futuro por nivel de volatilidad</b><div class="vol-bucket-toolbar">
-   <label>Vista <select id="volTableMode"><option value="buckets" selected>Distribución agrupada</option><option value="threshold">Umbral actual</option></select></label>
-   <label>Grupos <select id="volBucketMode"><option value="absolute" selected>Intervalos de 10 puntos</option><option value="deciles">Deciles históricos</option></select></label>
-   <label>Horizonte <select id="volBucketHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label>
+   <label>Vista <select id="volTableMode"><option value="buckets" selected>Históricos</option><option value="threshold">Umbral actual</option></select></label>
+   <label>Distribución <span>Deciles históricos</span></label>
   </div></header>
   <div class="vol-table-scroll"><table id="volMainTable"></table></div>
  </article>
- <p class="vol-footnote">La distribución agrupa fechas coincidentes de VIX y S&amp;P 500 en intervalos [0,10), …, [90,100] o deciles históricos por cuantiles; los valores iguales a un corte permanecen juntos. La tabla informa casos, frecuencia sobre la muestra coincidente y retorno medio a 1, 2, 5 y 10 años; entre paréntesis, diferencia frente al promedio histórico del mismo plazo. El gráfico muestra ese diferencial para el horizonte seleccionado. En «Umbral actual», VIX ≥ umbral se clasifica como elevado y VIX &lt; umbral como bajo; su frecuencia usa todos los cierres VIX válidos. Los horizontes se superponen y son descriptivos, no observaciones independientes ni evidencia causal. Retorno total neto: SPY desde 1993; antes, precio del índice más dividendos Shiller aproximados al 65% neto.</p>
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -7678,7 +7676,7 @@ function conectarControlesSPX(){
 }
 conectarControlesSPX();
 
-const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
+const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const volSeriesActiva='vix';let volMuestras=[],volMercado=[],volInicializado=false;
 const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
 const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
@@ -7757,7 +7755,7 @@ function volBucketsConstruir(muestras,modo){
   for(let i=0;i<asignados.length;i++){
    const filas=asignados[i];if(!filas.length)continue;
    const min=Math.min(...filas.map(x=>Number(x.value))),max=Math.max(...filas.map(x=>Number(x.value)));
-   grupos.push({label:'D'+(i+1)+' · '+min.toFixed(1)+'–'+max.toFixed(1),short:'D'+(i+1),rows:filas});
+   grupos.push({label:Math.floor(min)+'–'+Math.ceil(max),short:'D'+(i+1),rows:filas});
   }
  }else{
   const bins=Array.from({length:10},(_,i)=>({lo:i*10,hi:(i+1)*10,rows:[]}));
@@ -7771,15 +7769,15 @@ function volBucketsEstadistica(filas,horizonte){
  return{avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,n:v.length};
 }
 function volActualizarGrupos(){
- const modo=$('volBucketMode')?.value||'absolute',h=Number($('volBucketHorizon')?.value||252),grupos=volBucketsConstruir(volMuestras,modo),total=volMuestras.length;
+ const modo='deciles',h=Number($('volDiffHorizon')?.value||252),grupos=volBucketsConstruir(volMuestras,modo),total=volMuestras.length;
  $('volDiffChart').previousElementSibling.querySelector('span').textContent='Grupo menos promedio histórico';
- $('volMainTitle').textContent=modo==='deciles'?'Retorno futuro por decil del VIX':'Retorno futuro por intervalos del VIX';
+ $('volMainTitle').textContent='Históricos · deciles del VIX';
  if(!total||!grupos.length){
   $('volMainTable').innerHTML='<tbody><tr><td colspan="7">Sin observaciones coincidentes.</td></tr></tbody>';
   Plotly.react('volDiffChart',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',margin:{l:38,r:8,t:8,b:35}},{displayModeBar:false,responsive:true});
   return;
  }
- const horizontes=[252,504,1260,2520],base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
+ const horizontes=VOL_HORIZONTES.map(x=>x.n),base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
  const filas=grupos.map(g=>{
   const share=total?g.rows.length/total*100:0;
   const celdas=horizontes.map((n,i)=>{
@@ -7789,7 +7787,8 @@ function volActualizarGrupos(){
   }).join('');
   return '<tr><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td><td>'+volFmt(share,0)+'</td>'+celdas+'</tr>';
  });
- $('volMainTable').innerHTML='<thead><tr><th>VIX</th><th>Casos</th><th>Frecuencia</th><th>1 año</th><th>2 años</th><th>5 años</th><th>10 años</th></tr></thead><tbody>'+filas.join('')+'</tbody>';
+ const historicos='<tr class="vol-row-diff"><td>Histórico · todos los casos</td><td>'+total.toLocaleString('en-US')+'</td><td>100%</td>'+base.map(x=>'<td class="'+volColor(x.avg)+'" title="Casos completos: '+x.n+'">'+volFmt(x.avg,0)+' <small>('+x.n+')</small></td>').join('')+'</tr>';
+ $('volMainTable').innerHTML='<thead><tr><th>VIX</th><th>Casos</th><th>Frecuencia</th>'+VOL_HORIZONTES.map(x=>'<th>'+x.label+'</th>').join('')+'</tr></thead><tbody>'+historicos+filas.join('')+'</tbody>';
  const promedio=volBucketsEstadistica(volMuestras,h),seleccionado=grupos.map(g=>{
   const st=volBucketsEstadistica(g.rows,h),delta=st.avg!==null&&promedio.avg!==null?st.avg-promedio.avg:null;
   return{label:g.short,avg:st.avg,delta,n:st.n,share:total?g.rows.length/total*100:0};
@@ -7802,8 +7801,7 @@ function volActualizarGrupos(){
  },{displayModeBar:false,responsive:true});
 }
 $('volTableMode').addEventListener('change',volActualizarTablaPrincipal);
-$('volBucketMode').addEventListener('change',volActualizarTablaPrincipal);
-$('volBucketHorizon').addEventListener('change',volActualizarTablaPrincipal);
+$('volDiffHorizon').addEventListener('change',volActualizarTablaPrincipal);
 function volDibujarSerie(){
  const serie=VOL.series&&VOL.series.vix||[],u=Number($('volThreshold').value);
  if(!serie.length){$('volChart').innerHTML='';$('volCoverage').textContent='Sin datos';return;}
