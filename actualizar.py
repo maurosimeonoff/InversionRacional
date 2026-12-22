@@ -5306,25 +5306,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:clamp(8.5px,.34vw,13px)!important;letter-spacing:-.015em}
 #w #p2 .opt-weights-overlay{
   position:relative!important;inset:auto!important;z-index:auto!important;
-  display:flex;flex-direction:column;gap:5px;width:100%;max-height:none;overflow:hidden;
-  margin:0;padding:5px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
-  border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
-  color:#E8E2ED;font:clamp(9px,.35vw,13px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
+  display:flex;flex:0 1 220px;flex-direction:column;gap:4px;width:100%;height:220px;max-height:220px;min-height:150px;min-width:0;
+  overflow:hidden;margin:0;padding:8px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
+  border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#E8E2ED;
 }
 #w #p2 .opt-weights-overlay[hidden]{display:none!important}
-#w #p2 .opt-w-title{
-  display:flex;align-items:baseline;justify-content:space-between;gap:6px;
-  margin:0;color:#F5F1FA;font-size:clamp(10px,.34vw,13px);
-}
-#w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
-#w #p2 .opt-w-layout{
-  display:flex;align-items:center;justify-content:center;flex:1 1 auto;
-  width:100%;min-width:0;min-height:0;
-}
-#w #p2 #optWeightDonut{
-  display:block;width:min(100%,520px);height:100%;min-width:0;min-height:150px;
-  margin:0 auto;
-}
+#w #p2 .opt-w-title{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;color:#F5F1FA;font-size:11px;flex:0 0 auto}
+#w #p2 .opt-w-layout{display:grid;grid-template-columns:minmax(130px,180px) minmax(0,1fr);align-items:center;justify-content:center;gap:12px;width:100%;max-width:100%;min-width:0;height:180px;min-height:0;overflow:hidden}
+#w #p2 #optWeightDonut{display:block;width:100%;height:180px;max-width:180px;min-width:0;min-height:0;margin:0 auto}
+#w #p2 .opt-w-legend{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;max-height:176px;overflow:hidden}
+#w #p2 .opt-w-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0;font-size:11px;line-height:1.2;color:#E6E0ED}
+#w #p2 .opt-w-row>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+#w #p2 .opt-w-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#w #p2 .opt-w-swatch{width:9px;height:9px;border-radius:2px}
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
 #w #p2 .chart-panel .range-controls button:focus-visible,
@@ -5588,6 +5582,21 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 /* Comparativa: controles legibles, delta completo y distribución del Óptimo en el espacio inferior. */
 #w #p2 .cmp-toolbar .cmp-delta select{
   width:clamp(84px,7.2vw,92px)!important;min-width:84px!important;max-width:92px!important;
+}
+#w #p2 .cmp-toolbar .cmp-metric{gap:4px;flex:0 0 auto}
+#w #p2 .cmp-toolbar .cmp-metric select{width:116px;min-width:108px;max-width:124px}
+#w #p2 #trainPct{-webkit-appearance:none;appearance:none;background-image:none!important;padding-right:6px!important}
+#w #p2 #trainPct::-ms-expand{display:none}
+#w #p2 .cmp-oos-note{margin:4px 0 6px;color:#D8CEE1;font-size:12px;font-weight:550}
+#w #p2 .cmp-actions button{min-height:30px;padding:6px 12px!important;border-radius:8px!important;font-size:13px!important;font-weight:650!important}
+@container workspace (max-width:1120px){
+  #w #p2 .cmp-toolbar .cmp-metric select{width:104px;min-width:96px;max-width:108px}
+  #w #p2 .cmp-actions button{min-height:30px;padding:6px 10px!important;font-size:13px!important}
+}
+@container workspace (max-width:760px){
+  #w #p2 .opt-w-layout{grid-template-columns:120px minmax(0,1fr);gap:8px}
+  #w #p2 #optWeightDonut{max-width:120px}
+  #w #p2 .opt-w-row{font-size:10px}
 }
 @container workspace (max-width:1120px){
   #w #p2 .cmp-toolbar .cmp-delta select{width:84px!important;min-width:84px!important;max-width:84px!important}
