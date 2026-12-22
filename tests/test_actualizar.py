@@ -3878,7 +3878,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("...(mostrarCorte?[{type:'line'", draw)
         self.assertIn("const esPrueba=usarPeriodoPrueba;", draw)
-        self.assertNotIn("Prueba fuera de muestra", draw)
+        self.assertIn("Prueba fuera de muestra de entrenamiento", draw)
+        self.assertIn("formatoTramoComparativa(a2,cb)", draw)
+        self.assertIn("serieMetricaExpansiva", draw)
+        self.assertIn("uid:'metric-'+k", draw)
+        self.assertNotIn("Brecha relativa", draw)
+        self.assertIn("nticks:Math.max(4,Math.min(6,Math.floor(altoGrafico/70)))", draw)
         self.assertNotIn("gráfico reconstruido", draw)
         self.assertIn("nivelBaseComparativa=100", source)
         self.assertIn("indiceShapeBase100=mostrarCorte?2:0;", draw)
@@ -3891,6 +3896,38 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("arrowhead:", draw)
         self.assertNotIn("Datos de entrenamiento", draw)
         self.assertNotIn("Datos de prueba", draw)
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test expanding comparison metrics")
+    def test_metricas_expansivas_no_miran_el_futuro_y_coinciden_con_el_resumen_final(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function metricasSerie(o,inicio,fin){")
+        fin = source.index("\nfunction stats(", inicio)
+        funciones = source[inicio:fin]
+        script = (
+            "const N=70,TS=Array.from({length:N},(_,i)=>Date.UTC(2020,0,1+i));"
+            "const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;"
+            "return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            "const p=Array(N).fill(100);for(let i=1;i<N;i++){"
+            "const r=(i%2?0.009:-0.006)+(i%9===0?-0.012:0);p[i]=p[i-1]*(1+r);}"
+            "const original={s:0,p},resumen=metricasSerie(original,0,N-1);"
+            "const rr=serieMetricaExpansiva(original,0,N-1,'rr');"
+            "const mdd=serieMetricaExpansiva(original,0,N-1,'mdd');"
+            "const futuro=p.slice();for(let i=31;i<N;i++)futuro[i]*=1.7;"
+            "const alterna=serieMetricaExpansiva({s:0,p:futuro},0,N-1,'rr');"
+            "const alternaMdd=serieMetricaExpansiva({s:0,p:futuro},0,N-1,'mdd');"
+            "console.log(JSON.stringify({rrFinal:rr[N-1],rrResumen:resumen.rr,"
+            "mddFinal:mdd[N-1],mddResumen:resumen.mdd,"
+            "rrSinFuturo:[rr[30],alterna[30]],mddSinFuturo:[mdd[30],alternaMdd[30]],"
+            "sinDatoInicial:rr[10]===null&&mdd[1]===null}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertAlmostEqual(valores["rrFinal"], valores["rrResumen"], places=8)
+        self.assertAlmostEqual(valores["mddFinal"], valores["mddResumen"], places=8)
+        self.assertAlmostEqual(valores["rrSinFuturo"][0], valores["rrSinFuturo"][1], places=8)
+        self.assertAlmostEqual(valores["mddSinFuturo"][0], valores["mddSinFuturo"][1], places=8)
+        self.assertTrue(valores["sinDatoInicial"])
 
 
     def test_todas_las_combinaciones_de_activos_y_delta_actualizan_estadisticos(self):
