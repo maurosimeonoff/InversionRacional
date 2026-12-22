@@ -5985,7 +5985,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <div id="spxError" class="spx-error" role="status" hidden></div>
 <div class="spx-card">
 <div class="spx-intro"><span id="spxSummary"></span></div>
-<div id="spxEfficiency" class="spx-efficiency" aria-live="polite"></div>
 <div class="spx-controls">
  <div class="date-controls spx-date-controls">
   <label>Desde <span class="date-field"><input type="text" id="spxDateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aaaa"><button type="button" class="calendar-button" data-date-target="spxDateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="spxDateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label>
@@ -6001,8 +6000,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <span class="spx-fixed-setting" title="La tasa de señal y la posición defensiva usan la Letra del Tesoro de Estados Unidos a 3 meses">Letra 3 meses</span><input type="hidden" id="spxSignalTenor" value="tbill3m">
   <input type="hidden" id="spxStatsWindow" value="total">
   <label title="La línea blanca muestra el último cierre disponible de cada semana; Semanas define el intervalo de cálculo del índice S&P 500.">Semanas <input type="number" id="spxRollingN" min="1" max="5000" step="1" value="52" aria-label="Cantidad de semanas para la variación del precio del índice S&P 500"></label>
-  <button type="button" id="spxOptimo" aria-pressed="false" title="Maximiza la diferencia de patrimonio final frente a SPY; optimiza Brecha, semanas y variación y valida fuera de muestra">Óptimo</button>
-  <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
+    <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
  </div>
@@ -8260,24 +8258,23 @@ function restaurarOptimoSPX(preferencia){
  actualizarEstadoOptimoSPX();
 }
 function guardarPreferenciaSPX(){
- const preferencia={version:9,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX(),
-  optimo:spxOptimoVigente()?{...SPX_OPTIMO_APLICADO}:null},boton=$('spxEstablecer');
+ const preferencia={version:10,period:SPX_RANGE.period,from:SPX_RANGE.from,to:SPX_RANGE.to,...valoresParametrosSPX()},boton=$('spxEstablecer');
  try{localStorage.setItem(SPX_PREF_KEY,JSON.stringify(preferencia));SPX_PREF_SAVED=preferencia;SPX_PREF_DIRTY=false;boton.disabled=true;boton.classList.remove('dirty');boton.textContent='Establecido';}
  catch(error){boton.textContent='No guardado';}
  window.setTimeout(()=>{if(boton&&boton.isConnected)actualizarEstadoPreferenciaSPX();},1600);
 }
 function restaurarPreferenciaSPX(){
  const p=SPX_PREF_SAVED;
- if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5||p.version===6||p.version===7||p.version===8||p.version===9)){
+ if(p&&(p.version===1||p.version===2||p.version===3||p.version===4||p.version===5||p.version===6||p.version===7||p.version===8||p.version===9||p.version===10)){
   // Las preferencias anteriores guardaban percentiles; no se reinterpretan como niveles absolutos.
-  aplicarParametrosSPX(p.version===5||p.version===6||p.version===7||p.version===8||p.version===9?p:{});
+  aplicarParametrosSPX(p.version===5||p.version===6||p.version===7||p.version===8||p.version===9||p.version===10?p:{});
   const rango=fechasDisponiblesSPX();if(!rango)return;
   if(p.period==='custom'&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.from||''))&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.to||''))){
    const desde=p.from<rango.min?rango.min:p.from>rango.max?rango.max:p.from,hasta=p.to>rango.max?rango.max:p.to<rango.min?rango.min:p.to;
    SPX_RANGE=desde<=hasta?{period:'custom',from:desde,to:hasta,initialized:true}:{period:'all',from:rango.min,to:rango.max,initialized:true};
-   sincronizarFechasSPX();restaurarOptimoSPX(p);SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();return;
+   sincronizarFechasSPX();SPX_OPTIMO_APLICADO=null;SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();return;
   }
-  const validos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];aplicarSPXPeriodo(validos.includes(p.period)?p.period:'all',false);restaurarOptimoSPX(p);
+  const validos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];aplicarSPXPeriodo(validos.includes(p.period)?p.period:'all',false);SPX_OPTIMO_APLICADO=null;
  }else{aplicarParametrosSPX();const rango=fechasDisponiblesSPX();if(rango){SPX_RANGE={period:'all',from:rango.min,to:rango.max,initialized:true};sincronizarFechasSPX();}}
  SPX_PREF_DIRTY=false;actualizarEstadoPreferenciaSPX();
 }
@@ -8375,8 +8372,7 @@ function conectarControlesSPX(){
  $('spxStatsWindow').value='total';
  $('spxStatsToggle').setAttribute('aria-pressed','true');
  $('spxEstablecer').addEventListener('click',guardarPreferenciaSPX);
- $('spxOptimo').addEventListener('click',optimizarParametrosSPX);
-}
+ }
 conectarControlesSPX();
 
 const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
@@ -8606,7 +8602,6 @@ function spxSerieVariacionSemanas(n){
 function drawSPX(){
  const p=valoresParametrosSPX(),tenor=p.signalTenor,serieActiva=p.earningsMode==='past'?(SPX?.past_series||[]):(SPX?.series||[]);
  if(!SPX||!serieActiva.length||typeof Plotly==='undefined')return;
- renderSPXEfficiency();
  const cfgs={
   tbill3m:{band:'series_tbill3m',series:'tbill3m_series',key:'tbill3m_pct',label:'Letra del Tesoro de Estados Unidos a 3 meses'},
   '1y':{band:'series_ust1y',series:'ust1y_series',key:'ust1y_pct',label:'Tasa del Tesoro de Estados Unidos a 1 año'},
@@ -9012,32 +9007,8 @@ function spxEficienciaRelativa(r,mercado){
  const anios=dias/365.25,vol=Math.sqrt(down/anios),volSpy=Math.sqrt(downSpy/anios);
  return vol>0&&volSpy>0?((cagr/vol)/(cagrSpy/volSpy)-1)*100:NaN;
 }
-function spxUmbralVariacion(p){
- return spxOptimoVigente()?Number(SPX_OPTIMO_APLICADO.variationThreshold):-3.4;
-}
-function renderSPXEfficiency(){
- const nodo=$('spxEfficiency');if(!nodo||!SPX||!SPX.brecha_band)return;
- const p=valoresParametrosSPX(),bandaActiva=p.earningsMode==='past'?SPX.past_brecha_band:SPX.brecha_band;
- if(!bandaActiva){nodo.innerHTML='<div><span>Ganancia pasada</span><b>s/d</b></div>';return;}
- const serieActiva=p.earningsMode==='past'?(SPX.past_series||[]):(SPX.series||[]);
- const inicio=SPX_RANGE.from>(serieActiva[0]?.date||'0000-00-00')?SPX_RANGE.from:(serieActiva[0]?.date||SPX_RANGE.from);
- const precios=spxPrecioBacktest().filter(r=>r.date>=inicio&&r.date<=SPX_RANGE.to);
- const mercado=spxPrepararMercado('tbill3m',precios);
- const crucesBase=spxCrearSenalesCruce(spxPrepararEventos(p.signalTenor,true,p.earningsMode),p.buyThreshold,p.sellThreshold).filter(e=>e.date>=SPX_RANGE.from&&e.date<=SPX_RANGE.to);
- const cruces=spxFiltrarSenalesVariacion(crucesBase,spxSerieVariacionSemanas(p.rollingN),spxUmbralVariacion(p));
- const eventos=mercado?spxVincularEventos(cruces,mercado.precios):[];
- const r=spxSimularEstrategia(eventos,mercado,p.buyThreshold,p.sellThreshold);
- if(!r){nodo.innerHTML='<div><span>Δ patrimonio vs. SPY</span><b>s/d</b></div>';return;}
- const celda=(t,valor,formato)=>'<div><span>'+t+'</span><b class="'+(valor>0?'positive':valor<0?'negative':'')+'">'+formato+'</b></div>';
- const fuera=SPX_OOS?SPX_OOS.map(spxEtiquetaFueraMuestra).join(' · '):'Pendiente de ejecutar Óptimo';
- const delta=Number(r.diferencialAcumulado),nota='Capital inicial '+spxFmtCapital(r.capitalInicialUSD)+'. Capital final: Óptimo '+spxFmtCapital(r.capitalFinalEstrategiaUSD)+' · SPY '+spxFmtCapital(r.capitalFinalSPYUSD)+'. Δ = capital final Óptimo menos capital final SPY; no anualizado.';
- const caidas='Estrategia '+spxFmtPct(-r.maxDrawdownEstrategia)+' · SPY '+spxFmtPct(-r.maxDrawdownSPY);
- const muestra=r.operaciones<10?'<div class="eff-note">Muestra insuficiente: menos de 10 ciclos cerrados.</div>':'';
- nodo.innerHTML='<div title="'+nota+'"><span>Δ patrimonio vs. SPY</span><b class="'+(delta>0?'positive':delta<0?'negative':'')+'">'+spxFmtPatrimonio(delta)+'</b></div>'+
-  '<div><span>Ciclos cerrados</span><b>'+r.operaciones+'</b></div>'+
-  '<div><span>Caída máxima · estrategia / SPY</span><b>'+caidas+'</b></div>'+
-  '<div class="spx-oos" title="Cada corte reoptimiza solo con datos anteriores"><span>Fuera de muestra · Δ patrimonio</span><b>'+fuera+'</b></div>'+muestra;
-}
+function spxUmbralVariacion(p){return -3.4;}
+
 function spxDesempatarCombinaciones(candidatos){
  if(!candidatos.length)return null;
  const objetivo=x=>Number.isFinite(x.diferencialAcumulado)?x.diferencialAcumulado:x.diferencial;
