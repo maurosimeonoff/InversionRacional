@@ -174,9 +174,24 @@ class TestWelcomeBrowser(unittest.TestCase):
             }};
             document.addEventListener('DOMContentLoaded', observeWelcome, {{once: true}});
             window.__irSoundAttempts = [];
+            window.__irSoundPlayCalls = 0;
             window.__irMutedSoundPreparedAt = null;
+            window.__irSoundUnmutedAt = null;
+            const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'muted');
+            Object.defineProperty(HTMLMediaElement.prototype, 'muted', {{
+                configurable: true,
+                get() {{ return this.__irMutedOverride ?? mutedDescriptor.get.call(this); }},
+                set(value) {{
+                    this.__irMutedOverride = !!value;
+                    mutedDescriptor.set.call(this, value);
+                    if (String(this.src).includes('cash-register.mp3') && !value) {{
+                        window.__irSoundUnmutedAt = performance.now();
+                    }}
+                }}
+            }});
             HTMLMediaElement.prototype.play = function() {{
                 const audioUrl = String(this.src);
+                if (audioUrl.includes('cash-register.mp3')) window.__irSoundPlayCalls++;
                 if (audioUrl.includes('cash-register.mp3') && this.muted && this.loop) {{
                     window.__irMutedSoundPreparedAt = performance.now();
                     return Promise.resolve();
@@ -236,6 +251,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("() => window.__winkStartedAt !== null", timeout=5000)
         timeline = page.evaluate("""() => ({
             prepared: window.__irMutedSoundPreparedAt,
+            unmuted: window.__irSoundUnmutedAt,
+            playCalls: window.__irSoundPlayCalls,
             attempts: window.__irSoundAttempts,
             wink: window.__winkStartedAt,
             clicks: window.__entryClicks
@@ -243,12 +260,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(timeline["clicks"], 0, timeline)
         self.assertIsNotNone(timeline["prepared"], timeline)
         self.assertLess(timeline["prepared"], timeline["wink"], timeline)
-        self.assertEqual(len(timeline["attempts"]), 1, timeline)
-        self.assertLessEqual(abs(timeline["attempts"][0] - timeline["wink"]), 200, timeline)
+        self.assertIsNotNone(timeline["unmuted"], timeline)
+        self.assertLessEqual(abs(timeline["unmuted"] - timeline["wink"]), 200, timeline)
+        # La pista se inicia una sola vez en silencio y se vuelve audible sin
+        # emitir una segunda orden play() que el navegador pueda bloquear.
+        self.assertEqual(timeline["playCalls"], 1, timeline)
+        self.assertEqual(len(timeline["attempts"]), 0, timeline)
         # El primer clic posterior no debe repetir ni retrasar el efecto sonoro.
         page.locator("#nav2").click()
         page.wait_for_timeout(150)
-        self.assertEqual(page.evaluate("window.__irSoundAttempts.length"), 1)
+        self.assertEqual(page.evaluate("window.__irSoundPlayCalls"), 1)
 
 
     def test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar(self):
