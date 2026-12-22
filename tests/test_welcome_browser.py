@@ -546,7 +546,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     });
                     const longLabel=trace.node.label.find(x=>x==='Seguros corporativos y otros');
                     const sourceLabel=trace.node.customdata.find(x=>x?.[0]==='Seguros, corporativo y otros');
-                    const formatted=trace.node.label.filter(x=>/<br>|<b>|<\\/b>/.test(x));
+                    const formatted=trace.node.label.filter(x=>x.includes('<br>')||x.includes('<b>')||x.includes('</b>'));
                     const outside=labels.filter(x=>
                         x.left<box.left+2 || x.right>box.right-2 ||
                         x.top<box.top+2 || x.bottom>box.bottom-2
