@@ -5493,7 +5493,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn("Volatilidad baja < '+u", tabla)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX grouping")
-    def test_volatilidad_distribucion_por_intervalos_y_deciles_conserva_empates(self):
+    def test_volatilidad_historicos_usa_deciles_y_conserva_empates(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function volBucketsConstruir(")
         fin = source.index("\nfunction volBucketsEstadistica", inicio)
@@ -5501,23 +5501,22 @@ class VigenciaHoldingsTests(unittest.TestCase):
         script = (
             "const muestras=[1,1,...Array.from({length:18},(_,i)=>i+2)].map(value=>({value}));\n"
             + funcion
-            + "\nconst deciles=volBucketsConstruir(muestras,'deciles');"
-            + "\nconst intervalos=volBucketsConstruir([5,10,15,90,95,100].map(value=>({value})),'absolute');"
-            + "\nconsole.log(JSON.stringify({deciles:deciles.map(g=>({n:g.rows.length,values:g.rows.map(x=>x.value)})),"
-            + "intervalos:intervalos.map(g=>({label:g.label,n:g.rows.length})),"
-            + "total:deciles.reduce((n,g)=>n+g.rows.length,0)}));"
+            + "\nconst grupos=volBucketsConstruir(muestras);"
+            + "\nconsole.log(JSON.stringify({"
+            + "parametros:volBucketsConstruir.length,"
+            + "grupos:grupos.map(g=>({label:g.label,n:g.rows.length,values:g.rows.map(x=>x.value)})),"
+            + "total:grupos.reduce((n,g)=>n+g.rows.length,0)"
+            + "}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
-        self.assertEqual(len(datos["deciles"]), 10, datos)
-        self.assertEqual(datos["deciles"][0]["n"], 2, datos)
+        self.assertEqual(datos["parametros"], 1, datos)
+        self.assertEqual(len(datos["grupos"]), 10, datos)
+        self.assertTrue(all(g["n"] == 2 for g in datos["grupos"]), datos)
+        self.assertEqual(datos["grupos"][0], {"label": "1–1", "n": 2, "values": [1, 1]}, datos)
         self.assertEqual(datos["total"], 20, datos)
-        self.assertEqual(sum(g["n"] for g in datos["intervalos"]), 6, datos)
-        self.assertEqual(datos["intervalos"], [
-            {"label": "0–10", "n": 1},
-            {"label": "10–20", "n": 2},
-            {"label": "90–100", "n": 3},
-        ], datos)
+        self.assertEqual(sum(g["n"] for g in datos["grupos"]), 20, datos)
+        self.assertTrue(all(g["label"] for g in datos["grupos"]), datos)
 
 
     def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):
