@@ -6211,7 +6211,7 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Brecha de valoración, precio del índice y señales manuales.',
+    bajada:'Brecha de valoración, precio del índice y señales manuales en un gráfico conjunto con escalas independientes.',
     para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de la Letra del Tesoro de EE. UU. a 3 meses. Configurá manualmente los umbrales absolutos de <b>Compra</b> y <b>Venta</b>; no se optimizan automáticamente.</li><li><b>Semanas</b> define el horizonte de la variación del precio nominal del S&amp;P 500. La leyenda activa u oculta las barras y su referencia actual.</li></ul>',
     lectura:'<ul><li>La línea blanca es el precio nominal del S&amp;P 500, sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a las semanas con cierre disponible.</li><li>La referencia horizontal punteada coincide con el último valor real de esa señal y adopta su color según el signo; se oculta junto con las barras. La mediana histórica de Brecha es descriptiva; los marcadores Compra/Venta responden a los umbrales manuales.</li></ul>',
     premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Los umbrales de Compra y Venta son manuales, se expresan como diferenciales absolutos de Brecha y no pueden superponerse. La mediana histórica no activa operaciones; las señales son descriptivas y no constituyen una recomendación operativa.</li></ul>'
