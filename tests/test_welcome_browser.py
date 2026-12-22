@@ -1720,45 +1720,70 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function(
             "() => document.getElementById('spxCombined')?._fullLayout "
             "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars') "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-threshold')",
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-current')",
             timeout=30000,
         )
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[],l=g._fullLayout;
-            const bars=t.find(x=>x.uid==='rolling-bars'),current=t.find(x=>x.uid==='rolling-current'),ref=t.find(x=>x.uid==='rolling-threshold');
-            return {bars:bars?.y?.length||0,first:bars?.x?.[0]||'',name:bars?.name||'',axis:bars?.yaxis||'',
-                legend:bars?.showlegend,group:bars?.legendgroup,currentColor:current?.line?.color,currentDash:current?.line?.dash,
-                refY:ref?.y,refColor:ref?.line?.color,refLegend:ref?.showlegend,
+            const bars=t.find(x=>x.uid==='rolling-bars'),current=t.find(x=>x.uid==='rolling-current');
+            const value=current?.y?.at(-1);
+            return {
+                bars:bars?.y?.length||0,first:bars?.x?.[0]||'',barsName:bars?.name||'',axis:bars?.yaxis||'',
+                barsLegend:bars?.showlegend,group:bars?.legendgroup,
+                currentName:current?.name||'',currentValue:value,currentColor:current?.line?.color,
+                currentDash:current?.line?.dash,currentLegend:current?.showlegend,
+                currentMarker:current?.marker?.symbol,currentGroup:current?.legendgroup,
+                currentY:current?.y,currentX:current?.x,
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
                 domain:l.xaxis?.domain,positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
-                tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text};
+                tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
+                groupClick:l.legend?.groupclick,thresholdPresent:t.some(x=>x.uid==='rolling-threshold'),
+                floatingCurrent:(l.annotations||[]).some(x=>String(x.text||'').includes('7%')),
+                optimizerButton:!!document.getElementById('spxOptimo'),
+                optimizerPanel:!!document.getElementById('spxEfficiency')
+            };
         }""")
         self.assertGreater(datos["bars"],1000,datos)
         self.assertTrue(datos["first"].startswith("1980"),datos)
-        self.assertEqual(datos["name"],"Variación del precio de 52 semanas",datos)
+        self.assertEqual(datos["barsName"],"Variación del precio de 52 semanas",datos)
         self.assertEqual(datos["axis"],"y5",datos)
-        self.assertTrue(datos["legend"],datos)
+        self.assertFalse(datos["barsLegend"],datos)
         self.assertEqual(datos["group"],"variacion",datos)
-        self.assertEqual(datos["currentColor"],"#FF50A0",datos)
-        self.assertEqual(datos["currentDash"],"dot",datos)
-        self.assertEqual(datos["refY"],[-3.4,-3.4],datos)
-        self.assertEqual(datos["refColor"],"#E7838D",datos)
-        self.assertTrue(datos["refLegend"],datos)
+        self.assertEqual(datos["currentColor"],"#45C17A",datos)
+        self.assertEqual(datos["currentDash"],"dash",datos)
+        self.assertIn("actual +",datos["currentName"])
+        self.assertTrue(datos["currentLegend"],datos)
+        self.assertEqual(datos["currentMarker"],"square",datos)
+        self.assertEqual(datos["currentGroup"],"variacion",datos)
+        self.assertEqual(datos["currentY"],[datos["currentValue"],datos["currentValue"]],datos)
+        self.assertEqual(datos["currentX"][0],datos["first"],datos)
+        self.assertFalse(datos["thresholdPresent"],datos)
+        self.assertFalse(datos["floatingCurrent"],datos)
+        self.assertFalse(datos["optimizerButton"],datos)
+        self.assertFalse(datos["optimizerPanel"],datos)
         self.assertIn("Mediana histórica de brecha",datos["median"])
         self.assertIn("52 semanas",datos["title"])
         self.assertEqual(datos["tickformat"],",.0f",datos)
         self.assertEqual(datos["suffix"],"%",datos)
-        self.assertAlmostEqual(datos["domain"][1],0.84,places=3,msg=str(datos))
-        self.assertEqual(datos["positions"],[0.86,0.92,0.98],datos)
+        self.assertAlmostEqual(datos["domain"][1],0.87,places=3,msg=str(datos))
+        self.assertEqual(datos["positions"],[0.89,0.95,0.98],datos)
+        self.assertEqual(datos["groupClick"],"togglegroup",datos)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
         self.assertEqual(page.locator("#spxRollingToggle").count(),0)
         self.assertIn("Semanas",page.locator("#spxRollingN").evaluate("(el)=>el.parentElement.innerText"))
 
-        page.locator("#spxOptimo").click()
+        leyenda=page.locator("#spxCombined .legend .traces").filter(has_text="Variación del precio de 52 semanas")
+        leyenda.click()
         page.wait_for_function(
-            "() => document.getElementById('spxOptimo')?.getAttribute('aria-pressed')==='true' && document.getElementById('spxEfficiency')?.innerText.includes('Fuera de muestra')",
-            timeout=90000,
+            "() => ['rolling-bars','rolling-current'].every(uid=>(document.getElementById('spxCombined')._fullData||[]).some(t=>t.uid===uid&&t.visible==='legendonly'))",
+            timeout=10000,
         )
+        leyenda.click()
+        page.wait_for_function(
+            "() => ['rolling-bars','rolling-current'].every(uid=>(document.getElementById('spxCombined')._fullData||[]).some(t=>t.uid===uid&&t.visible!=='legendonly'))",
+            timeout=10000,
+        )
+
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
@@ -1768,16 +1793,17 @@ class TestWelcomeBrowser(unittest.TestCase):
         semanas.press("Tab")
         page.wait_for_function("() => document.getElementById('spxCombined')._fullData?.find(t=>t.uid==='rolling-bars')?.name==='Variación del precio de 1 semana'",timeout=15000)
         calculo=page.evaluate("""() => {
-            const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars');
+            const g=document.getElementById('spxCombined'),b=g._fullData.find(t=>t.uid==='rolling-bars'),c=g._fullData.find(t=>t.uid==='rolling-current');
             const [n,base,cierre,desde,hasta]=b.customdata.at(-1);
             const esperado=(Number(cierre)/Number(base)-1)*100;
             const lunes=d=>{const f=new Date(d+'T00:00:00Z'),n=(f.getUTCDay()+6)%7;return Date.UTC(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()-n);};
-            return {n,esperado,observado:Number(b.y.at(-1)),actual:Number(g._fullData.find(t=>t.uid==='rolling-current').y.at(-1)),dias:(lunes(hasta)-lunes(desde))/86400000};
+            return {n,esperado,observado:Number(b.y.at(-1)),actual:Number(c.y.at(-1)),dias:(lunes(hasta)-lunes(desde))/86400000,name:c.name};
         }""")
         self.assertEqual(calculo["n"],1,msg=str(calculo))
         self.assertAlmostEqual(calculo["observado"],calculo["esperado"],places=8,msg=str(calculo))
         self.assertAlmostEqual(calculo["actual"],calculo["esperado"],places=8,msg=str(calculo))
         self.assertEqual(calculo["dias"],7,msg=str(calculo))
+        self.assertIn("(actual ",calculo["name"])
 
     def test_ganancias_establecer_persiste_preferencia_para_siguiente_sesion(self):
         antigua={"version":6,"period":"5y","buyThreshold":1.2,"sellThreshold":-0.8,"signalTenor":"10y","defensiveTenor":"10y","showProjection":True,"statsWindow":"5y","showStats":False,"earningsMode":"forward"}
