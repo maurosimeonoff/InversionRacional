@@ -5852,6 +5852,37 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1>.cartera-grid{gap:12px;margin-top:12px;padding:12px}
 #w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{padding:12px}
 #w #p1>.cartera-grid.consolidado-global{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important}
+
+/* Volatilidad: una sola muestra alineada, tabla compacta y ejes legibles. */
+#w #p8{gap:12px;padding:0 12px 12px}
+#w #p8 .section-head .sub{font-size:12px}
+#w #p8 .vol-toolbar{gap:12px;padding:8px 12px;font-size:13px}
+#w #p8 .vol-toolbar label{gap:6px;font-size:13px}
+#w #p8 .vol-toolbar select,#w #p8 .vol-toolbar input[type=number]{font-size:13px;padding:5px 7px}
+#w #p8 .vol-toolbar button{min-height:30px;padding:6px 12px;font-size:13px;border-radius:8px}
+#w #p8 #volThresholdShare,#w #p8 #volLatest,#w #p8 #volCoverage{display:none!important}
+#w #p8 .vol-top-grid{flex:0 0 174px;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:12px;min-height:0}
+#w #p8 .vol-card{padding:10px 12px}
+#w #p8 .vol-card>header{font-size:13px;margin-bottom:4px}
+#w #p8 #volChart,#w #p8 #volDiffChart{height:145px;min-height:145px;max-height:145px}
+#w #p8 .vol-main-card{flex:1 1 auto;min-height:0}
+#w #p8 .vol-table-scroll{overflow:visible;max-height:none}
+#w #p8 #volMainTable{width:100%;table-layout:fixed;border-collapse:collapse}
+#w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:3px 5px;line-height:1.08;font-size:11.5px}
+#w #p8 #volMainTable th:nth-child(1),#w #p8 #volMainTable td:nth-child(1){width:44px}
+#w #p8 #volMainTable th:nth-child(2),#w #p8 #volMainTable td:nth-child(2){width:42px;max-width:42px;overflow:hidden;text-overflow:clip;text-align:center}
+#w #p8 #volMainTable th:nth-child(3),#w #p8 #volMainTable td:nth-child(3){width:70px}
+#w #p8 #volMainTable th:last-child,#w #p8 #volMainTable td:last-child{width:52px}
+#w #p8 #volMainTable small{font-size:10px}
+#w #p8 #volMainTable .vol-horizon-select{border:0;background:transparent;color:#D8CEE1;padding:2px 3px;font:650 11.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#w #p8 #volMainTable .vol-horizon-select[aria-pressed="true"]{color:#FFFFFF;text-decoration:underline;text-decoration-color:#BE82FF;text-underline-offset:3px}
+#w #p8 #volMainTable .vol-horizon-active{background:rgba(190,130,255,.16);box-shadow:inset 0 1px 0 rgba(190,130,255,.42),inset 0 -1px 0 rgba(190,130,255,.42)}
+#w #p8 #volMainTable .vol-row-diff td{border-top:1px solid rgba(190,130,255,.48);font-weight:700}
+@media(max-height:720px){
+  #w #p8 .vol-top-grid{flex-basis:156px}
+  #w #p8 #volChart,#w #p8 #volDiffChart{height:128px;min-height:128px;max-height:128px}
+  #w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:2px 4px;font-size:11px}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -8332,8 +8363,8 @@ function volActualizarTablaPrincipal(){
  }
  const horizontes=VOL_HORIZONTES.map(x=>x.n),base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
  const claseActiva=n=>n===h?' vol-horizon-active':'';
- const filas=grupos.map((g,i)=>{
-  const acumuladoPct=(i+1)*10;
+ const filas=grupos.map(g=>{
+  const acumuladoPct=Number(g.short.slice(1))*10;
   const celdas=horizontes.map((n,j)=>{
    const x=volBucketsEstadistica(g.rows,n),delta=x.avg!==null&&base[j].avg!==null?x.avg-base[j].avg:null;
    const signo=delta!==null&&delta>0?'+':'';
@@ -8341,7 +8372,7 @@ function volActualizarTablaPrincipal(){
    const titulo='Casos completos: '+x.n+' · Retorno medio: '+volFmt(x.avg,0)+' · Diferencial frente a la media histórica: '+valor;
    return '<td class="'+volColor(delta)+claseActiva(n)+'" title="'+titulo+'">'+valor+'</td>';
   }).join('');
-  return '<tr><td>D'+(i+1)+'</td><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td>'+celdas+'<td>'+volFmt(acumuladoPct,0)+'</td></tr>';
+  return '<tr><td>'+g.short+'</td><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td>'+celdas+'<td>'+volFmt(acumuladoPct,0)+'</td></tr>';
  });
  const historicos='<tr class="vol-row-diff"><td colspan="2">Histórico total</td><td>'+total.toLocaleString('en-US')+'</td>'+base.map((x,j)=>'<td class="'+volColor(x.avg)+claseActiva(horizontes[j])+'" title="Casos completos: '+x.n+' · Retorno medio histórico: '+volFmt(x.avg,0)+'">'+volFmt(x.avg,0)+'</td>').join('')+'<td>100%</td></tr>';
  const crearCondicion=(nombre,selector)=>{
