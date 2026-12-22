@@ -411,7 +411,7 @@ class CarteraInterfazTests(unittest.TestCase):
         fin = self.source.index("\nfunction seleccionarFuenteMacro", inicio)
         funcion = self.source[inicio:fin]
         script = (
-            "let vistaConsolidado='macro',sectorDrill='Salud',industryDrill='Software',pesoAnteriorMacro=null,consolidadoFadePendiente=false,dibujados=0;"
+            "let vistaConsolidado='macro',sectorDrill='Salud',industryDrill='Software',pesoAnteriorMacro=null,consolidadoFadePendiente=false,consolidadoAutoTimer=0,dibujados=0;const window={clearTimeout:()=>{}};"
             "const go=()=>dibujados++;const limpiarNavegacion=()=>{sectorDrill=null;industryDrill=null;};"
             "const marcarPreset=()=>{};const actualizarEstadoEstablecer=()=>{};const sync=()=>{};"
             + funcion
@@ -425,7 +425,7 @@ class CarteraInterfazTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test stable Consolidado donut geometry")
     def test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas(self):
-        inicio = self.source.index("function donutDomain(id){")
+        inicio = self.source.index("function donutDomain(id,grande=false){")
         fin = self.source.index("\nfunction dibujarConsolidado", inicio)
         funciones = self.source[inicio:fin]
         script = (
@@ -5813,7 +5813,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn("Math.round(ultimaVIX.value)", source)
         self.assertIn("volMuestraGrupo(volMuestras,v=>selector(v),n)", source)
         self.assertIn("const conteo=volMuestras.filter(r=>volVIXElevado(r.value,u)).length", source)
-        self.assertIn("const total=volMuestras.length", source)
+        self.assertIn("total=volMuestras.length", source)
         self.assertIn("const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}]", source)
         self.assertIn("function volActualizarBotonActual()", source)
         self.assertIn("boton.setAttribute('aria-pressed',actual?'true':'false')", source)
