@@ -9326,10 +9326,13 @@ prepararMusicaSilenciosa();
 const DURACION_CUADRO_GUINO_MS=90,PAUSA_FIN_GUINO_MS=120;
 function animarRetratoIngreso(){
   const guino=document.getElementById('finGuino');
-  if(!guino||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
   const retrato=document.getElementById('finSplashPortrait');
-  retrato.classList.add('is-winking');
+  const movimientoReducido=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if(retrato&&!movimientoReducido)retrato.classList.add('is-winking');
+  // El efecto sonoro pertenece al ingreso, no a la animación visual: también
+  // debe ejecutarse si falta el SVG o el usuario prefiere movimiento reducido.
   const sonido=reproducirSonidoGuino();
+  if(!guino||!retrato||movimientoReducido)return sonido;
   const animacion=new Promise(resolve=>{
     let k=0;
     const paso=()=>{

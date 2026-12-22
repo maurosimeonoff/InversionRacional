@@ -5875,9 +5875,11 @@ class SonidoBienvenidaTests(unittest.TestCase):
         inicio = source.index("function animarRetratoIngreso()")
         fin = source.index("function cerrarBienvenida()", inicio)
         guino = source[inicio:fin]
-        self.assertIn("retrato.classList.add('is-winking');", guino)
-        self.assertLess(guino.index("reproducirSonidoGuino()"), guino.index("const paso=()=>"))
+        self.assertIn("retrato.classList.add('is-winking')", guino)
+        self.assertLess(guino.index("reproducirSonidoGuino()"), guino.index("if(!guino||!retrato||movimientoReducido)"))
+        self.assertIn("return sonido;", guino)
         self.assertIn("return Promise.all([sonido,animacion]);", guino)
+        self.assertIn("movimientoReducido=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches", guino)
 
         inicio = source.index("function cerrarBienvenida()")
         fin = source.index("function avanzarCuentaInicio(", inicio)
