@@ -2225,17 +2225,20 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#volHeatHorizon").count(),0)
         self.assertEqual(page.locator("#volHeatmap").count(),0)
         self.assertEqual(page.locator("#volBucketsTable").count(),0)
+        self.assertEqual(page.locator("#volBucketMode").count(),0)
+        self.assertEqual(page.locator("#volBucketHorizon").count(),0)
         self.assertFalse(page.locator("#volError").is_visible(),page.locator("#volError").inner_text())
         self.assertEqual(page.locator("#volTableMode").input_value(),"buckets")
-        self.assertEqual(page.locator("#volBucketMode").input_value(),"absolute")
-        self.assertEqual(page.locator("#volBucketHorizon").input_value(),"252")
+        self.assertEqual(page.locator("#volDiffHorizon").input_value(),"252")
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout && document.querySelectorAll('#volMainTable tbody tr').length>0",timeout=30000)
         datos=page.evaluate("""() => {
             const cobertura=document.getElementById('volCoverage').textContent;
             const n=cobertura.match(/· ([\\d,]+) cierres VIX · ([\\d,]+) con S&P 500/);
             const ultimo=document.getElementById('volLatest').textContent.match(/Último VIX ([\\d,.]+) · (\\d{2}\\/\\d{2}\\/\\d{4})/);
             const filas=[...document.querySelectorAll('#volMainTable tbody tr')];
-            const casos=filas.reduce((s,r)=>s+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0);
+            const historico=filas.find(r=>r.classList.contains('vol-row-diff'));
+            const grupos=filas.filter(r=>!r.classList.contains('vol-row-diff'));
+            const casos=grupos.reduce((s,r)=>s+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0);
             const barras=document.getElementById('volDiffChart')._fullData?.[0];
             return {
                 cierres:n?Number(n[1].replace(/,/g,'')):0,
@@ -2248,9 +2251,18 @@ class TestWelcomeBrowser(unittest.TestCase):
                 umbral:Number(document.getElementById('volThreshold').value),
                 modo:document.getElementById('volTableMode').value,
                 encabezados:[...document.querySelectorAll('#volMainTable thead th')].map(x=>x.textContent.trim()),
-                filas:filas.length,casos,barras:barras?.x?.length||0,
+                etiquetas:grupos.map(r=>r.cells[0]?.textContent.trim()),
+                filas:grupos.length,casos,
+                historico:historico?{
+                    label:historico.cells[0]?.textContent.trim(),
+                    casos:Number((historico.cells[1]?.textContent||'0').replace(/,/g,'')),
+                    frecuencia:historico.cells[2]?.textContent.trim(),
+                    medias:[...historico.cells].slice(3).map(c=>c.textContent.trim())
+                }:null,
+                barras:barras?.x?.length||0,
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
-                alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height
+                alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height,
+                titulo:document.getElementById('volMainTitle').textContent.trim()
             };
         }""")
         self.assertGreater(datos["cierres"],7000,datos)
@@ -2259,29 +2271,25 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["fechaUltima"],datos["fechaSubtitulo"],datos)
         self.assertEqual(datos["umbral"],datos["actual"],datos)
         self.assertEqual(datos["modo"],"buckets",datos)
+        self.assertEqual(datos["titulo"],"Históricos",datos)
         self.assertEqual(datos["encabezados"],["VIX","Casos","Frecuencia","1 año","2 años","5 años","10 años"],datos)
         self.assertGreaterEqual(datos["filas"],6,datos)
+        self.assertLessEqual(datos["filas"],10,datos)
+        self.assertEqual(datos["etiquetas"][0],"9–12",datos)
+        self.assertTrue(all(__import__("re").fullmatch(r"\d+–\d+",label) for label in datos["etiquetas"]),datos)
         self.assertEqual(datos["casos"],datos["coincidentes"],datos)
+        self.assertEqual(datos["historico"]["label"],"Histórico · todos los casos",datos)
+        self.assertEqual(datos["historico"]["casos"],datos["coincidentes"],datos)
+        self.assertEqual(datos["historico"]["frecuencia"],"100%",datos)
+        self.assertEqual(len(datos["historico"]["medias"]),4,datos)
+        self.assertTrue(all(v and v!="—" for v in datos["historico"]["medias"]),datos)
         self.assertEqual(datos["barras"],datos["filas"],datos)
         self.assertLessEqual(datos["overflow"],1,datos)
         self.assertGreaterEqual(datos["alturaGrafico"],200,datos)
         self.assertIn(f"{datos['valor']:.2f}",page.locator("#volLatest").inner_text())
 
-        page.locator("#volBucketMode").select_option("deciles")
-        page.wait_for_function("() => document.querySelector('#volMainTable tbody tr td:first-child')?.textContent.startsWith('D1')")
-        deciles=page.evaluate("""() => {
-            const filas=[...document.querySelectorAll('#volMainTable tbody tr')];
-            return {labels:filas.map(r=>r.cells[0]?.textContent.trim()),casos:filas.reduce((s,r)=>s+Number((r.cells[1]?.textContent||'0').replace(/,/g,'')),0),
-                barras:document.getElementById('volDiffChart')._fullData?.[0]?.x?.length||0};
-        }""")
-        self.assertGreaterEqual(len(deciles["labels"]),6,deciles)
-        self.assertLessEqual(len(deciles["labels"]),10,deciles)
-        self.assertTrue(all(label.startswith("D") for label in deciles["labels"]),deciles)
-        self.assertEqual(deciles["casos"],datos["coincidentes"],deciles)
-        self.assertEqual(deciles["barras"],len(deciles["labels"]),deciles)
-
-        page.locator("#volBucketHorizon").select_option("504")
-        self.assertEqual(page.locator("#volBucketHorizon").input_value(),"504")
+        page.locator("#volDiffHorizon").select_option("1260")
+        self.assertEqual(page.locator("#volDiffHorizon").input_value(),"1260")
         page.locator("#volTableMode").select_option("threshold")
         page.locator("#volThreshold").fill("50")
         page.locator("#volThreshold").press("Tab")
