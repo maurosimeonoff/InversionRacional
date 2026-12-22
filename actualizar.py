@@ -8397,9 +8397,9 @@ function volActualizarTablaPrincipal(){
 function volDibujarDiferencial(dif,labels){
  const valores=dif.map(x=>x.avg),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
  Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n]),hovertemplate:'%{x}<br>Diferencial frente al histórico: %{y:.0f}%<br>Casos completos: %{customdata[0]}<extra></extra>'}],{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:52},
-  xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:12}},ticksuffix:'%',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
-  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:11}}
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:13},margin:{l:54,r:12,t:12,b:52},
+  xaxis:{tickfont:{size:13,color:'#D8CEE1'},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:13}},ticksuffix:'%',tickfont:{size:13,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
+  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:12}}
  },{displayModeBar:false,responsive:true});
 }
 function volBucketsConstruir(muestras){
@@ -8426,11 +8426,11 @@ function volDibujarSerie(){
  const trazas=[{type:'scatter',mode:'lines',x:serie.map(r=>r.date),y:serie.map(r=>Number(r.value)),name:volSeriesActiva.toUpperCase(),line:{color:'#BE82FF',width:1.5},hovertemplate:'%{x|%d/%m/%Y}<br>'+volSeriesActiva.toUpperCase()+': %{y:.2f}<extra></extra>'}];
  if($('volShowSPX').checked&&volMercado.length){const mapa=new Map(volMercado.map(r=>[r.date,r.price])),line=serie.map(r=>({date:r.date,value:mapa.get(r.date)})).filter(r=>Number.isFinite(r.value));if(line.length)trazas.push({type:'scatter',mode:'lines',x:line.map(r=>r.date),y:line.map(r=>r.value),name:'S&P 500 · precio',yaxis:'y2',line:{color:'#F0F0E8',width:1.2},hovertemplate:'%{x|%d/%m/%Y}<br>S&P 500: %{y:,.0f}<extra></extra>'});}
  Plotly.react('volChart',trazas,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:50,r:($('volShowSPX').checked?66:14),t:12,b:38},
-  xaxis:{type:'date',showgrid:false,tickfont:{size:12,color:'#D8CEE1'},zeroline:false},yaxis:{title:{text:volSeriesActiva.toUpperCase(),font:{size:12}},showgrid:true,gridcolor:'#342B40',tickfont:{size:12,color:'#D8CEE1'},rangemode:'tozero'},
-  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:12}},tickfont:{size:12,color:'#D8CEE1'}},
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:13},margin:{l:50,r:($('volShowSPX').checked?66:14),t:12,b:38},
+  xaxis:{type:'date',showgrid:false,tickfont:{size:13,color:'#D8CEE1'},zeroline:false},yaxis:{title:{text:volSeriesActiva.toUpperCase(),font:{size:13}},showgrid:true,gridcolor:'#342B40',tickfont:{size:13,color:'#D8CEE1'},rangemode:'tozero'},
+  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:13}},tickfont:{size:13,color:'#D8CEE1'}},
   shapes:shapes.concat([{type:'line',xref:'paper',x0:0,x1:1,yref:'y',y0:u,y1:u,line:{color:'#FF50A0',width:1.4,dash:'dash'}}]),
-  legend:{orientation:'h',x:0,y:1.13,font:{size:11}},hovermode:'x unified',showlegend:true
+  legend:{orientation:'h',x:0,y:1.13,font:{size:12}},hovermode:'x unified',showlegend:true
  },{displayModeBar:false,responsive:true});
  $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date);
 }
