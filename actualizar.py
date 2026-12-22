@@ -3522,7 +3522,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-table-scroll{max-height:none;min-height:0;overflow:visible;overscroll-behavior:contain}
 #w #p8 #volMainTable thead th{position:sticky;top:0;z-index:2}
 #w #p8 #volMainTable small{font-size:10px}
-#w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:3px 4px;line-height:1.15;font-size:10.5px}
+#w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:2px 4px;line-height:1.1;font-size:10.5px}
 #w #p8 #volMainTable th:nth-child(2),#w #p8 #volMainTable td:nth-child(2){width:56px;max-width:56px;overflow:hidden;text-overflow:clip}
 #w #p8 #volMainTable .vol-horizon-active{background:rgba(190,130,255,.13);box-shadow:inset 0 1px 0 rgba(190,130,255,.35),inset 0 -1px 0 rgba(190,130,255,.35)}
 #w #p8 #volMainTable .vol-row-threshold td{border-top:1px solid rgba(105,80,120,.65)}
@@ -8326,7 +8326,7 @@ function volActualizarTablaPrincipal(){
 }
 function volDibujarDiferencial(dif){
  const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
- Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n,r.episodes,r.episodeAvg]),hovertemplate:'%{x}<br>Diferencial: %{y:.1f}%<br>n total: %{customdata[0]}<br>Episodios aprox.: %{customdata[1]}<br>Diferencial por episodio: %{customdata[2]:.1f}%<extra></extra>'}],{
+ Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n]),hovertemplate:'%{x}<br>Diferencial frente al histórico: %{y:.0f}%<br>Casos completos: %{customdata[0]}<extra></extra>'}],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:52},
   xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:12}},ticksuffix:'%',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
   showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:11}}
@@ -8414,7 +8414,7 @@ function renderVolatilidad(){
  volActualizarBotonActual();volDibujarSerie();volActualizarTablaPrincipal();
 }
 function volActualizarBotonActual(){
- const boton=$('volCurrent'),ultima=volMuestras.at(-1),actual=!!ultima&&Number($('volThreshold').value)===Math.round(ultima.value);
+ const boton=$('volCurrent'),ultima=(VOL?.series?.vix||[]).at(-1),actual=!!ultima&&Number($('volThreshold').value)===Math.round(ultima.value);
  if(!boton)return;
  boton.classList.toggle('on',actual);boton.setAttribute('aria-pressed',actual?'true':'false');
 }
@@ -8426,7 +8426,7 @@ function volCambiarUmbral(valor){
 function redimensionarVolatilidad(){if(tab!==8||typeof Plotly==='undefined'||!Plotly.Plots)return;for(const id of ['volChart','volDiffChart']){const e=$(id);if(e&&e._fullLayout)try{Plotly.Plots.resize(e)}catch(error){console.warn('No se pudo redimensionar '+id,error);}}}
 $('volThreshold').addEventListener('input',e=>volCambiarUmbral(e.target.value));
 $('volThresholdRange').addEventListener('input',e=>volCambiarUmbral(e.target.value));
-$('volCurrent').addEventListener('click',()=>{const ultima=volMuestras.at(-1);if(!ultima)return;volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
+$('volCurrent').addEventListener('click',()=>{const ultima=(VOL?.series?.vix||[]).at(-1);if(!ultima)return;volInicializado=true;volCambiarUmbral(Math.round(ultima.value));});
 $('volShowSPX').addEventListener('change',()=>{if(tab===8)volDibujarSerie();});
 
 
