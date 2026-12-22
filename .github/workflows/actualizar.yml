@@ -197,17 +197,25 @@ jobs:
           meta = datos.get("meta", {})
           fuentes = meta.get("fuentes", {})
           requeridas = (
-              "spy_efectiva", "qqq_efectiva", "brk_13f", "brk_13f_presentacion",
+              "spy_efectiva", "spy_web_efectiva", "qqq_efectiva",
+              "brk_13f", "brk_13f_presentacion", "brk_acciones_publicadas", "brk_cap_cierre",
               "brk_japon", "brk_efectivo", "brk_balance_oficial", "brk_valorizacion_cierre",
               "brk_resultados_corte", "factset_mercado", "factset_informe",
               "factset_ultimo_chequeo", "ust1y", "ust5y", "ust10y", "tbill3m", "tesoro_forward",
           )
           faltantes = [campo for campo in requeridas if not fuentes.get(campo)]
           assert not faltantes, "Fechas efectivas ausentes: " + ", ".join(faltantes)
+          assert fuentes["spy_efectiva"] == fuentes["spy_web_efectiva"], "SPY Daily y Fund Top Holdings no comparten fecha efectiva"
           balance = datos.get("BRK_FIN", {}).get("balance", {})
           import actualizar
           actualizar.validar_balance_brk(balance)
           assert balance["fecha"] == fuentes["brk_balance_oficial"] == fuentes["brk_efectivo"], "El balance oficial de BRK no coincide con la fecha pública"
+          assert balance["fecha_acciones"] == fuentes["brk_acciones_publicadas"], "La fecha de acciones A/B no coincide con el último 10-Q"
+          cap_control = datos.get("BRK_CAP_CONTROL", {})
+          assert cap_control.get("estado") == "conciliado", "Capitalización BRK A+B no conciliada"
+          assert cap_control.get("fecha_acciones") == fuentes["brk_acciones_publicadas"], "El control A+B no usa la fecha de acciones del 10-Q"
+          assert cap_control.get("fecha_cierre") == fuentes["brk_cap_cierre"] == fuentes["brk_valorizacion_cierre"], "El control A+B no usa el último cierre de BRK"
+          assert float(cap_control.get("diferencia_pct", 99)) <= 0.5, "La diferencia entre CNBC y acciones A+B supera 0,50%"
           assert abs(balance["cash_neto"] - (balance["efectivo_insurance"] + balance["tbills"] - balance["tbills_pendientes"])) < 1, "Efectivo neto BRK no concilia con el balance"
           capturado = datetime.fromisoformat(meta["capturado_en"])
           assert capturado.tzinfo is not None, "La captura no conserva zona horaria"
