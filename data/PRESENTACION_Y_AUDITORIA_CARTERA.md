@@ -4,6 +4,10 @@
 
 Los selectores de SPY, QQQ y BRK agrupan en una misma ficha el nombre del activo, el deslizador y el porcentaje numérico. El porcentaje se presenta junto al número, dentro del control, con la paleta semántica de cada activo: violeta para SPY, rosa para QQQ y marfil para BRK. El tramo completado del deslizador y los botones que asignan el 100% a un vehículo reutilizan esos colores. La lógica de edición conserva pesos enteros que suman exactamente 100%; cambiar un control redistribuye los otros dos según las reglas de asignación existentes.
 
+## Sankey de Resultados
+
+En escritorio, el máximo de altura del Sankey se regula con el viewport entre 430 px y 760 px, y se amplían los márgenes del gráfico. Los nodos muestran nombres completos en una línea; importes actuales, anteriores y variaciones permanecen en el tooltip. El rótulo visible «Seguros corporativos y otros» no modifica el nombre original del segmento, que permanece en los datos de origen y en el tooltip. La vista tabular móvil conserva su altura y comportamiento previos.
+
 ## Consolidado
 
 La vista dispone de tres niveles explícitos:

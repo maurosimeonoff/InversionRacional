@@ -515,6 +515,69 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(medidas["sinTabla"], medidas)
         self.assertTrue(medidas["controles"], medidas)
 
+    def test_sankey_resultados_encuadre_y_etiquetas_completas_en_14_y_22(self):
+        context, page = self.new_page(
+            freeze_auto=True, viewport={"width": 1280, "height": 680}
+        )
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav5").click()
+        page.wait_for_function("""() => {
+            const flow=document.getElementById('brkFlow');
+            return flow?.data?.some(t=>t.type==='sankey')
+                && flow.querySelectorAll('.sankey text').length>=12;
+        }""", timeout=20000)
+
+        for width, height, pantalla in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
+            with self.subTest(pantalla=pantalla):
+                page.set_viewport_size({"width": width, "height": height})
+                page.wait_for_function("""() => {
+                    const flow=document.getElementById('brkFlow');
+                    return !!flow?._fullLayout
+                        && Math.abs(flow._fullLayout.height-flow.clientHeight)<5
+                        && flow.querySelectorAll('.sankey text').length>=12;
+                }""", timeout=10000)
+                metricas = page.evaluate("""() => {
+                    const flow=document.getElementById('brkFlow'),box=flow.getBoundingClientRect();
+                    const trace=flow.data.find(t=>t.type==='sankey');
+                    const labels=[...flow.querySelectorAll('.sankey text')].map(e=>{
+                        const r=e.getBoundingClientRect();
+                        return {text:e.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+                    });
+                    const longLabel=trace.node.label.find(x=>x==='Seguros corporativos y otros');
+                    const sourceLabel=trace.node.customdata.find(x=>x?.[0]==='Seguros, corporativo y otros');
+                    const formatted=trace.node.label.filter(x=>x.includes('<br>')||x.includes('<b>')||x.includes('</b>'));
+                    const outside=labels.filter(x=>
+                        x.left<box.left+2 || x.right>box.right-2 ||
+                        x.top<box.top+2 || x.bottom>box.bottom-2
+                    );
+                    return {
+                        width:box.width,height:box.height,
+                        scrollWidth:document.documentElement.scrollWidth,
+                        viewportWidth:document.documentElement.clientWidth,
+                        scrollHeight:document.documentElement.scrollHeight,
+                        viewportHeight:document.documentElement.clientHeight,
+                        labels,outside,longLabel,sourceLabel,formatted,hovertemplate:trace.node.hovertemplate,
+                        chartHeight:flow._fullLayout.height,
+                        background:flow._fullLayout.paper_bgcolor
+                    };
+                }""")
+                self.assertGreater(metricas["width"], 800, metricas)
+                self.assertGreaterEqual(metricas["height"], 420, metricas)
+                self.assertLessEqual(metricas["height"], 780, metricas)
+                self.assertLessEqual(metricas["scrollWidth"], metricas["viewportWidth"] + 1, metricas)
+                self.assertLessEqual(metricas["scrollHeight"], metricas["viewportHeight"] + 1, metricas)
+                self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
+                self.assertEqual(metricas["outside"], [], metricas)
+                self.assertEqual(metricas["longLabel"], "Seguros corporativos y otros", metricas)
+                self.assertIn("Seguros corporativos y otros", [x["text"] for x in metricas["labels"]], metricas)
+                self.assertIsNotNone(metricas["sourceLabel"], metricas)
+                self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
+                self.assertEqual(metricas["formatted"], [], metricas)
+                self.assertIn("Actual:", metricas["hovertemplate"])
+                self.assertIn("Anterior:", metricas["hovertemplate"])
+                self.assertEqual(metricas["background"], "#0E0B14")
+
     def test_selectores_cartera_integran_porcentaje_y_colores_sin_desbordamiento_en_14_y_22(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
