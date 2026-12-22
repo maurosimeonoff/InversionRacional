@@ -28,3 +28,5 @@ El anillo ocupa el ancho disponible dentro del panel, mantiene el centro geomét
 ## Supuestos y límites
 
 La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El cálculo es retrospectivo y no constituye una recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.
+
+La simulación es retrospectiva; no es una recomendación. Los resultados dependen del período, las series seleccionadas y los supuestos indicados.
