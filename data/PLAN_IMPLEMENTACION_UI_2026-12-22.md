@@ -170,7 +170,7 @@ Antes de implementar cada pantalla, actualizar su entrada de `AYUDA_PANTALLAS` e
 - [x] PR #91 desacopló la solicitud del sonido de la animación visual. Se integró por squash en `213c044`; #2044, Pages #2622 y #2623 finalizaron correctamente. Esto valida la solicitud del sonido, no el autoplay audible sin gesto previo, sujeto a la política del navegador.
 
 ### En validación
-- [ ] Sankey Berkshire: rama `fix/sankey-encuadre-etiquetas-20261222` con altura máxima, márgenes ajustados, etiquetas largas en dos líneas y test de recorte SVG en 1280 × 680 / 1920 × 1080. Pendiente CI y publicación.
+- [ ] Sankey Berkshire: rama `fix/sankey-encuadre-etiquetas-20261222` con altura limitada en escritorio, márgenes ampliados, etiquetas completas en una línea y detalle numérico en tooltip; test SVG de recorte y desbordamiento a 1280 × 680 / 1920 × 1080. Pendiente CI y publicación.
 - [x] Selectores SPY/QQQ/BRK: porcentaje integrado, paleta semántica, progreso del deslizador y presets. PR #92 integrado en `8dde0f3`; CI #2048, publicación principal #2049 y Pages #2627 exitosos.
 
 ### Pendiente de validación visual
