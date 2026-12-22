@@ -5810,6 +5810,18 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p5 .brk-fallback td{border-bottom:1px solid #30243A;color:#E6DDEC}
 #w #p5 .brk-fallback td strong{color:#FFFFFF}
 #w #p5 #brkFinSub{color:#D4C9DF}
+
+/* Comparativa: controles y métricas del eje derecho */
+#w #p2 .cmp-toolbar .cmp-metric{gap:4px;flex:0 0 auto}
+#w #p2 .cmp-toolbar .cmp-metric select{width:116px;min-width:108px;max-width:124px}
+#w #p2 #trainPct{-webkit-appearance:none;appearance:none;background-image:none!important;padding-right:6px!important}
+#w #p2 #trainPct::-ms-expand{display:none}
+#w #p2 .cmp-oos-note{margin:4px 0 6px;color:#D8CEE1;font-size:12px;font-weight:550}
+#w #p2 .cmp-actions button{min-height:30px;padding:6px 12px!important;border-radius:8px!important;font-size:13px!important;font-weight:650!important}
+@container workspace (max-width:1120px){
+  #w #p2 .cmp-toolbar .cmp-metric select{width:104px;min-width:96px;max-width:108px}
+  #w #p2 .cmp-actions button{min-height:30px;padding:6px 10px!important;font-size:13px!important}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
