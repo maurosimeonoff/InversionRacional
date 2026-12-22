@@ -2437,6 +2437,41 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#volCurrent").get_attribute("aria-pressed"),"true")
 
 
+    def test_sankey_resultados_cabe_en_14_y_22_pulgadas_y_etiqueta_seguros_completa(self):
+        for ancho,alto in ((1280,680),(1920,1080)):
+            with self.subTest(viewport=(ancho,alto)):
+                context,page=self.new_page(freeze_auto=True,viewport={"width":ancho,"height":alto})
+                self.addCleanup(context.close)
+                self.enter_app(page)
+                page.locator("#nav5").click()
+                page.wait_for_function(
+                    "() => document.getElementById('brkFlow')?._fullData?.[0]?.type==='sankey'",
+                    timeout=30000,
+                )
+                datos=page.evaluate("""() => {
+                    const f=document.getElementById('brkFlow'),g=f._fullLayout,t=f._fullData?.[0],n=t?.node||{};
+                    return {
+                        altura:g?.height,contenedor:f.clientHeight,scroll:f.scrollHeight,
+                        ancho:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,
+                        minX:Math.min(...n.x),maxX:Math.max(...n.x),minY:Math.min(...n.y),maxY:Math.max(...n.y),
+                        margen:g?.margin,
+                        etiqueta:(n.label||[]).find(x=>String(x).includes('Seguros corporativos')),
+                        nombreCompleto:(n.customdata||[]).some(x=>String(x?.[0]||'').includes('Seguros')),
+                        tipo:t?.type
+                    };
+                }""")
+                self.assertEqual(datos["tipo"],"sankey",datos)
+                self.assertLessEqual(datos["altura"],520,datos)
+                self.assertLessEqual(datos["altura"],datos["contenedor"]+1,datos)
+                self.assertLessEqual(datos["scroll"],datos["contenedor"]+1,datos)
+                self.assertLessEqual(datos["ancho"],datos["viewport"]+1,datos)
+                self.assertGreaterEqual(datos["minX"],.07,datos)
+                self.assertLessEqual(datos["maxX"],.97,datos)
+                self.assertGreaterEqual(datos["minY"],.07,datos)
+                self.assertLessEqual(datos["maxY"],.90,datos)
+                self.assertIn("Seguros corporativos<br>y otros",datos["etiqueta"])
+                self.assertTrue(datos["nombreCompleto"],datos)
+
     def test_comparativa_eje_derecho_opcional_muestra_eficiencia_o_caida(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
