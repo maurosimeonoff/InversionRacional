@@ -515,6 +515,81 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(medidas["sinTabla"], medidas)
         self.assertTrue(medidas["controles"], medidas)
 
+    def test_selectores_cartera_integran_porcentaje_y_colores_sin_desbordamiento_en_14_y_22(self):
+        context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.wait_for_function(
+            "() => ['rS','rQ','rB'].every(id => document.getElementById(id)?.value !== '')",
+            timeout=15000,
+        )
+        for width, height, etiqueta in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
+            with self.subTest(pantalla=etiqueta):
+                page.set_viewport_size({"width": width, "height": height})
+                medidas = page.evaluate("""() => {
+                    const ctl=document.querySelector('#p1>.ctl');
+                    const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width};};
+                    const assets=[...ctl.querySelectorAll('.asset-control')].map(e=>{
+                        const input=e.querySelector('input[type=number]'),pct=e.querySelector('.asset-percent');
+                        const range=e.querySelector('input[type=range]');
+                        return {
+                            name:e.dataset.asset,rect:rect(e),color:getComputedStyle(e).color,
+                            number:rect(input),percent:rect(pct),percentText:pct.textContent,
+                            fill:range.style.getPropertyValue('--ir-range-fill'),
+                            rangeTrack:getComputedStyle(range,'::-webkit-slider-runnable-track').backgroundImage
+                        };
+                    });
+                    const buttons=['spy100','qqq100','brk100'].map(id=>{
+                        const e=document.getElementById(id),c=getComputedStyle(e);
+                        return {id,color:c.color,background:c.backgroundColor,selected:e.classList.contains('preset-selected')};
+                    });
+                    const box=rect(ctl);
+                    return {box,scrollWidth:ctl.scrollWidth,clientWidth:ctl.clientWidth,
+                        documentWidth:document.documentElement.scrollWidth,
+                        viewportWidth:document.documentElement.clientWidth,assets,buttons};
+                }""")
+                self.assertEqual([a["name"] for a in medidas["assets"]], ["SPY", "QQQ", "BRK"], medidas)
+                self.assertLessEqual(medidas["scrollWidth"], medidas["clientWidth"] + 1, medidas)
+                self.assertLessEqual(medidas["documentWidth"], medidas["viewportWidth"] + 1, medidas)
+                for activo in medidas["assets"]:
+                    with self.subTest(pantalla=etiqueta, activo=activo["name"]):
+                        self.assertGreater(activo["rect"]["width"], 120, medidas)
+                        self.assertLessEqual(activo["rect"]["right"], medidas["box"]["right"] + 1, medidas)
+                        self.assertEqual(activo["percentText"], "%", medidas)
+                        self.assertGreaterEqual(activo["percent"]["left"], activo["number"]["right"] - 1, medidas)
+                        self.assertLess(activo["percent"]["left"] - activo["number"]["right"], 12, medidas)
+                        self.assertTrue(activo["fill"].endswith("%"), medidas)
+                        self.assertIn("linear-gradient", activo["rangeTrack"], medidas)
+                self.assertEqual(
+                    [a["color"] for a in medidas["assets"]],
+                    ["rgb(161, 0, 255)", "rgb(255, 80, 160)", "rgb(230, 230, 220)"],
+                    medidas,
+                )
+                self.assertTrue(all(b["color"] not in ("rgb(245, 241, 250)", "rgb(255, 255, 255)") for b in medidas["buttons"]), medidas)
+
+        page.locator("#nS").fill("60")
+        page.locator("#nS").press("Tab")
+        page.wait_for_function("() => document.getElementById('nS').value === '60'")
+        pesos = page.evaluate("""() => ['S','Q','B'].map(k=>Number(document.getElementById('n'+k).value))""")
+        self.assertEqual(sum(pesos), 100, pesos)
+        self.assertEqual(page.locator("#rS").input_value(), "60")
+
+        page.locator("#rQ").evaluate("""e=>{e.value='25';e.dispatchEvent(new Event('input',{bubbles:true}));}""")
+        page.wait_for_function("() => document.getElementById('nQ').value === '25'")
+        pesos = page.evaluate("""() => ['S','Q','B'].map(k=>Number(document.getElementById('n'+k).value))""")
+        self.assertEqual(sum(pesos), 100, pesos)
+        self.assertEqual(page.locator("#rQ").input_value(), "25")
+
+        page.locator("#qqq100").click()
+        page.wait_for_function("""() => document.getElementById('nS').value === '0'
+            && document.getElementById('nQ').value === '100'
+            && document.getElementById('nB').value === '0'""")
+        self.assertTrue(page.locator("#qqq100").evaluate("e=>e.classList.contains('preset-selected')"))
+        self.assertEqual(
+            page.evaluate("() => getComputedStyle(document.getElementById('qqq100')).color"),
+            "rgb(255, 154, 198)",
+        )
+
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
         context,page=self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
