@@ -26,6 +26,55 @@ def leer_fuente_actualizar():
         return archivo.read()
 
 
+    def test_comparativa_eje_derecho_opcional_y_metrica_acumulada(self):
+        source = leer_fuente_actualizar()
+        self.assertIn('id="cmpAxisMetric"', source)
+        self.assertIn("cmpAxisMetric=''", source)
+        self.assertIn("yaxis2:hayEjeMetric", source)
+        self.assertIn("nticks:7", source)
+        self.assertIn("cmp-oos-note", source)
+        self.assertIn("toFixed(1)+' años'", source)
+        self.assertIn("appearance:none", source)
+        self.assertNotIn("Brecha relativa (%)", source)
+        self.assertNotIn("hayDelta", source)
+        self.assertIn("hovertemplate:'<b>'+nmK(k)+' · '+nombre+'</b><br>%{y:+,.0f}%<extra></extra>'", source)
+
+    def test_serie_metrica_acumulada_concilia_eficiencia_y_maxima_caida(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function serieMetricaAcumulada(")
+        fin = source.index("\\nfunction drawC()", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const N=40,TS=Array.from({length:N},(_,i)=>i*86400000);"
+            "const retornos=Array.from({length:N-1},(_,i)=>[.01,.01,-.02][i%3]);"
+            "const p=[100];retornos.forEach(r=>p.push(p[p.length-1]*(1+r)));"
+            "const o={p,s:0};"
+            + funcion
+            + ";const e=serieMetricaAcumulada(o,0,N-1,'eff').at(-1);"
+            "const m=serieMetricaAcumulada(o,0,N-1,'mdd').at(-1);"
+            "console.log(JSON.stringify({e,m,nav:p.at(-1)/p[0]}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        retornos = [.01,.01,-.02] * 13
+        nav = 1.0
+        downside2 = 0.0
+        peak = 1.0
+        mdd = 0.0
+        for r in retornos:
+            nav *= 1 + r
+            if r < 0:
+                downside2 += r*r
+            peak = max(peak, nav)
+            mdd = min(mdd, (nav/peak-1)*100)
+        anios = 39/365.25
+        ann = (nav**(1/anios)-1)*100
+        dsd = math.sqrt(downside2/anios)*100
+        eficiencia = (ann/dsd-1)*100
+        self.assertTrue(math.isclose(datos["e"], eficiencia, rel_tol=1e-9, abs_tol=1e-9), datos)
+        self.assertTrue(math.isclose(datos["m"], mdd, rel_tol=1e-9, abs_tol=1e-9), datos)
+
+
 class CarteraInterfazTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate shared portfolio URLs")
     def test_enlace_compartido_valida_version_y_ponderaciones(self):
@@ -3521,12 +3570,15 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="optWeightDonut"', source)
         self.assertIn("label:OPT_LABELS[k]||nmK(k),valor:Math.max(0,Number(result.best.weights[i])*100)", source)
         bloque_optimo = source[source.index("function actualizarPanelOptimo"):source.index("function reactOpt")]
-        self.assertIn("display:flex;align-items:center;justify-content:center;flex:1 1 auto", source)
+        self.assertIn("display:flex;flex-direction:column;align-items:center;justify-content:flex-start", source)
+        self.assertIn("grid-template-columns:repeat(3,minmax(0,1fr))", source)
+        self.assertIn("height:220px;max-height:220px", source)
         self.assertIn("#w #p2 #optWeightDonut", source)
-        self.assertIn("type:'pie',hole:.58,sort:false,direction:'clockwise',rotation:0", bloque_optimo)
+        self.assertIn("type:'pie',hole:.62,sort:false,direction:'clockwise',rotation:0", bloque_optimo)
         self.assertIn("labels:partes.map(x=>x.label),values:partes.map(x=>x.valor)", bloque_optimo)
-        self.assertIn("texttemplate:'%{text}<br>%{value:.0f}%'", bloque_optimo)
-        self.assertIn("textposition:'outside',automargin:false,showlegend:false", bloque_optimo)
+        self.assertIn("texttemplate:'%{value:.0f}%'", bloque_optimo)
+        self.assertIn("textposition:'inside',automargin:false,showlegend:false", bloque_optimo)
+        self.assertIn("opt-w-legend", bloque_optimo)
         self.assertNotIn("const leyenda=partes.map", bloque_optimo)
         self.assertIn("showlegend:false", source)
         self.assertNotIn("Asignación estimada para el tramo de ajuste", source)
