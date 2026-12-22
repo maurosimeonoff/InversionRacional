@@ -1893,7 +1893,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#nav6").click()
         page.wait_for_function("() => document.getElementById('spxCombined')?._fullLayout && document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars')",timeout=30000)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"20")
-        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars'&&t.name==='Variación del precio de 20 semanas')"))
+        self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-bars'&&t.name.startsWith('Variación del precio · 20 semanas (actual: '))"))
         self.assertTrue(page.locator("#spxCombined").evaluate("(el)=>el._fullData?.some(t=>t.uid==='rolling-reference')"))
         self.assertTrue(page.locator("#spxEstablecer").is_disabled())
 
