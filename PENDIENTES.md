@@ -78,3 +78,14 @@ Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentac
 
 - PR integrados verificados en esta actualización: #95, #96.
 - Siguen bloqueados por evidencia externa o verificación humana: la tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual manual de Sector, Volatilidad y Sankey en ambas resoluciones.
+
+
+## Verificación acumulada de cambios
+
+- PR #98: Comparativa: reemplazar desplegable de entrenamiento por flechas; abierto.
+- PR #97: Volatilidad: validar encuadre en 14 y 22 pulgadas; abierto; commit 7efcdc70ba9d6e13ce9d9c0c0dc8338efc2de84f.
+- PR #96: Ganancias: suspender interfaz del optimizador y conservar señales manuales; abierto; commit f0930fb664849c34a20a50f220ee494a428dc4a2.
+- PR #95: Comparativa: eje derecho opcional y resultados completos; abierto; commit 6aeea096bbdf24e2a31f1a10178f998f7adef521.
+- PR #94: Resultados: ajustar encuadre y etiquetas del Sankey; abierto; commit 5189fcec6d8d21e5b5bcd1627cc8e4bb71a9ab71.
+- PR #93: Ganancias: referencia de variación semanal con el valor actual; abierto; commit 0410f0a292ddc11bf70d02bad8bf95d538771dd6.
+- PR #92: Cartera: integrar porcentajes y colores en selectores SPY, QQQ y BRK; abierto; commit 8dde0f322bfababfbe8d5c4bea8905181f0fab21.
