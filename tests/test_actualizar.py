@@ -1623,6 +1623,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app, "qqq_web", side_effect=web
         ), patch.object(
             app, "qqq_csv", side_effect=RuntimeError("CSV temporalmente no disponible")
+        ), patch.object(
+            app, "qqq_selenium", side_effect=RuntimeError("Chrome de prueba no disponible")
         ):
             with self.assertRaisesRegex(RuntimeError, "Se rechaza mezclar fechas"):
                 asyncio.run(run())
