@@ -2231,6 +2231,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#volTableMode").input_value(),"buckets")
         self.assertEqual(page.locator("#volDiffHorizon").input_value(),"252")
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout && document.querySelectorAll('#volMainTable tbody tr').length>0",timeout=30000)
+        page.locator("#volShowSPX").check()
+        page.wait_for_function("() => document.getElementById('volChart')?._fullLayout?.yaxis2?.tickfont?.size===12",timeout=10000)
         datos=page.evaluate("""() => {
             const cobertura=document.getElementById('volCoverage').textContent;
             const n=cobertura.match(/· ([\\d,]+) cierres VIX · ([\\d,]+) con S&P 500/);
