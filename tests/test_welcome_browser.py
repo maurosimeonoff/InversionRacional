@@ -525,7 +525,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("""() => {
             const flow=document.getElementById('brkFlow');
             return flow?.data?.some(t=>t.type==='sankey')
-                && flow.querySelectorAll('.sankey .node text').length>=12;
+                && flow.querySelectorAll('.sankey text').length>=12;
         }""", timeout=20000)
 
         for width, height, pantalla in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
@@ -535,17 +535,18 @@ class TestWelcomeBrowser(unittest.TestCase):
                     const flow=document.getElementById('brkFlow');
                     return !!flow?._fullLayout
                         && Math.abs(flow._fullLayout.height-flow.clientHeight)<5
-                        && flow.querySelectorAll('.sankey .node text').length>=12;
+                        && flow.querySelectorAll('.sankey text').length>=12;
                 }""", timeout=10000)
                 metricas = page.evaluate("""() => {
                     const flow=document.getElementById('brkFlow'),box=flow.getBoundingClientRect();
                     const trace=flow.data.find(t=>t.type==='sankey');
-                    const labels=[...flow.querySelectorAll('.sankey .node text')].map(e=>{
+                    const labels=[...flow.querySelectorAll('.sankey text')].map(e=>{
                         const r=e.getBoundingClientRect();
                         return {text:e.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom};
                     });
                     const longLabel=trace.node.label.find(x=>x==='Seguros corporativos y otros');
                     const sourceLabel=trace.node.customdata.find(x=>x?.[0]==='Seguros, corporativo y otros');
+                    const formatted=trace.node.label.filter(x=>/<br>|<b>|<\\/b>/.test(x));
                     const outside=labels.filter(x=>
                         x.left<box.left+2 || x.right>box.right-2 ||
                         x.top<box.top+2 || x.bottom>box.bottom-2
@@ -554,7 +555,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         width:box.width,height:box.height,
                         scrollWidth:document.documentElement.scrollWidth,
                         viewportWidth:document.documentElement.clientWidth,
-                        labels,outside,longLabel,sourceLabel,
+                        labels,outside,longLabel,sourceLabel,formatted,hovertemplate:trace.node.hovertemplate,
                         chartHeight:flow._fullLayout.height,
                         background:getComputedStyle(flow).backgroundColor
                     };
@@ -569,6 +570,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertIn("Seguros corporativos y otros", [x["text"] for x in metricas["labels"]], metricas)
                 self.assertIsNotNone(metricas["sourceLabel"], metricas)
                 self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
+                self.assertEqual(metricas["formatted"], [], metricas)
+                self.assertIn("Actual:", metricas["hovertemplate"])
+                self.assertIn("Anterior:", metricas["hovertemplate"])
                 self.assertEqual(metricas["background"], "rgb(14, 11, 20)")
 
     def test_selectores_cartera_integran_porcentaje_y_colores_sin_desbordamiento_en_14_y_22(self):
