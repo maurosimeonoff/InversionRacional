@@ -5787,17 +5787,22 @@ class VigenciaHoldingsTests(unittest.TestCase):
         inicio = source.index("function volDibujarDiferencial(")
         fin = source.index("\nfunction volBucketsConstruir(", inicio)
         diferencial = source[inicio:fin]
-        inicio = source.index("function volActualizarGrupos(){")
-        fin = source.index("\nfunction volDibujarSerie()", inicio)
+        inicio = source.index("function volActualizarTablaPrincipal(){")
+        fin = source.index("\\nfunction volDibujarDiferencial(", inicio)
         grupos = source[inicio:fin]
         inicio = source.index("function volDibujarSerie(){")
         fin = source.index("\nfunction renderVolatilidad()", inicio)
         vix = source[inicio:fin]
-        for bloque in (diferencial, grupos, vix):
+        for bloque in (diferencial, vix):
             self.assertIn("tickfont:{size:12,color:'#D8CEE1'}", bloque)
             self.assertNotIn("tickfont:{size:8}", bloque)
         self.assertIn("font:{size:12}", diferencial)
         self.assertIn("font:{size:12}", vix)
+        self.assertIn("volBucketsConstruir(volMuestras)", grupos)
+        self.assertIn("Mayor ≥ '+u", grupos)
+        self.assertIn("Menor < '+u", grupos)
+        self.assertIn("vol-horizon-active", source)
+        self.assertNotIn('id="volTableMode"', source)
         self.assertIn("#w #p8 #volMainTable th,#w #p8 #volMainTable td", source)
         self.assertIn("#w #p8 #volMainTable small{font-size:10px}", source)
         self.assertIn("font-size:11px", source[source.index("#w #p8 .vol-toolbar{"):source.index("</style>")])
@@ -5806,9 +5811,12 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
         source = leer_fuente_actualizar()
         self.assertIn("Math.round(ultimaVIX.value)", source)
-        self.assertIn("volMuestraGrupo(volMuestras,v=>volVIXElevado(v,u),h.n)", source)
-        self.assertIn("volMuestraGrupo(volMuestras,v=>!volVIXElevado(v,u),h.n)", source)
-        self.assertIn("const conteo=serie.filter(r=>volVIXElevado(r.value,u)).length", source)
+        self.assertIn("volMuestraGrupo(volMuestras,v=>selector(v),n)", source)
+        self.assertIn("const conteo=volMuestras.filter(r=>volVIXElevado(r.value,u)).length", source)
+        self.assertIn("const total=volMuestras.length", source)
+        self.assertIn("const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}]", source)
+        self.assertIn("function volActualizarBotonActual()", source)
+        self.assertIn("boton.setAttribute('aria-pressed',actual?'true':'false')", source)
         self.assertIn('id="volThreshold"', source)
         self.assertNotIn("#volHeatmap", source)
         self.assertNotIn("VOL_TRAMOS", source)
