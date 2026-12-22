@@ -5822,6 +5822,36 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .cmp-toolbar .cmp-metric select{width:104px;min-width:96px;max-width:108px}
   #w #p2 .cmp-actions button{min-height:30px;padding:6px 10px!important;font-size:13px!important}
 }
+
+/* Cartera: asignaciones en una grilla común de 12 px (≈3 mm). */
+#w{--ir-space:12px;--ir-space-half:6px;--ir-button-height:30px}
+#w #p1>.ctl{gap:var(--ir-space);padding:var(--ir-space) 0;align-items:center}
+#w #p1 .allocation-control{
+  --asset-color:var(--spy);
+  display:grid;grid-template-columns:minmax(0,1fr) 66px;grid-template-rows:auto auto;
+  grid-template-areas:"label value" "slider value";align-items:center;gap:4px 8px;
+  flex:1 1 170px;max-width:210px;min-width:0;min-height:54px;padding:6px 8px;
+  box-sizing:border-box;overflow:hidden;border:1px solid color-mix(in srgb,var(--asset-color) 52%,#3A3045);
+  border-radius:8px;background:color-mix(in srgb,var(--asset-color) 6%,#100D17);color:var(--asset-color)
+}
+#w #p1 .allocation-control.S{--asset-color:#A100FF}
+#w #p1 .allocation-control.Q{--asset-color:#FF50A0}
+#w #p1 .allocation-control.B{--asset-color:#E6E6DC}
+#w #p1 .allocation-control .asset-name{grid-area:label;min-width:0;font-size:13px;font-weight:750;line-height:1.1;color:var(--asset-color)}
+#w #p1 .allocation-control input[type=range]{grid-area:slider;width:100%;min-width:0;margin:0;accent-color:var(--asset-color)}
+#w #p1 .allocation-value{grid-area:value;display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;padding:4px 5px;border:1px solid color-mix(in srgb,var(--asset-color) 60%,#3A3045);border-radius:6px;background:#0E0B14}
+#w #p1 .allocation-value input[type=number]{width:39px;min-width:0;padding:0!important;border:0!important;background:transparent!important;color:var(--asset-color)!important;text-align:right;font-size:14px!important;font-weight:750;font-variant-numeric:tabular-nums}
+#w #p1 .allocation-value .allocation-unit{color:var(--asset-color);font-size:13px;font-weight:750}
+#w #p1 .ctl button{min-height:var(--ir-button-height);padding:6px 12px!important;border-radius:8px!important;font-size:13px!important;font-weight:650!important}
+#w #p1 #spy100{border-color:#A100FF!important;color:#D5A4FF!important;background:rgba(161,0,255,.09)!important}
+#w #p1 #qqq100{border-color:#FF50A0!important;color:#FF8DBD!important;background:rgba(255,80,160,.09)!important}
+#w #p1 #brk100{border-color:#E6E6DC!important;color:#E6E6DC!important;background:rgba(230,230,220,.08)!important}
+#w #p1 #spy100:hover,#w #p1 #spy100.preset-selected{border-color:#A100FF!important;background:rgba(161,0,255,.22)!important;color:#F1DFFF!important}
+#w #p1 #qqq100:hover,#w #p1 #qqq100.preset-selected{border-color:#FF50A0!important;background:rgba(255,80,160,.22)!important;color:#FFE2EE!important}
+#w #p1 #brk100:hover,#w #p1 #brk100.preset-selected{border-color:#E6E6DC!important;background:rgba(230,230,220,.20)!important;color:#FFFFFF!important}
+#w #p1>.cartera-grid{gap:12px;margin-top:12px;padding:12px}
+#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{padding:12px}
+#w #p1>.cartera-grid.consolidado-global{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -5884,12 +5914,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
 <div class="section-head"><h1 id="tt"></h1><div class="sub" id="st"></div></div>
 <div class="ctl">
- <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
- <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
- <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
+ <div class="it S allocation-control"><span class="asset-name">SPY</span><input id="rS" type="range" min="0" max="100" step="1" aria-label="Ajustar asignación de SPY"><span class="allocation-value"><input id="nS" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="Porcentaje de SPY"><span class="allocation-unit">%</span></span></div>
+ <div class="it Q allocation-control"><span class="asset-name">QQQ</span><input id="rQ" type="range" min="0" max="100" step="1" aria-label="Ajustar asignación de QQQ"><span class="allocation-value"><input id="nQ" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="Porcentaje de QQQ"><span class="allocation-unit">%</span></span></div>
+ <div class="it B allocation-control"><span class="asset-name">BRK</span><input id="rB" type="range" min="0" max="100" step="1" aria-label="Ajustar asignación de BRK"><span class="allocation-value"><input id="nB" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="Porcentaje de BRK"><span class="allocation-unit">%</span></span></div>
  <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="equalWeights" title="Distribuye SPY, QQQ y BRK en partes iguales (34/33/33 por precisión entera)">Igual</button><button id="spy100" title="Asigna el 100% de la cartera a SPY">SPY</button><button id="qqq100" title="Asigna el 100% de la cartera a QQQ">QQQ</button><button id="brk100" title="Asigna el 100% de la cartera a BRK">BRK</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
- <div class="gr cartera-grid">
+ <div id="carteraGrid" class="gr cartera-grid">
  <div class="consolidado-panel"><div class="graph-head"><div><h3>Consolidado</h3><p id="s3"></p></div><div class="consolidado-tabs" role="group" aria-label="Nivel de detalle de Consolidado"><button id="consolidadoGlobal" class="consolidado-tab" type="button" aria-pressed="true">Global</button><button id="consolidadoSector" class="consolidado-tab" type="button" aria-pressed="false">Sector</button><button id="consolidadoIndustria" class="consolidado-tab" type="button" aria-pressed="false">Industria</button></div></div><div id="g3"></div></div>
  <div class="ponderacion-panel"><div class="weight-head"><div><h3 id="weightTitle">Ponderación</h3><p id="s2"></p></div><div class="weight-head-side"><div class="positions-control"><label for="topN">Posiciones</label><input id="topN" type="number" min="1" max="536" step="1" value="15" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"><input id="topNRange" type="range" min="1" max="536" step="1" value="15" aria-label="Deslizador de posiciones visibles en Ponderación"></div><div class="coverage-control"><label for="topCoverage">Cobertura %</label><input id="topCoverage" type="number" min="1" max="100" step="1" value="44" inputmode="numeric" aria-label="Porcentaje de la cartera que debe explicar Ponderación"><input id="topCoverageRange" type="range" min="1" max="100" step="1" value="44" aria-label="Deslizador de cobertura de Ponderación"></div></div></div><div id="g2" role="img" aria-label="Barras apiladas por posición y cobertura acumulada de la cartera"></div></div>
 </div>
@@ -6487,9 +6517,9 @@ function calc(){
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id,grande=false){
-  // Geometría fija y centrada: el anillo inicial aprovecha el panel sin invadir las etiquetas.
-  const actual=$(id),w=Math.max(1,(actual?.clientWidth||320)-48),h=Math.max(1,(actual?.clientHeight||420)-48);
-  const diametro=grande?Math.min(w*.74,h*.76):Math.min(w*.44,h*.52);
+  // El anillo Global ocupa casi toda el área; los niveles con etiquetas largas conservan aire.
+  const actual=$(id),w=Math.max(1,(actual?.clientWidth||320)-24),h=Math.max(1,(actual?.clientHeight||420)-24);
+  const diametro=grande?Math.min(w*.94,h*.92):Math.min(w*.44,h*.52);
   const dx=diametro/w,dy=diametro/h;
   return {x:[.5-dx/2,.5+dx/2],y:[.5-dy/2,.5+dy/2]};
 }
@@ -6517,9 +6547,9 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
     return lineas.join('<br>');
   });
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11,textPosition='outside')=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize,color:'#F0E6FA'},
-  texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+  texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:textPosition,hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
   if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
@@ -6648,6 +6678,7 @@ function render(){
   const ov=posicionesRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
   const nivelActivo=industryDrill?'industria':sectorDrill?'sector':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
+  $('carteraGrid')?.classList.toggle('consolidado-global',nivelActivo==='global');
   [['global','consolidadoGlobal'],['sector','consolidadoSector'],['industria','consolidadoIndustria']].forEach(([nivel,id])=>{
     const boton=$(id),activo=nivel===nivelActivo;
     boton.classList.toggle('activo',activo);
@@ -6721,8 +6752,8 @@ function render(){
       ];
       const macroActivos=macroEtiquetas.map((label,i)=>({label,value:macroValores[i],color:[CS.S,CS.Q,CS.B][i],info:macroInfo[i]})).filter(x=>x.value>0);
       $('s3').textContent='Cartera · distribución '+macroActivos.map(x=>x.label).join(' / ');
-      const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3',true),macroActivos.map(x=>x.info),donutLabelSize('g3',macroActivos.length,macroActivos.map(x=>x.label)));
-      dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+      const anilloMacro=pie(macroActivos.map(x=>x.label),macroActivos.map(x=>x.value),macroActivos.map(x=>x.color),0,75,donutDomain('g3',true),macroActivos.map(x=>x.info),14,'inside');
+      dibujarConsolidado([anilloMacro],Object.assign({},L0,{margin:{l:6,r:6,t:6,b:6},transition:{duration:0}}));
     }else if(vistaConsolidado==='industrias'){
       const porIndustria=new Map();
       visibleRows.forEach(r=>{
