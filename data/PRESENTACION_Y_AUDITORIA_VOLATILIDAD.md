@@ -10,43 +10,60 @@ No se empalma el VIX con otro índice de volatilidad. El rango 1979–1989 corre
 
 En cada actualización se consulta el histórico completo y se concilia por fecha contra el registro anterior. Si la fuente corrige una observación, prevalece el valor oficial actualizado. Ante un fallo transitorio se conserva el último histórico validado y se informa el error. El payload público conserva una sola serie, identificada como `vix`.
 
-## Frecuencia del umbral
+## Conciliación de calendarios y denominadores
 
-El usuario define un solo umbral. Al abrir la pantalla, el valor inicial toma el último cierre VIX disponible, redondeado al entero más cercano. Se puede editar manualmente o restaurar con el botón correspondiente.
+El VIX y el precio diario del S&P 500 provienen de fuentes distintas y no tienen exactamente las mismas fechas. En el payload auditado del 22/12/2026:
 
-- Volatilidad elevada: cierre VIX **mayor o igual** al umbral (`VIX ≥ umbral`).
-- Volatilidad baja: cierre VIX **inferior** al umbral (`VIX < umbral`).
-- La frecuencia mostrada es: cierres VIX mayores o iguales al umbral / total de cierres VIX válidos de Cboe. El denominador incluye todo el histórico VIX observado, independientemente de que exista un precio del S&P 500 coincidente.
-- La tabla de retornos exige que la fecha VIX coincida con una fecha de precio del S&P 500. Por eso puede haber cierres VIX que cuentan para la frecuencia pero no para los promedios de retorno. En el conjunto auditado hay 9.341 cierres VIX y 9.306 coincidencias con el calendario de precios del índice.
+- Cboe aporta **9.342 cierres VIX**.
+- El precio diario del S&P 500 aporta **9.307 fechas coincidentes** con esos cierres VIX.
+- Hay 35 fechas con observación VIX pero sin precio del S&P 500 en el conjunto diario utilizado. También existen cuatro fechas del S&P 500 sin observación VIX; estas no forman parte de la muestra condicionada por VIX.
 
-## Distribución agrupada por nivel de VIX
+No se completa ni interpola el precio del S&P 500 para igualar artificialmente los denominadores. La muestra común es la intersección exacta de fechas VIX y S&P 500. **Frecuencia, deciles y condiciones respecto del umbral utilizan las mismas 9.307 observaciones coincidentes**; los retornos de cada horizonte utilizan solo las observaciones que ya alcanzaron ese horizonte completo. El gráfico de VIX conserva la serie oficial completa de Cboe y el encabezado muestra únicamente el rango temporal, sin mezclar el total de cierres con la cantidad de fechas emparejadas.
 
-La vista principal agrupa las observaciones coincidentes de VIX y S&P 500 de dos formas:
+La discrepancia de 35 fechas no es una diferencia de fórmula: corresponde a registros presentes en la serie oficial VIX que no tienen un cierre del S&P 500 en el calendario diario de precios integrado. Entre ellas aparecen fechas que coinciden con feriados de mercado, además de una observación aislada de 2004. Se excluyen de los cálculos que requieren ambas series.
 
-- **Intervalos absolutos de 10 puntos:** [0,10), [10,20), …, [90,100]. El límite inferior pertenece al grupo y el superior al siguiente, salvo el último intervalo.
-- **Deciles históricos:** los puntos de corte se calculan sobre la distribución observada del VIX. Los valores empatados permanecen juntos; por eso los grupos pueden no tener exactamente el mismo número de observaciones.
+## Umbral actual
 
-Para cada grupo se presentan cantidad de casos y frecuencia sobre el total de fechas coincidentes. A 1, 2, 5 y 10 años se informa el retorno medio total neto; entre paréntesis figura la diferencia frente al promedio histórico de **todas** las observaciones coincidentes para ese mismo horizonte. El gráfico representa esas diferencias y permite elegir el plazo.
+El umbral inicial es el último cierre VIX disponible, redondeado al entero más cercano. El usuario puede modificarlo con el campo numérico o el deslizador.
 
-La cantidad de casos de una fila incluye todas las observaciones VIX/S&P 500 del grupo. Cada media utiliza solo los casos que ya alcanzaron el horizonte completo correspondiente; la cantidad válida de cada plazo se informa al pasar sobre la celda. Los grupos sin observaciones no se muestran.
+- **Mayor o igual al umbral:** VIX ≥ umbral.
+- **Menor al umbral:** VIX < umbral.
+- El botón **VIX actual** queda activo cuando el umbral seleccionado coincide con el último cierre VIX redondeado. Si el usuario cambia el umbral a otro valor, el botón se desactiva; al pulsarlo, restaura el umbral vigente.
+- La frecuencia se calcula sobre las 9.307 fechas VIX/S&P 500 coincidentes, no sobre los 9.342 registros VIX aislados.
+
+## Tabla unificada: deciles y umbral
+
+La pantalla reúne en una sola tabla el análisis por deciles y las dos condiciones del umbral vigente. No hay selector separado entre «Históricos» y «Umbral actual».
+
+La tabla contiene:
+
+- **Decil:** D1 a D10, ordenados desde los valores VIX más bajos hasta los más altos.
+- **VIX:** rango observado dentro del decil.
+- **Casos:** cantidad de fechas coincidentes asignadas al grupo.
+- **Acum.:** porcentaje acumulado de observaciones al sumar ese decil y los anteriores. El último decil alcanza el 100%. Los empates se mantienen juntos; por eso el acumulado real puede diferir levemente de múltiplos exactos de 10%.
+- **Horizontes:** 1, 2, 3, 4, 5 y 10 años.
+
+Los deciles se forman sobre la distribución de las observaciones coincidentes. Los valores empatados no se separan entre deciles. Cada horizonte se calcula con las fechas que tienen retorno completo; por eso la cantidad de casos válidos puede variar entre horizontes aunque la columna «Casos» de cada decil permanezca constante.
+
+La fila **Histórico total**, ubicada debajo de los deciles, muestra el retorno medio absoluto de todas las observaciones coincidentes para cada horizonte. Las celdas de los deciles muestran únicamente el **diferencial porcentual frente a esa media histórica total**, calculado como media del decil menos media histórica del mismo horizonte. La reducción a un solo diferencial por celda evita duplicar la media y su diferencia. El valor absoluto del retorno medio de cada decil permanece disponible en el detalle emergente.
+
+Debajo del histórico total se presentan las dos condiciones del umbral vigente: **Mayor ≥ umbral** y **Menor < umbral**. Para cada una se informa el diferencial frente a la media histórica total del mismo horizonte. La columna del horizonte seleccionado se resalta y el gráfico representa los diferenciales de los diez deciles para ese horizonte.
 
 ## Retorno total neto futuro del S&P 500
 
-La fecha de observación debe existir en el calendario diario de precios del índice. Cada horizonte se calcula por cantidad de ruedas: 1, 5, 21, 63, 126, 252, 504, 756, 1.008, 1.260 y 2.520. El retorno parte del cierre de la fecha observada y termina en el cierre de N ruedas después.
+La fecha de observación debe existir tanto en el histórico VIX como en el calendario diario de precios del índice. Cada horizonte se calcula por cantidad de ruedas de mercado desde el cierre de la fecha observada hasta el cierre de N ruedas después.
 
-- Desde enero de 1993 se utiliza el índice diario de retorno total neto de SPY disponible en el payload, construido desde Close y distribuciones con indice_retorno_total_neto.
+- Desde enero de 1993 se utiliza el índice diario de retorno total neto de SPY disponible en el payload, construido desde Close y distribuciones con `indice_retorno_total_neto`.
 - Antes de enero de 1993 se acumula el retorno diario de precio de ^GSPC y se incorpora el rendimiento anualizado de dividendos de Shiller disponible, prorrateado por 252 ruedas y reinvirtiendo el 65%. Es una extensión diaria aproximada, no una serie oficial de retorno total del índice.
 - La retención supuesta del 35% se aplica a las distribuciones, no a la variación de precio.
-- El calendario utilizado se corta en la última fecha de cierre VIX publicada. Así no se aprovecha un precio del S&P 500 del mismo día que todavía pueda ser una cotización intradiaria, ni se presenta como completo un horizonte cuyo último dato no sea un cierre confirmado.
+- El calendario se corta en la última fecha de cierre VIX publicada. No se aprovecha un precio intradiario ni se presenta como completo un horizonte cuyo último dato no sea un cierre confirmado.
 - No se completa ni interpola un horizonte que todavía no alcanzó su fecha final. Cada media utiliza solo retornos observados y completos.
 
 ## Estadística presentada
 
-En la vista «Umbral actual», para cada horizonte y régimen la tabla informa la media aritmética de los retornos acumulados netos de todas las fechas completas. El diferencial entre volatilidad elevada y baja se calcula con las medias de precisión completa y recién después se redondea para mostrarlo.
+La tabla y el gráfico utilizan medias aritméticas de retornos acumulados netos futuros, no CAGR ni rentabilidades anualizadas. Para cada horizonte, la media histórica total se calcula sobre todos los retornos completos de la muestra común.
 
-En la vista agrupada, cada celda presenta el retorno medio del grupo y, entre paréntesis, la diferencia frente al promedio histórico del mismo plazo. El gráfico usa el horizonte elegido en el control.
-
-El detalle emergente de las celdas del umbral incluye mediana, porcentaje de retornos positivos, peor retorno, cantidad de episodios y media por episodio. Los episodios se forman dentro de cada régimen: observaciones separadas por menos de 63 ruedas consecutivas se agrupan, y cada episodio aporta su primer cierre válido. No son episodios de inversión ni operaciones ejecutadas.
+El detalle emergente de las celdas incluye mediana, porcentaje de retornos positivos, peor retorno, cantidad de observaciones completas, cantidad aproximada de episodios y media por episodio. Los episodios se forman dentro de cada grupo: observaciones separadas por menos de 63 ruedas consecutivas se agrupan y cada episodio aporta su primer cierre válido. No son operaciones de inversión ejecutadas.
 
 Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número de cierres no equivale al número de observaciones estadísticas independientes; los promedios y diferenciales son descriptivos y no demuestran capacidad predictiva ni causalidad.
 
@@ -55,5 +72,5 @@ Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número
 - La media de retornos acumulados no es un CAGR ni una rentabilidad anualizada.
 - No se incorporan costos de entrada/salida, impuestos personales ni deslizamiento.
 - Antes de 1993, el componente de dividendos depende de una aproximación con datos mensuales de Shiller.
-- La frecuencia describe cuántas sesiones tuvieron VIX igual o superior al umbral; no es una probabilidad de caída o suba futura.
+- La frecuencia describe la proporción de sesiones coincidentes que cumplen una condición de VIX; no es una probabilidad de caída o suba futura.
 - El umbral clasifica observaciones históricas. No constituye por sí solo una señal de compra o venta.
