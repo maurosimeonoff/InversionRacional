@@ -3758,7 +3758,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("chartRenderQueue=chartRenderQueue.catch(()=>{}).then", draw)
         self.assertIn("const version=++chartRenderVersion;busy=true;", draw)
         self.assertIn("function reactOpt(traces,layout,options=cfg)", source)
-        self.assertIn("uirevision:'comparativa-base100-v6-rango-'+PX.f[ca]+'-'+PX.f[cb]", draw)
+        self.assertIn("uirevision:'comparativa-base100-v7-metrica-'+C.metric+'-rango-'+PX.f[ca]+'-'+PX.f[cb]", draw)
 
     def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
         source = leer_fuente_actualizar()
@@ -3909,7 +3909,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nfunction stats(", inicio)
         funciones = source[inicio:fin]
-        script = (
+        script = funciones + (
             "const N=70,TS=Array.from({length:N},(_,i)=>Date.UTC(2020,0,1+i));"
             "const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;"
             "return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
