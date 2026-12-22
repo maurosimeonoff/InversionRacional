@@ -1732,8 +1732,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app, "qqq_web", side_effect=web
         ), patch.object(
             app, "qqq_csv", return_value=(tabla_api, "2026-12-12")
+        ), patch.object(
+            app, "qqq_selenium", side_effect=RuntimeError("Chrome tampoco expuso fecha")
         ):
-            with self.assertRaisesRegex(RuntimeError, "fecha visible de holdings"):
+            with self.assertRaisesRegex(RuntimeError, "no se pudo leer una fecha visible verificable"):
                 asyncio.run(run())
 
     def test_api_deriva_dividendos_pendientes_si_los_pesos_conocidos_ya_suman_100(self):
