@@ -5558,6 +5558,26 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertNotIn("VXO", leer_fuente_actualizar())
 
 
+    def test_volatilidad_homologa_tipografia_legible_en_graficos_y_tabla(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function volDibujarDiferencial(")
+        fin = source.index("\\nfunction volBucketsConstruir(", inicio)
+        diferencial = source[inicio:fin]
+        inicio = source.index("function volActualizarGrupos(){")
+        fin = source.index("\\nfunction volDibujarSerie()", inicio)
+        grupos = source[inicio:fin]
+        inicio = source.index("function volDibujarSerie(){")
+        fin = source.index("\\nfunction renderVolatilidad()", inicio)
+        vix = source[inicio:fin]
+        for bloque in (diferencial, grupos, vix):
+            self.assertIn("tickfont:{size:12,color:'#D8CEE1'}", bloque)
+            self.assertNotIn("tickfont:{size:8}", bloque)
+        self.assertIn("font:{size:12}", diferencial)
+        self.assertIn("font:{size:12}", vix)
+        self.assertIn("#w #p8 #volMainTable th,#w #p8 #volMainTable td", source)
+        self.assertIn("font-size:11px", source[source.index("#w #p8 .vol-toolbar{"):source.index("</style>")])
+        self.assertIn("#w #p8 .vol-footnote", source)
+
     def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
         source = leer_fuente_actualizar()
         self.assertIn("Math.round(ultimaVIX.value)", source)
