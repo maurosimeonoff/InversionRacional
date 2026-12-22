@@ -1,1 +1,2 @@
 Refresco extraordinario solicitado el 22/12/2026 para verificar la fecha visible de QQQ (20/12) con la tolerancia de redondeo corregida. No sustituir la fecha oficial de Invesco por la de API/CSV.
+Reintento 2: ejecutar con referencia de test corregida (commit 6c967cc).
