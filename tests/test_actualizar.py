@@ -1828,25 +1828,24 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn("fecha_qqq_publicada", source)
         self.assertNotIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
 
-    def test_fecha_qqq_publicada_respeta_la_fecha_visible_de_invesco(self):
-        self.assertEqual(
-            app.fecha_qqq_publicada("Invesco QQQ holdings as of December 19, 2026."),
-            "2026-12-19",
-        )
-        self.assertEqual(
-            app.fecha_qqq_publicada("All QQQ holdings as of 12/19/2026."),
-            "2026-12-19",
-        )
+    def test_fecha_qqq_publicada_usa_solo_all_holdings_y_acepta_ano_corto(self):
         self.assertEqual(
             app.fecha_qqq_publicada(
-                "Invesco QQQ holdings as of December 15, 2026. "
-                "All QQQ holdings as of 12/19/2026."
+                "Invesco QQQ holdings as of December 21, 2026. "
+                "All QQQ holdings as of 12/20/26."
             ),
-            "2026-12-19",
+            "2026-12-20",
         )
         self.assertEqual(
-            app.fecha_qqq_publicada("Invesco QQQ holdings as of 12/19/2026."),
-            "2026-12-19",
+            app.fecha_qqq_publicada("All QQQ holdings as of 12/20/2026."),
+            "2026-12-20",
+        )
+        self.assertEqual(
+            app.fecha_qqq_publicada("All QQQ holdings as of December 20, 2026."),
+            "2026-12-20",
+        )
+        self.assertIsNone(
+            app.fecha_qqq_publicada("Invesco QQQ holdings as of December 21, 2026.")
         )
         self.assertIsNone(app.fecha_qqq_publicada("Página de Invesco sin fecha de holdings"))
 
@@ -3874,14 +3873,18 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_gate_segundo_intento_funciona_con_fecha_de_dos_digitos_y_cron_demorado(self):
         with open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8") as archivo:
             workflow = archivo.read()
-        self.assertIn('cron: "45 21 * * *"', workflow)
-        self.assertIn('cron: "15 3 * * *"', workflow)
-        self.assertIn('cron: "15 9 * * *"', workflow)
+        self.assertIn('cron: "45 18 * * *"', workflow)
+        self.assertIn('cron: "15 0 * * *"', workflow)
+        self.assertIn('cron: "15 6 * * *"', workflow)
+        self.assertIn('cron: "45 5 * * *"', workflow)
+        self.assertIn('cron: "15 5 * * *"', workflow)
+        self.assertIn('cron: "45 6 * * *"', workflow)
+        self.assertIn('timezone: "America/Argentina/Buenos_Aires"', workflow)
         self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 2 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
-        def evaluar(consulta, momento, schedule="45 0 * * *"):
+        def evaluar(consulta, momento, schedule="15 0 * * *"):
             class RelojFijo(DateTime):
                 @classmethod
                 def now(cls, tz=None):
@@ -3922,9 +3925,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte), "skip=true")
         self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte), "skip=false")
         self.assertEqual(evaluar("11/12/26 21:10 (hora de Buenos Aires)", despues_del_corte), "skip=false")
-        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "45 0 * * *"), "skip=true")
-        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte, "45 0 * * *"), "skip=false")
-        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "45 12 * * *"), "skip=false")
+        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "15 0 * * *"), "skip=true")
+        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte, "15 0 * * *"), "skip=false")
+        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "15 6 * * *"), "skip=false")
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.pagina(app.renderizar_payload(app.leer_cache()))
