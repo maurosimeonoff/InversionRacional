@@ -648,7 +648,7 @@ async def qqq_web(nav):
         await ctx.close()
 
 
-async def brk_web(nav):async def brk_web(nav):
+async def brk_web(nav):
     err = None
     ctx = await contexto(nav)
     try:
@@ -1025,7 +1025,7 @@ def qqq_selenium():  # último respaldo: navegador real y lectura de All Holding
         d.quit()
 
 
-async def qqq_total(nav, loop):async def qqq_total(nav, loop):
+async def qqq_total(nav, loop):
     # API, All Holdings y CSV son rutas oficiales independientes. Se consultan
     # en cada ejecución y se elige la tabla con la fecha efectiva más reciente.
     tareas = (
