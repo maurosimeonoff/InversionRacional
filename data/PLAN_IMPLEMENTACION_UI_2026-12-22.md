@@ -157,3 +157,22 @@ Antes de implementar cada pantalla, actualizar su entrada de `AYUDA_PANTALLAS` e
 - Validar y publicar #2022: exitoso.
 - Actualizar cartera global #171: falló en la captura oficial de QQQ/Invesco; la tabla visible no se reconstruyó completa y la captura Chrome no confirmó una fecha visible. El flujo rechazó correctamente publicar una actualización incompleta.
 - La preparación de sonido previa al guiño tiene cambios recientes y tests verdes, pero la falla de reproducción sin interacción reportada por el usuario sigue abierta hasta una comprobación real.
+
+
+## Seguimiento de ejecución — 22/12/2026
+
+### Implementado en código (pendiente de CI y publicación)
+- [x] El anillo inicial Global de Cartera usa un diámetro ampliado y centrado, sin cambiar la geometría base de los gráficos de detalle.
+- [x] Al terminar la bienvenida, Cartera programa el paso automático de Global a Sector a los 7 segundos; una selección manual cancela el temporizador y no se modifican los pesos.
+- [x] El texto de Industria usa «1 empresa destacada» cuando corresponde.
+- [x] La retícula CSS transversal pasó de 8 px a 12 px (referencia aproximada de 3 mm a escala 1x), también aplicada al relleno interior de los paneles y al contenedor principal.
+- [x] La ayuda de Cartera y su documentación metodológica describen estos cambios.
+
+### Pendiente de implementación
+- [ ] Sustituir la representación de Sector por barras con porcentajes acumulados y descripciones completas, sin desbordamiento.
+- [ ] Homologar selectores SPY/QQQ/BRK, porcentajes internos, colores y barras de carga.
+- [ ] Resolver la orientación de las barras de Sector: la propuesta aceptada anteriormente describía barras horizontales con descripción completa a la izquierda y porcentaje alineado a la derecha; el dictado del 22/12/2026 pide barras verticales. Mantener pendiente esta decisión para no implementar una orientación equivocada.
+- [ ] El resto de los paquetes 2 a 7 continúa pendiente según sus criterios de aceptación.
+
+### Regla de ejecución
+Los cambios de actualizar.py se serializan porque es la única fuente de verdad y los flujos de publicación comparten un cerrojo de escritura. Se permite investigar y preparar pruebas/documentación en paralelo, pero no publicar simultáneamente varias versiones de la aplicación. Cada paquete se cierra solo con pruebas, Actions y Pages comprobados.
