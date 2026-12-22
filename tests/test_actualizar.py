@@ -4003,7 +4003,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;", source)
         self.assertIn("margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null", source)
         self.assertIn("margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null", source)
-        self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.36,.75)", source)
+        self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.38,.74)", source)
         self.assertIn("'Resultado antes de participadas':'Resultado antes de<br>participadas'", source)
         self.assertIn("'Resultado antes de impuestos':'Resultado antes de<br>impuestos'", source)
         self.assertIn("const height=Math.max(360,flow.clientHeight||Math.max(360,window.innerHeight-180));", source)
