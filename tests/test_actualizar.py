@@ -5788,7 +5788,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         fin = source.index("\nfunction volBucketsConstruir(", inicio)
         diferencial = source[inicio:fin]
         inicio = source.index("function volActualizarTablaPrincipal(){")
-        fin = source.index("\\nfunction volDibujarDiferencial(", inicio)
+        fin = source.index("\nfunction volDibujarDiferencial(", inicio)
         grupos = source[inicio:fin]
         inicio = source.index("function volDibujarSerie(){")
         fin = source.index("\nfunction renderVolatilidad()", inicio)
