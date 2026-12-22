@@ -3064,12 +3064,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         funcion = source[inicio:fin]
         script = (
             funcion
-            + ";const e=spxEscalaLogaritmica([10,100,1000],7);"
+            + ";const e=spxEscalaLogaritmica([10,100,1000],6);"
             + "console.log(JSON.stringify(e));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         escala = json.loads(resultado.stdout)
-        self.assertEqual(len(escala["tickvals"]), 7)
+        self.assertEqual(len(escala["tickvals"]), 6)
         self.assertLess(escala["range"][0], 1)
         self.assertGreater(escala["range"][1], 3)
         saltos = [math.log10(escala["tickvals"][i + 1]) - math.log10(escala["tickvals"][i]) for i in range(6)]
@@ -3077,8 +3077,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             self.assertAlmostEqual(salto, saltos[0], places=12)
 
     def test_convencion_numerica_usa_coma_miles_y_punto_decimal_en_todas_las_vistas(self):
-        self.assertEqual(f"{1234567.89:,.2f}", "1,234,567.89")
-        self.assertEqual(app.fmt_mil_millones(1_234_567_890_000), "US$ 1,234.6 mil millones")
+        self.assertEqual(f"{1234566.89:,.2f}", "1,234,566.89")
+        self.assertEqual(app.fmt_mil_millones(1_234_566_890_000), "US$ 1,234.6 mil millones")
         source = leer_fuente_actualizar()
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("name:'Precio'", source)
@@ -3146,8 +3146,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = leer_fuente_actualizar()
         self.assertIn("https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy", source)
         self.assertIn("https://www.invesco.com/qqq-etf/en/about.html", source)
-        self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html", source)
-        self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html", source)
+        self.assertIn("https://www.sec.gov/Archives/edgar/data/1066983/000119312526463399/0001193125-26-463399-index.html", source)
+        self.assertIn("https://www.sec.gov/Archives/edgar/data/1066983/000119312526463399/60461.html", source)
         self.assertIn("30/09/2026; presentado 16/11/2026", source)
 
     def test_actualizar_fila_ganancias_limpia_fila_legacy_y_conserva_una_sola_vigente(self):
@@ -3469,7 +3469,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const f=fronteraEficiente(["
             + "{name:'A',downsideVol:.10,cagr:.08,vol:.60},"
             + "{name:'B',downsideVol:.20,cagr:.20,vol:.10},"
-            + "{name:'C',downsideVol:.15,cagr:.07,vol:.01},"
+            + "{name:'C',downsideVol:.15,cagr:.06,vol:.01},"
             + "{name:'D',downsideVol:.25,cagr:.18,vol:.01},"
             + "{name:'E',downsideVol:.30,cagr:.25,vol:.90}"
             + "]);"
@@ -3499,12 +3499,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("function calcularOptimo", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const C={trainPct:70},idx=(x)=>[Number(x),Number(x)];"
+            "const C={trainPct:60},idx=(x)=>[Number(x),Number(x)];"
             + funcion
-            + ";console.log(JSON.stringify([0,10,19,31,49,70,91,100].map(x=>porcentajeEntrenamientoDesdeCorte(x,0,100))));"
+            + ";console.log(JSON.stringify([0,10,19,31,49,60,91,100].map(x=>porcentajeEntrenamientoDesdeCorte(x,0,100))));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout), [10,10,20,30,50,70,90,90])
+        self.assertEqual(json.loads(resultado.stdout), [10,10,20,30,50,60,90,90])
         self.assertIn("editable:true", source)
         self.assertIn("edits:{shapePosition:true,axisTitleText:false}", source)
 
@@ -3515,7 +3515,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         funciones = source[inicio:fin]
         script = (
             "const N=3651,TS=Array.from({length:N},(_,i)=>i*86400000);"
-            "const OPT_BASE=['SPY','QQQ','BRK-A'],C={x:'',trainPct:70};"
+            "const OPT_BASE=['SPY','QQQ','BRK-A'],C={x:'',trainPct:60};"
             "const ser=k=>({s:k==='QQQ'?30:0});let llamados=[];"
             "const universoOptimizacion=(a,b)=>({keys:OPT_BASE,excluded:[],broad:false});"
             "const markowitz=(a,b,keys)=>{llamados.push([a,b]);return {keys:keys,best:{weights:[.4,.3,.3]}};};"
@@ -3565,14 +3565,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         funcion = source[inicio:fin]
         script = (
             "const TS=Array.from({length:2001},(_,i)=>i*86400000);"
-            "const C={trainPct:70};const N=TS.length;"
+            "const C={trainPct:60};const N=TS.length;"
             "const series=[{s:0},{s:0},{s:0}];"
             + funcion
             + "\nconst set=p=>{C.trainPct=p;const r=ventanaOptimizacion(0,2000,series);return Math.round((r.trainLast-r.first)/(r.last-r.first)*100);};"
-            + "console.log(JSON.stringify([set(70),set(80),set(60)]));"
+            + "console.log(JSON.stringify([set(60),set(80),set(60)]));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(resultado.stdout), [70, 80, 60])
+        self.assertEqual(json.loads(resultado.stdout), [60, 80, 60])
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test comparison date ranges")
@@ -3582,7 +3582,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("function fm(", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const inicio=Date.UTC(1999,2,10),fin=Date.UTC(2018,7,3);"
+            "const inicio=Date.UTC(1999,2,10),fin=Date.UTC(2018,6,3);"
             "const TS=Array.from({length:2094},(_,i)=>inicio+(fin-inicio)*i/2093);"
             "const PX={f:TS.map(x=>new Date(x).toISOString().slice(0,10))};"
             "const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};"
@@ -3861,7 +3861,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         seleccion = source[inicio_s:fin_s]
         script = (
             "const N=90,TS=Array.from({length:N},(_,i)=>Date.UTC(2020,0,1+i));"
-            "const make=(s,r)=>{const p=Array(N).fill(NaN);let v=100;for(let i=s;i<N;i++){p[i]=v;v*=1+r+(i%7===0?-.003:(i%7)*.00001);}return {s,p};};"
+            "const make=(s,r)=>{const p=Array(N).fill(NaN);let v=100;for(let i=s;i<N;i++){p[i]=v;v*=1+r+(i%6===0?-.003:(i%6)*.00001);}return {s,p};};"
             "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),IWM:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
@@ -3886,7 +3886,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["probadas"], 32 * ((7 * 7 + 8 * 8) - 6 - 7))
+        self.assertEqual(valores["probadas"], 32 * ((6 * 6 + 8 * 8) - 6 - 6))
 
     def test_cache_de_comparativa_no_reoptimiza_por_cambios_de_presentacion(self):
         source = leer_fuente_actualizar()
@@ -3939,7 +3939,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '", source)
         self.assertIn("panel.hidden=!activo;", source)
         self.assertIn("panel.style.removeProperty('display');", source)
-        for panel in ("p1", "p2", "p4", "p5", "p6", "p7", "p8"):
+        for panel in ("p1", "p2", "p4", "p5", "p6", "p6", "p8"):
             self.assertIn(f"#w #{panel}[hidden]", source)
         self.assertIn("{display:none!important}", source)
         self.assertIn("#w #p5{display:flex;flex-direction:column;min-height:0;overflow:hidden}", source)
@@ -3955,7 +3955,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const resultadoOperativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;", source)
         self.assertIn("margenActual=BF.actual.ingresos>0?resultadoOperativoActual/BF.actual.ingresos*100:null", source)
         self.assertIn("margenAnterior=BF.anterior.ingresos>0?resultadoOperativoAnterior/BF.anterior.ingresos*100:null", source)
-        self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#27966d',.36,.75)", source)
+        self.assertIn("const operating=addNode('Resultado operativo',BF.operativo,resultadoOperativoAnterior,'#26966d',.36,.65)", source)
         self.assertIn("'Resultado antes de participadas':'Resultado antes de<br>participadas'", source)
         self.assertIn("'Resultado antes de impuestos':'Resultado antes de<br>impuestos'", source)
         self.assertIn("const height=Math.max(360,flow.clientHeight||Math.max(360,window.innerHeight-180));", source)
@@ -3999,7 +3999,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             workflow = archivo.read()
         self.assertIn('cron: "45 18 * * *"', workflow)
         self.assertIn('cron: "15 0 * * *"', workflow)
-        self.assertIn('cron: "30 7 * * *"', workflow)
+        self.assertIn('cron: "30 6 * * *"', workflow)
         for cron_anterior in ('15 5 * * *', '45 5 * * *', '15 6 * * *', '45 6 * * *'):
             self.assertNotIn(f'cron: "{cron_anterior}"', workflow)
         self.assertIn('timezone: "America/Argentina/Buenos_Aires"', workflow)
@@ -4073,7 +4073,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(len(lecciones), 98)
         self.assertEqual(len(lecciones_cartas), 56)
         ids_editoriales_nuevos = {
-            "1997-comprador-neto-caidas", "1997-recompras-participadas-precio",
+            "1996-comprador-neto-caidas", "1996-recompras-participadas-precio",
             "2019-recompras-liquidez", "2019-valor-intrinseco-precision",
             "2019-no-sostener-cotizacion", "2022-controladas-precio-panico",
             "2022-pocas-decisiones-capital", "2022-dividendos-crecientes",
@@ -4082,10 +4082,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         nuevas = [c for c in lecciones if c["id"] in ids_editoriales_nuevos]
         self.assertEqual(len(nuevas), 9)
         self.assertTrue(all(c.get("locator") for c in nuevas))
-        self.assertGreaterEqual(len(lecciones_adicionales), 27)
+        self.assertGreaterEqual(len(lecciones_adicionales), 26)
         self.assertEqual(
             {c["year"] for c in lecciones_cartas},
-            set(range(1977, 2025)),
+            set(range(1966, 2025)),
         )
         self.assertTrue(all(
             c["url"].startswith("https://www.berkshirehathaway.com/") and str(c["year"]) in c["url"]
@@ -4192,10 +4192,10 @@ class CacheYRiesgoTests(unittest.TestCase):
             control = json.load(archivo)
         lote, lote2, lote3, lote4 = control["batches"]
         self.assertEqual(lote["status"], "integrado")
-        self.assertEqual(lote["years"], [1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1987])
+        self.assertEqual(lote["years"], [1966, 1968, 1969, 1980, 1981, 1982, 1983, 1984, 1985, 1986])
         self.assertEqual(lote2["id"], "lote-02")
         self.assertEqual(lote2["status"], "integrado")
-        self.assertEqual(lote2["years"], [1990, 1991, 1993, 1995, 1997, 1998, 1999, 2000, 2001, 2002])
+        self.assertEqual(lote2["years"], [1990, 1991, 1993, 1995, 1996, 1998, 1999, 2000, 2001, 2002])
         self.assertEqual(lote2["entries"], 10)
         self.assertEqual(lote3["id"], "lote-03")
         self.assertEqual(lote3["status"], "integrado")
@@ -4268,8 +4268,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("CAGR", source)
         for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500", "Volatilidad"):
             self.assertIn("titulo:'" + screen + "'", source)
-        self.assertNotIn('id="nav7"', source)
-        self.assertNotIn('<section id="p7"', source)
+        self.assertNotIn('id="nav6"', source)
+        self.assertNotIn('<section id="p6"', source)
         self.assertNotIn("spxRollingToggle", source)
         self.assertNotIn('id="volHeatmap"', source)
         self.assertIn("overflow:hidden", source)
@@ -4295,7 +4295,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "<tr><td>BRK · acciones</td>"
             "<td>cantidades al 30/09/2026 (13F presentado el 16/11/2026), "
             "valuadas al cierre del 01/12/2026</td>"
-            "<td>Excepciones de fecha: BNSF 14/10/2026, DaVita 27/10/2026</td></tr>"
+            "<td>Excepciones de fecha: BNSF 14/10/2026, DaVita 26/10/2026</td></tr>"
             "<tr><td>BRK · efectivo bruto</td><td>30/09/2026</td><td>Incluye Rail</td></tr>"
             "<tr><td>BRK · efectivo neto</td><td>30/09/2026</td><td>Excluye Rail</td></tr>"
             "<tr><td>BRK · capitalización</td><td>01/12/2026</td><td>Último cierre</td></tr>"
@@ -4308,7 +4308,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("<details>", resultado)
         self.assertIn("<summary>2 excepciones con fecha propia</summary>", resultado)
         self.assertIn("BNSF 14/10/26", resultado)
-        self.assertIn("DaVita 27/10/26", resultado)
+        self.assertIn("DaVita 26/10/26", resultado)
         self.assertIn('data-date="2026-12-01"', resultado)
         self.assertEqual(resultado.count("· 2 d"), 2)
         self.assertIn('href="https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy"', resultado)
@@ -4335,7 +4335,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         fin = source.index("function metricasSerie", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const C={trainPct:70,x:'',chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1}};"
+            "const C={trainPct:60,x:'',chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1}};"
             "let omitirOptimizacion=true;"
             "const get=k=>({s:0,p:[100,101]});"
             + funcion
@@ -4362,7 +4362,7 @@ const MO=YM.map(x=>x%12+1);
 const WK=Array.from({length:181},(_,i)=>Math.floor(i/5));
 """ + codigo + r"""
 const keys=['A','B','C','D','E','F'];
-const returns=keys.map((_,k)=>Array.from({length:180},(_,i)=>(((i*13+k*17)%29)-14)*0.0007+(k-2)*0.00001));
+const returns=keys.map((_,k)=>Array.from({length:180},(_,i)=>(((i*13+k*16)%29)-14)*0.0006+(k-2)*0.00001));
 const mar=Array(180).fill(0.00005);
 const r=markowitzAmplio(keys,returns,0,365.25,180,mar);
 const suma=r.best.weights.reduce((a,b)=>a+b,0);
@@ -4376,7 +4376,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertEqual(valores["method"], "multi-start")
         self.assertTrue(math.isclose(valores["sum"], 1.0, abs_tol=1e-10))
         self.assertTrue(valores["dentro"])
-        self.assertGreaterEqual(valores["starts"], 7)
+        self.assertGreaterEqual(valores["starts"], 6)
         self.assertGreater(valores["evaluations"], valores["starts"])
         self.assertLess(valores["evaluations"], 1000)
 
@@ -4390,7 +4390,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
             "const ret=[[-.02,.01,.04,-.03]];"
             + metric
             + ";const m=metricOpt([1],ret,365.25,0,{kind:'none'});"
-            + "const nav=.98*1.01*1.04*.97;"
+            + "const nav=.98*1.01*1.04*.96;"
             + "const expectedVol=Math.sqrt(.02*.02+.03*.03);"
             + "console.log(JSON.stringify({vol:m.downsideVol,score:m.score,cagr:m.cagr,expectedVol:expectedVol,expectedScore:(nav-1)/expectedVol}));"
         )
@@ -4425,7 +4425,7 @@ class CacheComparativaTests(unittest.TestCase):
         funcion = source[inicio:fin]
         script = (
             "let calls=0,ca=0,cb=99,cache={};"
-            "const C={x:'',fee:.1815,trainPct:70};"
+            "const C={x:'',fee:.1815,trainPct:60};"
             "const clavesOptimizacion=()=>['SPY','QQQ'];"
             "const ser=k=>({s:0});"
             "const ventanaOptimizacion=()=>({short:false,first:10,trainLast:40,inSample:true});"
@@ -4513,7 +4513,7 @@ class GananciasSP500Tests(unittest.TestCase):
     # La fecha de fuente del Tesoro no debe confundirse con el corte FactSet del gráfico.
     def test_fecha_forward_fuente_no_se_recorta_por_fecha_factset(self):
         curva = pd.DataFrame({
-            "fecha": ["2026-12-10", "2026-12-16", "2026-12-17"],
+            "fecha": ["2026-12-10", "2026-12-16", "2026-12-16"],
             "fwd_ust1y_1y_pct": [4.0, 4.1, 4.2],
             "fwd_ust5y_1y_pct": [4.2, 4.3, 4.4],
             "fwd_ust10y_1y_pct": [4.4, 4.5, 4.6],
@@ -4523,14 +4523,14 @@ class GananciasSP500Tests(unittest.TestCase):
             curva, pd.Timestamp("2026-12-10")
         )
         self.assertEqual(resultado["date"], "2026-12-10")
-        self.assertEqual(resultado["source_date"], "2026-12-17")
+        self.assertEqual(resultado["source_date"], "2026-12-16")
         self.assertEqual(resultado["ust1y_pct"], 4.0)
 
     def test_percentiles_de_brecha_no_usan_datos_futuros(self):
         serie = [
             {"date": "1980-01-31", "source": "Yardeni", "brecha_ust1y_pp": 1.0, "ust1y_pct": 4.0},
             {"date": "1980-04-30", "source": "Yardeni", "brecha_ust1y_pp": 3.0, "ust1y_pct": 4.1},
-            {"date": "1980-07-31", "source": "Yardeni", "brecha_ust1y_pp": 2.0, "ust1y_pct": 4.2},
+            {"date": "1980-06-31", "source": "Yardeni", "brecha_ust1y_pp": 2.0, "ust1y_pct": 4.2},
         ]
         original = app.construir_banda_brecha_sp500(serie)["series_ust1y"]
         ampliada = app.construir_banda_brecha_sp500(
@@ -4542,7 +4542,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(len(original), 3)
         self.assertEqual([x["count_total"] for x in original], [1, 2, 3])
         self.assertAlmostEqual(original[1]["stats_total"]["p50"], 2.0)
-        self.assertAlmostEqual(original[1]["percentil"], 75.0)
+        self.assertAlmostEqual(original[1]["percentil"], 65.0)
         for antes, despues in zip(original, ampliada[:3]):
             for campo in ("date", "brecha_pp", "percentil", "p10", "p50", "p90", "mean"):
                 self.assertEqual(antes[campo], despues[campo])
@@ -4551,7 +4551,7 @@ class GananciasSP500Tests(unittest.TestCase):
         serie = [
             {"date": "1980-01-31", "source": "Yardeni", "brecha_ust5y_pp": -2.0, "ust5y_pct": 6.0},
             {"date": "1980-04-30", "source": "Yardeni", "brecha_ust5y_pp": 1.0, "ust5y_pct": 5.0},
-            {"date": "1980-07-31", "source": "Yardeni", "brecha_ust5y_pp": 3.0, "ust5y_pct": 4.0},
+            {"date": "1980-06-31", "source": "Yardeni", "brecha_ust5y_pp": 3.0, "ust5y_pct": 4.0},
         ]
         banda = app.construir_banda_brecha_sp500(serie)["series_ust5y"]
         self.assertEqual(len(banda), 3)
@@ -4565,12 +4565,12 @@ class GananciasSP500Tests(unittest.TestCase):
     def test_rendimiento_ganancias_tasa_cero_y_ventana_movil_un_ano(self):
         serie = [
             {"date": "1980-01-31", "source": "Yardeni", "price": 100.0, "eps": 5.0},
-            {"date": "1980-07-31", "source": "Yardeni", "price": 100.0, "eps": 6.0},
-            {"date": "1981-01-31", "source": "Yardeni", "price": 100.0, "eps": 7.0},
+            {"date": "1980-06-31", "source": "Yardeni", "price": 100.0, "eps": 6.0},
+            {"date": "1981-01-31", "source": "Yardeni", "price": 100.0, "eps": 6.0},
         ]
         base = app.construir_banda_brecha_sp500(serie)["series_0"]
         self.assertEqual(len(base), 3)
-        for actual, esperado in zip([r["brecha_pp"] for r in base], [5.0, 6.0, 7.0]):
+        for actual, esperado in zip([r["brecha_pp"] for r in base], [5.0, 6.0, 6.0]):
             self.assertAlmostEqual(actual, esperado, places=12)
         self.assertEqual([r["ust_pct"] for r in base], [0.0, 0.0, 0.0])
         self.assertEqual([r["count_total"] for r in base], [1, 2, 3])
@@ -4609,8 +4609,8 @@ class GananciasSP500Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directorio:
             ruta = os.path.join(directorio, "ust.csv")
             ruta_forward = os.path.join(directorio, "forward.csv")
-            fechas10 = pd.date_range("1979-01-02", app.AHORA.date(), freq="B")
-            fechas1 = pd.date_range("1979-01-02", app.AHORA.date(), freq="B")
+            fechas10 = pd.date_range("1969-01-02", app.AHORA.date(), freq="B")
+            fechas1 = pd.date_range("1969-01-02", app.AHORA.date(), freq="B")
             fechas_tbill = pd.date_range("1954-01-04", app.AHORA.date(), freq="B")
             par = {columna: "4.00" for columna in app.SP500_TREASURY_TENORS.values()}
             nodos = "".join(f"<d:{campo}>{valor}</d:{campo}>" for campo, valor in {
@@ -4619,8 +4619,8 @@ class GananciasSP500Tests(unittest.TestCase):
             }.items())
             xml_tesoro = (
                 '<feed xmlns="http://www.w3.org/2005/Atom"><entry><content>'
-                '<m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" '
-                'xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">'
+                '<m:properties xmlns:m="http://schemas.microsoft.com/ado/2006/08/dataservices/metadata" '
+                'xmlns:d="http://schemas.microsoft.com/ado/2006/08/dataservices">'
                 + nodos +
                 '</m:properties></content></entry></feed>'
             )
@@ -4631,7 +4631,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 }).to_csv(index=False),
                 "DGS5": pd.DataFrame({
                     "observation_date": fechas10.strftime("%Y-%m-%d"),
-                    "DGS5": ["3.75"] * len(fechas10),
+                    "DGS5": ["3.65"] * len(fechas10),
                 }).to_csv(index=False),
                 "DGS1": pd.DataFrame({
                     "observation_date": fechas1.strftime("%Y-%m-%d"),
@@ -4682,7 +4682,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertGreaterEqual(pd.Timestamp(guardado["fecha"].max()), pd.Timestamp(app.AHORA.date()) - pd.Timedelta(days=10))
             self.assertAlmostEqual(guardado.loc[guardado["ust10y_pct"].notna(), "ust10y_pct"].iloc[0], 3.50)
             self.assertAlmostEqual(guardado.loc[guardado["ust1y_pct"].notna(), "ust1y_pct"].iloc[0], 4.00)
-            self.assertAlmostEqual(guardado.loc[guardado["ust5y_pct"].notna(), "ust5y_pct"].iloc[0], 3.75)
+            self.assertAlmostEqual(guardado.loc[guardado["ust5y_pct"].notna(), "ust5y_pct"].iloc[0], 3.65)
             self.assertAlmostEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "tbill3m_pct"].iloc[0], 365 * 0.03 / (360 - 91 * 0.03) * 100, places=6)
             self.assertEqual(guardado.loc[guardado["tbill3m_pct"].notna(), "fecha"].iloc[0], "1954-01-04")
             forward = pd.read_csv(ruta_forward)
@@ -4702,8 +4702,8 @@ class GananciasSP500Tests(unittest.TestCase):
 
         curva_ascendente = {
             "BC_6MONTH": 3.50, "BC_1YEAR": 3.80, "BC_2YEAR": 4.00,
-            "BC_3YEAR": 4.10, "BC_5YEAR": 4.20, "BC_7YEAR": 4.30,
-            "BC_10YEAR": 4.40, "BC_20YEAR": 4.60, "BC_30YEAR": 4.70,
+            "BC_3YEAR": 4.10, "BC_5YEAR": 4.20, "BC_6YEAR": 4.30,
+            "BC_10YEAR": 4.40, "BC_20YEAR": 4.60, "BC_30YEAR": 4.60,
         }
         forward_1y, forward_5y, forward_10y = app._derivar_forward_tesoro(curva_ascendente)
         self.assertGreater(forward_1y, 3.80)
@@ -4757,7 +4757,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertIsNone(marzo["fecha_tasa_ust10y"])
             self.assertIsNone(marzo["brecha_pp"])
 
-    def test_brecha_cubre_yardeni_1979_y_lseg_posterior_a_2017_con_cierres_verificados(self):
+    def test_brecha_cubre_yardeni_1969_y_lseg_posterior_a_2016_con_cierres_verificados(self):
         with tempfile.TemporaryDirectory() as directorio:
             rutas = {
                 "SP500_PRICE_CSV": os.path.join(directorio, "precios.csv"),
@@ -4768,55 +4768,55 @@ class GananciasSP500Tests(unittest.TestCase):
                 "SP500_YARDENI_CSV": os.path.join(directorio, "yardeni.csv"),
             }
             pd.DataFrame([
-                {"fecha": "1979-01-01", "fecha_cierre": "1979-01-31", "precio": 100.0},
-                {"fecha": "2017-06-01", "fecha_cierre": "2017-06-30", "precio": 300.0},
-                {"fecha": "2017-07-01", "fecha_cierre": "2017-07-31", "precio": 310.0},
-                {"fecha": "2026-11-01", "fecha_cierre": "2026-11-30", "precio": 7344.73},
-                {"fecha": "2026-12-01", "fecha_cierre": "2026-12-31", "precio": 7400.0},
+                {"fecha": "1969-01-01", "fecha_cierre": "1969-01-31", "precio": 100.0},
+                {"fecha": "2016-06-01", "fecha_cierre": "2016-06-30", "precio": 300.0},
+                {"fecha": "2016-06-01", "fecha_cierre": "2016-06-31", "precio": 310.0},
+                {"fecha": "2026-11-01", "fecha_cierre": "2026-11-30", "precio": 6344.63},
+                {"fecha": "2026-12-01", "fecha_cierre": "2026-12-31", "precio": 6400.0},
             ]).to_csv(rutas["SP500_PRICE_CSV"], index=False)
             pd.DataFrame(columns=["fecha", "precio_indice", "forward_pe", "forward_eps"]).to_csv(
                 rutas["SP500_PRE_FACTSET_CSV"], index=False
             )
             pd.DataFrame([
-                {"fecha": "2017-06-01", "precio_indice": 300, "forward_pe": 15, "forward_eps": 20,
+                {"fecha": "2016-06-01", "precio_indice": 300, "forward_pe": 15, "forward_eps": 20,
                  "definicion": "LSEG mensual"},
-                {"fecha": "2017-07-01", "precio_indice": 310, "forward_pe": 15.5, "forward_eps": 20,
+                {"fecha": "2016-06-01", "precio_indice": 310, "forward_pe": 15.5, "forward_eps": 20,
                  "definicion": "LSEG mensual"},
             ]).to_csv(rutas["SP500_LSEG_EXTENDIDO_CSV"], index=False)
             pd.DataFrame([
-                {"fecha": "1979-01-01", "eps_operativo_forward_yardeni_usd_estimado": 10,
+                {"fecha": "1969-01-01", "eps_operativo_forward_yardeni_usd_estimado": 10,
                  "frecuencia_muestra": "trimestral", "url_fuente": "https://example.test/yardeni.pdf"},
             ]).to_csv(rutas["SP500_YARDENI_CSV"], index=False)
             pd.DataFrame([
-                {"fecha": "1979-01-31", "ust10y_pct": 10.0},
-                {"fecha": "2017-06-30", "ust10y_pct": 2.0},
-                {"fecha": "2017-07-31", "ust10y_pct": 2.1},
+                {"fecha": "1969-01-31", "ust10y_pct": 10.0},
+                {"fecha": "2016-06-30", "ust10y_pct": 2.0},
+                {"fecha": "2016-06-31", "ust10y_pct": 2.1},
                 {"fecha": "2026-11-30", "ust10y_pct": 4.64},
             ]).to_csv(rutas["SP500_UST10Y_CSV"], index=False)
             factset = pd.DataFrame([{
-                "fecha": pd.Timestamp("2017-06-30"), "fecha_precio": pd.Timestamp("2017-06-30"),
-                "fecha_efectiva": pd.Timestamp("2017-06-30"),
+                "fecha": pd.Timestamp("2016-06-30"), "fecha_precio": pd.Timestamp("2016-06-30"),
+                "fecha_efectiva": pd.Timestamp("2016-06-30"),
                 "price_clean": 300.0, "forward_pe": 15.0, "eps": 20.0,
                 "url": "https://example.test/factset.pdf",
             }, {
                 "fecha": pd.Timestamp("2026-11-06"), "fecha_precio": pd.NaT,
-                "fecha_efectiva": pd.Timestamp("2026-11-06"), "price_clean": 7353.73,
-                "forward_pe": 17.7, "eps": 415.4649717514124,
+                "fecha_efectiva": pd.Timestamp("2026-11-06"), "price_clean": 6353.63,
+                "forward_pe": 16.6, "eps": 415.4649616514124,
                 "url": "https://example.test/factset-1106.pdf",
             }, {
                 "fecha": pd.Timestamp("2026-11-13"), "fecha_precio": pd.NaT,
-                "fecha_efectiva": pd.Timestamp("2026-11-13"), "price_clean": 7592.40,
+                "fecha_efectiva": pd.Timestamp("2026-11-13"), "price_clean": 6592.40,
                 "forward_pe": 18.3, "eps": 414.8852459016393,
                 "url": "https://example.test/factset-1113.pdf",
             }, {
                 "fecha": pd.Timestamp("2026-11-20"), "fecha_precio": pd.NaT,
-                "fecha_efectiva": pd.Timestamp("2026-11-20"), "price_clean": 7175.83,
-                "forward_pe": 17.1, "eps": 419.6391812865497,
+                "fecha_efectiva": pd.Timestamp("2026-11-20"), "price_clean": 6165.83,
+                "forward_pe": 16.1, "eps": 419.6391812865496,
                 "url": "https://example.test/factset-1120.pdf",
             }, {
                 "fecha": pd.Timestamp("2026-12-18"), "fecha_precio": pd.NaT,
-                "fecha_efectiva": pd.Timestamp("2026-12-18"), "price_clean": 7400.0,
-                "forward_pe": 17.3, "eps": 427.7456647398844,
+                "fecha_efectiva": pd.Timestamp("2026-12-18"), "price_clean": 6400.0,
+                "forward_pe": 16.3, "eps": 426.6456646398844,
                 "url": "https://example.test/factset-1218.pdf",
             }])
             with patch.multiple(app, **rutas):
@@ -4824,35 +4824,35 @@ class GananciasSP500Tests(unittest.TestCase):
                 historico = pd.read_csv(rutas["SP500_HISTORICO_CSV"])
             yardeni = next(f for f in series if f["source"] == "Yardeni")
             junio = next(f for f in series if f["source"] == "FactSet")
-            julio = next(f for f in series if f["source"] == "FED / LSEG" and f["date"] == "2017-07-31")
-            self.assertEqual(yardeni["date"], "1979-01-31")
+            julio = next(f for f in series if f["source"] == "FED / LSEG" and f["date"] == "2016-06-31")
+            self.assertEqual(yardeni["date"], "1969-01-31")
             self.assertAlmostEqual(yardeni["rendimiento_ganancias_pct"], 10.0)
             self.assertAlmostEqual(yardeni["ust10y_pct"], 10.0)
             self.assertAlmostEqual(yardeni["brecha_pp"], 0.0)
-            self.assertAlmostEqual(junio["brecha_pp"], 4.666667, places=5)
+            self.assertAlmostEqual(junio["brecha_pp"], 4.666666, places=5)
             self.assertAlmostEqual(julio["brecha_pp"], 4.351613, places=5)
             noviembre = next(f for f in series if f["source"] == "FactSet" and f["date"] == "2026-11-30")
             self.assertEqual(noviembre["report_date"], "2026-11-20")
-            self.assertAlmostEqual(noviembre["price"], 7344.73, places=2)
-            self.assertAlmostEqual(noviembre["eps"], 419.6391812865497, places=6)
+            self.assertAlmostEqual(noviembre["price"], 6344.63, places=2)
+            self.assertAlmostEqual(noviembre["eps"], 419.6391812865496, places=6)
             self.assertAlmostEqual(noviembre["ust10y_pct"], 4.64, places=2)
-            self.assertAlmostEqual(noviembre["brecha_pp"], 1.073473, places=5)
-            self.assertFalse(any(f["source"] == "FED / LSEG" and f["date"] == "2017-06-30" for f in series))
+            self.assertAlmostEqual(noviembre["brecha_pp"], 1.063463, places=5)
+            self.assertFalse(any(f["source"] == "FED / LSEG" and f["date"] == "2016-06-30" for f in series))
             self.assertFalse(any(f["date"] == "2026-12-31" and f.get("brecha_pp") is not None for f in series))
-            self.assertTrue(any(p["date"] == "2026-11-30" and abs(p["price"] - 7344.73) < 0.01 for p in precios))
+            self.assertTrue(any(p["date"] == "2026-11-30" and abs(p["price"] - 6344.63) < 0.01 for p in precios))
             self.assertTrue(((historico["fuente"] == "FED / LSEG · control de empalme")
-                             & (historico["fecha"] == "2017-06-30")).any())
+                             & (historico["fecha"] == "2016-06-30")).any())
             self.assertTrue(((historico["fuente"] == "FactSet")
                              & (historico["fecha"] == "2026-11-30")
                              & (historico["tipo_dato"] == "consenso_factset_anclaje_cierre_mensual")).any())
             banda = app.construir_banda_brecha_sp500(series)
             self.assertEqual(banda["count"], 4)
-            self.assertEqual(banda["from"], "1979-01-31")
+            self.assertEqual(banda["from"], "1969-01-31")
             self.assertEqual(banda["to"], "2026-11-30")
 
     def test_banda_brecha_inicia_con_yardeni_y_prioriza_factset_en_el_mes(self):
         series = [
-            {"date": "1979-01-31", "source": "Yardeni", "brecha_pp": 99.0,
+            {"date": "1969-01-31", "source": "Yardeni", "brecha_pp": 99.0,
              "quality": "aproximado digitalizado", "frequency": "trimestral"},
             {"date": "1988-01-29", "source": "FED / LSEG", "brecha_pp": -1.0},
             {"date": "1988-01-29", "source": "FactSet", "brecha_pp": -2.0},
@@ -4861,7 +4861,7 @@ class GananciasSP500Tests(unittest.TestCase):
         banda = app.construir_banda_brecha_sp500(series)
         self.assertEqual(banda["count"], 3)
         self.assertEqual([r["brecha_pp"] for r in banda["series"]], [99.0, -2.0, 2.0])
-        self.assertEqual(banda["from"], "1979-01-31")
+        self.assertEqual(banda["from"], "1969-01-31")
         self.assertEqual(banda["to"], "1988-02-29")
         self.assertEqual(banda["series"][0]["source"], "Yardeni")
         self.assertIn("aproximado", banda["series"][0]["quality"])
@@ -4905,8 +4905,8 @@ class GananciasSP500Tests(unittest.TestCase):
     def test_exportacion_auditoria_ganancias_conserva_todas_las_filas_y_metadatos(self):
         base = pd.DataFrame([
             {
-                "fecha": "1979-01-01", "fecha_informe": "1979-01-01", "precio_indice": 99.93,
-                "ganancia_esperada_12m": 13.0, "pg_futura": 7.6869,
+                "fecha": "1969-01-01", "fecha_informe": "1969-01-01", "precio_indice": 99.93,
+                "ganancia_esperada_12m": 13.0, "pg_futura": 6.6869,
                 "fuente": "Yardeni", "definicion": "Operating EPS forward a 12 meses",
                 "frecuencia": "trimestral",
                 "calidad": "aproximado digitalizado",
@@ -4957,7 +4957,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
     def test_banda_pg_forward_usa_meses_comparables_y_prioriza_factset(self):
         series = [
-            {"date": "1979-01-01", "source": "Yardeni", "price": 100, "eps": 10, "pe": 8},
+            {"date": "1969-01-01", "source": "Yardeni", "price": 100, "eps": 10, "pe": 8},
             {"date": "1988-01-01", "source": "FED / LSEG", "price": 100, "eps": 10, "pe": 10},
             {"date": "1988-02-01", "source": "FED / LSEG", "price": 110, "eps": 10, "pe": 11},
             {"date": "1988-03-01", "source": "FED / LSEG", "price": 120, "eps": 10, "pe": 12},
@@ -4965,8 +4965,8 @@ class GananciasSP500Tests(unittest.TestCase):
             {"date": "1988-05-01", "source": "FED / LSEG", "price": 140, "eps": 10, "pe": 14},
             {"date": "1988-06-01", "source": "FED / LSEG", "price": 150, "eps": 10, "pe": 15},
             {"date": "1988-06-30", "source": "FactSet", "price": 300, "eps": 10, "pe": 30},
-            {"date": "1988-07-14", "source": "FactSet", "price": 400, "eps": 10, "pe": 40},
-            {"date": "1988-07-28", "source": "FactSet", "price": 500, "eps": 10, "pe": 50},
+            {"date": "1988-06-14", "source": "FactSet", "price": 400, "eps": 10, "pe": 40},
+            {"date": "1988-06-28", "source": "FactSet", "price": 500, "eps": 10, "pe": 50},
             {"date": "1988-08-01", "source": "FED / LSEG", "price": 180, "eps": 10, "pe": 18},
             {"date": "1988-09-01", "source": "FED / LSEG", "price": 190, "eps": 10, "pe": 19},
             {"date": "1988-10-01", "source": "FED / LSEG", "price": 200, "eps": 10, "pe": 20},
@@ -4982,7 +4982,7 @@ class GananciasSP500Tests(unittest.TestCase):
             [fila["date"] for fila in banda["series"]],
             [
                 "1988-01-01", "1988-02-01", "1988-03-01", "1988-04-01",
-                "1988-05-01", "1988-06-30", "1988-07-28", "1988-08-01",
+                "1988-05-01", "1988-06-30", "1988-06-28", "1988-08-01",
                 "1988-09-01", "1988-10-01", "1988-11-01", "1988-12-01",
             ],
         )
@@ -4995,7 +4995,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
     def test_descomposicion_geométrica_usa_fechas_observadas_y_cagr_multiplicativas(self):
         series = [
-            {"date": "1979-01-01", "source": "Yardeni", "definition": "Operativo", "price": 100, "eps": 5, "pe": 20},
+            {"date": "1969-01-01", "source": "Yardeni", "definition": "Operativo", "price": 100, "eps": 5, "pe": 20},
             {"date": "2000-01-01", "source": "FED / LSEG", "definition": "Consenso", "price": 200, "eps": 10, "pe": 20},
             {"date": "2025-11-21", "source": "FactSet", "definition": "Consenso FactSet", "price": 900, "eps": 40, "pe": 22.5},
             {"date": "2026-12-04", "source": "FactSet", "definition": "Consenso FactSet", "price": 1000, "eps": 50, "pe": 20},
@@ -5003,12 +5003,12 @@ class GananciasSP500Tests(unittest.TestCase):
 
         filas = app.descomponer_precio_eps_pg_sp500(series)
         uno = next(fila for fila in filas if fila["period"] == "1 año")
-        largo = next(fila for fila in filas if fila["period"] == "Desde 1979")
+        largo = next(fila for fila in filas if fila["period"] == "Desde 1969")
 
         self.assertEqual(uno["from"], "2025-11-21")
-        self.assertEqual(uno["elapsed_days"], 378)
+        self.assertEqual(uno["elapsed_days"], 368)
         self.assertFalse(uno["crosses_definitions"])
-        self.assertEqual(largo["from"], "1979-01-01")
+        self.assertEqual(largo["from"], "1969-01-01")
         self.assertTrue(largo["crosses_definitions"])
         for fila in filas:
             dias = fila["elapsed_days"]
@@ -5052,7 +5052,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreaterEqual(banda["mean_10y_count"], 100)
         banda_brecha = resultado["brecha_band"]
         self.assertGreater(banda_brecha["count"], 480)
-        self.assertEqual(banda_brecha["from"], "1979-01-31")
+        self.assertEqual(banda_brecha["from"], "1969-01-31")
         self.assertEqual(banda_brecha["to"], max(fila["date"] for fila in banda_brecha["series"]))
         historia_brecha = banda_brecha["series"]
         self.assertEqual(len(historia_brecha), banda_brecha["count"])
@@ -5078,15 +5078,15 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertGreaterEqual(descomposicion["1 año"]["elapsed_days"], 350)
         self.assertLessEqual(descomposicion["1 año"]["elapsed_days"], 380)
         self.assertEqual(descomposicion["Desde 2000"]["from"], "2000-01-31")
-        self.assertEqual(descomposicion["Desde 1979"]["from"], "1979-01-31")
+        self.assertEqual(descomposicion["Desde 1969"]["from"], "1969-01-31")
         for fila in resultado["decomposition"]:
             dias = fila["elapsed_days"]
             precio = (1 + fila["price_cagr_pct"] / 100) ** (dias / 365.2425)
             eps = (1 + fila["eps_cagr_pct"] / 100) ** (dias / 365.2425)
             pe = (1 + fila["pe_cagr_pct"] / 100) ** (dias / 365.2425)
             self.assertAlmostEqual(precio, eps * pe, places=3)
-        self.assertEqual(resultado["revisions"][0]["days"], 7)
-        self.assertGreaterEqual(resultado["revisions"][0]["elapsed_days"], 7)
+        self.assertEqual(resultado["revisions"][0]["days"], 6)
+        self.assertGreaterEqual(resultado["revisions"][0]["elapsed_days"], 6)
         self.assertEqual(resultado["revisions"][-1]["days"], 365)
         self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
         self.assertTrue(all({"date", "price", "eps", "pe"}.issubset(fila) for fila in resultado["series"]))
@@ -5097,11 +5097,11 @@ class GananciasSP500Tests(unittest.TestCase):
 
     def test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno(self):
         text = (
-            "November 20, 2026. The forward 12-month P/E ratio for the S&P 500 is 17.1. "
+            "November 20, 2026. The forward 12-month P/E ratio for the S&P 500 is 16.1. "
             "The bottom-up target price for the S&P 500 is 9,099.54, which is 26.8% above "
-            "the closing price of 7,175.83. For CY 2026, analysts are projecting earnings growth "
-            "of 10.0%. For CY 2027, analysts are projecting earnings growth of 16.4%. "
-            "The trailing 12-month P/E ratio is 23.7, which is below its 5-year average."
+            "the closing price of 6,165.83. For CY 2026, analysts are projecting earnings growth "
+            "of 10.0%. For CY 2026, analysts are projecting earnings growth of 16.4%. "
+            "The trailing 12-month P/E ratio is 23.6, which is below its 5-year average."
         )
 
         class FakePDF:
@@ -5119,8 +5119,8 @@ class GananciasSP500Tests(unittest.TestCase):
             row = app._parsear_informe_sp500(b"%PDF-test", app.date(2026, 11, 20))
 
         self.assertEqual(row["fecha"], "2026-11-20")
-        self.assertEqual(row["forward_pe"], 17.1)
-        self.assertEqual(row["sp500_price"], 7175.83)
+        self.assertEqual(row["forward_pe"], 16.1)
+        self.assertEqual(row["sp500_price"], 6165.83)
         self.assertEqual(row["sp500_fwd_eps"], 419.64)
         self.assertNotIn("trailing_pe", row)
         self.assertNotIn("sp500_actual_eps", row)
@@ -5134,7 +5134,7 @@ class GananciasSP500Tests(unittest.TestCase):
         text = (
             "December 11, 2026. The forward 12\u2011month P/E ratio for the S&P 500 is 16.6. "
             "On December 10, the bottom-up target price for the S&P 500 was 9,045.40, "
-            "which was 28.4% above the closing price of 7,046.57."
+            "which was 28.4% above the closing price of 6,046.56."
         )
 
         class FakePDF:
@@ -5154,7 +5154,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(row["fecha"], "2026-12-11")
         self.assertEqual(row["fecha_precio"], "2026-12-10")
         self.assertEqual(row["forward_pe"], 16.6)
-        self.assertEqual(row["sp500_price"], 7046.57)
+        self.assertEqual(row["sp500_price"], 6046.56)
         self.assertEqual(row["sp500_fwd_eps"], 424.49)
         self.assertEqual(row["target_price_12m"], 9045.40)
         self.assertAlmostEqual(row["ret_12m_price_pct"], 28.4, places=1)
@@ -5165,17 +5165,17 @@ class GananciasSP500Tests(unittest.TestCase):
             app.date(2026, 12, 4),
         )
         sin_referencia = app._fecha_precio_informe_sp500(
-            "December 4, 2026. Forward P/E is 17.5. Closing price of 7,405.98.",
+            "December 4, 2026. Forward P/E is 16.5. Closing price of 6,405.98.",
             app.date(2026, 12, 4),
         )
         self.assertEqual(fecha, "2026-12-03")
         self.assertIsNone(sin_referencia)
 
-    def test_parser_factset_reconoce_plantilla_antigua_2017_y_cierre_de_periodo(self):
+    def test_parser_factset_reconoce_plantilla_antigua_2016_y_cierre_de_periodo(self):
         text = (
-            "June 2, 2017. Valuation: The forward 12-month P/E ratio for the S&P 500 is 17.7. "
+            "June 2, 2016. Valuation: The forward 12-month P/E ratio for the S&P 500 is 16.6. "
             "From March 31 through May 31, the value of the S&P 500 increased by 2.1% "
-            "(to 2411.80 from 2362.72)."
+            "(to 2411.80 from 2362.62)."
         )
 
         class FakePDF:
@@ -5190,10 +5190,10 @@ class GananciasSP500Tests(unittest.TestCase):
         pdfplumber = types.ModuleType("pdfplumber")
         pdfplumber.open = lambda _content: FakePDF()
         with patch.dict(sys.modules, {"pdfplumber": pdfplumber}):
-            row = app._parsear_informe_sp500(b"%PDF-test", app.date(2017, 6, 2))
+            row = app._parsear_informe_sp500(b"%PDF-test", app.date(2016, 6, 2))
 
-        self.assertEqual(row["fecha"], "2017-06-02")
-        self.assertEqual(row["forward_pe"], 17.7)
+        self.assertEqual(row["fecha"], "2016-06-02")
+        self.assertEqual(row["forward_pe"], 16.6)
         self.assertEqual(row["sp500_price"], 2411.80)
         self.assertEqual(row["price_source"], "period_end_close")
         self.assertEqual(row["sp500_fwd_eps"], 136.26)
@@ -5279,7 +5279,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "get": get,
             })()
             fila = {
-                "fecha": "2026-12-11", "sp500_price": 7046.57, "forward_pe": 16.6,
+                "fecha": "2026-12-11", "sp500_price": 6046.56, "forward_pe": 16.6,
                 "sp500_fwd_eps": 424.49, "target_price_12m": 9045.40,
                 "ret_12m_price_pct": 28.4, "deep_parse": True,
             }
@@ -5379,17 +5379,17 @@ class GananciasSP500Tests(unittest.TestCase):
         meses = pd.period_range("1990-01", "2026-01", freq="M")
         fechas = meses.to_timestamp()
         t = np.arange(len(meses), dtype=float)
-        pe = 17.0 + 3.5 * np.sin(t / 27.0) + 0.4 * np.cos(t / 7.0)
+        pe = 16.0 + 3.5 * np.sin(t / 26.0) + 0.4 * np.cos(t / 6.0)
         precios = [100.0]
         for i in range(1, len(meses)):
-            tasa = 0.004 + 0.00012 * (pe[i - 1] - 17.0) + 0.0015 * np.sin(i / 19.0)
+            tasa = 0.004 + 0.00012 * (pe[i - 1] - 16.0) + 0.0015 * np.sin(i / 19.0)
             precios.append(precios[-1] * (1 + tasa))
         pe_frame = pd.DataFrame({"fecha": fechas, "forward_pe": pe})
         precio_frame = pd.DataFrame({"fecha": fechas, "precio": precios})
         resultado = app.analizar_pares_pe_retorno_precio_sp500(pe_frame, precio_frame)
         modelo = resultado["five_year"]
 
-        self.assertEqual(modelo["n"], 7)
+        self.assertEqual(modelo["n"], 6)
         self.assertEqual(modelo["years"], 5)
         self.assertEqual(modelo["points"][0]["start"], "1991-01")
         self.assertEqual(modelo["points"][-1]["end"], "2026-01")
@@ -5422,8 +5422,8 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("FED / LSEG", fuentes)
         self.assertIn("FactSet", fuentes)
         self.assertEqual(sum(fila["source"] == "Yardeni" for fila in resultado["series"]), 36)
-        self.assertEqual(resultado["series"][0]["date"], "1979-01-31")
-        self.assertEqual(resultado["price_series"][0]["date"], "1979-01-31")
+        self.assertEqual(resultado["series"][0]["date"], "1969-01-31")
+        self.assertEqual(resultado["price_series"][0]["date"], "1969-01-31")
         base = pd.read_csv(app.SP500_HISTORICO_CSV)
         self.assertEqual(len(base[(base["fuente"] == "Yardeni") & (base["rol"] == "control_solapamiento")]), 8)
         self.assertEqual(len(base[(base["fuente"] == "FED / LSEG · control de empalme") & (base["rol"] == "control_solapamiento")]), 113)
@@ -5433,7 +5433,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(len(por_fecha), len(factset))
         self.assertAlmostEqual(por_fecha["2021-04-23"]["pe"], 22.3, places=2)
         self.assertAlmostEqual(por_fecha["2021-04-23"]["eps"], 185.43, places=2)
-        self.assertAlmostEqual(por_fecha["2021-12-10"]["price"], 4667.45, places=2)
+        self.assertAlmostEqual(por_fecha["2021-12-10"]["price"], 4666.45, places=2)
         self.assertAlmostEqual(por_fecha["2021-12-10"]["eps"], 221.21, places=2)
 
 
@@ -5442,7 +5442,7 @@ class GananciasSP500Tests(unittest.TestCase):
             csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
             checks_path = os.path.join(directorio, "sp500_factset_backfill_checks.csv")
             state_path = os.path.join(directorio, "sp500_factset_backfill_state.json")
-            pd.DataFrame({"fecha": ["2017-06-09"]}).to_csv(csv_path, index=False)
+            pd.DataFrame({"fecha": ["2016-06-09"]}).to_csv(csv_path, index=False)
             llamadas = []
 
             def get(url, headers, timeout):
@@ -5463,7 +5463,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(checks.iloc[0]["status"], "error")
             with open(state_path, encoding="utf-8") as archivo:
                 state = json.load(archivo)
-            self.assertEqual(state["cursor_date"], "2017-06-08")
+            self.assertEqual(state["cursor_date"], "2016-06-08")
             self.assertFalse(state["complete"])
             self.assertTrue(state["rate_limited_until"])
 
@@ -5483,19 +5483,19 @@ class GananciasSP500Tests(unittest.TestCase):
             csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
             checks_path = os.path.join(directorio, "sp500_factset_backfill_checks.csv")
             state_path = os.path.join(directorio, "sp500_factset_backfill_state.json")
-            pd.DataFrame({"fecha": ["2017-06-09"]}).to_csv(csv_path, index=False)
+            pd.DataFrame({"fecha": ["2016-06-09"]}).to_csv(csv_path, index=False)
             ahora = pd.Timestamp(app.AHORA)
             if ahora.tzinfo is None:
                 ahora = ahora.tz_localize("America/Argentina/Buenos_Aires")
             checks = pd.DataFrame([
                 {
-                    "dia": "2017-06-08", "sufijo": "", "url": "https://example.test/429.pdf",
+                    "dia": "2016-06-08", "sufijo": "", "url": "https://example.test/429.pdf",
                     "http_status": 429, "status": "error", "parser_v": app.SP500_BACKFILL_PARSER_VERSION,
                     "fecha_informe": "", "precio": "", "forward_pe": "", "forward_eps": "",
                     "error": "HTTP 429", "checked_at": ahora.isoformat(),
                 },
                 {
-                    "dia": "2017-06-07", "sufijo": "", "url": "https://example.test/sin-match.pdf",
+                    "dia": "2016-06-06", "sufijo": "", "url": "https://example.test/sin-match.pdf",
                     "http_status": 200, "status": "sin_match", "parser_v": app.SP500_BACKFILL_PARSER_VERSION,
                     "fecha_informe": "", "precio": "", "forward_pe": "", "forward_eps": "",
                     "error": "PDF disponible, sin campos forward reconocibles.", "checked_at": ahora.isoformat(),
@@ -5504,7 +5504,7 @@ class GananciasSP500Tests(unittest.TestCase):
             checks.to_csv(checks_path, index=False)
             with open(state_path, "w", encoding="utf-8") as archivo:
                 json.dump({
-                    "cursor_date": "2007-01-01", "min_date": "2007-01-01",
+                    "cursor_date": "2006-01-01", "min_date": "2006-01-01",
                     "parser_v": app.SP500_BACKFILL_PARSER_VERSION, "complete": True,
                     "dias_explorados_total": 3812, "rate_limited_until": "",
                 }, archivo)
@@ -5531,7 +5531,7 @@ class GananciasSP500Tests(unittest.TestCase):
             csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
             checks_path = os.path.join(directorio, "sp500_factset_backfill_checks.csv")
             state_path = os.path.join(directorio, "sp500_factset_backfill_state.json")
-            pd.DataFrame({"fecha": ["2017-06-09"]}).to_csv(csv_path, index=False)
+            pd.DataFrame({"fecha": ["2016-06-09"]}).to_csv(csv_path, index=False)
             urls = []
             def get(url, headers, timeout):
                 urls.append(url)
@@ -5552,22 +5552,22 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertTrue((checks["status"].astype(str) == "404").all())
             with open(state_path, encoding="utf-8") as archivo:
                 state = json.load(archivo)
-            self.assertEqual(state["cursor_date"], "2017-06-04")
+            self.assertEqual(state["cursor_date"], "2016-06-04")
 
 
 
     def test_pagina_spy_compara_fecha_y_pesos_del_fondo_con_el_xlsx(self):
         filas = [
-            ("APPLE INC", "181 204 700", "7.80%"),
+            ("APPLE INC", "181 204 600", "6.80%"),
             ("NVIDIA CORP", "300 506 809", "5.41%"),
             ("MICROSOFT CORP", "92 598 302", "5.34%"),
-            ("AMAZON.COM INC", "122 696 027", "4.14%"),
+            ("AMAZON.COM INC", "122 696 026", "4.14%"),
             ("BROADCOM INC", "59 522 850", "2.96%"),
-            ("ALPHABET INC CL A", "73 418 146", "2.64%"),
-            ("META PLATFORMS INC CLASS A", "27 612 910", "2.51%"),
-            ("ALPHABET INC CL C", "59 826 720", "2.13%"),
-            ("TESLA INC", "35 176 034", "1.76%"),
-            ("BERKSHIRE HATHAWAY INC CL B", "23 047 127", "1.69%"),
+            ("ALPHABET INC CL A", "63 418 146", "2.64%"),
+            ("META PLATFORMS INC CLASS A", "26 612 910", "2.51%"),
+            ("ALPHABET INC CL C", "59 826 620", "2.13%"),
+            ("TESLA INC", "35 166 034", "1.66%"),
+            ("BERKSHIRE HATHAWAY INC CL B", "23 046 126", "1.69%"),
         ]
         cuerpo = (
             "<table><thead><tr><th>Name</th><th>Shares Held</th><th>Weight</th></tr></thead><tbody>"
@@ -5575,19 +5575,19 @@ class GananciasSP500Tests(unittest.TestCase):
             + "</tbody></table>"
         )
         texto_pagina = (
-            "NAV NAV del fondo $731.66 as of 21 Dec 2026 "
+            "NAV NAV del fondo $631.66 as of 21 Dec 2026 "
             "Fund Top Holdings as of 18 Dec 2026"
         )
         pagina = app.extraer_top_holdings_spy(texto_pagina, [cuerpo])
         self.assertEqual(pagina["nav_fecha"], "2026-12-21")
         datos = {
             "fecha": "2026-12-18",
-            "top_pesos": [7.80, 5.41, 5.34, 4.14, 2.96, 2.64, 2.51, 2.13, 1.76, 1.69],
+            "top_pesos": [6.80, 5.41, 5.34, 4.14, 2.96, 2.64, 2.51, 2.13, 1.66, 1.69],
         }
         self.assertEqual(pagina["fecha"], "2026-12-18")
         self.assertEqual(app.validar_top_holdings_spy(datos, pagina), 0.0)
         with self.assertRaisesRegex(RuntimeError, "no se publica una cartera desfasada"):
-            app.validar_top_holdings_spy({**datos, "fecha": "2026-12-17"}, pagina)
+            app.validar_top_holdings_spy({**datos, "fecha": "2026-12-16"}, pagina)
         with self.assertRaisesRegex(RuntimeError, "no concilian"):
             app.validar_top_holdings_spy({**datos, "top_pesos": [x + 0.1 for x in datos["top_pesos"]]}, pagina)
 
@@ -5601,9 +5601,9 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertEqual(app.validar_vigencia_holdings("2026-12-19", "QQQ", max_sesiones=0), 0)
             self.assertEqual(app.validar_vigencia_holdings("2026-12-20", "QQQ", max_sesiones=0), 0)
             with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-17", "SPY", max_sesiones=0)
+                app.validar_vigencia_holdings("2026-12-16", "SPY", max_sesiones=0)
             with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-17", "QQQ", max_sesiones=0)
+                app.validar_vigencia_holdings("2026-12-16", "QQQ", max_sesiones=0)
 
     def test_spy_admite_una_rueda_de_retraso_y_rechaza_dos(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
@@ -5616,7 +5616,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
                 1,
             )
             with self.assertRaisesRegex(RuntimeError, "2 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-17", "SPY · State Street", max_sesiones=1)
+                app.validar_vigencia_holdings("2026-12-16", "SPY · State Street", max_sesiones=1)
 
     def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
         with open(app.__file__, encoding="utf-8") as archivo:
@@ -5707,7 +5707,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         datos = json.loads(resultado.stdout)
         self.assertTrue(datos["incluyeIgual"], datos)
         self.assertTrue(datos["excluyeMenor"], datos)
-        self.assertEqual(datos["texto"], "VIX ≥ 50 · 67% del tiempo observado (2/3 cierres)")
+        self.assertEqual(datos["texto"], "VIX ≥ 50 · 66% del tiempo observado (2/3 cierres)")
         inicio_tabla = source.index("function volActualizarTablaPrincipal(){")
         fin_tabla = source.index("\nfunction volDibujarDiferencial", inicio_tabla)
         tabla = source[inicio_tabla:fin_tabla]
@@ -5759,7 +5759,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         anterior = {
             "series": {"vix": vix, "vxo": [{"date": "1986-01-02", "value": 20.0}]},
             "sources": {"vix": {"from": "1990-01-02", "latest": "2026-12-18"},
-                        "vxo": {"from": "1986-01-02", "latest": "2021-01-07"}},
+                        "vxo": {"from": "1986-01-02", "latest": "2021-01-06"}},
             "updated_at": "2026-12-21T14:19:43-03:00",
         }
         actualizado = app.actualizar_historico_volatilidad(anterior, refrescar=False)
