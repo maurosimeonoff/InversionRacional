@@ -262,14 +262,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertLess(timeline["prepared"], timeline["wink"], timeline)
         self.assertIsNotNone(timeline["unmuted"], timeline)
         self.assertLessEqual(abs(timeline["unmuted"] - timeline["wink"]), 200, timeline)
-        # La pista se inicia una sola vez en silencio y se vuelve audible sin
-        # emitir una segunda orden play() que el navegador pueda bloquear.
-        self.assertEqual(timeline["playCalls"], 1, timeline)
-        self.assertEqual(len(timeline["attempts"]), 0, timeline)
+        # Se precarga en silencio y se vuelve a intentar play() al comenzar el guiño.
+        self.assertEqual(timeline["playCalls"], 2, timeline)
+        self.assertEqual(len(timeline["attempts"]), 1, timeline)
+        self.assertLessEqual(abs(timeline["attempts"][0] - timeline["wink"]), 200, timeline)
         # El primer clic posterior no debe repetir ni retrasar el efecto sonoro.
         page.locator("#nav2").click()
         page.wait_for_timeout(150)
-        self.assertEqual(page.evaluate("window.__irSoundPlayCalls"), 1)
+        self.assertEqual(page.evaluate("window.__irSoundPlayCalls"), 2)
 
 
     def test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar(self):
