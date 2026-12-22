@@ -5651,12 +5651,12 @@ class VigenciaHoldingsTests(unittest.TestCase):
         datos = json.loads(resultado.stdout)
         self.assertTrue(datos["incluyeIgual"], datos)
         self.assertTrue(datos["excluyeMenor"], datos)
-        self.assertEqual(datos["texto"], "Mayor o igual a 50 · 67% (2/3)")
+        self.assertEqual(datos["texto"], "VIX ≥ 50 · 67% (2/3)")
         inicio_tabla = source.index("function volActualizarTablaPrincipal(){")
         fin_tabla = source.index("\nfunction volDibujarDiferencial", inicio_tabla)
         tabla = source[inicio_tabla:fin_tabla]
-        self.assertIn("Mayor ≥ '+u", tabla)
-        self.assertIn("Menor < '+u", tabla)
+        self.assertIn("VIX ≥ '+u", tabla)
+        self.assertIn("VIX < '+u", tabla)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX grouping")
     def test_volatilidad_historicos_usa_deciles_y_conserva_empates(self):
@@ -5735,18 +5735,18 @@ class VigenciaHoldingsTests(unittest.TestCase):
         fin = source.index("\nfunction renderVolatilidad()", inicio)
         vix = source[inicio:fin]
         for bloque in (diferencial, vix):
-            self.assertIn("tickfont:{size:12,color:'#D8CEE1'}", bloque)
+            self.assertIn("tickfont:{size:13,color:'#D8CEE1'}", bloque)
             self.assertNotIn("tickfont:{size:8}", bloque)
-        self.assertIn("font:{size:12}", diferencial)
-        self.assertIn("font:{size:12}", vix)
+        self.assertIn("font:{size:13}", diferencial)
+        self.assertIn("font:{size:13}", vix)
         self.assertIn("volBucketsConstruir(volMuestras)", grupos)
-        self.assertIn("Mayor ≥ '+u", grupos)
-        self.assertIn("Menor < '+u", grupos)
+        self.assertIn("VIX ≥ '+u", grupos)
+        self.assertIn("VIX < '+u", grupos)
         self.assertIn("vol-horizon-active", source)
         self.assertNotIn('id="volTableMode"', source)
         self.assertIn("#w #p8 #volMainTable th,#w #p8 #volMainTable td", source)
         self.assertIn("#w #p8 #volMainTable small{font-size:10px}", source)
-        self.assertIn("font-size:11px", source[source.index("#w #p8 .vol-toolbar{"):source.index("</style>")])
+        self.assertIn("#w #p8 .vol-toolbar{gap:12px;padding:8px 12px;font-size:13px}", source)
         self.assertIn("#w #p8 .vol-footnote", source)
 
     def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
@@ -5763,6 +5763,39 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertNotIn("VOL_TRAMOS", source)
         self.assertNotIn("VOL_UMBRALES", source)
 
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX/SPX date alignment")
+    def test_volatilidad_serie_vix_se_limita_a_ruedas_con_precio_sp500(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function volSerieAlineada(){")
+        fin = source.index("\\nfunction volMuestrasPorHorizonte()", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const VOL={series:{vix:["
+            "{date:'2026-12-18',value:20},{date:'2026-12-19',value:21},"
+            "{date:'2026-12-20',value:22},{date:'2026-12-21',value:23}]}};"
+            "const volMercado=[{date:'2026-12-18'},{date:'2026-12-21'}];"
+            + funcion
+            + ";console.log(JSON.stringify(volSerieAlineada().map(x=>x.date)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), ["2026-12-18", "2026-12-21"])
+
+    def test_volatilidad_tabla_unica_ubica_acumulado_al_final_y_total_ultimo(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function volActualizarTablaPrincipal(){")
+        fin = source.index("\\nfunction volDibujarDiferencial", inicio)
+        tabla = source[inicio:fin]
+        self.assertIn("const acumuladoPct=Number(g.short.slice(1))*10", tabla)
+        self.assertIn("'<th>Acum.</th></tr></thead>'", tabla)
+        self.assertIn("'<tbody>'+filas.join('')+umbralMayor+umbralMenor+historicos", tabla)
+        self.assertIn("data-vol-horizon=", tabla)
+        self.assertIn("volDibujarDiferencial(seleccionado,grupos.map(g=>g.short))", tabla)
+        self.assertIn("function volSerieAlineada()", source)
+        self.assertIn("const serie=volSerieAlineada()", source)
+        self.assertIn('id="volDiffHorizon" value="252"', source)
+        self.assertIn("#w #p8 #volMainTable th:nth-child(2)", source)
 
 
 class SonidoBienvenidaTests(unittest.TestCase):
