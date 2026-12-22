@@ -5700,7 +5700,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         script = (
             "const nodos={volThreshold:{value:'50'},volThresholdShare:{textContent:''}};"
             "const $=id=>nodos[id];"
-            "const VOL={series:{vix:[{value:49.9},{value:50},{value:50.1}]}};"
+            "const volMuestras=[{value:49.9},{value:50},{value:50.1}];"
             "const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';\n"
             + funcion + "\n" + frecuencia
             + "\nvolActualizarFrecuencia();"
@@ -5710,12 +5710,12 @@ class VigenciaHoldingsTests(unittest.TestCase):
         datos = json.loads(resultado.stdout)
         self.assertTrue(datos["incluyeIgual"], datos)
         self.assertTrue(datos["excluyeMenor"], datos)
-        self.assertEqual(datos["texto"], "VIX ≥ 50 · 67% del tiempo observado (2/3 cierres)")
+        self.assertEqual(datos["texto"], "Mayor o igual a 50 · 67% (2/3)")
         inicio_tabla = source.index("function volActualizarTablaPrincipal(){")
         fin_tabla = source.index("\nfunction volDibujarDiferencial", inicio_tabla)
         tabla = source[inicio_tabla:fin_tabla]
-        self.assertIn("Volatilidad elevada ≥ '+u", tabla)
-        self.assertIn("Volatilidad baja < '+u", tabla)
+        self.assertIn("Mayor ≥ '+u", tabla)
+        self.assertIn("Menor < '+u", tabla)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX grouping")
     def test_volatilidad_historicos_usa_deciles_y_conserva_empates(self):
