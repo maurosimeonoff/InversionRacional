@@ -1731,6 +1731,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
         self.assertAlmostEqual(datos["rollingCurrentValue"], datos["rollingBarLast"], places=8, msg=str(datos))
         self.assertIn("(actual: ", datos["rollingName"], datos)
+        self.assertNotIn("%%", datos["rollingName"], datos)
+        self.assertTrue(datos["rollingName"].endswith("%)"), datos)
         self.assertTrue(datos["noLegacyReference"], datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
@@ -1757,7 +1759,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["chartHeight"], 250, datos)
         self.assertIn("Brecha", datos["summary"])
         self.assertRegex(datos["summary"], r"Percentil \d+")
-        self.assertEqual(datos["rangeGap"], 3, datos)
+        self.assertEqual(datos["rangeGap"], 4, datos)
 
         for uid, etiqueta in (("expensive-band", "Venta"), ("cheap-band", "Compra")):
             page.locator("#spxCombined .legend .traces").filter(has_text=etiqueta).click()
@@ -1790,6 +1792,50 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("() => document.getElementById('cch')?._fullLayout", timeout=30000)
         self.assertEqual(page.evaluate("() => document.getElementById('cch')._fullLayout.yaxis.type"), "log")
 
+
+    def test_ganancias_tipografia_y_ancho_util_en_14_y_22_pulgadas(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('spxCombined')?._fullLayout "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-reference')",
+            timeout=30000,
+        )
+        for width,height,label,min_chart in ((1280,680,"14 pulgadas",650),(1920,1080,"22 pulgadas",1100)):
+            with self.subTest(pantalla=label):
+                page.set_viewport_size({"width":width,"height":height})
+                page.wait_for_timeout(300)
+                medidas=page.evaluate("""() => {
+                    const root=document.documentElement,chart=document.getElementById('spxCombined');
+                    const style=selector=>parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+                    const layout=chart._fullLayout;
+                    const r=chart.getBoundingClientRect();
+                    return {
+                        viewport:{width:root.clientWidth,height:root.clientHeight},
+                        document:{width:root.scrollWidth,height:root.scrollHeight},
+                        chart:{width:r.width,height:r.height},
+                        summaryFont:style('#spxSummary'),
+                        dateLabelFont:style('.spx-date-controls label'),
+                        dateInputFont:style('#spxDateFromText'),
+                        rangeFont:style('#spxRangeControls button'),
+                        signalLabelFont:style('.spx-signals label'),
+                        signalInputFont:style('#spxBuyThreshold'),
+                        signalButtonFont:style('#spxEstablecer'),
+                        fixedFont:style('.spx-fixed-setting'),
+                        xDomain:layout.xaxis.domain,
+                        axisPositions:[layout.yaxis2.position,layout.yaxis5.position,layout.yaxis4.position]
+                    };
+                }""")
+                self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
+                self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
+                self.assertGreater(medidas["chart"]["width"],min_chart,medidas)
+                self.assertGreater(medidas["chart"]["height"],230,medidas)
+                for key in ("summaryFont","dateLabelFont","dateInputFont","rangeFont","signalLabelFont","signalInputFont","signalButtonFont","fixedFont"):
+                    self.assertGreaterEqual(medidas[key],10.5,(key,medidas))
+                self.assertGreaterEqual(medidas["xDomain"][1]-medidas["xDomain"][0],0.85,medidas)
+                self.assertEqual(medidas["axisPositions"],[0.88,0.94,0.995],medidas)
 
     def test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
@@ -1887,8 +1933,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("52 semanas",datos["title"])
         self.assertEqual(datos["tickformat"],",.0f",datos)
         self.assertEqual(datos["suffix"],"%",datos)
-        self.assertAlmostEqual(datos["domain"][1],0.84,places=3,msg=str(datos))
-        self.assertEqual(datos["positions"],[0.86,0.92,0.98],datos)
+        self.assertAlmostEqual(datos["domain"][1],0.86,places=3,msg=str(datos))
+        self.assertEqual(datos["positions"],[0.88,0.94,0.995],datos)
         self.assertEqual(len(set(datos["axisTicks"])),1,datos)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
         self.assertEqual(page.locator("#spxRollingToggle").count(),0)

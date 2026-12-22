@@ -110,10 +110,11 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("transition:{duration:0}", source)
         self.assertIn("white-space:nowrap!important", source)
         self.assertIn("#w #p6 .spx-card{flex:0 0 auto", source)
-        self.assertIn("margin:{l:50,r:150,t:18,b:30}", source)
-        self.assertIn("domain:[0,0.84]", source)
-        self.assertIn("position:0.86", source)
-        self.assertIn("position:0.92", source)
+        self.assertIn("margin:{l:44,r:136,t:18,b:30}", source)
+        self.assertIn("domain:[0,0.86]", source)
+        self.assertIn("position:0.88", source)
+        self.assertIn("position:0.94", source)
+        self.assertIn("position:0.995", source)
         self.assertIn("tickmode:'array',tickvals:earningsAxis.tickvals", source)
         self.assertIn("tickfont:{size:13,color:'#A100FF'}", source)
         self.assertIn("linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'}", source)
@@ -3581,6 +3582,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(Number(C.trainPct)===0)", funciones)
         optimo = source[source.index("function resultadoOptimizacion(){"):source.index("function serieCombinada", source.index("function resultadoOptimizacion(){"))]
         self.assertIn("if(Number(C.trainPct)===0)", optimo)
+        self.assertIn("font-size:11.5px", source[source.index("#w #p6 .spx-date-controls label"):source.index("@media(max-height:730px)", source.index("#w #p6 .spx-date-controls label"))])
+        self.assertIn("font:650 10.5px/1.1", source)
+        self.assertIn("en un gráfico conjunto con escalas independientes", source)
+        self.assertIn("domain:[0,0.86]", source)
+        self.assertIn("margin:{l:44,r:136,t:18,b:30}", source)
 
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
         source = leer_fuente_actualizar()

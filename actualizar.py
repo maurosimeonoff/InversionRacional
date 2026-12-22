@@ -4849,31 +4849,31 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p6{height:100%;min-height:0;display:flex!important;flex-direction:column;overflow:hidden;padding:0 2px;gap:3px}
 #w #p6 .section-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
 #w #p6 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p6 .section-head .sub{margin:0;font-size:12px}
-#w #p6 .spx-card{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:8px 10px;border:1px solid #34243F;border-radius:9px;background:rgba(21,17,27,.72);box-shadow:0 4px 14px rgba(0,0,0,.12)}
-#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;min-width:0;margin:0;color:#E8E0EE;font-size:11px;line-height:1.2}
+#w #p6 .section-head .sub{margin:0;font-size:13px}
+#w #p6 .spx-card{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid #34243F;border-radius:9px;background:rgba(21,17,27,.72);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;min-width:0;margin:0;color:#E8E0EE;font-size:12px;line-height:1.25}
 #w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#w #p6 .spx-error{flex:0 0 auto;margin:0;padding:2px 0;border:0;border-radius:0;color:#A2A2A0;background:transparent;font-size:10px}
+#w #p6 .spx-error{flex:0 0 auto;margin:0;padding:2px 0;border:0;border-radius:0;color:#A2A2A0;background:transparent;font-size:11px}
 #w #p6 .spx-error[hidden]{display:none!important}
-#w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;min-width:0;margin:0}
-#w #p6 .spx-date-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-#w #p6 .spx-date-controls label{display:flex;align-items:center;gap:3px;color:#BEB5CA;font-size:9.5px;font-weight:650;white-space:nowrap}
-#w #p6 .spx-date-controls .date-text{width:88px;min-width:88px;flex:0 0 88px;padding:3px 4px;font-size:9.5px}
-#w #p6 .spx-date-controls .calendar-button{width:20px;height:20px;flex-basis:20px}
-#w #p6 #spxRangeControls{display:flex;align-items:center;justify-content:flex-start;flex:1 1 390px;gap:3px;min-width:0;overflow:hidden;white-space:nowrap}
-#w #p6 #spxRangeControls button{flex:0 1 auto;min-width:22px;height:22px;padding:3px 4px;border:1px solid #493653;border-radius:6px;background:#171321;color:#D6CDDF;font:650 9px/1.1 var(--font-ui),sans-serif;white-space:nowrap}
+#w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0;margin:0}
+#w #p6 .spx-date-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+#w #p6 .spx-date-controls label{display:flex;align-items:center;gap:4px;color:#BEB5CA;font-size:11.5px;font-weight:650;white-space:nowrap}
+#w #p6 .spx-date-controls .date-text{width:92px;min-width:92px;flex:0 0 92px;padding:4px 6px;font-size:11px}
+#w #p6 .spx-date-controls .calendar-button{width:22px;height:22px;flex-basis:22px}
+#w #p6 #spxRangeControls{display:flex;align-items:center;justify-content:flex-start;flex:1 1 380px;gap:4px;min-width:0;overflow:hidden;white-space:nowrap}
+#w #p6 #spxRangeControls button{flex:0 1 auto;min-width:24px;height:26px;padding:4px 6px;border:1px solid #493653;border-radius:6px;background:#171321;color:#D6CDDF;font:650 10.5px/1.1 var(--font-ui),sans-serif;white-space:nowrap}
 #w #p6 #spxRangeControls button:hover,#w #p6 #spxRangeControls button.active{border-color:#A100FF;background:#A100FF;color:#FFF}
-#w #p6 .spx-signals{display:flex;align-items:center;gap:5px;flex:0 1 auto;flex-wrap:wrap;min-width:0}
-#w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:3px;color:#D6CDDF;font-size:9.5px;white-space:nowrap}
-#w #p6 .spx-signals input,#w #p6 .spx-signals select{height:22px;min-width:0;padding:2px 4px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#F0EAF5;font:600 9.5px var(--font-ui),sans-serif}
-#w #p6 .spx-signals input[type=number]{width:52px;min-width:52px;font-variant-numeric:tabular-nums}
-#w #p6 .spx-signals #spxSellThreshold{width:66px;min-width:66px}
+#w #p6 .spx-signals{display:flex;align-items:center;gap:6px;flex:0 1 auto;flex-wrap:wrap;min-width:0}
+#w #p6 .spx-signals label{display:inline-flex;align-items:center;gap:4px;color:#D6CDDF;font-size:11.5px;white-space:nowrap}
+#w #p6 .spx-signals input,#w #p6 .spx-signals select{height:26px;min-width:0;padding:3px 6px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#F0EAF5;font:600 11px var(--font-ui),sans-serif}
+#w #p6 .spx-signals input[type=number]{width:58px;min-width:58px;font-variant-numeric:tabular-nums}
+#w #p6 .spx-signals #spxSellThreshold{width:72px;min-width:72px}
 #w #p6 .spx-signals select{width:max-content;min-width:max-content;max-width:100%;flex:0 0 auto}
-#w #p6 .spx-signals button{height:22px;padding:3px 7px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 9.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
+#w #p6 .spx-signals button{height:26px;padding:4px 8px;border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;font:600 11.5px var(--font-ui),sans-serif;cursor:pointer;white-space:nowrap}
 #w #p6 .spx-signals button.on,#w #p6 .spx-signals button.dirty{border-color:#A100FF;background:#321647;color:#FFF}
 #w #p6 .spx-signals button:disabled{opacity:.52;cursor:default}
-#w #p6 .spx-signals #spxRollingN{width:58px;min-width:58px}
-#w #p6 .spx-fixed-setting{height:22px;display:inline-flex;align-items:center;padding:0 7px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#D6CDDF;font:600 9.5px var(--font-ui),sans-serif;white-space:nowrap}
+#w #p6 .spx-signals #spxRollingN{width:60px;min-width:60px}
+#w #p6 .spx-fixed-setting{height:26px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid #493653;border-radius:5px;background:#15111B;color:#D6CDDF;font:600 11px var(--font-ui),sans-serif;white-space:nowrap}
 #w #p6 #spxCombined{flex:1 1 0%;width:100%;max-width:100%;min-width:0;margin:0;height:100%;min-height:0}
 @media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-controls{gap:3px 7px}#w #p6 .spx-intro{font-size:11px}#w #p6 .spx-revision{font-size:10px}}
 @media(max-width:760px){
@@ -6211,7 +6211,7 @@ const AYUDA_PANTALLAS={
   },
   6:{
     titulo:'Ganancias del S&P 500',
-    bajada:'Brecha de valoración, precio del índice y señales manuales.',
+    bajada:'Brecha de valoración, precio del índice y señales manuales en un gráfico conjunto con escalas independientes.',
     para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de la Letra del Tesoro de EE. UU. a 3 meses. Configurá manualmente los umbrales absolutos de <b>Compra</b> y <b>Venta</b>; no se optimizan automáticamente.</li><li><b>Semanas</b> define el horizonte de la variación del precio nominal del S&amp;P 500. La leyenda activa u oculta las barras y su referencia actual.</li></ul>',
     lectura:'<ul><li>La línea blanca es el precio nominal del S&amp;P 500, sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a las semanas con cierre disponible.</li><li>La referencia horizontal punteada coincide con el último valor real de esa señal y adopta su color según el signo; se oculta junto con las barras. La mediana histórica de Brecha es descriptiva; los marcadores Compra/Venta responden a los umbrales manuales.</li></ul>',
     premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Los umbrales de Compra y Venta son manuales, se expresan como diferenciales absolutos de Brecha y no pueden superponerse. La mediana histórica no activa operaciones; las señales son descriptivas y no constituyen una recomendación operativa.</li></ul>'
@@ -8669,7 +8669,7 @@ function drawSPX(){
  ];
  if(rollingRows.length){
   const n=p.rollingN,unidad=n===1?'semana':'semanas',ultimo=rollingRows.at(-1);
-  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación del precio · '+n+' '+unidad+' (actual: '+spxSigned(ultimo.value,1)+'%)',type:'bar',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion',width:432000000,
+  traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación del precio · '+n+' '+unidad+' (actual: '+spxSigned(ultimo.value,1)+')',type:'bar',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion',width:432000000,
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
    customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice,r.startDate,r.endDate]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.0f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Ventana: %{customdata[0]} '+unidad+' · %{customdata[3]} a %{customdata[4]}<extra></extra>'});
   traces.push({uid:'rolling-reference',x:[firstDate,xEnd],y:[ultimo.value,ultimo.value],name:'Referencia del valor actual',type:'scatter',mode:'lines',xaxis:'x',yaxis:'y5',showlegend:false,legendgroup:'variacion',line:{color:ultimo.value>=0?'#45C17A':'#E7838D',width:1.8,dash:'dot'},hoverinfo:'skip'});
@@ -8736,15 +8736,15 @@ function drawSPX(){
  const divisionesEje=Math.max(4,Math.min(6,Math.floor(altoGraficoEje/70)));
  const earningsAxis=spxEscalaLogaritmica(traces.filter(t=>t.yaxis==='y4').flatMap(t=>t.y||[]),divisionesEje);
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:50,r:150,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:44,r:136,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,0.84],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  xaxis:{type:'date',domain:[0,0.86],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis:{type:'log',domain:[0,1],nticks:divisionesEje,tickformat:',.0f',title:{text:'Precio',font:{size:13}},showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.86,visible:true,title:{text:'Brecha y tasa',font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.92,visible:rollingRows.length>0,title:{text:'Variación del precio · '+p.rollingN+' '+(p.rollingN===1?'semana':'semanas'),font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,zerolinecolor:'#77677F',rangemode:'tozero',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,visible:true,title:{text:'Brecha y tasa',font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.94,visible:rollingRows.length>0,title:{text:'Variación del precio · '+p.rollingN+' '+(p.rollingN===1?'semana':'semanas'),font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,zerolinecolor:'#77677F',rangemode:'tozero',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis3:{visible:false,showticklabels:false,showgrid:false},
-  yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.98,visible:true,showgrid:false,title:{text:'Ganancia',font:{size:13,color:'#A100FF'}},range:earningsAxis.range,tickmode:'array',tickvals:earningsAxis.tickvals,tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:13,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.995,visible:true,showgrid:false,title:{text:'Ganancia',font:{size:13,color:'#A100FF'}},range:earningsAxis.range,tickmode:'array',tickvals:earningsAxis.tickvals,tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:13,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
  if(drawing&&typeof drawing.then==='function')drawing.then(()=>{
