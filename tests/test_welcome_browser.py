@@ -2266,7 +2266,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 barras:barras?.x?.length||0,
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height,
-                titulo:document.getElementById('volMainTitle').textContent.trim()
+                titulo:document.getElementById('volMainTitle').textContent.trim(),
+                tituloDiferencial:document.getElementById('volDiffTitle').textContent.trim()
             };
         }""")
         self.assertGreater(datos["cierres"],7000,datos)
@@ -2277,6 +2278,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["modo"],"buckets",datos)
         self.assertEqual(datos["fuentesEjes"],[12,12,12,12,12],datos)
         self.assertEqual(datos["titulo"],"Históricos",datos)
+        self.assertEqual(datos["tituloDiferencial"],"Diferencia respecto del histórico total",datos)
         self.assertEqual(datos["encabezados"],["VIX","Casos","Frecuencia","1 año","2 años","5 años","10 años"],datos)
         self.assertGreaterEqual(datos["filas"],6,datos)
         self.assertLessEqual(datos["filas"],10,datos)
