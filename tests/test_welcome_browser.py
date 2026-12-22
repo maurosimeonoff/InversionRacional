@@ -173,7 +173,18 @@ class TestWelcomeBrowser(unittest.TestCase):
                 }}).observe(root, {{subtree: true, childList: true, characterData: true}});
             }};
             document.addEventListener('DOMContentLoaded', observeWelcome, {{once: true}});
+            window.__irSoundAttempts = [];
+            window.__irMutedSoundPreparedAt = null;
             HTMLMediaElement.prototype.play = function() {{
+                const audioUrl = String(this.src);
+                if (audioUrl.includes('cash-register.mp3') && this.muted && this.loop) {{
+                    window.__irMutedSoundPreparedAt = performance.now();
+                    return Promise.resolve();
+                }}
+                if (audioUrl.includes('cash-register.mp3') && !this.muted && !this.loop) {{
+                    window.__irSoundAttempts.push(performance.now());
+                    return Promise.resolve();
+                }}
                 return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
             }};
         """)
@@ -209,11 +220,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
-    def test_sonido_bloqueado_no_se_reproduce_tardiamente_al_navegar(self):
+    def test_sonido_se_precarga_en_silencio_y_suena_en_guino_sin_click(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
         page.evaluate("""() => {
-            window.__irSoundAttempts = [];
             window.__winkStartedAt = null;
             const portrait = document.getElementById('finSplashPortrait');
             new MutationObserver(() => {
@@ -221,23 +231,25 @@ class TestWelcomeBrowser(unittest.TestCase):
                     window.__winkStartedAt = performance.now();
                 }
             }).observe(portrait, {attributes: true, attributeFilter: ['class']});
-            HTMLMediaElement.prototype.play = function() {
-                if (String(this.src).includes('cash-register.mp3') && !this.muted && !this.loop) {
-                    window.__irSoundAttempts.push(performance.now());
-                    return Promise.reject(new DOMException('Autoplay blocked', 'NotAllowedError'));
-                }
-                return Promise.reject(new DOMException('Autoplay blocked', 'NotAllowedError'));
-            };
         }""")
         self.enter_app(page)
         page.wait_for_function("() => window.__winkStartedAt !== null", timeout=5000)
-        intentos = page.evaluate("window.__irSoundAttempts")
-        self.assertEqual(len(intentos), 1, intentos)
-        self.assertLessEqual(abs(intentos[0] - page.evaluate("window.__winkStartedAt")), 200, intentos)
-        # El primer clic posterior a la bienvenida no debe disparar audio atrasado.
+        timeline = page.evaluate("""() => ({
+            prepared: window.__irMutedSoundPreparedAt,
+            attempts: window.__irSoundAttempts,
+            wink: window.__winkStartedAt,
+            clicks: window.__entryClicks
+        })""")
+        self.assertEqual(timeline["clicks"], 0, timeline)
+        self.assertIsNotNone(timeline["prepared"], timeline)
+        self.assertLess(timeline["prepared"], timeline["wink"], timeline)
+        self.assertEqual(len(timeline["attempts"]), 1, timeline)
+        self.assertLessEqual(abs(timeline["attempts"][0] - timeline["wink"]), 200, timeline)
+        # El primer clic posterior no debe repetir ni retrasar el efecto sonoro.
         page.locator("#nav2").click()
         page.wait_for_timeout(150)
         self.assertEqual(page.evaluate("window.__irSoundAttempts.length"), 1)
+
 
     def test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar(self):
         context, page = self.new_page(freeze_auto=True)

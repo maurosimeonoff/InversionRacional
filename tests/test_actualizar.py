@@ -5837,6 +5837,10 @@ class SonidoBienvenidaTests(unittest.TestCase):
         self.assertIn("Promise.resolve(sonidoGuino.play())", sonido)
         self.assertIn("sonidoGuinoEmitido=true;", sonido)
         self.assertNotIn("sonidoGuinoEmitido=false;", sonido)
+        self.assertIn("sonidoGuino.loop=true", source)
+        self.assertIn("const preparacionSonidoGuino=(", source)
+        self.assertIn("sonidoGuinoPreparado=true;", source)
+        self.assertIn("preparacionSonidoGuino.then(iniciar,iniciar)", sonido)
         self.assertNotIn("prepararAudioLectura", source)
         self.assertNotIn("retirarPreparadoresAudioInicio", source)
 
