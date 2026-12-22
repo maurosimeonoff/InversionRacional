@@ -2989,6 +2989,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-bucket-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 11px Inter,system-ui,sans-serif}
 #w #p8 .vol-table-scroll{max-height:210px;overflow:auto;overscroll-behavior:contain}
 #w #p8 #volMainTable thead th{position:sticky;top:0;z-index:2}
+#w #p8 #volMainTable small{font-size:10px}
 #w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:4px 5px;line-height:1.2;font-size:11px}
 @media(max-height:740px) and (min-width:1051px){
  #w #p8 #volChart,#w #p8 #volDiffChart{height:200px!important}
