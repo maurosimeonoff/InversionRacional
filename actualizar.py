@@ -5385,7 +5385,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  <article class="vol-card vol-main-card">
   <header><b id="volMainTitle">Retorno futuro por nivel de volatilidad</b><div class="vol-bucket-toolbar">
    <label>Vista <select id="volTableMode"><option value="buckets" selected>Históricos</option><option value="threshold">Umbral actual</option></select></label>
-   <label>Distribución <span>Deciles históricos</span></label>
   </div></header>
   <div class="vol-table-scroll"><table id="volMainTable"></table></div>
  </article>
@@ -5588,8 +5587,8 @@ const AYUDA_PANTALLAS={
     titulo:'Volatilidad',
     bajada:'Compara el retorno total neto futuro del S&amp;P 500 según el nivel histórico del VIX y permite separar regímenes de volatilidad con un umbral dinámico.',
     para:'<ul><li>El umbral se inicia en el último cierre VIX de Cboe y se puede modificar con el campo numérico o el deslizador. <b>VIX ≥ umbral</b> se clasifica como volatilidad elevada; VIX &lt; umbral, como baja.</li><li>El indicador informa qué porcentaje y cuántos cierres VIX válidos cumplen VIX ≥ umbral. Ejemplo: frecuencia y cantidad de cierres para VIX ≥ 50.</li></ul>',
-    lectura:'<ul><li><b>Distribución agrupada:</b> alterná entre intervalos de 10 puntos VIX y deciles históricos. La tabla informa casos, frecuencia y retorno medio a 1, 2, 5 y 10 años; entre paréntesis figura la diferencia frente al promedio histórico del mismo plazo. El gráfico compara ese diferencial para el horizonte elegido.</li><li><b>Umbral actual:</b> conserva la comparación VIX ≥ umbral frente a VIX &lt; umbral. La frecuencia del umbral usa todos los cierres VIX; los retornos requieren una fecha coincidente con el S&amp;P 500. Las ventanas se superponen y no son observaciones independientes.</li></ul>',
-    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX ni parte del análisis condicionado por VIX. Los cierres VIX sin precio coincidente del índice se excluyen de los retornos.</li><li>La última sesión de precios se limita al último cierre VIX publicado para no usar una cotización intradiaria como cierre completo. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
+    lectura:'<ul><li><b>Históricos:</b> ordena la muestra coincidente en deciles del VIX. Cada rango se expresa con límites enteros; la tabla informa casos, frecuencia y retorno medio a 1, 2, 3, 4, 5 y 10 años. La fila «Histórico · todos los casos» es la media de referencia para cada horizonte. El gráfico muestra cuánto se aparta cada decil de esa media; el selector de horizonte está en su encabezado.</li><li><b>Umbral actual:</b> compara VIX ≥ umbral frente a VIX &lt; umbral. La frecuencia usa todos los cierres VIX; los retornos requieren una fecha coincidente con el S&amp;P 500. Las ventanas se superponen y no son observaciones independientes.</li></ul>',
+    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX ni parte del análisis condicionado por VIX. Los cierres VIX sin precio coincidente del índice se excluyen de los retornos.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de casos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -7773,7 +7772,7 @@ function volActualizarGrupos(){
  $('volDiffChart').previousElementSibling.querySelector('span').textContent='Grupo menos promedio histórico';
  $('volMainTitle').textContent='Históricos · deciles del VIX';
  if(!total||!grupos.length){
-  $('volMainTable').innerHTML='<tbody><tr><td colspan="7">Sin observaciones coincidentes.</td></tr></tbody>';
+  $('volMainTable').innerHTML='<tbody><tr><td colspan="9">Sin observaciones coincidentes.</td></tr></tbody>';
   Plotly.react('volDiffChart',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',margin:{l:38,r:8,t:8,b:35}},{displayModeBar:false,responsive:true});
   return;
  }
