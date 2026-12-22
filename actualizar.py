@@ -5829,7 +5829,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1>.ctl .asset-control input[type=range]{
   width:100%;min-width:34px;height:16px;margin:0;padding:0;
   appearance:none;-webkit-appearance:none;background:transparent;
-  accent-color:currentColor;cursor:pointer;
+  accent-color:currentColor;color:inherit;cursor:pointer;
 }
 #w #p1>.ctl .asset-control input[type=range]::-webkit-slider-runnable-track{
   height:5px;border-radius:99px;
