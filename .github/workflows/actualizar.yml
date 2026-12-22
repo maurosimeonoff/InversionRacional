@@ -125,6 +125,8 @@ jobs:
                   "test_fecha_qqq_publicada_concilia_landing_y_all_holdings",
                   "test_tabla_visible_qqq_reconstruye_las_posiciones_y_usa_referencias_solo_para_tickers",
                   "test_qqq_acepta_tabla_visible_completa_sin_dependencia_de_api_coincidente",
+                  "test_qqq_usa_chrome_para_confirmar_fecha_si_playwright_no_expone_fecha_visible",
+                  "test_qqq_no_sustituye_fecha_web_ausente_por_fecha_api",
               ),
               ProcesamientoSpyTests: (
                   "test_conserva_pesos_spy_y_expone_ajuste_neto_si_el_exceso_es_menor_a_uno_por_ciento",
