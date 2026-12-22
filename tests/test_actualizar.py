@@ -116,7 +116,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("position:0.92", source)
         self.assertIn("tickmode:'array',tickvals:earningsAxis.tickvals", source)
         self.assertIn("tickfont:{size:13,color:'#A100FF'}", source)
-        self.assertIn("tickfont:{size:13,color:'#FF50A0'}", source)
+        self.assertIn("linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'}", source)
         self.assertIn("tickfont:{size:13,color:'#D8CEE1'}", source)
 
         self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
