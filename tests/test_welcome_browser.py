@@ -1791,6 +1791,50 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.evaluate("() => document.getElementById('cch')._fullLayout.yaxis.type"), "log")
 
 
+    def test_ganancias_tipografia_y_ancho_util_en_14_y_22_pulgadas(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        page.locator("#nav6").click()
+        page.wait_for_function(
+            "() => document.getElementById('spxCombined')?._fullLayout "
+            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-reference')",
+            timeout=30000,
+        )
+        for width,height,label,min_chart in ((1280,680,"14 pulgadas",650),(1920,1080,"22 pulgadas",1100)):
+            with self.subTest(pantalla=label):
+                page.set_viewport_size({"width":width,"height":height})
+                page.wait_for_timeout(300)
+                medidas=page.evaluate("""() => {
+                    const root=document.documentElement,chart=document.getElementById('spxCombined');
+                    const style=selector=>parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+                    const layout=chart._fullLayout;
+                    const r=chart.getBoundingClientRect();
+                    return {
+                        viewport:{width:root.clientWidth,height:root.clientHeight},
+                        document:{width:root.scrollWidth,height:root.scrollHeight},
+                        chart:{width:r.width,height:r.height},
+                        summaryFont:style('#spxSummary'),
+                        dateLabelFont:style('.spx-date-controls label'),
+                        dateInputFont:style('#spxDateFromText'),
+                        rangeFont:style('#spxRangeControls button'),
+                        signalLabelFont:style('.spx-signals label'),
+                        signalInputFont:style('#spxBuyThreshold'),
+                        signalButtonFont:style('#spxEstablecer'),
+                        fixedFont:style('.spx-fixed-setting'),
+                        xDomain:layout.xaxis.domain,
+                        axisPositions:[layout.yaxis2.position,layout.yaxis5.position,layout.yaxis4.position]
+                    };
+                }""")
+                self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
+                self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
+                self.assertGreater(medidas["chart"]["width"],min_chart,medidas)
+                self.assertGreater(medidas["chart"]["height"],230,medidas)
+                for key in ("summaryFont","dateLabelFont","dateInputFont","rangeFont","signalLabelFont","signalInputFont","signalButtonFont","fixedFont"):
+                    self.assertGreaterEqual(medidas[key],10.5,(key,medidas))
+                self.assertGreaterEqual(medidas["xDomain"][1]-medidas["xDomain"][0],0.85,medidas)
+                self.assertEqual(medidas["axisPositions"],[0.88,0.94,0.995],medidas)
+
     def test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
