@@ -8320,12 +8320,12 @@ function volActualizarTablaPrincipal(){
  $('volMainTable').innerHTML=encabezado+'<tbody>'+filas.join('')+historicos+umbralMayor+umbralMenor+'</tbody>';
  const seleccionado=grupos.map(g=>{
   const st=volBucketsEstadistica(g.rows,h),promedio=base[horizontes.indexOf(h)];
-  return{avg:st.avg!==null&&promedio?.avg!==null?st.avg-promedio.avg:null,n:st.n,episodes:0,episodeAvg:null};
+  return{label:g.short,avg:st.avg!==null&&promedio?.avg!==null?st.avg-promedio.avg:null,n:st.n,episodes:0,episodeAvg:null};
  });
  volDibujarDiferencial(seleccionado);
 }
 function volDibujarDiferencial(dif){
- const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
+ const valores=dif.map(x=>x.avg),labels=dif.map((x,i)=>x.label||('D'+(i+1))),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
  Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n]),hovertemplate:'%{x}<br>Diferencial frente al histórico: %{y:.0f}%<br>Casos completos: %{customdata[0]}<extra></extra>'}],{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:52},
   xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:12}},ticksuffix:'%',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},

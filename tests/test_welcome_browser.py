@@ -2297,7 +2297,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     medias:[...historico.cells].slice(3).map(c=>c.textContent.trim())
                 }:null,
                 condiciones:condiciones.map(r=>r.cells[0]?.textContent.trim()),
-                barras:barras?.x?.length||0,
+                barras:barras?.x?.length||0,barrasEtiquetas:barras?.x||[],
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height,
                 titulo:document.getElementById('volMainTitle').textContent.trim(),
@@ -2321,6 +2321,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(len(datos["historico"]["medias"]),6,datos)
         self.assertEqual(datos["condiciones"],["Mayor ≥ 17","Menor < 17"],datos)
         self.assertEqual(datos["barras"],10,datos)
+        self.assertEqual(datos["barrasEtiquetas"],[f"D{i}" for i in range(1,11)],datos)
         self.assertLessEqual(datos["overflow"],1,datos)
         self.assertGreaterEqual(datos["alturaGrafico"],175,datos)
         self.assertIn(f"{datos['valor']:.2f}",page.locator("#volLatest").inner_text())
