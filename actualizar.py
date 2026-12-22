@@ -289,6 +289,97 @@ def _elegir_qqq(candidatos):
     return validos[0][0], validos[0][1]
 
 # ---------- descargas (única parte con red) ----------
+def extraer_top_holdings_spy(texto, tablas):
+    """Lee fecha efectiva y pesos de los diez principales del fondo, no del índice."""
+    m = re.search(
+        r"Fund\s+Top\s+Holdings\s+as\s+of\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})",
+        str(texto or ""), re.I,
+    )
+    if not m:
+        raise RuntimeError("State Street: la página oficial no informa la fecha de Fund Top Holdings.")
+    fecha = iso(m.group(1))
+    pesos = None
+    for html in tablas or []:
+        try:
+            candidatos = pd.read_html(StringIO(html))
+        except (ValueError, ImportError):
+            continue
+        for df in candidatos:
+            cw, cn = col(df, ["weight"]), col(df, ["name", "company"])
+            if not cw or not cn:
+                continue
+            valores = []
+            for bruto in df[cw].tolist():
+                t = str(bruto).strip().replace("%", "").replace(" ", "")
+                if "," in t and "." in t:
+                    t = t.replace(".", "").replace(",", ".") if t.rfind(",") > t.rfind(".") else t.replace(",", "")
+                elif "," in t:
+                    t = t.replace(",", ".")
+                try:
+                    v = float(t)
+                except (TypeError, ValueError):
+                    continue
+                if np.isfinite(v) and 0 < v < 100:
+                    valores.append(v)
+            if len(valores) >= 10:
+                pesos = sorted(valores, reverse=True)[:10]
+                break
+        if pesos:
+            break
+    if not pesos or len(pesos) != 10:
+        raise RuntimeError("State Street: no se pudieron leer los diez pesos de Fund Top Holdings.")
+    return {"fecha": fecha, "pesos": pesos}
+
+
+def validar_top_holdings_spy(datos, pagina):
+    """Exige misma fecha y pesos concordantes entre el XLSX completo y la web oficial."""
+    if not isinstance(pagina, dict) or not pagina.get("fecha"):
+        raise RuntimeError("SPY: falta el control de la página oficial de State Street.")
+    if datos.get("fecha") != pagina["fecha"]:
+        raise RuntimeError(
+            f"SPY: el XLSX Daily informa {datos.get('fecha')} pero Fund Top Holdings "
+            f"en la web informa {pagina['fecha']}; no se publica una cartera desfasada."
+        )
+    archivo = sorted((float(x) for x in datos.get("top_pesos", [])), reverse=True)[:10]
+    web = sorted((float(x) for x in pagina.get("pesos", [])), reverse=True)[:10]
+    if len(archivo) != 10 or len(web) != 10:
+        raise RuntimeError("SPY: no hay diez posiciones comparables entre XLSX y página oficial.")
+    diferencia = max(abs(a - b) for a, b in zip(archivo, web))
+    if diferencia > 0.05:
+        raise RuntimeError(
+            f"SPY: los diez pesos principales del XLSX y la web no concilian "
+            f"(diferencia máxima {diferencia:.3f} puntos porcentuales; límite 0.05)."
+        )
+    return diferencia
+
+
+async def spy_pagina_oficial(nav):
+    """Captura el Top Holdings del fondo para controlar fecha y pesos del XLSX Daily."""
+    url = "https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy"
+    ctx = await contexto(nav)
+    try:
+        pg = await ctx.new_page()
+        ultimo = ""
+        for intento in range(3):
+            if intento == 0:
+                await pg.goto(url, wait_until="domcontentloaded", timeout=45000)
+            else:
+                await pg.reload(wait_until="domcontentloaded", timeout=45000)
+            for _ in range(12):
+                texto = await pg.locator("body").inner_text()
+                if re.search(r"Fund\s+Top\s+Holdings\s+as\s+of", texto, re.I):
+                    tablas = await pg.locator("table").evaluate_all("t => t.map(x => x.outerHTML)")
+                    return extraer_top_holdings_spy(texto, tablas)
+                ultimo = texto[-1200:]
+                await pg.wait_for_timeout(500)
+        raise RuntimeError(
+            "State Street: no se encontró Fund Top Holdings en la página oficial. "
+            + re.sub(r"\s+", " ", ultimo)[:300]
+        )
+    finally:
+        await ctx.close()
+
+
 def spy_bytes():
     # Se contrastan las rutas regionales oficiales de State Street. El archivo
     # elegido es el que declara la fecha efectiva más nueva, no el primero que responde.
@@ -397,26 +488,30 @@ async def qqq_web(nav):
         except Exception as e:
             if not hits:
                 raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
-        for _ in range(60):
-            if hits:
-                tabla, fecha_api = hits[-1]
-                texto = await pg.locator("body").inner_text()
-                fecha_web = fecha_qqq_publicada(texto)
-                if fecha_web:
-                    tabla.attrs["fecha_api"] = fecha_api
-                    tabla.attrs["fecha_web"] = fecha_web
-                    return tabla, fecha_web
-                return tabla, fecha_api
+        fecha_web = None
+        texto = ""
+        # La primera respuesta puede corresponder al caché previo al clic.
+        # Se espera la carga posterior y se elige solo la tabla cuya fecha coincide
+        # exactamente con la fecha visible en la web de Invesco.
+        for _ in range(16):
+            texto = await pg.locator("body").inner_text()
+            fecha_web = fecha_qqq_publicada(texto)
+            if fecha_web and any(fecha == fecha_web for _, fecha in hits):
+                exactas = [(tabla, fecha) for tabla, fecha in hits if fecha == fecha_web]
+                tabla, fecha_api = exactas[-1]
+                tabla.attrs["fecha_api"] = fecha_api
+                tabla.attrs["fecha_web"] = fecha_web
+                return tabla, fecha_web
             await pg.wait_for_timeout(500)
-        # Aunque la tabla completa no responda, la página puede haber publicado
-        # su fecha visible. Se devuelve sin tabla para combinarla con la API oficial.
-        texto = await pg.locator("body").inner_text()
-        fecha_web = fecha_qqq_publicada(texto)
         if fecha_web:
             return None, fecha_web
         detalle = "; ".join(dict.fromkeys(errores[-8:]))
-        raise RuntimeError("Invesco no entregó tabla completa ni fecha visible de holdings"
-                           + (f": {detalle}" if detalle else "."))
+        fechas_api = ", ".join(fecha for _, fecha in hits[-5:])
+        raise RuntimeError(
+            "Invesco no expuso una fecha visible de holdings; "
+            + (f"fechas API recibidas: {fechas_api}. " if fechas_api else "")
+            + (f"errores: {detalle}" if detalle else "No hubo respuesta completa.")
+        )
     finally:
         await ctx.close()
 
@@ -650,25 +745,30 @@ def _tabla_qqq_oficial(data):
     return tabla, fecha
 
 def qqq_api():
-    # La API oficial está bajo una ruta /cache; se fuerza revalidación para
-    # capturar el último effectiveDate disponible en cada ejecución.
-    u = (
-        "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
-        f"?idType=cusip&productType=ETF&_ir_refresh={time.time_ns()}"
-    )
-    r = requests.get(
-        u,
-        headers={
-            "User-Agent": UA_INVESCO, "Accept": "application/json",
-            "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
-        },
-        timeout=30,
-    )
-    if r.status_code != 200:
-        raise RuntimeError(f"API oficial de Invesco: HTTP {r.status_code}")
-    if not _es_api_qqq(r.url):
-        raise RuntimeError(f"API oficial de Invesco redirigió fuera de holdings/fund: {r.url}")
-    return _tabla_qqq_oficial(r.json())
+    """Consulta la API oficial con reintentos acotados y URL nueva en cada intento."""
+    base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
+    errores = []
+    for intento, espera in enumerate((0, 1, 3), start=1):
+        if espera:
+            time.sleep(espera)
+        url = base + f"?idType=cusip&productType=ETF&_ir_refresh={time.time_ns()}"
+        try:
+            r = requests.get(
+                url,
+                headers={
+                    "User-Agent": UA_INVESCO, "Accept": "application/json",
+                    "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
+                },
+                timeout=30,
+            )
+            if r.status_code != 200:
+                raise RuntimeError(f"HTTP {r.status_code}")
+            if not _es_api_qqq(r.url):
+                raise RuntimeError(f"redirección fuera de holdings/fund: {r.url}")
+            return _tabla_qqq_oficial(r.json())
+        except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
+            errores.append(f"intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
+    raise RuntimeError("API oficial de Invesco: 3 intentos sin una tabla completa. " + " | ".join(errores))
 
 def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     u = "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=QQQ"
@@ -932,18 +1032,33 @@ async def traer():
     loop = asyncio.get_running_loop()
     async with async_playwright() as p:
         nav = await p.chromium.launch(headless=True, args=["--no-sandbox"])
-        try: r = await asyncio.gather(loop.run_in_executor(None, spy_bytes), qqq_total(nav, loop), brk_web(nav), subs_web(nav), loop.run_in_executor(None, descargar_sectores_spdr), return_exceptions=True)
-        finally: await nav.close()
-    for n, x in zip(("SPY (State Street)", "BRK (CNBC)"), (r[0], r[2])):
+        try:
+            r = await asyncio.gather(
+                loop.run_in_executor(None, spy_bytes),
+                qqq_total(nav, loop),
+                brk_web(nav),
+                subs_web(nav),
+                loop.run_in_executor(None, descargar_sectores_spdr),
+                spy_pagina_oficial(nav),
+                return_exceptions=True,
+            )
+        finally:
+            await nav.close()
+    for n, x in zip(("SPY · archivo Daily", "BRK (CNBC)", "SPY · página oficial"), (r[0], r[2], r[5])):
         if isinstance(x, Exception):
             raise RuntimeError(f"{n}: {x}")
     qqq, qqq_err = r[1], ""
     if isinstance(qqq, Exception):
         qqq_err, qqq = str(qqq), None
-        print(f"QQQ (Invesco): no hubo una captura oficial vigente; se rechaza la publicación para no usar datos anteriores: {qqq_err}")
+        print(f"QQQ (Invesco): no hubo una tabla completa con la fecha visible; se rechaza la publicación: {qqq_err}")
     sector_map = {} if isinstance(r[4], Exception) else r[4]
     if isinstance(r[4], Exception): print(f"Select Sector SPDR no disponible; se usa fuente secundaria: {r[4]}")
-    return dict(spy=r[0], qqq=qqq, qqq_err=qqq_err, brk=r[2], subs=None if isinstance(r[3], Exception) else r[3], subs_err=str(r[3]) if isinstance(r[3], Exception) else "", sector_map=sector_map)
+    return dict(
+        spy=r[0], spy_web=r[5], qqq=qqq, qqq_err=qqq_err, brk=r[2],
+        subs=None if isinstance(r[3], Exception) else r[3],
+        subs_err=str(r[3]) if isinstance(r[3], Exception) else "",
+        sector_map=sector_map,
+    )
 
 # ---------- procesamiento puro (sin red) ----------
 SECTORES_SPDR = {
@@ -1914,10 +2029,12 @@ def proc_spy(b):
         "ajuste_neto": ajuste_neto,
         "filas_control": df.loc[cash | dividendos | especial, ["Ticker", "Name", "Weight"]].to_dict("records"),
     }
+    top_pesos = sorted((float(x) for x in emp["Weight"].tolist()), reverse=True)[:10]
     return dict(w=w, n=n, sectores=sectores, ef=peso_efectivo, raro=raro,
                 peso_sin_tna_derivado=peso_sin_tna, bruto=bruto,
                 ajuste_neto_no_desglosado=ajuste_neto,
-                diagnostico=diagnostico, fecha=fecha, lineas=len(df))
+                diagnostico=diagnostico, fecha=fecha, lineas=len(df),
+                top_pesos=top_pesos)
 
 
 def validar_cierre_spy(datos, fuente):
@@ -2639,25 +2756,56 @@ def procesar_balance_brk(texto, trimestre, anio, fuente):
         raise RuntimeError("Berkshire: los importes de caja del balance oficial son inválidos.")
     mes,dia={1:(3,31),2:(6,30),3:(9,30)}[trimestre]
     fecha=f"{anio}-{mes:02d}-{dia:02d}"
+    acciones = extraer_acciones_brk(texto)
     return {
         "fecha":fecha,"efectivo_insurance":efectivo_insurance,"efectivo_rail":efectivo_rail,
         "tbills":tbills_us,"tbills_pendientes":compras_pendientes,
         "cash_bruto":efectivo_bruto,"cash_neto":efectivo_neto,
-        "unidad":"US$","fuente":fuente,
+        "unidad":"US$","fuente":fuente, **acciones,
+    }
+
+
+def extraer_acciones_brk(texto):
+    """Lee las acciones A y B del último 10-Q oficial y su fecha explícita."""
+    m = re.search(
+        r"Number\s+of\s+shares\s+of\s+common\s+stock\s+outstanding\s+as\s+of\s+"
+        r"([A-Za-z]+\s+\d{1,2},\s+\d{4})\s*:?(.{0,700})",
+        str(texto or ""), re.I | re.S,
+    )
+    if not m:
+        raise RuntimeError("Berkshire: el 10-Q no informa la fecha y cantidad de acciones A y B.")
+    bloque = m.group(2)
+    ma = re.search(r"Class\s+A\s*(?:\|\s*)?([\d,]+)\s+shares", bloque, re.I)
+    mb = re.search(r"Class\s+B\s*(?:\|\s*)?([\d,]+)\s+shares", bloque, re.I)
+    if not ma or not mb:
+        raise RuntimeError("Berkshire: no se pudieron leer las cantidades en circulación de Clase A y B.")
+    acciones_a = int(ma.group(1).replace(",", ""))
+    acciones_b = int(mb.group(1).replace(",", ""))
+    if acciones_a <= 0 or acciones_b <= 0:
+        raise RuntimeError("Berkshire: las cantidades de acciones A y B deben ser positivas.")
+    return {
+        "fecha_acciones": iso(m.group(1)),
+        "acciones_clase_a": acciones_a,
+        "acciones_clase_b": acciones_b,
     }
 
 
 def validar_balance_brk(balance):
     if not isinstance(balance,dict):
         raise RuntimeError("BRK: falta el balance oficial; CNBC no se utiliza como fuente de efectivo.")
-    requeridos=("fecha","efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto","fuente")
+    requeridos=("fecha","efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto","fuente",
+                "fecha_acciones","acciones_clase_a","acciones_clase_b")
     if any(k not in balance for k in requeridos):
-        raise RuntimeError("BRK: el balance oficial está incompleto.")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance.get("fecha",""))):
-        raise RuntimeError("BRK: fecha del balance oficial inválida.")
-    numeros=[float(balance[k]) for k in requeridos[1:7]]
+        raise RuntimeError("BRK: el balance o la cantidad oficial de acciones A/B está incompleto.")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance.get("fecha",""))) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(balance.get("fecha_acciones",""))):
+        raise RuntimeError("BRK: fecha del balance o de acciones inválida.")
+    numeros=[float(balance[k]) for k in ("efectivo_insurance","efectivo_rail","tbills","tbills_pendientes","cash_bruto","cash_neto")]
     if not np.isfinite(numeros).all() or min(numeros)<0:
         raise RuntimeError("BRK: importes del balance oficial no finitos o negativos.")
+    if int(balance["acciones_clase_a"]) <= 0 or int(balance["acciones_clase_b"]) <= 0:
+        raise RuntimeError("BRK: cantidad de acciones A/B inválida.")
+    if datetime.strptime(balance["fecha_acciones"], "%Y-%m-%d").date() > AHORA.date():
+        raise RuntimeError("BRK: la fecha de acciones informada es futura.")
     esperado_bruto=float(balance["efectivo_insurance"])+float(balance["tbills"])+float(balance["efectivo_rail"])
     esperado_neto=float(balance["efectivo_insurance"])+float(balance["tbills"])-float(balance["tbills_pendientes"])
     if (not np.isclose(float(balance["cash_bruto"]),esperado_bruto,atol=1,rtol=0)
@@ -2666,6 +2814,78 @@ def validar_balance_brk(balance):
             or not str(balance.get("fuente","")).startswith("https://www.berkshirehathaway.com/")):
         raise RuntimeError("BRK: los importes o la fuente del balance oficial no concilian.")
     return balance
+
+
+def controlar_capitalizacion_brk(balance, precio_a, precio_b, fecha_a, fecha_b, fecha_cierre, cap_cnbc, tolerancia=0.5):
+    """Contrasta capitalización CNBC con acciones Clase A + B × sus cierres independientes."""
+    balance = validar_balance_brk(balance)
+    referencia = ult_cierre()
+    if not (fecha_a == fecha_b == fecha_cierre == referencia):
+        raise RuntimeError(
+            f"BRK: los cierres A/B ({fecha_a}/{fecha_b}) no coinciden con el último cierre "
+            f"NYSE ({referencia})."
+        )
+    valores = [float(precio_a), float(precio_b), float(cap_cnbc)]
+    if not np.isfinite(valores).all() or min(valores) <= 0:
+        raise RuntimeError("BRK: precios A/B o capitalización CNBC inválidos.")
+    cap_ab = int(balance["acciones_clase_a"]) * valores[0] + int(balance["acciones_clase_b"]) * valores[1]
+    diferencia = abs(cap_ab / valores[2] - 1) * 100
+    if diferencia > tolerancia:
+        raise RuntimeError(
+            f"BRK: capitalización no concilia. CNBC={valores[2]:,.0f}; "
+            f"acciones A+B × cierres={cap_ab:,.0f}; diferencia={diferencia:.3f}% "
+            f"(máximo {tolerancia:.2f}%)."
+        )
+    return {
+        "fecha_cierre": fecha_cierre,
+        "fecha_acciones": balance["fecha_acciones"],
+        "acciones_clase_a": int(balance["acciones_clase_a"]),
+        "acciones_clase_b": int(balance["acciones_clase_b"]),
+        "precio_clase_a": valores[0],
+        "precio_clase_b": valores[1],
+        "capitalizacion_cnbc": valores[2],
+        "capitalizacion_acciones_ab": cap_ab,
+        "diferencia_pct": diferencia,
+        "tolerancia_pct": tolerancia,
+        "estado": "conciliado",
+    }
+
+
+def bajar_control_capitalizacion_brk(balance, cap_cnbc):
+    """Descarga cierres BRK-A y BRK-B del último día NYSE y valida ambos contra CNBC."""
+    yf = _yf()
+    cierre = ult_cierre()
+    datos = yf.download(
+        ["BRK-A", "BRK-B"], period="15d", interval="1d",
+        auto_adjust=False, actions=False, group_by="ticker",
+        progress=False, threads=False,
+    )
+    if datos is None or datos.empty or not isinstance(datos.columns, pd.MultiIndex):
+        raise RuntimeError("BRK: Yahoo Finance no entregó cierres separados de Clase A y B.")
+    tickers = set(datos.columns.get_level_values(0))
+    precios, fechas = {}, {}
+    for ticker in ("BRK-A", "BRK-B"):
+        if ticker not in tickers:
+            raise RuntimeError(f"BRK: falta la cotización {ticker} para el control de capitalización.")
+        serie = pd.to_numeric(datos[ticker]["Close"], errors="coerce").dropna()
+        idx = pd.to_datetime(serie.index, errors="coerce")
+        validos = ~idx.isna()
+        serie = serie.loc[validos].copy()
+        idx = idx[validos]
+        if getattr(idx, "tz", None) is not None:
+            idx = idx.tz_localize(None)
+        serie.index = idx.strftime("%Y-%m-%d")
+        serie = serie[~serie.index.duplicated(keep="last")]
+        serie = serie[serie.index <= cierre]
+        if serie.empty:
+            raise RuntimeError(f"BRK: no hay cierre verificable para {ticker}.")
+        precios[ticker] = float(serie.iloc[-1])
+        fechas[ticker] = str(serie.index[-1])
+    return controlar_capitalizacion_brk(
+        balance, precios["BRK-A"], precios["BRK-B"],
+        fechas["BRK-A"], fechas["BRK-B"], cierre, cap_cnbc,
+    )
+
 
 def armar(S, Q, B, subs, subs_err, sectores=None):
     def fuente(datos, clave):
@@ -11986,6 +12206,13 @@ async def construir():
     tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
     tarea_volatilidad = loop.run_in_executor(None, actualizar_historico_volatilidad, cache_previo.get("VOL"), True)
     S = proc_spy(raw["spy"])
+    spy_diferencia_top10 = validar_top_holdings_spy(S, raw.get("spy_web"))
+    S["pagina_efectiva"] = raw["spy_web"]["fecha"]
+    S["top10_diferencia"] = spy_diferencia_top10
+    print(
+        f"SPY: XLSX Daily y Fund Top Holdings de State Street concilian al {S['fecha']}; "
+        f"diferencia máxima Top 10={spy_diferencia_top10:.3f} puntos porcentuales."
+    )
     if raw.get("qqq") is None:
         raise RuntimeError("QQQ · Invesco: no se obtuvo una captura oficial actual. No se publica el caché anterior; se reintentará en la próxima ejecución. " + str(raw.get("qqq_err") or "Sin detalle del proveedor."))
     Q = proc_qqq(*raw["qqq"])
@@ -12019,13 +12246,35 @@ async def construir():
     nombres = dict(zip(D["t"], D["n"])); nombres.update(NOMBRES_ETF); extras = leer_extras()
     tks = list(dict.fromkeys(BASE + top + ETFS_EXTRA + extras))
     try: PX = await asyncio.get_running_loop().run_in_executor(None, bajar_precios, tks, nombres, extras)
-    except Exception as e: PX = {"err": str(e)[:160]}
+    except Exception as e: PX = {"err": str(e)[:220]}
+    # Este control es obligatorio aunque falle el resto de precios de la comparativa:
+    # Privados depende de la capitalización y debe conciliarse con A+B.
+    control_brk = await asyncio.get_running_loop().run_in_executor(
+        None, bajar_control_capitalizacion_brk, B["balance"], B["cap"]
+    )
+    B["control_capitalizacion"] = control_brk
+    print(
+        "BRK capitalización: CNBC US$ "
+        f"{control_brk['capitalizacion_cnbc']/1e9:,.2f} mil millones; "
+        "A+B independiente US$ "
+        f"{control_brk['capitalizacion_acciones_ab']/1e9:,.2f} mil millones; "
+        f"diferencia={control_brk['diferencia_pct']:.3f}%."
+    )
     SPX = await tarea_sp500
     VOL = await tarea_volatilidad
     validar_historico_volatilidad(VOL)
     cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
     exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
-    fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), "Posiciones diarias oficiales") +
+    cap_ctrl = B["control_capitalizacion"]
+    detalle_cap = (
+        f"CNBC: {fmt_mil_millones(cap_ctrl['capitalizacion_cnbc'])}; "
+        f"control A+B: {fmt_mil_millones(cap_ctrl['capitalizacion_acciones_ab'])}; "
+        f"diferencia {cap_ctrl['diferencia_pct']:.2f}% (máximo {cap_ctrl['tolerancia_pct']:.2f}%). "
+        f"Acciones informadas al {dmy(cap_ctrl['fecha_acciones'])}; cierres A y B al {dmy(cap_ctrl['fecha_cierre'])}."
+    )
+    fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4),
+                   f"Daily completo; Top 10 de la página oficial conciliado en fecha y pesos "
+                   f"(diferencia máx. {S['top10_diferencia']:.3f} puntos)") +
               fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4),
                    "Última captura oficial validada; se reintenta en cada actualización" if Q.get("respaldo_error") else "Fecha efectiva informada por la fuente") +
               fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
@@ -12034,7 +12283,7 @@ async def construir():
                    fmt_mil_millones(B["cash"]) + " · balance oficial: caja de Insurance and Other, T-Bills y efectivo de Rail, antes de netear pagos pendientes") +
               fila("BRK · efectivo neto", dmy(B["fecha_efectivo"]),
                    fmt_mil_millones(B["cash_neto"]) + " · balance oficial: caja y T-Bills de Insurance and Other menos compras pendientes; excluye Rail y se usa en Privados") +
-              fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', fmt_mil_millones(B["cap"])) +
+              fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', detalle_cap) +
               fila("Precios de la comparativa", "Yahoo Finance · ajustados", "Descarga diaria completa; la fecha de consulta figura arriba") +
               fila("S&amp;P 500 · FactSet", SPX.get("latest") or "s/d",
                    f'Earnings Insight; verificación diaria, último chequeo {SPX.get("updated") or "s/d"}'))
@@ -12110,9 +12359,12 @@ async def construir():
 
     fuentes = {
         "spy_efectiva": S.get("fecha"),
+        "spy_web_efectiva": S.get("pagina_efectiva"),
         "qqq_efectiva": Q.get("fecha"),
         "brk_13f": B.get("f13"),
         "brk_13f_presentacion": B.get("f13p"),
+        "brk_acciones_publicadas": B["control_capitalizacion"].get("fecha_acciones"),
+        "brk_cap_cierre": B["control_capitalizacion"].get("fecha_cierre"),
         "brk_japon": B.get("japon_fecha"),
         "brk_efectivo": B.get("fecha_efectivo"),
         "brk_balance_oficial": B.get("fecha_efectivo"),
@@ -12136,7 +12388,9 @@ async def construir():
         fuentes=fuentes,
         otro=(Otro_activo or "").strip().upper(),
     )
-    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, SPX=SPX, VOL=VOL, fechas=fechas,
+    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
+                    BRK_CAP_CONTROL=B["control_capitalizacion"],
+                    SPX=SPX, VOL=VOL, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
                     subs=subs_h, titulo_privados=titulo_privados)
     guardar_cache(payload)
