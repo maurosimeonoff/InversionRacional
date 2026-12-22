@@ -1731,6 +1731,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["rollingCurrentDash"], "dot", datos)
         self.assertAlmostEqual(datos["rollingCurrentValue"], datos["rollingBarLast"], places=8, msg=str(datos))
         self.assertIn("(actual: ", datos["rollingName"], datos)
+        self.assertNotIn("%%", datos["rollingName"], datos)
+        self.assertTrue(datos["rollingName"].endswith("%)"), datos)
         self.assertTrue(datos["noLegacyReference"], datos)
         self.assertGreater(datos["rateCount"], 1000, datos)
         self.assertEqual(datos["rateName"], "Letra del Tesoro de Estados Unidos a 3 meses", datos)
@@ -1757,7 +1759,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreater(datos["chartHeight"], 250, datos)
         self.assertIn("Brecha", datos["summary"])
         self.assertRegex(datos["summary"], r"Percentil \d+")
-        self.assertEqual(datos["rangeGap"], 3, datos)
+        self.assertEqual(datos["rangeGap"], 4, datos)
 
         for uid, etiqueta in (("expensive-band", "Venta"), ("cheap-band", "Compra")):
             page.locator("#spxCombined .legend .traces").filter(has_text=etiqueta).click()
@@ -1931,8 +1933,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("52 semanas",datos["title"])
         self.assertEqual(datos["tickformat"],",.0f",datos)
         self.assertEqual(datos["suffix"],"%",datos)
-        self.assertAlmostEqual(datos["domain"][1],0.84,places=3,msg=str(datos))
-        self.assertEqual(datos["positions"],[0.86,0.92,0.98],datos)
+        self.assertAlmostEqual(datos["domain"][1],0.86,places=3,msg=str(datos))
+        self.assertEqual(datos["positions"],[0.88,0.94,0.995],datos)
         self.assertEqual(len(set(datos["axisTicks"])),1,datos)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
         self.assertEqual(page.locator("#spxRollingToggle").count(),0)
