@@ -8001,16 +8001,17 @@ function drawSPX(){
   traces.forEach(t=>{if(t.uid&&Object.prototype.hasOwnProperty.call(visibility,t.uid))t.visible=visibility[t.uid];});
  }
  resizeSPX();
+ const earningsAxis=spxEscalaLogaritmica(traces.filter(t=>t.yaxis==='y4').flatMap(t=>t.y||[]),7);
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:50,r:190,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:50,r:150,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,0.78],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  xaxis:{type:'date',domain:[0,0.84],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis:{type:'log',domain:[0,1],nticks:7,tickformat:',.0f',title:{text:'Precio',font:{size:13}},showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.82,visible:true,title:{text:'Brecha y tasa',font:{size:11,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:11,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.90,visible:rollingRows.length>0,title:{text:'Variación del precio · '+p.rollingN+' '+(p.rollingN===1?'semana':'semanas'),font:{size:10,color:'#FF50A0'}},tickformat:',.0f',ticksuffix:'%',nticks:7,zeroline:true,zerolinecolor:'#77677F',rangemode:'tozero',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#FF50A0',tickfont:{size:10,color:'#FF50A0'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(255,80,160,.45)'},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.86,visible:true,title:{text:'Brecha y tasa',font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',dtick:2,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.92,visible:rollingRows.length>0,title:{text:'Variación del precio · '+p.rollingN+' '+(p.rollingN===1?'semana':'semanas'),font:{size:13,color:'#FF50A0'}},tickformat:',.0f',ticksuffix:'%',nticks:7,zeroline:true,zerolinecolor:'#77677F',rangemode:'tozero',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#FF50A0',tickfont:{size:13,color:'#FF50A0'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(255,80,160,.45)'},
   yaxis3:{visible:false,showticklabels:false,showgrid:false},
-  yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.98,visible:true,showgrid:false,title:{text:'Ganancia',font:{size:12,color:'#A100FF'}},tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:11,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.98,visible:true,showgrid:false,title:{text:'Ganancia',font:{size:13,color:'#A100FF'}},range:earningsAxis.range,tickmode:'array',tickvals:earningsAxis.tickvals,tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:13,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
  if(drawing&&typeof drawing.then==='function')drawing.then(()=>{
@@ -8030,6 +8031,18 @@ function drawSPX(){
   }
   if(tab===6)requestAnimationFrame(resizeSPX);
  }).catch(error=>{console.error('No se pudo dibujar Ganancias del S&P 500:',error);const aviso=$('spxError');if(aviso){aviso.hidden=false;aviso.textContent='No se pudo completar el gráfico. Los controles y datos se conservaron; volvé a seleccionar Ganancias para reintentar.';}});
+}
+function spxEscalaLogaritmica(valores,cantidad=7){
+ const validos=(valores||[]).map(Number).filter(v=>Number.isFinite(v)&&v>0);
+ if(!validos.length)return {range:[0,1],tickvals:[]};
+ let minimo=Math.log10(Math.min(...validos)),maximo=Math.log10(Math.max(...validos));
+ const centro=(minimo+maximo)/2;
+ if(maximo-minimo<0.30){minimo=centro-0.15;maximo=centro+0.15;}
+ const amplitud=maximo-minimo,padding=amplitud*0.06;
+ return {
+  range:[minimo-padding,maximo+padding],
+  tickvals:Array.from({length:Math.max(2,cantidad)},(_,i)=>Math.pow(10,minimo+amplitud*i/(Math.max(2,cantidad)-1)))
+ };
 }
 function spxPrecioBacktest(){
  const crudos=(SPX.price_series||[]).filter(r=>r&&r.date&&Number.isFinite(Number(r.price))&&Number(r.price)>0)

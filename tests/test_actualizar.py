@@ -110,7 +110,15 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("transition:{duration:0}", source)
         self.assertIn("white-space:nowrap!important", source)
         self.assertIn("#w #p6 .spx-card{flex:0 0 auto", source)
-        self.assertIn("margin:{l:50,r:190,t:18,b:30}", source)
+        self.assertIn("margin:{l:50,r:150,t:18,b:30}", source)
+        self.assertIn("domain:[0,0.84]", source)
+        self.assertIn("position:0.86", source)
+        self.assertIn("position:0.92", source)
+        self.assertIn("tickmode:'array',tickvals:earningsAxis.tickvals", source)
+        self.assertIn("tickfont:{size:13,color:'#A100FF'}", source)
+        self.assertIn("tickfont:{size:13,color:'#FF50A0'}", source)
+        self.assertIn("tickfont:{size:13,color:'#D8CEE1'}", source)
+
         self.assertIn("const caidas='Estrategia '+spxFmtPct(", source)
         self.assertIn(".toFixed(1)+' años'", source)
         self.assertIn("fmtN(margenActual,0)+'%'", source)
@@ -2863,6 +2871,26 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(resultado.index("Alleghany Corporation"), resultado.index("International Dairy Queen"))
         self.assertLess(resultado.index("International Dairy Queen"), resultado.index(">IPS<"))
         self.assertNotIn("<div>", resultado)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to verify logarithmic tick spacing")
+    def test_escala_logaritmica_de_ganancias_usa_marcas_equiespaciadas(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxEscalaLogaritmica(")
+        fin = source.index("\nfunction spxPrecioBacktest()", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + ";const e=spxEscalaLogaritmica([10,100,1000],7);"
+            + "console.log(JSON.stringify(e));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        escala = json.loads(resultado.stdout)
+        self.assertEqual(len(escala["tickvals"]), 7)
+        self.assertLess(escala["range"][0], 1)
+        self.assertGreater(escala["range"][1], 3)
+        saltos = [math.log10(escala["tickvals"][i + 1]) - math.log10(escala["tickvals"][i]) for i in range(6)]
+        for salto in saltos[1:]:
+            self.assertAlmostEqual(salto, saltos[0], places=12)
 
     def test_convencion_numerica_usa_coma_miles_y_punto_decimal_en_todas_las_vistas(self):
         self.assertEqual(f"{1234567.89:,.2f}", "1,234,567.89")
