@@ -207,7 +207,7 @@
 #w .ctl label.it input[type=checkbox]{accent-color:#A100FF}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:4px 9px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;margin-right:5px}
 .delta-col{font-weight:750!important;border-left:1px solid rgba(229,185,64,.35);background:rgba(229,185,64,.035)}
-#trainPct{min-width:62px}
+#trainPctValue{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:4px 7px;border:1px solid var(--bd);border-radius:6px;background:#171320;color:#FFFFFF;font:650 13px/1 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
 .cmp-train-stepper{display:inline-flex;align-items:center;gap:3px}
 .cmp-train-arrows{display:inline-flex;flex-direction:column;gap:2px}
 .cmp-train-arrows button{display:flex;align-items:center;justify-content:center;width:17px;height:12px;padding:0;border:1px solid #59416A;border-radius:3px;background:#171320;color:#E8DDF2;font:700 9px/1 var(--font-ui),sans-serif;cursor:pointer}
@@ -2306,7 +2306,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
-   <label class="it">Entrenamiento <span class="cmp-train-stepper"><select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
+   <label class="it">Entrenamiento <span class="cmp-train-stepper"><output id="trainPctValue" class="cmp-train-value" aria-label="Porcentaje de entrenamiento" aria-live="polite">70%</output><input type="hidden" id="trainPct" value="70"><span class="cmp-train-arrows"><button id="trainPctUp" type="button" aria-label="Aumentar entrenamiento 10 puntos" title="Aumentar 10 puntos">▲</button><button id="trainPctDown" type="button" aria-label="Reducir entrenamiento 10 puntos" title="Reducir 10 puntos">▼</button></span></span></label>
    <label class="it cmp-metric">Eje derecho <select id="cmpMetric" aria-label="Métrica adicional del eje derecho"><option value="">Ninguna</option><option value="rr">Eficiencia</option><option value="mdd">Máx. caída</option></select></label>
    <label class="it cmp-delta">Δ <select id="da"></select> menos <select id="db"></select></label>
    <div class="cmp-actions"><button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button></div>
@@ -2530,7 +2530,7 @@ const AYUDA_PANTALLAS={
   2:{
     titulo:'Comparativa',
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
-    para:'<ul><li>Elegí las series, el intervalo y el porcentaje de historia destinado al entrenamiento. Con 0%, el resultado es de punta a punta y Óptimo no se calcula. Cuando hay al menos 2 años de entrenamiento y 6 meses de prueba, el período restante se evalúa fuera de muestra; en rangos menores, la prueba no está disponible y se indica expresamente.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK; «Igual» distribuye el capital en partes iguales y «Cartera» conserva la asignación guardada. El anillo muestra la distribución del Óptimo. «Eje derecho» permite sumar una sola serie de Eficiencia o Máx. caída; queda apagado por defecto.</li></ul>',
+    para:'<ul><li>Elegí las series y el intervalo. Ajustá el porcentaje de historia destinado al entrenamiento con las flechas, en pasos de 10 puntos entre 0% y 90%. Con 0%, el resultado es de punta a punta y Óptimo no se calcula. Cuando hay al menos 2 años de entrenamiento y 6 meses de prueba, el período restante se evalúa fuera de muestra; en rangos menores, la prueba no está disponible y se indica expresamente.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK; «Igual» distribuye el capital en partes iguales y «Cartera» conserva la asignación guardada. El anillo muestra la distribución del Óptimo. «Eje derecho» permite sumar una sola serie de Eficiencia o Máx. caída; queda apagado por defecto.</li></ul>',
     lectura:'<ul><li>Base 100 compara la evolución patrimonial desde un inicio común; no representa niveles nominales. La tabla separa retorno, riesgo y eficiencia. El selector del eje derecho agrega, de forma excluyente, Eficiencia o Máx. caída calculadas en ventana expansiva, sin adelantar información futura. La línea conserva el color de cada cartera y se presenta punteada.</li><li>La Eficiencia es el retorno anualizado en exceso de la desviación negativa anualizada, expresado como porcentaje. Máx. caída es la mayor pérdida desde un máximo previo alcanzado desde el inicio de la ventana. Ambas series evolucionan a medida que se incorporan nuevos cierres. El encabezado informa fechas efectivas y duración total del tramo; debajo se distingue la duración de la prueba fuera de muestra cuando está disponible.</li></ul>',
     premisas:'<ul><li>Las métricas adicionales se calculan desde la base efectiva del gráfico: comienzo del rango o inicio del tramo de prueba. En cada fecha utilizan solo los cierres disponibles hasta ese día. La Eficiencia aplica el retorno anualizado dividido por la desviación negativa anualizada, menos uno; Máx. caída mide el retroceso acumulado desde el máximo alcanzado. Si no hay observaciones suficientes, la línea queda sin dato.</li><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
   },
@@ -3897,7 +3897,7 @@ function initC(){
   renderSelector();
   $('cx').innerHTML='<option value="'+TODOS_ETF+'">Todos</option><option value="">Ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,34):'')+'</option>').join('');
   $('cx').value=C.x;$('cmpMetric').value=C.metric;
-  actualizarDeltas();$('trainPct').value=String(C.trainPct);
+  actualizarDeltas();$('trainPct').value=String(C.trainPct);$('trainPctValue').textContent=C.trainPct+'%';
   $('cx').onchange=e=>{
     const anterior=C.x;C.x=e.target.value;
     if(C.x&&C.x!==TODOS_ETF)C.chk[C.x]=1;
@@ -3906,7 +3906,7 @@ function initC(){
   };
   $('da').onchange=e=>{C.dA=e.target.value;if(C.dA&&C.dA===C.dB)C.dB='';sincronizarSelectoresDiferencial();drawC();};
   $('db').onchange=e=>{C.dB=e.target.value;if(C.dB&&C.dB===C.dA)C.dA='';sincronizarSelectoresDiferencial();drawC();};
-  $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
+  $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);$('trainPctValue').textContent=C.trainPct+'%';delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
    $('cmpMetric').onchange=e=>{C.metric=['rr','mdd'].includes(e.target.value)?e.target.value:'';drawC();};
   const ajustarEntrenamiento=delta=>{const selector=$('trainPct'),actual=Number(selector.value)||0,nuevo=Math.max(0,Math.min(90,actual+delta));if(nuevo===actual)return;selector.value=String(nuevo);selector.dispatchEvent(new Event('change',{bubbles:true}));};
   $('trainPctUp').onclick=()=>ajustarEntrenamiento(10);
@@ -4103,7 +4103,7 @@ function drawC(){
   const seriesCorte=clavesOptimizacion(ca,cb).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
   const mostrarCorte=!!(ventanaCorte&&!ventanaCorte.inSample&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25);
-  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('cmpMetric').value=C.metric;$('trainPct').value=String(C.trainPct);
+  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('cmpMetric').value=C.metric;$('trainPct').value=String(C.trainPct);$('trainPctValue').textContent=C.trainPct+'%';
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
@@ -4231,7 +4231,7 @@ function drawC(){
           if(cb>primero){
             const nuevo=porcentajeEntrenamientoDesdeCorte(fechaCorte,primero,cb);
             if(nuevo!==Number(C.trainPct)){
-              C.trainPct=nuevo;$('trainPct').value=String(nuevo);
+              C.trainPct=nuevo;$('trainPct').value=String(nuevo);$('trainPctValue').textContent=nuevo+'%';
               delete cache.CG;delete cache.OPT;delete cache.markowitz;
               drawC();
             }
