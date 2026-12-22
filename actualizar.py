@@ -5883,10 +5883,9 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p1>.ctl .asset-control{width:100%;box-sizing:border-box;grid-template-columns:auto minmax(40px,1fr) auto}
 }
 
-/* Resultados: altura equilibrada y etiquetas del Sankey dentro del lienzo. */
-#w #p5 #brkFlow{max-height:clamp(430px,calc(100vh - 280px),760px)!important}
-@media(max-width:760px){
-  #w #p5 #brkFlow{height:620px!important;min-height:620px!important;max-height:none!important}
+/* Resultados: altura equilibrada del Sankey en escritorio; móvil conserva su tabla de respaldo. */
+@media(min-width:761px){
+  #w #p5 #brkFlow{max-height:clamp(430px,calc(100vh - 280px),760px)!important}
 }
 </style>
 <div id="w" class="app-preparing">
@@ -8111,8 +8110,8 @@ function renderBrkFinanzas(){
     'Servicios y comercio minorista':'Servicios y comercio minorista','Pilot':'Pilot','McLane':'McLane',
     'Seguros, corporativo y otros':'Seguros corporativos y otros','Ingresos totales':'Ingresos totales',
     'Costos y gastos':'Costos y gastos','Resultado operativo':'Resultado operativo',
-    'Ganancias de inversión':'Ganancias de inversión','Resultado antes de participadas':'Resultado antes de<br>participadas',
-    'Método de participación':'Método de participación','Resultado antes de impuestos':'Resultado antes de<br>impuestos',
+    'Ganancias de inversión':'Ganancias de inversión','Resultado antes de participadas':'Resultado antes de participadas',
+    'Método de participación':'Método de participación','Resultado antes de impuestos':'Resultado antes de impuestos',
     'Ganancia neta':'Ganancia neta','No controlantes':'No controlantes',
     'Atribuible a accionistas BRK':'Atribuible a accionistas BRK'
   };
