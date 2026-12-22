@@ -30,7 +30,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
 # Eficiencia: descargas en paralelo, un solo navegador, sin recálculo en Python al mover selectores, JSON mínimo, tabla completa solo al abrirla.
 # Espaciado transversal: retícula de 8 px (≈2 mm) entre paneles, gráficos y tablas; mismo criterio en futuras pantallas.
-# Publicación: GitHub Pages desde /docs; actualización diaria a las 18:45, con reintentos a las 00:15 y 06:15 (Buenos Aires). Salida siempre en
+# Publicación: GitHub Pages desde /docs; actualización a las 18:45 y controles a las 00:15, 05:15, 05:45, 06:15 y 06:45 (Buenos Aires), con objetivo de disponibilidad 07:00. Salida siempre en
 #           modo nocturno de alto contraste (negro, grises, violeta corporativo y tipografía Inter),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
@@ -457,15 +457,22 @@ async def contexto(nav):
     return c
 
 def fecha_qqq_publicada(texto):
-    """Prioriza la fecha de la tabla completa 'All QQQ holdings' de Invesco."""
-    texto = str(texto or "")
-    fecha = r"([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{4})"
-    # La fecha de Top 10 aparece antes en el DOM; la tabla emergente completa
-    # es la referencia que debe coincidir con las posiciones descargadas.
-    m = re.search(r"All\s+QQQ\s+holdings\s+as\s+of\s+" + fecha, texto, re.I)
+    """Lee solo la fecha visible de la tabla completa 'All QQQ holdings'."""
+    texto = " ".join(str(texto or "").split())
+    fecha = r"(\d{1,2}/\d{1,2}/\d{2,4}|[A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})"
+    m = re.search(r"\bAll\s+QQQ\s+holdings\s+as\s+of\s*:?\s*" + fecha, texto, re.I)
     if not m:
-        m = re.search(r"(?:Invesco\s+)?QQQ\s+holdings\s+as\s+of\s+" + fecha, texto, re.I)
-    return iso(m.group(1)) if m else None
+        return None
+
+    valor = m.group(1)
+    formatos = ("%m/%d/%Y", "%m/%d/%y", "%B %d, %Y", "%B %d %Y",
+                "%b %d, %Y", "%b %d %Y", "%Y-%m-%d")
+    for formato in formatos:
+        try:
+            return datetime.strptime(valor, formato).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return None
 
 async def qqq_web(nav):
     """Captura holdings completos y la fecha que Invesco muestra en su página pública."""
@@ -12456,7 +12463,7 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         except Exception as e:
             clear_output(wait=True); display(HTML(f'<div style="font-family:sans-serif;color:#b91c1c;padding:12px;border:1px solid #fecaca;border-radius:8px"><b>Error:</b> {e}</div>')); return
         clear_output(wait=True); display(HTML(frag))
-        display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (18:45; reintentos 00:15 y 06:15, hora de Buenos Aires): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
+        display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (actualizaciones 18:45 y controles 00:15, 05:15, 05:45, 06:15 y 06:45, hora de Buenos Aires): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
     else:
         if "--backfill-factset" in sys.argv:
             try:
