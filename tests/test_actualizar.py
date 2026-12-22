@@ -1882,7 +1882,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
     def test_qqq_web_abre_la_pagina_oficial_y_pulsa_see_all_holdings(self):
         source = leer_fuente_actualizar()
         self.assertIn('LANDINGS = ("https://www.invesco.com/qqq-etf/en/about.html",)', source)
-        self.assertIn('pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last', source)
+        self.assertIn('pg.get_by_text(re.compile(r"^\\s*See all holdings\\s*>?\\s*$", re.I)).last', source)
         self.assertIn("await boton.click(timeout=15000)", source)
         self.assertIn("boton.click()", source)
         self.assertIn("totalNumberOfHoldings", source)
