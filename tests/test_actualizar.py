@@ -2497,6 +2497,9 @@ class ResultadosBrkTests(unittest.TestCase):
             "Insurance and Other:",
             "Payable for purchases of U.S. Treasury Bills $ 20,489 $ 167",
             "CONSOLIDATED STATEMENTS OF EARNINGS",
+            "Number of shares of common stock outstanding as of October 28, 2026:",
+            "Class A 480,476 shares",
+            "Class B 1,403,805,594 shares",
         ])
 
     def balance(self):
@@ -2514,7 +2517,38 @@ class ResultadosBrkTests(unittest.TestCase):
         self.assertEqual(balance["tbills_pendientes"], 20_489_000_000)
         self.assertEqual(balance["cash_bruto"], 377_435_000_000)
         self.assertEqual(balance["cash_neto"], 352_280_000_000)
+        self.assertEqual(balance["fecha_acciones"], "2026-10-28")
+        self.assertEqual(balance["acciones_clase_a"], 480_476)
+        self.assertEqual(balance["acciones_clase_b"], 1_403_805_594)
         self.assertEqual(app.validar_balance_brk(balance), balance)
+
+    def test_capitalizacion_cnbc_concilia_con_acciones_a_mas_b(self):
+        balance = self.balance()
+        with patch.object(app, "ult_cierre", return_value="2026-12-21"):
+            control = app.controlar_capitalizacion_brk(
+                balance, 866_610.0, 577.74,
+                "2026-12-21", "2026-12-21", "2026-12-21",
+                1_228_300_000_000,
+            )
+        self.assertEqual(control["estado"], "conciliado")
+        self.assertEqual(control["fecha_acciones"], "2026-10-28")
+        self.assertEqual(control["acciones_clase_a"], 480_476)
+        self.assertEqual(control["acciones_clase_b"], 1_403_805_594)
+        self.assertLess(control["diferencia_pct"], 0.5)
+
+    def test_capitalizacion_rechaza_un_cierre_a_o_b_atrasado_y_un_cap_incompatible(self):
+        balance = self.balance()
+        with patch.object(app, "ult_cierre", return_value="2026-12-21"):
+            with self.assertRaisesRegex(RuntimeError, "no coinciden"):
+                app.controlar_capitalizacion_brk(
+                    balance, 866_610, 577.74, "2026-12-18", "2026-12-21",
+                    "2026-12-21", 1_228_300_000_000,
+                )
+            with self.assertRaisesRegex(RuntimeError, "no concilia"):
+                app.controlar_capitalizacion_brk(
+                    balance, 866_610, 577.74, "2026-12-21", "2026-12-21",
+                    "2026-12-21", 1_100_000_000_000,
+                )
 
     def test_parsea_y_reconcilia_el_trimestre_con_el_mismo_trimestre_anterior(self):
         resultado = app.procesar_resultados_brk(
@@ -5368,6 +5402,36 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(state["cursor_date"], "2017-06-04")
 
 
+
+    def test_pagina_spy_compara_fecha_y_pesos_del_fondo_con_el_xlsx(self):
+        filas = [
+            ("APPLE INC", "181 204 700", "7.80%"),
+            ("NVIDIA CORP", "300 506 809", "5.41%"),
+            ("MICROSOFT CORP", "92 598 302", "5.34%"),
+            ("AMAZON.COM INC", "122 696 027", "4.14%"),
+            ("BROADCOM INC", "59 522 850", "2.96%"),
+            ("ALPHABET INC CL A", "73 418 146", "2.64%"),
+            ("META PLATFORMS INC CLASS A", "27 612 910", "2.51%"),
+            ("ALPHABET INC CL C", "59 826 720", "2.13%"),
+            ("TESLA INC", "35 176 034", "1.76%"),
+            ("BERKSHIRE HATHAWAY INC CL B", "23 047 127", "1.69%"),
+        ]
+        cuerpo = (
+            "<table><thead><tr><th>Name</th><th>Shares Held</th><th>Weight</th></tr></thead><tbody>"
+            + "".join(f"<tr><td>{n}</td><td>{q}</td><td>{w}</td></tr>" for n, q, w in filas)
+            + "</tbody></table>"
+        )
+        pagina = app.extraer_top_holdings_spy("Fund Top Holdings as of 18 Dec 2026", [cuerpo])
+        datos = {
+            "fecha": "2026-12-18",
+            "top_pesos": [7.80, 5.41, 5.34, 4.14, 2.96, 2.64, 2.51, 2.13, 1.76, 1.69],
+        }
+        self.assertEqual(pagina["fecha"], "2026-12-18")
+        self.assertEqual(app.validar_top_holdings_spy(datos, pagina), 0.0)
+        with self.assertRaisesRegex(RuntimeError, "no se publica una cartera desfasada"):
+            app.validar_top_holdings_spy({**datos, "fecha": "2026-12-17"}, pagina)
+        with self.assertRaisesRegex(RuntimeError, "no concilian"):
+            app.validar_top_holdings_spy({**datos, "top_pesos": [x + 0.1 for x in datos["top_pesos"]]}, pagina)
 
 class VigenciaHoldingsTests(unittest.TestCase):
     def test_acepta_fechas_independientes_qqq_sabado_y_spy_viernes(self):
