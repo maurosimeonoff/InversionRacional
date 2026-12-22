@@ -4355,7 +4355,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             for lista in listas:
                 self.assertLessEqual(lista.count("<li>"), 2)
         self.assertNotIn("<b>Igual</b>", source)
-        self.assertIn("Base 100 compara el crecimiento desde un inicio común.", source)
+        self.assertIn("Base 100 compara la evolución patrimonial desde un inicio común", source)
         self.assertNotIn("CAGR", source)
         for screen in ("Cartera", "Comparativa", "Privados", "Resultados de Berkshire Hathaway", "Ganancias del S&P 500", "Volatilidad"):
             self.assertIn("titulo:'" + screen + "'", source)
