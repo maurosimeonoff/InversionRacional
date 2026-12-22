@@ -42,7 +42,7 @@ def leer_fuente_actualizar():
     def test_serie_metrica_acumulada_concilia_eficiencia_y_maxima_caida(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function serieMetricaAcumulada(")
-        fin = source.index("\\nfunction drawC()", inicio)
+        fin = source.index("\nfunction drawC()", inicio)
         funcion = source[inicio:fin]
         script = (
             "const N=40,TS=Array.from({length:N},(_,i)=>i*86400000);"
