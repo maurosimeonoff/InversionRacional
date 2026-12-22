@@ -2503,14 +2503,15 @@ class TestWelcomeBrowser(unittest.TestCase):
                 page.wait_for_timeout(250)
                 medidas = page.evaluate("""() => {
                     const root=document.documentElement;
-                    const panel=document.querySelector('#p5');
-                    const chart=panel?.querySelector('.js-plotly-plot');
-                    const table=panel?.querySelector('table');
+                    const panel=document.querySelector('#p8');
+                    const chart=panel?.querySelector('#volChart');
+                    const diffChart=panel?.querySelector('#volDiffChart');
+                    const table=panel?.querySelector('#volMainTable');
                     const rect=e=>{const r=e?.getBoundingClientRect();return r?{width:r.width,height:r.height,top:r.top,bottom:r.bottom}:null;};
                     return {
                         viewport:{width:root.clientWidth,height:root.clientHeight},
                         document:{width:root.scrollWidth,height:root.scrollHeight},
-                        panel:rect(panel),chart:rect(chart),table:rect(table),
+                        panel:rect(panel),chart:rect(chart),diffChart:rect(diffChart),table:rect(table),
                         bodyOverflowX:getComputedStyle(document.body).overflowX
                     };
                 }""")
@@ -2519,6 +2520,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertIsNotNone(medidas["chart"], medidas)
                 self.assertGreater(medidas["chart"]["width"], 300, medidas)
                 self.assertGreater(medidas["chart"]["height"], 120, medidas)
+                self.assertIsNotNone(medidas["diffChart"], medidas)
+                self.assertGreater(medidas["diffChart"]["width"], 300, medidas)
+                self.assertGreater(medidas["diffChart"]["height"], 120, medidas)
                 self.assertIsNotNone(medidas["table"], medidas)
                 self.assertGreater(medidas["table"]["width"], 500, medidas)
 
