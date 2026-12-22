@@ -1706,6 +1706,31 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(retry.is_disabled())
 
 
+    def test_resultados_sankey_no_recorta_nodos_en_alturas_14_y_22_pulgadas(self):
+        for viewport,altura_maxima in [({"width":1280,"height":680},470),({"width":1920,"height":900},540)]:
+            with self.subTest(viewport=viewport):
+                context,page=self.new_page(freeze_auto=True,viewport=viewport)
+                try:
+                    self.enter_app(page)
+                    page.locator("#nav5").click()
+                    page.wait_for_function("() => document.getElementById('brkFlow')?._fullData?.[0]?.type==='sankey'",timeout=30000)
+                    datos=page.evaluate("""() => {
+                        const f=document.getElementById('brkFlow'),g=f._fullLayout,t=f._fullData[0];
+                        const ys=(t.node.y||[]).filter(Number.isFinite),labels=t.node.label||[];
+                        return {height:g.height,container:f.getBoundingClientRect().height,top:g.margin.t,bottom:g.margin.b,
+                            minY:Math.min(...ys),maxY:Math.max(...ys),seguro:labels.find(x=>String(x).includes('Seguros corporativos')),
+                            overflow:document.getElementById('p5').scrollHeight-document.getElementById('p5').clientHeight};
+                    }""")
+                    self.assertLessEqual(datos["height"],altura_maxima,datos)
+                    self.assertGreaterEqual(datos["minY"],0.07,datos)
+                    self.assertLessEqual(datos["maxY"],0.84,datos)
+                    self.assertIn("Seguros corporativos<br>y otros",datos["seguro"])
+                    self.assertGreaterEqual(datos["top"],20,datos)
+                    self.assertGreaterEqual(datos["bottom"],20,datos)
+                    self.assertLessEqual(datos["overflow"],2,datos)
+                finally:
+                    context.close()
+
     def test_cartera_y_resultados_muestran_grafico_util_en_movil(self):
         context, page = self.new_page(
             freeze_auto=True, viewport={"width": 390, "height": 844}
