@@ -45,6 +45,10 @@ La solapa **Ganancias** consume una base histórica integrada y auditable, gener
 - **Percentil histórico:** una observación mensual de P/G FED/LSEG desde 1988; FactSet reemplaza FED/LSEG cuando ambos tienen datos en el mismo mes. Yardeni queda fuera por su definición operativa aproximada.
 - **FED, no SEC:** los datos pre-FactSet provienen de las tablas de la Reserva Federal basadas en estimaciones LSEG/I/B/E/S. No se confunden con ganancias realizadas de SEC EDGAR.
 
+## Guía de diseño de interfaz
+
+Los criterios permanentes de tipografía, paleta, retícula de 12 px (aprox. 3 mm), composición para pantallas de 14 pulgadas, gráficos, controles y validación están documentados en [`data/GUIA_DISENO_INTERFAZ.md`](data/GUIA_DISENO_INTERFAZ.md). Se aplican a todas las pantallas y desarrollos futuros.
+
 ## Interfaz
 La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografía libre Inter. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
 
