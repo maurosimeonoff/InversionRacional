@@ -466,6 +466,46 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("if(consolidadoAutoTimer){window.clearTimeout(consolidadoAutoTimer);consolidadoAutoTimer=0;}", self.source)
         self.assertIn("seleccionarNivelConsolidado('sector')", self.source)
 
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test vertical sector bars and cumulative allocation")
+    def test_consolidado_sector_usa_barras_verticales_y_acumulado(self):
+        inicio = self.source.index("function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){")
+        fin = self.source.index("\\nfunction render(){", inicio)
+        funcion = self.source[inicio:fin]
+        script = (
+            "const Plotly={react:(id,trazas,layout,cfg)=>({id,trazas,layout})};"
+            "const L0={paper_bgcolor:'#09080F'},cfg={};"
+            "const col=s=>'#A100FF';const p1=v=>Number(v).toFixed(1)+'%';"
+            "const detalleOrigen=g=>'SPY '+g.S+' + QQQ '+g.Q+' + BRK '+g.B;"
+            + funcion
+            + ";const grupos=["
+            + "{sector:'Tecnología',T:22.5,S:15,Q:6,B:1.5},"
+            + "{sector:'Comunicación',T:14,S:8,Q:5,B:1},"
+            + "{sector:'Efectivo',T:4,S:0,Q:0,B:4},"
+            + "{sector:'Privados',T:3,S:0,Q:0,B:3}"
+            + "];const r=renderBarrasConsolidadoSector(grupos,100,detalleOrigen);"
+            + "console.log(JSON.stringify({id:r.id,tipo:r.trazas[0].type,orientacion:r.trazas[0].orientation,"
+            + "etiquetas:r.trazas[0].x,valores:r.trazas[0].y,acumulados:r.trazas[1].y,"
+            + "origen:r.trazas[0].customdata.map(x=>x[2]),eje:r.layout.yaxis2.range,"
+            + "tickangle:r.layout.xaxis.tickangle,margin:r.layout.margin.b,hover:r.trazas[0].hovertemplate}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["id"], "g3")
+        self.assertEqual(datos["tipo"], "bar")
+        self.assertEqual(datos["orientacion"], "v")
+        self.assertEqual(datos["etiquetas"], [
+            "Tecnología de la información", "Servicios de comunicación", "Efectivo", "Privados"
+        ])
+        self.assertEqual(datos["valores"], [22.5, 14, 4, 3])
+        self.assertEqual(datos["acumulados"], [22.5, 36.5, 40.5, 43.5])
+        self.assertEqual(datos["origen"], ["Tecnología", "Comunicación", "Efectivo", "Privados"])
+        self.assertEqual(datos["eje"], [0, 100])
+        self.assertEqual(datos["tickangle"], -90)
+        self.assertGreaterEqual(datos["margin"], 170)
+        self.assertIn("Acumulado", datos["hover"])
+        self.assertIn("Array.isArray(p.customdata)?p.customdata[2]:null", self.source)
+
     def test_industria_usa_singular_cuando_hay_una_empresa_destacada(self):
         self.assertIn("principales.length===1?'empresa destacada':'empresas destacadas'", self.source)
 

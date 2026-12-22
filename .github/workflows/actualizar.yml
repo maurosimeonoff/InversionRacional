@@ -100,6 +100,7 @@ jobs:
                   "test_botones_consolidado_fijan_nivel_y_limpian_el_detalle",
                   "test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas",
                   "test_consolidado_pasa_a_sector_siete_segundos_despues_de_la_bienvenida",
+                  "test_consolidado_sector_usa_barras_verticales_y_acumulado",
               ),
               GananciasEficienciaTests: (
                   "test_script_ganancias_compila_sin_errores_sintacticos",

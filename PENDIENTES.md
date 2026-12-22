@@ -7,7 +7,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Corregido el gráfico de diferenciales VIX: diez valores y diez etiquetas `D1…D10`, con prueba de navegador que comprueba cantidad y etiquetas. `publicar.yml #2039` pasó pruebas unitarias, generación y navegador rápido; también finalizó correctamente el job «Publicar en GitHub Pages». Pages #2612 fue exitoso.
 - [ ] Comprobar visualmente la pantalla Volatilidad en 1280 × 680 y 1920 × 1080; la prueba rápida no reemplaza la revisión visual integral.
 
-- [ ] La actualización automática QQQ no concluyó: la ejecución #173 se detuvo antes de consultar Invesco por una referencia obsoleta a un test de Cartera. En el commit 6c967cc se reemplazó por el test vigente de transición automática; la segunda ejecución debe confirmar el paso; no se altera la validación de fechas ni de pesos.
+- [ ] QQQ sigue bloqueado por Invesco. La ejecución #173 (#51146772787) no llegó a consultar la fuente por una referencia obsoleta de test, corregida en `6c967cc`. La #174 (#51147432734) superó las pruebas focalizadas y consultó la web: landing al 21/12, `All QQQ holdings` sin fecha ni tabla visible (menos de 50 posiciones), CSV redirigido a la página genérica de ETFs y Chrome agotó el tiempo. Falló el segundo intento y no publicó el caché. El usuario reportó 20/12 en la página madre; no se debe reemplazar por API/CSV de otra fecha ni proveedor secundario.
 
 ## 1. Bienvenida — audio del guiño
 
@@ -20,8 +20,9 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Transición automática desde Global a Sector después de la bienvenida; la selección manual debe seguir cancelándola.
 - [x] Singular de Industria («1 empresa destacada»).
 - [x] Retícula común de 12 px aplicada.
-- [ ] Reemplazar la vista Sector por barras **verticales**, con porcentajes acumulados y descripciones completas, sin desbordamiento. La instrucción más reciente del 22/12/2026 prevalece sobre la propuesta anterior de barras horizontales.
+- [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría.
 - [ ] Homologar selectores SPY/QQQ/BRK: porcentajes dentro de cada control, jerarquía, color semántico y barras de carga. Verificar ambos tamaños de pantalla.
+- [ ] Revisar el nuevo gráfico sectorial publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas.
 
 ## 3. Comparativa
 

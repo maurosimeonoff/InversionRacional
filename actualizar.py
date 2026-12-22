@@ -6378,7 +6378,7 @@ const fmtCache=new Map(),fmtN=(v,d=0)=>{
 };
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
 const valorTotal=r=>r.T,valorFuente=(r,k)=>r[k];
-function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const tr=el.data&&el.data[0],valores=tr?.values||[],total=valores.reduce((a,v)=>a+Number(v||0),0)||1,previo=valores.slice(0,p.pointNumber).reduce((a,v)=>a+Number(v||0),0),angulo=((Number(tr?.rotation)||0)+360*(previo+Number(valores[p.pointNumber]||0)/2)/total-90)*Math.PI/180,dx=(Math.cos(angulo)*5).toFixed(2),dy=(Math.sin(angulo)*5).toFixed(2);el.querySelectorAll('.slice').forEach((slice,i)=>{slice.style.transition='opacity .12s ease, translate .12s ease';slice.style.opacity=i===p.pointNumber?'1':'.22';slice.style.translate=i===p.pointNumber?dx+'px '+dy+'px':'';});}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){el.querySelectorAll('.slice').forEach(slice=>{slice.style.opacity='';slice.style.translate='';});}else Plotly.restyle(el,{opacity:1});});}
+function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(el.data?.[0]?.type==='pie'){const tr=el.data&&el.data[0],valores=tr?.values||[],total=valores.reduce((a,v)=>a+Number(v||0),0)||1,previo=valores.slice(0,p.pointNumber).reduce((a,v)=>a+Number(v||0),0),angulo=((Number(tr?.rotation)||0)+360*(previo+Number(valores[p.pointNumber]||0)/2)/total-90)*Math.PI/180,dx=(Math.cos(angulo)*5).toFixed(2),dy=(Math.sin(angulo)*5).toFixed(2);el.querySelectorAll('.slice').forEach((slice,i)=>{slice.style.transition='opacity .12s ease, translate .12s ease';slice.style.opacity=i===p.pointNumber?'1':'.22';slice.style.translate=i===p.pointNumber?dx+'px '+dy+'px':'';});}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){el.querySelectorAll('.slice').forEach(slice=>{slice.style.opacity='';slice.style.translate='';});}else Plotly.restyle(el,{opacity:1});});}
 function conectarClick(id,accion){
   const el=$(id);if(!el)return;
   el.__finClickAction=accion;
@@ -6620,6 +6620,67 @@ function renderBarrasPonderacion(visibles,scopeTotal){
   conectarEnlacesPonderacion(visibles);
 }
 
+
+function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){
+  const nombres={
+    'Energía':'Energía','Materiales':'Materiales','Industrial':'Industriales',
+    'Discrecional':'Consumo discrecional','Básico':'Consumo básico','Salud':'Salud',
+    'Finanzas':'Servicios financieros','Tecnología':'Tecnología de la información',
+    'Comunicación':'Servicios de comunicación','Utilidades':'Servicios públicos',
+    'Inmobiliario':'Bienes raíces','Sin clasificar':'Sin clasificar',
+    'Efectivo':'Efectivo','Privados':'Privados'
+  };
+  const etiquetas=grupos.map(g=>nombres[g.sector]||g.sector);
+  const valores=grupos.map(g=>Number(g.T)||0);
+  let suma=0;
+  const acumulados=grupos.map(g=>{
+    suma+=Number(g.T)||0;
+    return scopeTotal>0?Math.min(100,100*suma/scopeTotal):0;
+  });
+  const detalle=grupos.map((g,i)=>[acumulados[i],detalleOrigen(g),g.sector]);
+  const trazas=[
+    {
+      type:'bar',orientation:'v',name:'Peso',x:etiquetas,y:valores,
+      customdata:detalle,text:valores.map(p1),textposition:'outside',cliponaxis:false,
+      textfont:{size:10,color:'#F1ECF6'},
+      marker:{color:grupos.map(g=>col(g.sector)),line:{color:'#171321',width:1}},
+      hovertemplate:'<b>%{x}</b><br>Peso de cartera: %{y:.1f}%<br>Acumulado: %{customdata[0]:.1f}%<br>Aporte SPY / QQQ / BRK: %{customdata[1]}<extra></extra>'
+    },
+    {
+      type:'scatter',mode:'lines+markers',name:'Acumulado',x:etiquetas,y:acumulados,yaxis:'y2',
+      customdata:detalle,line:{color:'#D7B8FF',width:2.2},
+      marker:{color:'#D7B8FF',size:5,line:{color:'#09080F',width:1}},
+      hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<br>Aporte SPY / QQQ / BRK: %{customdata[1]}<extra></extra>'
+    }
+  ];
+  const maxPeso=Math.max(0,...valores);
+  const limitePeso=Math.max(5,Math.ceil(maxPeso/5)*5);
+  return Plotly.react('g3',trazas,Object.assign({},L0,{
+    barmode:'group',bargap:.22,hovermode:'closest',
+    margin:{l:36,r:57,t:38,b:182},
+    legend:{orientation:'h',x:.5,xanchor:'center',y:1.13,yanchor:'bottom',font:{size:10,color:'#D4CCDE'}},
+    xaxis:{
+      type:'category',categoryorder:'array',categoryarray:etiquetas,
+      tickmode:'array',tickvals:etiquetas,ticktext:etiquetas,tickangle:-90,
+      tickfont:{size:10,color:'#CEC6D9'},automargin:true,fixedrange:true
+    },
+    yaxis:{
+      range:[0,limitePeso],ticksuffix:'%',dtick:5,
+      gridcolor:'rgba(205,196,220,.24)',griddash:'dot',
+      zeroline:false,fixedrange:true,
+      title:{text:'Peso de cartera',font:{size:10,color:'#CEC6D9'}}
+    },
+    yaxis2:{
+      overlaying:'y',side:'right',range:[0,100],tickmode:'array',
+      tickvals:[0,25,50,75,100],ticktext:['0%','25%','50%','75%','100%'],
+      showgrid:false,zeroline:false,showline:false,fixedrange:true,
+      tickfont:{size:11,color:'#D7B8FF'},
+      title:{text:'Acumulado',font:{size:10,color:'#D7B8FF'}}
+    },
+    uirevision:'cartera-sector-barras'
+  }),cfg);
+}
+
 function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
@@ -6723,14 +6784,13 @@ function render(){
       $('s3').textContent=gruposIndustria.length+' industrias en la cartera';
       dibujarConsolidado([pie(lb,vl,lb.map(l=>l==='Resto'?'#77717F':col(l)),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
     }else{
-      const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
-      const infoSector=gruposSector.map(g=>detalleOrigen(g));
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>col(l)),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+      $('s3').textContent=gruposSector.length+' categorías · peso y acumulado de cartera';
+      renderBarrasConsolidadoSector(gruposSector,scopeTotal,detalleOrigen);
     }
   }
   conectarHover('g3','pie');
   conectarClick('g3',p=>{
-    const etiqueta=String(p.label||'');
+    const etiqueta=String((Array.isArray(p.customdata)?p.customdata[2]:null)||p.label||p.x||'');
     if(vistaConsolidado==='macro'){seleccionarFuenteMacro(etiqueta);return;}
     if(industryDrill)return;
     if(sectorDrill||vistaConsolidado==='industrias'){entrarIndustria(etiqueta);return;}
@@ -12719,7 +12779,7 @@ async def construir():
         "<li><b>Privados:</b> valor de mercado implícito del conjunto de negocios no cotizados de BRK a la fecha de referencia: capitalización bursátil menos el valor de mercado de las posiciones públicas y el efectivo neto del último balance oficial. Es una valuación agregada por diferencia, no una tasación individual de cada subsidiaria.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. El violeta identifica ingresos, el verde resultados positivos y el coral costos e impuestos; el ancho, no el color, representa el importe. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
-        "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario con marcas explícitas en porcentaje; el remanente se resume como resto. Consolidado ofrece tres agrupaciones directas: Global (SPY, QQQ y BRK), Sector (GICS, efectivo y Privados) e Industria (clasificación complementaria de Yahoo Finance para las acciones cotizadas). Al seleccionar un sector se abre su distribución por industrias; al seleccionar una industria se muestran las empresas que la integran y sus aportes SPY, QQQ y BRK. Los tres botones permiten cambiar de nivel sin flechas ni navegación automática. Global restaura la asignación previa al elegir un componente de la macrocartera. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores de cartera siempre suman 100.</li></ul>")
+        "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario con marcas explícitas en porcentaje; el remanente se resume como resto. Consolidado ofrece tres agrupaciones directas: Global (SPY, QQQ y BRK), Sector (once sectores GICS, Efectivo y Privados) e Industria (clasificación complementaria de Yahoo Finance para las acciones cotizadas). Sector usa barras verticales ordenadas por peso; cada barra muestra su porcentaje de cartera y la línea representa el acumulado, con los nombres completos de las categorías. Al seleccionar un sector se abre su distribución por industrias; al seleccionar una industria se muestran las empresas que la integran y sus aportes SPY, QQQ y BRK. Los tres botones permiten cambiar de nivel sin flechas ni navegación automática. Global restaura la asignación previa al elegir un componente de la macrocartera. Las etiquetas porcentuales de los anillos Global e Industria se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores de cartera siempre suman 100.</li></ul>")
     alertas = []
     if Q.get("respaldo_error"):
         alertas.append(
