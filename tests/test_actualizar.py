@@ -5423,7 +5423,12 @@ class GananciasSP500Tests(unittest.TestCase):
             + "".join(f"<tr><td>{n}</td><td>{q}</td><td>{w}</td></tr>" for n, q, w in filas)
             + "</tbody></table>"
         )
-        pagina = app.extraer_top_holdings_spy("Fund Top Holdings as of 18 Dec 2026", [cuerpo])
+        texto_pagina = (
+            "NAV NAV del fondo $731.66 as of 21 Dec 2026 "
+            "Fund Top Holdings as of 18 Dec 2026"
+        )
+        pagina = app.extraer_top_holdings_spy(texto_pagina, [cuerpo])
+        self.assertEqual(pagina["nav_fecha"], "2026-12-21")
         datos = {
             "fecha": "2026-12-18",
             "top_pesos": [7.80, 5.41, 5.34, 4.14, 2.96, 2.64, 2.51, 2.13, 1.76, 1.69],
