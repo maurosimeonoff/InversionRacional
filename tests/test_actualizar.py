@@ -1580,7 +1580,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         api.assert_called_once()
         csv.assert_called_once()
 
-        def test_qqq_acepta_ultima_fecha_visible_de_invesco_a_dos_ruedas(self):
+    def test_qqq_acepta_ultima_fecha_visible_de_invesco_a_dos_ruedas(self):
         tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
         tabla_web.attrs["fecha_api"] = "2026-12-17"
         tabla_web.attrs["fecha_web"] = "2026-12-17"
