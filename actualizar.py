@@ -5380,7 +5380,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="vol-top-grid">
   <article class="vol-card"><header><b>Volatilidad histórica y zonas sobre el umbral</b><span id="volCoverage"></span></header><div id="volChart" role="img" aria-label="Evolución histórica del indicador de volatilidad"></div></article>
-  <article class="vol-card"><header><b>Diferencia entre retornos futuros</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="756">3 años</option><option value="1008">4 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
+  <article class="vol-card"><header><b>Diferencia entre retornos futuros</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
  </div>
  <article class="vol-card vol-main-card">
   <header><b id="volMainTitle">Retorno futuro por nivel de volatilidad</b><div class="vol-bucket-toolbar">
@@ -5587,7 +5587,7 @@ const AYUDA_PANTALLAS={
     titulo:'Volatilidad',
     bajada:'Compara el retorno total neto futuro del S&amp;P 500 según el nivel histórico del VIX y permite separar regímenes de volatilidad con un umbral dinámico.',
     para:'<ul><li>El umbral se inicia en el último cierre VIX de Cboe y se puede modificar con el campo numérico o el deslizador. <b>VIX ≥ umbral</b> se clasifica como volatilidad elevada; VIX &lt; umbral, como baja.</li><li>El indicador informa qué porcentaje y cuántos cierres VIX válidos cumplen VIX ≥ umbral. Ejemplo: frecuencia y cantidad de cierres para VIX ≥ 50.</li></ul>',
-    lectura:'<ul><li><b>Históricos:</b> ordena la muestra coincidente en deciles del VIX. Cada rango se expresa con límites enteros; la tabla informa casos, frecuencia y retorno medio a 1, 2, 3, 4, 5 y 10 años. La fila «Histórico · todos los casos» es la media de referencia para cada horizonte. El gráfico muestra cuánto se aparta cada decil de esa media; el selector de horizonte está en su encabezado.</li><li><b>Umbral actual:</b> compara VIX ≥ umbral frente a VIX &lt; umbral. La frecuencia usa todos los cierres VIX; los retornos requieren una fecha coincidente con el S&amp;P 500. Las ventanas se superponen y no son observaciones independientes.</li></ul>',
+    lectura:'<ul><li><b>Históricos:</b> ordena la muestra coincidente en deciles del VIX. Cada rango se expresa con límites enteros; la tabla informa casos, frecuencia y retorno medio a 1, 2, 5 y 10 años. La fila «Histórico · todos los casos» es la media de referencia para cada horizonte. El gráfico muestra cuánto se aparta cada decil de esa media; el selector de horizonte está en su encabezado.</li><li><b>Umbral actual:</b> compara VIX ≥ umbral frente a VIX &lt; umbral. La frecuencia usa todos los cierres VIX; los retornos requieren una fecha coincidente con el S&amp;P 500. Las ventanas se superponen y no son observaciones independientes.</li></ul>',
     premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX ni parte del análisis condicionado por VIX. Los cierres VIX sin precio coincidente del índice se excluyen de los retornos.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de casos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
   }
 };
@@ -7675,7 +7675,7 @@ function conectarControlesSPX(){
 }
 conectarControlesSPX();
 
-const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
+const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const volSeriesActiva='vix';let volMuestras=[],volMercado=[],volInicializado=false;
 const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
 const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
@@ -7745,34 +7745,27 @@ function volDibujarDiferencial(dif){
   showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:11}}
  },{displayModeBar:false,responsive:true});
 }
-function volBucketsConstruir(muestras,modo){
- const ordenadas=muestras.filter(m=>Number.isFinite(Number(m.value))).slice().sort((a,b)=>Number(a.value)-Number(b.value)),grupos=[];
- if(modo==='deciles'){
-  const cortes=Array.from({length:9},(_,i)=>ordenadas[Math.ceil((i+1)*ordenadas.length/10)-1]?.value).filter(Number.isFinite);
-  const asignados=Array.from({length:10},()=>[]);
-  for(const m of ordenadas){let k=0;while(k<cortes.length&&Number(m.value)>Number(cortes[k]))k++;asignados[Math.min(9,k)].push(m);}
-  for(let i=0;i<asignados.length;i++){
-   const filas=asignados[i];if(!filas.length)continue;
-   const min=Math.min(...filas.map(x=>Number(x.value))),max=Math.max(...filas.map(x=>Number(x.value)));
-   grupos.push({label:Math.floor(min)+'–'+Math.ceil(max),short:'D'+(i+1),rows:filas});
-  }
- }else{
-  const bins=Array.from({length:10},(_,i)=>({lo:i*10,hi:(i+1)*10,rows:[]}));
-  for(const m of ordenadas){const i=Math.max(0,Math.min(9,Math.floor(Number(m.value)/10)));bins[i].rows.push(m);}
-  for(const b of bins)if(b.rows.length)grupos.push({label:b.lo+'–'+b.hi,short:b.lo+'–'+b.hi,rows:b.rows});
- }
- return grupos;
+function volBucketsConstruir(muestras){
+ const ordenadas=muestras.filter(m=>Number.isFinite(Number(m.value))).slice().sort((a,b)=>Number(a.value)-Number(b.value));
+ if(!ordenadas.length)return[];
+ const cortes=Array.from({length:9},(_,i)=>ordenadas[Math.ceil((i+1)*ordenadas.length/10)-1]?.value).filter(Number.isFinite),asignados=Array.from({length:10},()=>[]);
+ for(const m of ordenadas){let k=0;while(k<cortes.length&&Number(m.value)>Number(cortes[k]))k++;asignados[Math.min(9,k)].push(m);}
+ return asignados.map((filas,i)=>{
+  if(!filas.length)return null;
+  const min=Math.min(...filas.map(x=>Number(x.value))),max=Math.max(...filas.map(x=>Number(x.value)));
+  return{label:Math.round(min)+'–'+Math.round(max),short:'D'+(i+1),rows:filas};
+ }).filter(Boolean);
 }
 function volBucketsEstadistica(filas,horizonte){
  const v=filas.map(m=>m.returns[horizonte]).filter(Number.isFinite);
  return{avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,n:v.length};
 }
 function volActualizarGrupos(){
- const modo='deciles',h=Number($('volDiffHorizon')?.value||252),grupos=volBucketsConstruir(volMuestras,modo),total=volMuestras.length;
- $('volDiffChart').previousElementSibling.querySelector('span').textContent='Grupo menos promedio histórico';
- $('volMainTitle').textContent='Históricos · deciles del VIX';
+ const h=Number($('volDiffHorizon')?.value||252),grupos=volBucketsConstruir(volMuestras),total=volMuestras.length;
+ $('volDiffChart').previousElementSibling.querySelector('span').textContent='Diferencial respecto del histórico total';
+ $('volMainTitle').textContent='Históricos';
  if(!total||!grupos.length){
-  $('volMainTable').innerHTML='<tbody><tr><td colspan="9">Sin observaciones coincidentes.</td></tr></tbody>';
+  $('volMainTable').innerHTML='<tbody><tr><td colspan="7">Sin observaciones coincidentes.</td></tr></tbody>';
   Plotly.react('volDiffChart',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',margin:{l:38,r:8,t:8,b:35}},{displayModeBar:false,responsive:true});
   return;
  }
