@@ -5306,19 +5306,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:clamp(8.5px,.34vw,13px)!important;letter-spacing:-.015em}
 #w #p2 .opt-weights-overlay{
   position:relative!important;inset:auto!important;z-index:auto!important;
-  display:flex;flex:0 1 220px;flex-direction:column;gap:4px;width:100%;height:220px;max-height:220px;min-height:150px;min-width:0;
-  overflow:hidden;margin:0;padding:8px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
+  display:flex;flex:0 1 220px;flex-direction:column;gap:3px;width:100%;height:220px;max-height:220px;min-height:180px;min-width:0;
+  overflow:hidden;margin:0;padding:7px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
   border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#E8E2ED;
 }
 #w #p2 .opt-weights-overlay[hidden]{display:none!important}
 #w #p2 .opt-w-title{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;color:#F5F1FA;font-size:11px;flex:0 0 auto}
-#w #p2 .opt-w-layout{display:grid;grid-template-columns:minmax(130px,180px) minmax(0,1fr);align-items:center;justify-content:center;gap:12px;width:100%;max-width:100%;min-width:0;height:180px;min-height:0;overflow:hidden}
-#w #p2 #optWeightDonut{display:block;width:100%;height:180px;max-width:180px;min-width:0;min-height:0;margin:0 auto}
-#w #p2 .opt-w-legend{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;max-height:176px;overflow:hidden}
-#w #p2 .opt-w-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0;font-size:11px;line-height:1.2;color:#E6E0ED}
-#w #p2 .opt-w-row>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+#w #p2 .opt-w-layout{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:100%;max-width:100%;min-width:0;height:194px;min-height:0;overflow:hidden}
+#w #p2 #optWeightDonut{display:block;width:min(100%,220px);height:148px;max-width:220px;min-width:0;min-height:0;margin:0 auto}
+#w #p2 .opt-w-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;width:100%;min-width:0;max-height:40px;overflow:hidden}
+#w #p2 .opt-w-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:5px;min-width:0;font-size:10px;line-height:1.15;color:#E6E0ED}
+#w #p2 .opt-w-row>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #w #p2 .opt-w-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
-#w #p2 .opt-w-swatch{width:9px;height:9px;border-radius:2px}
+#w #p2 .opt-w-swatch{width:8px;height:8px;border-radius:2px}
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
 #w #p2 .chart-panel .range-controls button:focus-visible,
