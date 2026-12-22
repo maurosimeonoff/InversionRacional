@@ -8108,13 +8108,13 @@ function renderBrkFinanzas(){
   }
   const nombresGrafico={
     'BNSF':'BNSF','Energía (BHE)':'Energía (BHE)','Manufactura':'Manufactura',
-    'Servicios y comercio minorista':'Servicios y comercio<br>minorista','Pilot':'Pilot','McLane':'McLane',
-    'Seguros, corporativo y otros':'Seguros corporativos<br>y otros','Ingresos totales':'Ingresos totales',
+    'Servicios y comercio minorista':'Servicios y comercio minorista','Pilot':'Pilot','McLane':'McLane',
+    'Seguros, corporativo y otros':'Seguros corporativos y otros','Ingresos totales':'Ingresos totales',
     'Costos y gastos':'Costos y gastos','Resultado operativo':'Resultado operativo',
     'Ganancias de inversión':'Ganancias de inversión','Resultado antes de participadas':'Resultado antes de<br>participadas',
     'Método de participación':'Método de participación','Resultado antes de impuestos':'Resultado antes de<br>impuestos',
     'Ganancia neta':'Ganancia neta','No controlantes':'No controlantes',
-    'Atribuible a accionistas BRK':'Atribuible a accionistas<br>BRK'
+    'Atribuible a accionistas BRK':'Atribuible a accionistas BRK'
   };
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
@@ -8164,8 +8164,8 @@ function renderBrkFinanzas(){
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
-    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F4EFF8'},
-      node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:14,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
+    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:11,color:'#F4EFF8'},
+      node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:12,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
         hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
       link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
         hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
