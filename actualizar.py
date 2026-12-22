@@ -2966,46 +2966,46 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:7px;overflow:auto!important;padding:0 2px 8px}
 #w #p8 .section-head{flex:0 0 auto;margin:0}
 #w #p8 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p8 .vol-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#15111E;border:1px solid #30283E;border-radius:8px;color:#D8CEE1;font-size:11px}
+#w #p8 .vol-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#15111E;border:1px solid #30283E;border-radius:8px;color:#D8CEE1;font-size:12px}
 #w #p8 .vol-toolbar label{display:inline-flex;align-items:center;gap:5px;font-weight:650}
-#w #p8 .vol-toolbar select,#w #p8 .vol-toolbar input[type=number]{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 6px;font:600 11px Inter,system-ui,sans-serif}
+#w #p8 .vol-toolbar select,#w #p8 .vol-toolbar input[type=number]{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 6px;font:600 12px Inter,system-ui,sans-serif}
 #w #p8 #volThreshold{width:54px}
-#w #p8 #volThresholdShare{color:#D5B5F2;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#w #p8 #volThresholdShare{color:#D5B5F2;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #w #p8 #volThresholdRange{width:clamp(85px,11vw,150px);accent-color:#BE82FF}
-#w #p8 .vol-toolbar button{border:1px solid #493653;background:#21182B;color:#E9D8FA;border-radius:6px;padding:5px 9px;font:650 10px Inter,system-ui,sans-serif;cursor:pointer}
+#w #p8 .vol-toolbar button{border:1px solid #493653;background:#21182B;color:#E9D8FA;border-radius:6px;padding:5px 9px;font:650 11px Inter,system-ui,sans-serif;cursor:pointer}
 #w #p8 .vol-toolbar button:disabled{opacity:.4;cursor:not-allowed}
 #w #p8 .vol-check input{accent-color:#BE82FF}
 #w #p8 #volLatest{margin-left:auto;color:#BEB5CA;font-variant-numeric:tabular-nums}
 #w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:8px;min-width:0}
 #w #p8 .vol-card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:7px 9px;border:1px solid #34243F;border-radius:8px;background:rgba(21,17,27,.72);overflow:hidden}
-#w #p8 .vol-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px;color:#EEE;font-size:11px}
-#w #p8 .vol-card>header span{color:#A2A2A0;font-size:9px;font-weight:500}
-#w #p8 .vol-horizon{display:flex;align-items:center;gap:6px;margin-top:3px;color:#BEB5CA;font-size:9px}
+#w #p8 .vol-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px;color:#EEE;font-size:12px}
+#w #p8 .vol-card>header span{color:#A2A2A0;font-size:10px;font-weight:500}
+#w #p8 .vol-horizon{display:flex;align-items:center;gap:6px;margin-top:3px;color:#BEB5CA;font-size:11px}
 #w #p8 .vol-horizon select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 10px Inter,system-ui,sans-serif}
 #w #p8 #volChart,#w #p8 #volDiffChart{height:clamp(250px,40vh,360px);width:100%}
 #w #p8 .vol-main-card{flex:0 0 auto}
-#w #p8 .vol-bucket-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#BEB5CA;font-size:9px}
+#w #p8 .vol-bucket-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#BEB5CA;font-size:11px}
 #w #p8 .vol-bucket-toolbar label{display:inline-flex;align-items:center;gap:4px}
-#w #p8 .vol-bucket-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 9px Inter,system-ui,sans-serif}
+#w #p8 .vol-bucket-toolbar select{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:3px 5px;font:600 11px Inter,system-ui,sans-serif}
 #w #p8 .vol-table-scroll{max-height:210px;overflow:auto;overscroll-behavior:contain}
 #w #p8 #volMainTable thead th{position:sticky;top:0;z-index:2}
-#w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:3px 4px;line-height:1.15;font-size:9px}
+#w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:4px 5px;line-height:1.2;font-size:11px}
 @media(max-height:740px) and (min-width:1051px){
  #w #p8 #volChart,#w #p8 #volDiffChart{height:200px!important}
  #w #p8 .vol-table-scroll{max-height:175px}
 }
 #w #p8 .vol-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 #w #p8 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9px}
-#w #p8 th,#w #p8 td{padding:4px 5px;border-bottom:1px solid rgba(90,75,103,.42);text-align:right;white-space:nowrap}
-#w #p8 th{color:#BEB5CA;font-size:8.5px;font-weight:700;background:#171321}
+#w #p8 th,#w #p8 td{padding:5px 6px;border-bottom:1px solid rgba(90,75,103,.42);text-align:right;white-space:nowrap;font-size:11px}
+#w #p8 th{color:#BEB5CA;font-size:11px;font-weight:700;background:#171321}
 #w #p8 th:first-child,#w #p8 td:first-child{text-align:left;position:sticky;left:0;background:#171321;z-index:1}
 #w #p8 td:first-child{color:#EEE;font-weight:650}
 #w #p8 .vol-positive{color:#55C98B}
 #w #p8 .vol-negative{color:#F08A8A}
 #w #p8 .vol-neutral{color:#A2A2A0}
 #w #p8 .vol-row-diff td{border-top:1px solid #695078;font-weight:750}
-#w #p8 .vol-footnote{flex:0 0 auto;margin:0;color:#A2A2A0;font-size:9px;line-height:1.35}
-#w #p8 .vol-error{color:#F0A0A0;font-size:10px}
+#w #p8 .vol-footnote{flex:0 0 auto;margin:0;color:#A2A2A0;font-size:11px;line-height:1.4}
+#w #p8 .vol-error{color:#F0A0A0;font-size:11px}
 @media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
 @media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 table{min-width:700px}}
 
@@ -7742,9 +7742,9 @@ function volActualizarTablaPrincipal(){
 function volDibujarDiferencial(dif){
  const valores=dif.map(x=>x.avg),labels=VOL_HORIZONTES.map(x=>x.label),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
  Plotly.react('volDiffChart',[{type:'bar',x:labels,y:valores,marker:{color:colores},customdata:dif.map(r=>[r.n,r.episodes,r.episodeAvg]),hovertemplate:'%{x}<br>Diferencial: %{y:.1f}%<br>n total: %{customdata[0]}<br>Episodios aprox.: %{customdata[1]}<br>Diferencial por episodio: %{customdata[2]:.1f}%<extra></extra>'}],{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:42,r:8,t:8,b:42},
-  xaxis:{tickfont:{size:8},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:9}},ticksuffix:'%',tickfont:{size:9},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
-  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:10}}
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:52},
+  xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false,tickangle:-20},yaxis:{title:{text:'Diferencia de retorno',font:{size:12}},ticksuffix:'%',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
+  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:11}}
  },{displayModeBar:false,responsive:true});
 }
 function volBucketsConstruir(muestras,modo){
@@ -7795,9 +7795,9 @@ function volActualizarGrupos(){
  });
  const valores=seleccionado.map(x=>x.delta),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
  Plotly.react('volDiffChart',[{type:'bar',x:seleccionado.map(x=>x.label),y:valores,marker:{color:colores},customdata:seleccionado.map(x=>[x.avg,x.n,x.share]),hovertemplate:'%{x}<br>Diferencial: %{y:.0f}%<br>Retorno medio: %{customdata[0]:.0f}%<br>Casos completos: %{customdata[1]}<br>Frecuencia: %{customdata[2]:.0f}%<extra></extra>'}],{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:9},margin:{l:38,r:8,t:8,b:35},
-  xaxis:{tickfont:{size:8},showgrid:false,zeroline:false},yaxis:{ticksuffix:'%',tickformat:'.0f',tickfont:{size:8},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
-  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:9}}
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:44},
+  xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false},yaxis:{ticksuffix:'%',tickformat:'.0f',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
+  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:11}}
  },{displayModeBar:false,responsive:true});
 }
 $('volTableMode').addEventListener('change',volActualizarTablaPrincipal);
@@ -7812,11 +7812,11 @@ function volDibujarSerie(){
  const trazas=[{type:'scatter',mode:'lines',x:serie.map(r=>r.date),y:serie.map(r=>Number(r.value)),name:volSeriesActiva.toUpperCase(),line:{color:'#BE82FF',width:1.5},hovertemplate:'%{x|%d/%m/%Y}<br>'+volSeriesActiva.toUpperCase()+': %{y:.2f}<extra></extra>'}];
  if($('volShowSPX').checked&&volMercado.length){const mapa=new Map(volMercado.map(r=>[r.date,r.price])),line=serie.map(r=>({date:r.date,value:mapa.get(r.date)})).filter(r=>Number.isFinite(r.value));if(line.length)trazas.push({type:'scatter',mode:'lines',x:line.map(r=>r.date),y:line.map(r=>r.value),name:'S&P 500 · precio',yaxis:'y2',line:{color:'#F0F0E8',width:1.2},hovertemplate:'%{x|%d/%m/%Y}<br>S&P 500: %{y:,.0f}<extra></extra>'});}
  Plotly.react('volChart',trazas,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:42,r:($('volShowSPX').checked?58:12),t:8,b:28},
-  xaxis:{type:'date',showgrid:false,tickfont:{size:8},zeroline:false},yaxis:{title:{text:volSeriesActiva.toUpperCase(),font:{size:9}},showgrid:true,gridcolor:'#342B40',tickfont:{size:8},rangemode:'tozero'},
-  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:9}},tickfont:{size:8}},
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:50,r:($('volShowSPX').checked?66:14),t:12,b:38},
+  xaxis:{type:'date',showgrid:false,tickfont:{size:12,color:'#D8CEE1'},zeroline:false},yaxis:{title:{text:volSeriesActiva.toUpperCase(),font:{size:12}},showgrid:true,gridcolor:'#342B40',tickfont:{size:12,color:'#D8CEE1'},rangemode:'tozero'},
+  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:12}},tickfont:{size:12,color:'#D8CEE1'}},
   shapes:shapes.concat([{type:'line',xref:'paper',x0:0,x1:1,yref:'y',y0:u,y1:u,line:{color:'#FF50A0',width:1.4,dash:'dash'}}]),
-  legend:{orientation:'h',x:0,y:1.13,font:{size:8}},hovermode:'x unified',showlegend:true
+  legend:{orientation:'h',x:0,y:1.13,font:{size:11}},hovermode:'x unified',showlegend:true
  },{displayModeBar:false,responsive:true});
  $('volCoverage').textContent=volFecha(serie[0].date)+' – '+volFecha(serie.at(-1).date)+' · '+serie.length.toLocaleString('en-US')+' cierres VIX · '+volMuestras.length.toLocaleString('en-US')+' con S&P 500';
 }
