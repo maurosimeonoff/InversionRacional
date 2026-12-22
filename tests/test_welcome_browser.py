@@ -1728,7 +1728,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.evaluate("() => document.getElementById('cch')._fullLayout.yaxis.type"), "log")
 
 
-    def test_ganancias_tbill3m_muestra_mediana_historica_total_y_tarjetas_antes_del_grafico(self):
+    def test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
         self.addCleanup(context.close)
         self.enter_app(page)
