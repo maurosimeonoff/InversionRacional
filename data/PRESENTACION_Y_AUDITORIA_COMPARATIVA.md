@@ -6,7 +6,7 @@ La pantalla compara carteras y activos sobre un intervalo común. El gráfico pr
 
 ## Tabla y período
 
-El encabezado RESULTADOS muestra el intervalo efectivo en formato día/mes/año y su duración en años, calculada con los días reales entre los cierres extremos. El texto contextual informa la duración de la prueba fuera de muestra cuando el rango permite separar una muestra de entrenamiento de al menos dos años y una prueba de al menos seis meses. Con entrenamiento de 0%, el resultado se calcula de punta a punta. Si el rango no reúne las condiciones mínimas, no se presenta una duración de prueba ficticia.
+El encabezado RESULTADOS muestra el intervalo efectivo en formato día/mes/año y su duración en años, calculada con los días reales entre los cierres extremos. Las cuatro métricas (Retorno, Riesgo, Eficiencia y Máx. caída) comparten exactamente el mismo ancho de columna. El texto contextual identifica la «Evaluación fuera de muestra» cuando el rango permite separar una muestra de entrenamiento de al menos dos años y una prueba de al menos seis meses. La duración total del período ya aparece en el encabezado, por lo que no se repite la cantidad de años de la prueba. Con entrenamiento de 0%, el resultado se calcula de punta a punta. Si el rango no reúne las condiciones mínimas, no se presenta una evaluación externa ficticia.
 
 Los diferenciales entre las series elegidas se expresan en porcentajes enteros en los tooltips. Se elimina la antigua área de «Brecha relativa» del gráfico: el diferencial patrimonial ya está disponible en las interacciones y no necesita un segundo trazado de área que compita con la evolución base 100.
 
