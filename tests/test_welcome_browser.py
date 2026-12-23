@@ -235,6 +235,11 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
+    def capture_visual(self, page, name):
+        captures = ROOT / "artifacts" / "visual"
+        captures.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(captures / f"{name}.png"), animations="disabled")
+
     def test_sonido_se_precarga_en_silencio_y_suena_en_guino_sin_click(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
@@ -577,6 +582,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertIn("Actual:", metricas["hovertemplate"])
                 self.assertIn("Anterior:", metricas["hovertemplate"])
                 self.assertEqual(metricas["background"], "#0E0B14")
+                self.capture_visual(page,f"sankey-{width}x{height}")
 
     def test_selectores_cartera_integran_porcentaje_y_colores_sin_desbordamiento_en_14_y_22(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
@@ -658,7 +664,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
-        context,page=self.new_page(freeze_auto=True)
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?.data?.[0]?.type==='pie'",timeout=15000)
@@ -678,6 +684,30 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
         self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F1ECF6")
+        for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
+            with self.subTest(pantalla=label):
+                page.set_viewport_size({"width":width,"height":height})
+                page.wait_for_timeout(350)
+                medidas=page.evaluate("""() => {
+                    const root=document.documentElement,chart=document.getElementById('g3');
+                    const r=chart.getBoundingClientRect(),layout=chart._fullLayout;
+                    return {
+                        viewport:{width:root.clientWidth,height:root.clientHeight},
+                        document:{width:root.scrollWidth,height:root.scrollHeight},
+                        chart:{width:r.width,height:r.height,top:r.top,bottom:r.bottom},
+                        tickAngle:layout?.xaxis?.tickangle,
+                        labels:chart.querySelectorAll('.xtick text').length,
+                        categories:chart._fullData?.[0]?.x?.length||0
+                    };
+                }""")
+                self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
+                self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
+                self.assertGreater(medidas["chart"]["width"],600,medidas)
+                self.assertGreater(medidas["chart"]["height"],200,medidas)
+                self.assertEqual(medidas["tickAngle"],-90,medidas)
+                self.assertGreaterEqual(medidas["labels"],6,medidas)
+                self.assertGreaterEqual(medidas["categories"],6,medidas)
+                self.capture_visual(page,f"cartera-sector-{width}x{height}")
 
 
     def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
@@ -1836,6 +1866,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     self.assertGreaterEqual(medidas[key],10.5,(key,medidas))
                 self.assertGreaterEqual(medidas["xDomain"][1]-medidas["xDomain"][0],0.85,medidas)
                 self.assertEqual(medidas["axisPositions"],[0.88,0.94,0.995],medidas)
+                self.capture_visual(page,f"ganancias-{width}x{height}")
 
     def test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
@@ -2571,6 +2602,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreater(medidas["diffChart"]["height"], 120, medidas)
                 self.assertIsNotNone(medidas["table"], medidas)
                 self.assertGreater(medidas["table"]["width"], 500, medidas)
+                self.capture_visual(page,f"volatilidad-{width}x{height}")
 
     def test_comparativa_flechas_entrenamiento_respetan_pasos_y_limites(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
