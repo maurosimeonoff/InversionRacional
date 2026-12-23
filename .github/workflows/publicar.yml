@@ -6,6 +6,8 @@ on:
     paths:
       - actualizar.py
       - tests/**
+      - scripts/**
+      - docs/ARQUITECTURA_MODULARIZACION.md
       - requirements-ci.txt
       - data/buffett_*.json
       - data/sp500_*.csv
@@ -70,6 +72,12 @@ jobs:
       - run: pip install -q -r requirements-ci.txt
       - name: Limpiar artefactos previos
         run: git checkout -- docs data
+      - name: Inventario AST del monolito
+        run: |
+          python scripts/inventario_actualizar.py \
+            --source actualizar.py \
+            --json artifacts/arquitectura/actualizar_ast.json \
+            --markdown artifacts/arquitectura/actualizar_ast.md
       - name: Pruebas unitarias
         run: python -m unittest discover -s tests -p "test_[!w]*.py"
       - name: Generar sitio antes de las pruebas de navegador
@@ -116,6 +124,7 @@ jobs:
             docs/buffett_citas.json
             docs/ganancias_sp500_auditoria.csv
             artifacts/visual/**
+            artifacts/arquitectura/**
             data/sp500_forward_eps_full.csv
             data/sp500_forward_eps_integrado.csv
             data/sp500_price_monthly.csv
