@@ -4,9 +4,9 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## Estado de CI y publicación
 
-- [x] Corregido el gráfico de diferenciales VIX: diez valores y diez etiquetas `D1…D10`, con prueba de navegador que comprueba cantidad y etiquetas. `publicar.yml #2039` pasó pruebas unitarias, generación y navegador rápido; también finalizó correctamente el job «Publicar en GitHub Pages». Pages #2612 fue exitoso.
+- [x] PR #122 reemplaza los diez deciles por cinco bloques descriptivos de VIX y corrige el eje logarítmico secundario del S&P 500. `publicar.yml #2190` pasó pruebas unitarias, generación y smoke de navegador; incluye capturas responsive 1280 × 680 y 1920 × 1080, revisadas visualmente. La publicación Pages queda pendiente de integrar el PR.
 - [x] CI responsive de Volatilidad en 1280 × 680 y 1920 × 1080: PR #97, ejecución #2078; pruebas unitarias, generación, smoke y publicación Pages exitosos.
-- [x] Inspección visual de Volatilidad en 1280 × 680 y 1920 × 1080: el panel completo cabe y no hay scroll general. Queda un defecto localizado pendiente: las etiquetas de la escala logarítmica secundaria del S&P 500 se comprimen en el eje derecho; corregir en un PR separado.
+- [x] Revisión visual del diseño actualizado de Volatilidad en ambas resoluciones: tabla completa sin desbordamiento horizontal, panel sin scroll general y eje secundario con ticks discretos 250, 500, 1.000, 2.000, 4.000 y 7.000. CI #2190 verificó geometría y capturas. Falta comprobar el resultado ya publicado en Pages.
 
 - [x] PR #116 integrado por squash en `a9153d6`: permite exactamente una fila adicional de `USD Pending Dividends` (`USDPDV`, `Currency`) solo si el peso derivado y el oficial son inferiores a 0.005 puntos porcentuales y las 105 filas visibles concilian 1:1. CI #2173 pasó unitarias, generación y smoke de navegador. La excepción queda protegida por validaciones estrictas; no reescala posiciones ni sustituye fuentes.
 - [ ] Ejecutar una actualización real cuando Invesco exponga una captura vigente y consistente; auditar el payload y Pages. La última fuente QQQ disponible durante la validación siguió sin conciliarse, por lo que se conserva la caché validada anterior.
@@ -49,14 +49,14 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Serie única de VIX de Cboe; histórico completo y conciliación por fecha.
 - [x] Muestra común VIX/S&P 500, denominadores y limitaciones documentados.
 - [x] Umbral editable y estado «VIX actual»; condiciones Mayor/Menor.
-- [ ] Reemplazar deciles por bloques mutuamente excluyentes y exhaustivos: Histórico total (100%), VIX <20, 20–30, 30–40, 40–50 y ≥50. Agrupar toda la cola ≥50 para evitar bandas de casos insignificantes; cada observación debe contarse una sola vez.
-- [ ] Mostrar casos y porcentaje acumulado de muestra. Los umbrales acumulados de estrés ≥20, ≥30, ≥40 y ≥50 se obtienen agregando los bloques correspondientes, sin doble conteo; conservar <20 como referencia de baja volatilidad.
-- [ ] Mantener la condición dinámica «VIX actual» (Mayor/Menor al nivel actual).
-- [ ] Agregar horizontes cortos 1 día, 1 semana, 1 mes, 3 meses y 6 meses, conservando los horizontes anuales existentes (1, 2, 3, 4, 5 y 10 años).
-- [ ] Agrupar todos los horizontes bajo el encabezado «Diferencia frente a la media histórica», comparando cada horizonte contra su propia media histórica y explicitando muestras/denominadores.
-- [ ] Reemplazar D1–D10 en el gráfico de diferenciales por nombres de bloques de VIX.
-- [ ] Corregir los ticks/etiquetas del eje secundario logarítmico del S&P 500: saltos discretos, legibles y económicamente significativos, sin valores extraños ni solapamientos.
-- [ ] Validar límites 20/30/40/50, exhaustividad, no solapamiento, acumulados, horizontes, datos faltantes y muestras insuficientes; verificar en 1280 × 680 y 1920 × 1080, CI, generación y Pages.
+- [x] Sustituir la clasificación por cinco bloques mutuamente excluyentes y exhaustivos: VIX ≤20, 20<VIX≤30, 30<VIX≤40, 40<VIX≤50 y VIX>50. Histórico total en fila separada; cada observación pertenece a un único bloque.
+- [x] Mostrar casos, participación de cada bloque y porcentaje acumulado de muestra; agregar filas de estrés ≥20, ≥30, ≥40 y ≥50, calculadas desde los bloques sin doble conteo.
+- [x] Mantener la condición dinámica «VIX actual» y las filas Mayor/Menor frente al umbral editable.
+- [x] Incorporar horizontes de 1 día, 1 semana, 1 mes, 3 meses y 6 meses, conservando 1, 2, 3, 4, 5 y 10 años.
+- [x] Agrupar los horizontes bajo «Diferencia frente a la media histórica»; cada celda compara el retorno medio del bloque con la media del mismo horizonte e informa los casos completos (n).
+- [x] Representar en el gráfico cinco barras con etiquetas de bloques VIX (≤20, 20–30, 30–40, 40–50 y >50), en lugar de etiquetas ordinales.
+- [x] Definir ticks discretos para el eje logarítmico secundario del S&P 500: 250, 500, 1.000, 2.000, 4.000 y 7.000.
+- [x] Validar límites 20/30/40/50, exhaustividad, no solapamiento, acumulados, horizontes, denominadores y datos faltantes; CI #2190 pasó unitarias, generación y smoke, con pruebas responsive y capturas 1280 × 680 / 1920 × 1080. [ ] Integrar y comprobar la publicación Pages antes de cerrar el issue.
 
 ## 6. Privados
 
@@ -86,7 +86,7 @@ Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentac
 
 PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #115 se integró por squash en 061da5d; CI #2156 pasó unitarias, generación y 20 pruebas de navegador. Pages #2660 finalizó correctamente.
 - PR #101 se cerró sin integrar; la evidencia visual se retomó y completó en PR #115. Ocho capturas PNG de Cartera/Sector, Ganancias, Sankey y Volatilidad en 1280 × 680 y 1920 × 1080 fueron revisadas. Solo queda el eje logarítmico derecho de Volatilidad.
-- Siguen pendientes: conciliación segura de la fila QQQ 106 (PR #116); legibilidad del eje secundario de Volatilidad; inclusión de RSP en Comparativa; reproducción audible automática real sin gesto previo (sujeta a la política del navegador).
+- Siguen pendientes: actualización productiva de QQQ solo con captura oficial conciliada; inclusión de RSP en Comparativa; comprobación real de autoplay audible sin gesto previo (sujeta a la política del navegador). La geometría y el eje de Volatilidad se corrigieron y validaron en PR #122.
 
 
 ## Verificación acumulada de cambios
@@ -119,6 +119,6 @@ PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #
 ## Trabajo en curso — 23/12/2026 (continuación)
 
 - PR #116 integrado por squash en `a9153d6`; CI #2173 exitoso. Falta una actualización productiva con fuente fresca y conciliación real de QQQ; no se publicó la caché antigua como si fuese reciente.
-- PR #122 abierto sobre issue #120: implementación de cinco bloques VIX y horizontes cortos. En `fb9bc53` se corrigieron las dos aserciones heredadas, se agregó el control de acumulado 100% y se actualizó la referencia a PR #116 integrado; repetir CI sobre el SHA final.
-- Issue #108: iniciada Etapa 1 con el analizador AST/symtable, pruebas de fixtures y artefacto JSON/Markdown en CI. No se extraen módulos hasta revisar el inventario y fijar una línea base funcional reproducible.
+- PR #122 abierto sobre issue #120. El commit `e50bc519` corrige el desbordamiento de 42 px de la tabla en 1280 × 680 mediante un `colgroup` de 16 columnas; CI #2190 pasó pruebas unitarias, generación y smoke responsive en 1280 × 680 y 1920 × 1080. Las capturas de ambas resoluciones fueron inspeccionadas. Pages queda pendiente de la integración.
+- Issue #108: Etapa 1 integrada; artefacto AST del SHA `0790e4b` revisado (13.182 líneas, 259 símbolos, 239 bindings globales, 612 dependencias, 147 ámbitos, cuatro usos residuales de `globals()`). CI #2170 pasó unitarias, generación, smoke y Pages; la suite completa se omitió y no se registró una actualización productiva. Línea base funcional completa sigue pendiente. Primera candidata de extracción: `fmt_mil_millones`, sin dependencias detectadas. No comenzar hasta integrar PR #122 y resolver otros cambios de `actualizar.py`.
 - PR #115 publicado en Pages #2660 a partir de 061da5d. No editar manualmente los artefactos generados.
