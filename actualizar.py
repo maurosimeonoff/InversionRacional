@@ -638,6 +638,92 @@ def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
     )
 
 
+def _clave_empresa_qqq(valor, sufijos_legales=False):
+    clave = nk(valor)
+    if sufijos_legales:
+        for sufijo in ("incorporated", "corporation", "limited", "company", "inc", "corp", "ltd", "plc"):
+            if clave.endswith(sufijo) and len(clave) - len(sufijo) >= 4:
+                clave = clave[:-len(sufijo)]
+                break
+    return clave
+
+
+def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
+    """Completa identificadores de All Holdings solo con correspondencias unívocas de la API oficial del mismo corte."""
+    if not isinstance(tabla_visible, pd.DataFrame) or not isinstance(tabla_api, pd.DataFrame):
+        raise RuntimeError("QQQ: faltan tablas oficiales para conciliar identificadores.")
+    requeridas = {"Ticker", "Empresa", "Tipo", "Weight"}
+    if not requeridas.issubset(tabla_visible.columns) or not requeridas.issubset(tabla_api.columns):
+        raise RuntimeError("QQQ: las tablas web/API no comparten las columnas normalizadas.")
+    if len(tabla_visible) != len(tabla_api):
+        raise RuntimeError(
+            f"QQQ: no se concilian metadatos de All Holdings: {len(tabla_visible)} filas visibles "
+            f"frente a {len(tabla_api)} de API."
+        )
+
+    api = tabla_api.copy()
+    api["Ticker"] = api["Ticker"].fillna("").astype(str).str.strip().str.upper()
+    api["Empresa"] = api["Empresa"].fillna("").astype(str).str.strip()
+    api["Tipo"] = api["Tipo"].fillna("").astype(str).str.strip()
+    indices_exactos, indices_legales = {}, {}
+    for indice, fila in api.iterrows():
+        nombre = fila["Empresa"]
+        if not nombre:
+            continue
+        exacta = _clave_empresa_qqq(nombre)
+        legal = _clave_empresa_qqq(nombre, sufijos_legales=True)
+        indices_exactos.setdefault(exacta, []).append(indice)
+        indices_legales.setdefault(legal, []).append(indice)
+
+    salida = tabla_visible.copy()
+    salida["Ticker"] = salida["Ticker"].fillna("").astype(str).str.strip()
+    salida["Empresa"] = salida["Empresa"].fillna("").astype(str).str.strip()
+    salida["Tipo"] = salida["Tipo"].fillna("").astype(str).str.strip()
+    usados, conciliadas, faltantes = set(), 0, []
+    for indice, fila in salida.iterrows():
+        nombre = fila["Empresa"]
+        clave = _clave_empresa_qqq(nombre)
+        candidatos = indices_exactos.get(clave, []) if clave else []
+        if not candidatos and clave:
+            candidatos = indices_legales.get(
+                _clave_empresa_qqq(nombre, sufijos_legales=True), []
+            )
+        candidatos = [i for i in candidatos if i not in usados]
+        if len(candidatos) != 1:
+            faltantes.append(nombre or f"fila {indice}")
+            continue
+        origen = api.loc[candidatos[0]]
+        ticker_api, tipo_api = origen["Ticker"], origen["Tipo"]
+        ticker_visible, tipo_visible = fila["Ticker"], fila["Tipo"]
+        if ticker_visible and ticker_api and ticker_visible.upper() != ticker_api:
+            faltantes.append(f"{nombre}: ticker visible {ticker_visible} ≠ API {ticker_api}")
+            continue
+        if tipo_visible and tipo_api and nk(tipo_visible) != nk(tipo_api):
+            # Tipos diferentes no se sobrescriben ni se convierten por aproximación.
+            faltantes.append(f"{nombre}: tipo visible {tipo_visible} ≠ API {tipo_api}")
+            continue
+        if not ticker_visible:
+            salida.at[indice, "Ticker"] = ticker_api
+        if not tipo_visible:
+            salida.at[indice, "Tipo"] = tipo_api
+        if not salida.at[indice, "Ticker"] or not salida.at[indice, "Tipo"]:
+            faltantes.append(f"{nombre}: la API no aporta ticker y tipo completos")
+            continue
+        usados.add(candidatos[0])
+        conciliadas += 1
+
+    if faltantes or conciliadas != len(salida) or len(usados) != len(api):
+        raise RuntimeError(
+            f"QQQ: conciliación estricta de All Holdings/API incompleta "
+            f"({conciliadas}/{len(salida)}); ejemplos no conciliados={faltantes[:8]}."
+        )
+    salida["Weight"] = tabla_visible["Weight"].to_numpy(copy=True)
+    salida.attrs.update(tabla_visible.attrs)
+    salida.attrs["metadatos_api_mismo_corte"] = True
+    salida.attrs["filas_metadatos_conciliadas"] = conciliadas
+    return salida
+
+
 async def qqq_web(nav):
     """Lee la fecha y las posiciones de All Holdings en la propia página oficial de Invesco."""
     ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
@@ -1167,6 +1253,23 @@ async def qqq_total(nav, loop):
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
         fecha_web, tabla_web, _ = web
+        # La tabla visible aporta pesos y fecha. La API del mismo corte puede
+        # completar ticker/tipo si la tabla HTML omitió esos identificadores.
+        # Solo se acepta una conciliación 1:1 por nombre, sin alterar Weight.
+        api_mismo_corte = next(
+            (x for x in validos if x[2] == "API oficial directa" and x[0] == fecha_web),
+            None,
+        )
+        if (
+            api_mismo_corte
+            and hasattr(tabla_web, "attrs")
+            and tabla_web.attrs.get("tabla_visible_invesco") is True
+        ):
+            tabla_web = reconciliar_metadatos_qqq_visible(tabla_web, api_mismo_corte[1])
+            validos = [
+                (dia, tabla_web if nombre == "All Holdings · web oficial" else tabla, nombre)
+                for dia, tabla, nombre in validos
+            ]
         fecha_visible_web = tabla_web.attrs.get("fecha_web") if hasattr(tabla_web, "attrs") else None
         fecha_api_web = tabla_web.attrs.get("fecha_api") if hasattr(tabla_web, "attrs") else None
         if not fecha_visible_web:
