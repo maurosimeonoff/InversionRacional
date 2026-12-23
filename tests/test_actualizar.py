@@ -4077,7 +4077,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         with open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8") as archivo:
             workflow = archivo.read()
         self.assertIn('cron: "45 18 * * *"', workflow)
-        self.assertIn('cron: "0 1 * * *"', workflow)
+        self.assertIn('cron: "7 1 * * *"', workflow)
         self.assertIn('cron: "30 7 * * *"', workflow)
         for cron_anterior in ('15 5 * * *', '45 5 * * *', '15 6 * * *', '45 6 * * *'):
             self.assertNotIn(f'cron: "{cron_anterior}"', workflow)
