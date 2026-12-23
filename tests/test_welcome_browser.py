@@ -2550,6 +2550,8 @@ class TestWelcomeBrowser(unittest.TestCase):
             const grupos=filas.filter(r=>r.classList.contains('vol-row-band'));
             const casos=grupos.reduce((s,r)=>s+Number((r.cells[2]?.textContent||'0').replace(/,/g,'')),0);
             const bordeUI={rangos:[...document.querySelectorAll('#volMainTable tbody tr.vol-row-band')].map(r=>r.cells[1]?.textContent.trim()),conteos:[...document.querySelectorAll('#volMainTable tbody tr.vol-row-band')].map(r=>Number((r.cells[2]?.textContent||'0').replace(/,/g,'')))};
+            const tablaWrap=document.querySelector('#p8 .vol-table-scroll');
+            const tablaMedida={visible:tablaWrap?.clientWidth||0,scroll:tablaWrap?.scrollWidth||0,ancho:document.getElementById('volMainTable').getBoundingClientRect().width};
             const barras=document.getElementById('volDiffChart')._fullData?.[0];
             const vix=document.getElementById('volChart')._fullLayout,diff=document.getElementById('volDiffChart')._fullLayout;
             const fuentesEjes=[vix?.xaxis?.tickfont?.size,vix?.yaxis?.tickfont?.size,vix?.yaxis2?.tickfont?.size,
@@ -2578,7 +2580,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 }:null,
                 estres:estres.map(r=>({nombre:r.cells[0]?.textContent.trim(),casos:Number((r.cells[2]?.textContent||'0').replace(/,/g,'')),share:r.cells[3]?.textContent.trim()})),
                 condiciones:condiciones.map(r=>r.cells[0]?.textContent.trim()),
-                bordes:bordeUI,ejePrecio,
+                bordes:bordeUI,tablaMedida,ejePrecio,
                 barras:barras?.x?.length||0,barrasEtiquetas:barras?.x||[],
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height,
@@ -2620,6 +2622,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["ejePrecio"]["valores"],[250,500,1000,2000,4000,7000],datos)
         self.assertEqual(datos["ejePrecio"]["textos"],["250","500","1.000","2.000","4.000","7.000"],datos)
         self.assertLessEqual(datos["overflow"],1,datos)
+        self.assertLessEqual(datos["tablaMedida"]["scroll"],datos["tablaMedida"]["visible"]+1,datos)
+        self.assertLessEqual(datos["tablaMedida"]["ancho"],datos["tablaMedida"]["visible"]+1,datos)
         self.assertGreaterEqual(datos["alturaGrafico"],175,datos)
         self.assertIn(f"{datos['valor']:.2f}",page.locator("#volLatest").inner_text())
 
