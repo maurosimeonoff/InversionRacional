@@ -60,7 +60,7 @@ if __name__ == "__main__":
 
         self.assertEqual(
             [(item["call"], item["line"]) for item in inventory["top_level_calls"]],
-            [("inicializar", 4)],
+            [("inicializar", 3)],
         )
 
     def test_detecta_definiciones_duplicadas_y_rangos_de_lineas(self):
