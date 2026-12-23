@@ -809,8 +809,8 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
                     f"({tipo_referencia or 'vacío'} ≠ {tipo_especial})"
                 )
                 continue
-            if not salida.at[indice, "Tipo"]:
-                salida.at[indice, "Tipo"] = tipo_especial
+            # La etiqueta oficial define la categoría económica normalizada.
+            salida.at[indice, "Tipo"] = tipo_especial
 
         ticker_final = str(salida.at[indice, "Ticker"] or "").strip()
         tipo_final = str(salida.at[indice, "Tipo"] or "").strip()
