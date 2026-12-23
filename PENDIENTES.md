@@ -18,6 +18,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 2. Cartera
 
+- [ ] Sustituir el anillo de Sector por un mapa de áreas (treemap) con etiquetas y porcentajes; al entrar a una industria, mantener el mismo lenguaje visual. El anillo inicial Global se conserva y la transición automática Sector usa el desvanecimiento existente.
+
 - [x] Anillo inicial de Consolidado ampliado y centrado.
 - [x] Transición automática desde Global a Sector después de la bienvenida; la selección manual debe seguir cancelándola.
 - [x] Singular de Industria («1 empresa destacada»).
@@ -27,6 +29,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [ ] Revisar visualmente Sector publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas. PR #103 incorpora capturas PNG y amplía el panel Sector; pendiente CI y revisión de las capturas.
 
 ## 3. Comparativa
+
+- [ ] Igualar exactamente las cuatro columnas de métricas (Retorno, Riesgo, Eficiencia y Máx. caída); reducir las flechas del entrenamiento al tamaño de los controles de Cartera; retirar la duración duplicada de la prueba fuera de muestra y dejar una etiqueta breve y clara. Verificar que la línea punteada Base 100 sea visible y que el anillo Óptimo quede centrado.
 
 - [x] Centrar y dimensionar el anillo de distribución Óptima; igualar anchos de Retorno, Riesgo y Eficiencia (PR #95).
 - [x] Completar encabezado de RESULTADOS, rango temporal y duración de prueba fuera de muestra (PR #95).
@@ -60,6 +64,11 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Corregir altura y encuadre del Sankey en 14 y 22 pulgadas; PR #94, ejecución #2062, CI y Pages exitosos. La prueba valida geometría SVG, texto completo y ausencia de recorte en ambas resoluciones.
 - [x] Evitar recorte de nodos y mostrar «Seguros corporativos y otros» completo, conservando el nombre original en datos y tooltips; validado por PR #94 y CI #2062.
 - [x] Conservar contraste y estética oscura en el Sankey; cambio de presentación validado por PR #94 y publicación Pages #2062. Pendiente inspección visual de capturas.
+
+## Auditoría de fuentes y BRK — 23/12/2026
+
+- [ ] Actualización #175 y #176 falló en `proc_qqq`: Invesco publicó All Holdings fechado 21/12 con 105 filas y suma 100.01%, pero la clasificación asignó 100.01% a posiciones sin clasificar. Investigar cambio de esquema de `Tipo`/campos y corregir solo con evidencia de la tabla oficial; no relajar el umbral ni aceptar un mapeo ciego. State Street Daily y Fund Top Holdings siguen en 21/12 aunque el cierre de mercado llegó al 22/12; las seis rutas oficiales consultadas devolvieron 21/12. Confirmar si existe publicación oficial del 22/12 y si la fecha visible de la página madre se refiere al mismo conjunto de holdings.
+- [ ] Verificar cron real en `actualizar.yml`: el `main` consultado conserva 18:45, 00:15 y 07:30 Buenos Aires; no contiene una ejecución a la 01:00. La ejecución 01:00 local debe evaluarse según disponibilidad de fuentes y no sustituye los reintentos posteriores al cierre.
 
 ## Auditoría de fuentes y BRK — 22/12/2026
 
