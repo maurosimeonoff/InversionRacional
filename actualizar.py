@@ -5738,7 +5738,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .weight-head{gap:12px;align-items:center}
 #w #p1 .weight-head h3{font-size:18px!important;line-height:1.2}
 #w #p1 .weight-head p{font-size:13px!important;line-height:1.35}
-#w #p1 .weight-head-side{flex:0 0 248px;width:248px;max-width:100%;box-sizing:border-box}
+#w #p1 .weight-head-side{flex:0 0 248px;width:248px;max-width:calc(100% - 16px);margin-right:16px;box-sizing:border-box}
 #w #p1 .positions-control,#w #p1 .weight-head-side .coverage-control{
   grid-template-columns:78px 50px minmax(55px,1fr)!important;
   gap:6px!important;width:100%;min-width:0;box-sizing:border-box
