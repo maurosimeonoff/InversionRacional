@@ -688,8 +688,7 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             candidatos = indices_legales.get(
                 _clave_empresa_qqq(nombre, sufijos_legales=True), []
             )
-        candidatos = [i for i in candidatos if i not in usados]
-        if len(candidatos) != 1:
+        if len(candidatos) != 1 or candidatos[0] in usados:
             faltantes.append(nombre or f"fila {indice}")
             continue
         origen = api.loc[candidatos[0]]
@@ -698,8 +697,15 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         if ticker_visible and ticker_api and ticker_visible.upper() != ticker_api:
             faltantes.append(f"{nombre}: ticker visible {ticker_visible} ≠ API {ticker_api}")
             continue
-        if tipo_visible and tipo_api and nk(tipo_visible) != nk(tipo_api):
-            # Tipos diferentes no se sobrescriben ni se convierten por aproximación.
+        tipos_accion = {
+            "equity", "stock", "commonstock", "commonshares", "ordinaryshares",
+            "americandepositoryreceipt", "americandepositoryreceiptny",
+        }
+        tipos_compatibles = (
+            nk(tipo_visible) == nk(tipo_api)
+            or (nk(tipo_visible) in tipos_accion and nk(tipo_api) in tipos_accion)
+        )
+        if tipo_visible and tipo_api and not tipos_compatibles:
             faltantes.append(f"{nombre}: tipo visible {tipo_visible} ≠ API {tipo_api}")
             continue
         if not ticker_visible:
