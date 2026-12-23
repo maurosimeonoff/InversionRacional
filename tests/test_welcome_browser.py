@@ -2603,6 +2603,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["historico"]["frecuencia"],"100%",datos)
         self.assertEqual(datos["historico"]["acumulado"],"100%",datos)
         self.assertEqual(datos["acumulados"][-1],"100%",datos)
+        participacion_total=sum(float(x.replace("%","").replace(",","")) for x in datos["participaciones"])
+        acumulados=[float(x.replace("%","").replace(",","")) for x in datos["acumulados"]]
+        self.assertAlmostEqual(participacion_total,100,delta=2, msg=str(datos))
+        self.assertEqual(acumulados,sorted(acumulados),datos)
         self.assertEqual(len(datos["historico"]["medias"]),11,datos)
         self.assertEqual([x["nombre"] for x in datos["estres"]],["Estrés acumulado ≥ 20","Estrés acumulado ≥ 30","Estrés acumulado ≥ 40","Estrés acumulado ≥ 50"],datos)
         self.assertGreaterEqual(datos["estres"][0]["casos"],datos["estres"][1]["casos"],datos)
@@ -2618,7 +2622,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(datos["alturaGrafico"],175,datos)
         self.assertIn(f"{datos['valor']:.2f}",page.locator("#volLatest").inner_text())
 
+        page.locator("#volDiffHorizon").select_option("1")
+        page.wait_for_function("() => document.getElementById('volDiffTitle').textContent.includes('1 día')")
+        self.assertGreater(page.locator("#volMainTable .vol-horizon-active").count(),0)
         page.locator("#volDiffHorizon").select_option("1260")
+        page.wait_for_function("() => document.getElementById('volDiffTitle').textContent.includes('5 años')")
         self.assertEqual(page.locator("#volDiffHorizon").input_value(),"1260")
         self.assertGreater(page.locator("#volMainTable .vol-horizon-active").count(),0)
         page.locator("#volThreshold").fill("50")
