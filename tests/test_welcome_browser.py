@@ -445,8 +445,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                 x: r.left + z.l + z.w / 2,
                 y: r.top + z.t + z.h / 2
             };
+            const espacio=gd.parentElement.getBoundingClientRect();
+            const centroEspacio={x:espacio.left+espacio.width/2,y:espacio.top+espacio.height/2};
             return {
                 visible: !panel.hidden,
+                deltaEspacioX:Math.abs(centroDisponible.x-centroEspacio.x),
+                deltaEspacioY:Math.abs(centroDisponible.y-centroEspacio.y),
                 tipo: t.type,
                 labels: t.labels || [],
                 valores: t.values || [],
@@ -470,6 +474,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(datos["leyendaLateral"], datos)
         self.assertLessEqual(datos["deltaCentroX"], 1.0, datos)
         self.assertLessEqual(datos["deltaCentroY"], 1.0, datos)
+        self.assertLessEqual(datos["deltaEspacioX"], 3.0, datos)
+        self.assertLessEqual(datos["deltaEspacioY"], 3.0, datos)
         self.assertGreater(datos["anchoPanel"], 300, datos)
 
 
