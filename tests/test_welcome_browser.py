@@ -556,7 +556,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         const r=e.getBoundingClientRect();
                         return {text:e.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom};
                     });
-                    const longLabel=trace.node.label.find(x=>x==='Seguros corporativos y otros');
+                    const longLabel=trace.node.label.find(x=>x.startsWith('Seguros corporativos y otros · '));
                     const sourceLabel=trace.node.customdata.find(x=>x?.[0]==='Seguros, corporativo y otros');
                     const formatted=trace.node.label.filter(x=>x.includes('<br>')||x.includes('<b>')||x.includes('</b>'));
                     const outside=labels.filter(x=>
@@ -590,7 +590,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
                 self.assertEqual(metricas["overlaps"],[],metricas)
                 self.assertEqual(metricas["outside"], [], metricas)
-                self.assertEqual(metricas["longLabel"], "Seguros corporativos y otros", metricas)
+                self.assertTrue(metricas["longLabel"].startswith("Seguros corporativos y otros · "), metricas)
                 self.assertIn("Seguros corporativos y otros", [x["text"] for x in metricas["labels"]], metricas)
                 self.assertIsNotNone(metricas["sourceLabel"], metricas)
                 self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
@@ -703,8 +703,21 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
         self.assertGreaterEqual(datos["labelSize"],11)
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F1ECF6")
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F5F0FA")
+        page.evaluate("""() => {
+            const graph=document.getElementById('g3'),trace=graph._fullData[0];
+            const i=trace.labels.indexOf('Tecnología de la información');
+            if(i<0||!graph.__finClickAction)throw new Error('Sector no seleccionable');
+            graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
+        }""")
+        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.uid==='cartera-industrias'",timeout=5000)
+        page.evaluate("""() => {
+            const graph=document.getElementById('g3'),trace=graph._fullData[0],i=trace.labels.findIndex(x=>x!=='Resto');
+            if(i<0||!graph.__finClickAction)throw new Error('Industria no seleccionable');
+            graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
+        }""")
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
         for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
             with self.subTest(pantalla=label):
                 page.set_viewport_size({"width":width,"height":height})
@@ -745,7 +758,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.capture_visual(page,f"cartera-sector-{width}x{height}")
 
 
-    def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
+    def test_consolidado_global_anillo_sector_industria_treemap(self):
         context,page=self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
