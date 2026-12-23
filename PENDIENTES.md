@@ -40,6 +40,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 4. Ganancias
 
+- [ ] Revisar el ancho útil de Ganancias en 1280 × 680: aprovechar el margen derecho sin reducir la tipografía ni recortar el eje; conservar el diseño validado de #100 y añadir evidencia de navegador.
+
 - [x] Homologar tipografía con Cartera y ampliar el área útil del gráfico, con validación en 1280 × 680 y 1920 × 1080; PR #100, ejecución #2082, CI y Pages exitosos.
 - [x] En Variación del precio de N semanas, mostrar el valor actual real y usarlo como referencia horizontal punteada con color según signo; PR #93, ejecución #2060, CI y Pages exitosos.
 - [x] Retirar temporalmente el botón y panel del optimizador y las métricas auxiliares; conservar históricos, medianas y señales manuales (PR #96).
@@ -76,6 +78,10 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Balance oficial de Berkshire (10-Q al 30/09/2026) conciliado: Insurance and Other US$36.034B + T-Bills de corto plazo US$336.735B + caja de Rail US$4.666B = bruto US$377.435B. Las compras de T-Bills pendientes (US$20.489B) se descuentan del neto; Privados usa US$352.280B (Insurance and Other + T-Bills − compras pendientes, excluyendo Rail). La nota del 10-Q identifica US$7.1B de T-Bills de vencimiento original de hasta tres meses incluidos dentro de equivalentes de efectivo; no se suman otra vez a la partida separada de inversiones en T-Bills.
 - [x] Capitalización de BRK conciliada al cierre del 21/12/2026: CNBC US$1,228,341,022,730 frente a acciones Clase A+B × cierres por US$1,228,341,009,020.52. Acciones del 10-Q al 28/10/2026: 480,476 Clase A y 1,403,805,594 Clase B.
 - [ ] QQQ sigue pendiente de actualización efectiva. La ejecución #174 no obtuvo fecha visible ni una tabla completa de All Holdings; el corte 20/12 que figura en un fixture de prueba no corresponde a la captura real de producción. La página oficial revisada el 22/12 presenta «Unable to load data» y fecha vacía. Reintentar solo cuando Invesco vuelva a exponer una tabla íntegra y fechada; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
+
+## Pendiente transversal de espaciado
+
+- [ ] Auditar la separación real entre tarjetas, etiquetas, controles y títulos en las seis pantallas. La retícula base de 12 px ya existe, pero hay overrides por pantalla que pueden contradecirla; normalizar sin aumentar el scroll general y validar 1280 × 680 y 1920 × 1080.
 
 ## Regla de cierre
 
