@@ -99,7 +99,7 @@ PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerr
 
 ## Auditoría de Actions — 23/12/2026
 
-- [ ] `actualizar.yml` #175 (run `51221652542`) falló en «Generar página» después de completar checkout, Python, dependencias y gate; no se ejecutaron validación de artefactos ni publicación. No reintentar la captura de datos hasta identificar la causa raíz en el log completo.
+- [x] `actualizar.yml` #175 (run `51221652542`): causa raíz identificada en el log completo. La captura oficial de QQQ obtuvo 105 filas y 100.0100% al 21/12, pero `proc_qqq` no reconoció el esquema/metadatos y clasificó el 100.01% como desconocido; el mismo error se repitió en ambos intentos. PR #106 corrigió la conciliación estricta de metadatos del mismo corte y quedó integrado en `6121280`, CI #2130 exitoso. No se reintentó la actualización productiva ni se publicaron datos nuevos.
 - [ ] El payload publicado no acredita una actualización al 23/12. SPY: NAV/AUM/precio al 22/12, pero holdings oficiales fechados 21/12. QQQ: última tabla completa oficial observada 21/12, 105 filas y suma visible 100.01%; no hay nuevo corte al 23/12. BRK: 13F y balance al 30/09, Japón al 22/12 y capitalización al 21/12. Mantener explícitas las fechas por fuente, sin trasladar la fecha de una serie a otra.
 - [x] PR #109, arquitectura modular de `actualizar.py`, integrado por squash en `ab271b0`; diseño aprobado y migración real aún pendiente de etapas posteriores a estabilizar los PR que modifican `actualizar.py`.
 - [x] PR #106 integrado por squash en `6121280`; CI #2130 pasó unitarias, generación y smoke de navegador. La prueba valida conciliación 1:1 de metadatos QQQ del mismo corte, sin reescalar pesos ni relajar controles.
