@@ -5454,8 +5454,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   flex:1 1 0;height:100%;width:100%;min-width:0;min-height:0;
 }
 #w #p2 #optWeightDonut{
-  display:block;width:100%;height:100%;min-width:0;min-height:0;
-  margin:0 auto;
+  display:block;position:relative;top:0;align-self:stretch;width:100%;height:100%!important;min-width:0;min-height:0;
+  margin:0 auto;transform:none;
 }
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
@@ -8043,7 +8043,7 @@ function drawC(){
   }).then(estado=>{
     if(version!==chartRenderVersion)return;
     // La recuperación del gráfico es un detalle interno; no se agrega texto al panel.
-    try{Plotly.Plots.resize('cch')}catch(e){}
+    try{Plotly.Plots.resize('cch');if(Array.isArray(lay.shapes))Plotly.relayout('cch',{shapes:lay.shapes})}catch(e){}
     busy=false;
     if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
       if(busy)return;
@@ -8335,7 +8335,7 @@ function renderBrkFinanzas(){
   const cd=values.map((v,i)=>[fullLabels[i],variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
-    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F4EFF8'},
+    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?9:10,color:'#F4EFF8'},
       node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:12,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
         hovertemplate:'<b>%{customdata[0]}</b><br>Variación interanual: <b>%{customdata[1]}</b><extra></extra>'},
       link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
