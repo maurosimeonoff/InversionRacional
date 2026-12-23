@@ -786,7 +786,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(datos["labelSize"],11)
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F5F0FA")
+        self.assertTrue(page.evaluate("() => { const c=document.getElementById('g3').data[0].textfont.color; return Array.isArray(c) && c.length>0 && c.every(x=>['#171321','#FFFFFF'].includes(x)); }"))
         page.evaluate("""() => {
             const graph=document.getElementById('g3'),trace=graph._fullData[0];
             const i=trace.labels.indexOf('Tecnología de la información');
