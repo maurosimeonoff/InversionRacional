@@ -649,47 +649,48 @@ def _clave_empresa_qqq(valor, sufijos_legales=False):
 
 
 def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
-    """Completa identificadores ausentes de All Holdings con la API oficial del mismo corte."""
+    """Concilia All Holdings con la API del mismo corte sin perder ni reponderar posiciones."""
     if not isinstance(tabla_visible, pd.DataFrame) or not isinstance(tabla_api, pd.DataFrame):
         raise RuntimeError("QQQ: faltan tablas oficiales para conciliar identificadores.")
     requeridas = {"Ticker", "Empresa", "Tipo", "Weight"}
     if not requeridas.issubset(tabla_visible.columns) or not requeridas.issubset(tabla_api.columns):
         raise RuntimeError("QQQ: las tablas web/API no comparten las columnas normalizadas.")
-    if len(tabla_visible) != len(tabla_api):
-        raise RuntimeError(
-            f"QQQ: no se concilian metadatos de All Holdings: {len(tabla_visible)} filas visibles "
-            f"frente a {len(tabla_api)} de API."
-        )
 
     api = tabla_api.copy()
-    api["Ticker"] = api["Ticker"].fillna("").astype(str).str.strip().str.upper()
-    api["Empresa"] = api["Empresa"].fillna("").astype(str).str.strip()
-    api["Tipo"] = api["Tipo"].fillna("").astype(str).str.strip()
+    visible = tabla_visible.copy()
+    for tabla in (api, visible):
+        for columna in ("Ticker", "Empresa", "Tipo"):
+            tabla[columna] = tabla[columna].fillna("").astype(str).str.strip()
+    api["Ticker"] = api["Ticker"].str.upper()
+
     por_ticker, por_nombre, por_nombre_legal = {}, {}, {}
     for indice, fila in api.iterrows():
-        ticker = fila["Ticker"]
-        nombre = fila["Empresa"]
+        ticker, nombre = fila["Ticker"], fila["Empresa"]
         if ticker:
             por_ticker.setdefault(ticker, []).append(indice)
         if nombre:
             por_nombre.setdefault(_clave_empresa_qqq(nombre), []).append(indice)
-            por_nombre_legal.setdefault(_clave_empresa_qqq(nombre, sufijos_legales=True), []).append(indice)
+            por_nombre_legal.setdefault(
+                _clave_empresa_qqq(nombre, sufijos_legales=True), []
+            ).append(indice)
 
-    salida = tabla_visible.copy()
-    salida["Ticker"] = salida["Ticker"].fillna("").astype(str).str.strip()
-    salida["Empresa"] = salida["Empresa"].fillna("").astype(str).str.strip()
-    salida["Tipo"] = salida["Tipo"].fillna("").astype(str).str.strip()
-    usados, conciliadas, faltantes = set(), 0, []
+    salida = visible.copy()
+    usados, faltantes = set(), []
+    pesos_visibles_por_api = {}
     tipos_accion = {
         "equity", "stock", "commonstock", "commonshares", "ordinaryshares",
         "americandepositoryreceipt", "americandepositoryreceiptny",
     }
-    for indice, fila in salida.iterrows():
-        ticker_visible, tipo_visible, nombre = fila["Ticker"], fila["Tipo"], fila["Empresa"]
-        necesita_ticker, necesita_tipo = not ticker_visible, not tipo_visible
-        if not necesita_ticker and not necesita_tipo:
-            continue
+    conciliadas = 0
+    peso_visible = pd.to_numeric(visible["Weight"], errors="coerce")
+    peso_api = pd.to_numeric(api["Weight"], errors="coerce")
+    if peso_visible.isna().any() or peso_api.isna().any():
+        raise RuntimeError("QQQ: no se pueden conciliar pesos visibles/API no numéricos.")
 
+    for indice, fila in visible.iterrows():
+        ticker_visible, tipo_visible, nombre = (
+            fila["Ticker"], fila["Tipo"], fila["Empresa"]
+        )
         clave = _clave_empresa_qqq(nombre)
         if ticker_visible:
             candidatos = por_ticker.get(ticker_visible.upper(), [])
@@ -699,54 +700,134 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
                 candidatos = por_nombre_legal.get(
                     _clave_empresa_qqq(nombre, sufijos_legales=True), []
                 )
-        if len(candidatos) != 1 or candidatos[0] in usados:
-            faltantes.append(nombre or f"fila {indice}")
+        candidatos = [c for c in candidatos if c not in usados]
+        if len(candidatos) != 1:
+            faltantes.append(
+                f"{nombre or ticker_visible or f'fila {indice}'}: "
+                f"coincidencias API={len(candidatos)}"
+            )
             continue
 
-        origen = api.loc[candidatos[0]]
-        ticker_api, tipo_api, nombre_api = origen["Ticker"], origen["Tipo"], origen["Empresa"]
+        indice_api = candidatos[0]
+        origen = api.loc[indice_api]
+        ticker_api, tipo_api, nombre_api = (
+            origen["Ticker"], origen["Tipo"], origen["Empresa"]
+        )
         if nombre and nombre_api:
-            nombre_coincide = _clave_empresa_qqq(nombre) == _clave_empresa_qqq(nombre_api)
-            if not nombre_coincide:
-                nombre_coincide = (
+            coincide = _clave_empresa_qqq(nombre) == _clave_empresa_qqq(nombre_api)
+            if not coincide:
+                coincide = (
                     _clave_empresa_qqq(nombre, sufijos_legales=True)
                     == _clave_empresa_qqq(nombre_api, sufijos_legales=True)
                 )
-            if not nombre_coincide:
-                faltantes.append(f"{nombre}: nombre no coincide con la API ({nombre_api})")
+            if not coincide:
+                faltantes.append(
+                    f"{nombre}: nombre no coincide con la API ({nombre_api})"
+                )
                 continue
         if ticker_visible and ticker_api and ticker_visible.upper() != ticker_api:
-            faltantes.append(f"{nombre}: ticker visible {ticker_visible} ≠ API {ticker_api}")
+            faltantes.append(
+                f"{nombre}: ticker visible {ticker_visible} ≠ API {ticker_api}"
+            )
             continue
         tipo_compatible = (
-            nk(tipo_visible) == nk(tipo_api)
+            not tipo_visible
+            or not tipo_api
+            or nk(tipo_visible) == nk(tipo_api)
             or (nk(tipo_visible) in tipos_accion and nk(tipo_api) in tipos_accion)
         )
-        if tipo_visible and tipo_api and not tipo_compatible:
-            faltantes.append(f"{nombre}: tipo visible {tipo_visible} ≠ API {tipo_api}")
+        if not tipo_compatible:
+            faltantes.append(
+                f"{nombre}: tipo visible {tipo_visible} ≠ API {tipo_api}"
+            )
             continue
-        if necesita_ticker:
+
+        # La web muestra asignaciones redondeadas. La diferencia admisible por
+        # fila es media unidad del último decimal visible (All Holdings: 2 decimales).
+        diferencia_peso = abs(float(peso_visible.loc[indice]) - float(peso_api.loc[indice_api]))
+        if diferencia_peso > 0.005001:
+            faltantes.append(
+                f"{nombre}: peso visible {float(peso_visible.loc[indice]):.6f}% "
+                f"≠ API {float(peso_api.loc[indice_api]):.6f}%"
+            )
+            continue
+
+        if not ticker_visible:
             salida.at[indice, "Ticker"] = ticker_api
-        if necesita_tipo:
+        if not tipo_visible:
             salida.at[indice, "Tipo"] = tipo_api
-        if (necesita_ticker and not salida.at[indice, "Ticker"]) or (
-            necesita_tipo and not salida.at[indice, "Tipo"]
-        ):
-            faltantes.append(f"{nombre}: la API no aporta el metadato ausente")
+        if (not salida.at[indice, "Ticker"]) or (not salida.at[indice, "Tipo"]):
+            faltantes.append(f"{nombre}: la API no aporta ticker y tipo completos")
             continue
-        usados.add(candidatos[0])
-        conciliadas += 1
+        usados.add(indice_api)
+        pesos_visibles_por_api[indice_api] = float(peso_visible.loc[indice])
+        if not ticker_visible or not tipo_visible:
+            conciliadas += 1
 
     if faltantes:
         raise RuntimeError(
-            f"QQQ: conciliación estricta de All Holdings/API incompleta; "
+            "QQQ: conciliación estricta de All Holdings/API incompleta; "
             f"ejemplos no conciliados={faltantes[:8]}."
         )
-    salida["Weight"] = tabla_visible["Weight"].to_numpy(copy=True)
-    salida.attrs.update(tabla_visible.attrs)
-    salida.attrs["metadatos_api_mismo_corte"] = True
-    salida.attrs["filas_metadatos_conciliadas"] = conciliadas
-    return salida
+
+    adicionales = [indice for indice in api.index if indice not in usados]
+    if not adicionales:
+        # Con recuentos iguales se conserva exactamente el peso publicado en la web.
+        salida["Weight"] = visible["Weight"].to_numpy(copy=True)
+        salida.attrs.update(visible.attrs)
+        resultado = salida
+    elif len(adicionales) == 1:
+        # Única excepción admisible: el emisor puede no renderizar una línea de
+        # dividendos pendientes cuyo peso sea menor a media centésima porcentual.
+        indice_extra = adicionales[0]
+        extra = api.loc[indice_extra]
+        peso_extra = float(peso_api.loc[indice_extra])
+        derivado = float(api.attrs.get("peso_sin_tna_derivado", 0.0) or 0.0)
+        es_dividendo = (
+            nk(extra["Empresa"]) == nk("USD Pending Dividends")
+            and str(extra["Ticker"]).strip().upper() == "USDPDV"
+        )
+        tipo_divisa = nk(extra["Tipo"]) == "currency"
+        if not (
+            es_dividendo
+            and tipo_divisa
+            and 0 <= peso_extra < 0.005
+            and 0 <= derivado < 0.005
+            and abs(peso_extra - derivado) <= 1e-8
+            and bool(extra["Ticker"])
+            and bool(extra["Empresa"])
+        ):
+            raise RuntimeError(
+                "QQQ: posición adicional de API no explicada por dividendos pendientes "
+                "sub-centésima; no se puede omitir ni incorporar sin conciliación. "
+                f"Ticker={extra['Ticker']!r}; empresa={extra['Empresa']!r}; "
+                f"tipo={extra['Tipo']!r}; peso={peso_extra:.8f}%; "
+                f"peso derivado={derivado:.8f}%."
+            )
+        # Usar la tabla API completa: es el mismo corte y se verificó cada uno
+        # de sus 105 pesos visibles dentro del redondeo. No se descarta la línea
+        # adicional ni se reescalan los pesos publicados por el emisor.
+        resultado = api.copy()
+        # La conciliación nunca sustituye los pesos visibles por pesos API
+        # reescalados: restaura exactamente el valor publicado para cada una
+        # de las 105 posiciones y conserva solo el residual derivado extra.
+        for indice_api, peso_visible_fila in pesos_visibles_por_api.items():
+            resultado.at[indice_api, "Weight"] = peso_visible_fila
+        resultado.attrs.update(visible.attrs)
+        resultado.attrs.update(api.attrs)
+        resultado.attrs["posicion_adicional_api"] = "dividendos pendientes sub-centésima"
+        resultado.attrs["pesos_visibles_preservados"] = True
+        resultado.attrs["peso_posicion_adicional_api"] = peso_extra
+    else:
+        raise RuntimeError(
+            "QQQ: la API contiene posiciones adicionales no visibles que no pueden "
+            f"explicarse una a una ({len(adicionales)} filas)."
+        )
+
+    resultado.attrs["metadatos_api_mismo_corte"] = True
+    resultado.attrs["filas_metadatos_conciliadas"] = conciliadas
+    resultado.attrs["filas_web_conciliadas"] = len(usados)
+    return resultado
 
 
 async def qqq_web(nav):
@@ -8353,7 +8434,7 @@ function renderBrkFinanzas(){
   const segmentosOrdenados=[...BF.segmentos].sort((a,b)=>Math.abs(Number(b.actual)||0)-Math.abs(Number(a.actual)||0));
   const pasoSegmentos=.84/Math.max(segmentosOrdenados.length,1);
   const seg=segmentosOrdenados.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,coloresSegmentos[i]||'#527d99',.045,.08+i*pasoSegmentos));
-  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#A100FF',.24,.50);
+  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#A100FF',.24,.40);
   segmentosOrdenados.forEach((x,i)=>addFlow(seg[i],revenue,x.actual,x.anterior));
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#D36D85',.38,.28);

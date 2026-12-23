@@ -1537,6 +1537,88 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app.reconciliar_metadatos_qqq_visible(visible, api_incompatible)
 
 
+    def test_qqq_api_agrega_solo_dividendos_pendientes_subcentésima_no_visibles(self):
+        api = pd.DataFrame(
+            [
+                [f"T{i:02d}", f"Empresa {i} Inc.", "Common Stock", 1.99998]
+                for i in range(50)
+            ] + [
+                ["USDPDV", "USD Pending Dividends", "Currency", 0.001]
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        api.attrs["peso_sin_tna_derivado"] = 0.001
+        visible = pd.DataFrame(
+            [["", f"Empresa {i}", "", 1.99999] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible.attrs.update(
+            fecha_web=self.FECHA,
+            tabla_visible_invesco=True,
+            suma_pesos_visibles=99.9995,
+        )
+
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+
+        self.assertEqual(len(conciliada), 51)
+        self.assertEqual(conciliada["Ticker"].tolist()[-1], "USDPDV")
+        self.assertEqual(conciliada["Weight"].iloc[:50].tolist(), [1.99999] * 50)
+        self.assertAlmostEqual(float(conciliada["Weight"].sum()), 100.0005, places=8)
+        self.assertTrue(conciliada.attrs["pesos_visibles_preservados"])
+        self.assertEqual(
+            conciliada.attrs["posicion_adicional_api"],
+            "dividendos pendientes sub-centésima",
+        )
+        self.assertAlmostEqual(
+            conciliada.attrs["peso_posicion_adicional_api"], 0.001, places=8
+        )
+        procesada = app.proc_qqq(conciliada, self.FECHA)
+        self.assertAlmostEqual(procesada["bruto"], 100.0005, places=8)
+        self.assertAlmostEqual(procesada["desconocido"], 0.0, places=8)
+        self.assertAlmostEqual(procesada["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], 0.001, places=8)
+
+    def test_qqq_api_rechaza_adicionales_no_dividendos_o_no_subcentésimas(self):
+        visible = pd.DataFrame(
+            [["", f"Empresa {i}", "", 1.9999] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        for extra, peso, derivado in (
+            (["USDPDV", "USD Pending Dividends", "Currency", 0.0051], 0.0051, 0.0051),
+            (["OTHER", "Other Pending Dividends", "Currency", 0.001], 0.001, 0.001),
+            (["OTHER", "USD Pending Dividends LLC", "Currency", 0.001], 0.001, 0.001),
+            (["CASHX", "Other Cash Position", "Currency", 0.001], 0.001, 0.001),
+            (["OTHER", "USD Pending Dividends", "Currency", 0.001], 0.001, 0.001),
+            (["USDPDV", "Other Pending Dividends", "Currency", 0.001], 0.001, 0.001),
+            (["T050", "Another Equity", "Common Stock", 0.001], 0.001, 0.001),
+        ):
+            with self.subTest(extra=extra[1]):
+                api = pd.DataFrame(
+                    [
+                        [f"T{i:02d}", f"Empresa {i} Inc.", "Common Stock", (100-peso)/50]
+                        for i in range(50)
+                    ] + [extra],
+                    columns=["Ticker", "Empresa", "Tipo", "Weight"],
+                )
+                api.attrs["peso_sin_tna_derivado"] = derivado
+                with self.assertRaisesRegex(RuntimeError, "posición adicional de API"):
+                    app.reconciliar_metadatos_qqq_visible(visible, api)
+
+    def test_qqq_api_rechaza_diferencia_material_en_pesos_de_filas_visibles(self):
+        api = pd.DataFrame(
+            [
+                [f"T{i:02d}", f"Empresa {i}", "Common Stock",
+                 1.98 if i == 0 else (100.0 - 1.98) / 49]
+                for i in range(50)
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible = pd.DataFrame(
+            [[f"T{i:02d}", f"Empresa {i}", "Common Stock", 2.0] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        with self.assertRaisesRegex(RuntimeError, "peso visible"):
+            app.reconciliar_metadatos_qqq_visible(visible, api)
+
     def test_api_oficial_reconcilia_recuento_y_dividendos_sin_peso(self):
         holdings = [
             {
