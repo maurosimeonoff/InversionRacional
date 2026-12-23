@@ -649,7 +649,7 @@ def _clave_empresa_qqq(valor, sufijos_legales=False):
 
 
 def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
-    """Completa identificadores de All Holdings solo con correspondencias unívocas de la API oficial del mismo corte."""
+    """Completa identificadores ausentes de All Holdings con la API oficial del mismo corte."""
     if not isinstance(tabla_visible, pd.DataFrame) or not isinstance(tabla_api, pd.DataFrame):
         raise RuntimeError("QQQ: faltan tablas oficiales para conciliar identificadores.")
     requeridas = {"Ticker", "Empresa", "Tipo", "Weight"}
@@ -665,63 +665,82 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
     api["Ticker"] = api["Ticker"].fillna("").astype(str).str.strip().str.upper()
     api["Empresa"] = api["Empresa"].fillna("").astype(str).str.strip()
     api["Tipo"] = api["Tipo"].fillna("").astype(str).str.strip()
-    indices_exactos, indices_legales = {}, {}
+    por_ticker, por_nombre, por_nombre_legal = {}, {}, {}
     for indice, fila in api.iterrows():
+        ticker = fila["Ticker"]
         nombre = fila["Empresa"]
-        if not nombre:
-            continue
-        exacta = _clave_empresa_qqq(nombre)
-        legal = _clave_empresa_qqq(nombre, sufijos_legales=True)
-        indices_exactos.setdefault(exacta, []).append(indice)
-        indices_legales.setdefault(legal, []).append(indice)
+        if ticker:
+            por_ticker.setdefault(ticker, []).append(indice)
+        if nombre:
+            por_nombre.setdefault(_clave_empresa_qqq(nombre), []).append(indice)
+            por_nombre_legal.setdefault(_clave_empresa_qqq(nombre, sufijos_legales=True), []).append(indice)
 
     salida = tabla_visible.copy()
     salida["Ticker"] = salida["Ticker"].fillna("").astype(str).str.strip()
     salida["Empresa"] = salida["Empresa"].fillna("").astype(str).str.strip()
     salida["Tipo"] = salida["Tipo"].fillna("").astype(str).str.strip()
     usados, conciliadas, faltantes = set(), 0, []
+    tipos_accion = {
+        "equity", "stock", "commonstock", "commonshares", "ordinaryshares",
+        "americandepositoryreceipt", "americandepositoryreceiptny",
+    }
     for indice, fila in salida.iterrows():
-        nombre = fila["Empresa"]
+        ticker_visible, tipo_visible, nombre = fila["Ticker"], fila["Tipo"], fila["Empresa"]
+        necesita_ticker, necesita_tipo = not ticker_visible, not tipo_visible
+        if not necesita_ticker and not necesita_tipo:
+            continue
+
         clave = _clave_empresa_qqq(nombre)
-        candidatos = indices_exactos.get(clave, []) if clave else []
-        if not candidatos and clave:
-            candidatos = indices_legales.get(
-                _clave_empresa_qqq(nombre, sufijos_legales=True), []
-            )
+        if ticker_visible:
+            candidatos = por_ticker.get(ticker_visible.upper(), [])
+        else:
+            candidatos = por_nombre.get(clave, []) if clave else []
+            if not candidatos and clave:
+                candidatos = por_nombre_legal.get(
+                    _clave_empresa_qqq(nombre, sufijos_legales=True), []
+                )
         if len(candidatos) != 1 or candidatos[0] in usados:
             faltantes.append(nombre or f"fila {indice}")
             continue
+
         origen = api.loc[candidatos[0]]
-        ticker_api, tipo_api = origen["Ticker"], origen["Tipo"]
-        ticker_visible, tipo_visible = fila["Ticker"], fila["Tipo"]
+        ticker_api, tipo_api, nombre_api = origen["Ticker"], origen["Tipo"], origen["Empresa"]
+        if nombre and nombre_api:
+            nombre_coincide = _clave_empresa_qqq(nombre) == _clave_empresa_qqq(nombre_api)
+            if not nombre_coincide:
+                nombre_coincide = (
+                    _clave_empresa_qqq(nombre, sufijos_legales=True)
+                    == _clave_empresa_qqq(nombre_api, sufijos_legales=True)
+                )
+            if not nombre_coincide:
+                faltantes.append(f"{nombre}: nombre no coincide con la API ({nombre_api})")
+                continue
         if ticker_visible and ticker_api and ticker_visible.upper() != ticker_api:
             faltantes.append(f"{nombre}: ticker visible {ticker_visible} ≠ API {ticker_api}")
             continue
-        tipos_accion = {
-            "equity", "stock", "commonstock", "commonshares", "ordinaryshares",
-            "americandepositoryreceipt", "americandepositoryreceiptny",
-        }
-        tipos_compatibles = (
+        tipo_compatible = (
             nk(tipo_visible) == nk(tipo_api)
             or (nk(tipo_visible) in tipos_accion and nk(tipo_api) in tipos_accion)
         )
-        if tipo_visible and tipo_api and not tipos_compatibles:
+        if tipo_visible and tipo_api and not tipo_compatible:
             faltantes.append(f"{nombre}: tipo visible {tipo_visible} ≠ API {tipo_api}")
             continue
-        if not ticker_visible:
+        if necesita_ticker:
             salida.at[indice, "Ticker"] = ticker_api
-        if not tipo_visible:
+        if necesita_tipo:
             salida.at[indice, "Tipo"] = tipo_api
-        if not salida.at[indice, "Ticker"] or not salida.at[indice, "Tipo"]:
-            faltantes.append(f"{nombre}: la API no aporta ticker y tipo completos")
+        if (necesita_ticker and not salida.at[indice, "Ticker"]) or (
+            necesita_tipo and not salida.at[indice, "Tipo"]
+        ):
+            faltantes.append(f"{nombre}: la API no aporta el metadato ausente")
             continue
         usados.add(candidatos[0])
         conciliadas += 1
 
-    if faltantes or conciliadas != len(salida) or len(usados) != len(api):
+    if faltantes:
         raise RuntimeError(
-            f"QQQ: conciliación estricta de All Holdings/API incompleta "
-            f"({conciliadas}/{len(salida)}); ejemplos no conciliados={faltantes[:8]}."
+            f"QQQ: conciliación estricta de All Holdings/API incompleta; "
+            f"ejemplos no conciliados={faltantes[:8]}."
         )
     salida["Weight"] = tabla_visible["Weight"].to_numpy(copy=True)
     salida.attrs.update(tabla_visible.attrs)
