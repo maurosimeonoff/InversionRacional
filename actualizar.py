@@ -6460,7 +6460,7 @@ const AYUDA_PANTALLAS={
     titulo:'Volatilidad',
     bajada:'Compara el retorno total neto futuro del S&amp;P 500 según el nivel histórico del VIX y permite separar regímenes de volatilidad con un umbral dinámico.',
     para:'<ul><li>El umbral se inicia en el último cierre VIX de Cboe y se puede modificar con el campo numérico o el deslizador. El botón <b>VIX actual</b> queda activo mientras el umbral coincide con el último cierre redondeado; al cambiarlo, se desactiva.</li><li>La frecuencia se calcula sobre las fechas con cierre VIX y precio del S&amp;P 500 coincidentes. La clasificación se presenta como <b>Mayor o igual al umbral</b> y <b>Menor al umbral</b>.</li></ul>',
-    lectura:'<ul><li><b>Tabla única:</b> distribuye cada observación coincidente en cinco bloques excluyentes: VIX menor a 20, de 20 a 30, de 30 a 40, de 40 a 50 y 50 o más. Muestra casos, participación y porcentaje acumulado de la muestra. Los retornos de cada bloque se expresan como diferencia respecto de la media histórica del mismo horizonte; cada celda informa su cantidad de retornos completos.</li><li>Las filas de estrés ≥20, ≥30, ≥40 y ≥50 son acumulativas y se calculan sobre las mismas observaciones, sin duplicarlas en los bloques. Las condiciones Mayor/Menor conservan el umbral editable y el estado VIX actual; el gráfico compara los cinco bloques. Los horizontes incluyen 1 día, 1 semana, 1 mes, 3 meses, 6 meses y 1, 2, 3, 4, 5 y 10 años, todos medidos en ruedas de mercado. La columna elegida se resalta.</li></ul>',
+    lectura:'<ul><li><b>Tabla única:</b> distribuye cada observación coincidente en cinco bloques excluyentes: VIX hasta 20, superior a 20 y hasta 30, superior a 30 y hasta 40, superior a 40 y hasta 50 y superior a 50. Muestra casos, participación y porcentaje acumulado de la muestra. Los retornos de cada bloque se expresan como diferencia respecto de la media histórica del mismo horizonte; cada celda informa su cantidad de retornos completos.</li><li>Las filas de estrés ≥20, ≥30, ≥40 y ≥50 son acumulativas y se calculan sobre las mismas observaciones, sin duplicarlas en los bloques. Las condiciones Mayor/Menor conservan el umbral editable y el estado VIX actual; el gráfico compara los cinco bloques. Los horizontes incluyen 1 día, 1 semana, 1 mes, 3 meses, 6 meses y 1, 2, 3, 4, 5 y 10 años, todos medidos en ruedas de mercado. La columna elegida se resalta.</li></ul>',
     premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX. En el payload auditado hay 9,342 cierres VIX y 9,307 fechas coincidentes con precios diarios del S&amp;P 500. Las 35 fechas VIX sin precio coincidente se excluyen de la muestra común; la frecuencia, los cinco bloques y los retornos usan las mismas 9,307 observaciones.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de retornos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
   }
 };
@@ -8807,11 +8807,11 @@ function volDibujarDiferencial(dif){
 }
 function volBucketsConstruir(muestras){
  const bandas=[
-  {label:'VIX menor a 20',short:'<20',range:'<20',test:v=>v<20},
-  {label:'VIX de 20 a 30',short:'20–30',range:'20 ≤ VIX < 30',test:v=>v>=20&&v<30},
-  {label:'VIX de 30 a 40',short:'30–40',range:'30 ≤ VIX < 40',test:v=>v>=30&&v<40},
-  {label:'VIX de 40 a 50',short:'40–50',range:'40 ≤ VIX < 50',test:v=>v>=40&&v<50},
-  {label:'VIX de 50 o más',short:'≥50',range:'VIX ≥ 50',test:v=>v>=50}
+  {label:'VIX hasta 20',short:'≤20',range:'VIX ≤ 20',test:v=>v<=20},
+  {label:'VIX superior a 20 y hasta 30',short:'20–30',range:'20 < VIX ≤ 30',test:v=>v>20&&v<=30},
+  {label:'VIX superior a 30 y hasta 40',short:'30–40',range:'30 < VIX ≤ 40',test:v=>v>30&&v<=40},
+  {label:'VIX superior a 40 y hasta 50',short:'40–50',range:'40 < VIX ≤ 50',test:v=>v>40&&v<=50},
+  {label:'VIX superior a 50',short:'>50',range:'VIX > 50',test:v=>v>50}
  ];
  const validas=muestras.filter(m=>m&&m.value!==null&&m.value!==undefined&&String(m.value).trim()!==''&&Number.isFinite(Number(m.value)));
  return bandas.map(b=>({...b,rows:validas.filter(m=>b.test(Number(m.value)))}));
