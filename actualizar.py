@@ -6957,7 +6957,7 @@ function render(){
   const posicionesRows=visibleRows.filter(r=>!r.ajuste);
   const ov=posicionesRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
-  const nivelActivo=industryDrill?'industria':sectorDrill?'sector':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
+  const nivelActivo=(industryDrill||sectorDrill)?'industria':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
   $('p1').classList.toggle('sector-view',vistaConsolidado==='sectores'&&!sectorDrill&&!industryDrill);
   [['global','consolidadoGlobal'],['sector','consolidadoSector'],['industria','consolidadoIndustria']].forEach(([nivel,id])=>{
     const boton=$(id),activo=nivel===nivelActivo;
