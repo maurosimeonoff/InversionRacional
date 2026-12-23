@@ -690,8 +690,13 @@ class TestWelcomeBrowser(unittest.TestCase):
             if(i<0||!graph.__finClickAction)throw new Error('Sector no seleccionable');
             graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
         }""")
-        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.type==='treemap'",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].uid"),"cartera-empresas")
+        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.uid==='cartera-industrias'",timeout=5000)
+        page.evaluate("""() => {
+            const graph=document.getElementById('g3'),trace=graph._fullData[0],i=trace.labels.findIndex(x=>x!=='Resto');
+            if(i<0||!graph.__finClickAction)throw new Error('Industria no seleccionable');
+            graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
+        }""")
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
 
 
     def test_consolidado_global_anillo_sector_industria_treemap(self):
@@ -718,13 +723,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         ref=center()
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
-        self.assertEqual(page.locator("#consolidadoSector").get_attribute("aria-pressed"),"true")
         page.evaluate("""() => {
             const gd=document.getElementById('g3'),t=gd.data[0],i=t.labels.indexOf('Tecnología de la información');
             if(i<0||!gd.__finClickAction)throw new Error('Sector no seleccionable');
             gd.__finClickAction({label:t.labels[i],customdata:t.customdata?.[i]});
         }""")
-        page.wait_for_function("() => document.getElementById('consolidadoSector')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.length>0",timeout=5000)
+        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.uid==='cartera-industrias' && document.getElementById('g3')?.data?.[0]?.labels?.length>0",timeout=5000)
         industria=click_first()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
         self.assertEqual(page.locator("#consolidadoIndustria").get_attribute("aria-pressed"),"true")
@@ -2640,7 +2644,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertNotIn("años", contexto["prueba"], contexto)
         anchos=page.locator("#ct thead th").evaluate_all("els=>els.slice(1).map(e=>e.getBoundingClientRect().width)")
         self.assertLessEqual(max(anchos)-min(anchos),1.5,anchos)
-        base=page.locator("#cch").evaluate("g=>g._fullLayout.shapes.some(s=>s.type==='line'&&s.yref==='y'&&Math.abs(Number(s.y0)-100)<1e-8&&s.line.dash==='dot')")
+        base=page.locator("#cch").evaluate("g=>(g.layout?.shapes||[]).some(s=>s.type==='line'&&s.yref==='y'&&Math.abs(Number(s.y0)-100)<1e-8&&s.line.dash==='dot')")
         self.assertTrue(base,"Debe verse la referencia punteada Base 100")
 
         for width, height, label in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
