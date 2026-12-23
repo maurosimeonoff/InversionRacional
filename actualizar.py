@@ -6745,18 +6745,39 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize,color:'#F0E6FA'},
   texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+function renderConsolidadoResponsive(contenedor,trazas,layout){
+  const render=Plotly.react(contenedor,trazas,layout,cfg);
+  if(render&&typeof render.then==='function')render.then(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(contenedor&&contenedor.data&&contenedor._fullLayout){
+        try{Plotly.Plots.resize(contenedor)}catch(error){}
+      }
+    }));
+  });
+  return render;
+}
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
+  if(!contenedor.__irResizeObserver&&typeof ResizeObserver!=='undefined'){
+    contenedor.__irResizeObserver=new ResizeObserver(()=>{
+      requestAnimationFrame(()=>{
+        if(contenedor.data&&contenedor._fullLayout){
+          try{Plotly.Plots.resize(contenedor)}catch(error){}
+        }
+      });
+    });
+    contenedor.__irResizeObserver.observe(contenedor);
+  }
   if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
   if(!consolidadoFadePendiente){
     contenedor.classList.remove('consolidado-fade-out');
-    return Plotly.react('g3',trazas,layout,cfg);
+    return renderConsolidadoResponsive(contenedor,trazas,layout);
   }
   consolidadoFadePendiente=false;
   contenedor.classList.add('consolidado-fade-out');
   consolidadoFadeTimer=window.setTimeout(()=>{
     consolidadoFadeTimer=0;
-    Promise.resolve(Plotly.react('g3',trazas,layout,cfg)).then(()=>{
+    Promise.resolve(renderConsolidadoResponsive(contenedor,trazas,layout)).then(()=>{
       requestAnimationFrame(()=>contenedor.classList.remove('consolidado-fade-out'));
     }).catch(error=>{
       contenedor.classList.remove('consolidado-fade-out');
@@ -7684,6 +7705,11 @@ function actualizarPanelOptimo(result){
     autosize:true,margin:{l:12,r:12,t:5,b:5},transition:{duration:0},
     uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
+  const contenedorDonut=panel.querySelector('.opt-w-layout');
+  if(contenedorDonut&&!contenedorDonut.__irResizeObserver&&typeof ResizeObserver!=='undefined'){
+    contenedorDonut.__irResizeObserver=new ResizeObserver(()=>requestAnimationFrame(ajustarTamanoAnilloOptimo));
+    contenedorDonut.__irResizeObserver.observe(contenedorDonut);
+  }
   if(renderDonut&&typeof renderDonut.then==='function')renderDonut.then(()=>requestAnimationFrame(()=>requestAnimationFrame(ajustarTamanoAnilloOptimo)));
 }
 
