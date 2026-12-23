@@ -3764,6 +3764,19 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p8 .vol-row-diff td{border-top:1px solid #695078;font-weight:750}
 #w #p8 .vol-footnote{display:none}
 #w #p8 .vol-error{color:#F0A0A0;font-size:11px}
+/* En 14 pulgadas se compacta la tabla completa; todos los horizontes deben quedar visibles sin scroll lateral. */
+@media (min-width:761px) and (max-width:1400px){
+ #w #p8 .vol-table-scroll{overflow-x:hidden!important}
+ #w #p8 #volMainTable{width:100%!important;table-layout:fixed!important}
+ #w #p8 #volMainTable th,#w #p8 #volMainTable td{
+  padding:1px 2px!important;font-size:9px!important;line-height:1.08!important;
+ }
+ #w #p8 #volMainTable th:first-child,#w #p8 #volMainTable td:first-child{width:175px!important;max-width:175px!important}
+ #w #p8 #volMainTable th:nth-child(2),#w #p8 #volMainTable td:nth-child(2){width:65px!important;max-width:65px!important}
+ #w #p8 #volMainTable th:nth-child(3),#w #p8 #volMainTable td:nth-child(3){width:48px!important;max-width:48px!important}
+ #w #p8 #volMainTable th:nth-child(4),#w #p8 #volMainTable td:nth-child(4){width:50px!important;max-width:50px!important}
+ #w #p8 #volMainTable th:nth-child(5),#w #p8 #volMainTable td:nth-child(5){width:50px!important;max-width:50px!important}
+}
 @media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
 @media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 table{min-width:700px}}
 
