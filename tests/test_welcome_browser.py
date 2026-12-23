@@ -557,8 +557,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                         x.left<box.left+2 || x.right>box.right-2 ||
                         x.top<box.top+2 || x.bottom>box.bottom-2
                     );
+                    const overlaps=[];
+                    for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+                        const a=labels[i],b=labels[j];
+                        if(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)overlaps.push([a.text,b.text]);
+                    }
                     return {
-                        width:box.width,height:box.height,
+                        width:box.width,height:box.height,overlaps,
                         scrollWidth:document.documentElement.scrollWidth,
                         viewportWidth:document.documentElement.clientWidth,
                         scrollHeight:document.documentElement.scrollHeight,
@@ -575,6 +580,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(metricas["scrollWidth"], metricas["viewportWidth"] + 1, metricas)
                 self.assertLessEqual(metricas["scrollHeight"], metricas["viewportHeight"] + 1, metricas)
                 self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
+                self.assertEqual(metricas["overlaps"],[],metricas)
                 self.assertEqual(metricas["outside"], [], metricas)
                 self.assertEqual(metricas["longLabel"], "Seguros corporativos y otros", metricas)
                 self.assertIn("Seguros corporativos y otros", [x["text"] for x in metricas["labels"]], metricas)
@@ -699,6 +705,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                         chart:{width:r.width,height:r.height,top:r.top,bottom:r.bottom},
                         plotWidth:layout?._size?.w,xDomain:layout?.xaxis?.domain,
                         weightWidth:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().width,
+                        positionsRangeWidth:document.getElementById('topNRange')?.getBoundingClientRect().width,
+                        coverageRangeWidth:document.getElementById('topCoverageRange')?.getBoundingClientRect().width,
                         tickAngle:layout?.xaxis?.tickangle,
                         labels:chart.querySelectorAll('.xtick text').length,
                         categories:chart._fullData?.[0]?.x?.length||0
@@ -710,6 +718,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreater(medidas["plotWidth"],medidas["chart"]["width"]*.75,medidas)
                 self.assertGreaterEqual(medidas["xDomain"][1],.99,medidas)
                 self.assertGreater(medidas["weightWidth"],380,medidas)
+                self.assertGreater(medidas["positionsRangeWidth"],35,medidas)
+                self.assertGreater(medidas["coverageRangeWidth"],35,medidas)
                 self.assertGreater(medidas["chart"]["height"],200,medidas)
                 self.assertEqual(medidas["tickAngle"],-90,medidas)
                 self.assertGreaterEqual(medidas["labels"],6,medidas)
