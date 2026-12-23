@@ -4681,7 +4681,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .positions-control label{white-space:nowrap}
 #w .positions-control input[type=number]{width:43px;min-width:0;padding:3px 4px;text-align:center}
 #w .positions-control input[type=range]{width:100%;min-width:0;height:12px;accent-color:#D7B8FF;cursor:pointer}
-#w .weight-head-side .coverage-control{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px;min-width:0}
+#w .weight-head-side .coverage-control{display:grid;grid-template-columns:auto 43px minmax(48px,1fr);align-items:center;gap:4px;min-width:0}
 #w .coverage-adjust{display:flex;align-items:center;gap:4px;grid-column:1/-1;min-width:0}
 #w .coverage-adjust input[type=range]{flex:1 1 auto;min-width:36px;width:100%;height:12px;accent-color:#D7B8FF;cursor:pointer}
 #w .coverage-adjust button{flex:0 0 22px;width:22px;height:22px;padding:0;border:1px solid #59416A;border-radius:6px;background:#171320;color:#E8DDF2;font:700 15px/1 var(--font-ui),sans-serif;cursor:pointer;touch-action: none}
@@ -8162,7 +8162,7 @@ function renderBrkFinanzas(){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#59B58A',.55,.16);
       const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#A100FF',.55,.50);
       const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#75C49A',.55,.84);
-      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.73,.50);
+      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.79,.50);
       const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#D36D85',.87,.16);
       const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#47B985',.87,.67);
       const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#81798B',.945,.36);
