@@ -8332,13 +8332,13 @@ function renderBrkFinanzas(){
     addFlow(revenue,operating,BF.operativo,resultadoOperativoAnterior,'rgba(92,186,140,.46)');
     if(BF.puente_completo){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#59B58A',.55,.16);
-      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#A100FF',.55,.50);
-      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#75C49A',.55,.84);
+      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#A100FF',.55,.42);
+      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#75C49A',.55,.70);
       const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.79,.50);
       const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#D36D85',.87,.16);
       const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#47B985',.87,.67);
       const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#81798B',.945,.36);
-      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#59C493',.945,.84);
+      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#59C493',.945,.90);
       addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'rgba(92,186,140,.42)');
       addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'rgba(92,186,140,.52)');
       addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity,'rgba(92,186,140,.42)');
@@ -8352,7 +8352,7 @@ function renderBrkFinanzas(){
   const cd=values.map((v,i)=>[fullLabels[i],variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
-    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?9:10,color:'#F4EFF8'},
+    dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F4EFF8'},
       node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:12,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
         hovertemplate:'<b>%{customdata[0]}</b><br>Variación interanual: <b>%{customdata[1]}</b><extra></extra>'},
       link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
