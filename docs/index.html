@@ -210,7 +210,7 @@
 #trainPctValue{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:4px 7px;border:1px solid var(--bd);border-radius:6px;background:#171320;color:#FFFFFF;font:650 13px/1 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
 .cmp-train-stepper{display:inline-flex;align-items:center;gap:3px}
 .cmp-train-arrows{display:inline-flex;flex-direction:column;gap:2px}
-.cmp-train-arrows button{display:flex;align-items:center;justify-content:center;width:17px;height:12px;padding:0;border:1px solid #59416A;border-radius:3px;background:#171320;color:#E8DDF2;font:700 9px/1 var(--font-ui),sans-serif;cursor:pointer}
+.cmp-train-arrows button{display:flex;align-items:center;justify-content:center;width:13px;height:9px;padding:0;border:1px solid #59416A;border-radius:2px;background:#171320;color:#E8DDF2;font:700 7px/1 var(--font-ui),sans-serif;cursor:pointer}
 .cmp-train-arrows button:hover{border-color:#C58AFF;color:#FFFFFF}
 .cmp-train-arrows button:active{background:#382247;transform:scale(.96)}
 .cmp-train-arrows button:focus-visible{outline:2px solid #C58AFF;outline-offset:1px}
@@ -220,11 +220,11 @@
 .cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 5px!important}
 #ct{flex:0 0 auto;table-layout:fixed;width:100%;border-collapse:collapse}
-#ct th:first-child,#ct td:first-child{width:32%;white-space:nowrap;text-align:left;overflow-wrap:normal}
-#ct th:nth-child(2),#ct td:nth-child(2){width:16%}
-#ct th:nth-child(3),#ct td:nth-child(3){width:16%}
-#ct th:nth-child(4),#ct td:nth-child(4){width:20%}
-#ct th:nth-child(5),#ct td:nth-child(5){width:16%}
+#ct th:first-child,#ct td:first-child{width:28%;white-space:nowrap;text-align:left;overflow-wrap:normal}
+#ct th:nth-child(2),#ct td:nth-child(2){width:18%}
+#ct th:nth-child(3),#ct td:nth-child(3){width:18%}
+#ct th:nth-child(4),#ct td:nth-child(4){width:18%}
+#ct th:nth-child(5),#ct td:nth-child(5){width:18%}
 #ct th:not(:first-child),#ct td:not(:first-child){text-align:center;white-space:nowrap}
 #ct th,#ct td{padding:3px 2px!important;font-size:10.3px!important;line-height:1.2}
 #ct tr.metric-first td{border-top:2px solid var(--bd)}
@@ -1020,7 +1020,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .positions-control label{white-space:nowrap}
 #w .positions-control input[type=number]{width:43px;min-width:0;padding:3px 4px;text-align:center}
 #w .positions-control input[type=range]{width:100%;min-width:0;height:12px;accent-color:#D7B8FF;cursor:pointer}
-#w .weight-head-side .coverage-control{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px;min-width:0}
+#w .weight-head-side .coverage-control{display:grid;grid-template-columns:auto 43px minmax(48px,1fr);align-items:center;gap:4px;min-width:0}
 #w .coverage-adjust{display:flex;align-items:center;gap:4px;grid-column:1/-1;min-width:0}
 #w .coverage-adjust input[type=range]{flex:1 1 auto;min-width:36px;width:100%;height:12px;accent-color:#D7B8FF;cursor:pointer}
 #w .coverage-adjust button{flex:0 0 22px;width:22px;height:22px;padding:0;border:1px solid #59416A;border-radius:6px;background:#171320;color:#E8DDF2;font:700 15px/1 var(--font-ui),sans-serif;cursor:pointer;touch-action: none}
@@ -1609,11 +1609,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   font-size:clamp(9px,.34vw,13px)!important;letter-spacing:.015em;text-align:right;
   white-space:nowrap;
 }
-#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:32%;text-align:left}
-#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:17%}
-#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:17%}
-#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:17%}
-#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:17%}
+#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:28%;text-align:left}
+#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:18%}
+#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:18%}
+#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:18%}
+#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:18%}
 #w #p2 .stats-overlay #ct td{
   padding:4px 2px!important;color:#E8E2ED;border-bottom:1px solid rgba(197,138,255,.10);
   font-size:clamp(10px,.43vw,17px)!important;line-height:1.15!important;
@@ -1637,7 +1637,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:clamp(8.5px,.34vw,13px)!important;letter-spacing:-.015em}
 #w #p2 .opt-weights-overlay{
   position:relative!important;inset:auto!important;z-index:auto!important;
-  display:flex;flex-direction:column;gap:5px;width:100%;max-height:none;overflow:hidden;
+  display:flex;flex:1 1 0;flex-direction:column;gap:5px;width:100%;min-height:0;max-height:none;overflow:hidden;
   margin:0;padding:5px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
   border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
   color:#E8E2ED;font:clamp(9px,.35vw,13px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
@@ -1650,11 +1650,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
 #w #p2 .opt-w-layout{
   display:flex;align-items:center;justify-content:center;flex:1 1 auto;
-  width:100%;min-width:0;min-height:0;
+  flex:1 1 0;height:100%;width:100%;min-width:0;min-height:0;
 }
 #w #p2 #optWeightDonut{
-  display:block;width:100%;height:100%;min-width:0;min-height:150px;
-  margin:0 auto;
+  display:block;position:relative;top:0;align-self:stretch;width:100%;height:100%!important;min-width:0;min-height:0;
+  margin:0 auto;transform:none;
 }
 #w #p2 #opt{display:none!important}
 #w #p2 .chart-panel .range-controls button.active{border-color:#BE82FF;background:#BE82FF;color:#100D17}
@@ -1730,6 +1730,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .positions-control label,#w .weight-head-side .coverage-control label{display:flex;align-items:center;justify-content:flex-end;height:25px;min-width:0;box-sizing:border-box;padding-right:2px;text-align:right;white-space:nowrap;line-height:1}
 #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:56px;min-width:56px;height:25px;box-sizing:border-box;padding:3px 4px;text-align:center}
 #w .positions-control input[type=range],#w .weight-head-side .coverage-control input[type=range]{width:100%;min-width:0;height:13px}
+@media(min-width:761px) and (max-width:1400px){
+  #w #p1.sector-view .weight-head-side{flex:0 0 170px;width:170px}
+  #w #p1.sector-view .positions-control,
+  #w #p1.sector-view .weight-head-side .coverage-control{grid-template-columns:62px 42px minmax(44px,1fr);gap:4px}
+  #w #p1.sector-view .positions-control input[type=number],
+  #w #p1.sector-view .weight-head-side .coverage-control input[type=number]{width:42px;min-width:42px}
+}
 #w .tf th{font-size:12px!important}
 #w .tf td{font-size:14px!important;padding:8px 9px}
 #w .tf th:first-child{vertical-align:middle!important;text-align:center!important}
@@ -1934,11 +1941,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @container cmpchart (max-width:560px){
   #w #p2 .chart-panel .date-controls .date-text{width:82px!important;min-width:82px!important;flex-basis:82px!important}
 }
-#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:32%!important}
-#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:16%!important}
-#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:16%!important}
-#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:20%!important}
-#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:16%!important}
+#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:28%!important}
+#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:18%!important}
+#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:18%!important}
+#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:18%!important}
+#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:18%!important}
 #w #p2 .stats-overlay #ct tr.delta-row td:first-child{
   overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
   font-size:clamp(10px,.72cqw,12px)!important;letter-spacing:-.02em!important;
@@ -1951,8 +1958,19 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 #optWeightDonut{display:block;width:100%;height:100%;min-width:0;min-height:88px}
 /* El anillo absorbe el espacio vertical libre debajo de la tabla de resultados. */
 #w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}
-#w #p2 .opt-w-layout{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;flex:1 1 0!important;min-height:0!important}
-#w #p2 #optWeightDonut{min-height:0!important}
+#w #p2 .opt-w-layout{
+  display:flex!important;flex:1 1 0!important;min-height:0!important;height:0!important;
+  align-items:stretch!important;justify-content:stretch!important;overflow:hidden!important;
+}
+#w #p2 #optWeightDonut{
+  display:block!important;flex:1 1 0!important;width:100%!important;
+  height:100%!important;min-height:0!important;max-height:none!important;
+}
+#w #p2 .cmp-train-arrows button{
+  flex:0 0 13px!important;width:13px!important;min-width:13px!important;
+  height:9px!important;min-height:9px!important;max-height:9px!important;
+  padding:0!important;font-size:7px!important;line-height:1!important;
+}
 
 /* Móvil: navegación horizontal desplazable y Comparativa en flujo vertical medible. */
 @media(max-width:760px){
@@ -2120,6 +2138,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .consolidado-tab[aria-pressed="true"]{border-color:#C58AFF;background:#39234B;color:#FFFFFF}
 #w #p1 .consolidado-tab:focus-visible{outline:2px solid #BE82FF;outline-offset:2px}
 #w #p1 .cartera-grid #g2,#w #p1 .cartera-grid #g3{flex:1 1 0!important;width:100%;height:0!important;min-height:0!important;min-width:0;max-width:100%;overflow:hidden}
+#w #p1.sector-view>.gr.cartera-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}
 @media(min-width:761px) and (max-width:980px){#w #p1 .consolidado-tab{padding:4px 4px;font-size:9.5px}#w #p1 .consolidado-tabs{gap:3px}}
 @media(max-width:760px){#w #p1>.gr.cartera-grid{grid-template-columns:1fr!important;height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow:auto}#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{min-height:320px}}
 /* Berkshire · lenguaje visual App Economy Insights adaptado a la identidad ACN. */
@@ -2213,7 +2232,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 /* Resultados: altura equilibrada del Sankey en escritorio; móvil conserva su tabla de respaldo. */
 @media(min-width:761px){
-  #w #p5 #brkFlow{max-height:clamp(430px,calc(100vh - 280px),760px)!important}
+  #w #p5 #brkFlow{height:0!important;min-height:0!important;max-height:none!important;flex:1 1 0!important}
 }
 </style>
 <div id="w" class="app-preparing">
@@ -2469,9 +2488,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='85eb65c5cdcd34173b2512d07e58259687b38feec36bbe55a63143729ef38662';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=85eb65c5cdcd34173b2512d07e58259687b38feec36bbe55a63143729ef38662';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=85eb65c5cdcd34173b2512d07e58259687b38feec36bbe55a63143729ef38662';
+const PAYLOAD_SHA256='205fe52ddaa3f7d54557028f6659eea9d6377718755395b00c9d8abb3e2856d2';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=205fe52ddaa3f7d54557028f6659eea9d6377718755395b00c9d8abb3e2856d2';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=205fe52ddaa3f7d54557028f6659eea9d6377718755395b00c9d8abb3e2856d2';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2545,7 +2564,7 @@ const AYUDA_PANTALLAS={
     titulo:'Resultados de Berkshire Hathaway',
     bajada:'Seguí la conciliación de ingresos, gastos y resultados del último trimestre publicado por Berkshire Hathaway.',
     para:'<ul><li>El diagrama conecta los ingresos y gastos operativos con el resultado consolidado, mostrando también las ganancias o pérdidas de inversiones cuando corresponde.</li><li>La comparación utiliza el mismo trimestre del año anterior para reducir distorsiones estacionales. La fecha y el período del informe utilizado se identifican junto al gráfico.</li></ul>',
-    lectura:'<ul><li>El ancho de cada flujo representa su importe en miles de millones de USD. Leé los nodos como partidas contables y los enlaces como la conciliación entre ellas; los valores comparativos permiten distinguir monto y variación.</li><li>Los segmentos de ingresos se ordenan dinámicamente de mayor a menor según el importe del trimestre actual, con el de mayor peso arriba y sin prioridad fija. El violeta identifica los ingresos, el verde los resultados positivos y el coral los costos e impuestos; el color orienta la lectura, pero solo el ancho representa importes. El margen operativo relaciona el resultado operativo con los ingresos. Las variaciones de inversiones pueden mover mucho el resultado neto sin reflejar un cambio equivalente en la rentabilidad recurrente.</li></ul>',
+    lectura:'<ul><li>El ancho de cada flujo representa su importe del trimestre actual. Los nodos muestran el nombre de cada partida y su variación porcentual interanual; el tooltip conserva esa misma variación, sin duplicar los importes actuales y anteriores. La comparación utiliza el mismo trimestre del año previo.</li><li>Los segmentos de ingresos se ordenan dinámicamente de mayor a menor según el importe del trimestre actual, con el de mayor peso arriba y sin prioridad fija. El violeta identifica los ingresos, el verde los resultados positivos y el coral los costos e impuestos; el color orienta la lectura, pero solo el ancho representa importes. El margen operativo relaciona el resultado operativo con los ingresos. Las variaciones de inversiones pueden mover mucho el resultado neto sin reflejar un cambio equivalente en la rentabilidad recurrente.</li></ul>',
     premisas:'<ul><li>Se prioriza el último informe trimestral oficial disponible y se compara con el trimestre equivalente del ejercicio anterior. Las cifras conservan la definición y el alcance con que fueron reportadas.</li><li>Es una representación contable simplificada, no un estado de flujo de efectivo, flujo de caja libre ni una valuación. Cuando una partida impide una conciliación completa, la vista limita el diagrama y conserva las cifras informadas.</li></ul>'
   },
   6:{
@@ -2925,18 +2944,39 @@ function envolverEtiquetas(etiquetas,maxCaracteres=17){
 const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,text:envolverEtiquetas(lb,donutLabelMaxChars('g3',labelSize)),values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize,color:'#F0E6FA'},
   texttemplate:'%{text}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
+function renderConsolidadoResponsive(contenedor,trazas,layout){
+  const render=Plotly.react(contenedor,trazas,layout,cfg);
+  if(render&&typeof render.then==='function')render.then(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(contenedor&&contenedor.data&&contenedor._fullLayout){
+        try{Plotly.Plots.resize(contenedor)}catch(error){}
+      }
+    }));
+  });
+  return render;
+}
 function dibujarConsolidado(trazas,layout){
   const contenedor=$('g3');
+  if(!contenedor.__irResizeObserver&&typeof ResizeObserver!=='undefined'){
+    contenedor.__irResizeObserver=new ResizeObserver(()=>{
+      requestAnimationFrame(()=>{
+        if(contenedor.data&&contenedor._fullLayout){
+          try{Plotly.Plots.resize(contenedor)}catch(error){}
+        }
+      });
+    });
+    contenedor.__irResizeObserver.observe(contenedor);
+  }
   if(consolidadoFadeTimer){window.clearTimeout(consolidadoFadeTimer);consolidadoFadeTimer=0;}
   if(!consolidadoFadePendiente){
     contenedor.classList.remove('consolidado-fade-out');
-    return Plotly.react('g3',trazas,layout,cfg);
+    return renderConsolidadoResponsive(contenedor,trazas,layout);
   }
   consolidadoFadePendiente=false;
   contenedor.classList.add('consolidado-fade-out');
   consolidadoFadeTimer=window.setTimeout(()=>{
     consolidadoFadeTimer=0;
-    Promise.resolve(Plotly.react('g3',trazas,layout,cfg)).then(()=>{
+    Promise.resolve(renderConsolidadoResponsive(contenedor,trazas,layout)).then(()=>{
       requestAnimationFrame(()=>contenedor.classList.remove('consolidado-fade-out'));
     }).catch(error=>{
       contenedor.classList.remove('consolidado-fade-out');
@@ -3080,12 +3120,12 @@ function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){
   ];
   const maxPeso=Math.max(0,...valores);
   const limitePeso=Math.max(5,Math.ceil(maxPeso/5)*5);
-  return Plotly.react('g3',trazas,Object.assign({},L0,{
+  const dibujo=Plotly.react('g3',trazas,Object.assign({},L0,{
     barmode:'group',bargap:.22,hovermode:'closest',
     margin:{l:36,r:57,t:38,b:182},
     legend:{orientation:'h',x:.5,xanchor:'center',y:1.13,yanchor:'bottom',font:{size:10,color:'#D4CCDE'}},
     xaxis:{
-      type:'category',categoryorder:'array',categoryarray:etiquetas,
+      type:'category',domain:[0,1],categoryorder:'array',categoryarray:etiquetas,
       tickmode:'array',tickvals:etiquetas,ticktext:etiquetas,tickangle:-90,
       tickfont:{size:10,color:'#CEC6D9'},automargin:true,fixedrange:true
     },
@@ -3104,6 +3144,31 @@ function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){
     },
     uirevision:'cartera-sector-barras'
   }),cfg);
+  const el=typeof document!=='undefined'?document.getElementById('g3'):null;
+  if(el&&typeof ResizeObserver!=='undefined'&&!el.__irResizeObserver){
+    el.__irResizeObserver=new ResizeObserver(()=>{if(el.data&&el._fullLayout)Plotly.Plots.resize(el);});
+    el.__irResizeObserver.observe(el);
+  }
+  if(dibujo&&typeof dibujo.then==='function')dibujo.then(()=>requestAnimationFrame(()=>Plotly.Plots.resize($('g3'))));
+  return dibujo;
+}
+
+function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sector'){
+  const etiquetas=grupos.map(g=>String(g.etiqueta||g.sector));
+  const valores=grupos.map(g=>Math.max(0,Number(g.T)||0));
+  const custom=grupos.map(g=>[String(g.clave||g.sector),detalleOrigen(g),String(g.clave||g.sector)]);
+  const colores=grupos.map(g=>g.color||col(g.sector));
+  const traza={type:'treemap',uid:'cartera-'+etiquetaNivel.toLowerCase(),
+    domain:{x:[0,1],y:[0,1]},labels:etiquetas,
+    parents:etiquetas.map(()=>''),values:valores,customdata:custom,branchvalues:'total',sort:true,
+    tiling:{packing:'squarify',pad:3,squarifyratio:1.15},
+    marker:{colors:colores,line:{color:'#171321',width:1.5}},
+    texttemplate:'<b>%{label}</b><br>%{percentRoot:.1%}',
+    textfont:{family:'Inter, sans-serif',size:13,color:'#F5F0FA'},
+    hovertemplate:'<b>%{label}</b><br>Peso: %{percentRoot:.2%}<br>%{customdata[1]}<extra></extra>',
+    pathbar:{visible:false},root:{color:'rgba(0,0,0,0)'},maxdepth:1};
+  return dibujarConsolidado([traza],Object.assign({},L0,{margin:{l:8,r:8,t:8,b:8},
+    transition:{duration:0},uniformtext:{minsize:10,mode:'hide'},uirevision:'cartera-areas-'+etiquetaNivel}));
 }
 
 function render(){
@@ -3113,7 +3178,8 @@ function render(){
   const posicionesRows=visibleRows.filter(r=>!r.ajuste);
   const ov=posicionesRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
-  const nivelActivo=industryDrill?'industria':sectorDrill?'sector':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
+  const nivelActivo=(industryDrill||sectorDrill)?'industria':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
+  $('p1').classList.toggle('sector-view',vistaConsolidado!=='macro');
   [['global','consolidadoGlobal'],['sector','consolidadoSector'],['industria','consolidadoIndustria']].forEach(([nivel,id])=>{
     const boton=$(id),activo=nivel===nivelActivo;
     boton.classList.toggle('activo',activo);
@@ -3148,12 +3214,10 @@ function render(){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
     const totalIndustria=acciones.reduce((a,r)=>a+r.T,0),cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length,8);
     const principales=acciones.slice(0,cantidadConsolidado),restantes=acciones.slice(cantidadConsolidado);
-    const filasPie=principales.map(r=>({l:r.t,v:totalIndustria>0?100*r.T/totalIndustria:0,info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
-    if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasPie.push({l:'Resto',v:totalIndustria>0?100*pesoResto/totalIndustria:0,info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
-    const etiquetasAcciones=filasPie.map(r=>r.l),pesosIndustria=filasPie.map(r=>r.v),infoAcciones=filasPie.map(r=>r.info);
+    const filasArea=principales.map((r,i)=>({sector:r.t,etiqueta:r.t,clave:r.t,T:r.T,color:PAL[i%PAL.length],info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
+    if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasArea.push({sector:'Resto',etiqueta:'Resto',clave:'Resto',T:pesoResto,color:'#77717F',info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
     $('s3').textContent=(sectorDrill||industryDrill)+': '+principales.length+' '+(principales.length===1?'empresa destacada':'empresas destacadas')+(restantes.length?' + '+restantes.length+' empresas agrupadas en Resto':'');
-    const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',filasPie.length,etiquetasAcciones));
-    dibujarConsolidado([trazaAcciones],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+    renderTreemapConsolidado(filasArea,totalIndustria,g=>g.info,'Empresas');
   }else if(sectorDrill){
     const porIndustria=new Map();
     visibleRows.forEach(r=>{
@@ -3163,12 +3227,10 @@ function render(){
     });
     const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
     const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length),principales=gruposIndustria.slice(0,cantidadConsolidado),restantes=gruposIndustria.slice(cantidadConsolidado);
-    const filasPie=principales.map(g=>({l:g.sector,v:g.T,info:detalleOrigen(g)}));
-    if(restantes.length){const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});filasPie.push({l:'Resto',v:resto.T,info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});}
-    const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
+    const filasArea=principales.map((g,i)=>({sector:g.sector,etiqueta:g.sector,clave:g.sector,T:g.T,color:PAL[i%PAL.length],info:detalleOrigen(g)}));
+    if(restantes.length){const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});filasArea.push({sector:'Resto',etiqueta:'Resto',clave:'Resto',T:resto.T,color:'#77717F',info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});}
     $('s3').textContent=sectorDrill+': '+gruposIndustria.length+' '+(gruposIndustria.length===1?'industria':'industrias');
-    const trazaIndustria=pie(lb,vl,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb));
-    dibujarConsolidado([trazaIndustria],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+    renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias');
   }else{
     const porSector=new Map();
     visibleRows.forEach(r=>{
@@ -3200,17 +3262,18 @@ function render(){
       const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
       const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length);
       const principales=gruposIndustria.slice(0,cantidadConsolidado),restantes=gruposIndustria.slice(cantidadConsolidado);
-      const filasPie=principales.map(g=>({l:g.sector,v:g.T,info:detalleOrigen(g)}));
+      const filasArea=principales.map(g=>({sector:g.sector,etiqueta:g.sector,clave:g.sector,T:g.T,color:col(g.sector),info:detalleOrigen(g)}));
       if(restantes.length){
         const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});
-        filasPie.push({l:'Resto',v:resto.T,info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});
+        filasArea.push({sector:'Resto',etiqueta:'Resto',clave:'Resto',T:resto.T,color:'#77717F',info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});
       }
-      const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
       $('s3').textContent=gruposIndustria.length+' industrias en la cartera';
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>l==='Resto'?'#77717F':col(l)),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+      renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias');
     }else{
-      $('s3').textContent=gruposSector.length+' categorías · peso y acumulado de cartera';
-      renderBarrasConsolidadoSector(gruposSector,scopeTotal,detalleOrigen);
+      $('s3').textContent=gruposSector.length+' sectores · distribución de la cartera';
+      const nombres={'Energía':'Energía','Materiales':'Materiales','Industrial':'Industriales','Discrecional':'Consumo discrecional','Básico':'Consumo básico','Salud':'Salud','Finanzas':'Servicios financieros','Tecnología':'Tecnología de la información','Comunicación':'Servicios de comunicación','Utilidades':'Servicios públicos','Inmobiliario':'Bienes raíces','Sin clasificar':'Sin clasificar','Efectivo':'Efectivo','Privados':'Privados'};
+      const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector,clave:g.sector,T:g.T,color:col(g.sector),info:detalleOrigen(g)}));
+      renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores');
     }
   }
   conectarHover('g3','pie');
@@ -3827,7 +3890,7 @@ function actualizarPanelOptimo(result){
   panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+
     '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div></div>';
   panel.hidden=false;
-  Plotly.react('optWeightDonut',[{
+  const renderDonut=Plotly.react('optWeightDonut',[{
     type:'pie',hole:.58,sort:false,direction:'clockwise',rotation:0,
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
     marker:{colors:colores,line:{color:BG,width:2}},
@@ -3841,6 +3904,12 @@ function actualizarPanelOptimo(result){
     autosize:true,margin:{l:12,r:12,t:5,b:5},transition:{duration:0},
     uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
+  const contenedorDonut=panel.querySelector('.opt-w-layout');
+  if(contenedorDonut&&!contenedorDonut.__irResizeObserver&&typeof ResizeObserver!=='undefined'){
+    contenedorDonut.__irResizeObserver=new ResizeObserver(()=>requestAnimationFrame(ajustarTamanoAnilloOptimo));
+    contenedorDonut.__irResizeObserver.observe(contenedorDonut);
+  }
+  if(renderDonut&&typeof renderDonut.then==='function')renderDonut.then(()=>requestAnimationFrame(()=>requestAnimationFrame(ajustarTamanoAnilloOptimo)));
 }
 
 function reactOpt(traces,layout,options=cfg){
@@ -3852,6 +3921,8 @@ function reactOpt(traces,layout,options=cfg){
     if(version===optRenderVersion&&$('optNote'))$('optNote').textContent+=' No se pudo refrescar la frontera.';
   });
 }
+function ajustarTamanoAnilloOptimo(){try{Plotly.Plots.resize('optWeightDonut')}catch(e){}}
+
 function drawMarkowitz(a,b){
   const nota=$('optNote');
   if(nota)nota.textContent='';
@@ -4122,9 +4193,8 @@ function drawC(){
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1?'Un cierre seleccionado':formatoTramoComparativa(a2,cb);
   renderEstadisticos(resultado,st);
-  const duracionPrueba=usarPeriodoPrueba?((TS[cb]-TS[splitIdx])/864e5/365.25).toFixed(1):'';
-  const notaPrueba=usarPeriodoPrueba
-    ?'<div class="w">Prueba fuera de muestra de entrenamiento: '+duracionPrueba+' años</div>'
+    const notaPrueba=usarPeriodoPrueba
+    ?'<div class="w">Evaluación fuera de muestra</div>'
     :Number(C.trainPct)>0
       ?'<div class="w">Prueba fuera de muestra: no disponible para el rango actual</div>'
       :'<div class="w">Entrenamiento 0%: resultado de punta a punta</div>';
@@ -4207,7 +4277,7 @@ function drawC(){
     shapes:[
       ...(mostrarCorte?[{type:'line',editable:true,xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#BE82FF',width:1.7,dash:'dot'}},
         {type:'rect',editable:false,xref:'x',yref:'paper',x0:PX.f[ca],x1:PX.f[splitIdx],y0:0,y1:1,fillcolor:'rgba(161,0,255,.09)',line:{width:0},layer:'below'}]:[]),
-      {type:'line',editable:true,xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8E8799',width:1,dash:'dot'}},
+      {type:'line',editable:true,xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#D7B8FF',width:1.6,dash:'dot'}},
       ...(hayMetrica?[{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:0,y1:0,line:{color:'#8E8799',width:1,dash:'dot'}}]:[])
     ],
     annotations:annotations
@@ -4219,7 +4289,7 @@ function drawC(){
   }).then(estado=>{
     if(version!==chartRenderVersion)return;
     // La recuperación del gráfico es un detalle interno; no se agrega texto al panel.
-    try{Plotly.Plots.resize('cch')}catch(e){}
+    try{Plotly.Plots.resize('cch');if(Array.isArray(lay.shapes))Plotly.relayout('cch',{shapes:lay.shapes})}catch(e){}
     busy=false;
     if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
       if(busy)return;
@@ -4437,8 +4507,8 @@ function renderBrkFinanzas(){
       ['Resultado antes de impuestos','antes_impuestos'],['Impuestos','impuestos'],['Ganancia neta atribuible a BRK','atribuible']]
       .forEach(([nombre,k])=>filas.push([nombre,BF.actual[k],BF.anterior[k]]));
     flow.innerHTML='<div class="brk-fallback">'+(mensaje?'<p>'+escaparHTML(mensaje)+'</p>':'')+
-      '<table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
-      filas.map(x=>'<tr><td><strong>'+escaparHTML(x[0])+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
+      '<table><thead><tr><th>Concepto</th><th>Variación interanual</th></tr></thead><tbody>'+
+      filas.map(x=>'<tr><td><strong>'+escaparHTML(x[0])+'</strong></td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
   };
   if(compacto){
     tablaRespaldo('Vista tabular para pantallas pequeñas. Importes en miles de millones de USD.');
@@ -4465,7 +4535,8 @@ function renderBrkFinanzas(){
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
     const i=labels.length;
-    labels.push(nombresGrafico[label]||label);
+    const variacion=variacionPorcentualBrk(current,prior);
+    labels.push((nombresGrafico[label]||label)+' · '+variacion+' i.a.');
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -4473,7 +4544,7 @@ function renderBrkFinanzas(){
     if(value>0){
       sources.push(from);targets.push(to);flows.push(value);
       flowColors.push(color);
-      flowComparisons.push([fmtG(value),fmtG(prior),variacionPorcentualBrk(value,prior)]);
+      flowComparisons.push([variacionPorcentualBrk(value,prior)]);
     }
   };
   const coloresSegmentos=['#806394','#8E6AA5','#9A74AF','#A680BA','#B28AC4','#8A6C9D','#9C79AF'];
@@ -4481,7 +4552,7 @@ function renderBrkFinanzas(){
   const segmentosOrdenados=[...BF.segmentos].sort((a,b)=>Math.abs(Number(b.actual)||0)-Math.abs(Number(a.actual)||0));
   const pasoSegmentos=.84/Math.max(segmentosOrdenados.length,1);
   const seg=segmentosOrdenados.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,coloresSegmentos[i]||'#527d99',.045,.08+i*pasoSegmentos));
-  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#A100FF',.20,.50);
+  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#A100FF',.24,.50);
   segmentosOrdenados.forEach((x,i)=>addFlow(seg[i],revenue,x.actual,x.anterior));
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#D36D85',.38,.28);
@@ -4490,13 +4561,13 @@ function renderBrkFinanzas(){
     addFlow(revenue,operating,BF.operativo,resultadoOperativoAnterior,'rgba(92,186,140,.46)');
     if(BF.puente_completo){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#59B58A',.55,.16);
-      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#A100FF',.55,.50);
-      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#75C49A',.55,.84);
-      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.73,.50);
+      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#A100FF',.55,.42);
+      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#75C49A',.55,.70);
+      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.76,.50);
       const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#D36D85',.87,.16);
       const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#47B985',.87,.67);
       const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#81798B',.945,.36);
-      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#59C493',.945,.84);
+      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#59C493',.945,.90);
       addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'rgba(92,186,140,.42)');
       addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'rgba(92,186,140,.52)');
       addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity,'rgba(92,186,140,.42)');
@@ -4507,19 +4578,23 @@ function renderBrkFinanzas(){
       addFlow(net,attributable,BF.actual.atribuible,BF.anterior.atribuible,'rgba(92,186,140,.52)');
     }
   }
-  const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),variacionPorcentualBrk(v,previous[i])]);
+  const cd=values.map((v,i)=>[fullLabels[i],variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
     dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F4EFF8'},
       node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:12,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
-        hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
+        hovertemplate:'<b>%{customdata[0]}</b><br>Variación interanual: <b>%{customdata[1]}</b><extra></extra>'},
       link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
-        hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
+        hovertemplate:'Variación interanual: <b>%{customdata[0]}</b><extra></extra>'}
     }],{...L0,height:height,margin:{l:30,r:30,t:22,b:20},paper_bgcolor:'#0E0B14',plot_bgcolor:'#0E0B14',font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:13,color:'#F4EFF8'},hoverlabel:{bgcolor:'#1A1422',bordercolor:'#8D54B3',font:{color:'#F7F1FA',size:12}}},cfg);
   }catch(error){
     console.error('No se pudo dibujar el Sankey de Berkshire:',error);
     tablaRespaldo('No se pudo renderizar el gráfico. Se muestran los importes validados.');
     return;
+  }
+  if(typeof ResizeObserver!=='undefined'&&!flow.__irResizeObserver){
+    flow.__irResizeObserver=new ResizeObserver(()=>{if(flow.data&&flow._fullLayout)Plotly.Plots.resize(flow);});
+    flow.__irResizeObserver.observe(flow);
   }
   if(dibujado&&typeof dibujado.then==='function')dibujado.then(()=>requestAnimationFrame(()=>{try{Plotly.Plots.resize(flow)}catch(e){}})).catch(error=>{
     console.error('Falló el renderizado del Sankey de Berkshire:',error);
