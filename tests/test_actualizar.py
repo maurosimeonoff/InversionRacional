@@ -1533,7 +1533,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 ["", "Cash and Equivalents", "", 2.0],
                 ["", "Cash Collateral", "", 0.5],
                 ["NQH7", "CME E-Mini NASDAQ 100 Index Future", "Index Future", 1.0],
-                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "", -1.0],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "Synthetic Cash", -1.0],
             ],
             columns=["Ticker", "Empresa", "Tipo", "Weight"],
         )
