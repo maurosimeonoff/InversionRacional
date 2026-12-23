@@ -505,7 +505,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores')", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias')", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,totalIndustria,g=>g.info,'Empresas')", self.source)
-        self.assertIn("renderTreemapConsolidado(gruposIndustria,scopeTotal,detalleOrigen,'Industria')", self.source)
+        self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias')", self.source)
 
     def test_industria_usa_singular_cuando_hay_una_empresa_destacada(self):
         self.assertIn("principales.length===1?'empresa destacada':'empresas destacadas'", self.source)
