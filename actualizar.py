@@ -6255,10 +6255,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  </div>
  <div class="vol-top-grid">
   <article class="vol-card"><header><b>Volatilidad histórica y zonas sobre el umbral</b><span id="volCoverage"></span></header><div id="volChart" role="img" aria-label="Evolución histórica del indicador de volatilidad"></div></article>
-  <article class="vol-card"><header><b id="volDiffTitle">Diferencial respecto del histórico total</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="756">3 años</option><option value="1008">4 años</option><option value="1260">5 años</option><option value="2520">10 años</option></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
+  <article class="vol-card"><header><b id="volDiffTitle">Diferencia frente a la media histórica</b><label class="vol-horizon">Horizonte <select id="volDiffHorizon"><optgroup label="Horizontes cortos"><option value="1">1 día</option><option value="5">1 semana</option><option value="21">1 mes</option><option value="63">3 meses</option><option value="126">6 meses</option></optgroup><optgroup label="Horizontes largos"><option value="252" selected>1 año</option><option value="504">2 años</option><option value="756">3 años</option><option value="1008">4 años</option><option value="1260">5 años</option><option value="2520">10 años</option></optgroup></select></label></header><div id="volDiffChart" role="img" aria-label="Diferencia de retorno futuro entre volatilidad elevada y baja"></div></article>
  </div>
  <article class="vol-card vol-main-card">
-  <header><b id="volMainTitle">Deciles y umbral actual</b></header>
+  <header><b id="volMainTitle">Bloques de volatilidad y estrés acumulado</b></header>
   <div class="vol-table-scroll"><table id="volMainTable"></table></div>
  </article>
 </section>
@@ -6460,8 +6460,8 @@ const AYUDA_PANTALLAS={
     titulo:'Volatilidad',
     bajada:'Compara el retorno total neto futuro del S&amp;P 500 según el nivel histórico del VIX y permite separar regímenes de volatilidad con un umbral dinámico.',
     para:'<ul><li>El umbral se inicia en el último cierre VIX de Cboe y se puede modificar con el campo numérico o el deslizador. El botón <b>VIX actual</b> queda activo mientras el umbral coincide con el último cierre redondeado; al cambiarlo, se desactiva.</li><li>La frecuencia se calcula sobre las fechas con cierre VIX y precio del S&amp;P 500 coincidentes. La clasificación se presenta como <b>Mayor o igual al umbral</b> y <b>Menor al umbral</b>.</li></ul>',
-    lectura:'<ul><li><b>Tabla única:</b> combina los diez deciles del VIX, su acumulado, la media histórica total y las dos condiciones del umbral vigente. Los deciles muestran el diferencial de retorno frente a la media histórica del mismo horizonte; la fila histórica muestra el retorno medio absoluto. Los horizontes son 1, 2, 3, 4, 5 y 10 años. La columna del horizonte elegido se resalta y el gráfico representa esos diferenciales por decil.</li><li>El acumulado indica qué porcentaje de las observaciones coincidentes queda comprendido hasta cada decil. Los empates se mantienen juntos. La tabla no requiere alternar entre vistas de históricos y umbral actual.</li></ul>',
-    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX. En el payload auditado hay 9,342 cierres VIX y 9,307 fechas coincidentes con precios diarios del S&amp;P 500. Las 35 fechas VIX sin precio coincidente se excluyen de la muestra común; la frecuencia, los deciles y los retornos usan las mismas 9,307 observaciones.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de retornos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
+    lectura:'<ul><li><b>Tabla única:</b> distribuye cada observación coincidente en cinco bloques excluyentes: VIX menor a 20, de 20 a 30, de 30 a 40, de 40 a 50 y 50 o más. Muestra casos, participación y porcentaje acumulado de la muestra. Los retornos de cada bloque se expresan como diferencia respecto de la media histórica del mismo horizonte; cada celda informa su cantidad de retornos completos.</li><li>Las filas de estrés ≥20, ≥30, ≥40 y ≥50 son acumulativas y se calculan sobre las mismas observaciones, sin duplicarlas en los bloques. Las condiciones Mayor/Menor conservan el umbral editable y el estado VIX actual. El gráfico compara los cinco bloques.</li><li>Los horizontes incluyen 1 día, 1 semana, 1 mes, 3 meses, 6 meses, 1, 2, 3, 4, 5 y 10 años. Los cinco períodos cortos y los anuales se calculan en ruedas de mercado; la columna elegida se resalta.</li></ul>',
+    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX. En el payload auditado hay 9,342 cierres VIX y 9,307 fechas coincidentes con precios diarios del S&amp;P 500. Las 35 fechas VIX sin precio coincidente se excluyen de la muestra común; la frecuencia, los cinco bloques y los retornos usan las mismas 9,307 observaciones.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de retornos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -8686,7 +8686,7 @@ function conectarControlesSPX(){
  }
 conectarControlesSPX();
 
-const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
+const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}];
 const volSeriesActiva='vix';let volMuestras=[],volMercado=[],volInicializado=false;
 const volFmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'—';
 const volFmtNum=v=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
@@ -8742,47 +8742,60 @@ function volActualizarTablaPrincipal(){
  volActualizarFrecuencia();
  const u=Number($('volThreshold').value),h=Number($('volDiffHorizon')?.value||252);
  const grupos=volBucketsConstruir(volMuestras),total=volMuestras.length;
- $('volMainTitle').textContent='Deciles y umbral actual';
- $('volDiffTitle').textContent='Diferencial respecto del histórico total · '+(VOL_HORIZONTES.find(x=>x.n===h)?.label||'');
+ const horizontes=VOL_HORIZONTES.map(x=>x.n),base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
+ const seleccionado=VOL_HORIZONTES.find(x=>x.n===h);
+ $('volMainTitle').textContent='Bloques de volatilidad y estrés acumulado';
+ $('volDiffTitle').textContent='Diferencia frente a la media histórica · '+(seleccionado?.label||'');
+ const claseActiva=n=>n===h?' vol-horizon-active':'';
  if(!total||!grupos.length){
-  $('volMainTable').innerHTML='<tbody><tr><td colspan="10">Sin observaciones coincidentes.</td></tr></tbody>';
+  $('volMainTable').innerHTML='<tbody><tr><td colspan="'+(5+horizontes.length)+'">Sin observaciones coincidentes.</td></tr></tbody>';
   Plotly.react('volDiffChart',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',margin:{l:38,r:8,t:8,b:35}},{displayModeBar:false,responsive:true});
   return;
  }
- const horizontes=VOL_HORIZONTES.map(x=>x.n),base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
- const claseActiva=n=>n===h?' vol-horizon-active':'';
+ const celdasDiferencia=(filas,n,j)=>{
+  const x=volBucketsEstadistica(filas,n),referencia=base[j];
+  const delta=x.avg!==null&&referencia.avg!==null?x.avg-referencia.avg:null;
+  const valor=delta===null?'—':(delta>0?'+':'')+volFmt(delta,0);
+  const titulo='Retorno medio del grupo: '+volFmt(x.avg,1)+' · Media histórica: '+volFmt(referencia.avg,1)+
+   ' · Diferencia: '+valor+' · Casos completos del grupo: '+x.n+' · Casos históricos completos: '+referencia.n;
+  return '<td class="'+volColor(delta)+claseActiva(n)+'" title="'+titulo+'">'+valor+' <small>('+x.n.toLocaleString('en-US')+')</small></td>';
+ };
  let acumulado=0;
  const filas=grupos.map((g,i)=>{
   acumulado+=g.rows.length;
-  const acumuladoPct=total?acumulado/total*100:0;
-  const celdas=horizontes.map((n,j)=>{
-   const x=volBucketsEstadistica(g.rows,n),delta=x.avg!==null&&base[j].avg!==null?x.avg-base[j].avg:null;
-   const signo=delta!==null&&delta>0?'+':'';
-   const valor=delta===null?'—':signo+volFmt(delta,0);
-   const titulo='Casos completos: '+x.n+' · Retorno medio: '+volFmt(x.avg,0)+' · Diferencial frente a la media histórica: '+valor;
-   return '<td class="'+volColor(delta)+claseActiva(n)+'" title="'+titulo+'">'+valor+'</td>';
-  }).join('');
-  return '<tr><td>D'+(i+1)+'</td><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td><td>'+volFmt(acumuladoPct,0)+'</td>'+celdas+'</tr>';
+  const participacion=total?g.rows.length/total*100:0,acumuladoPct=total?acumulado/total*100:0;
+  const celdas=horizontes.map((n,j)=>celdasDiferencia(g.rows,n,j)).join('');
+  return '<tr class="vol-row-band"><td>'+g.label+'</td><td>'+g.range+'</td><td>'+g.rows.length.toLocaleString('en-US')+
+   '</td><td>'+volFmt(participacion,0)+'</td><td>'+volFmt(acumuladoPct,0)+'</td>'+celdas+'</tr>';
  });
- const historicos='<tr class="vol-row-diff"><td colspan="2">Histórico total</td><td>'+total.toLocaleString('en-US')+'</td><td>100%</td>'+base.map((x,j)=>'<td class="'+volColor(x.avg)+claseActiva(horizontes[j])+'" title="Casos completos: '+x.n+'">'+volFmt(x.avg,0)+'</td>').join('')+'</tr>';
- const crearCondicion=(nombre,selector)=>{
-  const observaciones=volMuestras.filter(m=>selector(m.value)),frecuencia=total?observaciones.length/total*100:0;
+ const historico='<tr class="vol-row-diff"><td colspan="2">Histórico total</td><td>'+total.toLocaleString('en-US')+
+  '</td><td>100%</td><td>100%</td>'+base.map((x,j)=>'<td class="'+volColor(x.avg)+claseActiva(horizontes[j])+
+   '" title="Media histórica del horizonte · Casos completos: '+x.n+'">'+volFmt(x.avg,0)+' <small>('+x.n.toLocaleString('en-US')+')</small></td>').join('')+'</tr>';
+ const crearCondicion=(nombre,selector,clase='vol-row-threshold')=>{
+  const observaciones=volMuestras.filter(m=>selector(Number(m.value))),frecuencia=total?observaciones.length/total*100:0;
   const estadisticas=horizontes.map((n,j)=>{
-   const x=volMuestraGrupo(volMuestras,v=>selector(v),n),delta=x.avg!==null&&base[j].avg!==null?x.avg-base[j].avg:null;
-   const signo=delta!==null&&delta>0?'+':'',valor=delta===null?'—':signo+volFmt(delta,0);
-   return '<td class="'+volColor(delta)+claseActiva(n)+'" title="Casos completos: '+x.n+' · Retorno medio: '+volFmt(x.avg,0)+' · Diferencial frente a la media histórica: '+valor+'">'+valor+'</td>';
+   const x=volBucketsEstadistica(observaciones,n),referencia=base[j];
+   const delta=x.avg!==null&&referencia.avg!==null?x.avg-referencia.avg:null;
+   const valor=delta===null?'—':(delta>0?'+':'')+volFmt(delta,0);
+   const titulo='Retorno medio del grupo: '+volFmt(x.avg,1)+' · Media histórica: '+volFmt(referencia.avg,1)+
+    ' · Diferencia: '+valor+' · Casos completos: '+x.n+' · Casos históricos: '+referencia.n;
+   return '<td class="'+volColor(delta)+claseActiva(n)+'" title="'+titulo+'">'+valor+' <small>('+x.n.toLocaleString('en-US')+')</small></td>';
   }).join('');
-  return '<tr class="vol-row-threshold"><td>'+nombre+'</td><td>—</td><td>'+observaciones.length.toLocaleString('en-US')+'</td><td>'+volFmt(frecuencia,0)+'</td>'+estadisticas+'</tr>';
+  return '<tr class="'+clase+'"><td>'+nombre+'</td><td>—</td><td>'+observaciones.length.toLocaleString('en-US')+
+   '</td><td>'+volFmt(frecuencia,0)+'</td><td>—</td>'+estadisticas+'</tr>';
  };
+ const estres=[20,30,40,50].map(n=>crearCondicion('Estrés acumulado ≥ '+n,v=>v>=n,'vol-row-stress'));
  const umbralMayor=crearCondicion('Mayor ≥ '+u,v=>volVIXElevado(v,u));
  const umbralMenor=crearCondicion('Menor < '+u,v=>!volVIXElevado(v,u));
- const encabezado='<thead><tr><th>Decil</th><th>VIX</th><th>Casos</th><th>Acum.</th>'+VOL_HORIZONTES.map(x=>'<th class="'+claseActiva(x.n).trim()+'">'+x.label+'</th>').join('')+'</tr></thead>';
- $('volMainTable').innerHTML=encabezado+'<tbody>'+filas.join('')+historicos+umbralMayor+umbralMenor+'</tbody>';
- const seleccionado=grupos.map(g=>{
-  const st=volBucketsEstadistica(g.rows,h),promedio=base[horizontes.indexOf(h)];
-  return{label:g.short,avg:st.avg!==null&&promedio?.avg!==null?st.avg-promedio.avg:null,n:st.n,episodes:0,episodeAvg:null};
+ const encabezado='<thead><tr><th colspan="5">Distribución y frecuencia de VIX</th><th colspan="'+horizontes.length+'">Diferencia frente a la media histórica</th></tr>'+
+  '<tr><th>Bloque</th><th>Rango VIX</th><th>Casos</th><th>% muestra</th><th>Acum. ≤</th>'+
+  VOL_HORIZONTES.map(x=>'<th class="'+claseActiva(x.n).trim()+'">'+x.label+'</th>').join('')+'</tr></thead>';
+ $('volMainTable').innerHTML=encabezado+'<tbody>'+historico+filas.join('')+estres.join('')+umbralMayor+umbralMenor+'</tbody>';
+ const diferencias=grupos.map((g,j)=>{
+  const x=volBucketsEstadistica(g.rows,h),referencia=base[horizontes.indexOf(h)];
+  return{label:g.short,avg:x.avg!==null&&referencia?.avg!==null?x.avg-referencia.avg:null,n:x.n,share:total?g.rows.length/total*100:0};
  });
- volDibujarDiferencial(seleccionado);
+ volDibujarDiferencial(diferencias);
 }
 function volDibujarDiferencial(dif){
  const valores=dif.map(x=>x.avg),labels=dif.map((x,i)=>x.label||('D'+(i+1))),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
@@ -8793,52 +8806,21 @@ function volDibujarDiferencial(dif){
  },{displayModeBar:false,responsive:true});
 }
 function volBucketsConstruir(muestras){
- const ordenadas=muestras.filter(m=>Number.isFinite(Number(m.value))).slice().sort((a,b)=>Number(a.value)-Number(b.value));
- if(!ordenadas.length)return[];
- const cortes=Array.from({length:9},(_,i)=>ordenadas[Math.ceil((i+1)*ordenadas.length/10)-1]?.value).filter(Number.isFinite),asignados=Array.from({length:10},()=>[]);
- for(const m of ordenadas){let k=0;while(k<cortes.length&&Number(m.value)>Number(cortes[k]))k++;asignados[Math.min(9,k)].push(m);}
- return asignados.map((filas,i)=>{
-  if(!filas.length)return null;
-  const min=Math.min(...filas.map(x=>Number(x.value))),max=Math.max(...filas.map(x=>Number(x.value)));
-  return{label:Math.round(min)+'–'+Math.round(max),short:'D'+(i+1),rows:filas};
- }).filter(Boolean);
+ const bandas=[
+  {label:'VIX menor a 20',short:'<20',range:'<20',test:v=>v<20},
+  {label:'VIX de 20 a 30',short:'20–30',range:'20 ≤ VIX < 30',test:v=>v>=20&&v<30},
+  {label:'VIX de 30 a 40',short:'30–40',range:'30 ≤ VIX < 40',test:v=>v>=30&&v<40},
+  {label:'VIX de 40 a 50',short:'40–50',range:'40 ≤ VIX < 50',test:v=>v>=40&&v<50},
+  {label:'VIX de 50 o más',short:'≥50',range:'VIX ≥ 50',test:v=>v>=50}
+ ];
+ const validas=muestras.filter(m=>m&&m.value!==null&&m.value!==undefined&&String(m.value).trim()!==''&&Number.isFinite(Number(m.value)));
+ return bandas.map(b=>({...b,rows:validas.filter(m=>b.test(Number(m.value)))}));
 }
 function volBucketsEstadistica(filas,horizonte){
  const v=filas.map(m=>m.returns[horizonte]).filter(Number.isFinite);
  return{avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,n:v.length};
 }
-function volActualizarGrupos(){
- const h=Number($('volDiffHorizon')?.value||252),grupos=volBucketsConstruir(volMuestras),total=volMuestras.length;
- $('volDiffTitle').textContent='Diferencial respecto del histórico total';
- $('volMainTitle').textContent='Históricos';
- if(!total||!grupos.length){
-  $('volMainTable').innerHTML='<tbody><tr><td colspan="7">Sin observaciones coincidentes.</td></tr></tbody>';
-  Plotly.react('volDiffChart',[],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',margin:{l:38,r:8,t:8,b:35}},{displayModeBar:false,responsive:true});
-  return;
- }
- const horizontes=VOL_HORIZONTES.map(x=>x.n),base=horizontes.map(n=>volBucketsEstadistica(volMuestras,n));
- const filas=grupos.map(g=>{
-  const share=total?g.rows.length/total*100:0;
-  const celdas=horizontes.map((n,i)=>{
-   const x=volBucketsEstadistica(g.rows,n),delta=x.avg!==null&&base[i].avg!==null?x.avg-base[i].avg:null;
-   const diferencia=delta===null?'—':(delta>0?'+':'')+volFmt(delta,0);
-   return '<td class="'+volColor(delta)+'" title="Casos completos: '+x.n+' · media: '+volFmt(x.avg,0)+' · diferencial: '+diferencia+'">'+(x.avg===null?'—':volFmt(x.avg,0)+' <small>('+diferencia+')</small>')+'</td>';
-  }).join('');
-  return '<tr><td>'+g.label+'</td><td>'+g.rows.length.toLocaleString('en-US')+'</td><td>'+volFmt(share,0)+'</td>'+celdas+'</tr>';
- });
- const historicos='<tr class="vol-row-diff"><td>Histórico · todos los casos</td><td>'+total.toLocaleString('en-US')+'</td><td>100%</td>'+base.map(x=>'<td class="'+volColor(x.avg)+'" title="Casos completos: '+x.n+'">'+volFmt(x.avg,0)+' <small>('+x.n+')</small></td>').join('')+'</tr>';
- $('volMainTable').innerHTML='<thead><tr><th>VIX</th><th>Casos</th><th>Frecuencia</th>'+VOL_HORIZONTES.map(x=>'<th>'+x.label+'</th>').join('')+'</tr></thead><tbody>'+historicos+filas.join('')+'</tbody>';
- const promedio=volBucketsEstadistica(volMuestras,h),seleccionado=grupos.map(g=>{
-  const st=volBucketsEstadistica(g.rows,h),delta=st.avg!==null&&promedio.avg!==null?st.avg-promedio.avg:null;
-  return{label:g.short,avg:st.avg,delta,n:st.n,share:total?g.rows.length/total*100:0};
- });
- const valores=seleccionado.map(x=>x.delta),colores=valores.map(v=>v===null?'#77717D':v>=0?'#45B77B':'#E77F83');
- Plotly.react('volDiffChart',[{type:'bar',x:seleccionado.map(x=>x.label),y:valores,marker:{color:colores},customdata:seleccionado.map(x=>[x.avg,x.n,x.share]),hovertemplate:'%{x}<br>Diferencial: %{y:.0f}%<br>Retorno medio: %{customdata[0]:.0f}%<br>Casos completos: %{customdata[1]}<br>Frecuencia: %{customdata[2]:.0f}%<extra></extra>'}],{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:54,r:12,t:12,b:44},
-  xaxis:{tickfont:{size:12,color:'#D8CEE1'},showgrid:false,zeroline:false},yaxis:{ticksuffix:'%',tickformat:'.0f',tickfont:{size:12,color:'#D8CEE1'},showgrid:true,gridcolor:'#342B40',zeroline:true,zerolinecolor:'#A2A2A0'},
-  showlegend:false,hoverlabel:{bgcolor:'#21182B',font:{color:'#FFF',size:11}}
- },{displayModeBar:false,responsive:true});
-}
+function volActualizarGrupos(){volActualizarTablaPrincipal();}
 $('volDiffHorizon').addEventListener('change',volActualizarTablaPrincipal);
 function volDibujarSerie(){
  const serie=VOL.series&&VOL.series.vix||[],u=Number($('volThreshold').value);
@@ -8851,7 +8833,7 @@ function volDibujarSerie(){
  Plotly.react('volChart',trazas,{
   paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:12},margin:{l:50,r:($('volShowSPX').checked?66:14),t:12,b:38},
   xaxis:{type:'date',showgrid:false,tickfont:{size:12,color:'#D8CEE1'},zeroline:false},yaxis:{title:{text:volSeriesActiva.toUpperCase(),font:{size:12}},showgrid:true,gridcolor:'#342B40',tickfont:{size:12,color:'#D8CEE1'},rangemode:'tozero'},
-  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:12}},tickfont:{size:12,color:'#D8CEE1'}},
+  yaxis2:{overlaying:'y',side:'right',type:'log',showgrid:false,visible:$('volShowSPX').checked,title:{text:'S&P 500',font:{size:12}},tickmode:'array',tickvals:[250,500,1000,2000,4000,7000],ticktext:['250','500','1.000','2.000','4.000','7.000'],ticks:'outside',tickfont:{size:12,color:'#D8CEE1'}},
   shapes:shapes.concat([{type:'line',xref:'paper',x0:0,x1:1,yref:'y',y0:u,y1:u,line:{color:'#FF50A0',width:1.4,dash:'dash'}}]),
   legend:{orientation:'h',x:0,y:1.13,font:{size:11}},hovermode:'x unified',showlegend:true
  },{displayModeBar:false,responsive:true});
