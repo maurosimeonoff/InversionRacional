@@ -5275,11 +5275,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   font-size:clamp(9px,.34vw,13px)!important;letter-spacing:.015em;text-align:right;
   white-space:nowrap;
 }
-#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:32%;text-align:left}
-#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:17%}
-#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:17%}
-#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:17%}
-#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:17%}
+#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:28%;text-align:left}
+#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:18%}
+#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:18%}
+#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:18%}
+#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:18%}
 #w #p2 .stats-overlay #ct td{
   padding:4px 2px!important;color:#E8E2ED;border-bottom:1px solid rgba(197,138,255,.10);
   font-size:clamp(10px,.43vw,17px)!important;line-height:1.15!important;
@@ -5303,7 +5303,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:clamp(8.5px,.34vw,13px)!important;letter-spacing:-.015em}
 #w #p2 .opt-weights-overlay{
   position:relative!important;inset:auto!important;z-index:auto!important;
-  display:flex;flex-direction:column;gap:5px;width:100%;max-height:none;overflow:hidden;
+  display:flex;flex:1 1 0;flex-direction:column;gap:5px;width:100%;min-height:0;max-height:none;overflow:hidden;
   margin:0;padding:5px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
   border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
   color:#E8E2ED;font:clamp(9px,.35vw,13px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
@@ -5316,10 +5316,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .opt-w-title span{color:#BDB5C8;font-size:clamp(9px,.3vw,11px)}
 #w #p2 .opt-w-layout{
   display:flex;align-items:center;justify-content:center;flex:1 1 auto;
-  width:100%;min-width:0;min-height:0;
+  flex:1 1 0;height:100%;width:100%;min-width:0;min-height:0;
 }
 #w #p2 #optWeightDonut{
-  display:block;width:100%;height:100%;min-width:0;min-height:150px;
+  display:block;width:100%;height:100%;min-width:0;min-height:0;
   margin:0 auto;
 }
 #w #p2 #opt{display:none!important}
