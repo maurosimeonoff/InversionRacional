@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "updated": "2026-12-13",
+  "objective": {
+    "target_ideas": 1500,
+    "starting_catalog": 111,
+    "current_catalog": 125,
+    "rule": "La cifra objetivo no justifica duplicar ideas. Cada registro debe tener origen rastreable y aportar un matiz distinto."
+  },
+  "extraction_policy": [
+    "Distinguir traducción textual de lección editorial no literal; solo las traducciones llevan comillas.",
+    "Registrar año, título de fuente, URL y localizador de página, sección o marca de tiempo.",
+    "Una misma tesis repetida en varias entrevistas cuenta una sola vez, salvo que Buffett agregue un matiz material o cambie su posición.",
+    "No atribuir a Buffett las opiniones de entrevistadores, biógrafos, familiares ni Charlie Munger.",
+    "Usar libros editados o biografías como índice; rastrear la pieza original antes de incorporarla."
+  ],
+  "sources": [
+    {
+      "id": "buffett-partnership-letters",
+      "title": "Cartas de Buffett Partnership, 1956–1970",
+      "source_class": "cartas originales reproducidas por archivo académico",
+      "url": "https://www.ivey.uwo.ca/media/2975913/buffett-partnership-letters.pdf",
+      "status": "integrada_parcialmente",
+      "integrated_ideas": 7,
+      "next_action": "Revisar las cartas y anexos restantes por tema, sin repetir las lecciones de las cartas de Berkshire."
+    },
+    {
+      "id": "florida-lecture-1998",
+      "title": "Lecture at the University of Florida School of Business, 15/10/1998",
+      "source_class": "conferencia y Q&A; transcripción reproducida por RBCPA",
+      "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/Buffett_UofFL_19981015.pdf",
+      "status": "integrada_parcialmente",
+      "integrated_ideas": 6,
+      "next_action": "Revisar preguntas restantes de la transcripción y, cuando sea posible, cotejar con el video."
+    },
+    {
+      "id": "sec-plain-english-preface",
+      "title": "Prefacio de Warren E. Buffett a A Plain English Handbook",
+      "source_class": "texto de primera persona alojado por la SEC",
+      "url": "https://www.sec.gov/files/pdf/handbook.pdf#page=7",
+      "status": "integrada",
+      "integrated_ideas": 1,
+      "next_action": "No extraer ideas repetidas; revisar otros textos originales de Buffett publicados por organismos públicos."
+    },
+    {
+      "id": "cnbc-archive",
+      "title": "Warren Buffett Archive · CNBC",
+      "source_class": "archivo audiovisual y transcripciones de entrevistas",
+      "url": "https://buffett.cnbc.com/",
+      "status": "cola_prioritaria",
+      "integrated_ideas": 0,
+      "next_action": "Explorar entrevistas individuales fuera de las reuniones anuales y anotar marcas de tiempo."
+    },
+    {
+      "id": "becoming-warren-buffett",
+      "title": "Becoming Warren Buffett · HBO / Kunhardt Film Foundation",
+      "source_class": "documental y entrevistas audiovisuales extendidas",
+      "url": "https://lifestories.org/films/becoming-warren-buffett",
+      "status": "pendiente_de_transcripcion_accesible",
+      "integrated_ideas": 1,
+      "next_action": "No inventar una transcripción íntegra. Usar el montaje o entrevistas originales solo con acceso verificable y registrar marcas de tiempo."
+    },
+    {
+      "id": "tap-dancing-to-work",
+      "title": "Tap Dancing to Work · Carol J. Loomis",
+      "source_class": "compilación editorial con artículos originales de Buffett y piezas de terceros",
+      "url": "https://www.penguinrandomhouse.com/books/312515/tap-dancing-to-work-by-collected-and-expanded-by-carol-j-loomis/",
+      "status": "pendiente_de_rastreo_de_originales",
+      "integrated_ideas": 0,
+      "next_action": "Identificar los textos escritos por Buffett y enlazar cada pieza original de Fortune, no la reseña ni el comentario de Loomis."
+    },
+    {
+      "id": "notre-dame-lectures-1991",
+      "title": "Three Lectures at the University of Notre Dame, 1991",
+      "source_class": "transcripción editada de conferencias",
+      "url": "https://www.rbcpa.com/wp-content/uploads/2016/12/BuffettNotreDamebyWhitneyTilson.pdf",
+      "status": "pendiente_de_cotejo",
+      "integrated_ideas": 0,
+      "next_action": "Cotejar la transcripción editada con el registro audiovisual; no tratar los apuntes como transcripción oficial."
+    },
+    {
+      "id": "the-snowball",
+      "title": "The Snowball · Alice Schroeder",
+      "source_class": "biografía autorizada de terceros",
+      "url": "https://www.penguinrandomhouse.com/books/162310/the-snowball-by-alice-schroeder/",
+      "status": "fuente_secundaria_de_contexto",
+      "integrated_ideas": 0,
+      "next_action": "Usar para ubicar episodios y documentos; nunca atribuir a Buffett la prosa o interpretación de la autora."
+    },
+    {
+      "id": "senate-estate-tax-2007",
+      "title": "Federal Estate Tax Uncertainty in Planning Under the Current Law, 14/11/2007",
+      "source_class": "registro oficial de audiencia del Senado",
+      "url": "https://www.finance.senate.gov/hearings/federal-estate-tax-uncertainty-in-planning-under-the-current-law",
+      "status": "pendiente_de_localizar_testimonio",
+      "integrated_ideas": 0,
+      "next_action": "Localizar y verificar la intervención atribuible directamente a Buffett antes de extraer ideas."
+    }
+  ]
+}

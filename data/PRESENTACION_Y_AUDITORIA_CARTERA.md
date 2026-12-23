@@ -1,0 +1,33 @@
+# Cartera: lectura de Consolidado y Ponderación
+
+## Asignación de cartera
+
+Los selectores de SPY, QQQ y BRK agrupan en una misma ficha el nombre del activo, el deslizador y el porcentaje numérico. El porcentaje se presenta junto al número, dentro del control, con la paleta semántica de cada activo: violeta para SPY, rosa para QQQ y marfil para BRK. El tramo completado del deslizador y los botones que asignan el 100% a un vehículo reutilizan esos colores. La lógica de edición conserva pesos enteros que suman exactamente 100%; cambiar un control redistribuye los otros dos según las reglas de asignación existentes.
+
+## Sankey de Resultados
+
+En escritorio, el Sankey ocupa la altura disponible dentro del panel, descontando encabezado y márgenes; no se fija un máximo que deje una franja inferior vacía. Plotly se redimensiona cuando cambia el contenedor y se valida en 1280 × 680 y 1920 × 1080. Los nodos muestran el nombre completo y la variación porcentual interanual, redondeada al entero; los tooltips de nodos y flujos repiten solo esa variación. El ancho de cada flujo sigue representando el importe del trimestre actual, por lo que la magnitud económica no se pierde. No se duplican en la etiqueta ni en el tooltip los importes actuales y anteriores. El rótulo visible «Seguros corporativos y otros» conserva el nombre original en los datos de origen. La vista tabular de respaldo presenta concepto y variación interanual.
+
+## Consolidado
+
+La vista dispone de tres niveles explícitos:
+
+- **Global**: distribución de la asignación elegida entre SPY, QQQ y Berkshire Hathaway. El anillo inicial utiliza un diámetro mayor para aprovechar el espacio disponible cuando hay tres participaciones. Seleccionar una porción permite enfocar la cartera en ese vehículo.
+- **Transición inicial**: al terminar la bienvenida, la vista Global permanece visible durante 7 segundos y luego pasa automáticamente a Sector, siempre que el usuario no haya elegido otra vista ni seleccionado un vehículo. La transición no modifica los pesos.
+- **Sector**: mapa de áreas ordenadas por peso, con el tamaño de cada rectángulo proporcional a la exposición sobre la cartera total. Incluye los once sectores GICS, Efectivo, Privados y las categorías informadas; las etiquetas completas indican el nombre y el porcentaje, y el detalle emergente informa el aporte de SPY, QQQ y BRK. Al seleccionar un sector GICS se profundiza al mapa de industrias de ese sector.
+- **Industria**: mapa de áreas con la exposición agregada por industria para las acciones cotizadas de toda la cartera. La clasificación procede de Yahoo Finance y es complementaria, no una clasificación GICS oficial. Al seleccionar una industria se abre el mapa de empresas que la componen; las empresas principales se muestran individualmente y las restantes se agrupan en Resto.
+- **Empresas**: cada rectángulo representa el peso de una empresa dentro de la industria seleccionada y muestra su aporte a la cartera. La navegación conserva el contexto de sector e industria y permite volver a Global, Sector o Industria desde los selectores superiores.
+
+En los mapas de áreas, el área de cada rectángulo representa el peso relativo dentro del conjunto mostrado; no equivale a una serie temporal ni a una valoración. Efectivo y Privados se incluyen en Sector pero se excluyen de Industria y Empresas porque no representan acciones con una industria empresarial comparable. Los tooltips identifican el aporte combinado de SPY, QQQ y BRK.
+
+Los botones permiten saltar directamente entre Global, Sector e Industria y no cambian la asignación de SPY, QQQ y BRK. Al elegir un sector, el mapa pasa a agrupar sus industrias y el selector activo refleja Industria; al elegir una industria, se muestran sus empresas. La transición automática solo se ejecuta al ingresar desde la bienvenida; una selección manual cancela el temporizador. Si una porción del nivel Global cambia la asignación a un solo vehículo, volver a pulsar Global recupera la asignación previa. El anillo de Global conserva su centro y aprovecha el espacio del panel; los mapas se adaptan al contenedor sin recortes ni franjas desaprovechadas.
+
+## Ponderación
+
+Las barras apiladas muestran el peso de cada posición descompuesto en aportes de SPY, QQQ y BRK. Las posiciones se ordenan por exposición final. La línea del eje derecho representa la cobertura acumulada de las posiciones visibles; tanto las marcas del eje como sus valores se expresan en porcentaje. El resto de la cartera no incluido entre las posiciones visibles queda fuera de la suma representada.
+
+Los controles permiten definir el número de posiciones o el porcentaje de cobertura que se desea alcanzar. Cambiar esos controles afecta la visualización y no altera la asignación entre SPY, QQQ y BRK.
+
+## Presentación
+
+En pantallas de escritorio, Consolidado ocupa aproximadamente un tercio del ancho disponible y Ponderación los dos tercios restantes. El anillo inicial usa una geometría ampliada y centrada, sin reducir el margen necesario para las etiquetas. En ventanas estrechas, los paneles se apilan para evitar comprimir las etiquetas y los controles. La retícula transversal utiliza 12 px (aproximadamente 3 mm a escala CSS 1x) entre componentes independientes y como relleno interior; los elementos de un mismo grupo compacto pueden acercarse sin romper esa separación entre módulos. Los cálculos conservan la precisión original; los porcentajes de los anillos se redondean al entero más cercano y los valores de barras y acumulados mantienen un decimal.
