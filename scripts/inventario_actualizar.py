@@ -167,7 +167,17 @@ def analyze_source(source: str, filename: str = "actualizar.py") -> dict:
     dependency_graph = {}
     global_accesses = {}
     for row in symbol_rows:
-        node = definitions[row["name"]]
+        node = next(
+            (
+                candidate for candidate in tree.body
+                if getattr(candidate, "lineno", None) == row["line"]
+                and (
+                    getattr(candidate, "name", None) == row["name"]
+                    or row["kind"] not in {"FunctionDef", "AsyncFunctionDef", "ClassDef"}
+                )
+            ),
+            definitions[row["name"]],
+        )
         result = dict(row)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             scope = _scope_for(node, module_table)
