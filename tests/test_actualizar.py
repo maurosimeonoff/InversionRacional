@@ -510,7 +510,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("grafico.__irResizeObserver=new ResizeObserver", self.source)
         self.assertIn("Plotly.Plots.resize(grafico)", self.source)
         self.assertIn("const dibujo=Plotly.react(grafico||'g2'", self.source)
-        self.assertIn("#w #p1>.gr.cartera-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}", self.source)
+        self.assertIn("#w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;", self.source)
         self.assertNotIn("#w #p1.sector-view>.gr.cartera-grid{grid-template-columns", self.source)
         self.assertIn("const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores')", self.source)
