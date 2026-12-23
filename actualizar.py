@@ -5882,7 +5882,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 /* Resultados: altura equilibrada del Sankey en escritorio; móvil conserva su tabla de respaldo. */
 @media(min-width:761px){
-  #w #p5 #brkFlow{max-height:clamp(430px,calc(100vh - 280px),760px)!important}
+  #w #p5 #brkFlow{height:0!important;min-height:0!important;max-height:none!important;flex:1 1 0!important}
 }
 </style>
 <div id="w" class="app-preparing">
@@ -8114,8 +8114,8 @@ function renderBrkFinanzas(){
       ['Resultado antes de impuestos','antes_impuestos'],['Impuestos','impuestos'],['Ganancia neta atribuible a BRK','atribuible']]
       .forEach(([nombre,k])=>filas.push([nombre,BF.actual[k],BF.anterior[k]]));
     flow.innerHTML='<div class="brk-fallback">'+(mensaje?'<p>'+escaparHTML(mensaje)+'</p>':'')+
-      '<table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
-      filas.map(x=>'<tr><td><strong>'+escaparHTML(x[0])+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
+      '<table><thead><tr><th>Concepto</th><th>Variación interanual</th></tr></thead><tbody>'+
+      filas.map(x=>'<tr><td><strong>'+escaparHTML(x[0])+'</strong></td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
   };
   if(compacto){
     tablaRespaldo('Vista tabular para pantallas pequeñas. Importes en miles de millones de USD.');
@@ -8142,7 +8142,8 @@ function renderBrkFinanzas(){
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
     const i=labels.length;
-    labels.push(nombresGrafico[label]||label);
+    const variacion=variacionPorcentualBrk(current,prior);
+    labels.push((nombresGrafico[label]||label)+' · '+variacion+' i.a.');
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -8150,7 +8151,7 @@ function renderBrkFinanzas(){
     if(value>0){
       sources.push(from);targets.push(to);flows.push(value);
       flowColors.push(color);
-      flowComparisons.push([fmtG(value),fmtG(prior),variacionPorcentualBrk(value,prior)]);
+      flowComparisons.push([variacionPorcentualBrk(value,prior)]);
     }
   };
   const coloresSegmentos=['#806394','#8E6AA5','#9A74AF','#A680BA','#B28AC4','#8A6C9D','#9C79AF'];
@@ -8158,7 +8159,7 @@ function renderBrkFinanzas(){
   const segmentosOrdenados=[...BF.segmentos].sort((a,b)=>Math.abs(Number(b.actual)||0)-Math.abs(Number(a.actual)||0));
   const pasoSegmentos=.84/Math.max(segmentosOrdenados.length,1);
   const seg=segmentosOrdenados.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,coloresSegmentos[i]||'#527d99',.045,.08+i*pasoSegmentos));
-  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#A100FF',.20,.50);
+  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#A100FF',.24,.50);
   segmentosOrdenados.forEach((x,i)=>addFlow(seg[i],revenue,x.actual,x.anterior));
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#D36D85',.38,.28);
@@ -8184,14 +8185,14 @@ function renderBrkFinanzas(){
       addFlow(net,attributable,BF.actual.atribuible,BF.anterior.atribuible,'rgba(92,186,140,.52)');
     }
   }
-  const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),variacionPorcentualBrk(v,previous[i])]);
+  const cd=values.map((v,i)=>[fullLabels[i],variacionPorcentualBrk(v,previous[i])]);
   let dibujado;
   try{
     dibujado=Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F4EFF8'},
       node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:12,thickness:compacto?9:11,line:{color:'rgba(255,255,255,.10)',width:.65},color:colors,
-        hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
+        hovertemplate:'<b>%{customdata[0]}</b><br>Variación interanual: <b>%{customdata[1]}</b><extra></extra>'},
       link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
-        hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
+        hovertemplate:'Variación interanual: <b>%{customdata[0]}</b><extra></extra>'}
     }],{...L0,height:height,margin:{l:30,r:30,t:22,b:20},paper_bgcolor:'#0E0B14',plot_bgcolor:'#0E0B14',font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:13,color:'#F4EFF8'},hoverlabel:{bgcolor:'#1A1422',bordercolor:'#8D54B3',font:{color:'#F7F1FA',size:12}}},cfg);
   }catch(error){
     console.error('No se pudo dibujar el Sankey de Berkshire:',error);
