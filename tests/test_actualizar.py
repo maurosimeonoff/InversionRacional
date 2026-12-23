@@ -1562,7 +1562,9 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         self.assertEqual(len(conciliada), 51)
         self.assertEqual(conciliada["Ticker"].tolist()[-1], "USDPDV")
-        self.assertAlmostEqual(float(conciliada["Weight"].sum()), 100.0, places=8)
+        self.assertEqual(conciliada["Weight"].iloc[:50].tolist(), [1.99999] * 50)
+        self.assertAlmostEqual(float(conciliada["Weight"].sum()), 100.0005, places=8)
+        self.assertTrue(conciliada.attrs["pesos_visibles_preservados"])
         self.assertEqual(
             conciliada.attrs["posicion_adicional_api"],
             "dividendos pendientes sub-centésima",
@@ -1571,7 +1573,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
             conciliada.attrs["peso_posicion_adicional_api"], 0.001, places=8
         )
         procesada = app.proc_qqq(conciliada, self.FECHA)
-        self.assertAlmostEqual(procesada["bruto"], 100.0, places=8)
+        self.assertAlmostEqual(procesada["bruto"], 100.0005, places=8)
         self.assertAlmostEqual(procesada["desconocido"], 0.0, places=8)
         self.assertAlmostEqual(procesada["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], 0.001, places=8)
 
