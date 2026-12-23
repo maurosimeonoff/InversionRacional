@@ -729,8 +729,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                         viewport:{width:root.clientWidth,height:root.clientHeight},
                         document:{width:root.scrollWidth,height:root.scrollHeight},
                         chart:{width:r.width,height:r.height,top:r.top,bottom:r.bottom},
+                        plotWidth:layout?._size?.w,
                         traceType:chart._fullData?.[0]?.type,
-                        domainX:chart._fullData?.[0]?.domain?.x||[0,1],
+                        domainX:chart._fullData?.[0]?.domain?.x,
                         labels:chart._fullData?.[0]?.labels?.length||0,
                         textColor:chart._fullData?.[0]?.textfont?.color,
                         textTemplate:chart._fullData?.[0]?.texttemplate,
@@ -746,6 +747,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
                 self.assertGreater(medidas["chart"]["width"],600,medidas)
                 self.assertEqual(medidas["traceType"],"treemap",medidas)
+                self.assertGreater(medidas["plotWidth"],medidas["chart"]["width"]*.75,medidas)
                 self.assertLessEqual(medidas["domainX"][0],.01,medidas)
                 self.assertGreaterEqual(medidas["domainX"][1],.99,medidas)
                 self.assertGreater(medidas["weightWidth"],380,medidas)
