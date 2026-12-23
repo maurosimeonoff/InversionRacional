@@ -569,14 +569,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                         scrollHeight:document.documentElement.scrollHeight,
                         viewportHeight:document.documentElement.clientHeight,
                         labels,outside,longLabel,sourceLabel,formatted,hovertemplate:trace.node.hovertemplate,
+                        linkHovertemplate:trace.link.hovertemplate,
+                        variacionesVisibles:trace.node.label.every(x=>x.includes(' i.a.')&&(x.includes('%')||x.includes('s/d'))),
                         chartHeight:flow._fullLayout.height,chartWidth:flow._fullLayout.width,clientWidth:flow.clientWidth,
                         background:flow._fullLayout.paper_bgcolor
                     };
                 }""")
                 self.assertGreater(metricas["width"], 800, metricas)
                 self.assertAlmostEqual(metricas["chartWidth"],metricas["clientWidth"],delta=5,msg=str(metricas))
-                self.assertGreaterEqual(metricas["height"], 420, metricas)
-                self.assertLessEqual(metricas["height"], 780, metricas)
+                self.assertGreaterEqual(metricas["height"], height - 140, metricas)
+                self.assertLessEqual(metricas["height"], height + 1, metricas)
                 self.assertLessEqual(metricas["scrollWidth"], metricas["viewportWidth"] + 1, metricas)
                 self.assertLessEqual(metricas["scrollHeight"], metricas["viewportHeight"] + 1, metricas)
                 self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
@@ -587,8 +589,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertIsNotNone(metricas["sourceLabel"], metricas)
                 self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
                 self.assertEqual(metricas["formatted"], [], metricas)
-                self.assertIn("Actual:", metricas["hovertemplate"])
-                self.assertIn("Anterior:", metricas["hovertemplate"])
+                self.assertTrue(metricas["variacionesVisibles"], metricas)
+                self.assertIn("Variación interanual:", metricas["hovertemplate"])
+                self.assertNotIn("Actual:", metricas["hovertemplate"])
+                self.assertNotIn("Anterior:", metricas["hovertemplate"])
+                self.assertIn("Variación interanual:", metricas["linkHovertemplate"])
+                self.assertNotIn("Actual:", metricas["linkHovertemplate"])
+                self.assertNotIn("Anterior:", metricas["linkHovertemplate"])
                 self.assertEqual(metricas["background"], "#0E0B14")
                 self.capture_visual(page,f"sankey-{width}x{height}")
 
