@@ -25,6 +25,7 @@ on:
       - docs/media/**
       - docs/sounds/**
       - .github/workflows/publicar.yml
+      - PENDIENTES.md
   workflow_dispatch:
     inputs:
       completa:
