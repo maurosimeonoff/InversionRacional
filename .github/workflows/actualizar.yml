@@ -104,8 +104,10 @@ jobs:
               ),
               GananciasEficienciaTests: (
                   "test_script_ganancias_compila_sin_errores_sintacticos",
-                  "test_optimo_busca_conjuntamente_brecha_semanas_y_umbral_de_variacion",
-                  "test_ganancias_muestra_comparacion_compuesta_neta_de_friccion",
+                  "test_umbrales_absolutos_admiten_decimales_y_exclusion_dinamica",
+                  "test_optimizador_queda_dormido_y_no_modifica_senales_manuales",
+                  "test_ganancias_suspende_interfaz_de_optimizador_y_conserva_senales_manual",
+                  "test_ganancias_encabezado_usa_retorno_total_del_backtest",
               ),
               GananciasSP500Tests: (
                   "test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno",
