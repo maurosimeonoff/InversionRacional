@@ -93,3 +93,13 @@ PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerr
 - PR #94: Sankey, encuadre y etiquetas; integrado; CI #2062 y Pages exitosos.
 - PR #93: Ganancias, referencia actual de variación semanal; integrado; CI #2060 y Pages exitosos.
 - PR #92: Cartera, selectores SPY/QQQ/BRK; integrado; CI #2049 y Pages exitosos.
+
+
+## Auditoría automatizada — 23/12/2026
+
+- [ ] **Bloqueo prioritario:** última corrida programada de `actualizar.yml`, #175 (run `51221652542`, 23/12/2026 01:46 UTC), terminó en fallo. Checkout, Python, dependencias y gate finalizaron; falló «Generar página». Validación de artefactos y publicación quedaron omitidas. No se reintentó ni se ejecutó actualización manual, por restricción expresa. El detalle del log de consola no quedó accesible mediante la conexión GitHub en esta auditoría: causa raíz **no verificada**.
+- [ ] Por lo anterior, vigencia y publicación de SPY, QQQ y BRK posteriores al payload ya existente **no verificadas**. No interpretar el último payload como actualización del 23/12 ni publicar caché obsoleto. Revisar primero el log completo de #175 y corregir la causa sin ejecutar el workflow de datos.
+- [ ] `publicar.yml`: PR #104 tuvo CI exitoso en #51219836494 para SHA `9d9ae92516ebf389e7e37e55c81fecd44b687307`; no hubo publicación Pages por tratarse de PR. El SHA actual de la rama del PR avanzó después a `a257fff5fb2265b995c3a378e00ae214226377db`; validación de ese SHA **no verificada**. PR #103 permanece abierto; revisar si #104 lo reemplaza o se solapa antes de integrar.
+- [ ] PR #104, ejecución #51218396777 (SHA anterior), falló en smoke de navegador; el intento posterior #51219836494 pasó. No cerrar el punto hasta validar el SHA actual y revisar evidencia visual.
+- Mejora detectada: registrar en `PENDIENTES.md` por separado la última corrida programada, la última publicación válida y el SHA efectivamente validado; evitar que un éxito de PR se confunda con publicación de Pages.
+- Próximo paso: obtener el log íntegro de «Generar página» de #175, diagnosticar sin reintentar la captura de datos y añadir una prueba focalizada de regresión. Después, verificar el SHA actual de PR #104 y la evidencia visual de #103/#104.
