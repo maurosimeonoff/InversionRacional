@@ -107,3 +107,10 @@ PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerr
 - [x] PR #104, #107, #110, #111, #112, #113 y #114 cerrados como ramas obsoletas; sus cambios se portaron sobre `main` actualizado en PR #115, evitando sobrescribir la corrección QQQ integrada.
 - [x] PR #105 cerrado sin integrar: auditoría del run #175 consolidada en este archivo.
 - [ ] PR #114: CI pendiente. #2144 detectó que el helper de resize seguía dentro del bloque extraído por la prueba unitaria; se movió después de `reactOpt` y se agregó una aserción explícita para mantenerlo fuera del render Óptimo. Revalidar todo antes de integrar.
+
+## 8. Normas generales de interfaz — encabezados (Issue #118)
+
+- [ ] Homologar el encabezado superior izquierdo de Cartera, Comparativa y Ganancias: misma posición, tamaño, peso tipográfico y espaciado del título principal.
+- [ ] Aplicar la misma jerarquía a Privados y Resultados de Berkshire Hathaway. El título debe ser «Resultados» y «Berkshire Hathaway» debe quedar como subtítulo secundario, más pequeño y gris.
+- [ ] Convertirlo en una regla reutilizable para todas las pantallas nuevas, evitando estilos particulares por sección. En anchos reducidos, permitir que el subtítulo envuelva debajo sin desbordar ni quitar espacio útil.
+- [ ] Validar navegación y geometría en 1280 × 680 y 1920 × 1080; pasar CI, generación, pruebas de navegador y publicación Pages antes de cerrar.
