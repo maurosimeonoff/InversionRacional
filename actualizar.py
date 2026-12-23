@@ -3794,7 +3794,7 @@ BASE = ["SPY", "QQQ", "BRK-A", "BRK-B"]
 # Universo permitido en «Otro». BTC-USD es una referencia spot, no un ETF.
 ETFS_EXTRA = [
     "BND", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC", "GLD",
-    "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP", "TLT",
+    "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "RSP", "TIP", "TLT",
     "VNQ", "VWO",
 ]
 NOMBRES_ETF = {
@@ -3818,6 +3818,7 @@ NOMBRES_ETF = {
     "LQD": "iShares iBoxx $ Investment Grade Corporate Bond ETF",
     "MDY": "SPDR S&P MidCap 400 ETF Trust",
     "PFF": "iShares Preferred and Income Securities ETF",
+    "RSP": "Invesco S&P 500 Equal Weight ETF",
     "TIP": "iShares TIPS Bond ETF",
     "TLT": "iShares 20+ Year Treasury Bond ETF",
     "VNQ": "Vanguard Real Estate ETF",
