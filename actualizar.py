@@ -6269,7 +6269,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
-<div class="section-head"><h1 id="privadosTitle">__TITULO_PRIVADOS__</h1><div class="sub">Directorio oficial de subsidiarias de Berkshire Hathaway; conteo por nombre enlazado único. <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer" title="Abrir directorio oficial de subsidiarias">Abrir directorio</a>.</div></div>
+<div class="section-head"><h1 id="privadosTitle">__TITULO_PRIVADOS__</h1><div class="sub">Directorio oficial de subsidiarias de Berkshire Hathaway; conteo por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer" title="Abrir directorio oficial de subsidiarias">Abrir directorio</a>.</div></div>
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
