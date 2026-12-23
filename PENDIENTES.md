@@ -5,7 +5,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 ## Estado de CI y publicación
 
 - [x] Corregido el gráfico de diferenciales VIX: diez valores y diez etiquetas `D1…D10`, con prueba de navegador que comprueba cantidad y etiquetas. `publicar.yml #2039` pasó pruebas unitarias, generación y navegador rápido; también finalizó correctamente el job «Publicar en GitHub Pages». Pages #2612 fue exitoso.
-- [ ] Comprobar visualmente la pantalla Volatilidad en 1280 × 680 y 1920 × 1080; la prueba rápida no reemplaza la revisión visual integral.
+- [x] CI responsive de Volatilidad en 1280 × 680 y 1920 × 1080: PR #97, ejecución #2078; pruebas unitarias, generación, smoke y publicación Pages exitosos.
+- [ ] Inspección visual humana de Volatilidad en ambas resoluciones; la prueba geométrica no reemplaza la revisión visual integral.
 
 - [ ] QQQ sigue bloqueado por Invesco. La ejecución #173 (#51146772787) no llegó a consultar la fuente por una referencia obsoleta de test, corregida en `6c967cc`. La #174 (#51147432734) no obtuvo de `All QQQ holdings` una fecha visible ni una tabla completa; API/CSV indicaban 21/12, pero no acreditaban una composición íntegra con ese mismo corte. El CSV redirigió a la página genérica de ETF y el respaldo Chrome agotó el tiempo. No se publicó el caché. La revisión directa del 22/12 en la página oficial sigue mostrando «Unable to load data» en Top 10 y All Holdings, con el campo de fecha vacío. No sustituir por API/CSV de otra fecha ni por proveedor secundario.
 
@@ -23,7 +24,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Retícula común de 12 px aplicada.
 - [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría. `publicar.yml #2043` pasó CI; Pages #2620 y #2621 finalizaron correctamente; commit de publicación `736f527`.
 - [x] Homologar selectores SPY/QQQ/BRK: porcentaje integrado en cada ficha, color semántico, progreso del deslizador y presets. PR #92 integrado por squash en `8dde0f3`; #2048, #2049 y Pages #2627 exitosos. Smoke cubre 1280 × 680 y 1920 × 1080, suma 100% y desbordamiento. Pendiente revisión visual manual.
-- [ ] Revisar el nuevo gráfico sectorial publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas.
+- [ ] Revisar visualmente Sector publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas. PR #101 incorpora capturas PNG para esta inspección; pendiente CI y revisión de las capturas.
 
 ## 3. Comparativa
 
@@ -31,12 +32,12 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Completar encabezado de RESULTADOS, rango temporal y duración de prueba fuera de muestra (PR #95).
 - [x] Mostrar diferenciales enteros en los tooltips y retirar Brecha relativa (PR #95).
 - [x] Agregar un selector opcional excluyente entre Eficiencia y Máxima caída en eje derecho, apagado por defecto y con métricas expansivas sin anticipación (PR #95).
-- [ ] Simplificar el control de entrenamiento a flechas arriba/abajo y homologar la botonera con Cartera.
+- [x] Sustituir el desplegable de entrenamiento por valor visible y flechas arriba/abajo en pasos de 10 puntos, límites 0–90%; PR #99, ejecución #2079, CI y Pages exitosos.
 
 ## 4. Ganancias
 
-- [ ] Homologar tamaños tipográficos con Cartera y aprovechar el ancho útil del gráfico.
-- [ ] En Variación del precio de N semanas, mostrar el valor actual real en la etiqueta y usarlo como referencia horizontal punteada; color verde/rojo según signo. Retirar la referencia fija y el rótulo flotante del último dato.
+- [x] Homologar tipografía con Cartera y ampliar el área útil del gráfico, con validación en 1280 × 680 y 1920 × 1080; PR #100, ejecución #2082, CI y Pages exitosos.
+- [x] En Variación del precio de N semanas, mostrar el valor actual real y usarlo como referencia horizontal punteada con color según signo; PR #93, ejecución #2060, CI y Pages exitosos.
 - [x] Retirar temporalmente el botón y panel del optimizador y las métricas auxiliares; conservar históricos, medianas y señales manuales (PR #96).
 - [x] Homologar la cantidad de divisiones de los ejes de Ganancias sin igualar escalas de unidades distintas (PR #96).
 
@@ -56,9 +57,9 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 7. Resultados / Sankey
 
-- [ ] Corregir altura y encuadre para pantallas de 14 y 22 pulgadas. Rama `fix/sankey-encuadre-etiquetas-20261222`: altura máxima, márgenes y distribución ajustados; se agregó prueba de recorte SVG a 1280 × 680 y 1920 × 1080. Pendiente CI y publicación.
-- [ ] Evitar recorte de nodos; mostrar completa la etiqueta «Seguros corporativos y otros» sin alterar el nombre original en datos ni tooltips.
-- [ ] Conservar contraste y estética oscura.
+- [x] Corregir altura y encuadre del Sankey en 14 y 22 pulgadas; PR #94, ejecución #2062, CI y Pages exitosos. La prueba valida geometría SVG, texto completo y ausencia de recorte en ambas resoluciones.
+- [x] Evitar recorte de nodos y mostrar «Seguros corporativos y otros» completo, conservando el nombre original en datos y tooltips; validado por PR #94 y CI #2062.
+- [x] Conservar contraste y estética oscura en el Sankey; cambio de presentación validado por PR #94 y publicación Pages #2062. Pendiente inspección visual de capturas.
 
 ## Auditoría de fuentes y BRK — 22/12/2026
 
@@ -74,18 +75,19 @@ Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentac
 
 ## Validación consolidada — 22/12/2026
 
-- PR #92 (selectores SPY/QQQ/BRK), PR #93 (referencia actual de variación semanal), PR #94 (encuadre Sankey) y PR #96 (suspensión del optimizador de Ganancias y conservación de señales manuales) se integraron en main. Verificar su CI posterior y la publicación Pages correspondiente antes de cerrar cada paquete.
-
-- PR integrados verificados en esta actualización: #95, #96.
-- Siguen bloqueados por evidencia externa o verificación humana: la tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual manual de Sector, Volatilidad y Sankey en ambas resoluciones.
+PR #92–#100 integrados en `main` (incluye #93 variación semanal, #94 Sankey, #95 Comparativa, #96 Ganancias, #97 Volatilidad, #99 entrenamiento y #100 tipografía/ancho de Ganancias). Para #93, #94, #95, #96, #97, #99 y #100 se verificaron CI y Pages exitosos en las ejecuciones #2060, #2062, #2071, #2067, #2078, #2079 y #2082, respectivamente.
+- PR #101 permanece abierto: conserva capturas de Sector, Sankey, Volatilidad y Ganancias en ambas resoluciones y agrega validación geométrica de Sector. No marcar inspección visual como terminada hasta revisar las ocho capturas.
+- Siguen bloqueados por evidencia externa o verificación humana: tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual de Sector, Volatilidad y Sankey.
 
 
 ## Verificación acumulada de cambios
 
-- PR #98: Comparativa: reemplazar desplegable de entrenamiento por flechas; abierto.
-- PR #97: Volatilidad: validar encuadre en 14 y 22 pulgadas; abierto; commit 7efcdc70ba9d6e13ce9d9c0c0dc8338efc2de84f.
-- PR #96: Ganancias: suspender interfaz del optimizador y conservar señales manuales; abierto; commit f0930fb664849c34a20a50f220ee494a428dc4a2.
-- PR #95: Comparativa: eje derecho opcional y resultados completos; abierto; commit 6aeea096bbdf24e2a31f1a10178f998f7adef521.
-- PR #94: Resultados: ajustar encuadre y etiquetas del Sankey; abierto; commit 5189fcec6d8d21e5b5bcd1627cc8e4bb71a9ab71.
-- PR #93: Ganancias: referencia de variación semanal con el valor actual; abierto; commit 0410f0a292ddc11bf70d02bad8bf95d538771dd6.
-- PR #92: Cartera: integrar porcentajes y colores en selectores SPY, QQQ y BRK; abierto; commit 8dde0f322bfababfbe8d5c4bea8905181f0fab21.
+- PR #101: evidencia visual responsive; abierto y pendiente de CI/revisión de capturas.
+- PR #100: Ganancias, tipografía y ancho; integrado; CI #2082 y Pages exitosos.
+- PR #99: Comparativa, flechas de entrenamiento; integrado; CI #2079 y Pages exitosos.
+- PR #97: Volatilidad, validación geométrica; integrado; CI #2078 y Pages exitosos.
+- PR #96: Ganancias, suspensión del optimizador; integrado; CI #2067 y Pages exitosos.
+- PR #95: Comparativa, eje derecho opcional y resultados; integrado; CI #2071 y Pages exitosos.
+- PR #94: Sankey, encuadre y etiquetas; integrado; CI #2062 y Pages exitosos.
+- PR #93: Ganancias, referencia actual de variación semanal; integrado; CI #2060 y Pages exitosos.
+- PR #92: Cartera, selectores SPY/QQQ/BRK; integrado; CI #2049 y Pages exitosos.
