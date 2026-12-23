@@ -2574,7 +2574,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     casos:Number((historico.cells[1]?.textContent||'0').replace(/,/g,'')),
                     frecuencia:historico.cells[2]?.textContent.trim(),
                     acumulado:historico.cells[3]?.textContent.trim(),
-                    medias:[...historico.cells].slice(5).map(c=>c.textContent.trim())
+                    medias:[...historico.cells].slice(4).map(c=>c.textContent.trim())
                 }:null,
                 estres:estres.map(r=>({nombre:r.cells[0]?.textContent.trim(),casos:Number((r.cells[2]?.textContent||'0').replace(/,/g,'')),share:r.cells[3]?.textContent.trim()})),
                 condiciones:condiciones.map(r=>r.cells[0]?.textContent.trim()),
