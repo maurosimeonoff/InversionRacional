@@ -9,6 +9,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [ ] Inspección visual humana de Volatilidad en ambas resoluciones; la prueba geométrica no reemplaza la revisión visual integral.
 
 - [ ] QQQ sigue bloqueado por Invesco. La ejecución #173 (#51146772787) no llegó a consultar la fuente por una referencia obsoleta de test, corregida en `6c967cc`. La #174 (#51147432734) no obtuvo de `All QQQ holdings` una fecha visible ni una tabla completa; API/CSV indicaban 21/12, pero no acreditaban una composición íntegra con ese mismo corte. El CSV redirigió a la página genérica de ETF y el respaldo Chrome agotó el tiempo. No se publicó el caché. La revisión directa del 22/12 en la página oficial sigue mostrando «Unable to load data» en Top 10 y All Holdings, con el campo de fecha vacío. No sustituir por API/CSV de otra fecha ni por proveedor secundario.
+- [ ] Diagnóstico nuevo 23/12: `actualizar.yml` #175 y #176 sí leyeron `All Holdings` oficial y API con fecha visible/efectiva coincidente 21/12; SPY también concilió 21/12. La generación se detuvo después en `proc_qqq`: 100.01% quedó sin clasificar. Se prepara instrumentación acotada del error para exponer tipos, símbolos y nombres de las filas rechazadas; no relajar umbrales ni reclasificar instrumentos sin evidencia.
 
 ## 1. Bienvenida — audio del guiño
 
