@@ -1,4 +1,4 @@
-# Pendientes y estado de validación — 22/12/2026
+# Pendientes y estado de validación — 23/12/2026
 
 Este archivo es el registro operativo vigente. La especificación detallada y los criterios de aceptación permanecen en `data/PLAN_IMPLEMENTACION_UI_2026-12-22.md`; la fuente de verdad de la aplicación es `actualizar.py`. Nunca editar manualmente `docs/index.html` ni payloads generados.
 
@@ -18,7 +18,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 2. Cartera
 
-- [ ] Sustituir el anillo de Sector por un mapa de áreas (treemap) con etiquetas y porcentajes; al entrar a una industria, mantener el mismo lenguaje visual. El anillo inicial Global se conserva y la transición automática Sector usa el desvanecimiento existente.
+- [ ] PR #107: validar treemap de Sector e Industria, transición desde Global, interacción de clic, selector de nivel y adaptación visual 1280×680 / 1920×1080. El anillo Global se conserva. No cerrar hasta CI y Pages exitosos y revisión de capturas.
 
 - [x] Anillo inicial de Consolidado ampliado y centrado.
 - [x] Transición automática desde Global a Sector después de la bienvenida; la selección manual debe seguir cancelándola.
@@ -30,7 +30,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 3. Comparativa
 
-- [ ] Igualar exactamente las cuatro columnas de métricas (Retorno, Riesgo, Eficiencia y Máx. caída); reducir las flechas del entrenamiento al tamaño de los controles de Cartera; retirar la duración duplicada de la prueba fuera de muestra y dejar una etiqueta breve y clara. Verificar que la línea punteada Base 100 sea visible y que el anillo Óptimo quede centrado.
+- [ ] PR #107: verificar cuatro columnas con idéntico ancho, flechas de entrenamiento al tamaño de Cartera, etiqueta «Evaluación fuera de muestra» sin años duplicados, línea punteada Base 100 y centrado geométrico del anillo Óptimo.
 
 - [x] Centrar y dimensionar el anillo de distribución Óptima; igualar anchos de Retorno, Riesgo y Eficiencia (PR #95).
 - [x] Completar encabezado de RESULTADOS, rango temporal y duración de prueba fuera de muestra (PR #95).
