@@ -4,3 +4,4 @@ Verificar QQQ All Holdings oficial, completo y con fecha visible; conciliar API 
 Verificación adicional por PR #124 (RSP): el payload final debe incluir `PX.a.RSP` con historial real descargado, `PX.m.RSP.n` igual a `Invesco S&P 500 Equal Weight ETF` y `s` coherente con la primera rueda disponible; `v`, `c`, `d` y `cg` deben tener longitudes iguales y alinearse con `PX.f` desde `s`. No completar fechas anteriores al inicio real de RSP. No relajar ningún control de fuentes, ni publicar si fallan las validaciones vigentes de SPY, QQQ o BRK.
 
 Reintento tras corregir el preflight: se reemplazó la referencia de prueba obsoleta por `test_consolidado_sector_e_industria_usan_treemap`; verificación automática confirmó que los 46 métodos requeridos por el workflow existen en las tres suites importadas. No se cambió ningún control de fuente ni de vigencia.
+Reintento 2 habilitado sobre main 5ff6e451: la suite focalizada ya referencia el test treemap existente.
