@@ -3767,15 +3767,21 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 /* En 14 pulgadas se compacta la tabla completa; todos los horizontes deben quedar visibles sin scroll lateral. */
 @media (min-width:761px) and (max-width:1400px){
  #w #p8 .vol-table-scroll{overflow-x:hidden!important}
- #w #p8 #volMainTable{width:100%!important;table-layout:fixed!important}
+ #w #p8 #volMainTable{width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important}
+ #w #p8 #volMainTable col:nth-child(1){width:175px!important}
+ #w #p8 #volMainTable col:nth-child(2){width:65px!important}
+ #w #p8 #volMainTable col:nth-child(3){width:48px!important}
+ #w #p8 #volMainTable col:nth-child(4){width:50px!important}
+ #w #p8 #volMainTable col:nth-child(5){width:50px!important}
+ #w #p8 #volMainTable col:nth-child(n+6){width:5.5%!important}
  #w #p8 #volMainTable th,#w #p8 #volMainTable td{
-  padding:1px 2px!important;font-size:9px!important;line-height:1.08!important;
+  box-sizing:border-box!important;min-width:0!important;padding:1px 2px!important;font-size:9px!important;line-height:1.08!important;
  }
- #w #p8 #volMainTable th:first-child,#w #p8 #volMainTable td:first-child{width:175px!important;max-width:175px!important}
- #w #p8 #volMainTable th:nth-child(2),#w #p8 #volMainTable td:nth-child(2){width:65px!important;max-width:65px!important}
- #w #p8 #volMainTable th:nth-child(3),#w #p8 #volMainTable td:nth-child(3){width:48px!important;max-width:48px!important}
- #w #p8 #volMainTable th:nth-child(4),#w #p8 #volMainTable td:nth-child(4){width:50px!important;max-width:50px!important}
- #w #p8 #volMainTable th:nth-child(5),#w #p8 #volMainTable td:nth-child(5){width:50px!important;max-width:50px!important}
+ #w #p8 #volMainTable th:nth-child(n+6),#w #p8 #volMainTable td:nth-child(n+6){
+  padding:1px 1px!important;font-size:8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;
+ }
+ #w #p8 #volMainTable td:nth-child(n+6) small{font-size:7px!important}
+ #w #p8 #volMainTable td:first-child{overflow-wrap:anywhere!important}
 }
 @media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
 @media(max-width:760px){#w #p8 .vol-toolbar{gap:6px;padding:6px}#w #p8 #volLatest{width:100%;margin-left:0}#w #p8 #volThresholdRange{width:95px}#w #p8 .vol-card{padding:6px}#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:minmax(0,1fr)}#w #p8 #volChart,#w #p8 #volDiffChart{height:280px}#w #p8 table{min-width:700px}}
@@ -8803,7 +8809,8 @@ function volActualizarTablaPrincipal(){
  const encabezado='<thead><tr><th colspan="5">Distribución y frecuencia de VIX</th><th colspan="'+horizontes.length+'">Diferencia frente a la media histórica</th></tr>'+
   '<tr><th>Bloque</th><th>Rango VIX</th><th>Casos</th><th>% muestra</th><th>Acum. ≤</th>'+
   VOL_HORIZONTES.map(x=>'<th class="'+claseActiva(x.n).trim()+'">'+x.label+'</th>').join('')+'</tr></thead>';
- $('volMainTable').innerHTML=encabezado+'<tbody>'+historico+filas.join('')+estres.join('')+umbralMayor+umbralMenor+'</tbody>';
+ const columnas='<colgroup>'+Array.from({length:5+horizontes.length},()=>'<col>').join('')+'</colgroup>';
+ $('volMainTable').innerHTML=columnas+encabezado+'<tbody>'+historico+filas.join('')+estres.join('')+umbralMayor+umbralMenor+'</tbody>';
  const diferencias=grupos.map((g,j)=>{
   const x=volBucketsEstadistica(g.rows,h),referencia=base[horizontes.indexOf(h)];
   return{label:g.short,avg:x.avg!==null&&referencia?.avg!==null?x.avg-referencia.avg:null,n:x.n,share:total?g.rows.length/total*100:0};
