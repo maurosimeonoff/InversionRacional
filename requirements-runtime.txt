@@ -1,9 +1,0 @@
-numpy
-pandas
-requests
-openpyxl
-lxml
-pypdf
-pdfplumber
-yfinance
-xlrd==2.0.2

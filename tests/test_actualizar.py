@@ -6044,10 +6044,13 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
         source = leer_fuente_actualizar()
         self.assertIn("Math.round(ultimaVIX.value)", source)
-        self.assertIn("volMuestraGrupo(volMuestras,v=>selector(v),n)", source)
+        inicio = source.index("function volActualizarTablaPrincipal(){")
+        fin = source.index("\nfunction volDibujarDiferencial", inicio)
+        tabla = source[inicio:fin]
+        self.assertIn("const x=volBucketsEstadistica(observaciones,n),referencia=base[j];", tabla)
         self.assertIn("const conteo=volMuestras.filter(r=>volVIXElevado(r.value,u)).length", source)
         self.assertIn("total=volMuestras.length", source)
-        self.assertIn("const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}]", source)
+        self.assertIn("const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}]", source)
         self.assertIn("function volActualizarBotonActual()", source)
         self.assertIn("boton.setAttribute('aria-pressed',actual?'true':'false')", source)
         self.assertIn('id="volThreshold"', source)

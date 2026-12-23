@@ -1,2 +1,0 @@
-Refresco excepcional 23/12/2026 — segundo intento, luego de corregir pruebas obsoletas del workflow y con PR #106 integrado.
-Verificar QQQ All Holdings oficial, completo y con fecha visible; conciliar API únicamente si corresponde exactamente al mismo corte. Conservar pesos originales. No usar API/CSV de otra fecha, no reescalar el 100.01% y no sustituir por fuentes secundarias. Si Invesco no publica una tabla completa y fechada, conservar la última caché validada y registrar el bloqueo.
