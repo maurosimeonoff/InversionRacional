@@ -6933,6 +6933,23 @@ function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){
   return dibujo;
 }
 
+function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sector'){
+  const etiquetas=grupos.map(g=>String(g.etiqueta||g.sector));
+  const valores=grupos.map(g=>Math.max(0,Number(g.T)||0));
+  const custom=grupos.map(g=>[String(g.clave||g.sector),detalleOrigen(g),String(g.clave||g.sector)]);
+  const colores=grupos.map(g=>g.color||col(g.sector));
+  const traza={type:'treemap',uid:'cartera-'+etiquetaNivel.toLowerCase(),labels:etiquetas,
+    parents:etiquetas.map(()=>''),values:valores,customdata:custom,branchvalues:'total',sort:true,
+    tiling:{packing:'squarify',pad:3,squarifyratio:1.15},
+    marker:{colors:colores,line:{color:'#171321',width:1.5}},
+    texttemplate:'<b>%{label}</b><br>%{percentRoot:.1%}',
+    textfont:{family:'Inter, sans-serif',size:13,color:'#F5F0FA'},
+    hovertemplate:'<b>%{label}</b><br>Peso: %{percentRoot:.2%}<br>%{customdata[1]}<extra></extra>',
+    pathbar:{visible:false},root:{color:'rgba(0,0,0,0)'},maxdepth:1};
+  return dibujarConsolidado([traza],Object.assign({},L0,{margin:{l:8,r:8,t:8,b:8},
+    transition:{duration:0},uniformtext:{minsize:10,mode:'hide'},uirevision:'cartera-areas-'+etiquetaNivel}));
+}
+
 function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
