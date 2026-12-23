@@ -6766,7 +6766,7 @@ function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){
     },
     uirevision:'cartera-sector-barras'
   }),cfg);
-  const el=$('g3');
+  const el=typeof document!=='undefined'?document.getElementById('g3'):null;
   if(el&&typeof ResizeObserver!=='undefined'&&!el.__irResizeObserver){
     el.__irResizeObserver=new ResizeObserver(()=>{if(el.data&&el._fullLayout)Plotly.Plots.resize(el);});
     el.__irResizeObserver.observe(el);
