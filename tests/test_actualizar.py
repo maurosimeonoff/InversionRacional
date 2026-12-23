@@ -4153,7 +4153,8 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_resultado_operativo_se_integra_en_sankey_y_margen_en_titulo(self):
         source = leer_fuente_actualizar()
         self.assertNotIn('id="brkSummary"', source)
-        self.assertIn('id="brkFinTitle">Resultados de Berkshire Hathaway</h1>', source)
+        self.assertIn('id="brkFinTitle">Resultados</h1>', source)
+        self.assertIn('class="brk-fin-brand">Berkshire Hathaway</span>', source)
         self.assertNotIn('class="brk-ir-link"', source)
         self.assertNotIn('class="brk-ir-label"', source)
         self.assertIn("BF.periodo+' vs. '+BF.comparacion+' · Margen operativo: '", source)
