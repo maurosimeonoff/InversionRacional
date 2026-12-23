@@ -7669,7 +7669,7 @@ function actualizarPanelOptimo(result){
   panel.innerHTML='<div class="opt-w-title"><b>Distribución del Óptimo</b></div>'+
     '<div class="opt-w-layout"><div id="optWeightDonut" role="img" aria-label="Distribución de ponderaciones del Óptimo"></div></div>';
   panel.hidden=false;
-  Plotly.react('optWeightDonut',[{
+  const renderDonut=Plotly.react('optWeightDonut',[{
     type:'pie',hole:.58,sort:false,direction:'clockwise',rotation:0,
     labels:partes.map(x=>x.label),values:partes.map(x=>x.valor),
     marker:{colors:colores,line:{color:BG,width:2}},
@@ -7683,6 +7683,7 @@ function actualizarPanelOptimo(result){
     autosize:true,margin:{l:12,r:12,t:5,b:5},transition:{duration:0},
     uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
+  if(renderDonut&&typeof renderDonut.then==='function')renderDonut.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{Plotly.Plots.resize('optWeightDonut')}catch(e){}})));
 }
 
 function reactOpt(traces,layout,options=cfg){
@@ -8334,7 +8335,7 @@ function renderBrkFinanzas(){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#59B58A',.55,.16);
       const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#A100FF',.55,.42);
       const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#75C49A',.55,.70);
-      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.79,.50);
+      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#9863C6',.76,.50);
       const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#D36D85',.87,.16);
       const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#47B985',.87,.67);
       const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#81798B',.945,.36);
