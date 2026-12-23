@@ -93,3 +93,26 @@ PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerr
 - PR #94: Sankey, encuadre y etiquetas; integrado; CI #2062 y Pages exitosos.
 - PR #93: Ganancias, referencia actual de variación semanal; integrado; CI #2060 y Pages exitosos.
 - PR #92: Cartera, selectores SPY/QQQ/BRK; integrado; CI #2049 y Pages exitosos.
+
+
+## Revisión de usuario — 23/12/2026
+
+### Resultados / Sankey — PR #104
+- [ ] Reencuadrar el Sankey para que ocupe la altura útil real del panel en cualquier tamaño de ventana. La solución anterior dejaba espacio negro inferior porque imponía un máximo de altura.
+- [ ] Mostrar junto a cada nodo su variación porcentual interanual; conservar el nombre completo. El tooltip de nodos y flujos debe mostrar la variación interanual, sin duplicar importes actuales y anteriores. El ancho del flujo sigue representando el importe actual.
+- [ ] La tabla de respaldo debe mostrar concepto y variación interanual, no dos importes por fila.
+- [ ] CI y capturas en 1280 × 680 y 1920 × 1080; inspeccionar que el gráfico use la franja inferior y no corte etiquetas.
+- [ ] PR #104 tiene cambios nuevos de fuente, prueba, ayuda y metodología; no integrar hasta pasar CI y revisar capturas. La ejecución #2117 detectó dos aserciones antiguas en pruebas unitarias; se actualizaron para el criterio nuevo y requiere nueva ejecución.
+
+### Bienvenida — autoplay audible
+- [ ] El usuario confirmó en Chrome que el sonido no se reproduce al llegar a cero si solo abrió la aplicación desde un hipervínculo externo; sí se reproduce cuando hace clic dentro de la página antes del guiño.
+- [ ] Mantener el intento automático sincronizado con el guiño, pero no simular ni fabricar un clic. La reproducción audible sin una activación válida está sujeta a la política de autoplay del navegador. No marcar como resuelto mientras el navegador no lo permita.
+
+### Fuentes de ETF y clasificación QQQ
+- [ ] SPY: en la ejecución programada #175 (22/12, 22:49 Buenos Aires), las seis rutas oficiales de State Street consultadas devolvieron archivo Daily/posiciones al 21/12. La fecha de NAV/precio o el texto de la página madre no sustituye la fecha del archivo de holdings. Verificar si existe una publicación oficial de posiciones al 22/12 que no esté leyendo el extractor.
+- [ ] QQQ: en #175, Invesco mostró All Holdings completo, 105 filas y fecha visible 21/12; los pesos visibles sumaron 100.0100%, dentro de la tolerancia explícita de redondeo de 0.5250 puntos. La falla posterior está en la clasificación: proc_qqq recibió 100.01% como posiciones sin clasificar. No reescalar ni cambiar la tolerancia para ocultarlo.
+- [ ] PR #106 agrega diagnóstico de tipos y muestra de filas, pero todavía no corrige el parser. Identificar por qué la tabla visible llega sin ticker/tipo o no concilia sus nombres con la referencia oficial; después completar solo los metadatos que puedan vincularse inequívocamente con la API oficial del mismo corte, conservando las ponderaciones visibles y rechazando cualquier fila ambigua.
+- [ ] La página oficial de Invesco vuelve a mostrar «Unable to load data» y fecha sin completar en la consulta web actual; no sustituir por una fecha de API que no coincida con la fecha visible.
+
+### Consolidado — mapas de áreas y Comparativa
+- [ ] PR #107 sigue abierto y no pasa el smoke de navegador. Fallaron pruebas de cambio Global → Sector → Industria/mapa de empresas, centrado del anillo Óptimo y referencia Base 100. Corregir los comportamientos y separar los cambios por módulo cuando sea viable para que la revisión no agrupe funcionalidades no relacionadas.
