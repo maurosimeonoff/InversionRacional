@@ -591,7 +591,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertEqual(metricas["overlaps"],[],metricas)
                 self.assertEqual(metricas["outside"], [], metricas)
                 self.assertTrue(metricas["longLabel"].startswith("Seguros corporativos y otros · "), metricas)
-                self.assertIn("Seguros corporativos y otros", [x["text"] for x in metricas["labels"]], metricas)
+                self.assertTrue(any(x["text"].startswith("Seguros corporativos y otros · ") for x in metricas["labels"]), metricas)
                 self.assertIsNotNone(metricas["sourceLabel"], metricas)
                 self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
                 self.assertEqual(metricas["formatted"], [], metricas)
