@@ -119,6 +119,6 @@ PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #
 ## Trabajo en curso — 23/12/2026 (continuación)
 
 - PR #116 integrado por squash en `a9153d6`; CI #2173 exitoso. Falta una actualización productiva con fuente fresca y conciliación real de QQQ; no se publicó la caché antigua como si fuese reciente.
-- PR #122 abierto sobre issue #120: implementación de cinco bloques VIX y horizontes cortos; CI detectó dos aserciones heredadas y ya están corregidas, pendiente repetir CI sobre el SHA final.
+- PR #122 abierto sobre issue #120: implementación de cinco bloques VIX y horizontes cortos. En `fb9bc53` se corrigieron las dos aserciones heredadas, se agregó el control de acumulado 100% y se actualizó la referencia a PR #116 integrado; repetir CI sobre el SHA final.
 - Issue #108: iniciada Etapa 1 con el analizador AST/symtable, pruebas de fixtures y artefacto JSON/Markdown en CI. No se extraen módulos hasta revisar el inventario y fijar una línea base funcional reproducible.
 - PR #115 publicado en Pages #2660 a partir de 061da5d. No editar manualmente los artefactos generados.
