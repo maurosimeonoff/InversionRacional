@@ -676,6 +676,7 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
 
     salida = visible.copy()
     usados, faltantes = set(), []
+    pesos_visibles_por_api = {}
     tipos_accion = {
         "equity", "stock", "commonstock", "commonshares", "ordinaryshares",
         "americandepositoryreceipt", "americandepositoryreceiptny",
@@ -759,6 +760,7 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             faltantes.append(f"{nombre}: la API no aporta ticker y tipo completos")
             continue
         usados.add(indice_api)
+        pesos_visibles_por_api[indice_api] = float(peso_visible.loc[indice])
         if not ticker_visible or not tipo_visible:
             conciliadas += 1
 
@@ -803,9 +805,15 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         # de sus 105 pesos visibles dentro del redondeo. No se descarta la línea
         # adicional ni se reescalan los pesos publicados por el emisor.
         resultado = api.copy()
+        # La conciliación nunca sustituye los pesos visibles por pesos API
+        # reescalados: restaura exactamente el valor publicado para cada una
+        # de las 105 posiciones y conserva solo el residual derivado extra.
+        for indice_api, peso_visible_fila in pesos_visibles_por_api.items():
+            resultado.at[indice_api, "Weight"] = peso_visible_fila
         resultado.attrs.update(visible.attrs)
         resultado.attrs.update(api.attrs)
         resultado.attrs["posicion_adicional_api"] = "dividendos pendientes sub-centésima"
+        resultado.attrs["pesos_visibles_preservados"] = True
         resultado.attrs["peso_posicion_adicional_api"] = peso_extra
     else:
         raise RuntimeError(
