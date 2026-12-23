@@ -783,7 +783,7 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         extra = api.loc[indice_extra]
         peso_extra = float(peso_api.loc[indice_extra])
         derivado = float(api.attrs.get("peso_sin_tna_derivado", 0.0) or 0.0)
-        es_dividendo = _es_pendiente_dividendos(extra)
+        es_dividendo = nk(extra["Empresa"]) == nk("USD Pending Dividends")
         tipo_divisa = nk(extra["Tipo"]) == "currency"
         if not (
             es_dividendo
