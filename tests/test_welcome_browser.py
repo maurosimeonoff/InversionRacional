@@ -435,7 +435,10 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.wait_for_function("""() => {
             const panel = document.getElementById("optWeightsOverlay");
             const gd = document.getElementById("optWeightDonut");
-            return panel && !panel.hidden && gd?._fullLayout && gd?._fullData?.[0]?.type === "pie";
+            if(!panel || panel.hidden || !gd?._fullLayout || gd?._fullData?.[0]?.type !== "pie")return false;
+            const r=gd.getBoundingClientRect(),z=gd._fullLayout._size,space=gd.parentElement.getBoundingClientRect();
+            const centro=r.top+z.t+z.h/2,centroEspacio=space.top+space.height/2;
+            return Math.abs(centro-centroEspacio)<=3;
         }""", timeout=45000)
         datos = page.evaluate("""() => {
             const panel = document.getElementById("optWeightsOverlay");
@@ -717,11 +720,17 @@ class TestWelcomeBrowser(unittest.TestCase):
             if(i<0||!graph.__finClickAction)throw new Error('Industria no seleccionable');
             graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
         }""")
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
+        page.wait_for_function("""() => {
+            const chart=document.getElementById('g3'),r=chart?.getBoundingClientRect();
+            return chart?.data?.[0]?.uid==='cartera-empresas' && chart?._fullLayout?._size?.w > (r?.width||0)*.75;
+        }""",timeout=5000)
         for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
             with self.subTest(pantalla=label):
                 page.set_viewport_size({"width":width,"height":height})
-                page.wait_for_timeout(350)
+                page.wait_for_function("""() => {
+                    const chart=document.getElementById('g3'),r=chart?.getBoundingClientRect();
+                    return chart?._fullLayout?._size?.w > (r?.width||0)*.75;
+                }""",timeout=5000)
                 medidas=page.evaluate("""() => {
                     const root=document.documentElement,chart=document.getElementById('g3');
                     const r=chart.getBoundingClientRect(),layout=chart._fullLayout;
