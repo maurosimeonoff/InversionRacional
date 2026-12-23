@@ -3871,7 +3871,7 @@ HTML_T = r'''
 #trainPctValue{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:4px 7px;border:1px solid var(--bd);border-radius:6px;background:#171320;color:#FFFFFF;font:650 13px/1 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
 .cmp-train-stepper{display:inline-flex;align-items:center;gap:3px}
 .cmp-train-arrows{display:inline-flex;flex-direction:column;gap:2px}
-.cmp-train-arrows button{display:flex;align-items:center;justify-content:center;width:17px;height:12px;padding:0;border:1px solid #59416A;border-radius:3px;background:#171320;color:#E8DDF2;font:700 9px/1 var(--font-ui),sans-serif;cursor:pointer}
+.cmp-train-arrows button{display:flex;align-items:center;justify-content:center;width:13px;height:9px;padding:0;border:1px solid #59416A;border-radius:2px;background:#171320;color:#E8DDF2;font:700 7px/1 var(--font-ui),sans-serif;cursor:pointer}
 .cmp-train-arrows button:hover{border-color:#C58AFF;color:#FFFFFF}
 .cmp-train-arrows button:active{background:#382247;transform:scale(.96)}
 .cmp-train-arrows button:focus-visible{outline:2px solid #C58AFF;outline-offset:1px}
@@ -3881,11 +3881,11 @@ HTML_T = r'''
 .cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 5px!important}
 #ct{flex:0 0 auto;table-layout:fixed;width:100%;border-collapse:collapse}
-#ct th:first-child,#ct td:first-child{width:32%;white-space:nowrap;text-align:left;overflow-wrap:normal}
-#ct th:nth-child(2),#ct td:nth-child(2){width:16%}
-#ct th:nth-child(3),#ct td:nth-child(3){width:16%}
-#ct th:nth-child(4),#ct td:nth-child(4){width:20%}
-#ct th:nth-child(5),#ct td:nth-child(5){width:16%}
+#ct th:first-child,#ct td:first-child{width:28%;white-space:nowrap;text-align:left;overflow-wrap:normal}
+#ct th:nth-child(2),#ct td:nth-child(2){width:18%}
+#ct th:nth-child(3),#ct td:nth-child(3){width:18%}
+#ct th:nth-child(4),#ct td:nth-child(4){width:18%}
+#ct th:nth-child(5),#ct td:nth-child(5){width:18%}
 #ct th:not(:first-child),#ct td:not(:first-child){text-align:center;white-space:nowrap}
 #ct th,#ct td{padding:3px 2px!important;font-size:10.3px!important;line-height:1.2}
 #ct tr.metric-first td{border-top:2px solid var(--bd)}
@@ -6708,66 +6708,27 @@ function renderBarrasPonderacion(visibles,scopeTotal){
 }
 
 
-function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){
-  const nombres={
-    'Energía':'Energía','Materiales':'Materiales','Industrial':'Industriales',
-    'Discrecional':'Consumo discrecional','Básico':'Consumo básico','Salud':'Salud',
-    'Finanzas':'Servicios financieros','Tecnología':'Tecnología de la información',
-    'Comunicación':'Servicios de comunicación','Utilidades':'Servicios públicos',
-    'Inmobiliario':'Bienes raíces','Sin clasificar':'Sin clasificar',
-    'Efectivo':'Efectivo','Privados':'Privados'
+function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sector'){
+  const valores=grupos.map(g=>Math.max(0,Number(g.T)||0));
+  const etiquetas=grupos.map(g=>String(g.etiqueta||g.sector));
+  const custom=grupos.map((g,i)=>[String(g.clave||g.sector),detalleOrigen(g),String(g.clave||g.sector)]);
+  const colores=grupos.map(g=>g.color||col(g.sector));
+  const traza={
+    type:'treemap',uid:'cartera-'+etiquetaNivel.toLowerCase(),labels:etiquetas,
+    parents:etiquetas.map(() => ''),values:valores,customdata:custom,
+    branchvalues:'total',sort:true,tiling:{packing:'squarify',pad:3,squarifyratio:1.15},
+    marker:{colors:colores,line:{color:'#171321',width:1.5}},
+    texttemplate:'<b>%{label}</b><br>%{percentRoot:.1%}',
+    textfont:{family:'Inter, sans-serif',size:13,color:'#F5F0FA'},
+    hovertemplate:'<b>%{label}</b><br>Peso: %{percentRoot:.2%}<br>%{customdata[1]}<extra></extra>',
+    pathbar:{visible:false},root:{color:'rgba(0,0,0,0)'},
+    maxdepth:1,outsidetextfont:{color:'#F5F0FA'}
   };
-  const etiquetas=grupos.map(g=>nombres[g.sector]||g.sector);
-  const valores=grupos.map(g=>Number(g.T)||0);
-  let suma=0;
-  const acumulados=grupos.map(g=>{
-    suma+=Number(g.T)||0;
-    return scopeTotal>0?Math.min(100,100*suma/scopeTotal):0;
-  });
-  const detalle=grupos.map((g,i)=>[acumulados[i],detalleOrigen(g),g.sector]);
-  const trazas=[
-    {
-      type:'bar',orientation:'v',name:'Peso',x:etiquetas,y:valores,
-      customdata:detalle,text:valores.map(p1),textposition:'outside',cliponaxis:false,
-      textfont:{size:10,color:'#F1ECF6'},
-      marker:{color:grupos.map(g=>col(g.sector)),line:{color:'#171321',width:1}},
-      hovertemplate:'<b>%{x}</b><br>Peso de cartera: %{y:.1f}%<br>Acumulado: %{customdata[0]:.1f}%<br>Aporte SPY / QQQ / BRK: %{customdata[1]}<extra></extra>'
-    },
-    {
-      type:'scatter',mode:'lines+markers',name:'Acumulado',x:etiquetas,y:acumulados,yaxis:'y2',
-      customdata:detalle,line:{color:'#D7B8FF',width:2.2},
-      marker:{color:'#D7B8FF',size:5,line:{color:'#09080F',width:1}},
-      hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<br>Aporte SPY / QQQ / BRK: %{customdata[1]}<extra></extra>'
-    }
-  ];
-  const maxPeso=Math.max(0,...valores);
-  const limitePeso=Math.max(5,Math.ceil(maxPeso/5)*5);
-  return Plotly.react('g3',trazas,Object.assign({},L0,{
-    barmode:'group',bargap:.22,hovermode:'closest',
-    margin:{l:36,r:57,t:38,b:182},
-    legend:{orientation:'h',x:.5,xanchor:'center',y:1.13,yanchor:'bottom',font:{size:10,color:'#D4CCDE'}},
-    xaxis:{
-      type:'category',categoryorder:'array',categoryarray:etiquetas,
-      tickmode:'array',tickvals:etiquetas,ticktext:etiquetas,tickangle:-90,
-      tickfont:{size:10,color:'#CEC6D9'},automargin:true,fixedrange:true
-    },
-    yaxis:{
-      range:[0,limitePeso],ticksuffix:'%',dtick:5,
-      gridcolor:'rgba(205,196,220,.24)',griddash:'dot',
-      zeroline:false,fixedrange:true,
-      title:{text:'Peso de cartera',font:{size:10,color:'#CEC6D9'}}
-    },
-    yaxis2:{
-      overlaying:'y',side:'right',range:[0,100],tickmode:'array',
-      tickvals:[0,25,50,75,100],ticktext:['0%','25%','50%','75%','100%'],
-      showgrid:false,zeroline:false,showline:false,fixedrange:true,
-      tickfont:{size:11,color:'#D7B8FF'},
-      title:{text:'Acumulado',font:{size:10,color:'#D7B8FF'}}
-    },
-    uirevision:'cartera-sector-barras'
-  }),cfg);
+  return dibujarConsolidado([traza],Object.assign({},L0,{
+    margin:{l:8,r:8,t:8,b:8},transition:{duration:0},
+    uniformtext:{minsize:10,mode:'hide'},uirevision:'cartera-areas-'+etiquetaNivel
+  }));
 }
-
 function render(){
   const c=calc(),detalle=renderDetalle(c);
   const scopeRows=sectorDrill?c.all.filter(r=>r.sector===sectorDrill):c.all;
@@ -6811,12 +6772,10 @@ function render(){
     const acciones=visibleRows.slice().sort((a,b)=>b.T-a.T||a.t.localeCompare(b.t));
     const totalIndustria=acciones.reduce((a,r)=>a+r.T,0),cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),acciones.length,8);
     const principales=acciones.slice(0,cantidadConsolidado),restantes=acciones.slice(cantidadConsolidado);
-    const filasPie=principales.map(r=>({l:r.t,v:totalIndustria>0?100*r.T/totalIndustria:0,info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
-    if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasPie.push({l:'Resto',v:totalIndustria>0?100*pesoResto/totalIndustria:0,info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
-    const etiquetasAcciones=filasPie.map(r=>r.l),pesosIndustria=filasPie.map(r=>r.v),infoAcciones=filasPie.map(r=>r.info);
+    const filasArea=principales.map((r,i)=>({sector:r.t,etiqueta:r.t,clave:r.t,T:r.T,color:PAL[i%PAL.length],info:'Empresa: '+r.n+' · Peso en '+industryDrill+': '+p1(totalIndustria>0?100*r.T/totalIndustria:0)+' · Aporte a la cartera: '+p1(r.T)}));
+    if(restantes.length){const pesoResto=restantes.reduce((a,r)=>a+r.T,0);filasArea.push({sector:'Resto',etiqueta:'Resto',clave:'Resto',T:pesoResto,color:'#77717F',info:restantes.length+' empresas agrupadas · Peso conjunto: '+p1(totalIndustria>0?100*pesoResto/totalIndustria:0)});}
     $('s3').textContent=(sectorDrill||industryDrill)+': '+principales.length+' '+(principales.length===1?'empresa destacada':'empresas destacadas')+(restantes.length?' + '+restantes.length+' empresas agrupadas en Resto':'');
-    const trazaAcciones=pie(etiquetasAcciones,pesosIndustria,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),1,75,donutDomain('g3'),infoAcciones,donutLabelSize('g3',filasPie.length,etiquetasAcciones));
-    dibujarConsolidado([trazaAcciones],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+    renderTreemapConsolidado(filasArea,totalIndustria,g=>g.info,'Empresas');
   }else if(sectorDrill){
     const porIndustria=new Map();
     visibleRows.forEach(r=>{
@@ -6826,12 +6785,10 @@ function render(){
     });
     const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
     const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length),principales=gruposIndustria.slice(0,cantidadConsolidado),restantes=gruposIndustria.slice(cantidadConsolidado);
-    const filasPie=principales.map(g=>({l:g.sector,v:g.T,info:detalleOrigen(g)}));
-    if(restantes.length){const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});filasPie.push({l:'Resto',v:resto.T,info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});}
-    const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
+    const filasArea=principales.map((g,i)=>({sector:g.sector,etiqueta:g.sector,clave:g.sector,T:g.T,color:PAL[i%PAL.length],info:detalleOrigen(g)}));
+    if(restantes.length){const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});filasArea.push({sector:'Resto',etiqueta:'Resto',clave:'Resto',T:resto.T,color:'#77717F',info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});}
     $('s3').textContent=sectorDrill+': '+gruposIndustria.length+' '+(gruposIndustria.length===1?'industria':'industrias');
-    const trazaIndustria=pie(lb,vl,filasPie.map((_,i)=>i===filasPie.length-1&&restantes.length?'#77717F':PAL[i%PAL.length]),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb));
-    dibujarConsolidado([trazaIndustria],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+    renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias');
   }else{
     const porSector=new Map();
     visibleRows.forEach(r=>{
@@ -6863,17 +6820,18 @@ function render(){
       const gruposIndustria=[...porIndustria.values()].sort((a,b)=>b.T-a.T);
       const cantidadConsolidado=Math.min(Math.max(1,Math.round(posiciones)||10),gruposIndustria.length);
       const principales=gruposIndustria.slice(0,cantidadConsolidado),restantes=gruposIndustria.slice(cantidadConsolidado);
-      const filasPie=principales.map(g=>({l:g.sector,v:g.T,info:detalleOrigen(g)}));
+      const filasArea=principales.map(g=>({sector:g.sector,etiqueta:g.sector,clave:g.sector,T:g.T,color:col(g.sector),info:detalleOrigen(g)}));
       if(restantes.length){
         const resto=restantes.reduce((a,g)=>({T:a.T+g.T,S:a.S+g.S,Q:a.Q+g.Q,B:a.B+g.B}),{T:0,S:0,Q:0,B:0});
-        filasPie.push({l:'Resto',v:resto.T,info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});
+        filasArea.push({sector:'Resto',etiqueta:'Resto',clave:'Resto',T:resto.T,color:'#77717F',info:restantes.length+' industrias agrupadas · '+detalleOrigen(resto)});
       }
-      const lb=filasPie.map(g=>g.l),vl=filasPie.map(g=>g.v),infoIndustria=filasPie.map(g=>g.info);
       $('s3').textContent=gruposIndustria.length+' industrias en la cartera';
-      dibujarConsolidado([pie(lb,vl,lb.map(l=>l==='Resto'?'#77717F':col(l)),0,75,donutDomain('g3'),infoIndustria,donutLabelSize('g3',lb.length,lb))],Object.assign({},L0,{margin:{l:18,r:18,t:18,b:18},transition:{duration:0}}));
+      renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias');
     }else{
-      $('s3').textContent=gruposSector.length+' categorías · peso y acumulado de cartera';
-      renderBarrasConsolidadoSector(gruposSector,scopeTotal,detalleOrigen);
+      $('s3').textContent=gruposSector.length+' sectores · distribución de la cartera';
+      const nombres={'Energía':'Energía','Materiales':'Materiales','Industrial':'Industriales','Discrecional':'Consumo discrecional','Básico':'Consumo básico','Salud':'Salud','Finanzas':'Servicios financieros','Tecnología':'Tecnología de la información','Comunicación':'Servicios de comunicación','Utilidades':'Servicios públicos','Inmobiliario':'Bienes raíces','Sin clasificar':'Sin clasificar','Efectivo':'Efectivo','Privados':'Privados'};
+      const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector,clave:g.sector,T:g.T,color:col(g.sector),info:detalleOrigen(g)}));
+      renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores');
     }
   }
   conectarHover('g3','pie');
@@ -7785,9 +7743,9 @@ function drawC(){
   const esPrueba=usarPeriodoPrueba;
   $('cs').textContent=st.n<1?'Un cierre seleccionado':formatoTramoComparativa(a2,cb);
   renderEstadisticos(resultado,st);
-  const duracionPrueba=usarPeriodoPrueba?((TS[cb]-TS[splitIdx])/864e5/365.25).toFixed(1):'';
+  
   const notaPrueba=usarPeriodoPrueba
-    ?'<div class="w">Prueba fuera de muestra de entrenamiento: '+duracionPrueba+' años</div>'
+    ?'<div class="w">Evaluación fuera de muestra</div>'
     :Number(C.trainPct)>0
       ?'<div class="w">Prueba fuera de muestra: no disponible para el rango actual</div>'
       :'<div class="w">Entrenamiento 0%: resultado de punta a punta</div>';
