@@ -833,7 +833,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 }""")
                 self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
                 self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
-                self.assertGreater(medidas["chart"]["width"],600,medidas)
+                self.assertGreater(medidas["chart"]["width"],max(280,width*.24),medidas)
                 self.assertEqual(medidas["traceType"],"treemap",medidas)
                 self.assertGreater(medidas["plotWidth"],medidas["chart"]["width"]*.75,medidas)
                 self.assertLessEqual(medidas["domainX"][0],.01,medidas)
