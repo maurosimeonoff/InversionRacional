@@ -1359,19 +1359,61 @@ async def qqq_total(nav, loop):
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
         fecha_web, tabla_web, _ = web
-        # La tabla visible aporta pesos y fecha. La API del mismo corte puede
-        # completar ticker/tipo si la tabla HTML omitió esos identificadores.
-        # Solo se acepta una conciliación 1:1 por nombre, sin alterar Weight.
-        api_mismo_corte = next(
-            (x for x in validos if x[2] == "API oficial directa" and x[0] == fecha_web),
-            None,
-        )
-        if (
-            api_mismo_corte
-            and hasattr(tabla_web, "attrs")
+        # La tabla visible aporta pesos y fecha. Si omite ticker/tipo, completar
+        # identificadores únicamente con otra fuente oficial del mismo corte:
+        # primero API; si no concilia, CSV. La conciliación es 1:1 y no altera Weight.
+        requiere_metadatos = (
+            hasattr(tabla_web, "attrs")
             and tabla_web.attrs.get("tabla_visible_invesco") is True
-        ):
-            tabla_web = reconciliar_metadatos_qqq_visible(tabla_web, api_mismo_corte[1])
+            and (
+                not {"Ticker", "Tipo"}.issubset(tabla_web.columns)
+                or tabla_web["Ticker"].fillna("").astype(str).str.strip().eq("").any()
+                or tabla_web["Tipo"].fillna("").astype(str).str.strip().eq("").any()
+            )
+        )
+        if requiere_metadatos:
+            api_mismo_corte = next(
+                (x for x in validos if x[2] == "API oficial directa" and x[0] == fecha_web),
+                None,
+            )
+            csv_mismo_corte = next(
+                (x for x in validos if x[2] == "CSV oficial" and x[0] == fecha_web),
+                None,
+            )
+            fuentes_metadatos = (
+                ("API oficial directa", api_mismo_corte),
+                ("CSV oficial", csv_mismo_corte),
+            )
+            conciliada = False
+            for nombre_fuente, fuente_metadatos in fuentes_metadatos:
+                if fuente_metadatos is None:
+                    continue
+                try:
+                    tabla_web = reconciliar_metadatos_qqq_visible(
+                        tabla_web, fuente_metadatos[1]
+                    )
+                    tabla_web.attrs["fuente_metadatos_mismo_corte"] = nombre_fuente
+                    print(
+                        f"QQQ: ticker/tipo conciliados 1:1 con {nombre_fuente} "
+                        f"al {fecha_web}; pesos visibles preservados sin reescalar."
+                    )
+                    conciliada = True
+                    break
+                except Exception as exc:
+                    errores.append(
+                        f"{nombre_fuente}: no concilia metadatos del corte {fecha_web}: "
+                        f"{type(exc).__name__}: {exc}"
+                    )
+            if not conciliada:
+                if csv_mismo_corte is None:
+                    errores.append(
+                        f"CSV oficial: no se obtuvo una tabla validada al mismo corte {fecha_web}."
+                    )
+                raise RuntimeError(
+                    "QQQ: All Holdings omitió identificadores y ninguna fuente oficial "
+                    "del mismo corte permitió completarlos en forma 1:1. "
+                    + " | ".join(errores[-4:])
+                )
             validos = [
                 (dia, tabla_web if nombre == "All Holdings · web oficial" else tabla, nombre)
                 for dia, tabla, nombre in validos

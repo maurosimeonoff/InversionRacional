@@ -1826,6 +1826,87 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(fecha, "2026-12-20")
         chrome.assert_called_once()
 
+    def test_qqq_completa_metadatos_con_csv_oficial_del_mismo_corte_si_api_no_concilia(self):
+        fecha = self.FECHA
+        visible = pd.DataFrame(
+            [["", f"Company {i}", "", 2.0] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible.attrs.update(
+            fecha_web=fecha,
+            fecha_api=fecha,
+            tabla_visible_invesco=True,
+        )
+        api = pd.DataFrame(
+            [[f"A{i:02d}", f"Other issuer {i}", "Common Stock", 2.0] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        csv = pd.DataFrame(
+            [[f"T{i:02d}", f"Company {i} Inc.", "Common Stock", 2.0] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        csv.attrs["peso_sin_tna_derivado"] = 0.0
+
+        async def web(_nav):
+            return visible, fecha
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        ahora = DateTime(2026, 11, 19, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "qqq_api", return_value=(api, fecha)
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=(csv, fecha)
+        ):
+            tabla, fecha_real = asyncio.run(run())
+
+        self.assertEqual(fecha_real, fecha)
+        self.assertEqual(tabla["Ticker"].tolist(), [f"T{i:02d}" for i in range(50)])
+        self.assertEqual(set(tabla["Tipo"]), {"Common Stock"})
+        np.testing.assert_array_equal(tabla["Weight"].to_numpy(), visible["Weight"].to_numpy())
+        self.assertEqual(tabla.attrs["fuente_metadatos_mismo_corte"], "CSV oficial")
+
+    def test_qqq_no_completa_metadatos_con_csv_de_otro_corte(self):
+        fecha = self.FECHA
+        visible = pd.DataFrame(
+            [["", f"Company {i}", "", 2.0] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible.attrs.update(
+            fecha_web=fecha,
+            fecha_api=fecha,
+            tabla_visible_invesco=True,
+        )
+        api = pd.DataFrame(
+            [[f"A{i:02d}", f"Other issuer {i}", "Common Stock", 2.0] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        csv = pd.DataFrame(
+            [[f"T{i:02d}", f"Company {i} Inc.", "Common Stock", 2.0] for i in range(50)],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+
+        async def web(_nav):
+            return visible, fecha
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        ahora = DateTime(2026, 11, 19, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "qqq_api", return_value=(api, fecha)
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=(csv, "2026-11-17")
+        ):
+            with self.assertRaisesRegex(RuntimeError, "mismo corte"):
+                asyncio.run(run())
+
+
     def test_qqq_acepta_tabla_visible_completa_sin_dependencia_de_api_coincidente(self):
         tabla_web = pd.DataFrame([
             {"Ticker": f"T{i:02}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
