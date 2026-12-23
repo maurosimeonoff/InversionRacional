@@ -7825,7 +7825,7 @@ function drawC(){
     shapes:[
       ...(mostrarCorte?[{type:'line',editable:true,xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#BE82FF',width:1.7,dash:'dot'}},
         {type:'rect',editable:false,xref:'x',yref:'paper',x0:PX.f[ca],x1:PX.f[splitIdx],y0:0,y1:1,fillcolor:'rgba(161,0,255,.09)',line:{width:0},layer:'below'}]:[]),
-      {type:'line',editable:true,xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8E8799',width:1,dash:'dot'}},
+      {type:'line',editable:true,xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#D7B8FF',width:1.6,dash:'dot'}},
       ...(hayMetrica?[{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:0,y1:0,line:{color:'#8E8799',width:1,dash:'dot'}}]:[])
     ],
     annotations:annotations
