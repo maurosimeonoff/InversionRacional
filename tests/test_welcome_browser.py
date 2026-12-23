@@ -676,8 +676,15 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
         self.assertGreaterEqual(datos["labelSize"],11)
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F1ECF6")
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F5F0FA")
+        page.evaluate("""() => {
+            const graph=document.getElementById('g3'),trace=graph._fullData[0];
+            const i=trace.labels.indexOf('Tecnología de la información');
+            graph.emit('plotly_click',{points:[{label:trace.labels[i],customdata:trace.customdata[i],pointNumber:i}]});
+        }""")
+        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.type==='treemap'",timeout=5000)
+        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].uid"),"cartera-empresas")
 
 
     def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
@@ -2586,6 +2593,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(selector.is_visible())
         self.assertEqual(selector.input_value(),"70")
         self.assertEqual(valor.inner_text(),"70%")
+        tamano=page.locator("#trainPctUp").evaluate("e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})")
+        self.assertLessEqual(tamano["w"],14,tamano)
+        self.assertLessEqual(tamano["h"],10,tamano)
         self.assertEqual(page.locator("#trainPctUp").get_attribute("aria-label"),"Aumentar entrenamiento 10 puntos")
         self.assertEqual(page.locator("#trainPctDown").get_attribute("aria-label"),"Reducir entrenamiento 10 puntos")
 
@@ -2630,7 +2640,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         })""")
         self.assertEqual(contexto["titulo"], "RESULTADOS", contexto)
         self.assertIn("años", contexto["rango"], contexto)
-        self.assertIn("Prueba fuera de muestra", contexto["prueba"], contexto)
+        self.assertIn("Evaluación fuera de muestra", contexto["prueba"], contexto)
+        self.assertNotIn("años", contexto["prueba"], contexto)
+        anchos=page.locator("#ct thead th").evaluate_all("els=>els.slice(1).map(e=>e.getBoundingClientRect().width)")
+        self.assertLessEqual(max(anchos)-min(anchos),1.5,anchos)
+        base=page.locator("#cch").evaluate("g=>g._fullLayout.shapes.some(s=>s.type==='line'&&s.yref==='y'&&Math.abs(Number(s.y0)-100)<1e-8&&s.line.dash==='dot')")
+        self.assertTrue(base,"Debe verse la referencia punteada Base 100")
 
         for width, height, label in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
             with self.subTest(pantalla=label):
