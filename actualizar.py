@@ -6938,7 +6938,8 @@ function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sect
   const valores=grupos.map(g=>Math.max(0,Number(g.T)||0));
   const custom=grupos.map(g=>[String(g.clave||g.sector),detalleOrigen(g),String(g.clave||g.sector)]);
   const colores=grupos.map(g=>g.color||col(g.sector));
-  const traza={type:'treemap',uid:'cartera-'+etiquetaNivel.toLowerCase(),labels:etiquetas,
+  const traza={type:'treemap',uid:'cartera-'+etiquetaNivel.toLowerCase(),
+    domain:{x:[0,1],y:[0,1]},labels:etiquetas,
     parents:etiquetas.map(()=>''),values:valores,customdata:custom,branchvalues:'total',sort:true,
     tiling:{packing:'squarify',pad:3,squarifyratio:1.15},
     marker:{colors:colores,line:{color:'#171321',width:1.5}},
