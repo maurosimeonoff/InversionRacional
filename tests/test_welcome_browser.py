@@ -707,6 +707,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                         weightWidth:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().width,
                         positionsRangeWidth:document.getElementById('topNRange')?.getBoundingClientRect().width,
                         coverageRangeWidth:document.getElementById('topCoverageRange')?.getBoundingClientRect().width,
+                        positionsRangeRight:document.getElementById('topNRange')?.getBoundingClientRect().right,
+                        coverageRangeRight:document.getElementById('topCoverageRange')?.getBoundingClientRect().right,
+                        panelRight:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().right,
                         tickAngle:layout?.xaxis?.tickangle,
                         labels:chart.querySelectorAll('.xtick text').length,
                         categories:chart._fullData?.[0]?.x?.length||0
@@ -720,6 +723,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreater(medidas["weightWidth"],380,medidas)
                 self.assertGreater(medidas["positionsRangeWidth"],35,medidas)
                 self.assertGreater(medidas["coverageRangeWidth"],35,medidas)
+                self.assertLessEqual(medidas["positionsRangeRight"],medidas["panelRight"]-8,medidas)
+                self.assertLessEqual(medidas["coverageRangeRight"],medidas["panelRight"]-8,medidas)
                 self.assertGreater(medidas["chart"]["height"],200,medidas)
                 self.assertEqual(medidas["tickAngle"],-90,medidas)
                 self.assertGreaterEqual(medidas["labels"],6,medidas)
