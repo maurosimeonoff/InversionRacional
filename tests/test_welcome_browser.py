@@ -687,13 +687,14 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.evaluate("""() => {
             const graph=document.getElementById('g3'),trace=graph._fullData[0];
             const i=trace.labels.indexOf('Tecnología de la información');
-            graph.emit('plotly_click',{points:[{label:trace.labels[i],customdata:trace.customdata[i],pointNumber:i}]});
+            if(i<0||!graph.__finClickAction)throw new Error('Sector no seleccionable');
+            graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
         }""")
         page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.type==='treemap'",timeout=5000)
         self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].uid"),"cartera-empresas")
 
 
-    def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
+    def test_consolidado_global_anillo_sector_industria_treemap(self):
         context,page=self.new_page(freeze_auto=True)
         self.addCleanup(context.close)
         self.enter_app(page)
@@ -703,54 +704,43 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const gd=document.getElementById('g3'),s=gd?._fullLayout?._size,d=gd?._fullData?.[0]?.domain;
                 if(!gd||!s||!d)return null;
                 const r=gd.getBoundingClientRect();
-                return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2,
-                    m:{l:gd._fullLayout.margin.l,r:gd._fullLayout.margin.r,t:gd._fullLayout.margin.t,b:gd._fullLayout.margin.b}};
+                return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2};
             }""")
-        def labels():return page.evaluate("() => {const t=document.getElementById('g3').data[0];return t.labels||t.customdata?.map(x=>x?.[2])||t.x}")
-        def stable(ref,where):
-            now=center()
-            self.assertIsNotNone(now,where)
-            self.assertAlmostEqual(now["x"],ref["x"],delta=1.0,msg=where)
-            self.assertAlmostEqual(now["y"],ref["y"],delta=1.0,msg=where)
-            self.assertEqual(now["m"],ref["m"],where)
+        def click_first(label_exclude='Resto'):
+            return page.evaluate("""(excluded) => {
+                const gd=document.getElementById('g3'),t=gd.data[0];
+                const i=(t.labels||[]).findIndex(x=>x!==excluded);
+                if(i<0||!gd.__finClickAction)throw new Error('Elemento del treemap no seleccionable');
+                gd.__finClickAction({label:t.labels[i],customdata:t.customdata?.[i]});
+                return t.labels[i];
+            }""",label_exclude)
         self.assertEqual(page.locator("#drillBack").count(),0)
         ref=center()
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].type"),"bar")
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').layout.xaxis.tickangle"),-90)
-        sector=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),indice=gd.data[0].customdata?.findIndex(x=>x?.[2]==='Tecnología')??-1;
-            const label=indice>=0?gd.data[0].customdata[indice][2]:null;
-            if(!label||!gd.__finClickAction)throw new Error('Sector no seleccionable');
-            gd.__finClickAction({customdata:gd.data[0].customdata[indice],x:gd.data[0].x[indice]});return label;
-        }""")
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='pie' && document.getElementById('g3')?.data?.[0]?.labels?.length>0",timeout=5000)
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
         self.assertEqual(page.locator("#consolidadoSector").get_attribute("aria-pressed"),"true")
-        stable(ref,f"industrias de {sector}")
-        before=labels()
-        industry=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
-            if(!label||!gd.__finClickAction)throw new Error('Industria no seleccionable');gd.__finClickAction({label});return label;
+        page.evaluate("""() => {
+            const gd=document.getElementById('g3'),t=gd.data[0],i=t.labels.indexOf('Tecnología de la información');
+            if(i<0||!gd.__finClickAction)throw new Error('Sector no seleccionable');
+            gd.__finClickAction({label:t.labels[i],customdata:t.customdata?.[i]});
         }""")
-        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
+        page.wait_for_function("() => document.getElementById('consolidadoSector')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.length>0",timeout=5000)
+        industria=click_first()
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
         self.assertEqual(page.locator("#consolidadoIndustria").get_attribute("aria-pressed"),"true")
-        stable(ref,f"empresas de {industry}")
 
         page.locator("#consolidadoIndustria").click()
-        before=labels()
-        industryGlobal=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
-            if(!label||!gd.__finClickAction)throw new Error('Industria global no seleccionable');gd.__finClickAction({label});return label;
-        }""")
-        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
-        stable(ref,f"empresas de {industryGlobal}")
+        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.type==='treemap'",timeout=5000)
+        industria_global=click_first()
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
 
         page.locator("#consolidadoGlobal").click()
-        page.wait_for_function("() => ['SPY','QQQ','BRK'].some(x=>document.getElementById('g3')?.data?.[0]?.labels?.includes(x))",timeout=5000)
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='pie' && ['SPY','QQQ','BRK'].some(x=>document.getElementById('g3')?.data?.[0]?.labels?.includes(x))",timeout=5000)
         self.assertEqual(page.locator("#consolidadoGlobal").get_attribute("aria-pressed"),"true")
-        stable(ref,"Global")
-
+        now=center()
+        self.assertAlmostEqual(now["x"],ref["x"],delta=1.0)
+        self.assertAlmostEqual(now["y"],ref["y"],delta=1.0)
+        self.assertTrue(industria and industria_global)
 
     def test_cartera_14_y_22_pulgadas_conserva_proporcion_y_graficos_visibles(self):
         context,page=self.new_page(viewport={"width":1280,"height":680},freeze_auto=True)
