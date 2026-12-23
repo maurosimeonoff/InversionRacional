@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "45 18 * * *"    # 18:45 Buenos Aires: primer corte, después del cierre de EE. UU.
       timezone: "America/Argentina/Buenos_Aires"
-    - cron: "0 1 * * *"      # 01:00 Buenos Aires: reintento nocturno con más margen para publicar holdings.
+    - cron: "7 1 * * *"      # 01:07 Buenos Aires: reintento nocturno, fuera del pico horario de GitHub Actions.
       timezone: "America/Argentina/Buenos_Aires"
     - cron: "30 7 * * *"     # 07:30 Buenos Aires: captura final, con 30 minutos de margen para las 08:00.
       timezone: "America/Argentina/Buenos_Aires"
