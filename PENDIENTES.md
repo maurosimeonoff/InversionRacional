@@ -34,6 +34,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Mostrar diferenciales enteros en los tooltips y retirar Brecha relativa (PR #95).
 - [x] Agregar un selector opcional excluyente entre Eficiencia y Máxima caída en eje derecho, apagado por defecto y con métricas expansivas sin anticipación (PR #95).
 - [x] Sustituir el desplegable de entrenamiento por valor visible y flechas arriba/abajo en pasos de 10 puntos, límites 0–90%; PR #99, ejecución #2079, CI y Pages exitosos.
+- [ ] Incorporar **RSP (Invesco S&P 500 Equal Weight ETF)** al combo de Comparativa como alternativa seleccionable, junto con los ETF ya disponibles; validar datos, períodos comparables, métricas y pruebas de interfaz.
 
 ## 4. Ganancias
 
