@@ -1181,17 +1181,20 @@ class PreciosTests(unittest.TestCase):
     def test_bajar_precios_conserva_cierre_y_dividendos_por_rueda(self):
         fechas = pd.date_range("2026-01-01", periods=60)
         activos = {}
-        for ticker, precio in (("SPY", 100), ("QQQ", 200), ("BRK-A", 300)):
+        for ticker, precio in (("SPY", 100), ("QQQ", 200), ("BRK-A", 300), ("RSP", 400)):
             dividendos = np.zeros(60)
             ganancias = np.zeros(60)
             if ticker == "SPY":
                 dividendos[40] = 1.25
             if ticker == "QQQ":
                 ganancias[30] = 0.50
+            cierre = np.full(60, precio)
+            if ticker == "RSP":
+                cierre[:20] = np.nan  # RSP comienza después que las series base.
             activos[ticker] = pd.DataFrame(
                 {
-                    "Adj Close": np.full(60, precio),
-                    "Close": np.full(60, precio),
+                    "Adj Close": cierre,
+                    "Close": cierre,
                     "Dividends": dividendos,
                     "Capital Gains": ganancias,
                     "Volume": np.full(60, 1000),
@@ -1207,7 +1210,7 @@ class PreciosTests(unittest.TestCase):
 
         fake = FakeYFinance()
         with patch.object(app, "_yf", return_value=fake):
-            precios = app.bajar_precios(["SPY", "QQQ", "BRK-A"], app.NOMBRES_ETF, [])
+            precios = app.bajar_precios(["SPY", "QQQ", "BRK-A", "RSP"], app.NOMBRES_ETF, [])
 
         self.assertTrue(fake.kwargs["actions"])
         self.assertEqual(len(precios["a"]["SPY"]["c"]), 60)
@@ -1217,6 +1220,9 @@ class PreciosTests(unittest.TestCase):
         self.assertAlmostEqual(precios["a"]["SPY"]["v"][40] / precios["a"]["SPY"]["v"][39], 1.008125)
         self.assertAlmostEqual(precios["a"]["QQQ"]["v"][30] / precios["a"]["QQQ"]["v"][29], 1.001625)
         self.assertAlmostEqual(precios["a"]["BRK-A"]["v"][40] / precios["a"]["BRK-A"]["v"][39], 1.0)
+        self.assertEqual(precios["a"]["RSP"]["s"], 20)
+        self.assertEqual(len(precios["a"]["RSP"]["c"]), 40)
+        self.assertEqual(precios["m"]["RSP"]["n"], "Invesco S&P 500 Equal Weight ETF")
         self.assertAlmostEqual(precios["retencion_dividendos"], 0.35)
 
 
@@ -4630,7 +4636,7 @@ class UniversoComparativaTests(unittest.TestCase):
     def test_otro_solo_incluye_el_universo_etf_ordenado(self):
         esperado = [
             "BND", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC", "GLD",
-            "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP", "TLT",
+            "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "RSP", "TIP", "TLT",
             "VNQ", "VWO",
         ]
         self.assertEqual(app.ETFS_EXTRA, esperado)
@@ -4639,6 +4645,7 @@ class UniversoComparativaTests(unittest.TestCase):
         self.assertNotIn("BTC-USD", app.ETFS_EXTRA)
         self.assertIn("no ETF", app.NOMBRES_ETF["BTC-USD"])
         self.assertIn("Bitcoin Trust ETF", app.NOMBRES_ETF["GBTC"])
+        self.assertEqual(app.NOMBRES_ETF["RSP"], "Invesco S&P 500 Equal Weight ETF")
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the browser-side series cache")
