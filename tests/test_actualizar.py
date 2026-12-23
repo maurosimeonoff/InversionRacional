@@ -1587,6 +1587,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
             (["OTHER", "Other Pending Dividends", "Currency", 0.001], 0.001, 0.001),
             (["OTHER", "USD Pending Dividends LLC", "Currency", 0.001], 0.001, 0.001),
             (["CASHX", "Other Cash Position", "Currency", 0.001], 0.001, 0.001),
+            (["OTHER", "USD Pending Dividends", "Currency", 0.001], 0.001, 0.001),
+            (["USDPDV", "Other Pending Dividends", "Currency", 0.001], 0.001, 0.001),
             (["T050", "Another Equity", "Common Stock", 0.001], 0.001, 0.001),
         ):
             with self.subTest(extra=extra[1]):
