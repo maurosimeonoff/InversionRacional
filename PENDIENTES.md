@@ -83,8 +83,8 @@ PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerr
 
 ## Verificación acumulada de cambios
 
-- PR #106: QQQ, conciliación estricta de metadatos de All Holdings con API del mismo corte; CI #2125 exitoso; abierto, pendiente de integración y de un ciclo real con fuente disponible.
-- PR #103: Cartera: ampliar Sector y conservar evidencia visual; abierto y pendiente de CI/revisión de capturas.
+- PR #106: QQQ, conciliación estricta de metadatos de All Holdings con API del mismo corte; integrado por squash en `6121280`; CI #2130 exitoso. Pendiente comprobar un ciclo real cuando Invesco vuelva a exponer la tabla oficial completa y fechada.
+- PR #104: Cartera/Sankey responsive; abierto. CI #2129 falla solo en la prueba geométrica del Sankey por superposición de dos pares de etiquetas; corregir coordenadas/espaciado y volver a validar antes de integrar.
 - PR #101: evidencia visual responsive; cerrado sin integrar, reemplazado por #103.
 - PR #98: Comparativa: control de entrenamiento; cerrado sin integrar, reemplazado por #99.
 - PR #100: Ganancias, tipografía y ancho; integrado; CI #2082 y Pages exitosos.
@@ -95,3 +95,14 @@ PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerr
 - PR #94: Sankey, encuadre y etiquetas; integrado; CI #2062 y Pages exitosos.
 - PR #93: Ganancias, referencia actual de variación semanal; integrado; CI #2060 y Pages exitosos.
 - PR #92: Cartera, selectores SPY/QQQ/BRK; integrado; CI #2049 y Pages exitosos.
+
+
+## Auditoría de Actions — 23/12/2026
+
+- [ ] `actualizar.yml` #175 (run `51221652542`) falló en «Generar página» después de completar checkout, Python, dependencias y gate; no se ejecutaron validación de artefactos ni publicación. No reintentar la captura de datos hasta identificar la causa raíz en el log completo.
+- [ ] El payload publicado no acredita una actualización al 23/12. SPY: NAV/AUM/precio al 22/12, pero holdings oficiales fechados 21/12. QQQ: última tabla completa oficial observada 21/12, 105 filas y suma visible 100.01%; no hay nuevo corte al 23/12. BRK: 13F y balance al 30/09, Japón al 22/12 y capitalización al 21/12. Mantener explícitas las fechas por fuente, sin trasladar la fecha de una serie a otra.
+- [x] PR #109, arquitectura modular de `actualizar.py`, integrado por squash en `ab271b0`; diseño aprobado y migración real aún pendiente de etapas posteriores a estabilizar los PR que modifican `actualizar.py`.
+- [x] PR #106 integrado por squash en `6121280`; CI #2130 pasó unitarias, generación y smoke de navegador. La prueba valida conciliación 1:1 de metadatos QQQ del mismo corte, sin reescalar pesos ni relajar controles.
+- [ ] PR #107, mapas de áreas y ajustes de Comparativa: CI #2128 falla en dos pruebas de navegador: centrado vertical del anillo Óptimo (delta Y 112.97 px) y ausencia de la referencia punteada Base 100. Corregir ambas causas en el código; no debilitar las aserciones.
+- [ ] PR #104, Sankey responsive: CI #2129 falla por superposición de etiquetas en dos pares de nodos; ajustar el layout y mantener visible el nombre completo y la variación interanual.
+- [ ] PR #105 queda redundante: su auditoría del run #175 está incorporada en este registro; cerrar sin integrar su rama obsoleta.
