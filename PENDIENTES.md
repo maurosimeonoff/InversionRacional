@@ -4,9 +4,9 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## Estado de CI y publicación
 
-- [x] PR #122 reemplaza los diez deciles por cinco bloques descriptivos de VIX y corrige el eje logarítmico secundario del S&P 500. `publicar.yml #2190` pasó pruebas unitarias, generación y smoke de navegador; incluye capturas responsive 1280 × 680 y 1920 × 1080, revisadas visualmente. La publicación Pages queda pendiente de integrar el PR.
+- [x] PR #122 integrado por squash en `23fbe9c`; reemplaza los diez deciles por cinco bloques descriptivos de VIX y corrige el eje logarítmico secundario del S&P 500. `publicar.yml #2190` pasó pruebas unitarias, generación y smoke; incluye capturas 1280 × 680 y 1920 × 1080 revisadas visualmente. Pages #2666 finalizó build y despliegue correctamente. El flujo principal #2192 aún debe concluir la generación/publicación del artefacto validado.
 - [x] CI responsive de Volatilidad en 1280 × 680 y 1920 × 1080: PR #97, ejecución #2078; pruebas unitarias, generación, smoke y publicación Pages exitosos.
-- [x] Revisión visual del diseño actualizado de Volatilidad en ambas resoluciones: tabla completa sin desbordamiento horizontal, panel sin scroll general y eje secundario con ticks discretos 250, 500, 1.000, 2.000, 4.000 y 7.000. CI #2190 verificó geometría y capturas. Falta comprobar el resultado ya publicado en Pages.
+- [x] Revisión visual del diseño actualizado de Volatilidad en ambas resoluciones: tabla completa sin desbordamiento horizontal, panel sin scroll general y eje secundario con ticks discretos 250, 500, 1.000, 2.000, 4.000 y 7.000. CI #2190 verificó geometría y capturas; Pages #2666 confirmó build y despliegue sobre el commit integrado. La última generación desde caché debe quedar acreditada por el flujo #2192.
 
 - [x] PR #116 integrado por squash en `a9153d6`: permite exactamente una fila adicional de `USD Pending Dividends` (`USDPDV`, `Currency`) solo si el peso derivado y el oficial son inferiores a 0.005 puntos porcentuales y las 105 filas visibles concilian 1:1. CI #2173 pasó unitarias, generación y smoke de navegador. La excepción queda protegida por validaciones estrictas; no reescala posiciones ni sustituye fuentes.
 - [ ] Ejecutar una actualización real cuando Invesco exponga una captura vigente y consistente; auditar el payload y Pages. La última fuente QQQ disponible durante la validación siguió sin conciliarse, por lo que se conserva la caché validada anterior.
@@ -56,7 +56,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Agrupar los horizontes bajo «Diferencia frente a la media histórica»; cada celda compara el retorno medio del bloque con la media del mismo horizonte e informa los casos completos (n).
 - [x] Representar en el gráfico cinco barras con etiquetas de bloques VIX (≤20, 20–30, 30–40, 40–50 y >50), en lugar de etiquetas ordinales.
 - [x] Definir ticks discretos para el eje logarítmico secundario del S&P 500: 250, 500, 1.000, 2.000, 4.000 y 7.000.
-- [x] Validar límites 20/30/40/50, exhaustividad, no solapamiento, acumulados, horizontes, denominadores y datos faltantes; CI #2190 pasó unitarias, generación y smoke, con pruebas responsive y capturas 1280 × 680 / 1920 × 1080. [ ] Integrar y comprobar la publicación Pages antes de cerrar el issue.
+- [x] Validar límites 20/30/40/50, exhaustividad, no solapamiento, acumulados, horizontes, denominadores y datos faltantes; CI #2190 pasó unitarias, generación y smoke con capturas 1280 × 680 / 1920 × 1080. PR #122 integrado y Pages #2666 exitoso. [ ] Confirmar la generación/publicación final del flujo #2192 antes de cerrar el issue.
 
 ## 6. Privados
 
@@ -86,7 +86,7 @@ Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentac
 
 PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #115 se integró por squash en 061da5d; CI #2156 pasó unitarias, generación y 20 pruebas de navegador. Pages #2660 finalizó correctamente.
 - PR #101 se cerró sin integrar; la evidencia visual se retomó y completó en PR #115. Ocho capturas PNG de Cartera/Sector, Ganancias, Sankey y Volatilidad en 1280 × 680 y 1920 × 1080 fueron revisadas. Solo queda el eje logarítmico derecho de Volatilidad.
-- Siguen pendientes: actualización productiva de QQQ solo con captura oficial conciliada; inclusión de RSP en Comparativa; comprobación real de autoplay audible sin gesto previo (sujeta a la política del navegador). La geometría y el eje de Volatilidad se corrigieron y validaron en PR #122.
+- Siguen pendientes: actualización productiva de QQQ solo con captura oficial conciliada; inclusión de RSP en Comparativa; comprobación real de autoplay audible sin gesto previo (sujeta a la política del navegador). Los bloques de VIX y su eje quedaron implementados en PR #122.
 
 
 ## Verificación acumulada de cambios
@@ -119,6 +119,7 @@ PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #
 ## Trabajo en curso — 23/12/2026 (continuación)
 
 - PR #116 integrado por squash en `a9153d6`; CI #2173 exitoso. Falta una actualización productiva con fuente fresca y conciliación real de QQQ; no se publicó la caché antigua como si fuese reciente.
-- PR #122 abierto sobre issue #120. El commit `e50bc519` corrige el desbordamiento de 42 px de la tabla en 1280 × 680 mediante un `colgroup` de 16 columnas; CI #2190 pasó pruebas unitarias, generación y smoke responsive en 1280 × 680 y 1920 × 1080. Las capturas de ambas resoluciones fueron inspeccionadas. Pages queda pendiente de la integración.
-- Issue #108: Etapa 1 integrada; artefacto AST del SHA `0790e4b` revisado (13.182 líneas, 259 símbolos, 239 bindings globales, 612 dependencias, 147 ámbitos, cuatro usos residuales de `globals()`). CI #2170 pasó unitarias, generación, smoke y Pages; la suite completa se omitió y no se registró una actualización productiva. Línea base funcional completa sigue pendiente. Primera candidata de extracción: `fmt_mil_millones`, sin dependencias detectadas. No comenzar hasta integrar PR #122 y resolver otros cambios de `actualizar.py`.
+- PR #122 integrado por squash en `23fbe9c`; issue #120 cerrado automáticamente. El commit `e50bc519` corrigió el desbordamiento de 42 px de la tabla en 1280 × 680 mediante un `colgroup` de 16 columnas; CI #2190 pasó unitarias, generación y smoke responsive en ambas resoluciones, y Pages #2666 finalizó correctamente.
+- Issue #108: Etapa 1 integrada; artefacto AST del SHA `0790e4b` revisado (13.182 líneas, 259 símbolos, 239 bindings globales, 612 dependencias, 147 ámbitos, cuatro usos residuales de `globals()`). CI #2170 pasó unitarias, generación, smoke y Pages; la suite completa se omitió y no se registró una actualización productiva. Línea base funcional completa sigue pendiente. Primera candidata de extracción: `fmt_mil_millones`, sin dependencias detectadas. No comenzar la extracción hasta integrar PR #123 y completar el pendiente RSP; evitar ramas concurrentes que modifiquen `actualizar.py`.
+- PR #123 abierto sobre issue #118: homologa `.section-head` en Cartera, Comparativa, Privados, Resultados, Ganancias y Volatilidad; «Resultados» queda como título y «Berkshire Hathaway» como subtítulo. Incluye prueba de alineación, tipografía, navegación y ausencia de desbordamiento en 1280 × 680 y 1920 × 1080; el smoke CI debe validar las seis pantallas y conservar capturas.
 - PR #115 publicado en Pages #2660 a partir de 061da5d. No editar manualmente los artefactos generados.
