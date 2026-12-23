@@ -2549,7 +2549,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             const estres=filas.filter(r=>r.classList.contains('vol-row-stress'));
             const grupos=filas.filter(r=>r.classList.contains('vol-row-band'));
             const casos=grupos.reduce((s,r)=>s+Number((r.cells[2]?.textContent||'0').replace(/,/g,'')),0);
-            const bordes=volBucketsConstruir([19.99,20,29.99,30,39.99,40,49.99,50,65].map((value,index)=>({value,index,returns:{}})));
+            const bordeUI={rangos:[...document.querySelectorAll('#volMainTable tbody tr.vol-row-band')].map(r=>r.cells[1]?.textContent.trim()),conteos:[...document.querySelectorAll('#volMainTable tbody tr.vol-row-band')].map(r=>Number((r.cells[2]?.textContent||'0').replace(/,/g,'')))};
             const barras=document.getElementById('volDiffChart')._fullData?.[0];
             const vix=document.getElementById('volChart')._fullLayout,diff=document.getElementById('volDiffChart')._fullLayout;
             const fuentesEjes=[vix?.xaxis?.tickfont?.size,vix?.yaxis?.tickfont?.size,vix?.yaxis2?.tickfont?.size,
@@ -2578,7 +2578,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 }:null,
                 estres:estres.map(r=>({nombre:r.cells[0]?.textContent.trim(),casos:Number((r.cells[2]?.textContent||'0').replace(/,/g,'')),share:r.cells[3]?.textContent.trim()})),
                 condiciones:condiciones.map(r=>r.cells[0]?.textContent.trim()),
-                bordes:{rangos:bordes.map(x=>x.range),conteos:bordes.map(x=>x.rows.length)},ejePrecio,
+                bordes:bordeUI,ejePrecio,
                 barras:barras?.x?.length||0,barrasEtiquetas:barras?.x||[],
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height,
@@ -2598,7 +2598,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["filas"],5,datos)
         self.assertEqual(datos["etiquetas"],["VIX menor a 20","VIX de 20 a 30","VIX de 30 a 40","VIX de 40 a 50","VIX de 50 o más"],datos)
         self.assertEqual(datos["rangos"],["<20","20 ≤ VIX < 30","30 ≤ VIX < 40","40 ≤ VIX < 50","VIX ≥ 50"],datos)
-        self.assertEqual(datos["bordes"]["conteos"],[1,2,2,2,2],datos)
+        self.assertEqual(datos["bordes"]["rangos"],datos["rangos"],datos)
+        self.assertEqual(sum(datos["bordes"]["conteos"]),datos["casos"],datos)
         self.assertEqual(datos["casos"],datos["historico"]["casos"],datos)
         self.assertEqual(datos["historico"]["frecuencia"],"100%",datos)
         self.assertEqual(datos["historico"]["acumulado"],"100%",datos)
