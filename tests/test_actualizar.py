@@ -3397,7 +3397,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "renderBrkFinanzas();"
             "if(llamadas!==1||!elementos.brkFinSub.textContent.includes(BF.periodo))"
             "throw new Error('La vista de Berkshire no se completó');"
-            "if(!datosNodos.some(x=>String(x[3]).includes('+14%')))throw new Error('No se calcularon las variaciones en customdata');if(!etiquetas.includes('Seguros corporativos y otros'))throw new Error('Falta el nombre completo del segmento');"
+            "if(!datosNodos.some(x=>String(x[1]).includes('+14%')))throw new Error('No se calcularon las variaciones en customdata');if(datosNodos.some(x=>x.length!==2))throw new Error('El tooltip debe conservar solo nombre y variación interanual');if(!etiquetas.some(x=>x.startsWith('Seguros corporativos y otros · ')))throw new Error('Falta el nombre completo y la variación del segmento');"
             "const delta=elementos.brkFinSub.children.find(x=>x&&x.className&&x.className.indexOf('brk-delta-')===0);"
             "const variacion=(BF.actual.ingresos-BF.actual.gastos)/BF.actual.ingresos*100-(BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100;"
             "if(!delta||delta.className!==(variacion<0?'brk-delta-neg':variacion>0?'brk-delta-pos':'brk-delta-neutral'))throw new Error('No se coloreó el delta del margen operativo');"
@@ -4041,10 +4041,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("delta.textContent=' (Δ '+signo+fmtN(Math.abs(deltaMargen),0)+'%)'", source)
         self.assertNotIn("Ingresos segmentados y resultado consolidado, conciliados con el", source)
         self.assertNotIn("detalleMargen", source)
-        self.assertIn("labels.push(nombresGrafico[label]||label);", source)
+        self.assertIn("labels.push((nombresGrafico[label]||label)+\' · \'+variacion+\' i.a.\');", source)
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
-        self.assertIn("max-height:clamp(430px,calc(100vh - 280px),760px)", source)
+        self.assertIn("height:0!important;min-height:0!important;max-height:none!important;flex:1 1 0!important", source)
         self.assertIn("'Seguros, corporativo y otros':'Seguros corporativos y otros'", source)
         self.assertIn("segmentos_no_negativos", source)
 
