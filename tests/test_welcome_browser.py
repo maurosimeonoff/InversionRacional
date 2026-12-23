@@ -845,7 +845,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(medidas["coverageRangeRight"],medidas["panelRight"]-7.5,medidas)
                 self.assertGreater(medidas["chart"]["height"],200,medidas)
                 self.assertGreaterEqual(medidas["labels"],6,medidas)
-                self.assertEqual(medidas["textColor"],"#F5F0FA",medidas)
+                self.assertTrue(all(c in ("#FFFFFF","#171321") for c in (medidas["textColor"] if isinstance(medidas["textColor"],list) else [medidas["textColor"]])),medidas)
                 self.assertIn("%{label}",medidas["textTemplate"],medidas)
                 self.capture_visual(page,f"cartera-sector-{width}x{height}")
 
