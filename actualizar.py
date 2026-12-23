@@ -5618,10 +5618,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 /* El anillo absorbe el espacio vertical libre debajo de la tabla de resultados. */
 #w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}
 #w #p2 .opt-w-layout{
-  display:flex!important;flex:1 1 auto!important;min-height:230px!important;height:auto!important;
-  align-items:stretch!important;justify-content:stretch!important;
+  display:flex!important;flex:1 1 0!important;min-height:0!important;height:0!important;
+  align-items:stretch!important;justify-content:stretch!important;overflow:hidden!important;
 }
-#w #p2 #optWeightDonut{height:100%!important;min-height:230px!important;max-height:none!important}
+#w #p2 #optWeightDonut{
+  display:block!important;flex:1 1 0!important;width:100%!important;
+  height:100%!important;min-height:0!important;max-height:none!important;
+}
 #w #p2 .cmp-train-arrows button{
   flex:0 0 13px!important;width:13px!important;min-width:13px!important;
   height:9px!important;min-height:9px!important;max-height:9px!important;
@@ -6743,7 +6746,9 @@ function render(){
   const posicionesRows=visibleRows.filter(r=>!r.ajuste);
   const ov=posicionesRows.filter(r=>r.k>1).length;
   $('tt').textContent='Cartera';
-  const nivelActivo=industryDrill?'industria':sectorDrill?'sector':vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
+  // Al profundizar en un sector, el treemap pasa a agrupar industrias.
+  // La navegación activa refleja el nivel que se está explorando.
+  const nivelActivo=industryDrill||sectorDrill||vistaConsolidado==='industrias'?'industria':vistaConsolidado==='sectores'?'sector':'global';
   [['global','consolidadoGlobal'],['sector','consolidadoSector'],['industria','consolidadoIndustria']].forEach(([nivel,id])=>{
     const boton=$(id),activo=nivel===nivelActivo;
     boton.classList.toggle('activo',activo);
