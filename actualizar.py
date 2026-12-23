@@ -2420,7 +2420,12 @@ def proc_qqq(df, fecha):
         n.loc[clave] = f"QQQ · sin clasificar ({detalle})"
     desconocido = float(df.loc[no_clasificado, "Weight"].sum())
     if desconocido > UMBRAL_DESCONOCIDO:
-        raise RuntimeError(f"QQQ: {desconocido:.2f}% está en posiciones sin clasificar; revisión requerida.")
+        tipos = tipo[no_clasificado].value_counts(dropna=False).head(12).to_dict()
+        ejemplos = df.loc[no_clasificado, ["Ticker", "Empresa", "Tipo", "Weight"]].head(8).fillna("").to_dict("records")
+        raise RuntimeError(
+            f"QQQ: {desconocido:.2f}% está en posiciones sin clasificar; revisión requerida. "
+            f"Tipos detectados={tipos}; ejemplos={ejemplos}"
+        )
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
                 desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df))
 
