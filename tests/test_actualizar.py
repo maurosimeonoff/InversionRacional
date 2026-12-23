@@ -1479,6 +1479,66 @@ class ProcesamientoQqqTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no coincide"):
             app.proc_qqq(df, self.FECHA)
 
+    def test_tabla_visible_concilia_ticker_y_tipo_con_api_del_mismo_corte_sin_cambiar_pesos(self):
+        api = pd.DataFrame(
+            [
+                [f"T{i:02d}", f"Empresa {i} Inc.", "Common Stock", 2.0]
+                for i in range(50)
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible = pd.DataFrame(
+            [
+                ["", f"Empresa {i}", "", 2.0002]
+                for i in range(50)
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible.attrs.update(
+            fecha_web=self.FECHA,
+            tabla_visible_invesco=True,
+            suma_pesos_visibles=100.01,
+        )
+
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+        self.assertEqual(conciliada["Ticker"].tolist(), [f"T{i:02d}" for i in range(50)])
+        self.assertEqual(set(conciliada["Tipo"]), {"Common Stock"})
+        np.testing.assert_array_equal(conciliada["Weight"].to_numpy(), visible["Weight"].to_numpy())
+        self.assertTrue(conciliada.attrs["metadatos_api_mismo_corte"])
+        self.assertEqual(conciliada.attrs["filas_metadatos_conciliadas"], 50)
+
+        procesada = app.proc_qqq(conciliada, self.FECHA)
+        self.assertEqual(procesada["desconocido"], 0)
+        self.assertAlmostEqual(procesada["bruto"], 100.01, places=8)
+
+    def test_tabla_visible_rechaza_metadatos_api_ambiguos_o_incompatibles(self):
+        visible = pd.DataFrame(
+            [["", "Empresa 0", "", 50.0], ["", "Empresa 1", "", 50.0]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        api_ambigua = pd.DataFrame(
+            [
+                ["T00", "Empresa 0 Inc.", "Common Stock", 50.0],
+                ["T01", "Empresa 0 Corporation", "Common Stock", 50.0],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        with self.assertRaisesRegex(RuntimeError, "conciliación estricta"):
+            app.reconciliar_metadatos_qqq_visible(visible, api_ambigua)
+
+        api_incompatible = pd.DataFrame(
+            [
+                ["T00", "Empresa 0", "Common Stock", 50.0],
+                ["T01", "Empresa 1", "Index Future", 50.0],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible.loc[1, "Empresa"] = "Empresa 1"
+        visible.loc[1, "Tipo"] = "Common Stock"
+        with self.assertRaisesRegex(RuntimeError, "tipo visible"):
+            app.reconciliar_metadatos_qqq_visible(visible, api_incompatible)
+
+
     def test_api_oficial_reconcilia_recuento_y_dividendos_sin_peso(self):
         holdings = [
             {
