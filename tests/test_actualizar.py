@@ -484,8 +484,8 @@ class CarteraInterfazTests(unittest.TestCase):
             "const dibujarConsolidado=(trazas,layout)=>({id:'g3',trazas,layout});"
             "const detalleOrigen=g=>'SPY '+g.S+' + QQQ '+g.Q+' + BRK '+g.B;"
             + funcion
-            + ";const grupos=[{sector:'Tecnología',etiqueta:'Tecnología de la información',clave:'Tecnología',T:22.5,S:15,Q:6,B:1.5,color:'#A100FF'},"
-            + "{sector:'Comunicación',etiqueta:'Servicios de comunicación',clave:'Comunicación',T:14,S:8,Q:5,B:1,color:'#FF50A0'}];"
+            + ";const grupos=[{sector:'Tecnología',etiqueta:'Tecnología de la información',clave:'Tecnología',T:22.5,S:15,Q:6,B:1.5,color:'#E5DDF9'},"
+            + "{sector:'Comunicación',etiqueta:'Servicios de comunicación',clave:'Comunicación',T:14,S:8,Q:5,B:1,color:'#A6A6A6'}];"
             + "const r=renderTreemapConsolidado(grupos,100,detalleOrigen,'Sector');"
             + "console.log(JSON.stringify({id:r.id,tipo:r.trazas[0].type,labels:r.trazas[0].labels,values:r.trazas[0].values,"
             + "percent:r.trazas[0].texttemplate,parents:r.trazas[0].parents,uid:r.trazas[0].uid,hover:r.trazas[0].hovertemplate,"
