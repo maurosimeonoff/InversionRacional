@@ -1188,7 +1188,7 @@ class PreciosTests(unittest.TestCase):
                 dividendos[40] = 1.25
             if ticker == "QQQ":
                 ganancias[30] = 0.50
-            cierre = np.full(60, precio)
+            cierre = np.full(60, precio, dtype=float)
             if ticker == "RSP":
                 cierre[:20] = np.nan  # RSP comienza después que las series base.
             activos[ticker] = pd.DataFrame(
