@@ -6,7 +6,7 @@ Los selectores de SPY, QQQ y BRK agrupan en una misma ficha el nombre del activo
 
 ## Sankey de Resultados
 
-En escritorio, el máximo de altura del Sankey se regula con el viewport entre 430 px y 760 px, y se amplían los márgenes del gráfico. Los nodos muestran nombres completos en una línea; importes actuales, anteriores y variaciones permanecen en el tooltip. El rótulo visible «Seguros corporativos y otros» no modifica el nombre original del segmento, que permanece en los datos de origen y en el tooltip. La vista tabular móvil conserva su altura y comportamiento previos.
+En escritorio, el Sankey ocupa la altura disponible dentro del panel, descontando encabezado y márgenes; no se fija un máximo que deje una franja inferior vacía. Plotly se redimensiona cuando cambia el contenedor y se valida en 1280 × 680 y 1920 × 1080. Los nodos muestran el nombre completo y la variación porcentual interanual, redondeada al entero; los tooltips de nodos y flujos repiten solo esa variación. El ancho de cada flujo sigue representando el importe del trimestre actual, por lo que la magnitud económica no se pierde. No se duplican en la etiqueta ni en el tooltip los importes actuales y anteriores. El rótulo visible «Seguros corporativos y otros» conserva el nombre original en los datos de origen. La vista tabular de respaldo presenta concepto y variación interanual.
 
 ## Consolidado
 
