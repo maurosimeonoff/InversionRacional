@@ -5734,6 +5734,30 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:72px 50px minmax(42px,1fr);gap:4px}
   #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:50px;min-width:50px;height:25px}
 }
+/* Cartera: tipografía legible y controles contenidos en el panel. */
+#w #p1 .weight-head{gap:12px;align-items:center}
+#w #p1 .weight-head h3{font-size:18px!important;line-height:1.2}
+#w #p1 .weight-head p{font-size:13px!important;line-height:1.35}
+#w #p1 .weight-head-side{flex:0 0 248px;width:248px;max-width:100%;box-sizing:border-box}
+#w #p1 .positions-control,#w #p1 .weight-head-side .coverage-control{
+  grid-template-columns:78px 50px minmax(55px,1fr)!important;
+  gap:6px!important;width:100%;min-width:0;box-sizing:border-box
+}
+#w #p1 .positions-control label,#w #p1 .weight-head-side .coverage-control label{
+  font-size:12px!important;color:#E8E0F0!important;font-weight:700!important
+}
+#w #p1 .weight-head input[type=number]{
+  width:50px!important;min-width:50px!important;height:29px!important;
+  font-size:14px!important;padding:3px!important
+}
+#w #p1 .positions-control input[type=range],#w #p1 .weight-head-side .coverage-control input[type=range]{
+  min-width:0!important;width:100%!important;height:16px!important
+}
+@media(max-width:760px){
+  #w #p1 .weight-head{flex-wrap:wrap;align-items:flex-start}
+  #w #p1 .weight-head-side{flex:1 1 100%;width:100%;max-width:100%}
+  #w #p1 .weight-head>div:first-child{flex:1 1 100%}
+}
 
 /* Comparativa: reglas finales unificadas para lectura y ajuste de pantalla. */
 #w #p2>.cmp{
@@ -7145,17 +7169,27 @@ function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sect
   const valores=grupos.map(g=>Math.max(0,Number(g.T)||0));
   const custom=grupos.map(g=>[String(g.clave||g.sector),detalleOrigen(g),String(g.clave||g.sector)]);
   const colores=grupos.map(g=>g.color||col(g.sector));
+  // Elegir texto por contraste WCAG: evita blanco sobre grises y pasteles claros.
+  const textos=colores.map(color=>{
+    const m=String(color).match(/^#([0-9a-f]{6})$/i);
+    if(!m)return '#171321';
+    const rgb=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255)
+      .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    const lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+    const contraste=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    return contraste(lum,0.005)<contraste(lum,1)?'#FFFFFF':'#171321';
+  });
   const traza={type:'treemap',uid:'cartera-'+etiquetaNivel.toLowerCase(),
     domain:{x:[0,1],y:[0,1]},labels:etiquetas,
     parents:etiquetas.map(()=>''),values:valores,customdata:custom,branchvalues:'total',sort:true,
     tiling:{packing:'squarify',pad:3,squarifyratio:1.15},
     marker:{colors:colores,line:{color:'#171321',width:1.5}},
     texttemplate:'<b>%{label}</b><br>%{percentRoot:.1%}',
-    textfont:{family:'Inter, sans-serif',size:13,color:'#F5F0FA'},
+    textfont:{family:'Inter, sans-serif',size:15,color:textos},
     hovertemplate:'<b>%{label}</b><br>Peso: %{percentRoot:.2%}<br>%{customdata[1]}<extra></extra>',
     pathbar:{visible:false},root:{color:'rgba(0,0,0,0)'},maxdepth:1};
   return dibujarConsolidado([traza],Object.assign({},L0,{margin:{l:8,r:8,t:8,b:8},
-    transition:{duration:0},uniformtext:{minsize:10,mode:'hide'},uirevision:'cartera-areas-'+etiquetaNivel}));
+    transition:{duration:0},uniformtext:{minsize:12,mode:'hide'},uirevision:'cartera-areas-'+etiquetaNivel}));
 }
 
 function render(){
