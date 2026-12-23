@@ -35,7 +35,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Mostrar diferenciales enteros en los tooltips y retirar Brecha relativa (PR #95).
 - [x] Agregar un selector opcional excluyente entre Eficiencia y Máxima caída en eje derecho, apagado por defecto y con métricas expansivas sin anticipación (PR #95).
 - [x] Sustituir el desplegable de entrenamiento por valor visible y flechas arriba/abajo en pasos de 10 puntos, límites 0–90%; PR #99, ejecución #2079, CI y Pages exitosos.
-- [ ] Incorporar **RSP (Invesco S&P 500 Equal Weight ETF)** al combo de Comparativa como alternativa seleccionable. Implementación y prueba de historial corto en PR #124; pendiente CI, integración y refresco productivo que confirme precios de RSP en el payload publicado.
+- [x] Incorporar **RSP (Invesco S&P 500 Equal Weight ETF)** al combo de Comparativa como alternativa seleccionable. PR #124 integrado por squash en `b35d234`; CI #2203 pasó 259 pruebas unitarias, generación y 21 smoke de navegador. La interfaz está publicada; pendiente verificar la serie `PX.a.RSP` en un payload de actualización productiva.
 
 ## 4. Ganancias
 
@@ -86,7 +86,7 @@ Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentac
 
 PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #115 se integró por squash en 061da5d; CI #2156 pasó unitarias, generación y 20 pruebas de navegador. Pages #2660 finalizó correctamente.
 - PR #101 se cerró sin integrar; la evidencia visual se retomó y completó en PR #115. Ocho capturas PNG de Cartera/Sector, Ganancias, Sankey y Volatilidad en 1280 × 680 y 1920 × 1080 fueron revisadas. Solo queda el eje logarítmico derecho de Volatilidad.
-- Siguen pendientes: actualización productiva de QQQ solo con captura oficial conciliada; inclusión de RSP en Comparativa; comprobación real de autoplay audible sin gesto previo (sujeta a la política del navegador). Los bloques de VIX y su eje quedaron implementados en PR #122.
+- Siguen pendientes: actualización productiva de QQQ solo con captura oficial conciliada y verificación de `PX.a.RSP` en el payload; comprobación real de autoplay audible sin gesto previo (sujeta a la política del navegador). Los bloques de VIX y su eje quedaron implementados en PR #122.
 
 
 ## Verificación acumulada de cambios
@@ -120,6 +120,14 @@ PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #
 
 - PR #116 integrado por squash en `a9153d6`; CI #2173 exitoso. Falta una actualización productiva con fuente fresca y conciliación real de QQQ; no se publicó la caché antigua como si fuese reciente.
 - PR #122 integrado por squash en `23fbe9c`; issue #120 cerrado automáticamente. El commit `e50bc519` corrigió el desbordamiento de 42 px de la tabla en 1280 × 680 mediante un `colgroup` de 16 columnas; CI #2190 pasó unitarias, generación y smoke responsive en ambas resoluciones, y Pages #2666 finalizó correctamente.
-- Issue #108: Etapa 1 integrada. Nueva línea base AST sobre `54c9a99` (13.250 líneas, 259 símbolos de nivel superior, 41 imports, 239 bindings globales, 612 dependencias estáticas, 147 ámbitos, cuatro accesos residuales a `globals()`, cero imports comodín y cero definiciones duplicadas). CI #2199 pasó 259 pruebas unitarias, generación y 21 pruebas smoke de navegador; Pages #2669 publicó el HTML regenerado en `298800d5`. La línea base funcional completa aún requiere una actualización productiva real. Primera extracción candidata: `fmt_mil_millones`, sin dependencias detectadas. No comenzar hasta integrar PR #124 (RSP), confirmar RSP en el payload de una actualización productiva y registrar la línea base funcional/AST sobre el SHA resultante; evitar ramas concurrentes que modifiquen `actualizar.py`.
+- Issue #108: Etapa 1 integrada. Nueva línea base AST sobre `54c9a99` (13.250 líneas, 259 símbolos de nivel superior, 41 imports, 239 bindings globales, 612 dependencias estáticas, 147 ámbitos, cuatro accesos residuales a `globals()`, cero imports comodín y cero definiciones duplicadas). CI #2199 pasó 259 pruebas unitarias, generación y 21 pruebas smoke de navegador; Pages #2669 publicó el HTML regenerado en `298800d5`. La línea base funcional completa aún requiere una actualización productiva real. Primera extracción candidata: `fmt_mil_millones`, sin dependencias detectadas. PR #124 (RSP) y PR #128 (conciliación QQQ) ya están integrados. Antes de iniciar extracción: completar una actualización productiva validada, comprobar `PX.a.RSP`, registrar línea base funcional/AST sobre el SHA resultante y evitar ramas concurrentes que modifiquen `actualizar.py`.
 - [x] PR #123 integrado por squash en `54c9a99`; homologa `.section-head` en Cartera, Comparativa, Privados, Resultados, Ganancias y Volatilidad. «Resultados» queda como título y «Berkshire Hathaway» como subtítulo. CI #2199 pasó 259 pruebas unitarias, generación y 21 pruebas smoke de navegador; Pages #2669 completó build/deploy sobre el commit `298800d5`, cuyo `docs/index.html` contiene el encabezado validado. Se revisaron 12 capturas (seis pantallas × 1280 × 680 y 1920 × 1080). Issue #118 cerrado.
 - PR #115 publicado en Pages #2660 a partir de 061da5d. No editar manualmente los artefactos generados.
+
+
+## Avance operativo — 23/12/2026, actualización posterior a PR #128
+
+- [x] PR #128 integrado por squash en `ae60739`. Resuelve normalización de nombres y clases de Alphabet, clasificación explícita de efectivo/colateral/contra-futuros y propagación de vencimientos; conserva conciliación 1:1, pesos visibles y rechazo de tipos incompatibles.
+- [x] CI #51443330535: inventario AST, 261 pruebas unitarias, generación del sitio y smoke de navegador exitosos. La suite completa de navegador quedó omitida; no se registra como ejecutada.
+- [ ] Actualización productiva posterior a PR #128: ejecutar el workflow de actualización con fuentes oficiales vigentes, verificar conciliación QQQ de 105 filas y pesos 100,0000%, auditar `PX.a.RSP` y las fechas efectivas de SPY/QQQ/BRK; confirmar publicación Pages. No considerar resuelto por la mera integración del código.
+- [ ] Con el payload productivo validado, registrar línea base funcional y AST sobre el `main` resultante; recién entonces iniciar la extracción modular de `fmt_mil_millones` y eliminar el acoplamiento residual a `globals()`/Colab conforme a `docs/ARQUITECTURA_MODULARIZACION.md`.
