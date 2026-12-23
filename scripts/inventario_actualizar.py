@@ -73,16 +73,38 @@ class _DependencyVisitor(ast.NodeVisitor):
         self.scope = scope
         self.defined = defined
         self.dependencies = set()
+        self.global_reads = set()
+        self.global_writes = set()
+
+    def _is_global(self, node: ast.AST) -> bool:
+        if not isinstance(node, ast.Name):
+            return False
+        try:
+            return self.scope.lookup(node.id).is_global()
+        except KeyError:
+            return False
 
     def visit_Name(self, node: ast.Name) -> None:
-        if not isinstance(node.ctx, ast.Load) or node.id not in self.defined:
+        if not self._is_global(node):
             return
-        try:
-            symbol = self.scope.lookup(node.id)
-        except KeyError:
-            return
-        if symbol.is_global():
-            self.dependencies.add(node.id)
+        if isinstance(node.ctx, ast.Load):
+            self.global_reads.add(node.id)
+            if node.id in self.defined:
+                self.dependencies.add(node.id)
+        elif isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.global_writes.add(node.id)
+            if node.id in self.defined:
+                self.dependencies.add(node.id)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        if self._is_global(node.target):
+            self.global_reads.add(node.target.id)
+            self.global_writes.add(node.target.id)
+            if node.target.id in self.defined:
+                self.dependencies.add(node.target.id)
+        else:
+            self.visit(node.target)
+        self.visit(node.value)
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         if node is self.root:
@@ -185,16 +207,9 @@ def analyze_source(source: str, filename: str = "actualizar.py") -> dict:
                 visitor = _DependencyVisitor(node, scope, defined_names)
                 visitor.visit(node)
                 dependency_graph[row["name"]] = sorted(visitor.dependencies - {row["name"]})
-                reads, writes = [], []
-                for symbol in scope.get_symbols():
-                    if symbol.is_global():
-                        if symbol.is_referenced():
-                            reads.append(symbol.get_name())
-                        if symbol.is_assigned():
-                            writes.append(symbol.get_name())
                 global_accesses[row["name"]] = {
-                    "reads": sorted(set(reads)),
-                    "writes": sorted(set(writes)),
+                    "reads": sorted(visitor.global_reads),
+                    "writes": sorted(visitor.global_writes),
                 }
                 result["arguments"] = (
                     [arg.arg for arg in node.args.posonlyargs + node.args.args + node.args.kwonlyargs]
