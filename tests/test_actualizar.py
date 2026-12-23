@@ -507,6 +507,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("uniformtext:{minsize:12,mode:'hide'}", self.source)
         self.assertIn("#w #p1 .weight-head-side{flex:0 0 248px", self.source)
         self.assertIn("#w #p1 .weight-head p{font-size:13px!important", self.source)
+        self.assertIn("#w #p1>.gr.cartera-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}", self.source)
+        self.assertNotIn("#w #p1.sector-view>.gr.cartera-grid{grid-template-columns", self.source)
         self.assertIn("const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores')", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias')", self.source)
