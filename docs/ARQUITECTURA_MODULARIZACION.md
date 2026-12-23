@@ -111,6 +111,18 @@ Los nombres finales pueden variar si el inventario demuestra límites más adecu
 - Si falla CI, leer el log y corregir la causa; nunca cerrar una tarea solo porque se creó un commit o PR.
 - No editar manualmente archivos generados en `docs/`.
 
+## Estado de ejecución
+
+### Etapa 1 — inventario y línea base
+
+- [x] Añadido un analizador AST + symtable con biblioteca estándar, sin dependencias nuevas.
+- [x] El inventario registra SHA-256, extensión, símbolos, imports, dependencias entre ámbitos, lecturas/escrituras globales, accesos dinámicos, imports comodín, duplicados y llamadas ejecutadas al importar.
+- [x] Añadidas pruebas con fixtures para distinguir variables locales/globales, detectar escrituras globales, accesos dinámicos, imports comodín, llamadas de nivel superior y definiciones duplicadas.
+- [ ] Validar el analizador sobre el SHA integrado y revisar el artefacto JSON/Markdown de CI antes de definir fronteras definitivas entre módulos.
+- [ ] Guardar la línea base funcional completa (unitarias, navegador, generación, actualización y publicación) antes de extraer código.
+
+El inventario se produce en cada CI exitoso como artefacto de siete días, fuera del árbol publicado. No se versionan salidas generadas ni se altera el producto web.
+
 ## Tarea futura registrada
 
 **Pendiente:** ejecutar la migración modular completa de `actualizar.py` siguiendo este documento. El diseño queda fijado aquí para que todo cambio posterior respete la arquitectura. La implementación debe comenzar cuando se integren los PRs abiertos que modifican `actualizar.py` y exista una base estable; no se debe superponer esta refactorización a esos cambios concurrentes.
