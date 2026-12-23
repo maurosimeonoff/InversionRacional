@@ -5391,6 +5391,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .positions-control label,#w .weight-head-side .coverage-control label{display:flex;align-items:center;justify-content:flex-end;height:25px;min-width:0;box-sizing:border-box;padding-right:2px;text-align:right;white-space:nowrap;line-height:1}
 #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:56px;min-width:56px;height:25px;box-sizing:border-box;padding:3px 4px;text-align:center}
 #w .positions-control input[type=range],#w .weight-head-side .coverage-control input[type=range]{width:100%;min-width:0;height:13px}
+@media(min-width:761px) and (max-width:1400px){
+  #w #p1.sector-view .weight-head-side{flex:0 0 170px;width:170px}
+  #w #p1.sector-view .positions-control,
+  #w #p1.sector-view .weight-head-side .coverage-control{grid-template-columns:62px 42px minmax(44px,1fr);gap:4px}
+  #w #p1.sector-view .positions-control input[type=number],
+  #w #p1.sector-view .weight-head-side .coverage-control input[type=number]{width:42px;min-width:42px}
+}
 #w .tf th{font-size:12px!important}
 #w .tf td{font-size:14px!important;padding:8px 9px}
 #w .tf th:first-child{vertical-align:middle!important;text-align:center!important}
