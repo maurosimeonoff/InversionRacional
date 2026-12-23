@@ -1,4 +1,4 @@
-# Pendientes y estado de validación — 22/12/2026
+# Pendientes y estado de validación — 23/12/2026
 
 Este archivo es el registro operativo vigente. La especificación detallada y los criterios de aceptación permanecen en `data/PLAN_IMPLEMENTACION_UI_2026-12-22.md`; la fuente de verdad de la aplicación es `actualizar.py`. Nunca editar manualmente `docs/index.html` ni payloads generados.
 
@@ -8,8 +8,8 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] CI responsive de Volatilidad en 1280 × 680 y 1920 × 1080: PR #97, ejecución #2078; pruebas unitarias, generación, smoke y publicación Pages exitosos.
 - [ ] Inspección visual humana de Volatilidad en ambas resoluciones; la prueba geométrica no reemplaza la revisión visual integral.
 
-- [ ] QQQ sigue bloqueado por Invesco. La ejecución #173 (#51146772787) no llegó a consultar la fuente por una referencia obsoleta de test, corregida en `6c967cc`. La #174 (#51147432734) no obtuvo de `All QQQ holdings` una fecha visible ni una tabla completa; API/CSV indicaban 21/12, pero no acreditaban una composición íntegra con ese mismo corte. El CSV redirigió a la página genérica de ETF y el respaldo Chrome agotó el tiempo. No se publicó el caché. La revisión directa del 22/12 en la página oficial sigue mostrando «Unable to load data» en Top 10 y All Holdings, con el campo de fecha vacío. No sustituir por API/CSV de otra fecha ni por proveedor secundario.
-- [ ] Diagnóstico nuevo 23/12: `actualizar.yml` #175 y #176 sí leyeron `All Holdings` oficial y API con fecha visible/efectiva coincidente 21/12; SPY también concilió 21/12. La generación se detuvo después en `proc_qqq`: 100.01% quedó sin clasificar. Se prepara instrumentación acotada del error para exponer tipos, símbolos y nombres de las filas rechazadas; no relajar umbrales ni reclasificar instrumentos sin evidencia.
+- [ ] QQQ: la última tabla oficial completa capturada en #175/#176 fue All Holdings al 21/12, con 105 filas y suma visible 100.0100%; la fecha coincidió con la API oficial. El total 100.01% está dentro de la tolerancia por redondeo de los pesos mostrados (0.5250 puntos), no es un exceso material ni debe reescalarse. El problema era de metadatos vacíos en el parser y clasificación, no de suma de pesos. PR #106 agrega conciliación estricta con la API del mismo corte; CI #2125 pasó. Al revisar nuevamente el 23/12, Invesco muestra «Unable to load data» y no expone fecha/tabla actual; la actualización de producción sigue bloqueada hasta que vuelva a publicar All Holdings completo y fechado. No sustituir por API/CSV de otra fecha ni proveedor secundario.
+- [x] Corrección del parser QQQ preparada en PR #106: cuando la tabla visible omite ticker o tipo, se completan desde la API oficial únicamente si la fecha efectiva coincide, la empresa se concilia 1:1 sin ambigüedad y las categorías existentes son compatibles. Se conserva exactamente `Weight`; filas dudosas continúan rechazadas. Pruebas unitarias y de navegador, generación del sitio, ejecución #2125: exitosas. Pendiente integrar y comprobar un ciclo real cuando Invesco vuelva a exponer la tabla.
 
 ## 1. Bienvenida — audio del guiño
 
@@ -64,10 +64,10 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## Auditoría de fuentes y BRK — 22/12/2026
 
-- [x] Último payload capturado el 22/12/2026 a las 10:42 (Buenos Aires): SPY posiciones y NAV 21/12 con conciliación diaria/Top 10; QQQ conserva 21/12 como último corte guardado, pero #174 no lo revalidó en la web oficial y no debe tratarse como actualización confirmada del día; BRK combina 13F al 30/09 presentado el 16/11, Japón al 22/12, capitalización al 21/12 y balance oficial al 30/09.
+- [x] Último payload capturado el 22/12/2026 a las 10:42 (Buenos Aires): SPY holdings y NAV guardados al 21/12; verificación oficial del 23/12 confirma NAV/AUM/precio al 22/12, pero Fund Top Holdings sigue fechado 21/12. QQQ mantiene como última tabla completa oficial observada el 21/12 (#175/#176), con pesos 100.01% y corte coincidente entre web y API; aún no hay nuevo corte visible. BRK combina 13F al 30/09 presentado el 16/11, Japón al 22/12, capitalización al 21/12 y balance oficial al 30/09.
 - [x] Balance oficial de Berkshire (10-Q al 30/09/2026) conciliado: Insurance and Other US$36.034B + T-Bills de corto plazo US$336.735B + caja de Rail US$4.666B = bruto US$377.435B. Las compras de T-Bills pendientes (US$20.489B) se descuentan del neto; Privados usa US$352.280B (Insurance and Other + T-Bills − compras pendientes, excluyendo Rail). La nota del 10-Q identifica US$7.1B de T-Bills de vencimiento original de hasta tres meses incluidos dentro de equivalentes de efectivo; no se suman otra vez a la partida separada de inversiones en T-Bills.
 - [x] Capitalización de BRK conciliada al cierre del 21/12/2026: CNBC US$1,228,341,022,730 frente a acciones Clase A+B × cierres por US$1,228,341,009,020.52. Acciones del 10-Q al 28/10/2026: 480,476 Clase A y 1,403,805,594 Clase B.
-- [ ] QQQ sigue pendiente de actualización efectiva. La ejecución #174 no obtuvo fecha visible ni una tabla completa de All Holdings; el corte 20/12 que figura en un fixture de prueba no corresponde a la captura real de producción. La página oficial revisada el 22/12 presenta «Unable to load data» y fecha vacía. Reintentar solo cuando Invesco vuelva a exponer una tabla íntegra y fechada; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
+- [ ] QQQ sigue pendiente de actualización efectiva en producción. #175/#176 comprobaron tabla All Holdings al 21/12; hoy la página oficial vuelve a presentar «Unable to load data» y no muestra fecha ni tabla. El parser corregido quedó probado en PR #106, pero no hay datos nuevos verificables para publicar. Reintentar solo cuando Invesco vuelva a exponer una tabla íntegra y fechada; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
 
 ## Regla de cierre
 
@@ -78,11 +78,12 @@ Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentac
 
 PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerró sin integrar al quedar reemplazado por #99. Para #93, #94, #95, #96, #97, #99 y #100 se verificaron CI y Pages exitosos en las ejecuciones #2060, #2062, #2071, #2067, #2078, #2079 y #2082, respectivamente.
 - PR #101 se cerró sin integrar: el smoke falló por una aserción de ancho obsoleta y el cambio quedó divergente. PR #103 retoma las capturas de Sector, Sankey, Volatilidad y Ganancias en ambas resoluciones, corrige el ancho de Sector y agrega validación geométrica. No marcar inspección visual como terminada hasta revisar las ocho capturas.
-- Siguen bloqueados por evidencia externa o verificación humana: tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual de Sector, Volatilidad y Sankey.
+- Siguen bloqueados por evidencia externa o verificación humana: nueva tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual de Sector, Volatilidad y Sankey.
 
 
 ## Verificación acumulada de cambios
 
+- PR #106: QQQ, conciliación estricta de metadatos de All Holdings con API del mismo corte; CI #2125 exitoso; abierto, pendiente de integración y de un ciclo real con fuente disponible.
 - PR #103: Cartera: ampliar Sector y conservar evidencia visual; abierto y pendiente de CI/revisión de capturas.
 - PR #101: evidencia visual responsive; cerrado sin integrar, reemplazado por #103.
 - PR #98: Comparativa: control de entrenamiento; cerrado sin integrar, reemplazado por #99.
