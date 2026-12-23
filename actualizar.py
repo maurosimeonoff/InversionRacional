@@ -5600,11 +5600,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @container cmpchart (max-width:560px){
   #w #p2 .chart-panel .date-controls .date-text{width:82px!important;min-width:82px!important;flex-basis:82px!important}
 }
-#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:32%!important}
-#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:16%!important}
-#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:16%!important}
-#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:20%!important}
-#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:16%!important}
+#w #p2 .stats-overlay #ct th:first-child,#w #p2 .stats-overlay #ct td:first-child{width:28%!important}
+#w #p2 .stats-overlay #ct th:nth-child(2),#w #p2 .stats-overlay #ct td:nth-child(2){width:18%!important}
+#w #p2 .stats-overlay #ct th:nth-child(3),#w #p2 .stats-overlay #ct td:nth-child(3){width:18%!important}
+#w #p2 .stats-overlay #ct th:nth-child(4),#w #p2 .stats-overlay #ct td:nth-child(4){width:18%!important}
+#w #p2 .stats-overlay #ct th:nth-child(5),#w #p2 .stats-overlay #ct td:nth-child(5){width:18%!important}
 #w #p2 .stats-overlay #ct tr.delta-row td:first-child{
   overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
   font-size:clamp(10px,.72cqw,12px)!important;letter-spacing:-.02em!important;
@@ -5617,8 +5617,16 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 #optWeightDonut{display:block;width:100%;height:100%;min-width:0;min-height:88px}
 /* El anillo absorbe el espacio vertical libre debajo de la tabla de resultados. */
 #w #p2 .stats-overlay .opt-weights-overlay{flex:1 1 0!important;min-height:0!important}
-#w #p2 .opt-w-layout{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;flex:1 1 0!important;min-height:0!important}
-#w #p2 #optWeightDonut{min-height:0!important}
+#w #p2 .opt-w-layout{
+  display:flex!important;flex:1 1 auto!important;min-height:230px!important;height:auto!important;
+  align-items:stretch!important;justify-content:stretch!important;
+}
+#w #p2 #optWeightDonut{height:100%!important;min-height:230px!important;max-height:none!important}
+#w #p2 .cmp-train-arrows button{
+  flex:0 0 13px!important;width:13px!important;min-width:13px!important;
+  height:9px!important;min-height:9px!important;max-height:9px!important;
+  padding:0!important;font-size:7px!important;line-height:1!important;
+}
 
 /* Móvil: navegación horizontal desplazable y Comparativa en flujo vertical medible. */
 @media(max-width:760px){
