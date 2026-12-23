@@ -7073,7 +7073,20 @@ function renderBarrasPonderacion(visibles,scopeTotal){
   const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
   const bargap=cantidad>400?0.015:cantidad>200?0.035:cantidad>80?0.075:cantidad>35?0.13:0.24;
   const fuenteEje=cantidad>80?10:11;
-  Plotly.react('g2',trazas,Object.assign({},L0,{
+  const grafico=$('g2');
+  // Ponderación puede cambiar de ancho al cambiar la vista o el tamaño del viewport.
+  // Plotly.react no recalcula siempre el ancho tras esos cambios: observar el contenedor.
+  if(grafico&&!grafico.__irResizeObserver&&typeof ResizeObserver!=='undefined'){
+    grafico.__irResizeObserver=new ResizeObserver(()=>{
+      requestAnimationFrame(()=>{
+        if(grafico.data&&grafico._fullLayout){
+          try{Plotly.Plots.resize(grafico)}catch(error){}
+        }
+      });
+    });
+    grafico.__irResizeObserver.observe(grafico);
+  }
+  const dibujo=Plotly.react(grafico||'g2',trazas,Object.assign({},L0,{
     transition:{duration:140},barmode:'stack',bargap,
     margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{
@@ -7093,6 +7106,13 @@ function renderBarrasPonderacion(visibles,scopeTotal){
       title:{text:'Cobertura acumulada',font:{size:13,color:'#D7B8FF'}}
     }
   }),cfg);
+  if(dibujo&&typeof dibujo.then==='function')dibujo.then(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(grafico&&grafico.data&&grafico._fullLayout){
+        try{Plotly.Plots.resize(grafico)}catch(error){}
+      }
+    }));
+  });
   conectarHover('g2','bar');
   conectarEnlacesPonderacion(visibles);
 }
