@@ -356,6 +356,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(dato["right"], dato["viewportWidth"] + 1, (nombre, dato))
                 self.assertLessEqual(dato["documentWidth"], dato["viewportWidth"] + 1, (nombre, dato))
                 self.assertLessEqual(dato["documentHeight"], dato["viewportHeight"] + 1, (nombre, dato))
+                if nombre == "resultados":
+                    self.assertEqual(page.locator("#p5 .brk-fin-brand").inner_text(), "Berkshire Hathaway")
                 medidas.append((nombre, dato))
                 self.capture_visual(page, f"encabezados-{nombre}-{width}x{height}")
 
@@ -370,8 +372,6 @@ class TestWelcomeBrowser(unittest.TestCase):
 
             resultado = dict(medidas)["resultados"]
             self.assertEqual(resultado["text"], "Resultados", (etiqueta, medidas))
-            page.locator("#p5 .brk-fin-brand").wait_for(state="visible")
-            self.assertEqual(page.locator("#p5 .brk-fin-brand").inner_text(), "Berkshire Hathaway")
 
     def test_animacion_oraculo_permanece_visible_al_menos_1_8_segundos(self):
         context, page = self.new_page(freeze_auto=True)
