@@ -325,7 +325,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 titulo.wait_for(state="visible", timeout=10000)
                 page.wait_for_function(
                     "(id) => { const panel=document.getElementById(id); return !!panel && panel.getAnimations().every(a => a.playState === 'finished'); }",
-                    panel,
+                    arg=panel,
                     timeout=5000,
                 )
                 dato = page.evaluate("""(selector) => {
