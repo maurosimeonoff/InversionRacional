@@ -323,7 +323,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                 page.locator(f"#{nav}").click()
                 titulo = page.locator(selector)
                 titulo.wait_for(state="visible", timeout=10000)
-                page.wait_for_timeout(120)
+                page.wait_for_function(
+                    "(id) => { const panel=document.getElementById(id); return !!panel && panel.getAnimations().every(a => a.playState === 'finished'); }",
+                    panel,
+                    timeout=5000,
+                )
                 dato = page.evaluate("""(selector) => {
                     const title=document.querySelector(selector);
                     const head=title?.closest('.section-head');
