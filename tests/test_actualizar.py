@@ -5961,21 +5961,22 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertEqual(datos["parametros"], 1, datos)
         self.assertEqual(
             [g["label"] for g in datos["grupos"]],
-            ["VIX menor a 20", "VIX de 20 a 30", "VIX de 30 a 40", "VIX de 40 a 50", "VIX de 50 o más"],
+            ["VIX hasta 20", "VIX superior a 20 y hasta 30", "VIX superior a 30 y hasta 40", "VIX superior a 40 y hasta 50", "VIX superior a 50"],
             datos,
         )
         self.assertEqual(
             [g["range"] for g in datos["grupos"]],
-            ["<20", "20 ≤ VIX < 30", "30 ≤ VIX < 40", "40 ≤ VIX < 50", "VIX ≥ 50"],
+            ["VIX ≤ 20", "20 < VIX ≤ 30", "30 < VIX ≤ 40", "40 < VIX ≤ 50", "VIX > 50"],
             datos,
         )
-        self.assertEqual([g["n"] for g in datos["grupos"]], [2, 3, 2, 2, 2], datos)
+        self.assertEqual([g["n"] for g in datos["grupos"]], [4, 2, 2, 2, 1], datos)
         self.assertEqual(datos["total"], len([19.9, 10, 20, 20, 29.9, 30, 39.9, 40, 49.9, 50, 65]), datos)
         self.assertEqual(datos["valores"], sorted([19.9, 10, 20, 20, 29.9, 30, 39.9, 40, 49.9, 50, 65]), datos)
-        self.assertEqual(datos["grupos"][1]["values"], [20, 20, 29.9], datos)
-        self.assertEqual(datos["grupos"][2]["values"], [30, 39.9], datos)
-        self.assertEqual(datos["grupos"][3]["values"], [40, 49.9], datos)
-        self.assertEqual(datos["grupos"][4]["values"], [50, 65], datos)
+        self.assertEqual(datos["grupos"][0]["values"], [19.9, 10, 20, 20], datos)
+        self.assertEqual(datos["grupos"][1]["values"], [29.9, 30], datos)
+        self.assertEqual(datos["grupos"][2]["values"], [39.9, 40], datos)
+        self.assertEqual(datos["grupos"][3]["values"], [49.9, 50], datos)
+        self.assertEqual(datos["grupos"][4]["values"], [65], datos)
 
     def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):
         with self.assertRaisesRegex(RuntimeError, "Histórico VIX incompleto"):
