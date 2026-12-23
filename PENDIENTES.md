@@ -6,10 +6,10 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 - [x] Corregido el gráfico de diferenciales VIX: diez valores y diez etiquetas `D1…D10`, con prueba de navegador que comprueba cantidad y etiquetas. `publicar.yml #2039` pasó pruebas unitarias, generación y navegador rápido; también finalizó correctamente el job «Publicar en GitHub Pages». Pages #2612 fue exitoso.
 - [x] CI responsive de Volatilidad en 1280 × 680 y 1920 × 1080: PR #97, ejecución #2078; pruebas unitarias, generación, smoke y publicación Pages exitosos.
-- [ ] Inspección visual humana de Volatilidad en ambas resoluciones; la prueba geométrica no reemplaza la revisión visual integral.
+- [x] Inspección visual de Volatilidad en 1280 × 680 y 1920 × 1080: el panel completo cabe y no hay scroll general. Queda un defecto localizado pendiente: las etiquetas de la escala logarítmica secundaria del S&P 500 se comprimen en el eje derecho; corregir en un PR separado.
 
-- [ ] QQQ: la última tabla oficial completa capturada en #175/#176 fue All Holdings al 21/12, con 105 filas y suma visible 100.0100%; la fecha coincidió con la API oficial. El total 100.01% está dentro de la tolerancia por redondeo de los pesos mostrados (0.5250 puntos), no es un exceso material ni debe reescalarse. El problema era de metadatos vacíos en el parser y clasificación, no de suma de pesos. PR #106 agrega conciliación estricta con la API del mismo corte; CI #2125 pasó. Al revisar nuevamente el 23/12, Invesco muestra «Unable to load data» y no expone fecha/tabla actual; la actualización de producción sigue bloqueada hasta que vuelva a publicar All Holdings completo y fechado. No sustituir por API/CSV de otra fecha ni proveedor secundario.
-- [x] Corrección del parser QQQ preparada en PR #106: cuando la tabla visible omite ticker o tipo, se completan desde la API oficial únicamente si la fecha efectiva coincide, la empresa se concilia 1:1 sin ambigüedad y las categorías existentes son compatibles. Se conserva exactamente `Weight`; filas dudosas continúan rechazadas. Pruebas unitarias y de navegador, generación del sitio, ejecución #2125: exitosas. Pendiente integrar y comprobar un ciclo real cuando Invesco vuelva a exponer la tabla.
+- [ ] QQQ: el 23/12 Invesco publicó All Holdings fechado 22/12 con 105 filas visibles y suma 100.0000%; la API oficial del mismo corte informó 106 posiciones. Las ejecuciones #178/#179 rechazaron la captura y no publicaron el payload. PR #116 permite incorporar la fila adicional únicamente si es USD Pending Dividends, Currency, con peso derivado y oficial ambos inferiores a 0.005 puntos porcentuales y las 105 filas visibles concilian 1:1 por nombre, ticker, tipo y peso. Si no cumple todas las condiciones, debe seguir bloqueado; no reescalar ni sustituir fuentes.
+- [x] PR #106 integrado en 6121280: conciliación de ticker/tipo con API oficial del mismo corte, sin reescalar Weight. CI #2130 exitoso. El control de la discrepancia 105/106 se desarrolla en PR #116; falta validar y ejecutar un ciclo real.
 
 ## 1. Bienvenida — audio del guiño
 
@@ -25,7 +25,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Retícula común de 12 px aplicada.
 - [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría. `publicar.yml #2043` pasó CI; Pages #2620 y #2621 finalizaron correctamente; commit de publicación `736f527`.
 - [x] Homologar selectores SPY/QQQ/BRK: porcentaje integrado en cada ficha, color semántico, progreso del deslizador y presets. PR #92 integrado por squash en `8dde0f3`; #2048, #2049 y Pages #2627 exitosos. Smoke cubre 1280 × 680 y 1920 × 1080, suma 100% y desbordamiento. Pendiente revisión visual manual.
-- [ ] Revisar visualmente Sector publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas. PR #103 incorpora capturas PNG y amplía el panel Sector; pendiente CI y revisión de las capturas.
+- [x] Revisión visual de Cartera/Sector tras PR #115: capturas 1280 × 680 y 1920 × 1080 revisadas. El treemap de empresas ocupa el área disponible, conserva contraste y etiquetas legibles; sin desbordamiento general.
 
 ## 3. Comparativa
 
@@ -50,7 +50,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Umbral editable y estado «VIX actual»; condiciones Mayor/Menor.
 - [x] Tabla única con diez deciles, acumulados, histórico total, dos condiciones del umbral y seis horizontes (1, 2, 3, 4, 5 y 10 años).
 - [x] El gráfico de diferenciales representa diez barras etiquetadas D1–D10 para el horizonte elegido; comprobado por CI #2039.
-- [ ] Verificar legibilidad y ausencia de scroll general en 1280 × 680 y 1920 × 1080 tras la publicación.
+- [x] Revisión visual de Volatilidad en ambas resoluciones: no hay scroll general ni desbordamiento. [ ] Corregir el apilamiento de etiquetas del eje logarítmico secundario del S&P 500 (pendiente de PR separado).
 
 ## 6. Privados
 
@@ -59,33 +59,33 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 
 ## 7. Resultados / Sankey
 
-- [x] Corregir altura y encuadre del Sankey en 14 y 22 pulgadas; PR #94, ejecución #2062, CI y Pages exitosos. La prueba valida geometría SVG, texto completo y ausencia de recorte en ambas resoluciones.
+- [x] Corregir altura y encuadre del Sankey en 14 y 22 pulgadas; PR #94 y PR #115, CI #2156 y Pages #2660 exitosos. Capturas 1280 × 680 y 1920 × 1080 revisadas: etiquetas y nodos completos, sin recortes.
 - [x] Evitar recorte de nodos y mostrar «Seguros corporativos y otros» completo, conservando el nombre original en datos y tooltips; validado por PR #94 y CI #2062.
-- [x] Conservar contraste y estética oscura en el Sankey; cambio de presentación validado por PR #94 y publicación Pages #2062. Pendiente inspección visual de capturas.
+- [x] Contraste y estética oscura del Sankey revisados visualmente en 1280 × 680 y 1920 × 1080 (PR #115, CI #2156, Pages #2660).
 
 ## Auditoría de fuentes y BRK — 22/12/2026
 
-- [x] Último payload capturado el 22/12/2026 a las 10:42 (Buenos Aires): SPY holdings y NAV guardados al 21/12; verificación oficial del 23/12 confirma NAV/AUM/precio al 22/12, pero Fund Top Holdings sigue fechado 21/12. QQQ mantiene como última tabla completa oficial observada el 21/12 (#175/#176), con pesos 100.01% y corte coincidente entre web y API; aún no hay nuevo corte visible. BRK combina 13F al 30/09 presentado el 16/11, Japón al 22/12, capitalización al 21/12 y balance oficial al 30/09.
+- [x] Payload de producción conservado: SPY holdings al 21/12 y NAV/AUM/precio verificados al 22/12; QQQ con tabla visible al 22/12 pero no publicada por divergencia 105/106 con API; BRK combina 13F y balance al 30/09, Japón al 22/12 y capitalización al 21/12. #178 y #179 fallaron de forma segura: no publicaron datos parciales.
 - [x] Balance oficial de Berkshire (10-Q al 30/09/2026) conciliado: Insurance and Other US$36.034B + T-Bills de corto plazo US$336.735B + caja de Rail US$4.666B = bruto US$377.435B. Las compras de T-Bills pendientes (US$20.489B) se descuentan del neto; Privados usa US$352.280B (Insurance and Other + T-Bills − compras pendientes, excluyendo Rail). La nota del 10-Q identifica US$7.1B de T-Bills de vencimiento original de hasta tres meses incluidos dentro de equivalentes de efectivo; no se suman otra vez a la partida separada de inversiones en T-Bills.
 - [x] Capitalización de BRK conciliada al cierre del 21/12/2026: CNBC US$1,228,341,022,730 frente a acciones Clase A+B × cierres por US$1,228,341,009,020.52. Acciones del 10-Q al 28/10/2026: 480,476 Clase A y 1,403,805,594 Clase B.
-- [ ] QQQ sigue pendiente de actualización efectiva en producción. #175/#176 comprobaron tabla All Holdings al 21/12; hoy la página oficial vuelve a presentar «Unable to load data» y no muestra fecha ni tabla. El parser corregido quedó probado en PR #106, pero no hay datos nuevos verificables para publicar. Reintentar solo cuando Invesco vuelva a exponer una tabla íntegra y fechada; no aceptar API/CSV de otra fecha ni modificar el payload manualmente.
+- [ ] QQQ sigue sin actualizarse en producción: All Holdings visible y API tienen el mismo corte 22/12 pero distinto recuento (105/106). PR #116 agrega una excepción acotada solo para dividendos pendientes sub-centésima y verifica cada posición visible; si el dato extra no cumple exactamente la regla, se conserva la caché anterior. Tras integrar, ejecutar actualización extraordinaria y auditar payload/Pages.
 
 ## Regla de cierre
 
 Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentación y las pruebas aplicables están alineados; el commit está en `main`; CI y Pages finalizan correctamente; y el resultado publicado fue comprobado. Las restricciones de autoplay, fuentes oficiales o datos incompletos deben quedar explícitas, nunca simuladas.
 
 
-## Validación consolidada — 22/12/2026
+## Validación consolidada — 23/12/2026
 
-PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerró sin integrar al quedar reemplazado por #99. Para #93, #94, #95, #96, #97, #99 y #100 se verificaron CI y Pages exitosos en las ejecuciones #2060, #2062, #2071, #2067, #2078, #2079 y #2082, respectivamente.
-- PR #101 se cerró sin integrar: el smoke falló por una aserción de ancho obsoleta y el cambio quedó divergente. PR #103 retoma las capturas de Sector, Sankey, Volatilidad y Ganancias en ambas resoluciones, corrige el ancho de Sector y agrega validación geométrica. No marcar inspección visual como terminada hasta revisar las ocho capturas.
-- Siguen bloqueados por evidencia externa o verificación humana: nueva tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual de Sector, Volatilidad y Sankey.
+PR #92, #93, #94, #95, #96, #97, #99, #100, #106 y #115 integrados en main. PR #115 se integró por squash en 061da5d; CI #2156 pasó unitarias, generación y 20 pruebas de navegador. Pages #2660 finalizó correctamente.
+- PR #101 se cerró sin integrar; la evidencia visual se retomó y completó en PR #115. Ocho capturas PNG de Cartera/Sector, Ganancias, Sankey y Volatilidad en 1280 × 680 y 1920 × 1080 fueron revisadas. Solo queda el eje logarítmico derecho de Volatilidad.
+- Siguen pendientes: conciliación segura de la fila QQQ 106 (PR #116); legibilidad del eje secundario de Volatilidad; inclusión de RSP en Comparativa; reproducción audible automática real sin gesto previo (sujeta a la política del navegador).
 
 
 ## Verificación acumulada de cambios
 
 - PR #106: QQQ, conciliación estricta de metadatos de All Holdings con API del mismo corte; integrado por squash en `6121280`; CI #2130 y push/Pages #2131 exitosos. Pendiente comprobar un ciclo real cuando Invesco vuelva a exponer la tabla oficial completa y fechada.
-- PR #104 y #107: ramas cerradas por obsoletas tras portar sus cambios sobre `main` actualizado. PR #115 reúne los cambios en una rama nueva; CI pendiente de iniciar. No integrar hasta verificar pruebas de navegador y capturas.
+- PR #104 y #107: ramas cerradas por obsoletas; sus cambios portados en PR #115, ya integrado. CI #2156 y Pages #2660 exitosos; capturas revisadas.
 - PR #101: evidencia visual responsive; cerrado sin integrar, reemplazado por #103.
 - PR #98: Comparativa: control de entrenamiento; cerrado sin integrar, reemplazado por #99.
 - PR #100: Ganancias, tipografía y ancho; integrado; CI #2082 y Pages exitosos.
@@ -106,4 +106,11 @@ PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerr
 - [x] PR #106 integrado por squash en `6121280`; CI #2130 pasó unitarias, generación y smoke de navegador. La prueba valida conciliación 1:1 de metadatos QQQ del mismo corte, sin reescalar pesos ni relajar controles.
 - [x] PR #104, #107, #110, #111, #112, #113 y #114 cerrados como ramas obsoletas; sus cambios se portaron sobre `main` actualizado en PR #115, evitando sobrescribir la corrección QQQ integrada.
 - [x] PR #105 cerrado sin integrar: auditoría del run #175 consolidada en este archivo.
-- [ ] PR #114: CI pendiente. #2144 detectó que el helper de resize seguía dentro del bloque extraído por la prueba unitaria; se movió después de `reactOpt` y se agregó una aserción explícita para mantenerlo fuera del render Óptimo. Revalidar todo antes de integrar.
+- [x] PR #115: reemplazó PRs anteriores de Cartera/Sankey/Comparativa, resolvió treemap con resize reactivo y centrado Óptimo. Integrado por squash en 061da5d; CI #2156 y Pages #2660 exitosos.
+
+
+## Trabajo en curso — 23/12/2026 (continuación)
+
+- PR #116 abierto: conciliación QQQ 105 filas visibles / 106 API al 22/12. La nueva regla permite una sola fila extra identificada como dividendos pendientes, Currency y menor a 0.005 puntos porcentuales; valida cada fila visible y no modifica los pesos. CI en curso.
+- Issue #108: iniciada Etapa 1 con el analizador AST/symtable, pruebas de fixtures y artefacto JSON/Markdown en CI. No se extraen módulos hasta revisar el inventario y fijar una línea base funcional reproducible.
+- PR #115 publicado en Pages #2660 a partir de 061da5d. No editar manualmente los artefactos generados.
