@@ -501,7 +501,10 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("Peso:", datos["hover"])
         self.assertEqual(datos["font"], "#F5F0FA")
         self.assertEqual(datos["transition"], 0)
-        self.assertIn("renderTreemapConsolidado(gruposSector,scopeTotal,detalleOrigen,'Sector')", self.source)
+        self.assertIn("const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector", self.source)
+        self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores')", self.source)
+        self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias')", self.source)
+        self.assertIn("renderTreemapConsolidado(filasArea,totalIndustria,g=>g.info,'Empresas')", self.source)
         self.assertIn("renderTreemapConsolidado(gruposIndustria,scopeTotal,detalleOrigen,'Industria')", self.source)
 
     def test_industria_usa_singular_cuando_hay_una_empresa_destacada(self):
@@ -3239,8 +3242,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Fuentes y fechas", html)
         self.assertIn("no constituye asesoramiento financiero", html)
         self.assertIn("function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sector')", html)
-        self.assertIn("renderTreemapConsolidado(gruposSector,scopeTotal,detalleOrigen,'Sector')", html)
-        self.assertIn("renderTreemapConsolidado(gruposIndustria,scopeTotal,detalleOrigen,'Industria')", html)
+        self.assertIn("const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector", html)
+        self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores')", html)
+        self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias')", html)
+        self.assertIn("renderTreemapConsolidado(filasArea,totalIndustria,g=>g.info,'Empresas')", html)
+        self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias')", html)
         self.assertIn("Tecnología de la información", html)
         self.assertIn("Servicios de comunicación", html)
         self.assertIn("type:'treemap'", html)
@@ -4071,7 +4077,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         with open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8") as archivo:
             workflow = archivo.read()
         self.assertIn('cron: "45 18 * * *"', workflow)
-        self.assertIn('cron: "15 0 * * *"', workflow)
+        self.assertIn('cron: "0 1 * * *"', workflow)
         self.assertIn('cron: "30 7 * * *"', workflow)
         for cron_anterior in ('15 5 * * *', '45 5 * * *', '15 6 * * *', '45 6 * * *'):
             self.assertNotIn(f'cron: "{cron_anterior}"', workflow)
