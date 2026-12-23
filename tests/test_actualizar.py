@@ -5860,14 +5860,14 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_historicos_usa_bloques_vix_exhaustivos(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function volBucketsConstruir(")
-        fin = source.index("\\nfunction volBucketsEstadistica", inicio)
+        fin = source.index("\nfunction volBucketsEstadistica", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const valores=[19.9,10,20,20,29.9,30,39.9,40,49.9,50,65];\\n"
-            + "const muestras=valores.map((value,index)=>({value,index}));\\n"
+            "const valores=[19.9,10,20,20,29.9,30,39.9,40,49.9,50,65];\n"
+            + "const muestras=valores.map((value,index)=>({value,index}));\n"
             + funcion
-            + "\\nconst grupos=volBucketsConstruir(muestras);"
-            + "\\nconsole.log(JSON.stringify({"
+            + "\nconst grupos=volBucketsConstruir(muestras);"
+            + "\nconsole.log(JSON.stringify({"
             + "parametros:volBucketsConstruir.length,"
             + "grupos:grupos.map(g=>({label:g.label,short:g.short,range:g.range,n:g.rows.length,values:g.rows.map(x=>x.value)})),"
             + "total:grupos.reduce((n,g)=>n+g.rows.length,0),"
