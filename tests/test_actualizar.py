@@ -1584,6 +1584,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         )
         for extra, peso, derivado in (
             (["USDPDV", "USD Pending Dividends", "Currency", 0.0051], 0.0051, 0.0051),
+            (["OTHER", "Other Pending Dividends", "Currency", 0.001], 0.001, 0.001),
+            (["OTHER", "USD Pending Dividends LLC", "Currency", 0.001], 0.001, 0.001),
             (["CASHX", "Other Cash Position", "Currency", 0.001], 0.001, 0.001),
             (["T050", "Another Equity", "Common Stock", 0.001], 0.001, 0.001),
         ):
