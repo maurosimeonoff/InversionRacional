@@ -3624,7 +3624,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w .method-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:calc(100% - 46px)}
 #w .mt{padding:12px 13px;overflow:auto;font-size:14px;line-height:1.45}#w .mt h4{font-size:12.5px;margin-bottom:8px}#w .mt li{margin:4px 0}#w .mt table,#w .mt td,#w .mt th{font-size:13px!important;line-height:1.35}
 #w #objectiveText li{font-size:13px;line-height:1.4;margin:5px 0}
-#w #p4{display:flex;flex-direction:column}#w #p4 .sb{flex:1 1 auto;height:calc(100% - 62px);min-height:0;overflow:auto;columns:3;font-size:14px;line-height:1.45}
+#w #p4{display:flex;flex-direction:column}#w #p4>.section-head{flex:0 0 auto}#w #p4 .sb{flex:1 1 0;height:auto;min-height:0;overflow:auto;columns:3;font-size:14px;line-height:1.45}
 #w #p5{display:flex;flex-direction:column;min-height:0}#w #brkSummary{flex:0 0 auto;margin:0 0 7px;grid-template-columns:minmax(240px,1fr)}
 #w #brkSummary>div{font-size:14px;line-height:1.45;padding:9px 12px}#w #brkSummary b{font-size:15px}#w #brkSummary strong{display:inline-block;font-size:17px;color:#FFFFFF;margin-right:14px}#w #brkSummary div div{display:inline-block;margin-right:16px}
 #w #brkFlow{height:auto!important;min-height:0;flex:1 1 auto}#w .S{color:var(--spy)!important}#w .Q{color:var(--qqq)!important}#w .B{color:var(--brk)!important}
@@ -3715,9 +3715,9 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 
 
 /* Volatilidad: análisis separado, con los mismos tokens, escalas y tipografía del tablero. */
-#w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:6px;overflow:hidden!important;padding:0 2px 2px}
+#w #p8{height:100%;min-height:0;display:flex!important;flex-direction:column;gap:6px;overflow:hidden!important;padding:0 0 2px}
 #w #p8 .section-head{flex:0 0 auto;margin:0}
-#w #p8 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
+#w #p8 .section-head h1{margin:0}
 #w #p8 .vol-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#15111E;border:1px solid #30283E;border-radius:8px;color:#D8CEE1;font-size:12px}
 #w #p8 .vol-toolbar label{display:inline-flex;align-items:center;gap:5px;font-weight:650}
 #w #p8 .vol-toolbar select,#w #p8 .vol-toolbar input[type=number]{background:#171321;color:#EEE;border:1px solid #493653;border-radius:5px;padding:4px 6px;font:600 12px Inter,system-ui,sans-serif}
@@ -4894,8 +4894,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 }
 
 /* Berkshire: metadatos compactos en una sola línea y Sankey limitado al espacio disponible. */
-#w #p5 .section-head h1{font-size:clamp(17px,1.45vw,23px);letter-spacing:-.45px;white-space:nowrap}#w #p5 .section-head h1 .brk-ir-link{color:inherit;text-decoration:none}#w #p5 .section-head h1 .brk-ir-link:hover{text-decoration:underline;text-underline-offset:3px}#w #p5 .section-head h1 .brk-ir-label{display:inline;margin-left:7px;font-size:.43em;font-weight:650;letter-spacing:.02em;color:#A100FF;vertical-align:middle;white-space:nowrap}#w #p5 .section-head h1 .brk-title-margin{display:inline;font-size:clamp(10px,.68vw,12px);font-weight:500;letter-spacing:0;color:#776A83;white-space:nowrap}
+#w #p5 .section-head h1 .brk-ir-link{color:inherit;text-decoration:none}#w #p5 .section-head h1 .brk-ir-link:hover{text-decoration:underline;text-underline-offset:3px}#w #p5 .section-head h1 .brk-ir-label{display:inline;margin-left:7px;font-size:.43em;font-weight:650;letter-spacing:.02em;color:#A100FF;vertical-align:middle;white-space:nowrap}#w #p5 .section-head h1 .brk-title-margin{display:inline;font-size:clamp(10px,.68vw,12px);font-weight:500;letter-spacing:0;color:#776A83;white-space:nowrap}
 #w #p5 .brk-fin-meta{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:flex-end;gap:.45em;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+#w #p5 .brk-fin-brand{flex:0 0 auto;color:#AAA1B7;font-size:11.5px;font-weight:500;letter-spacing:0;white-space:nowrap}
 #w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(8.5px,.55vw,10.5px);line-height:1.25}
 #w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
 #w #p5 #brkFinSub .brk-delta-neg{color:#FF7777;font-weight:750}
@@ -5086,10 +5087,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #p2 .chart-wrap{height:100%!important;min-height:0!important}
   #w #p2 #cch{height:100%!important;min-height:0!important}
 }
-#w #p6{height:100%;min-height:0;display:flex!important;flex-direction:column;overflow:hidden;padding:0 2px;gap:3px}
-#w #p6 .section-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
-#w #p6 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
-#w #p6 .section-head .sub{margin:0;font-size:13px}
+#w #p6{height:100%;min-height:0;display:flex!important;flex-direction:column;overflow:hidden;padding:0;gap:3px}
+#w #p6 .section-head{flex:0 0 auto;min-width:0;margin:0}
+#w #p6 .section-head h1{margin:0}
 #w #p6 .spx-card{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid #34243F;border-radius:9px;background:rgba(21,17,27,.72);box-shadow:0 4px 14px rgba(0,0,0,.12)}
 #w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;min-width:0;margin:0;color:#E8E0EE;font-size:12px;line-height:1.25}
 #w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5258,7 +5258,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  opacity:1;visibility:visible;transform:translateY(0)
 }
 #w .section-head{padding-right:43px}
-#w #p4>h1{max-width:calc(100% - 43px)}
 .screen-help-backdrop{
  position:fixed;inset:0;z-index:100000;display:grid;place-items:center;
  padding:clamp(10px,1.5vw,20px);background:rgba(5,3,9,.78);
@@ -5360,26 +5359,14 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w .pages{container-type:size;container-name:workspace}
 #w #p2{
   display:grid;
-  grid-template-rows:auto minmax(0,1fr)!important;
+  grid-template-rows:auto auto minmax(0,1fr)!important;
   gap:clamp(6px,.7vmin,11px)!important;
   width:100%;height:100%!important;max-height:100dvh;min-height:0!important;
   overflow:hidden!important;padding:0!important;
 }
-#w #p2 .section-head{
-  display:flex;align-items:baseline;justify-content:space-between;gap:clamp(8px,1vw,18px);
-  min-width:0;margin:0!important;padding:0 clamp(2px,.25vw,5px);
-}
-#w #p2 .section-head h1{
-  flex:0 0 auto;margin:0!important;font-size:clamp(21px,1.65vw,32px)!important;
-  line-height:1.08;letter-spacing:-.035em;
-}
-#w #p2 .section-head .sub{
-  min-width:0;margin:0!important;color:#BDB5C8;text-align:right;
-  font-size:clamp(10px,.72vw,12px);line-height:1.3;
-}
 #w #p2 .cmp-toolbar{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:auto auto auto!important;gap:clamp(4px,.45vmin,7px)!important;
+  grid-template-rows:auto!important;gap:clamp(4px,.45vmin,7px)!important;
   flex:0 0 auto!important;min-width:0;padding:clamp(6px,.62vmin,9px) clamp(8px,.8vw,13px)!important;
   border:1px solid #30283E!important;border-radius:clamp(7px,.7vw,11px)!important;
   background:#100D17!important;box-shadow:none!important;
@@ -5577,13 +5564,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p2 .chart-panel{padding:6px!important}
 }
 @container workspace (max-width:900px) and (min-width:761px){
-  #w #p2{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+  #w #p2{display:grid!important;grid-template-rows:auto auto minmax(0,1fr)!important;height:100%!important;min-height:0!important;overflow:hidden!important}
   #w #p2>.cmp{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(238px,32cqw)!important;grid-template-rows:minmax(0,1fr)!important;gap:6px!important;flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}
   #w #p2 .chart-panel{grid-column:1;grid-row:1;order:0;height:100%!important;min-height:0!important}
   #w #p2 .stats-overlay{grid-column:2;grid-row:1;order:0;height:100%!important;min-height:0!important;overflow:hidden!important;padding:5px!important;gap:3px!important}
 }
 @container workspace (max-height:560px) and (min-width:761px){
-  #w #p2{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+  #w #p2{display:grid!important;grid-template-rows:auto auto minmax(0,1fr)!important;height:100%!important;min-height:0!important;overflow:hidden!important}
   #w #p2>.cmp{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(238px,32cqw)!important;grid-template-rows:minmax(0,1fr)!important;gap:6px!important;flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}
   #w #p2 .chart-panel{grid-column:1;grid-row:1;order:0;height:100%!important;min-height:0!important;padding:5px!important}
   #w #p2 .stats-overlay{grid-column:2;grid-row:1;order:0;height:100%!important;min-height:0!important;overflow:hidden!important;padding:5px!important;gap:3px!important}
@@ -5648,7 +5635,6 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 
 /* Comparativa: reglas finales unificadas para lectura y ajuste de pantalla. */
-#w #p2 .section-head .sub{padding-right:44px}
 #w #p2>.cmp{
   grid-template-columns:minmax(0,1fr) clamp(340px,30cqw,440px)!important;
 }
@@ -6221,8 +6207,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
+<div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>
 <div class="ctl cmp-toolbar" id="cc">
-  <div class="section-head"><h1>Comparativa</h1><div class="sub">Evolución relativa, rendimiento y riesgo en un mismo período.</div></div>
   <div class="cmp-toolbar-row cmp-toolbar-series">
    <span class="cmp-toolbar-label">Series</span><span id="chips"></span>
    <label class="it">Otro ETF <select id="cx"></select></label>
@@ -6283,12 +6269,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
-<h1 id="privadosTitle">__TITULO_PRIVADOS__</h1>
-<div class="sub">El listado sigue los enlaces publicados por Berkshire Hathaway; el conteo es por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer" title="Abrir directorio de subsidiarias según el sitio oficial de Berkshire Hathaway">Subsidiarias según el sitio oficial de Berkshire Hathaway</a>.</div>
+<div class="section-head"><h1 id="privadosTitle">__TITULO_PRIVADOS__</h1><div class="sub">Directorio oficial de subsidiarias de Berkshire Hathaway; conteo por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/subs/sublinks.html" target="_blank" rel="noopener noreferrer" title="Abrir directorio oficial de subsidiarias">Abrir directorio</a>.</div></div>
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
-<div class="section-head"><h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
+<div class="section-head"><h1 id="brkFinTitle">Resultados</h1><div class="sub brk-fin-meta"><span class="brk-fin-brand">Berkshire Hathaway</span><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
 <div id="brkFlow"></div>
 
 </section>

@@ -97,6 +97,7 @@ jobs:
             $T.test_cartera_14_y_22_pulgadas_conserva_proporcion_y_graficos_visibles \
             $T.test_macro_click_100_y_boton_global_restaura_cartera_previa \
             $T.test_berkshire_es_encabezado_oficial_y_privados_abre_sin_recargar \
+            $T.test_encabezados_principales_homologados_en_14_y_22_pulgadas \
             $T.test_ganancia_pasada_disponible_y_sin_proyecciones \
             $T.test_ganancias_y_comparativa_usan_valores_nominales_y_escala_log_fija \
             $T.test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico \
