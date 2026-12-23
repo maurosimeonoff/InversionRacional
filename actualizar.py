@@ -7686,8 +7686,6 @@ function actualizarPanelOptimo(result){
   if(renderDonut&&typeof renderDonut.then==='function')renderDonut.then(()=>requestAnimationFrame(()=>requestAnimationFrame(ajustarTamanoAnilloOptimo)));
 }
 
-function ajustarTamanoAnilloOptimo(){try{Plotly.Plots.resize('optWeightDonut')}catch(e){}}
-
 function reactOpt(traces,layout,options=cfg){
   const version=++optRenderVersion;
   optRenderQueue=optRenderQueue.catch(()=>{}).then(()=>{
@@ -7697,6 +7695,8 @@ function reactOpt(traces,layout,options=cfg){
     if(version===optRenderVersion&&$('optNote'))$('optNote').textContent+=' No se pudo refrescar la frontera.';
   });
 }
+function ajustarTamanoAnilloOptimo(){try{Plotly.Plots.resize('optWeightDonut')}catch(e){}}
+
 function drawMarkowitz(a,b){
   const nota=$('optNote');
   if(nota)nota.textContent='';
