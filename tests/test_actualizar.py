@@ -472,43 +472,37 @@ class CarteraInterfazTests(unittest.TestCase):
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test vertical sector bars and cumulative allocation")
-    def test_consolidado_sector_usa_barras_verticales_y_acumulado(self):
-        inicio = self.source.index("function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){")
-        fin = self.source.index("function render(){", inicio + 1)
+    def test_consolidado_sector_e_industria_usan_treemap(self):
+        inicio = self.source.index("function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sector'){")
+        fin = self.source.index("\\nfunction render(){", inicio)
         funcion = self.source[inicio:fin]
         script = (
             "const Plotly={react:(id,trazas,layout,cfg)=>({id,trazas,layout})};"
             "const L0={paper_bgcolor:'#09080F'},cfg={};"
-            "const col=s=>'#A100FF';const p1=v=>Number(v).toFixed(1)+'%';"
+            "const col=s=>'#A100FF';"
+            "const dibujarConsolidado=(trazas,layout)=>({id:'g3',trazas,layout});"
             "const detalleOrigen=g=>'SPY '+g.S+' + QQQ '+g.Q+' + BRK '+g.B;"
             + funcion
-            + ";const grupos=["
-            + "{sector:'Tecnología',T:22.5,S:15,Q:6,B:1.5},"
-            + "{sector:'Comunicación',T:14,S:8,Q:5,B:1},"
-            + "{sector:'Efectivo',T:4,S:0,Q:0,B:4},"
-            + "{sector:'Privados',T:3,S:0,Q:0,B:3}"
-            + "];const r=renderBarrasConsolidadoSector(grupos,100,detalleOrigen);"
-            + "console.log(JSON.stringify({id:r.id,tipo:r.trazas[0].type,orientacion:r.trazas[0].orientation,"
-            + "etiquetas:r.trazas[0].x,valores:r.trazas[0].y,acumulados:r.trazas[1].y,"
-            + "origen:r.trazas[0].customdata.map(x=>x[2]),eje:r.layout.yaxis2.range,"
-            + "tickangle:r.layout.xaxis.tickangle,margin:r.layout.margin.b,hover:r.trazas[0].hovertemplate}));"
+            + ";const grupos=[{sector:'Tecnología',etiqueta:'Tecnología de la información',clave:'Tecnología',T:22.5,S:15,Q:6,B:1.5,color:'#A100FF'},"
+            + "{sector:'Comunicación',etiqueta:'Servicios de comunicación',clave:'Comunicación',T:14,S:8,Q:5,B:1,color:'#FF50A0'}];"
+            + "const r=renderTreemapConsolidado(grupos,100,detalleOrigen,'Sector');"
+            + "console.log(JSON.stringify({id:r.id,tipo:r.trazas[0].type,labels:r.trazas[0].labels,values:r.trazas[0].values,"
+            + "percent:r.trazas[0].texttemplate,parents:r.trazas[0].parents,uid:r.trazas[0].uid,hover:r.trazas[0].hovertemplate,"
+            + "font:r.trazas[0].textfont.color,transition:r.layout.transition.duration}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["id"], "g3")
-        self.assertEqual(datos["tipo"], "bar")
-        self.assertEqual(datos["orientacion"], "v")
-        self.assertEqual(datos["etiquetas"], [
-            "Tecnología de la información", "Servicios de comunicación", "Efectivo", "Privados"
-        ])
-        self.assertEqual(datos["valores"], [22.5, 14, 4, 3])
-        self.assertEqual(datos["acumulados"], [22.5, 36.5, 40.5, 43.5])
-        self.assertEqual(datos["origen"], ["Tecnología", "Comunicación", "Efectivo", "Privados"])
-        self.assertEqual(datos["eje"], [0, 100])
-        self.assertEqual(datos["tickangle"], -90)
-        self.assertGreaterEqual(datos["margin"], 170)
-        self.assertIn("Acumulado", datos["hover"])
-        self.assertIn("Array.isArray(p.customdata)?p.customdata[2]:null", self.source)
+        self.assertEqual(datos["tipo"], "treemap")
+        self.assertEqual(datos["labels"], ["Tecnología de la información", "Servicios de comunicación"])
+        self.assertEqual(datos["values"], [22.5, 14])
+        self.assertEqual(datos["parents"], ["", ""])
+        self.assertIn("%{percentRoot:.1%}", datos["percent"])
+        self.assertIn("Peso:", datos["hover"])
+        self.assertEqual(datos["font"], "#F5F0FA")
+        self.assertEqual(datos["transition"], 0)
+        self.assertIn("renderTreemapConsolidado(gruposSector,scopeTotal,detalleOrigen,'Sector')", self.source)
+        self.assertIn("renderTreemapConsolidado(gruposIndustria,scopeTotal,detalleOrigen,'Industria')", self.source)
 
     def test_industria_usa_singular_cuando_hay_una_empresa_destacada(self):
         self.assertIn("principales.length===1?'empresa destacada':'empresas destacadas'", self.source)
@@ -3244,12 +3238,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("AYUDA_PANTALLAS", html)
         self.assertIn("Fuentes y fechas", html)
         self.assertIn("no constituye asesoramiento financiero", html)
-        self.assertIn("function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen)", html)
-        self.assertIn("renderBarrasConsolidadoSector(gruposSector,scopeTotal,detalleOrigen)", html)
+        self.assertIn("function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sector')", html)
+        self.assertIn("renderTreemapConsolidado(gruposSector,scopeTotal,detalleOrigen,'Sector')", html)
+        self.assertIn("renderTreemapConsolidado(gruposIndustria,scopeTotal,detalleOrigen,'Industria')", html)
         self.assertIn("Tecnología de la información", html)
         self.assertIn("Servicios de comunicación", html)
-        self.assertIn("textposition:'outside'", html)
-        self.assertIn("yaxis2", html)
+        self.assertIn("type:'treemap'", html)
+        self.assertIn("%{percentRoot:.1%}", html)
         self.assertNotIn("Aportes por origen:", html)
         self.assertIn("clasesSector.join(' + ')", html)
         self.assertIn("gruposIndustria.length===1?'industria':'industrias'", html)
@@ -3860,7 +3855,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("...(mostrarCorte?[{type:'line'", draw)
         self.assertIn("const esPrueba=usarPeriodoPrueba;", draw)
-        self.assertIn("Prueba fuera de muestra de entrenamiento", draw)
+        self.assertIn("Evaluación fuera de muestra", draw)
+        self.assertNotIn("Prueba fuera de muestra de entrenamiento", draw)
         self.assertIn("formatoTramoComparativa(a2,cb)", draw)
         self.assertIn("serieMetricaExpansiva", draw)
         self.assertIn("uid:'metric-'+k", draw)
