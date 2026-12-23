@@ -235,6 +235,11 @@ class TestWelcomeBrowser(unittest.TestCase):
             timeout=30000,
         )
 
+    def capture_visual(self, page, name):
+        captures = ROOT / "artifacts" / "visual"
+        captures.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(captures / f"{name}.png"), animations="disabled")
+
     def test_sonido_se_precarga_en_silencio_y_suena_en_guino_sin_click(self):
         context, page = self.new_page()
         self.addCleanup(context.close)
@@ -445,8 +450,12 @@ class TestWelcomeBrowser(unittest.TestCase):
                 x: r.left + z.l + z.w / 2,
                 y: r.top + z.t + z.h / 2
             };
+            const espacio=gd.parentElement.getBoundingClientRect();
+            const centroEspacio={x:espacio.left+espacio.width/2,y:espacio.top+espacio.height/2};
             return {
                 visible: !panel.hidden,
+                deltaEspacioX:Math.abs(centroDisponible.x-centroEspacio.x),
+                deltaEspacioY:Math.abs(centroDisponible.y-centroEspacio.y),
                 tipo: t.type,
                 labels: t.labels || [],
                 valores: t.values || [],
@@ -470,6 +479,8 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(datos["leyendaLateral"], datos)
         self.assertLessEqual(datos["deltaCentroX"], 1.0, datos)
         self.assertLessEqual(datos["deltaCentroY"], 1.0, datos)
+        self.assertLessEqual(datos["deltaEspacioX"], 3.0, datos)
+        self.assertLessEqual(datos["deltaEspacioY"], 3.0, datos)
         self.assertGreater(datos["anchoPanel"], 300, datos)
 
 
@@ -535,6 +546,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     const flow=document.getElementById('brkFlow');
                     return !!flow?._fullLayout
                         && Math.abs(flow._fullLayout.height-flow.clientHeight)<5
+                        && Math.abs(flow._fullLayout.width-flow.clientWidth)<5
                         && flow.querySelectorAll('.sankey text').length>=12;
                 }""", timeout=10000)
                 metricas = page.evaluate("""() => {
@@ -551,32 +563,47 @@ class TestWelcomeBrowser(unittest.TestCase):
                         x.left<box.left+2 || x.right>box.right-2 ||
                         x.top<box.top+2 || x.bottom>box.bottom-2
                     );
+                    const overlaps=[];
+                    for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+                        const a=labels[i],b=labels[j];
+                        if(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)overlaps.push([a.text,b.text]);
+                    }
                     return {
-                        width:box.width,height:box.height,
+                        width:box.width,height:box.height,overlaps,
                         scrollWidth:document.documentElement.scrollWidth,
                         viewportWidth:document.documentElement.clientWidth,
                         scrollHeight:document.documentElement.scrollHeight,
                         viewportHeight:document.documentElement.clientHeight,
                         labels,outside,longLabel,sourceLabel,formatted,hovertemplate:trace.node.hovertemplate,
-                        chartHeight:flow._fullLayout.height,
+                        linkHovertemplate:trace.link.hovertemplate,
+                        variacionesVisibles:trace.node.label.every(x=>x.includes(' i.a.')&&(x.includes('%')||x.includes('s/d'))),
+                        chartHeight:flow._fullLayout.height,chartWidth:flow._fullLayout.width,clientWidth:flow.clientWidth,
                         background:flow._fullLayout.paper_bgcolor
                     };
                 }""")
                 self.assertGreater(metricas["width"], 800, metricas)
-                self.assertGreaterEqual(metricas["height"], 420, metricas)
-                self.assertLessEqual(metricas["height"], 780, metricas)
+                self.assertAlmostEqual(metricas["chartWidth"],metricas["clientWidth"],delta=5,msg=str(metricas))
+                self.assertGreaterEqual(metricas["height"], height - 140, metricas)
+                self.assertLessEqual(metricas["height"], height + 1, metricas)
                 self.assertLessEqual(metricas["scrollWidth"], metricas["viewportWidth"] + 1, metricas)
                 self.assertLessEqual(metricas["scrollHeight"], metricas["viewportHeight"] + 1, metricas)
                 self.assertGreaterEqual(len(metricas["labels"]), 12, metricas)
+                self.assertEqual(metricas["overlaps"],[],metricas)
                 self.assertEqual(metricas["outside"], [], metricas)
                 self.assertEqual(metricas["longLabel"], "Seguros corporativos y otros", metricas)
                 self.assertIn("Seguros corporativos y otros", [x["text"] for x in metricas["labels"]], metricas)
                 self.assertIsNotNone(metricas["sourceLabel"], metricas)
                 self.assertEqual(metricas["sourceLabel"][0], "Seguros, corporativo y otros")
                 self.assertEqual(metricas["formatted"], [], metricas)
-                self.assertIn("Actual:", metricas["hovertemplate"])
-                self.assertIn("Anterior:", metricas["hovertemplate"])
+                self.assertTrue(metricas["variacionesVisibles"], metricas)
+                self.assertIn("Variación interanual:", metricas["hovertemplate"])
+                self.assertNotIn("Actual:", metricas["hovertemplate"])
+                self.assertNotIn("Anterior:", metricas["hovertemplate"])
+                self.assertIn("Variación interanual:", metricas["linkHovertemplate"])
+                self.assertNotIn("Actual:", metricas["linkHovertemplate"])
+                self.assertNotIn("Anterior:", metricas["linkHovertemplate"])
                 self.assertEqual(metricas["background"], "#0E0B14")
+                self.capture_visual(page,f"sankey-{width}x{height}")
 
     def test_selectores_cartera_integran_porcentaje_y_colores_sin_desbordamiento_en_14_y_22(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
@@ -658,7 +685,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
     def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
-        context,page=self.new_page(freeze_auto=True)
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
         self.enter_app(page)
         page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?.data?.[0]?.type==='pie'",timeout=15000)
@@ -678,6 +705,44 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
         self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F1ECF6")
+        for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
+            with self.subTest(pantalla=label):
+                page.set_viewport_size({"width":width,"height":height})
+                page.wait_for_timeout(350)
+                medidas=page.evaluate("""() => {
+                    const root=document.documentElement,chart=document.getElementById('g3');
+                    const r=chart.getBoundingClientRect(),layout=chart._fullLayout;
+                    return {
+                        viewport:{width:root.clientWidth,height:root.clientHeight},
+                        document:{width:root.scrollWidth,height:root.scrollHeight},
+                        chart:{width:r.width,height:r.height,top:r.top,bottom:r.bottom},
+                        plotWidth:layout?._size?.w,xDomain:layout?.xaxis?.domain,
+                        weightWidth:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().width,
+                        positionsRangeWidth:document.getElementById('topNRange')?.getBoundingClientRect().width,
+                        coverageRangeWidth:document.getElementById('topCoverageRange')?.getBoundingClientRect().width,
+                        positionsRangeRight:document.getElementById('topNRange')?.getBoundingClientRect().right,
+                        coverageRangeRight:document.getElementById('topCoverageRange')?.getBoundingClientRect().right,
+                        panelRight:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().right,
+                        tickAngle:layout?.xaxis?.tickangle,
+                        labels:chart.querySelectorAll('.xtick text').length,
+                        categories:chart._fullData?.[0]?.x?.length||0
+                    };
+                }""")
+                self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
+                self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
+                self.assertGreater(medidas["chart"]["width"],600,medidas)
+                self.assertGreater(medidas["plotWidth"],medidas["chart"]["width"]*.75,medidas)
+                self.assertGreaterEqual(medidas["xDomain"][1],.99,medidas)
+                self.assertGreater(medidas["weightWidth"],380,medidas)
+                self.assertGreater(medidas["positionsRangeWidth"],35,medidas)
+                self.assertGreater(medidas["coverageRangeWidth"],35,medidas)
+                self.assertLessEqual(medidas["positionsRangeRight"],medidas["panelRight"]-8,medidas)
+                self.assertLessEqual(medidas["coverageRangeRight"],medidas["panelRight"]-8,medidas)
+                self.assertGreater(medidas["chart"]["height"],200,medidas)
+                self.assertEqual(medidas["tickAngle"],-90,medidas)
+                self.assertGreaterEqual(medidas["labels"],6,medidas)
+                self.assertGreaterEqual(medidas["categories"],6,medidas)
+                self.capture_visual(page,f"cartera-sector-{width}x{height}")
 
 
     def test_consolidado_anillo_mantiene_el_centro_al_navegar_por_detalle(self):
@@ -690,54 +755,42 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const gd=document.getElementById('g3'),s=gd?._fullLayout?._size,d=gd?._fullData?.[0]?.domain;
                 if(!gd||!s||!d)return null;
                 const r=gd.getBoundingClientRect();
-                return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2,
-                    m:{l:gd._fullLayout.margin.l,r:gd._fullLayout.margin.r,t:gd._fullLayout.margin.t,b:gd._fullLayout.margin.b}};
+                return {x:r.left+s.l+s.w*(d.x[0]+d.x[1])/2,y:r.top+s.t+s.h*(d.y[0]+d.y[1])/2};
             }""")
-        def labels():return page.evaluate("() => {const t=document.getElementById('g3').data[0];return t.labels||t.customdata?.map(x=>x?.[2])||t.x}")
-        def stable(ref,where):
-            now=center()
-            self.assertIsNotNone(now,where)
-            self.assertAlmostEqual(now["x"],ref["x"],delta=1.0,msg=where)
-            self.assertAlmostEqual(now["y"],ref["y"],delta=1.0,msg=where)
-            self.assertEqual(now["m"],ref["m"],where)
+        def click_first(label_exclude='Resto'):
+            return page.evaluate("""(excluded) => {
+                const gd=document.getElementById('g3'),t=gd.data[0];
+                const i=(t.labels||[]).findIndex(x=>x!==excluded);
+                if(i<0||!gd.__finClickAction)throw new Error('Elemento del treemap no seleccionable');
+                gd.__finClickAction({label:t.labels[i],customdata:t.customdata?.[i]});
+                return t.labels[i];
+            }""",label_exclude)
         self.assertEqual(page.locator("#drillBack").count(),0)
         ref=center()
         page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='bar' && document.getElementById('g3')?.data?.[0]?.x?.includes('Tecnología de la información')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].type"),"bar")
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').layout.xaxis.tickangle"),-90)
-        sector=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),indice=gd.data[0].customdata?.findIndex(x=>x?.[2]==='Tecnología')??-1;
-            const label=indice>=0?gd.data[0].customdata[indice][2]:null;
-            if(!label||!gd.__finClickAction)throw new Error('Sector no seleccionable');
-            gd.__finClickAction({customdata:gd.data[0].customdata[indice],x:gd.data[0].x[indice]});return label;
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
+        page.evaluate("""() => {
+            const gd=document.getElementById('g3'),t=gd.data[0],i=t.labels.indexOf('Tecnología de la información');
+            if(i<0||!gd.__finClickAction)throw new Error('Sector no seleccionable');
+            gd.__finClickAction({label:t.labels[i],customdata:t.customdata?.[i]});
         }""")
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='pie' && document.getElementById('g3')?.data?.[0]?.labels?.length>0",timeout=5000)
-        self.assertEqual(page.locator("#consolidadoSector").get_attribute("aria-pressed"),"true")
-        stable(ref,f"industrias de {sector}")
-        before=labels()
-        industry=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
-            if(!label||!gd.__finClickAction)throw new Error('Industria no seleccionable');gd.__finClickAction({label});return label;
-        }""")
-        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
+        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.uid==='cartera-industrias' && document.getElementById('g3')?.data?.[0]?.labels?.length>0",timeout=5000)
+        industria=click_first()
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
         self.assertEqual(page.locator("#consolidadoIndustria").get_attribute("aria-pressed"),"true")
-        stable(ref,f"empresas de {industry}")
 
         page.locator("#consolidadoIndustria").click()
-        before=labels()
-        industryGlobal=page.evaluate("""() => {
-            const gd=document.getElementById('g3'),label=gd.data[0].labels.find(x=>x!=='Resto');
-            if(!label||!gd.__finClickAction)throw new Error('Industria global no seleccionable');gd.__finClickAction({label});return label;
-        }""")
-        page.wait_for_function("(p)=>JSON.stringify(document.getElementById('g3')?.data?.[0]?.labels)!==JSON.stringify(p)",arg=before,timeout=5000)
-        stable(ref,f"empresas de {industryGlobal}")
+        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.type==='treemap'",timeout=5000)
+        industria_global=click_first()
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.uid==='cartera-empresas'",timeout=5000)
 
         page.locator("#consolidadoGlobal").click()
-        page.wait_for_function("() => ['SPY','QQQ','BRK'].some(x=>document.getElementById('g3')?.data?.[0]?.labels?.includes(x))",timeout=5000)
+        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='pie' && ['SPY','QQQ','BRK'].some(x=>document.getElementById('g3')?.data?.[0]?.labels?.includes(x))",timeout=5000)
         self.assertEqual(page.locator("#consolidadoGlobal").get_attribute("aria-pressed"),"true")
-        stable(ref,"Global")
-
+        now=center()
+        self.assertAlmostEqual(now["x"],ref["x"],delta=1.0)
+        self.assertAlmostEqual(now["y"],ref["y"],delta=1.0)
+        self.assertTrue(industria and industria_global)
 
     def test_cartera_14_y_22_pulgadas_conserva_proporcion_y_graficos_visibles(self):
         context,page=self.new_page(viewport={"width":1280,"height":680},freeze_auto=True)
@@ -1836,6 +1889,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     self.assertGreaterEqual(medidas[key],10.5,(key,medidas))
                 self.assertGreaterEqual(medidas["xDomain"][1]-medidas["xDomain"][0],0.85,medidas)
                 self.assertEqual(medidas["axisPositions"],[0.88,0.94,0.995],medidas)
+                self.capture_visual(page,f"ganancias-{width}x{height}")
 
     def test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico(self):
         context, page = self.new_page(freeze_auto=True, viewport={"width": 1280, "height": 680})
@@ -2571,6 +2625,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertGreater(medidas["diffChart"]["height"], 120, medidas)
                 self.assertIsNotNone(medidas["table"], medidas)
                 self.assertGreater(medidas["table"]["width"], 500, medidas)
+                self.capture_visual(page,f"volatilidad-{width}x{height}")
 
     def test_comparativa_flechas_entrenamiento_respetan_pasos_y_limites(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
@@ -2586,6 +2641,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertFalse(selector.is_visible())
         self.assertEqual(selector.input_value(),"70")
         self.assertEqual(valor.inner_text(),"70%")
+        tamano=page.locator("#trainPctUp").evaluate("e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})")
+        self.assertLessEqual(tamano["w"],14,tamano)
+        self.assertLessEqual(tamano["h"],10,tamano)
         self.assertEqual(page.locator("#trainPctUp").get_attribute("aria-label"),"Aumentar entrenamiento 10 puntos")
         self.assertEqual(page.locator("#trainPctDown").get_attribute("aria-label"),"Reducir entrenamiento 10 puntos")
 
@@ -2630,7 +2688,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         })""")
         self.assertEqual(contexto["titulo"], "RESULTADOS", contexto)
         self.assertIn("años", contexto["rango"], contexto)
-        self.assertIn("Prueba fuera de muestra", contexto["prueba"], contexto)
+        self.assertIn("Evaluación fuera de muestra", contexto["prueba"], contexto)
+        self.assertNotIn("años", contexto["prueba"], contexto)
+        anchos=page.locator("#ct thead th").evaluate_all("els=>els.slice(1).map(e=>e.getBoundingClientRect().width)")
+        self.assertLessEqual(max(anchos)-min(anchos),1.5,anchos)
+        base=page.locator("#cch").evaluate("g=>(g.layout?.shapes||[]).some(s=>s.type==='line'&&s.yref==='y'&&Math.abs(Number(s.y0)-100)<1e-8&&s.line.dash==='dot')")
+        self.assertTrue(base,"Debe verse la referencia punteada Base 100")
 
         for width, height, label in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
             with self.subTest(pantalla=label):
