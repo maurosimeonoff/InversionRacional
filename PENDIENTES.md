@@ -48,9 +48,14 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Serie única de VIX de Cboe; histórico completo y conciliación por fecha.
 - [x] Muestra común VIX/S&P 500, denominadores y limitaciones documentados.
 - [x] Umbral editable y estado «VIX actual»; condiciones Mayor/Menor.
-- [x] Tabla única con diez deciles, acumulados, histórico total, dos condiciones del umbral y seis horizontes (1, 2, 3, 4, 5 y 10 años).
-- [x] El gráfico de diferenciales representa diez barras etiquetadas D1–D10 para el horizonte elegido; comprobado por CI #2039.
-- [x] Revisión visual de Volatilidad en ambas resoluciones: no hay scroll general ni desbordamiento. [ ] Corregir el apilamiento de etiquetas del eje logarítmico secundario del S&P 500 (pendiente de PR separado).
+- [ ] Reemplazar deciles por bloques mutuamente excluyentes y exhaustivos: Histórico total (100%), VIX <20, 20–30, 30–40, 40–50 y ≥50. Agrupar toda la cola ≥50 para evitar bandas de casos insignificantes; cada observación debe contarse una sola vez.
+- [ ] Mostrar casos y porcentaje acumulado de muestra. Los umbrales acumulados de estrés ≥20, ≥30, ≥40 y ≥50 se obtienen agregando los bloques correspondientes, sin doble conteo; conservar <20 como referencia de baja volatilidad.
+- [ ] Mantener la condición dinámica «VIX actual» (Mayor/Menor al nivel actual).
+- [ ] Agregar horizontes cortos 1 día, 1 semana, 1 mes, 3 meses y 6 meses, conservando los horizontes anuales existentes (1, 2, 3, 4, 5 y 10 años).
+- [ ] Agrupar todos los horizontes bajo el encabezado «Diferencia frente a la media histórica», comparando cada horizonte contra su propia media histórica y explicitando muestras/denominadores.
+- [ ] Reemplazar D1–D10 en el gráfico de diferenciales por nombres de bloques de VIX.
+- [ ] Corregir los ticks/etiquetas del eje secundario logarítmico del S&P 500: saltos discretos, legibles y económicamente significativos, sin valores extraños ni solapamientos.
+- [ ] Validar límites 20/30/40/50, exhaustividad, no solapamiento, acumulados, horizontes, datos faltantes y muestras insuficientes; verificar en 1280 × 680 y 1920 × 1080, CI, generación y Pages.
 
 ## 6. Privados
 
