@@ -27,7 +27,7 @@ La eficiencia requiere al menos veinte retornos y una desviación negativa no nu
 
 ## Distribución del Óptimo
 
-El anillo ocupa el ancho disponible dentro del panel, mantiene el centro geométrico y muestra etiquetas y porcentajes fuera de los segmentos. No se reserva una leyenda lateral redundante.
+El anillo ocupa el ancho disponible dentro del panel, mantiene el centro geométrico y muestra etiquetas y porcentajes fuera de los segmentos. No se reserva una leyenda lateral redundante. La línea horizontal punteada del gráfico principal marca el nivel Base 100 y permite identificar el punto de partida de cada serie.
 
 ## Supuestos y límites
 
