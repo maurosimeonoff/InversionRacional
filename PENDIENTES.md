@@ -24,7 +24,7 @@ Este archivo es el registro operativo vigente. La especificación detallada y lo
 - [x] Retícula común de 12 px aplicada.
 - [x] Reemplazada la vista Sector por barras **verticales**, ordenadas por peso, con porcentaje por categoría, línea de acumulado 0–100%, nombres GICS completos y detalle de aportes. Se incorporó prueba focalizada para orientación, etiquetas, valores acumulados y clics sobre la categoría. `publicar.yml #2043` pasó CI; Pages #2620 y #2621 finalizaron correctamente; commit de publicación `736f527`.
 - [x] Homologar selectores SPY/QQQ/BRK: porcentaje integrado en cada ficha, color semántico, progreso del deslizador y presets. PR #92 integrado por squash en `8dde0f3`; #2048, #2049 y Pages #2627 exitosos. Smoke cubre 1280 × 680 y 1920 × 1080, suma 100% y desbordamiento. Pendiente revisión visual manual.
-- [ ] Revisar visualmente Sector publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas. PR #101 incorpora capturas PNG para esta inspección; pendiente CI y revisión de las capturas.
+- [ ] Revisar visualmente Sector publicado en 1280 × 680 y 1920 × 1080, especialmente la altura reservada a etiquetas verticales completas. PR #103 incorpora capturas PNG y amplía el panel Sector; pendiente CI y revisión de las capturas.
 
 ## 3. Comparativa
 
@@ -75,14 +75,16 @@ Un punto solo pasa a terminado cuando el código fuente, la ayuda, la documentac
 
 ## Validación consolidada — 22/12/2026
 
-PR #92–#100 integrados en `main` (incluye #93 variación semanal, #94 Sankey, #95 Comparativa, #96 Ganancias, #97 Volatilidad, #99 entrenamiento y #100 tipografía/ancho de Ganancias). Para #93, #94, #95, #96, #97, #99 y #100 se verificaron CI y Pages exitosos en las ejecuciones #2060, #2062, #2071, #2067, #2078, #2079 y #2082, respectivamente.
-- PR #101 permanece abierto: conserva capturas de Sector, Sankey, Volatilidad y Ganancias en ambas resoluciones y agrega validación geométrica de Sector. No marcar inspección visual como terminada hasta revisar las ocho capturas.
+PR #92, #93, #94, #95, #96, #97, #99 y #100 integrados en `main`; PR #98 se cerró sin integrar al quedar reemplazado por #99. Para #93, #94, #95, #96, #97, #99 y #100 se verificaron CI y Pages exitosos en las ejecuciones #2060, #2062, #2071, #2067, #2078, #2079 y #2082, respectivamente.
+- PR #101 se cerró sin integrar: el smoke falló por una aserción de ancho obsoleta y el cambio quedó divergente. PR #103 retoma las capturas de Sector, Sankey, Volatilidad y Ganancias en ambas resoluciones, corrige el ancho de Sector y agrega validación geométrica. No marcar inspección visual como terminada hasta revisar las ocho capturas.
 - Siguen bloqueados por evidencia externa o verificación humana: tabla oficial completa/fechada de QQQ cuando Invesco restaure All Holdings; reproducción audible automática real sin gesto previo (sujeta a la política del navegador); inspección visual de Sector, Volatilidad y Sankey.
 
 
 ## Verificación acumulada de cambios
 
-- PR #101: evidencia visual responsive; abierto y pendiente de CI/revisión de capturas.
+- PR #103: Cartera: ampliar Sector y conservar evidencia visual; abierto y pendiente de CI/revisión de capturas.
+- PR #101: evidencia visual responsive; cerrado sin integrar, reemplazado por #103.
+- PR #98: Comparativa: control de entrenamiento; cerrado sin integrar, reemplazado por #99.
 - PR #100: Ganancias, tipografía y ancho; integrado; CI #2082 y Pages exitosos.
 - PR #99: Comparativa, flechas de entrenamiento; integrado; CI #2079 y Pages exitosos.
 - PR #97: Volatilidad, validación geométrica; integrado; CI #2078 y Pages exitosos.
