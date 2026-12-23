@@ -6552,14 +6552,6 @@ function calc(){
   const tot=all.reduce((s,r)=>s+r.T,0),rest=tot-sel.reduce((s,r)=>s+r.T,0);
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
-function observarRedimension(id){
-  const el=$(id);
-  if(!el||el.__irResizeObserver||typeof ResizeObserver==='undefined')return;
-  el.__irResizeObserver=new ResizeObserver(()=>{
-    if(el.data&&el._fullLayout)Plotly.Plots.resize(el);
-  });
-  el.__irResizeObserver.observe(el);
-}
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id,grande=false){
   // Geometría fija y centrada: el anillo inicial aprovecha el panel sin invadir las etiquetas.
@@ -6774,7 +6766,11 @@ function renderBarrasConsolidadoSector(grupos,scopeTotal,detalleOrigen){
     },
     uirevision:'cartera-sector-barras'
   }),cfg);
-  observarRedimension('g3');
+  const el=$('g3');
+  if(el&&typeof ResizeObserver!=='undefined'&&!el.__irResizeObserver){
+    el.__irResizeObserver=new ResizeObserver(()=>{if(el.data&&el._fullLayout)Plotly.Plots.resize(el);});
+    el.__irResizeObserver.observe(el);
+  }
   if(dibujo&&typeof dibujo.then==='function')dibujo.then(()=>requestAnimationFrame(()=>Plotly.Plots.resize($('g3'))));
   return dibujo;
 }
@@ -8195,7 +8191,10 @@ function renderBrkFinanzas(){
     tablaRespaldo('No se pudo renderizar el gráfico. Se muestran los importes validados.');
     return;
   }
-  observarRedimension('brkFlow');
+  if(typeof ResizeObserver!=='undefined'&&!flow.__irResizeObserver){
+    flow.__irResizeObserver=new ResizeObserver(()=>{if(flow.data&&flow._fullLayout)Plotly.Plots.resize(flow);});
+    flow.__irResizeObserver.observe(flow);
+  }
   if(dibujado&&typeof dibujado.then==='function')dibujado.then(()=>requestAnimationFrame(()=>{try{Plotly.Plots.resize(flow)}catch(e){}})).catch(error=>{
     console.error('Falló el renderizado del Sankey de Berkshire:',error);
     tablaRespaldo('No se pudo completar el gráfico. Se muestran los importes validados.');
