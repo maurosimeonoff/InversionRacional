@@ -2537,7 +2537,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#volTableMode").count(),0)
         self.assertFalse(page.locator("#volError").is_visible(),page.locator("#volError").inner_text())
         self.assertEqual(page.locator("#volDiffHorizon").input_value(),"252")
-        page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout && document.querySelectorAll('#volMainTable tbody tr').length>=13",timeout=30000)
+        page.wait_for_function("() => document.getElementById('volChart')?._fullLayout && document.getElementById('volDiffChart')?._fullLayout && document.querySelectorAll('#volMainTable tbody tr.vol-row-band').length===5",timeout=30000)
         page.locator("#volShowSPX").check()
         page.wait_for_function("() => document.getElementById('volChart')?._fullLayout?.yaxis2?.tickfont?.size===12",timeout=10000)
         datos=page.evaluate("""() => {
@@ -2546,12 +2546,17 @@ class TestWelcomeBrowser(unittest.TestCase):
             const filas=[...document.querySelectorAll('#volMainTable tbody tr')];
             const historico=filas.find(r=>r.classList.contains('vol-row-diff'));
             const condiciones=filas.filter(r=>r.classList.contains('vol-row-threshold'));
-            const grupos=filas.filter(r=>!r.classList.contains('vol-row-diff')&&!r.classList.contains('vol-row-threshold'));
+            const estres=filas.filter(r=>r.classList.contains('vol-row-stress'));
+            const grupos=filas.filter(r=>r.classList.contains('vol-row-band'));
             const casos=grupos.reduce((s,r)=>s+Number((r.cells[2]?.textContent||'0').replace(/,/g,'')),0);
+            const bordeUI={rangos:[...document.querySelectorAll('#volMainTable tbody tr.vol-row-band')].map(r=>r.cells[1]?.textContent.trim()),conteos:[...document.querySelectorAll('#volMainTable tbody tr.vol-row-band')].map(r=>Number((r.cells[2]?.textContent||'0').replace(/,/g,'')))};
+            const tablaWrap=document.querySelector('#p8 .vol-table-scroll');
+            const tablaMedida={visible:tablaWrap?.clientWidth||0,scroll:tablaWrap?.scrollWidth||0,ancho:document.getElementById('volMainTable').getBoundingClientRect().width};
             const barras=document.getElementById('volDiffChart')._fullData?.[0];
             const vix=document.getElementById('volChart')._fullLayout,diff=document.getElementById('volDiffChart')._fullLayout;
             const fuentesEjes=[vix?.xaxis?.tickfont?.size,vix?.yaxis?.tickfont?.size,vix?.yaxis2?.tickfont?.size,
                 diff?.xaxis?.tickfont?.size,diff?.yaxis?.tickfont?.size];
+            const ejePrecio={modo:vix?.yaxis2?.tickmode,valores:vix?.yaxis2?.tickvals,textos:vix?.yaxis2?.ticktext};
             return {
                 fuentesEjes,
                 actual:ultimo?Math.round(Number(ultimo[1].replace(/,/g,''))):NaN,
@@ -2560,17 +2565,22 @@ class TestWelcomeBrowser(unittest.TestCase):
                 fechaCobertura:(cobertura.split(' – ')[1]||'').trim(),
                 fechaSubtitulo:(document.getElementById('volSubtitle').textContent.split(' – ').at(-1)||'').trim(),
                 umbral:Number(document.getElementById('volThreshold').value),
-                encabezados:[...document.querySelectorAll('#volMainTable thead th')].map(x=>x.textContent.trim()),
+                encabezados:[...document.querySelectorAll('#volMainTable thead tr:last-child th')].map(x=>x.textContent.trim()),
                 etiquetas:grupos.map(r=>r.cells[0]?.textContent.trim()),
                 rangos:grupos.map(r=>r.cells[1]?.textContent.trim()),
+                participaciones:grupos.map(r=>r.cells[3]?.textContent.trim()),
+                acumulados:grupos.map(r=>r.cells[4]?.textContent.trim()),
                 filas:grupos.length,casos,
                 historico:historico?{
                     label:historico.cells[0]?.textContent.trim(),
                     casos:Number((historico.cells[1]?.textContent||'0').replace(/,/g,'')),
                     frecuencia:historico.cells[2]?.textContent.trim(),
-                    medias:[...historico.cells].slice(3).map(c=>c.textContent.trim())
+                    acumulado:historico.cells[3]?.textContent.trim(),
+                    medias:[...historico.cells].slice(4).map(c=>c.textContent.trim())
                 }:null,
+                estres:estres.map(r=>({nombre:r.cells[0]?.textContent.trim(),casos:Number((r.cells[2]?.textContent||'0').replace(/,/g,'')),share:r.cells[3]?.textContent.trim()})),
                 condiciones:condiciones.map(r=>r.cells[0]?.textContent.trim()),
+                bordes:bordeUI,tablaMedida,ejePrecio,
                 barras:barras?.x?.length||0,barrasEtiquetas:barras?.x||[],
                 overflow:document.getElementById('p8').scrollHeight-document.getElementById('p8').clientHeight,
                 alturaGrafico:document.getElementById('volChart').getBoundingClientRect().height,
@@ -2584,23 +2594,44 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["umbral"],datos["actual"],datos)
         self.assertEqual(datos["actualActivo"],"true",datos)
         self.assertEqual(datos["fuentesEjes"],[12,12,12,12,12],datos)
-        self.assertEqual(datos["titulo"],"Deciles y umbral actual",datos)
-        self.assertIn("Diferencial respecto del histórico total",datos["tituloDiferencial"])
-        self.assertEqual(datos["encabezados"],["Decil","VIX","Casos","Acum.","1 año","2 años","3 años","4 años","5 años","10 años"],datos)
-        self.assertEqual(datos["filas"],10,datos)
-        self.assertEqual(datos["etiquetas"],[f"D{i}" for i in range(1,11)],datos)
-        self.assertEqual(datos["rangos"][0],"9–12",datos)
+        self.assertEqual(datos["titulo"],"Bloques de volatilidad y estrés acumulado",datos)
+        self.assertIn("Diferencia frente a la media histórica",datos["tituloDiferencial"])
+        self.assertEqual(datos["encabezados"],["Bloque","Rango VIX","Casos","% muestra","Acum. ≤","1 día","1 semana","1 mes","3 meses","6 meses","1 año","2 años","3 años","4 años","5 años","10 años"],datos)
+        self.assertEqual(datos["filas"],5,datos)
+        self.assertEqual(datos["etiquetas"],["VIX hasta 20","VIX superior a 20 y hasta 30","VIX superior a 30 y hasta 40","VIX superior a 40 y hasta 50","VIX superior a 50"],datos)
+        self.assertEqual(datos["rangos"],["VIX ≤ 20","20 < VIX ≤ 30","30 < VIX ≤ 40","40 < VIX ≤ 50","VIX > 50"],datos)
+        self.assertEqual(datos["bordes"]["rangos"],datos["rangos"],datos)
+        self.assertEqual(sum(datos["bordes"]["conteos"]),datos["casos"],datos)
         self.assertEqual(datos["casos"],datos["historico"]["casos"],datos)
         self.assertEqual(datos["historico"]["frecuencia"],"100%",datos)
-        self.assertEqual(len(datos["historico"]["medias"]),6,datos)
+        self.assertEqual(datos["historico"]["acumulado"],"100%",datos)
+        self.assertEqual(datos["acumulados"][-1],"100%",datos)
+        participacion_total=sum(float(x.replace("%","").replace(",","")) for x in datos["participaciones"])
+        acumulados=[float(x.replace("%","").replace(",","")) for x in datos["acumulados"]]
+        self.assertAlmostEqual(participacion_total,100,delta=2, msg=str(datos))
+        self.assertEqual(acumulados,sorted(acumulados),datos)
+        self.assertEqual(len(datos["historico"]["medias"]),11,datos)
+        self.assertEqual([x["nombre"] for x in datos["estres"]],["Estrés acumulado ≥ 20","Estrés acumulado ≥ 30","Estrés acumulado ≥ 40","Estrés acumulado ≥ 50"],datos)
+        self.assertGreaterEqual(datos["estres"][0]["casos"],datos["estres"][1]["casos"],datos)
+        self.assertGreaterEqual(datos["estres"][1]["casos"],datos["estres"][2]["casos"],datos)
+        self.assertGreaterEqual(datos["estres"][2]["casos"],datos["estres"][3]["casos"],datos)
         self.assertEqual(datos["condiciones"],["Mayor ≥ 17","Menor < 17"],datos)
-        self.assertEqual(datos["barras"],10,datos)
-        self.assertEqual(datos["barrasEtiquetas"],[f"D{i}" for i in range(1,11)],datos)
+        self.assertEqual(datos["barras"],5,datos)
+        self.assertEqual(datos["barrasEtiquetas"],["≤20","20–30","30–40","40–50",">50"],datos)
+        self.assertEqual(datos["ejePrecio"]["modo"],"array",datos)
+        self.assertEqual(datos["ejePrecio"]["valores"],[250,500,1000,2000,4000,7000],datos)
+        self.assertEqual(datos["ejePrecio"]["textos"],["250","500","1.000","2.000","4.000","7.000"],datos)
         self.assertLessEqual(datos["overflow"],1,datos)
+        self.assertLessEqual(datos["tablaMedida"]["scroll"],datos["tablaMedida"]["visible"]+1,datos)
+        self.assertLessEqual(datos["tablaMedida"]["ancho"],datos["tablaMedida"]["visible"]+1,datos)
         self.assertGreaterEqual(datos["alturaGrafico"],175,datos)
         self.assertIn(f"{datos['valor']:.2f}",page.locator("#volLatest").inner_text())
 
+        page.locator("#volDiffHorizon").select_option("1")
+        page.wait_for_function("() => document.getElementById('volDiffTitle').textContent.includes('1 día')")
+        self.assertGreater(page.locator("#volMainTable .vol-horizon-active").count(),0)
         page.locator("#volDiffHorizon").select_option("1260")
+        page.wait_for_function("() => document.getElementById('volDiffTitle').textContent.includes('5 años')")
         self.assertEqual(page.locator("#volDiffHorizon").input_value(),"1260")
         self.assertGreater(page.locator("#volMainTable .vol-horizon-active").count(),0)
         page.locator("#volThreshold").fill("50")

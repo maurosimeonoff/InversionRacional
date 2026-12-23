@@ -5939,31 +5939,44 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn("Menor < '+u", tabla)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX grouping")
-    def test_volatilidad_historicos_usa_deciles_y_conserva_empates(self):
+    def test_volatilidad_historicos_usa_bloques_vix_exhaustivos(self):
         source = leer_fuente_actualizar()
         inicio = source.index("function volBucketsConstruir(")
         fin = source.index("\nfunction volBucketsEstadistica", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const muestras=[1,1,...Array.from({length:18},(_,i)=>i+2)].map(value=>({value}));\n"
+            "const valores=[19.9,10,20,20,29.9,30,39.9,40,49.9,50,65];\n"
+            + "const muestras=valores.map((value,index)=>({value,index}));\n"
             + funcion
             + "\nconst grupos=volBucketsConstruir(muestras);"
             + "\nconsole.log(JSON.stringify({"
             + "parametros:volBucketsConstruir.length,"
-            + "grupos:grupos.map(g=>({label:g.label,n:g.rows.length,values:g.rows.map(x=>x.value)})),"
-            + "total:grupos.reduce((n,g)=>n+g.rows.length,0)"
+            + "grupos:grupos.map(g=>({label:g.label,short:g.short,range:g.range,n:g.rows.length,values:g.rows.map(x=>x.value)})),"
+            + "total:grupos.reduce((n,g)=>n+g.rows.length,0),"
+            + "valores:grupos.flatMap(g=>g.rows.map(x=>x.value)).sort((a,b)=>a-b)"
             + "}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["parametros"], 1, datos)
-        self.assertEqual(len(datos["grupos"]), 10, datos)
-        self.assertTrue(all(g["n"] == 2 for g in datos["grupos"]), datos)
-        self.assertEqual(datos["grupos"][0], {"label": "1–1", "n": 2, "values": [1, 1]}, datos)
-        self.assertEqual(datos["total"], 20, datos)
-        self.assertEqual(sum(g["n"] for g in datos["grupos"]), 20, datos)
-        self.assertTrue(all(g["label"] for g in datos["grupos"]), datos)
-
+        self.assertEqual(
+            [g["label"] for g in datos["grupos"]],
+            ["VIX hasta 20", "VIX superior a 20 y hasta 30", "VIX superior a 30 y hasta 40", "VIX superior a 40 y hasta 50", "VIX superior a 50"],
+            datos,
+        )
+        self.assertEqual(
+            [g["range"] for g in datos["grupos"]],
+            ["VIX ≤ 20", "20 < VIX ≤ 30", "30 < VIX ≤ 40", "40 < VIX ≤ 50", "VIX > 50"],
+            datos,
+        )
+        self.assertEqual([g["n"] for g in datos["grupos"]], [4, 2, 2, 2, 1], datos)
+        self.assertEqual(datos["total"], len([19.9, 10, 20, 20, 29.9, 30, 39.9, 40, 49.9, 50, 65]), datos)
+        self.assertEqual(datos["valores"], sorted([19.9, 10, 20, 20, 29.9, 30, 39.9, 40, 49.9, 50, 65]), datos)
+        self.assertEqual(datos["grupos"][0]["values"], [19.9, 10, 20, 20], datos)
+        self.assertEqual(datos["grupos"][1]["values"], [29.9, 30], datos)
+        self.assertEqual(datos["grupos"][2]["values"], [39.9, 40], datos)
+        self.assertEqual(datos["grupos"][3]["values"], [49.9, 50], datos)
+        self.assertEqual(datos["grupos"][4]["values"], [65], datos)
 
     def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):
         with self.assertRaisesRegex(RuntimeError, "Histórico VIX incompleto"):
@@ -6032,10 +6045,13 @@ class VigenciaHoldingsTests(unittest.TestCase):
     def test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap(self):
         source = leer_fuente_actualizar()
         self.assertIn("Math.round(ultimaVIX.value)", source)
-        self.assertIn("volMuestraGrupo(volMuestras,v=>selector(v),n)", source)
+        inicio = source.index("function volActualizarTablaPrincipal(){")
+        fin = source.index("\nfunction volDibujarDiferencial", inicio)
+        tabla = source[inicio:fin]
+        self.assertIn("const x=volBucketsEstadistica(observaciones,n),referencia=base[j];", tabla)
         self.assertIn("const conteo=volMuestras.filter(r=>volVIXElevado(r.value,u)).length", source)
         self.assertIn("total=volMuestras.length", source)
-        self.assertIn("const VOL_HORIZONTES=[{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}]", source)
+        self.assertIn("const VOL_HORIZONTES=[{n:1,label:'1 día'},{n:5,label:'1 semana'},{n:21,label:'1 mes'},{n:63,label:'3 meses'},{n:126,label:'6 meses'},{n:252,label:'1 año'},{n:504,label:'2 años'},{n:756,label:'3 años'},{n:1008,label:'4 años'},{n:1260,label:'5 años'},{n:2520,label:'10 años'}]", source)
         self.assertIn("function volActualizarBotonActual()", source)
         self.assertIn("boton.setAttribute('aria-pressed',actual?'true':'false')", source)
         self.assertIn('id="volThreshold"', source)
