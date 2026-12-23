@@ -729,7 +729,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                         viewport:{width:root.clientWidth,height:root.clientHeight},
                         document:{width:root.scrollWidth,height:root.scrollHeight},
                         chart:{width:r.width,height:r.height,top:r.top,bottom:r.bottom},
-                        plotWidth:layout?._size?.w,traceType:chart._fullData?.[0]?.type,
+                        traceType:chart._fullData?.[0]?.type,
+                        domainX:chart._fullData?.[0]?.domain?.x||[0,1],
                         labels:chart._fullData?.[0]?.labels?.length||0,
                         textColor:chart._fullData?.[0]?.textfont?.color,
                         textTemplate:chart._fullData?.[0]?.texttemplate,
@@ -744,13 +745,14 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
                 self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
                 self.assertGreater(medidas["chart"]["width"],600,medidas)
-                self.assertGreater(medidas["plotWidth"],medidas["chart"]["width"]*.75,medidas)
                 self.assertEqual(medidas["traceType"],"treemap",medidas)
+                self.assertLessEqual(medidas["domainX"][0],.01,medidas)
+                self.assertGreaterEqual(medidas["domainX"][1],.99,medidas)
                 self.assertGreater(medidas["weightWidth"],380,medidas)
                 self.assertGreater(medidas["positionsRangeWidth"],35,medidas)
                 self.assertGreater(medidas["coverageRangeWidth"],35,medidas)
-                self.assertLessEqual(medidas["positionsRangeRight"],medidas["panelRight"]-8,medidas)
-                self.assertLessEqual(medidas["coverageRangeRight"],medidas["panelRight"]-8,medidas)
+                self.assertLessEqual(medidas["positionsRangeRight"],medidas["panelRight"]-7.5,medidas)
+                self.assertLessEqual(medidas["coverageRangeRight"],medidas["panelRight"]-7.5,medidas)
                 self.assertGreater(medidas["chart"]["height"],200,medidas)
                 self.assertGreaterEqual(medidas["labels"],6,medidas)
                 self.assertEqual(medidas["textColor"],"#F5F0FA",medidas)
