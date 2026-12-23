@@ -474,7 +474,7 @@ class CarteraInterfazTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test vertical sector bars and cumulative allocation")
     def test_consolidado_sector_e_industria_usan_treemap(self):
         inicio = self.source.index("function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sector'){")
-        fin = self.source.index("\\nfunction render(){", inicio)
+        fin = self.source.index("\nfunction render(){", inicio)
         funcion = self.source[inicio:fin]
         script = (
             "const Plotly={react:(id,trazas,layout,cfg)=>({id,trazas,layout})};"
