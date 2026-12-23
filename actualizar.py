@@ -7683,8 +7683,10 @@ function actualizarPanelOptimo(result){
     autosize:true,margin:{l:12,r:12,t:5,b:5},transition:{duration:0},
     uirevision:'opt-weight-static',showlegend:false,annotations:[]
   }),Object.assign({},cfg,{responsive:true}));
-  if(renderDonut&&typeof renderDonut.then==='function')renderDonut.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{Plotly.Plots.resize('optWeightDonut')}catch(e){}})));
+  if(renderDonut&&typeof renderDonut.then==='function')renderDonut.then(()=>requestAnimationFrame(()=>requestAnimationFrame(ajustarTamanoAnilloOptimo)));
 }
+
+function ajustarTamanoAnilloOptimo(){try{Plotly.Plots.resize('optWeightDonut')}catch(e){}}
 
 function reactOpt(traces,layout,options=cfg){
   const version=++optRenderVersion;
