@@ -1515,6 +1515,79 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(procesada["desconocido"], 0)
         self.assertAlmostEqual(procesada["bruto"], 100.01, places=8)
 
+    def test_tabla_visible_normaliza_clases_y_clasifica_posiciones_especiales(self):
+        self.assertEqual(
+            app._clave_empresa_qqq("Alphabet Inc. Class A", sufijos_legales=True),
+            app._clave_empresa_qqq("Alphabet Inc. Class A Common Stock", sufijos_legales=True),
+        )
+        self.assertEqual(
+            app._clave_empresa_qqq("CASH & EQUIVALENTS"),
+            app._clave_empresa_qqq("Cash and Equivalents"),
+        )
+
+        api = pd.DataFrame(
+            [
+                ["GOOGL", "Alphabet Inc. Class A Common Stock", "Common Stock", 4.0],
+                ["GOOG", "Alphabet Inc. Class C Capital Stock", "Common Stock", 3.0],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 90.5],
+                ["", "Cash and Equivalents", "", 2.0],
+                ["", "Cash Collateral", "", 0.5],
+                ["NQH7", "CME E-Mini NASDAQ 100 Index Future", "Index Future", 1.0],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "", -1.0],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        api["Vencimiento"] = ["", "", "", "", "", "2027-03-19", "2027-03-19"]
+        visible = pd.DataFrame(
+            [
+                ["", "Alphabet Inc Class A", "", 4.0],
+                ["", "Alphabet Inc Class C", "", 3.0],
+                ["", "Other Holdings", "", 90.5],
+                ["", "CASH & EQUIVALENTS", "", 2.0],
+                ["", "CASH COLLATERAL", "", 0.5],
+                ["", "CME E-Mini NASDAQ 100 Index Future", "", 1.0],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "", -1.0],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible.attrs.update(
+            fecha_web=self.FECHA,
+            tabla_visible_invesco=True,
+            suma_pesos_visibles=100.0,
+        )
+
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+        self.assertEqual(conciliada.loc[0, "Ticker"], "GOOGL")
+        self.assertEqual(conciliada.loc[1, "Ticker"], "GOOG")
+        self.assertEqual(conciliada.loc[3, "Tipo"], "Cash")
+        self.assertEqual(conciliada.loc[4, "Tipo"], "Collateral")
+        self.assertEqual(conciliada.loc[6, "Tipo"], "Synthetic Cash")
+        self.assertEqual(conciliada.loc[5, "Vencimiento"], "2027-03-19")
+        self.assertEqual(conciliada.loc[6, "Vencimiento"], "2027-03-19")
+        np.testing.assert_array_equal(
+            conciliada["Weight"].to_numpy(), visible["Weight"].to_numpy()
+        )
+
+        procesada = app.proc_qqq(conciliada, self.FECHA)
+        self.assertAlmostEqual(procesada["desconocido"], 0.0, places=8)
+        self.assertAlmostEqual(procesada["bruto"], 100.0, places=8)
+        self.assertAlmostEqual(procesada["ef"], 2.0, places=8)
+        self.assertAlmostEqual(procesada["w"]["__QQQ_COLATERALES"], 0.5, places=8)
+        self.assertAlmostEqual(procesada["w"]["__QQQ_FUTUROS"], 0.0, places=8)
+        self.assertAlmostEqual(procesada["w"]["GOOG"], 7.0, places=8)
+
+    def test_tabla_visible_rechaza_tipo_api_incompatible_con_categoria_especial(self):
+        visible = pd.DataFrame(
+            [["", "CASH COLLATERAL", "", 0.25]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        api = pd.DataFrame(
+            [["", "Cash Collateral", "Common Stock", 0.25]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        with self.assertRaisesRegex(RuntimeError, "tipo API incompatible"):
+            app.reconciliar_metadatos_qqq_visible(visible, api)
+
     def test_tabla_visible_rechaza_metadatos_api_ambiguos_o_incompatibles(self):
         visible = pd.DataFrame(
             [["", "Empresa 0", "", 50.0], ["", "Empresa 1", "", 50.0]],
