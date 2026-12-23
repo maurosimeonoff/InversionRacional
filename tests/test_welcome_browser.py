@@ -297,6 +297,81 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
         self.assertEqual(page.evaluate("performance.timeOrigin"), tiempo_origen_antes)
         self.assertTrue(page.locator("#p4").is_visible())
+        self.assertTrue(page.locator("#privadosTitle").inner_text().startswith("Privados"))
+        page.locator("#nav5").click()
+        self.assertEqual(page.locator("#brkFinTitle").inner_text(), "Resultados")
+        self.assertEqual(page.locator("#p5 .brk-fin-brand").inner_text(), "Berkshire Hathaway")
+
+    def test_encabezados_principales_homologados_en_14_y_22_pulgadas(self):
+        context, page = self.new_page(
+            freeze_auto=True, viewport={"width": 1280, "height": 680}
+        )
+        self.addCleanup(context.close)
+        self.enter_app(page)
+        pantallas = (
+            ("nav1", "p1", "#p1 .section-head h1", "cartera"),
+            ("nav2", "p2", "#p2 > .section-head h1", "comparativa"),
+            ("nav4", "p4", "#p4 .section-head h1", "privados"),
+            ("nav5", "p5", "#p5 .section-head h1", "resultados"),
+            ("nav6", "p6", "#p6 .section-head h1", "ganancias"),
+            ("nav8", "p8", "#p8 .section-head h1", "volatilidad"),
+        )
+        for width, height, etiqueta in ((1280, 680, "14 pulgadas"), (1920, 1080, "22 pulgadas")):
+            page.set_viewport_size({"width": width, "height": height})
+            medidas = []
+            for nav, panel, selector, nombre in pantallas:
+                page.locator(f"#{nav}").click()
+                titulo = page.locator(selector)
+                titulo.wait_for(state="visible", timeout=10000)
+                page.wait_for_timeout(120)
+                dato = page.evaluate("""(selector) => {
+                    const title=document.querySelector(selector);
+                    const head=title?.closest('.section-head');
+                    const sub=head?.querySelector(':scope > .sub');
+                    const r=title?.getBoundingClientRect();
+                    const h=head?.getBoundingClientRect();
+                    const css=title&&getComputedStyle(title);
+                    const sr=sub?.getBoundingClientRect();
+                    return {
+                        text:title?.textContent.trim(),
+                        fontSize:parseFloat(css?.fontSize||'0'),
+                        fontWeight:css?.fontWeight||'',
+                        left:r?.left,
+                        top:r?.top,
+                        right:r?.right,
+                        headerLeft:h?.left,
+                        headerTop:h?.top,
+                        headerRight:h?.right,
+                        subtitleFont:sub?parseFloat(getComputedStyle(sub).fontSize):0,
+                        subtitleRight:sr?.right,
+                        viewportWidth:document.documentElement.clientWidth,
+                        documentWidth:document.documentElement.scrollWidth,
+                        documentHeight:document.documentElement.scrollHeight,
+                        viewportHeight:document.documentElement.clientHeight
+                    };
+                }""", selector)
+                self.assertTrue(dato["text"], (nombre, dato))
+                self.assertGreater(dato["subtitleFont"], 0, (nombre, dato))
+                self.assertLess(dato["subtitleFont"], dato["fontSize"], (nombre, dato))
+                self.assertLessEqual(dato["right"], dato["viewportWidth"] + 1, (nombre, dato))
+                self.assertLessEqual(dato["documentWidth"], dato["viewportWidth"] + 1, (nombre, dato))
+                self.assertLessEqual(dato["documentHeight"], dato["viewportHeight"] + 1, (nombre, dato))
+                medidas.append((nombre, dato))
+                self.capture_visual(page, f"encabezados-{nombre}-{width}x{height}")
+
+            fuentes = {round(d["fontSize"], 2) for _, d in medidas}
+            pesos = {d["fontWeight"] for _, d in medidas}
+            lefts = [d["left"] for _, d in medidas]
+            tops = [d["top"] for _, d in medidas]
+            self.assertEqual(len(fuentes), 1, (etiqueta, medidas))
+            self.assertEqual(len(pesos), 1, (etiqueta, medidas))
+            self.assertLessEqual(max(lefts) - min(lefts), 1.0, (etiqueta, medidas))
+            self.assertLessEqual(max(tops) - min(tops), 1.0, (etiqueta, medidas))
+
+            resultado = dict(medidas)["resultados"]
+            self.assertEqual(resultado["text"], "Resultados", (etiqueta, medidas))
+            page.locator("#p5 .brk-fin-brand").wait_for(state="visible")
+            self.assertEqual(page.locator("#p5 .brk-fin-brand").inner_text(), "Berkshire Hathaway")
 
     def test_animacion_oraculo_permanece_visible_al_menos_1_8_segundos(self):
         context, page = self.new_page(freeze_auto=True)
