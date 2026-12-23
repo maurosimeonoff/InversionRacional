@@ -639,13 +639,46 @@ def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
 
 
 def _clave_empresa_qqq(valor, sufijos_legales=False):
-    clave = nk(valor)
+    # Invesco alterna "&" y "and" entre All Holdings y la API.
+    texto = re.sub(r"&amp;", "&", str(valor or ""), flags=re.I).replace("&", " and ")
+    clave = nk(texto)
     if sufijos_legales:
-        for sufijo in ("incorporated", "corporation", "limited", "company", "inc", "corp", "ltd", "plc"):
+        # La API puede añadir la clase de instrumento al nombre del emisor.
+        for sufijo in (
+            "commonstock", "capitalstock", "ordinaryshares", "commonshares",
+            "incorporated", "corporation", "limited", "company", "inc", "corp", "ltd", "plc",
+        ):
             if clave.endswith(sufijo) and len(clave) - len(sufijo) >= 4:
                 clave = clave[:-len(sufijo)]
                 break
     return clave
+
+
+def _tipo_especial_qqq_por_nombre(nombre):
+    """Clasificación determinista de rótulos explícitos de efectivo/derivados."""
+    clave = _clave_empresa_qqq(nombre)
+    if clave == "cashandequivalents":
+        return "Cash"
+    if clave == "cashcollateral":
+        return "Collateral"
+    if clave.startswith("contrafuture"):
+        return "Synthetic Cash"
+    return ""
+
+
+def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api):
+    if not tipo_api:
+        return True
+    tipo = nk(tipo_api)
+    if tipo_especial == "Cash":
+        return tipo in {
+            "cash", "cashequivalent", "cashequivalents", "cashandequivalents", "currency",
+        }
+    if tipo_especial == "Collateral":
+        return "collateral" in tipo
+    if tipo_especial == "Synthetic Cash":
+        return "syntheticcash" in tipo or "future" in tipo
+    return False
 
 
 def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
@@ -756,7 +789,32 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             salida.at[indice, "Ticker"] = ticker_api
         if not tipo_visible:
             salida.at[indice, "Tipo"] = tipo_api
-        if (not salida.at[indice, "Ticker"]) or (not salida.at[indice, "Tipo"]):
+        # El vencimiento permite conciliar cada contra-futuro negativo con
+        # exactamente un futuro positivo del mismo contrato.
+        if "Vencimiento" in api.columns:
+            if "Vencimiento" not in salida.columns:
+                salida["Vencimiento"] = ""
+            vencimiento_api = origen.get("Vencimiento")
+            if pd.notna(vencimiento_api):
+                salida.at[indice, "Vencimiento"] = vencimiento_api
+
+        # Las posiciones especiales no son acciones negociables; su categoría
+        # se deduce solo de un rótulo inequívoco y sigue conciliándose 1:1 por nombre/peso.
+        tipo_especial = _tipo_especial_qqq_por_nombre(nombre)
+        if tipo_especial:
+            tipo_referencia = tipo_api or tipo_visible
+            if not _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_referencia):
+                faltantes.append(
+                    f"{nombre}: tipo API incompatible con la categoría explícita "
+                    f"({tipo_referencia or 'vacío'} ≠ {tipo_especial})"
+                )
+                continue
+            # La etiqueta oficial define la categoría económica normalizada.
+            salida.at[indice, "Tipo"] = tipo_especial
+
+        ticker_final = str(salida.at[indice, "Ticker"] or "").strip()
+        tipo_final = str(salida.at[indice, "Tipo"] or "").strip()
+        if not tipo_final or (not ticker_final and not tipo_especial):
             faltantes.append(f"{nombre}: la API no aporta ticker y tipo completos")
             continue
         usados.add(indice_api)

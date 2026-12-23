@@ -130,6 +130,8 @@ jobs:
                   "test_tabla_visible_qqq_rechaza_exceso_superior_al_redondeo",
                   "test_qqq_completa_metadatos_con_csv_oficial_del_mismo_corte_si_api_no_concilia",
                   "test_qqq_no_completa_metadatos_con_csv_de_otro_corte",
+                  "test_tabla_visible_normaliza_clases_y_clasifica_posiciones_especiales",
+                  "test_tabla_visible_rechaza_tipo_api_incompatible_con_categoria_especial",
                   "test_qqq_acepta_tabla_visible_completa_sin_dependencia_de_api_coincidente",
                   "test_qqq_usa_chrome_para_confirmar_fecha_si_playwright_no_expone_fecha_visible",
                   "test_qqq_no_sustituye_fecha_web_ausente_por_fecha_api",
