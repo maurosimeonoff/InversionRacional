@@ -5401,7 +5401,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 .screen-help-close:hover{background:#A100FF;border-color:#C58AFF}
 .screen-help-grid{
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,max-content);
- gap:clamp(6px,.7vh,9px);align-content:start;
+ gap:clamp(5px,.65vh,8px);align-content:start;
  flex:1 1 auto;min-height:0;padding-top:clamp(8px,1vh,12px);overflow:visible;
 }
 .screen-help-card{
