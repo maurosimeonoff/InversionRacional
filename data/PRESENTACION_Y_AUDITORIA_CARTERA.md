@@ -31,3 +31,9 @@ Los controles permiten definir el número de posiciones o el porcentaje de cober
 ## Presentación
 
 En pantallas de escritorio, Consolidado ocupa aproximadamente un tercio del ancho disponible y Ponderación los dos tercios restantes. El anillo inicial usa una geometría ampliada y centrada, sin reducir el margen necesario para las etiquetas. En ventanas estrechas, los paneles se apilan para evitar comprimir las etiquetas y los controles. La retícula transversal utiliza 12 px (aproximadamente 3 mm a escala CSS 1x) entre componentes independientes y como relleno interior; los elementos de un mismo grupo compacto pueden acercarse sin romper esa separación entre módulos. Los cálculos conservan la precisión original; los porcentajes de los anillos se redondean al entero más cercano y los valores de barras y acumulados mantienen un decimal.
+
+## Legibilidad y ajuste de controles
+
+El texto de cada rectángulo de Consolidado selecciona automáticamente entre blanco y oscuro según cuál ofrece mayor contraste relativo frente al color de fondo. Las etiquetas se muestran con tipografía de 15 px y se ocultan cuando el espacio disponible no permite conservar un mínimo legible de 12 px. Esta regla se aplica a los niveles Sector, Industria y Empresas; no altera los pesos ni la clasificación de las posiciones.
+
+En Ponderación, el encabezado, las descripciones y los controles de Posiciones y Cobertura usan una jerarquía tipográfica reforzada. Ambos deslizadores conservan una reserva interior respecto del borde derecho del panel. Al cambiar entre Global, Sector, Industria y Empresas, la proporción de los paneles Consolidado y Ponderación permanece constante: aproximadamente un tercio y dos tercios, respectivamente. En ventanas estrechas, los paneles se apilan.
