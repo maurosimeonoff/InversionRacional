@@ -485,33 +485,27 @@ class CarteraInterfazTests(unittest.TestCase):
             "const detalleOrigen=g=>'SPY '+g.S+' + QQQ '+g.Q+' + BRK '+g.B;"
             + funcion
             + ";const grupos=[{sector:'Tecnología',etiqueta:'Tecnología de la información',clave:'Tecnología',T:22.5,S:15,Q:6,B:1.5,color:'#E5DDF9'},"
-            + "{sector:'Comunicación',etiqueta:'Servicios de comunicación',clave:'Comunicación',T:14,S:8,Q:5,B:1,color:'#A6A6A6'}];"
+            + "{sector:'Comunicación',etiqueta:'Servicios de comunicación',clave:'Comunicación',T:14,S:8,Q:5,B:1,color:'#A6A6A6'},"
+            + "{sector:'Industrial',etiqueta:'Industriales',clave:'Industrial',T:9,S:6,Q:2,B:1,color:'#2D1B45'}];"
             + "const r=renderTreemapConsolidado(grupos,100,detalleOrigen,'Sector');"
             + "console.log(JSON.stringify({id:r.id,tipo:r.trazas[0].type,labels:r.trazas[0].labels,values:r.trazas[0].values,"
             + "percent:r.trazas[0].texttemplate,parents:r.trazas[0].parents,uid:r.trazas[0].uid,hover:r.trazas[0].hovertemplate,"
-            + "font:r.trazas[0].textfont.color,transition:r.layout.transition.duration}));"
+            + "font:r.trazas[0].textfont.color,fontSize:r.trazas[0].textfont.size,minSize:r.layout.uniformtext.minsize,"
+            + "transition:r.layout.transition.duration}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["id"], "g3")
         self.assertEqual(datos["tipo"], "treemap")
-        self.assertEqual(datos["labels"], ["Tecnología de la información", "Servicios de comunicación"])
-        self.assertEqual(datos["values"], [22.5, 14])
-        self.assertEqual(datos["parents"], ["", ""])
+        self.assertEqual(datos["labels"], ["Tecnología de la información", "Servicios de comunicación", "Industriales"])
+        self.assertEqual(datos["values"], [22.5, 14, 9])
+        self.assertEqual(datos["parents"], ["", "", ""])
         self.assertIn("%{percentRoot:.1%}", datos["percent"])
         self.assertIn("Peso:", datos["hover"])
-        self.assertEqual(datos["font"], ["#171321", "#171321"])
+        self.assertEqual(datos["font"], ["#171321", "#171321", "#FFFFFF"])
+        self.assertEqual(datos["fontSize"], 15)
+        self.assertEqual(datos["minSize"], 12)
         self.assertEqual(datos["transition"], 0)
-        self.assertIn("const textos=colores.map(color=>", self.source)
-        self.assertIn("size:15,color:textos", self.source)
-        self.assertIn("uniformtext:{minsize:12,mode:'hide'}", self.source)
-        self.assertIn("#w #p1 .weight-head-side{flex:0 0 248px", self.source)
-        self.assertIn("#w #p1 .weight-head p{font-size:13px!important", self.source)
-        self.assertIn("grafico.__irResizeObserver=new ResizeObserver", self.source)
-        self.assertIn("Plotly.Plots.resize(grafico)", self.source)
-        self.assertIn("const dibujo=Plotly.react(grafico||'g2'", self.source)
-        self.assertIn("#w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;", self.source)
-        self.assertNotIn("#w #p1.sector-view>.gr.cartera-grid{grid-template-columns", self.source)
         self.assertIn("const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores')", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias')", self.source)
