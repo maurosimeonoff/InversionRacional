@@ -5401,7 +5401,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 .screen-help-close:hover{background:#A100FF;border-color:#C58AFF}
 .screen-help-grid{
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,max-content);
- gap:clamp(6px,.7vh,9px);align-content:start;
+ gap:clamp(5px,.65vh,8px);align-content:start;
  flex:1 1 auto;min-height:0;padding-top:clamp(8px,1vh,12px);overflow:visible;
 }
 .screen-help-card{
@@ -5733,6 +5733,34 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w .weight-head-side{flex-basis:194px;width:194px}
   #w .positions-control,#w .weight-head-side .coverage-control{grid-template-columns:72px 50px minmax(42px,1fr);gap:4px}
   #w .positions-control input[type=number],#w .weight-head-side .coverage-control input[type=number]{width:50px;min-width:50px;height:25px}
+}
+/* Cartera: tipografía legible y controles contenidos en el panel. */
+#w #p1 .weight-head{gap:12px;align-items:center}
+#w #p1 .weight-head h3{font-size:18px!important;line-height:1.2}
+#w #p1 .weight-head p{font-size:13px!important;line-height:1.35}
+#w #p1 .weight-head-side{flex:0 0 248px;width:248px;max-width:calc(100% - 16px);margin-right:16px;box-sizing:border-box}
+#w #p1 .positions-control,#w #p1 .weight-head-side .coverage-control{
+  grid-template-columns:78px 50px minmax(55px,1fr)!important;
+  gap:6px!important;width:100%;min-width:0;box-sizing:border-box
+}
+#w #p1 .positions-control label,#w #p1 .weight-head-side .coverage-control label{
+  font-size:12px!important;color:#E8E0F0!important;font-weight:700!important
+}
+#w #p1 .positions-control,#w #p1 .weight-head-side .coverage-control{
+  padding-right:10px!important;box-sizing:border-box!important
+}
+#w #p1 .weight-head input[type=number]{
+  width:50px!important;min-width:50px!important;height:29px!important;
+  font-size:14px!important;padding:3px!important
+}
+#w #p1 .positions-control input[type=range],#w #p1 .weight-head-side .coverage-control input[type=range]{
+  min-width:0!important;width:calc(100% - 10px)!important;
+  justify-self:start!important;height:16px!important
+}
+@media(max-width:760px){
+  #w #p1 .weight-head{flex-wrap:wrap;align-items:flex-start}
+  #w #p1 .weight-head-side{flex:1 1 100%;width:100%;max-width:100%}
+  #w #p1 .weight-head>div:first-child{flex:1 1 100%}
 }
 
 /* Comparativa: reglas finales unificadas para lectura y ajuste de pantalla. */
@@ -6126,7 +6154,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p1 .consolidado-tab[aria-pressed="true"]{border-color:#C58AFF;background:#39234B;color:#FFFFFF}
 #w #p1 .consolidado-tab:focus-visible{outline:2px solid #BE82FF;outline-offset:2px}
 #w #p1 .cartera-grid #g2,#w #p1 .cartera-grid #g3{flex:1 1 0!important;width:100%;height:0!important;min-height:0!important;min-width:0;max-width:100%;overflow:hidden}
-#w #p1.sector-view>.gr.cartera-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}
+/* Mantener idéntica proporción de paneles en Global, Sector e Industria. */
+
 @media(min-width:761px) and (max-width:980px){#w #p1 .consolidado-tab{padding:4px 4px;font-size:9.5px}#w #p1 .consolidado-tabs{gap:3px}}
 @media(max-width:760px){#w #p1>.gr.cartera-grid{grid-template-columns:1fr!important;height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow:auto}#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{min-height:320px}}
 /* Berkshire · lenguaje visual App Economy Insights adaptado a la identidad ACN. */
@@ -6530,7 +6559,7 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
-    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> al ingresar desde la bienvenida, Global muestra el anillo de SPY, QQQ y BRK ampliado; luego de 7 segundos pasa automáticamente a Sector si no elegiste otra vista. Los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo.</li></ul>',
+    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> al ingresar desde la bienvenida, Global muestra el anillo de SPY, QQQ y BRK ampliado; luego de 7 segundos pasa automáticamente a Sector si no elegiste otra vista. Los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo. Contraste automático; etiquetas pequeñas ocultas.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
@@ -7048,7 +7077,20 @@ function renderBarrasPonderacion(visibles,scopeTotal){
   const marcasEje=[0,25,50,75,100].filter(v=>v<=limiteEje);
   const bargap=cantidad>400?0.015:cantidad>200?0.035:cantidad>80?0.075:cantidad>35?0.13:0.24;
   const fuenteEje=cantidad>80?10:11;
-  Plotly.react('g2',trazas,Object.assign({},L0,{
+  const grafico=$('g2');
+  // Ponderación puede cambiar de ancho al cambiar la vista o el tamaño del viewport.
+  // Plotly.react no recalcula siempre el ancho tras esos cambios: observar el contenedor.
+  if(grafico&&!grafico.__irResizeObserver&&typeof ResizeObserver!=='undefined'){
+    grafico.__irResizeObserver=new ResizeObserver(()=>{
+      requestAnimationFrame(()=>{
+        if(grafico.data&&grafico._fullLayout){
+          try{Plotly.Plots.resize(grafico)}catch(error){}
+        }
+      });
+    });
+    grafico.__irResizeObserver.observe(grafico);
+  }
+  const dibujo=Plotly.react(grafico||'g2',trazas,Object.assign({},L0,{
     transition:{duration:140},barmode:'stack',bargap,
     margin:{l:34,r:54,t:14,b:cantidad>80?84:74},
     xaxis:{
@@ -7068,6 +7110,13 @@ function renderBarrasPonderacion(visibles,scopeTotal){
       title:{text:'Cobertura acumulada',font:{size:13,color:'#D7B8FF'}}
     }
   }),cfg);
+  if(dibujo&&typeof dibujo.then==='function')dibujo.then(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(grafico&&grafico.data&&grafico._fullLayout){
+        try{Plotly.Plots.resize(grafico)}catch(error){}
+      }
+    }));
+  });
   conectarHover('g2','bar');
   conectarEnlacesPonderacion(visibles);
 }
@@ -7145,17 +7194,27 @@ function renderTreemapConsolidado(grupos,total,detalleOrigen,etiquetaNivel='Sect
   const valores=grupos.map(g=>Math.max(0,Number(g.T)||0));
   const custom=grupos.map(g=>[String(g.clave||g.sector),detalleOrigen(g),String(g.clave||g.sector)]);
   const colores=grupos.map(g=>g.color||col(g.sector));
+  // Elegir texto por contraste WCAG: evita blanco sobre grises y pasteles claros.
+  const textos=colores.map(color=>{
+    const m=String(color).match(/^#([0-9a-f]{6})$/i);
+    if(!m)return '#171321';
+    const rgb=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255)
+      .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    const lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+    const contraste=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    return contraste(lum,0.005)<contraste(lum,1)?'#FFFFFF':'#171321';
+  });
   const traza={type:'treemap',uid:'cartera-'+etiquetaNivel.toLowerCase(),
     domain:{x:[0,1],y:[0,1]},labels:etiquetas,
     parents:etiquetas.map(()=>''),values:valores,customdata:custom,branchvalues:'total',sort:true,
     tiling:{packing:'squarify',pad:3,squarifyratio:1.15},
     marker:{colors:colores,line:{color:'#171321',width:1.5}},
     texttemplate:'<b>%{label}</b><br>%{percentRoot:.1%}',
-    textfont:{family:'Inter, sans-serif',size:13,color:'#F5F0FA'},
+    textfont:{family:'Inter, sans-serif',size:15,color:textos},
     hovertemplate:'<b>%{label}</b><br>Peso: %{percentRoot:.2%}<br>%{customdata[1]}<extra></extra>',
     pathbar:{visible:false},root:{color:'rgba(0,0,0,0)'},maxdepth:1};
   return dibujarConsolidado([traza],Object.assign({},L0,{margin:{l:8,r:8,t:8,b:8},
-    transition:{duration:0},uniformtext:{minsize:10,mode:'hide'},uirevision:'cartera-areas-'+etiquetaNivel}));
+    transition:{duration:0},uniformtext:{minsize:12,mode:'hide'},uirevision:'cartera-areas-'+etiquetaNivel}));
 }
 
 function render(){
