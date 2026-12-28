@@ -61,3 +61,6 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 
 ### 6. Ayuda y fechas efectivas de SPY/QQQ
 - [ ] **Auditar fecha y antigüedad publicadas.** SPY debe usar la fecha de composición de State Street y QQQ el effectiveDate de Invesco. Verificar coincidencia exacta entre origen, metadatos del payload, Fuentes y Ayuda; calcular días calendario desde cada fecha por separado, sin sustituirlas por fecha de precios, consulta o actualización general. No exigir que ambas composiciones tengan la misma fecha.
+
+### 7. Cartera: distribución por sectores, privados y efectivo
+- [ ] **Reemplazar la clasificación «13 sectores · distribución de la cartera».** El desglose debe mostrar los 11 sectores GICS —o únicamente los que correspondan según las posiciones efectivas de la cartera— y, por separado, dos categorías que no son sectores: **Privados**, con las 67 compañías privadas de Berkshire Hathaway, y **Efectivo**, con el efectivo consolidado y sus equivalentes. No presentar Privados ni Efectivo como sectores ni forzar una clasificación de 13 sectores. Mantener las ponderaciones consolidadas sobre el total de la cartera.
