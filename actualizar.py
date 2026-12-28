@@ -23,7 +23,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias netas de hasta 1% quedan como control interno y nunca como posición visible en Ponderación; "Privados" =
 #           valor implícito de mercado: capitalización − posiciones públicas − efectivo neto; la deuda no se resta dos veces; futuros y colaterales de QQQ no son efectivo.
-# Datos:    SPY y BRK no usan valores estáticos. QQQ puede conservar la última captura oficial validada solo si tiene hasta dos ruedas de antigüedad; se informa el fallo y se reintenta.
+# Datos:    SPY y BRK no usan valores estáticos. La antigüedad de una fuente no invalida datos estructuralmente válidos; se conservan la fecha efectiva y los controles de integridad.
 #           SPY: rutas regionales oficiales de State Street; se elige la fecha efectiva más reciente. QQQ: API, All Holdings y CSV de Invesco se comparan;; BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
@@ -510,7 +510,7 @@ def spy_bytes():
                 return None, f"{nombre}: HTTP {respuesta.status_code} o archivo inválido"
             datos = proc_spy(respuesta.content)
             fecha = datos["fecha"]
-            validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=1)
+            validar_vigencia_holdings(fecha, f"SPY · {nombre}")
             bruto = validar_cierre_spy(datos, f"SPY · {nombre}")
             return (fecha, respuesta.content, nombre, bruto), None
         except Exception as exc:
@@ -1522,7 +1522,7 @@ async def qqq_total(nav, loop):
             continue
         try:
             tabla, fecha = respuesta
-            validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=2)
+            validar_vigencia_holdings(fecha, f"QQQ · {nombre}")
             if nombre == "All Holdings · web oficial" and tabla is None:
                 fechas_web.append(fecha)
                 continue
@@ -1619,7 +1619,7 @@ async def qqq_total(nav, loop):
     if fecha_objetivo is None:
         try:
             tabla_chrome, fecha_chrome = await loop.run_in_executor(None, qqq_selenium)
-            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo", max_sesiones=2)
+            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo")
             fecha_objetivo = fecha_chrome
             validos.append((fecha_chrome, tabla_chrome, "Chrome · respaldo con fecha visible"))
         except Exception as exc:
@@ -1644,7 +1644,7 @@ async def qqq_total(nav, loop):
     if not coincidentes and tabla_chrome is None:
         try:
             tabla_chrome, fecha_chrome = await loop.run_in_executor(None, qqq_selenium)
-            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo", max_sesiones=2)
+            validar_vigencia_holdings(fecha_chrome, "QQQ · Chrome de respaldo")
             if fecha_chrome == fecha_objetivo:
                 coincidentes.append((fecha_chrome, tabla_chrome, "Chrome · respaldo con fecha coincidente"))
             else:
@@ -3821,8 +3821,8 @@ def ult_cierre():
             continue
         return d.strftime("%Y-%m-%d")
 
-def validar_vigencia_holdings(fecha, fuente, max_sesiones=2):
-    """Admite hasta dos ruedas de desfase cuando no hay otra publicación oficial más nueva."""
+def validar_vigencia_holdings(fecha, fuente):
+    """Valida la fecha efectiva; la antigüedad se informa, pero nunca invalida por sí sola."""
     try:
         dato = datetime.strptime(str(fecha), "%Y-%m-%d").date()
         referencia = datetime.strptime(ult_cierre(), "%Y-%m-%d").date()
@@ -3839,11 +3839,7 @@ def validar_vigencia_holdings(fecha, fuente, max_sesiones=2):
         if cursor.weekday() < 5 and cursor not in feriados_bursatiles_eeuu(cursor.year):
             sesiones += 1
         cursor += timedelta(days=1)
-    if sesiones > max_sesiones:
-        raise RuntimeError(
-            f"{fuente}: posiciones al {dato:%d/%m/%Y}, {sesiones} ruedas detrás del último cierre "
-            f"({referencia:%d/%m/%Y}); se rechaza la captura vieja y se conserva la última publicación válida."
-        )
+    # Se devuelve la antigüedad en ruedas para diagnóstico; no existe un máximo de vigencia.
     return sesiones
 
 def ant(dato, umbral=None):
@@ -6726,7 +6722,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente. **Efectivo y derivados:** colaterales, efectivo sintético y dividendos con peso no nulo integran Efectivo. Los futuros netean con signo; «Contra Future» marca la pata negativa. «Index Future» prevalece sobre Tipo = Currency solo para índices, no para divisas. La API del mismo corte debe conciliar cada fila 1:1 y por peso; se rechazan otros negativos y netos negativos.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -6761,7 +6757,7 @@ const AYUDA_PANTALLAS={
     bajada:'Compara el retorno total neto futuro del S&amp;P 500 según el nivel histórico del VIX y permite separar regímenes de volatilidad con un umbral dinámico.',
     para:'<ul><li>El umbral se inicia en el último cierre VIX de Cboe y se puede modificar con el campo numérico o el deslizador. El botón <b>VIX actual</b> queda activo mientras el umbral coincide con el último cierre redondeado; al cambiarlo, se desactiva.</li><li>La frecuencia se calcula sobre las fechas con cierre VIX y precio del S&amp;P 500 coincidentes. La clasificación se presenta como <b>Mayor o igual al umbral</b> y <b>Menor al umbral</b>.</li></ul>',
     lectura:'<ul><li><b>Tabla única:</b> distribuye cada observación coincidente en cinco bloques excluyentes: VIX hasta 20, superior a 20 y hasta 30, superior a 30 y hasta 40, superior a 40 y hasta 50 y superior a 50. Muestra casos, participación y porcentaje acumulado de la muestra. Los retornos de cada bloque se expresan como diferencia respecto de la media histórica del mismo horizonte; cada celda informa su cantidad de retornos completos.</li><li>Las filas de estrés ≥20, ≥30, ≥40 y ≥50 son acumulativas y se calculan sobre las mismas observaciones, sin duplicarlas en los bloques. Las condiciones Mayor/Menor conservan el umbral editable y el estado VIX actual; el gráfico compara los cinco bloques. Los horizontes incluyen 1 día, 1 semana, 1 mes, 3 meses, 6 meses y 1, 2, 3, 4, 5 y 10 años, todos medidos en ruedas de mercado. La columna elegida se resalta.</li></ul>',
-    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX. En el payload auditado hay 9,342 cierres VIX y 9,307 fechas coincidentes con precios diarios del S&amp;P 500. Las 35 fechas VIX sin precio coincidente se excluyen de la muestra común; la frecuencia, los cinco bloques y los retornos usan las mismas 9,307 observaciones.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de retornos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal.</li></ul>'
+    premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX. En el payload auditado hay 9,342 cierres VIX y 9,307 fechas coincidentes con precios diarios del S&amp;P 500. Las 35 fechas VIX sin precio coincidente se excluyen de la muestra común; la frecuencia, los cinco bloques y los retornos usan las mismas 9,307 observaciones.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de retornos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal. La antigüedad del histórico VIX no lo invalida por cantidad de ruedas; se conserva su fecha efectiva y solo se rechazan fechas inválidas o futuras e históricos incompletos o inconsistentes.</li></ul>'
   }
 };
 const ayudaEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -13274,7 +13270,7 @@ def construir_desde_cache():
     return renderizar_payload(payload, guardar_publico=True)
 
 def qqq_desde_cache(payload, error=""):
-    """Usa la última captura QQQ ya publicada solo ante fallo y con hasta dos ruedas de antigüedad."""
+    """Reconstruye la última captura QQQ validada sin límite de antigüedad."""
     if not isinstance(payload, dict):
         raise RuntimeError(f"QQQ no se pudo actualizar y no hay una publicación previa utilizable: {error}")
     datos = payload.get("D", {})
@@ -13303,7 +13299,7 @@ def qqq_desde_cache(payload, error=""):
     if not fecha_html:
         raise RuntimeError("QQQ no se pudo actualizar y el caché no conserva una fecha efectiva verificable.")
     fecha = datetime.strptime(fecha_html.group(1), "%d/%m/%y").strftime("%Y-%m-%d")
-    validar_vigencia_holdings(fecha, "QQQ · última captura oficial validada", max_sesiones=2)
+    validar_vigencia_holdings(fecha, "QQQ · última captura oficial validada")
     w = pd.Series(pesos, index=tickers, dtype=float)
     w = w[w > 0].copy()
     if w.empty:
@@ -13348,7 +13344,7 @@ def validar_historico_volatilidad(vol):
         if not math.isfinite(valor) or valor <= 0:
             raise RuntimeError("Histórico VIX contiene valores no positivos o no finitos.")
     resumen = {"vix": {"n": len(filas), "desde": fechas[0], "hasta": fechas[-1]}}
-    validar_vigencia_holdings(resumen["vix"]["hasta"], "VIX · Cboe", max_sesiones=2)
+    validar_vigencia_holdings(resumen["vix"]["hasta"], "VIX · Cboe")
     return resumen
 
 
@@ -13389,7 +13385,7 @@ async def construir():
     tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
     # SPY y QQQ se validan por separado contra su última fecha oficial disponible.
     # Ninguno reutiliza caché atrasado ni toma la fecha del otro fondo como referencia.
-    validar_vigencia_holdings(S["fecha"], "SPY · State Street", max_sesiones=1)
+    validar_vigencia_holdings(S["fecha"], "SPY · State Street")
     cotizaciones_japon = await tarea_cotizaciones_japon
     B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
