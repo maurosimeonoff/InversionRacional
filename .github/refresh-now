@@ -1,7 +1,9 @@
-Refresco excepcional 23/12/2026 — ejecutar después de integrar PR #128 (ae60739).
+Refresco excepcional 28/12/2026 — ejecutar al integrar este cambio en main.
 
-QQQ: leer la tabla oficial All Holdings de Invesco, exigir fecha visible y conciliación 1:1 de las 105 filas del corte vigente. Normalizar nombres/clases de Alphabet; clasificar efectivo, colateral y contra-futuros solo por rótulos explícitos; validar tipos API compatibles y parear futuros/contra-futuros por vencimiento, signo y magnitud. Conservar exactamente los pesos publicados: no reescalar, no descartar filas y no mezclar fechas. Si no hay corte completo y conciliable, conservar la caché validada y registrar el bloqueo.
+QQQ: capturar la tabla oficial All QQQ holdings del corte vigente. Exigir 105 posiciones completas, identificadores por fila y pesos originales; conciliar 1:1 sin mezclar fechas, descartar filas ni reescalar. La API o CSV solo completan metadatos si corresponden exactamente al corte de la tabla. Normalizar las clases de Alphabet y validar tipos de activos, colaterales y futuros/contra-futuros. Si falta un identificador o hay una discrepancia no explicada, rechazar el paquete y conservar el último payload validado.
 
-RSP: verificar que el payload incluya PX.a.RSP con historial real descargado, PX.m.RSP.n = Invesco S&P 500 Equal Weight ETF y s coherente con la primera rueda disponible. Los arrays v, c, d y cg deben tener igual longitud y alinearse con PX.f desde s; no completar fechas anteriores al inicio real.
+SPY: elegir la captura Daily oficial más reciente y conciliarla con Fund Top Holdings del mismo corte. Mantener intactos los controles de composición, vigencia y suma de pesos.
 
-SPY y BRK: conservar todos los controles actuales de vigencia, integridad y conciliación. No publicar si falla cualquier validación. Al terminar, verificar el payload generado, las fechas efectivas por fuente y la publicación de GitHub Pages. No declarar éxito por una captura antigua ni por el mero éxito del workflow.
+RSP: comprobar que el payload incluya PX.a.RSP con historial real descargado, PX.m.RSP.n = Invesco S&P 500 Equal Weight ETF y s coherente con la primera rueda disponible. Los arrays v, c, d y cg deben tener igual longitud y alinearse con PX.f desde s; no completar fechas anteriores al inicio real.
+
+BRK, tasas, Ganancias y demás fuentes: conservar los controles de vigencia, integridad y conciliación. No publicar si falla cualquier validación. Al terminar, verificar el payload generado, las fechas efectivas por fuente y la publicación de GitHub Pages; no declarar éxito por una captura antigua ni por el mero éxito del workflow.
