@@ -1395,8 +1395,8 @@ class ProcesamientoSpyTests(unittest.TestCase):
             out = app.proc_spy(b"fixture")
 
         self.assertAlmostEqual(out["w"]["AAPL"], 99)
-        self.assertAlmostEqual(out["w"]["__SPY_DIVIDENDOS_PENDIENTES"], 1)
-        self.assertEqual(out["ef"], 0)
+        self.assertNotIn("__SPY_DIVIDENDOS_PENDIENTES", out["w"].index)
+        self.assertEqual(out["ef"], 1)
         self.assertAlmostEqual(out["bruto"], 100)
         self.assertAlmostEqual(out["peso_sin_tna_derivado"], 1)
 
@@ -1721,7 +1721,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         procesada = app.proc_qqq(conciliada, self.FECHA)
         self.assertAlmostEqual(procesada["bruto"], 100.0005, places=8)
         self.assertAlmostEqual(procesada["desconocido"], 0.0, places=8)
-        self.assertAlmostEqual(procesada["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], 0.001, places=8)
+        self.assertNotIn("__QQQ_DIVIDENDOS_PENDIENTES", procesada["w"].index)
+        self.assertAlmostEqual(procesada["ef"], 0.001, places=8)
 
     def test_qqq_api_rechaza_adicionales_no_dividendos_o_no_subcentésimas(self):
         visible = pd.DataFrame(
@@ -1800,8 +1801,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertAlmostEqual(tabla["Weight"].sum(), 100)
         residual = 100 - 50 * 1.960784
         self.assertAlmostEqual(tabla.attrs["peso_sin_tna_derivado"], residual)
-        self.assertAlmostEqual(procesado["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], residual)
-        self.assertAlmostEqual(procesado["ef"], 0)
+        self.assertNotIn("__QQQ_DIVIDENDOS_PENDIENTES", procesado["w"].index)
+        self.assertAlmostEqual(procesado["ef"], residual)
         self.assertEqual(procesado["desconocido"], 0)
         self.assertAlmostEqual(procesado["bruto"], 100)
 
