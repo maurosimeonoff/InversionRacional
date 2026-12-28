@@ -43,7 +43,7 @@ En Ponderación, el encabezado, las descripciones y los controles de Posiciones 
 
 ## Efectivo y derivados
 
-En SPY y QQQ, Cash Collateral, Currency Collateral y Synthetic Cash se integran en la exposición de efectivo, incluso cuando el proveedor no informa un ticker. Los dividendos pendientes con peso positivo también son efectivo retenido y se suman a Efectivo; los que no tienen peso positivo permanecen identificados como pendientes.
+En SPY y QQQ, Cash Collateral, Currency Collateral y Synthetic Cash se integran en la exposición de efectivo, incluso cuando el proveedor no informa un ticker. Los dividendos pendientes con peso distinto de cero también son efectivo retenido y se suman con su signo a Efectivo; los que tienen peso cero o no informado permanecen identificados como pendientes.
 
 Los futuros y contra-futuros se acumulan mediante suma directa de sus ponderaciones con signo. Un peso negativo solo se admite cuando el rótulo identifica explícitamente un CONTRA FUTURE, existe al menos un futuro positivo y el neto agregado de futuros no resulta negativo. No se exige coincidencia textual del mes contractual ni de un campo de vencimiento estructurado.
 
