@@ -234,9 +234,16 @@ def _es_efectivo_sin_peso(fila):
     ticker = str(fila.get("Ticker", "") or "").strip().upper()
     nombre = str(fila.get("Empresa", fila.get("Name", "")) or "").replace("&amp;", "&").strip().upper()
     tipo = str(fila.get("Tipo", "") or "").strip().lower()
-    if re.fullmatch(r"(?:U\.?S\.?\s+)?DOLLARS?|USD|CASH|CASH\s*(?:AND|&)\s*EQUIVALENTS", nombre):
+    if re.fullmatch(
+        r"(?:U\.?S\.?\s+)?DOLLARS?|USD|CASH|CASH\s*(?:AND|&)\s*EQUIVALENTS|"
+        r"(?:CASH|CURRENCY)\s+COLLATERAL|SYNTHETIC\s+CASH",
+        nombre,
+    ):
         return True
-    return ticker in EFEC and tipo in ("cash", "cash equivalent", "cash equivalents", "cash and equivalents")
+    return ticker in EFEC and tipo in (
+        "cash", "cash equivalent", "cash equivalents", "cash and equivalents",
+        "cash collateral", "synthetic cash",
+    )
 
 def _es_pendiente_dividendos(fila):
     nombre = str(fila.get("Empresa", fila.get("Name", "")) or "").replace("&amp;", "&").strip().upper()
@@ -714,7 +721,7 @@ def _tipo_especial_qqq_por_nombre(nombre, tipo=""):
     clave = _clave_empresa_qqq(nombre)
     if clave == "cashandequivalents":
         return "Cash"
-    if clave.startswith(("cashcollateral", "syntheticcash")):
+    if clave.startswith(("cashcollateral", "currencycollateral", "syntheticcash")):
         return "Cash"
     if clave.startswith("contrafuture"):
         return "Synthetic Cash"
@@ -730,7 +737,7 @@ def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api):
     if tipo_especial == "Cash":
         return tipo in {
             "cash", "cashequivalent", "cashequivalents", "cashandequivalents",
-            "currency", "collateral", "cashcollateral", "syntheticcash",
+            "currency", "collateral", "cashcollateral", "currencycollateral", "syntheticcash",
         }
     if tipo_especial == "Index Future":
         return "future" in tipo
@@ -2692,7 +2699,7 @@ def proc_spy(b):
                 f"({neto_futuros:+.8f}%); no se puede representar en la cartera larga."
             )
     efectivo_auxiliar = nombre.str.match(
-        r"^(?:CASH\s+COLLATERAL|SYNTHETIC\s+CASH)\b", na=False
+        r"^(?:(?:CASH|CURRENCY)\s+COLLATERAL|SYNTHETIC\s+CASH)\b", na=False
     )
     cash = (
         nombre.isin(("US DOLLAR", "USD", "CASH", "CASH & EQUIVALENTS"))
@@ -2802,7 +2809,8 @@ def proc_qqq(df, fecha):
         | (nombre.str.contains(r"\bfutures?\b", regex=True, na=False) & ~tipo.eq("currency"))
     ) & ~contra_futuro
     efectivo_nombre = nombre.str.match(
-        r"^(?:(?:U\.?S\.?\s+)?DOLLARS?|CASH(?:\s*(?:AND|&)\s*EQUIVALENTS)?|USD|CASH\s+COLLATERAL|SYNTHETIC\s+CASH)$"
+        r"^(?:(?:U\.?S\.?\s+)?DOLLARS?|CASH(?:\s*(?:AND|&)\s*EQUIVALENTS)?|USD|"
+        r"(?:CASH|CURRENCY)\s+COLLATERAL|SYNTHETIC\s+CASH)$"
     )
     efectivo_tipo = tipo.isin((
         "cash", "cash equivalent", "cash equivalents", "cash and equivalents", "cash collateral"
