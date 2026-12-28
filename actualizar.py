@@ -156,7 +156,11 @@ def _es_futuro(nombre, tipo=""):
     tipo_txt = "" if pd.isna(tipo) else str(tipo)
     return (
         not _es_contra_futuro(nombre_txt)
-        and bool(re.search(r"\bFUTURES?\b", tipo_txt + " " + nombre_txt, re.I))
+        and (
+            bool(re.search(r"\bFUTURES?\b", tipo_txt, re.I))
+            or (tipo_txt.strip().casefold() != "currency"
+                and bool(re.search(r"\bFUTURES?\b", nombre_txt, re.I)))
+        )
     )
 
 
@@ -170,7 +174,7 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
     contra = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", case=False, na=False)
     futuros = (
         tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
-        | nombre.str.contains(r"\bfutures?\b", regex=True, na=False)
+        | (nombre.str.contains(r"\bfutures?\b", regex=True, na=False) & ~tipo.eq("currency"))
     ) & ~contra
     negativos = peso.lt(-1e-12).fillna(False)
     sin_contra = negativos & ~contra
@@ -705,7 +709,7 @@ def _clave_empresa_qqq(valor, sufijos_legales=False):
     return clave
 
 
-def _tipo_especial_qqq_por_nombre(nombre):
+def _tipo_especial_qqq_por_nombre(nombre, tipo=""):
     """Clasifica rótulos oficiales de efectivo y derivados sin fijar el mes contractual."""
     clave = _clave_empresa_qqq(nombre)
     if clave == "cashandequivalents":
@@ -714,7 +718,7 @@ def _tipo_especial_qqq_por_nombre(nombre):
         return "Cash"
     if clave.startswith("contrafuture"):
         return "Synthetic Cash"
-    if "future" in clave:
+    if _es_futuro(nombre, tipo):
         return "Index Future"
     return ""
 
@@ -877,7 +881,7 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
 
         # Las posiciones especiales no son acciones negociables; su categoría
         # se deduce solo de un rótulo inequívoco y sigue conciliándose 1:1 por nombre/peso.
-        tipo_especial = _tipo_especial_qqq_por_nombre(nombre)
+        tipo_especial = _tipo_especial_qqq_por_nombre(nombre, tipo_api or tipo_visible)
         if tipo_especial:
             tipo_referencia = tipo_api or tipo_visible
             if not _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_referencia):
@@ -2695,7 +2699,9 @@ def proc_spy(b):
         | efectivo_auxiliar | df["Ticker"].isin(EFEC)
     ) & ~dividendos
     especial = ~cash & ~dividendos & ~futuros & (
-        df["Ticker"].eq("") | df["Ticker"].str.match(r"^(?:\d+$|-)")
+        df["Ticker"].eq("")
+        | df["Ticker"].str.match(r"^(?:\d+$|-)")
+        | nombre.str.match(r"^CONTRA\b", na=False)
     )
     emp = df[~cash & ~especial & ~futuros].copy()
     emp = emp[~dividendos.loc[emp.index]]
@@ -2793,7 +2799,7 @@ def proc_qqq(df, fecha):
     contra_futuro = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", na=False)
     futuros = (
         tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
-        | nombre.str.contains(r"\bfutures?\b", regex=True, na=False)
+        | (nombre.str.contains(r"\bfutures?\b", regex=True, na=False) & ~tipo.eq("currency"))
     ) & ~contra_futuro
     efectivo_nombre = nombre.str.match(
         r"^(?:(?:U\.?S\.?\s+)?DOLLARS?|CASH(?:\s*(?:AND|&)\s*EQUIVALENTS)?|USD|CASH\s+COLLATERAL|SYNTHETIC\s+CASH)$"
