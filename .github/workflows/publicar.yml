@@ -18,6 +18,7 @@ on:
       - .github/workflows/actualizar.yml
       - PENDIENTES.md
   pull_request:
+    types: [opened, synchronize, reopened]
     paths:
       - actualizar.py
       - tests/**
@@ -85,7 +86,7 @@ jobs:
       - name: Generar sitio antes de las pruebas de navegador
         run: python actualizar.py --build-from-cache
       - name: Navegador (smoke)
-        if: success() && inputs.completa != true
+        if: success() && inputs.completa != true && !startsWith(github.head_ref, 'auto/layout-')
         run: |
           cd tests
           T=test_welcome_browser.TestWelcomeBrowser
@@ -113,7 +114,7 @@ jobs:
             $T.test_volatilidad_pantalla_solo_vix_y_umbral_dinamico \
             $T.test_ayuda_superpuesta_en_todas_las_pantallas_cabe_en_notebook
       - name: Navegador (completa)
-        if: inputs.completa == true
+        if: inputs.completa == true || startsWith(github.head_ref, 'auto/layout-')
         run: python -m unittest discover -s tests -p "test_welcome_browser.py" -v
       - name: Conservar el sitio validado
         if: success()
