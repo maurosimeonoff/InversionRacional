@@ -1623,10 +1623,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(conciliada.loc[0, "Ticker"], "GOOGL")
         self.assertEqual(conciliada.loc[1, "Ticker"], "GOOG")
         self.assertEqual(conciliada.loc[3, "Tipo"], "Cash")
-        self.assertEqual(conciliada.loc[4, "Tipo"], "Collateral")
+        self.assertEqual(conciliada.loc[4, "Tipo"], "Cash")
         self.assertEqual(conciliada.loc[6, "Tipo"], "Synthetic Cash")
         self.assertEqual(conciliada.loc[5, "Vencimiento"], "2027-03-19")
-        self.assertEqual(conciliada.loc[6, "Vencimiento"], "2027-03-19")
+        self.assertEqual(conciliada.loc[6, "Vencimiento"], "2026-12-18")
         np.testing.assert_array_equal(
             conciliada["Weight"].to_numpy(), visible["Weight"].to_numpy()
         )
@@ -1634,8 +1634,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         procesada = app.proc_qqq(conciliada, self.FECHA)
         self.assertAlmostEqual(procesada["desconocido"], 0.0, places=8)
         self.assertAlmostEqual(procesada["bruto"], 100.0, places=8)
-        self.assertAlmostEqual(procesada["ef"], 2.0, places=8)
-        self.assertAlmostEqual(procesada["w"]["__QQQ_COLATERALES"], 0.5, places=8)
+        self.assertAlmostEqual(procesada["ef"], 2.5, places=8)
+        self.assertNotIn("__QQQ_COLATERALES", procesada["w"].index)
         self.assertAlmostEqual(procesada["w"]["__QQQ_FUTUROS"], 0.0, places=8)
         self.assertAlmostEqual(procesada["w"]["GOOG"], 7.0, places=8)
 
