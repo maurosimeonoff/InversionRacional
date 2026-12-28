@@ -175,12 +175,14 @@ def _es_contra_futuro(nombre):
 def _es_futuro(nombre, tipo=""):
     nombre_txt = "" if pd.isna(nombre) else str(nombre)
     tipo_txt = "" if pd.isna(tipo) else str(tipo)
+    # El rótulo oficial "Future" identifica el instrumento aunque el campo
+    # genérico Tipo lo clasifique como Currency. La fila se valida después
+    # contra la API del mismo corte por identidad y peso.
     return (
         not _es_contra_futuro(nombre_txt)
         and (
-            bool(re.search(r"\bFUTURES?\b", tipo_txt, re.I))
-            or (tipo_txt.strip().casefold() != "currency"
-                and bool(re.search(r"\bFUTURES?\b", nombre_txt, re.I)))
+            bool(re.search(r"\bINDEX\s+FUTURES?\b", nombre_txt, re.I))
+            or bool(re.search(r"\bFUTURES?\b", tipo_txt, re.I))
         )
     )
 
@@ -193,9 +195,10 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
     tipo = df["Tipo"].fillna("").astype(str).str.strip().str.lower()
     nombre = df["Empresa"].fillna("").astype(str).str.strip()
     contra = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", case=False, na=False)
+    # El rótulo explícito Future prevalece sobre la clasificación genérica Currency.
     futuros = (
-        tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
-        | (nombre.str.contains(r"\bfutures?\b", regex=True, na=False) & ~tipo.eq("currency"))
+        nombre.str.contains("INDEX FUTURE", case=False, regex=False, na=False)
+        | tipo.str.contains("FUTURE", case=False, regex=False, na=False)
     ) & ~contra
     negativos = peso.lt(-1e-12).fillna(False)
     sin_contra = negativos & ~contra
@@ -215,7 +218,7 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
 
     contras_negativos = negativos & contra
     if contras_negativos.any():
-        tipo_compatible = tipo.isin(("", "synthetic cash")) | tipo.str.contains(
+        tipo_compatible = tipo.isin(("", "synthetic cash", "currency")) | tipo.str.contains(
             r"\bfutures?\b", regex=True, na=False
         )
         incompatibles = contras_negativos & ~tipo_compatible
@@ -754,7 +757,7 @@ def _tipo_especial_qqq_por_nombre(nombre, tipo=""):
     return ""
 
 
-def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api):
+def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api, nombre=""):
     if not tipo_api:
         return True
     tipo = nk(tipo_api)
@@ -764,9 +767,9 @@ def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api):
             "currency", "collateral", "cashcollateral", "currencycollateral", "syntheticcash",
         }
     if tipo_especial == "Index Future":
-        return "future" in tipo
+        return "future" in tipo or _es_futuro(nombre, tipo_api)
     if tipo_especial == "Synthetic Cash":
-        return "syntheticcash" in tipo or "future" in tipo
+        return "syntheticcash" in tipo or "future" in tipo or _es_contra_futuro(nombre)
     return False
 
 
@@ -880,6 +883,10 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             or not tipo_api
             or nk(tipo_visible) == nk(tipo_api)
             or (nk(tipo_visible) in tipos_accion and nk(tipo_api) in tipos_accion)
+            # Si ambos nombres identifican inequívocamente el mismo rol de futuro,
+            # el campo Tipo genérico no debe convertirlo en acción o divisa.
+            or (_es_futuro(nombre, tipo_visible) and _es_futuro(nombre_api, tipo_api))
+            or (_es_contra_futuro(nombre) and _es_contra_futuro(nombre_api))
         )
         if not tipo_compatible:
             faltantes.append(
@@ -915,7 +922,7 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         tipo_especial = _tipo_especial_qqq_por_nombre(nombre, tipo_api or tipo_visible)
         if tipo_especial:
             tipo_referencia = tipo_api or tipo_visible
-            if not _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_referencia):
+            if not _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_referencia, nombre):
                 faltantes.append(
                     f"{nombre}: tipo API incompatible con la categoría explícita "
                     f"({tipo_referencia or 'vacío'} ≠ {tipo_especial})"
@@ -2830,9 +2837,10 @@ def proc_qqq(df, fecha):
     tipo = df["Tipo"].str.strip().str.lower()
     nombre = df["Empresa"].str.strip().str.upper().str.replace("&AMP;", "&", regex=False)
     contra_futuro = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", na=False)
+    # El nombre oficial identifica el futuro aunque Tipo lo rotule como Currency.
     futuros = (
-        tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
-        | (nombre.str.contains(r"\bfutures?\b", regex=True, na=False) & ~tipo.eq("currency"))
+        nombre.str.contains("INDEX FUTURE", case=False, regex=False, na=False)
+        | tipo.str.contains("FUTURE", case=False, regex=False, na=False)
     ) & ~contra_futuro
     efectivo_nombre = nombre.str.match(
         r"^(?:(?:U\.?S\.?\s+)?DOLLARS?|CASH(?:\s*(?:AND|&)\s*EQUIVALENTS)?|USD|"
@@ -2857,7 +2865,7 @@ def proc_qqq(df, fecha):
     especial[futuros | contra_futuro] = "FUTUROS"
     especial[tipo.str.contains("guarantee", regex=False)] = "GARANTIAS"
     especial[tipo.str.contains("collateral", regex=False) & ~efectivo] = "COLATERALES"
-    especial[tipo.eq("currency") & ~efectivo] = "DIVISA"
+    especial[tipo.eq("currency") & ~efectivo & ~futuros & ~contra_futuro] = "DIVISA"
     especial[dividendos_pendientes] = "DIVIDENDOS_PENDIENTES"
     df.loc[efectivo, "Ticker"] = ""
     _duplicados(df, "Ticker", "QQQ", "Tipo")
@@ -6718,7 +6726,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente. **Efectivo y derivados:** el efectivo colateral/sintético y los dividendos retenidos con peso no nulo se suman a Efectivo. Futuros y contra-futuros netean por suma firmada; QQQ concilia con la API del mismo corte sin depender del mes contractual.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente. **Efectivo y derivados:** colaterales, efectivo sintético y dividendos con peso no nulo integran Efectivo. Los futuros netean con signo; «Contra Future» marca la pata negativa. «Index Future» prevalece sobre Tipo = Currency solo para índices, no para divisas. La API del mismo corte debe conciliar cada fila 1:1 y por peso; se rechazan otros negativos y netos negativos.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
