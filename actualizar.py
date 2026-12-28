@@ -148,7 +148,7 @@ def _pesos_parciales(serie, fuente):
 
 def _es_contra_futuro(nombre):
     texto = "" if pd.isna(nombre) else str(nombre)
-    return bool(re.match(r"^\\s*CONTRA\\s+FUTURE\\b", texto, re.I))
+    return bool(re.match(r"^\s*CONTRA\s+FUTURE\b", texto, re.I))
 
 
 def _es_futuro(nombre, tipo=""):
@@ -156,7 +156,7 @@ def _es_futuro(nombre, tipo=""):
     tipo_txt = "" if pd.isna(tipo) else str(tipo)
     return (
         not _es_contra_futuro(nombre_txt)
-        and bool(re.search(r"\\bFUTURES?\\b", tipo_txt + " " + nombre_txt, re.I))
+        and bool(re.search(r"\bFUTURES?\b", tipo_txt + " " + nombre_txt, re.I))
     )
 
 
@@ -167,10 +167,10 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
 
     tipo = df["Tipo"].fillna("").astype(str).str.strip().str.lower()
     nombre = df["Empresa"].fillna("").astype(str).str.strip()
-    contra = nombre.str.match(r"^\\s*CONTRA\\s+FUTURE\\b", case=False, na=False)
+    contra = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", case=False, na=False)
     futuros = (
-        tipo.str.contains(r"\\bfutures?\\b", regex=True, na=False)
-        | nombre.str.contains(r"\\bfutures?\\b", regex=True, na=False)
+        tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
+        | nombre.str.contains(r"\bfutures?\b", regex=True, na=False)
     ) & ~contra
     negativos = peso.lt(-1e-12).fillna(False)
     sin_contra = negativos & ~contra
@@ -191,7 +191,7 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
     contras_negativos = negativos & contra
     if contras_negativos.any():
         tipo_compatible = tipo.isin(("", "synthetic cash")) | tipo.str.contains(
-            r"\\bfutures?\\b", regex=True, na=False
+            r"\bfutures?\b", regex=True, na=False
         )
         incompatibles = contras_negativos & ~tipo_compatible
         if incompatibles.any():
@@ -2669,9 +2669,9 @@ def proc_spy(b):
     df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "SPY")
     _duplicados(df, "Ticker", "SPY")
     nombre = df["Name"].str.upper().str.replace("&AMP;", "&", regex=False)
-    dividendos = nombre.str.contains(r"\\bPENDING\\s+DIVIDENDS?\\b", regex=True)
-    contra_futuro = nombre.str.match(r"^\\s*CONTRA\\s+FUTURE\\b", na=False)
-    futuros = nombre.str.contains(r"\\bFUTURES?\\b", regex=True, na=False)
+    dividendos = nombre.str.contains(r"\bPENDING\s+DIVIDENDS?\b", regex=True)
+    contra_futuro = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", na=False)
+    futuros = nombre.str.contains(r"\bFUTURES?\b", regex=True, na=False)
     pesos_numericos = pd.to_numeric(df["Weight"], errors="coerce")
     negativos = pesos_numericos.lt(-1e-12)
     if (negativos & ~contra_futuro).any():
@@ -2688,14 +2688,14 @@ def proc_spy(b):
                 f"({neto_futuros:+.8f}%); no se puede representar en la cartera larga."
             )
     efectivo_auxiliar = nombre.str.match(
-        r"^(?:CASH\\s+COLLATERAL|SYNTHETIC\\s+CASH)\\b", na=False
+        r"^(?:CASH\s+COLLATERAL|SYNTHETIC\s+CASH)\b", na=False
     )
     cash = (
         nombre.isin(("US DOLLAR", "USD", "CASH", "CASH & EQUIVALENTS"))
         | efectivo_auxiliar | df["Ticker"].isin(EFEC)
     ) & ~dividendos
     especial = ~cash & ~dividendos & ~futuros & (
-        df["Ticker"].eq("") | df["Ticker"].str.match(r"^(?:\\d+$|-)")
+        df["Ticker"].eq("") | df["Ticker"].str.match(r"^(?:\d+$|-)")
     )
     emp = df[~cash & ~especial & ~futuros].copy()
     emp = emp[~dividendos.loc[emp.index]]
@@ -2790,13 +2790,13 @@ def proc_qqq(df, fecha):
     if not fecha: raise RuntimeError("QQQ: la fuente no informa fecha efectiva de posiciones.")
     tipo = df["Tipo"].str.strip().str.lower()
     nombre = df["Empresa"].str.strip().str.upper().str.replace("&AMP;", "&", regex=False)
-    contra_futuro = nombre.str.match(r"^\\s*CONTRA\\s+FUTURE\\b", na=False)
+    contra_futuro = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", na=False)
     futuros = (
-        tipo.str.contains(r"\\bfutures?\\b", regex=True, na=False)
-        | nombre.str.contains(r"\\bfutures?\\b", regex=True, na=False)
+        tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
+        | nombre.str.contains(r"\bfutures?\b", regex=True, na=False)
     ) & ~contra_futuro
     efectivo_nombre = nombre.str.match(
-        r"^(?:(?:U\\.?S\\.?\\s+)?DOLLARS?|CASH(?:\\s*(?:AND|&)\\s*EQUIVALENTS)?|USD|CASH\\s+COLLATERAL|SYNTHETIC\\s+CASH)$"
+        r"^(?:(?:U\.?S\.?\s+)?DOLLARS?|CASH(?:\s*(?:AND|&)\s*EQUIVALENTS)?|USD|CASH\s+COLLATERAL|SYNTHETIC\s+CASH)$"
     )
     efectivo_tipo = tipo.isin((
         "cash", "cash equivalent", "cash equivalents", "cash and equivalents", "cash collateral"
