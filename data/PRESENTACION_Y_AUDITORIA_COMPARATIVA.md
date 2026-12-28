@@ -34,3 +34,8 @@ El anillo ocupa el ancho disponible dentro del panel, mantiene el centro geomét
 La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. El cálculo es retrospectivo y no constituye una recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.
 
 La simulación es retrospectiva; no es una recomendación. Los resultados dependen del período, las series seleccionadas y los supuestos indicados.
+
+
+## Antigüedad de precios diarios
+
+Los precios ajustados de Yahoo Finance muestran la fecha del último cierre disponible y los días calendario transcurridos desde ese cierre. Más de cuatro días activa «verificar». La fecha de consulta del payload se presenta por separado y nunca se utiliza como sustituto de la fecha efectiva de precios.
