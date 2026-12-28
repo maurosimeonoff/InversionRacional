@@ -197,8 +197,8 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
     contra = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", case=False, na=False)
     # El rótulo explícito Future prevalece sobre la clasificación genérica Currency.
     futuros = (
-        nombre.str.contains(r"\bfutures?\b", regex=True, na=False)
-        | tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
+        nombre.str.contains("FUTURE", case=False, regex=False, na=False)
+        | tipo.str.contains("FUTURE", case=False, regex=False, na=False)
     ) & ~contra
     negativos = peso.lt(-1e-12).fillna(False)
     sin_contra = negativos & ~contra
@@ -2839,8 +2839,8 @@ def proc_qqq(df, fecha):
     contra_futuro = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", na=False)
     # El nombre oficial identifica el futuro aunque Tipo lo rotule como Currency.
     futuros = (
-        nombre.str.contains(r"\bfutures?\b", regex=True, na=False)
-        | tipo.str.contains(r"\bfutures?\b", regex=True, na=False)
+        nombre.str.contains("FUTURE", case=False, regex=False, na=False)
+        | tipo.str.contains("FUTURE", case=False, regex=False, na=False)
     ) & ~contra_futuro
     efectivo_nombre = nombre.str.match(
         r"^(?:(?:U\.?S\.?\s+)?DOLLARS?|CASH(?:\s*(?:AND|&)\s*EQUIVALENTS)?|USD|"
