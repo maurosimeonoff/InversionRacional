@@ -153,7 +153,7 @@ jobs:
               ),
               VigenciaHoldingsTests: (
                   "test_acepta_cualquier_antiguedad_y_rechaza_solo_fecha_futura",
-                  "test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente",
+                  "test_validar_historico_volatilidad_exige_integridad_sin_limite_antiguedad",
                   "test_parsea_historico_vix_cboe_con_bom_y_encabezado_descriptivo",
                   "test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap",
                   "test_respaldo_qqq_reconstruye_cache_oficial_sin_limite_de_antiguedad",
