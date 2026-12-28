@@ -2865,7 +2865,7 @@ def proc_qqq(df, fecha):
     especial[futuros | contra_futuro] = "FUTUROS"
     especial[tipo.str.contains("guarantee", regex=False)] = "GARANTIAS"
     especial[tipo.str.contains("collateral", regex=False) & ~efectivo] = "COLATERALES"
-    especial[tipo.eq("currency") & ~efectivo] = "DIVISA"
+    especial[tipo.eq("currency") & ~efectivo & ~futuros & ~contra_futuro] = "DIVISA"
     especial[dividendos_pendientes] = "DIVIDENDOS_PENDIENTES"
     df.loc[efectivo, "Ticker"] = ""
     _duplicados(df, "Ticker", "QQQ", "Tipo")
