@@ -6290,7 +6290,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertEqual(datos["grupos"][3]["values"], [49.9, 50], datos)
         self.assertEqual(datos["grupos"][4]["values"], [65], datos)
 
-    def test_validar_historico_volatilidad_exige_solo_vix_completo_y_vigente(self):
+    def test_validar_historico_volatilidad_exige_integridad_sin_limite_antiguedad(self):
         with self.assertRaisesRegex(RuntimeError, "Histórico VIX incompleto"):
             app.validar_historico_volatilidad({})
 
@@ -6298,7 +6298,8 @@ class VigenciaHoldingsTests(unittest.TestCase):
         vix = [{"date": f.date().isoformat(), "value": 20.0} for f in vix_fechas]
         # Un payload legado puede incluir VXO; se ignora y no participa en la validación.
         legado = {"series": {"vix": vix, "vxo": [{"date": "1986-01-02", "value": 20.0}]}}
-        ahora = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
+        # La última observación tiene más de dos ruedas de antigüedad y sigue siendo válida.
+        ahora = DateTime(2026, 12, 28, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", ahora):
             resumen = app.validar_historico_volatilidad(legado)
         self.assertEqual(set(resumen), {"vix"})
@@ -6309,7 +6310,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
             "series": {"vix": vix, "vxo": [{"date": "1986-01-02", "value": 20.0}]},
             "sources": {"vix": {"from": "1990-01-02", "latest": "2026-12-18"},
                         "vxo": {"from": "1986-01-02", "latest": "2021-01-07"}},
-            "updated_at": "2026-12-21T14:19:43-03:00",
+            "updated_at": "2026-12-28T14:19:43-03:00",
         }
         actualizado = app.actualizar_historico_volatilidad(anterior, refrescar=False)
         self.assertEqual(set(actualizado["series"]), {"vix"})
