@@ -39,3 +39,12 @@ La ayuda superpuesta conserva cuatro secciones con tipografía legible. En port�
 El texto de cada rectángulo de Consolidado selecciona automáticamente entre blanco y oscuro según cuál ofrece mayor contraste relativo frente al color de fondo. Las etiquetas se muestran con tipografía de 15 px y se ocultan cuando el espacio disponible no permite conservar un mínimo legible de 12 px. Esta regla se aplica a los niveles Sector, Industria y Empresas; no altera los pesos ni la clasificación de las posiciones.
 
 En Ponderación, el encabezado, las descripciones y los controles de Posiciones y Cobertura usan una jerarquía tipográfica reforzada. Ambos deslizadores conservan una reserva interior respecto del borde derecho del panel. Al cambiar entre Global, Sector, Industria y Empresas, ambos paneles conservan exactamente el mismo ancho: 50% para Consolidado y 50% para Ponderación. La transición del anillo a los mapas de áreas no modifica el reparto. En ventanas estrechas, los paneles se apilan.
+
+
+## Efectivo y derivados
+
+En SPY y QQQ, Cash Collateral, Currency Collateral y Synthetic Cash se integran en la exposición de efectivo, incluso cuando el proveedor no informa un ticker. Los dividendos pendientes conservan una categoría separada.
+
+Los futuros y contra-futuros se acumulan mediante suma directa de sus ponderaciones con signo. Un peso negativo solo se admite cuando el rótulo identifica explícitamente un CONTRA FUTURE, existe al menos un futuro positivo y el neto agregado de futuros no resulta negativo. No se exige coincidencia textual del mes contractual ni de un campo de vencimiento estructurado.
+
+Para QQQ, All Holdings es la referencia de fecha, recuento de posiciones y pesos visibles. La API oficial del mismo corte completa ticker, tipo y otros metadatos, con conciliación 1:1 por identidad normalizada o, para contratos con nombres variables, por rol (futuro/contra-futuro) y peso dentro de la tolerancia de redondeo visible. Se preservan los pesos de la tabla y no se mezclan fechas ni se reescala la cartera. Los negativos que no se identifiquen como contra-futuros siguen rechazándose.
