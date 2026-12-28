@@ -3,7 +3,7 @@
 ## Fuente de verdad
 - La aplicación se genera desde `actualizar.py`; los datos, la interfaz y la ayuda se mantienen junto con su método de cálculo.
 - Nunca editar a mano `docs/index.html`, `docs/ultima_publicacion.json` ni otros artefactos generados.
-- Mantener compatibilidad con Colab y los flujos existentes antes de dividir plantillas o cambiar la arquitectura.
+- El runtime soportado es la web publicada y GitHub Actions; no mantener compatibilidad con Colab. Para la modularización, seguir `docs/ARQUITECTURA_MODULARIZACION.md` y conservar el comportamiento funcional.
 - No agregar históricos, cachés ni consultas externas persistentes si no aportan una mejora verificable.
 
 ## Ayuda y documentación de pantallas
@@ -15,7 +15,7 @@
 - Implementar cambios acotados al pedido; no abrir issues, PR ni auditorías adicionales salvo que se soliciten.
 - Probar comportamiento, cálculos, datos e interacciones; evitar tests que dependan de fragmentos literales de CSS, HTML o JavaScript.
 - Para lógica, ejecutar las pruebas unitarias afectadas; CI ya corre la suite unitaria completa y cuatro pruebas rápidas de navegador.
-- La suite de navegador completa se reserva para cambios relevantes de layout, navegación o interacción; usar `workflow_dispatch` con `completa=true`.
+- La suite de navegador completa se reserva para cambios relevantes de layout, navegación o interacción. En ramas `auto/layout-*` se ejecuta automáticamente; para ejecuciones manuales usar `workflow_dispatch` con `completa=true`.
 - Las pruebas deben ser deterministas, sin red ni escrituras sobre el caché canónico. Usar directorios temporales y limpiar sus salidas.
 - No repetir una batería completa por cambios cosméticos ni ejecutar auditorías generales sin pedido.
 
