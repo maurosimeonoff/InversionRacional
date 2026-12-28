@@ -1967,7 +1967,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         csv.assert_called_once()
 
 
-    def test_qqq_rechaza_fecha_oficial_a_tres_ruedas(self):
+    def test_qqq_acepta_fecha_oficial_a_tres_ruedas(self):
         tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
         tabla_web.attrs["fecha_api"] = "2026-12-15"
         tabla_web.attrs["fecha_web"] = "2026-12-15"
@@ -1988,8 +1988,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
         ), patch.object(
             app, "qqq_selenium", side_effect=RuntimeError("Chrome de prueba no disponible")
         ):
-            with self.assertRaisesRegex(RuntimeError, "No se pudo obtener una tabla QQQ oficial vigente"):
-                asyncio.run(run())
+            tabla, fecha = asyncio.run(run())
+
+        self.assertIs(tabla, tabla_web)
+        self.assertEqual(fecha, "2026-12-15")
 
 
     def test_qqq_usa_chrome_para_confirmar_fecha_si_playwright_no_expone_fecha_visible(self):
@@ -6135,32 +6137,28 @@ class VigenciaHoldingsTests(unittest.TestCase):
         ahora = app.datetime(2026, 12, 21, 8, 0, tzinfo=zona)
         with patch.object(app, "AHORA", ahora):
             self.assertEqual(app.ult_cierre(), "2026-12-18")
-            self.assertEqual(app.validar_vigencia_holdings("2026-12-18", "SPY", max_sesiones=0), 0)
-            self.assertEqual(app.validar_vigencia_holdings("2026-12-19", "QQQ", max_sesiones=0), 0)
-            self.assertEqual(app.validar_vigencia_holdings("2026-12-20", "QQQ", max_sesiones=0), 0)
-            with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-17", "SPY", max_sesiones=0)
-            with self.assertRaisesRegex(RuntimeError, "1 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-17", "QQQ", max_sesiones=0)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-18", "SPY"), 0)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-19", "QQQ"), 0)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-20", "QQQ"), 0)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-17", "SPY"), 1)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-17", "QQQ"), 1)
 
-    def test_spy_admite_una_rueda_de_retraso_y_rechaza_dos(self):
+    def test_spy_acepta_composicion_antigua_sin_limite(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         ahora = app.datetime(2026, 12, 21, 20, 30, tzinfo=zona)
         with patch.object(app, "AHORA", ahora), patch.object(
             app, "ult_cierre", return_value="2026-12-21"
         ):
-            self.assertEqual(
-                app.validar_vigencia_holdings("2026-12-18", "SPY · State Street", max_sesiones=1),
-                1,
-            )
-            with self.assertRaisesRegex(RuntimeError, "2 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-17", "SPY · State Street", max_sesiones=1)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-18", "SPY · State Street"), 1)
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-17", "SPY · State Street"), 2)
+            self.assertGreater(app.validar_vigencia_holdings("2026-12-10", "SPY · State Street"), 2)
 
     def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
         with open(app.__file__, encoding="utf-8") as archivo:
             source = archivo.read()
-        self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}", max_sesiones=1)', source)
-        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}", max_sesiones=2)', source)
+        self.assertNotIn("max_sesiones", source)
+        self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}")', source)
+        self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}")', source)
         self.assertIn('if raw.get("qqq") is None:', source)
         self.assertIn("No se publica el caché anterior", source)
         self.assertIn("SPY: rutas oficiales no disponibles o rechazadas:", source)
@@ -6168,19 +6166,22 @@ class VigenciaHoldingsTests(unittest.TestCase):
         ruta_workflow = os.path.join(os.path.dirname(app.__file__), ".github", "workflows", "actualizar.yml")
         with open(ruta_workflow, encoding="utf-8") as archivo:
             workflow = archivo.read()
-        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 2 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertNotIn("max_sesiones", workflow)
+        self.assertNotIn("ruedas = 1 if campo", workflow)
 
-    def test_acepta_hasta_dos_ruedas_y_rechaza_tres_de_retraso(self):
+    def test_acepta_cualquier_antiguedad_y_rechaza_solo_fecha_futura(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         ahora = app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)
         with patch.object(app, "AHORA", ahora):
             self.assertEqual(app.validar_vigencia_holdings("2026-12-11", "SPY"), 0)
             self.assertEqual(app.validar_vigencia_holdings("2026-12-10", "SPY"), 1)
             self.assertEqual(app.validar_vigencia_holdings("2026-12-09", "QQQ"), 2)
-            with self.assertRaisesRegex(RuntimeError, "3 ruedas detrás"):
-                app.validar_vigencia_holdings("2026-12-08", "QQQ")
+            self.assertEqual(app.validar_vigencia_holdings("2026-12-08", "QQQ"), 3)
+            self.assertGreater(app.validar_vigencia_holdings("2026-12-01", "SPY"), 3)
+            with self.assertRaisesRegex(RuntimeError, "posterior a hoy"):
+                app.validar_vigencia_holdings("2026-12-13", "QQQ")
 
-    def test_respaldo_qqq_reconstruye_cache_oficial_y_rechaza_mas_de_dos_ruedas(self):
+    def test_respaldo_qqq_reconstruye_cache_oficial_sin_limite_de_antiguedad(self):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         ahora = app.datetime(2026, 12, 12, 15, 30, tzinfo=zona)
         payload = {
@@ -6190,19 +6191,16 @@ class VigenciaHoldingsTests(unittest.TestCase):
                 "q": [60.0, 39.3, 0.5],
                 "cq": 0.2,
             },
-            "fechas": "<tr><td>QQQ · Invesco</td><td>10/12/26 <span>· 2 d</span></td></tr>",
+            "fechas": "<tr><td>QQQ · Invesco</td><td>08/12/26</td></tr>",
             "salvedades": "",
         }
         with patch.object(app, "AHORA", ahora):
             q = app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
-            self.assertEqual(q["fecha"], "2026-12-10")
+            self.assertEqual(q["fecha"], "2026-12-08")
             self.assertAlmostEqual(float(q["w"].sum()), 99.8)
             self.assertAlmostEqual(q["ef"], 0.2)
             self.assertAlmostEqual(q["desconocido"], 0.5)
             self.assertIn("fallo transitorio", q["respaldo_error"])
-            payload["fechas"] = "<tr><td>QQQ · Invesco</td><td>08/12/26</td></tr>"
-            with self.assertRaisesRegex(RuntimeError, "3 ruedas detrás"):
-                app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
 
 
 
