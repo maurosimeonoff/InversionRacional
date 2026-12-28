@@ -1,4 +1,4 @@
-Reintento 28/12/2026 — la ejecución excepcional anterior fue cancelada por concurrencia con la validación de main. Ejecutar este refresco una vez terminadas las validaciones, únicamente desde main.
+Reintento diagnóstico QQQ — 28/12/2026 — ejecutar desde main después del CI #2243 (23c80e0). Registrar la fila negativa y sus candidatos desde _pesos_qqq; no inferir identificadores ni relajar conciliaciones.
 
 QQQ: capturar la tabla oficial All QQQ holdings del corte vigente. Exigir 105 posiciones completas, identificadores por fila y pesos originales; conciliar 1:1 sin mezclar fechas, descartar filas ni reescalar. La API o CSV solo completan metadatos si corresponden exactamente al corte de la tabla. Normalizar las clases de Alphabet y validar tipos de activos, colaterales y futuros/contra-futuros. Si falta un identificador o hay una discrepancia no explicada, rechazar el paquete y conservar el último payload validado.
 
