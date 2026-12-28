@@ -6718,14 +6718,14 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente. **Efectivo y derivados:** el efectivo colateral/sintético y los dividendos retenidos con peso no nulo se suman a Efectivo. Futuros y contra-futuros netean por suma firmada; QQQ concilia con la API del mismo corte sin depender del mes contractual.</li></ul>'
+    premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente. **Efectivo y derivados:** el efectivo colateral/sintético y los dividendos retenidos con peso no nulo se suman a Efectivo. Futuros y contra-futuros netean por suma firmada; QQQ concilia con la API del mismo corte sin depender del mes contractual. Las fechas de posiciones de SPY y QQQ y la valuación/capitalización de BRK muestran los días calendario transcurridos y advierten después de cuatro días; el efectivo trimestral informa su antigüedad con umbral de 120 días.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
     para:'<ul><li>Elegí las series y el intervalo. Ajustá el porcentaje de historia destinado al entrenamiento con las flechas, en pasos de 10 puntos entre 0% y 90%. Con 0%, el resultado es de punta a punta y Óptimo no se calcula. Cuando hay al menos 2 años de entrenamiento y 6 meses de prueba, el período restante se evalúa fuera de muestra; en rangos menores, la prueba no está disponible y se indica expresamente.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK; «Igual» distribuye el capital en partes iguales y «Cartera» conserva la asignación guardada. El anillo muestra la distribución del Óptimo. «Eje derecho» permite sumar una sola serie de Eficiencia o Máx. caída; queda apagado por defecto.</li></ul>',
     lectura:'<ul><li>Base 100 compara la evolución patrimonial desde un inicio común; no representa niveles nominales. La tabla separa retorno, riesgo y eficiencia. El selector del eje derecho agrega, de forma excluyente, Eficiencia o Máx. caída calculadas en ventana expansiva, sin adelantar información futura. La línea conserva el color de cada cartera y se presenta punteada.</li><li>La Eficiencia es el retorno anualizado en exceso de la desviación negativa anualizada, expresado como porcentaje. Máx. caída es la mayor pérdida desde un máximo previo alcanzado desde el inicio de la ventana. Ambas series evolucionan a medida que se incorporan nuevos cierres. El encabezado informa fechas efectivas y duración total del tramo; debajo se distingue la duración de la prueba fuera de muestra cuando está disponible.</li></ul>',
-    premisas:'<ul><li>Las métricas adicionales se calculan desde la base efectiva del gráfico: comienzo del rango o inicio del tramo de prueba. En cada fecha utilizan solo los cierres disponibles hasta ese día. La Eficiencia aplica el retorno anualizado dividido por la desviación negativa anualizada, menos uno; Máx. caída mide el retroceso acumulado desde el máximo alcanzado. Si no hay observaciones suficientes, la línea queda sin dato.</li><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
+    premisas:'<ul><li>Las métricas adicionales se calculan desde la base efectiva del gráfico: comienzo del rango o inicio del tramo de prueba. En cada fecha utilizan solo los cierres disponibles hasta ese día. La Eficiencia aplica el retorno anualizado dividido por la desviación negativa anualizada, menos uno; Máx. caída mide el retroceso acumulado desde el máximo alcanzado. Si no hay observaciones suficientes, la línea queda sin dato.</li><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li><li>Los precios diarios ajustados proceden de Yahoo Finance. Se informa la fecha del último cierre y los días calendario transcurridos; después de cuatro días aparece «verificar». La fecha de consulta no reemplaza la fecha efectiva del precio.</li></ul>'
   },
   4:{
     titulo:'Privados',
@@ -6770,18 +6770,37 @@ function diasDesdeFecha(fechaISO,ahora=new Date()){
   const hoy=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day));
   return Math.max(0,Math.floor((hoy-Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3])))/864e5));
 }
-function ayudaFecha(nombre){
-  const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
-  const valor=String(f.fecha||'');
-  if(nombre!=='SPY · State Street'&&nombre!=='QQQ · Invesco')return ayudaEsc(valor||'fecha no disponible');
-  const m=valor.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
-  if(!m)return ayudaEsc(valor||'fecha no disponible');
+function fechaAntiguedadHTML(fecha,umbral=4){
+  const m=String(fecha||'').match(/^(\d{2})\/(\d{2})\/(\d{2,4})$/);
+  if(!m)return ayudaEsc(fecha||'fecha no disponible');
   const anio=Number(m[3])<100?2000+Number(m[3]):Number(m[3]);
   const fechaISO=String(anio).padStart(4,'0')+'-'+m[2]+'-'+m[1];
   const dias=diasDesdeFecha(fechaISO);
-  if(dias===null)return ayudaEsc(valor);
-  const umbral=4,clase=dias>umbral?' w':'';
-  return ayudaEsc(m[0])+' <span class="data-age'+clase+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'+(dias>umbral?': verificar':'')+'</span>';
+  if(dias===null)return ayudaEsc(fecha);
+  const clase=dias>umbral?' w':'';
+  return ayudaEsc(fecha)+' <span class="data-age'+clase+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'+(dias>umbral?': verificar':'')+'</span>';
+}
+function ayudaFecha(nombre){
+  const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
+  const valor=String(f.fecha||'');
+  if(!valor)return 'fecha no disponible';
+  if(nombre==='BRK · acciones'){
+    const m=valor.match(/^13F:\s*(\d{2}\/\d{2}\/\d{2,4})\s*·\s*presentado\s*(\d{2}\/\d{2}\/\d{2,4})\s*·\s*valuado\s*(\d{2}\/\d{2}\/\d{2,4})$/);
+    if(!m)return ayudaEsc(valor);
+    return '13F: '+ayudaEsc(m[1])+' · presentado '+ayudaEsc(m[2])+' · valuado '+fechaAntiguedadHTML(m[3],4);
+  }
+  if(nombre==='SPY · State Street'||nombre==='QQQ · Invesco'){
+    const m=valor.match(/^(\d{2}\/\d{2}\/\d{2,4})/);
+    return m?fechaAntiguedadHTML(m[1],4):ayudaEsc(valor);
+  }
+  if(['BRK · efectivo bruto','BRK · efectivo neto','BRK · capitalización'].includes(nombre)){
+    const m=valor.match(/^(\d{2}\/\d{2}\/\d{2,4})/);
+    if(!m)return ayudaEsc(valor);
+    const umbral=nombre.startsWith('BRK · efectivo')?120:4;
+    const resto=valor.slice(m[1].length).replace(/^\s*·\s*\d+\s*d(?::\s*verificar)?/,'');
+    return fechaAntiguedadHTML(m[1],umbral)+ayudaEsc(resto);
+  }
+  return ayudaEsc(valor);
 }
 function ayudaLinkFuente(nombre,alternativa,etiqueta){
   const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
@@ -6792,7 +6811,7 @@ function ayudaFechaPrecios(){
   if(!fechas.length)return 'fecha no disponible';
   const x=String(fechas[fechas.length-1]||'');
   const m=x.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m?m[3]+'/'+m[2]+'/'+m[1].slice(-2):ayudaEsc(x);
+  return m?fechaAntiguedadHTML(m[3]+'/'+m[2]+'/'+m[1].slice(-2),4):ayudaEsc(x);
 }
 function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
