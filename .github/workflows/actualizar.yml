@@ -10,8 +10,10 @@ on:
       timezone: "America/Argentina/Buenos_Aires"
   workflow_dispatch:           # ejecución manual desde la pestaña Actions; conviene hacerlo después del cierre
   push:
+    branches:
+      - main
     paths:
-      - .github/refresh-now       # disparador excepcional de una sola ejecución, limpiado por el propio workflow
+      - .github/refresh-now       # disparador excepcional de una sola ejecución, solo desde main
 
 permissions:
   contents: write
