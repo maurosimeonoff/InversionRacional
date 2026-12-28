@@ -193,7 +193,7 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn("P={t:'Privados',l:'Privados'", self.source)
         self.assertIn("r.l==='Privados'?'Privados'", self.source)
         self.assertIn("precios de mercado de CNBC del último cierre disponible", self.source)
-        self.assertIn("el valor de mercado implícito del conjunto de negocios no cotizados", self.source)
+        self.assertIn("valor implícito de mercado: capitalización", self.source)
         self.assertIn("efectivo neto del último balance oficial", self.source)
         self.assertIn("no de CNBC", self.source)
         self.assertNotIn("efectivo neto de CNBC", self.source)
