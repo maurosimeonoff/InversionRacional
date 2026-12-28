@@ -2701,10 +2701,9 @@ def proc_spy(b):
     df = df[presentes].copy()
     if df.empty: raise RuntimeError("SPY: la tabla no contiene posiciones.")
     df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "SPY", spy=True)
-    _duplicados(df, "Ticker", "SPY")
     nombre = df["Name"].str.upper().str.replace("&AMP;", "&", regex=False)
     dividendos = nombre.str.contains(r"\bPENDING\s+DIVIDENDS?\b", regex=True)
-    dividendos_retenidos = dividendos & pd.to_numeric(df["Weight"], errors="coerce").gt(0)
+    dividendos_retenidos = dividendos & pd.to_numeric(df["Weight"], errors="coerce").abs().gt(1e-12)
     dividendos_pendientes = dividendos & ~dividendos_retenidos
     contra_futuro = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", na=False)
     futuros = nombre.str.contains(r"\bFUTURES?\b", regex=True, na=False)
@@ -2730,6 +2729,8 @@ def proc_spy(b):
         nombre.isin(("US DOLLAR", "USD", "CASH", "CASH & EQUIVALENTS"))
         | efectivo_auxiliar | df["Ticker"].isin(EFEC) | dividendos_retenidos
     ) & ~dividendos_pendientes
+    df.loc[cash, "Ticker"] = ""
+    _duplicados(df, "Ticker", "SPY")
     especial = ~cash & ~dividendos & ~futuros & (
         df["Ticker"].eq("")
         | df["Ticker"].str.match(r"^(?:\d+$|-)")
@@ -2837,11 +2838,12 @@ def proc_qqq(df, fecha):
         r"(?:CASH|CURRENCY)\s+COLLATERAL|SYNTHETIC\s+CASH)$"
     )
     efectivo_tipo = tipo.isin((
-        "cash", "cash equivalent", "cash equivalents", "cash and equivalents", "cash collateral"
+        "cash", "cash equivalent", "cash equivalents", "cash and equivalents", "cash collateral",
+        "currency collateral"
     ))
     efectivo_sintetico = tipo.eq("synthetic cash") & ~contra_futuro
     dividendos = df.apply(_es_pendiente_dividendos, axis=1)
-    dividendos_retenidos = dividendos & pd.to_numeric(df["Weight"], errors="coerce").gt(0)
+    dividendos_retenidos = dividendos & pd.to_numeric(df["Weight"], errors="coerce").abs().gt(1e-12)
     dividendos_pendientes = dividendos & ~dividendos_retenidos
     efectivo = (efectivo_nombre | efectivo_tipo | efectivo_sintetico | dividendos_retenidos) & ~contra_futuro
     tipo_no_efectivo = (
