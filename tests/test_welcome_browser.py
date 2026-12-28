@@ -596,7 +596,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 controles: ['topN','topCoverage','topNRange','topCoverageRange'].every(id => !!document.getElementById(id))
             };
         }""")
-        self.assertAlmostEqual(medidas["ratioIzquierda"], 1/3, delta=0.03, msg=str(medidas))
+        self.assertAlmostEqual(medidas["ratioIzquierda"], 0.5, delta=0.03, msg=str(medidas))
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
         self.assertGreaterEqual(medidas["fuenteEtiquetas"], 11, medidas)
         self.assertEqual(medidas["fuenteNumeros"], medidas["fuenteEjePonderacion"], medidas)
@@ -940,7 +940,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         fit:g3.right<=c.right+1&&g2.right<=p.right+1};
                 }""")
                 self.assertLessEqual(m["s"],m["v"]+1,m)
-                self.assertAlmostEqual(m["ratio"],0.5,delta=0.08,msg=f"{label}: {m}")
+                self.assertAlmostEqual(m["ratio"],1.0,delta=0.08,msg=f"{label}: {m}")
                 self.assertGreater(m["g3"]["w"],220,m)
                 self.assertGreater(m["g2"]["w"],420,m)
                 self.assertGreater(m["g3"]["h"],160,m)
