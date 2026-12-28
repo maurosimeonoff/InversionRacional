@@ -1,12 +1,10 @@
 # Pendientes activos — 28/12/2026
 
-Esta es la única cola de trabajo. No abrir Issues para tareas: registrar aquí solo trabajo real pendiente. Mantener cada punto breve, ordenado y actualizado; retirar lo terminado después de verificar `main`, CI y Pages. El detalle histórico queda en Git.
+Esta es la única cola de trabajo. No abrir Issues para tareas. Mantener los puntos breves y retirar lo terminado solo después de verificar `main`, CI y Pages. El detalle histórico queda en Git.
 
-## 1. Cartera — terminar la distribución 50/50
+## 1. Cartera — cerrar validación 50/50
 
-- [ ] Recuperar los cambios ya preparados en la antigua rama `fix/cartera-legibilidad-controles`: paneles iguales en escritorio, apilado móvil, contraste automático, etiquetas legibles, controles contenidos y antigüedad dinámica de SPY/QQQ.
-- [ ] Corregir los fallos reales del último CI #2229: dos aserciones de navegador siguen esperando la proporción anterior o comparan mal los anchos; la ayuda de Cartera excede el modal por 2 px en 14 pulgadas. No relajar los criterios: alinearlos con 50/50 y recuperar el margen vertical sin achicar tipografía.
-- [ ] Ejecutar la suite completa de navegador antes de integrar. Las ramas `auto/layout-*` ya quedan preparadas para ejecutarla automáticamente.
+- [ ] La suite completa volvió a fallar en dos pruebas de bienvenida: la instrumentación reemplazaba `play()` después de la precarga, pero el audio ya preparado se vuelve audible cambiando `muted` y no vuelve a llamar a `play()`. La prueba activó el temporizador de respaldo (≈962 ms) en vez de simular `ended`; corregir el mock en esa transición y repetir la suite completa.
 
 ## 2. Fuentes — actualización productiva y RSP
 
@@ -19,4 +17,4 @@ Esta es la única cola de trabajo. No abrir Issues para tareas: registrar aquí 
 
 ## Criterio de cierre
 
-Una tarea se retira únicamente cuando el cambio está en `main`, sus pruebas aplicables pasan, Pages publica el artefacto validado y la URL pública refleja el cambio. No dejar Issues ni PR abiertos como backlog; si una validación no puede completarse, cerrar el PR sin integrar y dejar aquí una sola descripción accionable del bloqueo.
+Una tarea se retira únicamente cuando el cambio está en `main`, sus pruebas aplicables pasan, Pages publica el artefacto validado y la URL pública refleja el cambio. No dejar Issues ni PR abiertos como backlog; si una validación no puede completarse, no integrar y dejar aquí una sola descripción accionable del bloqueo.
