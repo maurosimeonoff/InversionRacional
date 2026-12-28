@@ -210,7 +210,7 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
             f"peso={float(peso.loc[i]):.8f}%, vencimiento={vencimiento or 's/d'!r}"
         )
         raise RuntimeError(
-            f"{fuente}: hay un peso negativo que no está identificado como contra-futuro; {detalle}."
+            f"{fuente}: hay pesos negativos no identificados como contra-futuros; {detalle}."
         )
 
     contras_negativos = negativos & contra
