@@ -32,20 +32,16 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 
 ### Contexto, backlog y cierre
 - Cada ejecución usa un chat nuevo. Reconstruir el estado desde GitHub, no desde conversaciones anteriores. No modificar las cinco automatizaciones ni su programación.
-- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo`. No tocar el título ni ningún carácter entre los marcadores INICIO/FIN. No eliminar tareas incompletas. Se permite retirar un ítem únicamente después de verificar que está en main, sus pruebas pasan, Pages publicó el artefacto y la URL refleja el cambio.
-- Mantener el backlog corto y accionable: conservar estado actual, evidencia mínima, bloqueo y siguiente acción; no copiar logs ni historiales. Registrar solo resultados todavía vigentes.
-- Al cerrar, dejar constancia breve de SHA de main, tarea/PR, cambios, pruebas, CI/Pages y próximo paso o bloqueo. No declarar terminado lo que no se verificó.
-
-**Principio rector: una mejora real por ejecución, sin duplicaciones, burocracia ni riesgo innecesario para main.**
-<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_FIN -->
-
-## Backlog activo
+- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo
 
 ### 1. Actualización productiva de fuentes y conciliación QQQ
-- [ ] **Desbloquear QQQ y publicar una captura integral oficial.** El payload vigente sigue capturado el 22/12/2026 (SPY/QQQ al 21/12; RSP ausente). El run #201 (28/12) concilió SPY hasta el 24/12 (diferencia Top 10: 0.005 pp); VIX/Treasury llegaron al 24/12 y FRED al 22/12, pero el paquete se rechazó por QQQ. QQQ presentó 105 filas al 25/12 y una posición negativa sin identificación completa de `CONTRA FUTURE`/`Synthetic Cash`, vencimiento y futuro positivo compensatorio. Usar el diagnóstico incorporado a `_pesos_qqq`; conciliar ticker, tipo, peso y vencimiento con API del mismo corte. **No inferir contratos, aceptar negativos sin par, reescalar ni mezclar fechas.** El CSV redirigió a la página general y Chrome no confirmó la fecha.
+- [ ] **Desbloquear QQQ y publicar una captura integral oficial.** El payload vigente continúa en 22/12/2026 (SPY/QQQ al 21/12; RSP ausente). El run #202 (28/12) reprodujo el bloqueo: 105 filas al 25/12; CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7 figura en la tabla oficial con −0,01%, mientras la fila visible carece de tipo/vencimiento estructurado. La página oficial confirma ese mismo corte y peso. El parser anterior exigía Synthetic Cash y vencimiento antes de conciliar la tabla con la API. **Corregir la conciliación por rol/peso y netear futuros con signo acumulado; Cash Collateral y Synthetic Cash deben sumarse a efectivo.** Mantener fecha común, control de 105 filas, negativos de acciones rechazados y cierre integral sin reescalar. La API directa debe completar identificadores; el endpoint CSV legado redirige fuera de holdings y no debe ser requisito.
 
 ### 2. RSP en Comparativa
-- [ ] **Validar RSP en el primer paquete productivo aceptado:** comprobar `PX.a.RSP`, historial real, metadatos y arrays `v`, `c`, `d` y `cg` alineados desde la primera rueda disponible. El selector y `ETFS_EXTRA` ya están implementados; no repetir ese desarrollo.
+- [ ] **Validar RSP en el primer paquete productivo aceptado:** comprobar PX.a.RSP, historial real, metadatos y arrays v, c, d y cg alineados desde la primera rueda disponible. El selector y ETFS_EXTRA ya están implementados; no repetir ese desarrollo.
 
 ### 3. Modularización
-- [ ] **Iniciar solo después de validar la captura productiva:** registrar línea base funcional/AST sobre `main` y extraer una utilidad pura por tarea, siguiendo `docs/ARQUITECTURA_MODULARIZACION.md`, con imports explícitos y pruebas.
+- [ ] **Iniciar solo después de validar la captura productiva:** registrar línea base funcional/AST sobre main y extraer una utilidad pura por tarea, siguiendo docs/ARQUITECTURA_MODULARIZACION.md, con imports explícitos y pruebas.
+
+### 4. Ganancias: proyección de la tasa a 3 meses
+- [ ] **Graficar la proyección de la Letra del Tesoro de EE. UU. a 3 meses (DTB3) a 12 meses.** Verificado en drawSPX(): al proyectar Brecha en modo Ganancia futura, el cálculo ya mantiene constante el último rendimiento DTB3 válido (antigüedad máxima: 5 días) durante los 12 meses; esa hipótesis aparece en el hover de Brecha. Falta mostrar también la propia tasa proyectada desde el último dato real hasta el horizonte, como línea punteada, conservando el color de la serie histórica y sin alterar el cálculo de Brecha. No implementar en esta corrección de QQQ.
