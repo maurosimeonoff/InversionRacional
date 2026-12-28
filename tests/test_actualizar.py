@@ -4512,7 +4512,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         for cron_anterior in ('15 5 * * *', '45 5 * * *', '15 6 * * *', '45 6 * * *'):
             self.assertNotIn(f'cron: "{cron_anterior}"', workflow)
         self.assertIn('timezone: "America/Argentina/Buenos_Aires"', workflow)
-        self.assertIn('ruedas = 1 if campo == "spy_efectiva" else 2 if campo == "qqq_efectiva" else 4 if campo == "tesoro_forward" else 2', workflow)
+        self.assertIn('actualizar.validar_vigencia_holdings(fuentes[campo], fuente)', workflow)
+        self.assertNotIn("max_sesiones", workflow)
         script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
         script = textwrap.dedent(script)
 
