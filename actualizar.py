@@ -325,9 +325,10 @@ def _completar_posicion_sin_tna(df, fuente, qqq=False, spy=False):
 
 def _duplicados(df, col_ticker, fuente, col_tipo=None):
     tk = df[col_ticker].fillna("").astype(str).str.strip().str.upper()
+    identificados = tk.ne("")
     if col_tipo:
         tk = tk + "\0" + df[col_tipo].fillna("").astype(str).str.strip().str.upper()
-    dups = tk.ne("") & tk.duplicated(keep=False)
+    dups = identificados & tk.duplicated(keep=False)
     if dups.any():
         nombres = sorted(set(tk[dups].tolist()))
         raise RuntimeError(f"{fuente}: símbolos repetidos en la fuente: {', '.join(nombres[:8])}.")
