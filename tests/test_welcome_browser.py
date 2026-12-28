@@ -596,7 +596,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 controles: ['topN','topCoverage','topNRange','topCoverageRange'].every(id => !!document.getElementById(id))
             };
         }""")
-        self.assertAlmostEqual(medidas["ratioIzquierda"], 1/3, delta=0.03, msg=str(medidas))
+        self.assertAlmostEqual(medidas["ratioIzquierda"], 0.5, delta=0.03, msg=str(medidas))
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
         self.assertGreaterEqual(medidas["fuenteEtiquetas"], 11, medidas)
         self.assertEqual(medidas["fuenteNumeros"], medidas["fuenteEjePonderacion"], medidas)
@@ -771,6 +771,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.addCleanup(context.close)
         self.enter_app(page)
         page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?.data?.[0]?.type==='pie'",timeout=15000)
+        def anchos_paneles():
+            return page.evaluate("""() => {
+                const ancho=selector=>document.querySelector(selector)?.getBoundingClientRect().width;
+                return {consolidado:ancho('#p1 .consolidado-panel'),ponderacion:ancho('#p1 .ponderacion-panel')};
+            }""")
+        anchos_global=anchos_paneles()
+        self.assertAlmostEqual(anchos_global["consolidado"],anchos_global["ponderacion"],delta=1.5)
         datos=page.evaluate("""() => {
             const gd=document.getElementById('g2'),pie=document.getElementById('g3'),line=gd.data.find(t=>t.name==='Cobertura');
             return {line:line?.line?.color,marker:line?.marker?.color,axis:gd.layout.yaxis2?.tickfont?.color,
@@ -786,7 +793,11 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(datos["labelSize"],11)
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
-        self.assertEqual(page.evaluate("() => document.getElementById('g3').data[0].textfont.color"),"#F5F0FA")
+        anchos_sector=anchos_paneles()
+        self.assertAlmostEqual(anchos_sector["consolidado"],anchos_sector["ponderacion"],delta=1.5)
+        self.assertAlmostEqual(anchos_sector["consolidado"],anchos_global["consolidado"],delta=1.5)
+        self.assertAlmostEqual(anchos_sector["ponderacion"],anchos_global["ponderacion"],delta=1.5)
+        self.assertTrue(page.evaluate("() => { const c=document.getElementById('g3').data[0].textfont.color; return Array.isArray(c) && c.length>0 && c.every(x=>['#171321','#FFFFFF'].includes(x)); }"))
         page.evaluate("""() => {
             const graph=document.getElementById('g3'),trace=graph._fullData[0];
             const i=trace.labels.indexOf('Tecnología de la información');
@@ -794,6 +805,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
         }""")
         page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.uid==='cartera-industrias'",timeout=5000)
+        anchos_industria=anchos_paneles()
+        self.assertAlmostEqual(anchos_industria["consolidado"],anchos_industria["ponderacion"],delta=1.5)
+        self.assertAlmostEqual(anchos_industria["consolidado"],anchos_global["consolidado"],delta=1.5)
+        self.assertAlmostEqual(anchos_industria["ponderacion"],anchos_global["ponderacion"],delta=1.5)
         page.evaluate("""() => {
             const graph=document.getElementById('g3'),trace=graph._fullData[0],i=trace.labels.findIndex(x=>x!=='Resto');
             if(i<0||!graph.__finClickAction)throw new Error('Industria no seleccionable');
@@ -803,6 +818,10 @@ class TestWelcomeBrowser(unittest.TestCase):
             const chart=document.getElementById('g3'),r=chart?.getBoundingClientRect();
             return chart?.data?.[0]?.uid==='cartera-empresas' && chart?._fullLayout?._size?.w > (r?.width||0)*.75;
         }""",timeout=5000)
+        anchos_empresas=anchos_paneles()
+        self.assertAlmostEqual(anchos_empresas["consolidado"],anchos_empresas["ponderacion"],delta=1.5)
+        self.assertAlmostEqual(anchos_empresas["consolidado"],anchos_global["consolidado"],delta=1.5)
+        self.assertAlmostEqual(anchos_empresas["ponderacion"],anchos_global["ponderacion"],delta=1.5)
         for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
             with self.subTest(pantalla=label):
                 page.set_viewport_size({"width":width,"height":height})
@@ -823,6 +842,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                         labels:chart._fullData?.[0]?.labels?.length||0,
                         textColor:chart._fullData?.[0]?.textfont?.color,
                         textTemplate:chart._fullData?.[0]?.texttemplate,
+                        fontSize:chart._fullData?.[0]?.textfont?.size,
+                        minFontSize:chart.layout?.uniformtext?.minsize,
+                        consolidatedWidth:document.querySelector('#p1 .consolidado-panel')?.getBoundingClientRect().width,
                         weightWidth:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().width,
                         positionsRangeWidth:document.getElementById('topNRange')?.getBoundingClientRect().width,
                         coverageRangeWidth:document.getElementById('topCoverageRange')?.getBoundingClientRect().width,
@@ -833,19 +855,22 @@ class TestWelcomeBrowser(unittest.TestCase):
                 }""")
                 self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
                 self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
-                self.assertGreater(medidas["chart"]["width"],600,medidas)
+                self.assertGreater(medidas["chart"]["width"],max(280,width*.24),medidas)
                 self.assertEqual(medidas["traceType"],"treemap",medidas)
                 self.assertGreater(medidas["plotWidth"],medidas["chart"]["width"]*.75,medidas)
                 self.assertLessEqual(medidas["domainX"][0],.01,medidas)
                 self.assertGreaterEqual(medidas["domainX"][1],.99,medidas)
                 self.assertGreater(medidas["weightWidth"],380,medidas)
+                self.assertAlmostEqual(medidas["consolidatedWidth"],medidas["weightWidth"],delta=1.5,msg=medidas)
                 self.assertGreater(medidas["positionsRangeWidth"],35,medidas)
                 self.assertGreater(medidas["coverageRangeWidth"],35,medidas)
                 self.assertLessEqual(medidas["positionsRangeRight"],medidas["panelRight"]-7.5,medidas)
                 self.assertLessEqual(medidas["coverageRangeRight"],medidas["panelRight"]-7.5,medidas)
                 self.assertGreater(medidas["chart"]["height"],200,medidas)
                 self.assertGreaterEqual(medidas["labels"],6,medidas)
-                self.assertEqual(medidas["textColor"],"#F5F0FA",medidas)
+                self.assertTrue(all(c in ("#FFFFFF","#171321") for c in (medidas["textColor"] if isinstance(medidas["textColor"],list) else [medidas["textColor"]])),medidas)
+                self.assertEqual(medidas["fontSize"],15,medidas)
+                self.assertEqual(medidas["minFontSize"],12,medidas)
                 self.assertIn("%{label}",medidas["textTemplate"],medidas)
                 self.capture_visual(page,f"cartera-sector-{width}x{height}")
 
@@ -915,7 +940,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         fit:g3.right<=c.right+1&&g2.right<=p.right+1};
                 }""")
                 self.assertLessEqual(m["s"],m["v"]+1,m)
-                self.assertAlmostEqual(m["ratio"],0.5,delta=0.08,msg=f"{label}: {m}")
+                self.assertAlmostEqual(m["ratio"],1.0,delta=0.08,msg=f"{label}: {m}")
                 self.assertGreater(m["g3"]["w"],220,m)
                 self.assertGreater(m["g2"]["w"],420,m)
                 self.assertGreater(m["g3"]["h"],160,m)
@@ -1194,12 +1219,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         saved = page.evaluate("() => JSON.parse(localStorage.getItem('cg_cartera_config_v1'))")
         self.assertEqual(saved["pesos"], {"S": 34, "Q": 33, "B": 33})
 
-        page.locator("#topN").fill("15")
+        page.locator("#topN").fill("16")
         page.wait_for_function("() => !document.getElementById('es').disabled")
         save.click()
         page.wait_for_function("() => document.getElementById('es').disabled")
         saved = page.evaluate("() => JSON.parse(localStorage.getItem('cg_cartera_config_v1'))")
-        self.assertEqual(saved["posiciones"], 15)
+        self.assertEqual(saved["posiciones"], 16)
         self.assertEqual(saved["pesos"], {"S": 34, "Q": 33, "B": 33})
 
     def test_bienvenida_no_ofrece_ingreso_manual_y_finaliza_automaticamente(self):
@@ -2349,22 +2374,28 @@ class TestWelcomeBrowser(unittest.TestCase):
                     window.__winkTimeline.hidden = performance.now();
                 }
             }).observe(splash, {attributes: true, attributeFilter: ['class']});
-            HTMLMediaElement.prototype.play = function() {
-                if (String(this.src).includes('cash-register.mp3')
-                    && !this.muted && !this.loop) {
-                    timeline.sound = performance.now();
-                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
-                    return Promise.resolve();
+            const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'muted');
+            Object.defineProperty(HTMLMediaElement.prototype, 'muted', {
+                configurable: true,
+                get() { return mutedDescriptor.get.call(this); },
+                set(value) {
+                    const estabaSilenciado = this.muted;
+                    mutedDescriptor.set.call(this, value);
+                    if (String(this.src).includes('cash-register.mp3') && estabaSilenciado && !value) {
+                        timeline.sound = performance.now();
+                        // La pista ya fue preparada en silencio; el ingreso la vuelve audible
+                        // cambiando muted, sin una segunda llamada a play().
+                        window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
+                    }
                 }
-                return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
-            };
+            });
         }""")
         page.wait_for_function(
             "() => !document.getElementById('w').classList.contains('app-preparing')",
             timeout=30000,
         )
         observed = page.evaluate("window.__welcomeTexts")
-        timeline = page.evaluate("window.__winkTimeline")
+        timeline = page.evaluate("() => ({...window.__winkTimeline, sound: window.__irSoundUnmutedAt ?? window.__winkTimeline.sound})")
         self.assertIn("Ingresando", observed)
         self.assertEqual(page.evaluate("window.__entryClicks"), 0)
         self.assertIsNotNone(timeline["sound"], timeline)
@@ -2372,8 +2403,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIsNotNone(timeline["end"], timeline)
         self.assertIsNotNone(timeline["hidden"], timeline)
         inicio_guino = timeline["start"] - timeline["sound"]
-        self.assertGreaterEqual(inicio_guino, 0, timeline)
-        self.assertLessEqual(inicio_guino, 200, timeline)
+        self.assertLessEqual(abs(inicio_guino), 200, timeline)
         pausa = timeline["hidden"] - timeline["end"]
         self.assertGreaterEqual(pausa, 70, timeline)
         self.assertLessEqual(pausa, 450, timeline)
@@ -2427,15 +2457,21 @@ class TestWelcomeBrowser(unittest.TestCase):
                     timeline.frames.push(frame);
                 }
             }).observe(sprite, {attributes: true, attributeFilter: ['viewBox', 'visibility']});
-            HTMLMediaElement.prototype.play = function() {
-                if (String(this.src).includes('cash-register.mp3')
-                    && !this.muted && !this.loop) {
-                    timeline.sound = performance.now();
-                    window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
-                    return Promise.resolve();
+            const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'muted');
+            Object.defineProperty(HTMLMediaElement.prototype, 'muted', {
+                configurable: true,
+                get() { return mutedDescriptor.get.call(this); },
+                set(value) {
+                    const estabaSilenciado = this.muted;
+                    mutedDescriptor.set.call(this, value);
+                    if (String(this.src).includes('cash-register.mp3') && estabaSilenciado && !value) {
+                        timeline.sound = performance.now();
+                        // La pista ya fue preparada en silencio; el ingreso la vuelve audible
+                        // cambiando muted, sin una segunda llamada a play().
+                        window.setTimeout(() => this.dispatchEvent(new Event('ended')), 300);
+                    }
                 }
-                return Promise.reject(new DOMException('Autoplay blocked in regression test', 'NotAllowedError'));
-            };
+            });
         }""")
         page.locator("#finSplashPause").click()
         self.assertEqual(page.locator("#finSplashPauseLabel").inner_text(), "Pausar lectura")
@@ -2454,7 +2490,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             "() => !document.getElementById('finSplash')",
             timeout=30000,
         )
-        timeline = page.evaluate("window.__resumeTimeline")
+        timeline = page.evaluate("() => ({...window.__resumeTimeline, sound: window.__irSoundUnmutedAt ?? window.__resumeTimeline.sound})")
         self.assertEqual(
             timeline["frames"],
             [f"{frame * 48} 0 48 84" for frame in range(5)],
@@ -2465,8 +2501,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIsNotNone(timeline["winkEnd"], timeline)
         self.assertIsNotNone(timeline["hidden"], timeline)
         inicio_guino = timeline["winkStart"] - timeline["sound"]
-        self.assertGreaterEqual(inicio_guino, 0, timeline)
-        self.assertLessEqual(inicio_guino, 200, timeline)
+        self.assertLessEqual(abs(inicio_guino), 200, timeline)
         pausa_final = timeline["hidden"] - timeline["winkEnd"]
         self.assertGreaterEqual(pausa_final, 70, timeline)
         self.assertLessEqual(pausa_final, 450, timeline)

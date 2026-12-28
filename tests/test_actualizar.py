@@ -87,7 +87,8 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
         self.assertIn("textposition:'outside'", source)
-        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,2fr)", source)
+        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,1fr)", source)
+        self.assertNotIn("minmax(0,2fr)", source)
         self.assertIn('id="consolidadoGlobal"', source)
         self.assertIn('id="consolidadoSector"', source)
         self.assertIn('id="consolidadoIndustria"', source)
@@ -176,7 +177,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('id="consolidadoSector"', cartera)
         self.assertIn('id="consolidadoIndustria"', cartera)
         self.assertNotIn('id="drillBack"', cartera)
-        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,2fr)", self.source)
+        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,1fr)", self.source)
+        self.assertNotIn("minmax(0,2fr)", self.source)
         self.assertIn("pondera el '+concentracion+' del peso de la cartera.", self.source)
         self.assertIn("('+cantidad+' de '+posicionesRows.length+')", self.source)
         self.assertIn("const posicionesRows=visibleRows.filter(r=>!r.ajuste)", self.source)
@@ -484,23 +486,27 @@ class CarteraInterfazTests(unittest.TestCase):
             "const dibujarConsolidado=(trazas,layout)=>({id:'g3',trazas,layout});"
             "const detalleOrigen=g=>'SPY '+g.S+' + QQQ '+g.Q+' + BRK '+g.B;"
             + funcion
-            + ";const grupos=[{sector:'Tecnología',etiqueta:'Tecnología de la información',clave:'Tecnología',T:22.5,S:15,Q:6,B:1.5,color:'#A100FF'},"
-            + "{sector:'Comunicación',etiqueta:'Servicios de comunicación',clave:'Comunicación',T:14,S:8,Q:5,B:1,color:'#FF50A0'}];"
+            + ";const grupos=[{sector:'Tecnología',etiqueta:'Tecnología de la información',clave:'Tecnología',T:22.5,S:15,Q:6,B:1.5,color:'#E5DDF9'},"
+            + "{sector:'Comunicación',etiqueta:'Servicios de comunicación',clave:'Comunicación',T:14,S:8,Q:5,B:1,color:'#A6A6A6'},"
+            + "{sector:'Industrial',etiqueta:'Industriales',clave:'Industrial',T:9,S:6,Q:2,B:1,color:'#2D1B45'}];"
             + "const r=renderTreemapConsolidado(grupos,100,detalleOrigen,'Sector');"
             + "console.log(JSON.stringify({id:r.id,tipo:r.trazas[0].type,labels:r.trazas[0].labels,values:r.trazas[0].values,"
             + "percent:r.trazas[0].texttemplate,parents:r.trazas[0].parents,uid:r.trazas[0].uid,hover:r.trazas[0].hovertemplate,"
-            + "font:r.trazas[0].textfont.color,transition:r.layout.transition.duration}));"
+            + "font:r.trazas[0].textfont.color,fontSize:r.trazas[0].textfont.size,minSize:r.layout.uniformtext.minsize,"
+            + "transition:r.layout.transition.duration}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["id"], "g3")
         self.assertEqual(datos["tipo"], "treemap")
-        self.assertEqual(datos["labels"], ["Tecnología de la información", "Servicios de comunicación"])
-        self.assertEqual(datos["values"], [22.5, 14])
-        self.assertEqual(datos["parents"], ["", ""])
+        self.assertEqual(datos["labels"], ["Tecnología de la información", "Servicios de comunicación", "Industriales"])
+        self.assertEqual(datos["values"], [22.5, 14, 9])
+        self.assertEqual(datos["parents"], ["", "", ""])
         self.assertIn("%{percentRoot:.1%}", datos["percent"])
         self.assertIn("Peso:", datos["hover"])
-        self.assertEqual(datos["font"], "#F5F0FA")
+        self.assertEqual(datos["font"], ["#171321", "#171321", "#FFFFFF"])
+        self.assertEqual(datos["fontSize"], 15)
+        self.assertEqual(datos["minSize"], 12)
         self.assertEqual(datos["transition"], 0)
         self.assertIn("const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector", self.source)
         self.assertIn("renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores')", self.source)
@@ -4700,6 +4706,34 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('href="https://www.invesco.com/qqq-etf/en/about.html"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
         self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")
+    def test_antiguedad_de_spy_y_qqq_se_calcula_al_abrir_la_ayuda(self):
+        source = leer_fuente_actualizar()
+        inicio_esc = source.index("const ayudaEsc=")
+        fin_esc = source.index("function ayudaEnlace(", inicio_esc)
+        ayuda_esc = source[inicio_esc:fin_esc]
+        inicio_fechas = source.index("function diasDesdeFecha(")
+        fin_fechas = source.index("function ayudaLinkFuente(", inicio_fechas)
+        funciones = source[inicio_fechas:fin_fechas]
+        script = (
+            "const AYUDA_FUENTES={"
+            "'SPY · State Street':{fecha:'21/12/26 · 2 d'},"
+            "'QQQ · Invesco':{fecha:'24/12/26 · 1 d'}};"
+            + ayuda_esc + funciones
+            + "const NativeDate=Date;"
+            + "global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:['2026-12-28T15:00:00Z']))}};"
+            + "console.log(JSON.stringify({spy:ayudaFecha('SPY · State Street'),"
+            + "qqq:ayudaFecha('QQQ · Invesco')}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        fechas = json.loads(resultado.stdout)
+        self.assertIn('data-date="2026-12-21"', fechas["spy"])
+        self.assertIn("· 7 d: verificar", fechas["spy"])
+        self.assertIn('data-date="2026-12-24"', fechas["qqq"])
+        self.assertIn("· 4 d", fechas["qqq"])
+        self.assertNotIn("verificar", fechas["qqq"])
 
     def test_selector_fechas_acepta_anios_de_dos_y_cuatro_digitos(self):
         source = leer_fuente_actualizar()
