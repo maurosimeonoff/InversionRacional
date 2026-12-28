@@ -146,6 +146,27 @@ def _pesos_parciales(serie, fuente):
         raise RuntimeError(f"{fuente}: hay pesos no finitos.")
     return peso.astype(float)
 
+def _pesos_spy(df, fuente, permitir_vacios=False):
+    peso = _pesos_parciales(df["Weight"], fuente)
+    if peso.isna().any() and not permitir_vacios:
+        raise RuntimeError(f"{fuente}: hay pesos vacíos o no finitos.")
+    nombre = df["Name"].fillna("").astype(str)
+    contra = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", case=False, na=False)
+    futuros = nombre.str.contains(r"\bFUTURES?\b", case=False, regex=True, na=False) & ~contra
+    negativos = peso.lt(-1e-12).fillna(False)
+    if (negativos & ~contra).any():
+        raise RuntimeError(f"{fuente}: hay pesos negativos fuera de filas CONTRA FUTURE.")
+    if (negativos & contra).any():
+        if not (peso.gt(0) & futuros).any():
+            raise RuntimeError(f"{fuente}: hay contra-futuros negativos sin futuro positivo.")
+        neto = float(peso.loc[futuros | contra].sum())
+        if neto < -1e-6:
+            raise RuntimeError(
+                f"{fuente}: la exposición acumulada de futuros/contra-futuros es negativa ({neto:+.8f}%)."
+            )
+    return peso.astype(float)
+
+
 def _es_contra_futuro(nombre):
     texto = "" if pd.isna(nombre) else str(nombre)
     return bool(re.match(r"^\s*CONTRA\s+FUTURE\b", texto, re.I))
@@ -249,11 +270,12 @@ def _es_pendiente_dividendos(fila):
     nombre = str(fila.get("Empresa", fila.get("Name", "")) or "").replace("&amp;", "&").strip().upper()
     return bool(re.search(r"\bPENDING\s+DIVIDENDS?\b", nombre))
 
-def _completar_posicion_sin_tna(df, fuente, qqq=False):
-    peso = _pesos_qqq(df, fuente, permitir_vacios=True) if qqq else _pesos_parciales(df["Weight"], fuente)
+def _completar_posicion_sin_tna(df, fuente, qqq=False, spy=False):
+    validar = _pesos_qqq if qqq else (_pesos_spy if spy else None)
+    peso = validar(df, fuente, permitir_vacios=True) if validar else _pesos_parciales(df["Weight"], fuente)
     faltan = peso.isna()
     if not faltan.any():
-        return (_pesos_qqq(df, fuente) if qqq else _pesos(df["Weight"], fuente)), 0.0
+        return (validar(df, fuente) if validar else _pesos(df["Weight"], fuente)), 0.0
     conocidas = df.apply(lambda fila: _es_efectivo_sin_peso(fila) or _es_pendiente_dividendos(fila), axis=1)
     if (~conocidas[faltan]).any():
         raise RuntimeError(f"{fuente}: hay posiciones sin %TNA que no están identificadas como efectivo o dividendos pendientes.")
@@ -295,7 +317,8 @@ def _completar_posicion_sin_tna(df, fuente, qqq=False):
         ajustado.loc[~faltan] = peso.loc[~faltan]
     pct_derivado = residual
     ajustado.loc[faltan] = mv.loc[faltan] / sin_tna_mv * residual
-    resultado = _pesos_qqq(df.assign(Weight=ajustado), fuente) if qqq else _pesos(ajustado, fuente)
+    ajustado_df = df.assign(Weight=ajustado)
+    resultado = validar(ajustado_df, fuente) if validar else _pesos(ajustado, fuente)
     if abs(float(resultado.sum()) - 100) > TOL_FUENTE:
         raise RuntimeError(f"{fuente}: las posiciones conocidas más las derivadas suman {resultado.sum():.4f}%, fuera de tolerancia.")
     return resultado, pct_derivado
@@ -2677,10 +2700,12 @@ def proc_spy(b):
     presentes = df["Ticker"].ne("") | df["Name"].ne("") | tiene_peso
     df = df[presentes].copy()
     if df.empty: raise RuntimeError("SPY: la tabla no contiene posiciones.")
-    df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "SPY")
+    df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "SPY", spy=True)
     _duplicados(df, "Ticker", "SPY")
     nombre = df["Name"].str.upper().str.replace("&AMP;", "&", regex=False)
     dividendos = nombre.str.contains(r"\bPENDING\s+DIVIDENDS?\b", regex=True)
+    dividendos_retenidos = dividendos & pd.to_numeric(df["Weight"], errors="coerce").gt(0)
+    dividendos_pendientes = dividendos & ~dividendos_retenidos
     contra_futuro = nombre.str.match(r"^\s*CONTRA\s+FUTURE\b", na=False)
     futuros = nombre.str.contains(r"\bFUTURES?\b", regex=True, na=False)
     pesos_numericos = pd.to_numeric(df["Weight"], errors="coerce")
@@ -2703,8 +2728,8 @@ def proc_spy(b):
     )
     cash = (
         nombre.isin(("US DOLLAR", "USD", "CASH", "CASH & EQUIVALENTS"))
-        | efectivo_auxiliar | df["Ticker"].isin(EFEC)
-    ) & ~dividendos
+        | efectivo_auxiliar | df["Ticker"].isin(EFEC) | dividendos_retenidos
+    ) & ~dividendos_pendientes
     especial = ~cash & ~dividendos & ~futuros & (
         df["Ticker"].eq("")
         | df["Ticker"].str.match(r"^(?:\d+$|-)")
@@ -2719,9 +2744,9 @@ def proc_spy(b):
         n.loc["__SPY_FUTUROS"] = "SPY · futuros netos"
     sectores = (emp.groupby("T")["Sector fuente"].first().map(normalizar_sector_gics).dropna().to_dict()
                 if "Sector fuente" in emp else {})
-    if dividendos.any():
+    if dividendos_pendientes.any():
         clave = "__SPY_DIVIDENDOS_PENDIENTES"
-        w.loc[clave] = float(df.loc[dividendos, "Weight"].sum())
+        w.loc[clave] = float(df.loc[dividendos_pendientes, "Weight"].sum())
         n.loc[clave] = "SPY · dividendos pendientes"
     esp = df[especial].copy()
     for _, row in esp.iterrows():
@@ -2733,7 +2758,7 @@ def proc_spy(b):
     if raro > UMBRAL_DESCONOCIDO:
         raise RuntimeError(f"SPY: {raro:.2f}% está en posiciones especiales o sin clasificar; revisión requerida.")
     peso_efectivo = float(df.loc[cash, "Weight"].sum())
-    peso_dividendos = float(df.loc[dividendos, "Weight"].sum())
+    peso_dividendos = float(df.loc[dividendos_pendientes, "Weight"].sum())
     peso_posiciones = float(df.loc[~cash & ~dividendos & ~especial & ~futuros, "Weight"].sum())
     bruto = float(df["Weight"].sum())
     ajuste_neto = 100.0 - bruto
@@ -2799,7 +2824,6 @@ def proc_qqq(df, fecha):
     if df.empty: raise RuntimeError("QQQ: la tabla no contiene posiciones.")
     df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "QQQ", qqq=True)
     peso_sin_tna = max(peso_sin_tna, peso_sin_tna_fuente)
-    _duplicados(df, "Ticker", "QQQ", "Tipo")
     if not fecha: raise RuntimeError("QQQ: la fuente no informa fecha efectiva de posiciones.")
     tipo = df["Tipo"].str.strip().str.lower()
     nombre = df["Empresa"].str.strip().str.upper().str.replace("&AMP;", "&", regex=False)
@@ -2817,7 +2841,9 @@ def proc_qqq(df, fecha):
     ))
     efectivo_sintetico = tipo.eq("synthetic cash") & ~contra_futuro
     dividendos = df.apply(_es_pendiente_dividendos, axis=1)
-    efectivo = (efectivo_nombre | efectivo_tipo | efectivo_sintetico) & ~dividendos & ~contra_futuro
+    dividendos_retenidos = dividendos & pd.to_numeric(df["Weight"], errors="coerce").gt(0)
+    dividendos_pendientes = dividendos & ~dividendos_retenidos
+    efectivo = (efectivo_nombre | efectivo_tipo | efectivo_sintetico | dividendos_retenidos) & ~contra_futuro
     tipo_no_efectivo = (
         futuros | contra_futuro
         | tipo.str.contains("guarantee", regex=False)
@@ -2829,7 +2855,9 @@ def proc_qqq(df, fecha):
     especial[tipo.str.contains("guarantee", regex=False)] = "GARANTIAS"
     especial[tipo.str.contains("collateral", regex=False) & ~efectivo] = "COLATERALES"
     especial[tipo.eq("currency") & ~efectivo] = "DIVISA"
-    especial[dividendos] = "DIVIDENDOS_PENDIENTES"
+    especial[dividendos_pendientes] = "DIVIDENDOS_PENDIENTES"
+    df.loc[efectivo, "Ticker"] = ""
+    _duplicados(df, "Ticker", "QQQ", "Tipo")
     tipo_accion = tipo.isin(("equity", "stock", "common stock", "common shares", "ordinary shares",
                              "american depository receipt", "american depository receipt - ny"))
     tipo_desconocido = ~tipo_no_efectivo & ~efectivo_tipo & ~tipo_accion
