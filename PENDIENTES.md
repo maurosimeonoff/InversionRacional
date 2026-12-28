@@ -32,18 +32,13 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 
 ### Contexto, backlog y cierre
 - Cada ejecución usa un chat nuevo. Reconstruir el estado desde GitHub, no desde conversaciones anteriores. No modificar las cinco automatizaciones ni su programación.
-- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo`. No tocar el título ni ningún carácter entre los marcadores INICIO/FIN. No eliminar tareas incompletas. Se permite retirar un ítem únicamente después de verificar que está en main, sus pruebas pasan, Pages publicó el artefacto y la URL refleja el cambio.
-- Mantener el backlog corto y accionable: conservar estado actual, evidencia mínima, bloqueo y siguiente acción; no copiar logs ni historiales. Registrar solo resultados todavía vigentes.
-- Al cerrar, dejar constancia breve de SHA de main, tarea/PR, cambios, pruebas, CI/Pages y próximo paso o bloqueo. No declarar terminado lo que no se verificó.
+- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo
 
-**Principio rector: una mejora real por ejecución, sin duplicaciones, burocracia ni riesgo innecesario para main.**
-<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_FIN -->
-
-## Backlog activo
-
-
-### 1. Actualización productiva de fuentes y conciliación QQQ
-- [ ] **Publicar la primera captura integral con la conciliación QQQ corregida.** El PR #137 integró el neteo firmado de futuros/contra-futuros y el efectivo retenido; el PR #140 corrigió el reconocimiento de «Index Future» cuando `Tipo=Currency`, sin reclasificar futuros de divisa (CI #2263 verde). El PR #141 disparó la captura #206 desde `main`, pero falló en sus dos intentos antes de publicar: All Holdings mostró 105 filas al corte 25/12 (99.9900%; tolerancia de redondeo 0.5250 puntos porcentuales), pero omitió los identificadores de Alphabet Inc Class A y C; la API oficial del mismo corte devolvió cero coincidencias para ambas y el CSV redirigió a una página genérica. La captura incompleta fue rechazada y no se publicó el caché anterior. SPY, VIX y FRED llegaron al 24/12; Treasury informó curvas hasta el 28/12. **Siguiente paso:** obtener de Invesco los identificadores oficiales de ambas filas para el mismo corte o una respuesta API/CSV corregida; conservar conciliación 1:1 y pesos originales, sin inferencias ni mezcla de fechas. Luego ejecutar y validar el paquete completo (QQQ, SPY, RSP, BRK/CNBC, Yahoo Finance, tasas y Ganancias) y su publicación en Pages. No retirar hasta verificar payload y URL.
+### 1. Fuentes: conciliación, identidad y publicación
+- [ ] **1A. Eliminar los límites de antigüedad como criterio de rechazo.** Quitar topes por ruedas en SPY, QQQ, VIX, caché QQQ y validación final del paquete. Una fuente antigua pero estructuralmente válida debe poder publicarse con su fecha efectiva original. Mantener controles de fechas inválidas/futuras, integridad, posiciones faltantes, pesos, conciliación 1:1 y coincidencia de cortes donde corresponda. La antigüedad debe ser informativa, nunca una causa autónoma de rechazo.
+- [ ] **1B. Consolidar todas las clases cotizadas de una misma empresa.** Resolver Alphabet Clase A (GOOGL, CUSIP 02079K305) y Clase C (GOOG, CUSIP 02079K107) incluso cuando Invesco omita el ticker, utilizando identificadores y denominaciones oficiales verificables. Consolidar los pesos originales en una única especie económica de Alphabet. Inventariar y verificar también otros emisores con varias clases; conservar las reglas existentes para FOX/FOXA, NWS/NWSA y BRK.A/BRK.B. Aplicar y probar en SPY, QQQ y BRK, sin asociaciones aproximadas, pérdidas ni doble conteo.
+- [ ] **1C. Desacoplar la actualización de precios de la composición.** Si falla la composición de un ETF, publicar los precios nuevos disponibles con la última composición completa y validada, conservando su fecha efectiva original y mostrando un aviso visible. No actualizar artificialmente la fecha de composición. Actualizar la ayuda y probar una falla simulada de QQQ.
+- [ ] **1D. Publicar la primera captura integral aceptada.** Después de resolver 1A–1C, validar QQQ (105 filas, conciliación 1:1 y pesos originales), SPY, RSP, BRK/CNBC, Yahoo Finance, tasas y Ganancias. No retirar hasta comprobar fechas efectivas, payload y URL de Pages.
 
 ### 2. RSP en Comparativa
 - [ ] **Validar RSP en el primer paquete productivo aceptado:** comprobar PX.a.RSP, historial real, metadatos y arrays v, c, d y cg alineados desde la primera rueda disponible. El selector y ETFS_EXTRA ya están implementados; no repetir ese desarrollo.
@@ -51,6 +46,11 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 ### 3. Modularización
 - [ ] **Iniciar solo después de validar la captura productiva:** registrar línea base funcional/AST sobre main y extraer una utilidad pura por tarea, siguiendo docs/ARQUITECTURA_MODULARIZACION.md, con imports explícitos y pruebas.
 
-### 4. Ganancias: proyección de la tasa a 3 meses
-- [ ] **Confirmar la entrega de la proyección DTB3 en la URL pública.** La implementación quedó integrada por PR #139 (commit `aaf8e1c`); la prueba focalizada, CI #2258 y Pages #2697 pasaron. El HTML generado en `main` (`docs/index.html`, blob `0cf778f`) contiene la serie `tbill3m-projection`, la línea rosa punteada a 12 meses y la hipótesis de tasa constante; Pages #2702 también finalizó correctamente sobre el `main` actual. Falta una comprobación directa de `https://maurosimeonoff.github.io/InversionRacional/`: este entorno no pudo resolver el host por DNS. Verificar en navegador la versión servida; no modificar la implementación salvo que aparezca un defecto.
+### 4. Ganancias: proyección DTB3
+- [ ] **Confirmar la entrega de la proyección DTB3 en la URL pública.** La implementación está integrada y validada por CI/Pages. Si la URL no se puede abrir por DNS, comprobar el commit de main, el artefacto validado y el despliegue de Pages. Si todo coincide y solo falta el control visual, dejar como único estado: «Pendiente de control visual manual de la URL pública por el usuario». No repetir diagnósticos de DNS ni modificar código sin evidencia de un defecto.
 
+### 5. Cartera: igualdad dimensional de paneles
+- [ ] **Verificar que Consolidado y Ponderación conservan el mismo ancho en todos los niveles.** Medir ambos paneles en Global, Sector, Industria y Empresas, antes y después de cambiar la visualización, en 1280×680 y 1920×1080. Tolerancia máxima de 1 px entre paneles y sin variación de ancho al pasar del anillo a mapas de áreas. Si las pruebas actuales ya lo demuestran, cerrar sin modificar CSS.
+
+### 6. Ayuda y fechas efectivas de SPY/QQQ
+- [ ] **Auditar fecha y antigüedad publicadas.** SPY debe usar la fecha de composición de State Street y QQQ el effectiveDate de Invesco. Verificar coincidencia exacta entre origen, metadatos del payload, Fuentes y Ayuda; calcular días calendario desde cada fecha por separado, sin sustituirlas por fecha de precios, consulta o actualización general. No exigir que ambas composiciones tengan la misma fecha.
