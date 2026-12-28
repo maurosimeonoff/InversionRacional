@@ -1545,6 +1545,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         out = app.proc_qqq(df, self.FECHA)
 
         self.assertAlmostEqual(out["w"]["__QQQ_FUTUROS"], 0.0)
+        self.assertNotIn("__QQQ_DIVISA", out["w"].index)
         self.assertAlmostEqual(out["ef"], 0.4)
         self.assertAlmostEqual(out["bruto"], 100.0)
 
