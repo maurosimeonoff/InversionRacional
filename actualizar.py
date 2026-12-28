@@ -6745,7 +6745,7 @@ const AYUDA_PANTALLAS={
     titulo:'Ganancias del S&P 500',
     bajada:'Brecha de valoración, precio del índice y señales manuales en un gráfico conjunto con escalas independientes.',
     para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de la Letra del Tesoro de EE. UU. a 3 meses. Configurá manualmente los umbrales absolutos de <b>Compra</b> y <b>Venta</b>; no se optimizan automáticamente.</li><li><b>Semanas</b> define el horizonte de la variación del precio nominal del S&amp;P 500. La leyenda activa u oculta las barras y su referencia actual.</li></ul>',
-    lectura:'<ul><li>La línea blanca es el precio nominal del S&amp;P 500, sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a las semanas con cierre disponible.</li><li>La referencia horizontal punteada coincide con el último valor real de esa señal y adopta su color según el signo; se oculta junto con las barras. La mediana histórica de Brecha es descriptiva; los marcadores Compra/Venta responden a los umbrales manuales.</li></ul>',
+    lectura:'<ul><li>La línea blanca es el precio nominal del S&amp;P 500, sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a las semanas con cierre disponible.</li><li>En la vista Futura, la tasa DTB3 se prolonga doce meses como línea rosa punteada, al mismo nivel del último rendimiento real válido; es una hipótesis visual constante, no un pronóstico. La referencia horizontal punteada de variación coincide con su último valor real. La mediana histórica de Brecha es descriptiva; los marcadores Compra/Venta responden a los umbrales manuales.</li></ul>',
     premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Los umbrales de Compra y Venta son manuales, se expresan como diferenciales absolutos de Brecha y no pueden superponerse. La mediana histórica no activa operaciones; las señales son descriptivas y no constituyen una recomendación operativa.</li></ul>'
   },
   8:{
@@ -9233,6 +9233,12 @@ function spxSerieVariacionSemanas(n){
  }
  return salida;
 }
+function spxConstruirProyeccionTasa(ancla, proyeccion, tasa) {
+ if(!ancla?.date||!Number.isFinite(Number(tasa))||!Array.isArray(proyeccion))return [];
+ return [{date:ancla.date,ust_pct:Number(tasa)},...proyeccion
+  .filter(r=>r&&r.date>ancla.date)
+  .map(r=>({date:r.date,ust_pct:Number(tasa)}))];
+}
 function drawSPX(){
  const p=valoresParametrosSPX(),tenor=p.signalTenor,serieActiva=p.earningsMode==='past'?(SPX?.past_series||[]):(SPX?.series||[]);
  if(!SPX||!serieActiva.length||typeof Plotly==='undefined')return;
@@ -9267,6 +9273,8 @@ function drawSPX(){
  const rateRows=rateRowsDirect.filter(dentro),rateAnchor=rateRowsDirect.at(-1)||null;
  const rateAge=rateAnchor?Math.round((Date.parse(latest)-Date.parse(rateAnchor.date))/864e5):Infinity;
  const flatRate=rateAnchor&&rateAge>=0&&rateAge<=5?rateAnchor.ust_pct:NaN;
+ const rateProjectionRows=tenor==='tbill3m'&&p.earningsMode==='forward'&&Number.isFinite(flatRate)
+  ?spxConstruirProyeccionTasa(rateAnchor,projection,flatRate):[];
  const brechaProjection=p.earningsMode==='forward'&&SPX_RANGE.to>=latest&&Number.isFinite(flatRate)
   ?projection.map(r=>({date:r.date,brecha_pp:Number(r.eps)/Number(r.price)*100-flatRate,tasa_base_pct:flatRate})).filter(r=>Number.isFinite(r.brecha_pp)):[];
  const xEnd=projection.length?projection.at(-1).date:lastDate;
@@ -9326,6 +9334,7 @@ function drawSPX(){
   if(ventasPrecio.length)traces.push({uid:'signal-sell-price',x:ventasPrecio.map(r=>r.date),y:ventasPrecio.map(r=>r.price),name:'Venta en Precio',type:'scatter',mode:'markers',showlegend:false,hovertemplate:'Venta · %{x|%d/%m/%Y}<br>Precio: %{y:,.0f}<extra></extra>',marker:{symbol:'triangle-down',size:10,color:'#EF6262',line:{color:'#351919',width:1}}});
  }
  if(rateRows.length)traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',legendgroup:'tasa',line:{color:'#FF50A0',width:2,shape:'linear',simplify:false},hovertemplate:rateLabel+' · %{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>'});
+ if(rateProjectionRows.length>1)traces.push({uid:'tbill3m-projection',x:rateProjectionRows.map(r=>r.date),y:rateProjectionRows.map(r=>r.ust_pct),name:'Proyección de tasa · 12 meses',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',showlegend:false,legendgroup:'tasa',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Letra del Tesoro de Estados Unidos a 3 meses proyectada · %{x|%d/%m/%Y}: %{y:.2f}%<br>Hipótesis: último rendimiento válido constante<extra></extra>'});
  if(brechaProjection.length){
   const anchor=brechaRows.at(-1),points=[{date:anchor.date,value:valorBrecha(anchor),rate:null},...brechaProjection.filter(r=>r.date>anchor.date).map(r=>({date:r.date,value:Number(r.brecha_pp),rate:Number(r.tasa_base_pct)}))];
   traces.push({uid:'brecha-projection',x:points.map(r=>r.date),y:points.map(r=>r.value),customdata:points.map(r=>[r.rate]),name:'Proyección de Brecha · 12 meses',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',showlegend:false,legendgroup:'brecha',line:{color:'#C58AFF',width:1.8,dash:'dot'},hovertemplate:'Brecha proyectada · %{x|%d/%m/%Y}: %{y:.2f}%<br>Hipótesis: '+rateLabel+' constante en %{customdata[0]:.2f}%<extra></extra>'});
@@ -9375,7 +9384,7 @@ function drawSPX(){
     const visible=ids=>ids.some(uid=>{const t=(graph._fullData||[]).find(x=>x.uid===uid);return !!t&&t.visible!==false&&t.visible!=='legendonly';});
     Plotly.relayout(graph,{
      'yaxis.visible':visible(['price','price-projection']),
-     'yaxis2.visible':visible(['brecha','ust-real','percentile-median','expensive-band','cheap-band']),
+     'yaxis2.visible':visible(['brecha','ust-real','tbill3m-projection','percentile-median','expensive-band','cheap-band']),
      'yaxis4.visible':visible(['earnings','earnings-projection']),
      'yaxis5.visible':visible(['rolling-bars','rolling-reference'])
     });
