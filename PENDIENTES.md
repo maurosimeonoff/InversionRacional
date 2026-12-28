@@ -32,7 +32,14 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 
 ### Contexto, backlog y cierre
 - Cada ejecución usa un chat nuevo. Reconstruir el estado desde GitHub, no desde conversaciones anteriores. No modificar las cinco automatizaciones ni su programación.
-- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo
+- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo`. No tocar el título ni ningún carácter entre los marcadores INICIO/FIN. No eliminar tareas incompletas. Se permite retirar un ítem únicamente después de verificar que está en main, sus pruebas pasan, Pages publicó el artefacto y la URL refleja el cambio.
+- Mantener el backlog corto y accionable: conservar estado actual, evidencia mínima, bloqueo y siguiente acción; no copiar logs ni historiales. Registrar solo resultados todavía vigentes.
+- Al cerrar, dejar constancia breve de SHA de main, tarea/PR, cambios, pruebas, CI/Pages y próximo paso o bloqueo. No declarar terminado lo que no se verificó.
+
+**Principio rector: una mejora real por ejecución, sin duplicaciones, burocracia ni riesgo innecesario para main.**
+<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_FIN -->
+
+## Backlog activo
 
 ### 1. Fuentes: conciliación, identidad y publicación
 - [ ] **1A. Eliminar los límites de antigüedad como criterio de rechazo.** Quitar topes por ruedas en SPY, QQQ, VIX, caché QQQ y validación final del paquete. Una fuente antigua pero estructuralmente válida debe poder publicarse con su fecha efectiva original. Mantener controles de fechas inválidas/futuras, integridad, posiciones faltantes, pesos, conciliación 1:1 y coincidencia de cortes donde corresponda. La antigüedad debe ser informativa, nunca una causa autónoma de rechazo.
