@@ -42,7 +42,7 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 ## Backlog activo
 
 ### 1. Actualización productiva de fuentes y conciliación QQQ
-- [ ] **Publicar la primera captura integral con el parser corregido.** El PR #137 quedó integrado el 28/12; incorpora conciliación de contra-futuros por rol/peso y neteo firmado, y suma a Efectivo los colaterales, efectivo sintético y dividendos pendientes con peso no nulo. La validación de PR #2253 y CI principal #2254 pasaron; Pages #2695 publicó el SHA vigente. El paquete de datos todavía no se renovó: #202 falló con el parser anterior y #203 fue omitido por no contener el disparador excepcional en el mensaje del merge. **Siguiente paso:** ejecutar una captura oficial desde el marcador actualizado y verificar QQQ (105 filas, mismo corte, identificadores y pesos 1:1, sin reescalar ni admitir negativos de acciones), SPY, RSP, BRK, tasas y Ganancias. Retirar este ítem solo cuando el payload nuevo y la URL publicada reflejen la captura validada.
+- [ ] **Publicar la primera captura integral con el parser corregido.** El PR #137 quedó integrado y el marcador excepcional del PR #138 disparó el refresco #204 desde main (28/12, aún en ejecución al actualizar este registro). El payload previamente publicado sigue fechado 22/12: SPY/QQQ y valuación/capitalización BRK al 21/12; precios diarios Yahoo Finance con último cierre 21/12; efectivo BRK al 30/09. **Verificar en #204** QQQ (105 filas, fecha All Holdings coincidente, identificadores y pesos 1:1, sin reescalar ni admitir negativos de acciones), SPY, RSP, BRK/CNBC, Yahoo Finance, tasas y Ganancias. Solo aceptar fechas efectivas que devuelva cada fuente y retirar este ítem tras validar payload y URL de Pages.
 
 ### 2. RSP en Comparativa
 - [ ] **Validar RSP en el primer paquete productivo aceptado:** comprobar PX.a.RSP, historial real, metadatos y arrays v, c, d y cg alineados desde la primera rueda disponible. El selector y ETFS_EXTRA ya están implementados; no repetir ese desarrollo.
@@ -52,3 +52,7 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 
 ### 4. Ganancias: proyección de la tasa a 3 meses
 - [ ] **Graficar la proyección de la Letra del Tesoro de EE. UU. a 3 meses (DTB3) a 12 meses.** Verificado en drawSPX(): al proyectar Brecha en modo Ganancia futura, el cálculo ya mantiene constante el último rendimiento DTB3 válido (antigüedad máxima: 5 días) durante los 12 meses; esa hipótesis aparece en el hover de Brecha. Falta mostrar también la propia tasa proyectada desde el último dato real hasta el horizonte, como línea punteada, conservando el color de la serie histórica y sin alterar el cálculo de Brecha. No implementar en esta corrección de QQQ.
+
+
+### 5. Antigüedad visible de fuentes
+- [ ] **Extender el indicador dinámico de días transcurridos a BRK y Yahoo Finance.** La ayuda ya muestra edad para SPY/QQQ; falta CNBC/valuación y capitalización de BRK y el último cierre diario ajustado de Yahoo Finance. Mostrar días calendario desde cada fecha efectiva; advertir después de 4 días en fuentes diarias y conservar un umbral de 120 días para el balance trimestral BRK.
