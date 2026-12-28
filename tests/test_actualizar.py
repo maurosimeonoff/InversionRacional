@@ -691,6 +691,29 @@ class GananciasEficienciaTests(unittest.TestCase):
         self.assertEqual(datos["r"]["operaciones"], 0)
         self.assertEqual(datos["r"]["cambios"], [])
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the DTB3 visual projection")
+    def test_proyeccion_visual_dtb3_extiende_tasa_constante_desde_ultima_observacion(self):
+        source = leer_fuente_actualizar()
+        inicio = source.index("function spxConstruirProyeccionTasa(")
+        fin = source.index("\nfunction drawSPX()", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + ";const ancla={date:'2026-12-24'};"
+            + "const proyeccion=[{date:'2026-12-24'},{date:'2026-12-31'},{date:'2027-12-24'}];"
+            + "const valida=spxConstruirProyeccionTasa(ancla,proyeccion,4.25);"
+            + "const invalida=spxConstruirProyeccionTasa(ancla,proyeccion,NaN);"
+            + "console.log(JSON.stringify({valida,invalida}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["valida"], [
+            {"date": "2026-12-24", "ust_pct": 4.25},
+            {"date": "2026-12-31", "ust_pct": 4.25},
+            {"date": "2027-12-24", "ust_pct": 4.25},
+        ])
+        self.assertEqual(datos["invalida"], [])
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to parse the embedded investment script")
     def test_script_ganancias_compila_sin_errores_sintacticos(self):
         self.assertIn("<script>", app.HTML_T)
