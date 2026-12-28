@@ -74,3 +74,8 @@ Los retornos futuros de fechas próximas se superponen. Por lo tanto, el número
 - Antes de 1993, el componente de dividendos depende de una aproximación con datos mensuales de Shiller.
 - La frecuencia describe la proporción de sesiones coincidentes que cumplen una condición de VIX; no es una probabilidad de caída o suba futura.
 - El umbral clasifica observaciones históricas. No constituye por sí solo una señal de compra o venta.
+
+
+## Fecha efectiva y antigüedad de VIX
+
+El histórico oficial de Cboe se conserva aunque su última fecha disponible esté varias ruedas detrás del último cierre del mercado. La antigüedad no invalida por sí sola una serie completa y consistente. Se conserva la fecha efectiva real; siguen rechazándose fechas inválidas o futuras, datos duplicados, valores no positivos e históricos incompletos.
