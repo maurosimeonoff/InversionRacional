@@ -48,3 +48,8 @@ En SPY y QQQ, Cash Collateral, Currency Collateral y Synthetic Cash se integran 
 Los futuros y contra-futuros se acumulan mediante suma directa de sus ponderaciones con signo. Un peso negativo solo se admite cuando el rótulo identifica explícitamente un CONTRA FUTURE, existe al menos un futuro positivo y el neto agregado de futuros no resulta negativo. No se exige coincidencia textual del mes contractual ni de un campo de vencimiento estructurado.
 
 Para QQQ, All Holdings es la referencia de fecha, recuento de posiciones y pesos visibles. La API oficial del mismo corte completa ticker, tipo y otros metadatos, con conciliación 1:1 por identidad normalizada o, para contratos con nombres variables, por rol (futuro/contra-futuro) y peso dentro de la tolerancia de redondeo visible. Se preservan los pesos de la tabla y no se mezclan fechas ni se reescala la cartera. Los negativos que no se identifiquen como contra-futuros siguen rechazándose.
+
+
+## Antigüedad de las fuentes
+
+La ayuda de Cartera muestra, junto a la fecha efectiva, los días calendario transcurridos para las posiciones de SPY y QQQ y para la valuación de las posiciones públicas y la capitalización de BRK. Más de cuatro días activa «verificar». El efectivo de BRK conserva su fecha trimestral y muestra los días transcurridos con un umbral de 120 días, acorde con su periodicidad. La fecha del 13F, la fecha de presentación y la fecha de valuación de CNBC se mantienen separadas: ninguna sustituye a otra. La antigüedad es informativa y no modifica las validaciones de vigencia por ruedas bursátiles.
