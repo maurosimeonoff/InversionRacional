@@ -1535,8 +1535,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         df = pd.DataFrame(
             [
                 ["AAPL", "Apple Inc.", "Common Stock", 99.6],
-                ["NQH7", "CME E-Mini NASDAQ 100 Index Future", "Index Future", 0.01],
-                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "Synthetic Cash", -0.01],
+                ["NQH7", "CME E-Mini NASDAQ 100 Index Future", "Currency", 0.01],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "Currency", -0.01],
                 ["USD", "CASH &amp; EQUIVALENTS", "Currency", 0.4],
             ],
             columns=["Ticker", "Empresa", "Tipo", "Weight"],
@@ -1550,6 +1550,36 @@ class ProcesamientoQqqTests(unittest.TestCase):
         df.loc[2, "Weight"] = -0.02
         with self.assertRaisesRegex(RuntimeError, "exposición acumulada"):
             app.proc_qqq(df, self.FECHA)
+
+    def test_qqq_concilia_futuros_por_rol_y_peso_aunque_tipo_sea_currency(self):
+        api = pd.DataFrame(
+            [
+                ["AAPL", "Apple Inc.", "Common Stock", 99.6],
+                ["NQH7", "CME E-Mini NASDAQ 100 Index Future MAR27NQH7", "Currency", 0.01],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "Currency", -0.01],
+                ["USD", "CASH &amp; EQUIVALENTS", "Currency", 0.4],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        visible = pd.DataFrame(
+            [
+                ["AAPL", "Apple Inc.", "Common Stock", 99.6],
+                ["", "CME E-Mini NASDAQ 100 Index Future", "Currency", 0.01],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "Currency", -0.01],
+                ["USD", "CASH &amp; EQUIVALENTS", "Currency", 0.4],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+        self.assertEqual(conciliada.loc[1, "Ticker"], "NQH7")
+        self.assertEqual(conciliada.loc[1, "Tipo"], "Index Future")
+        self.assertEqual(conciliada.loc[2, "Tipo"], "Synthetic Cash")
+        np.testing.assert_array_equal(conciliada["Weight"].to_numpy(), visible["Weight"].to_numpy())
+
+        out = app.proc_qqq(conciliada, self.FECHA)
+        self.assertAlmostEqual(out["w"]["__QQQ_FUTUROS"], 0.0)
+        self.assertAlmostEqual(out["ef"], 0.4)
+        self.assertAlmostEqual(out["bruto"], 100.0)
 
     def test_qqq_rechaza_contra_futuro_sin_futuro_positivo(self):
         with self.assertRaisesRegex(RuntimeError, "sin ningún futuro positivo"):
