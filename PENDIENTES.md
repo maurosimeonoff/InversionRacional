@@ -32,7 +32,14 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 
 ### Contexto, backlog y cierre
 - Cada ejecución usa un chat nuevo. Reconstruir el estado desde GitHub, no desde conversaciones anteriores. No modificar las cinco automatizaciones ni su programación.
-- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo
+- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo`. No tocar el título ni ningún carácter entre los marcadores INICIO/FIN. No eliminar tareas incompletas. Se permite retirar un ítem únicamente después de verificar que está en main, sus pruebas pasan, Pages publicó el artefacto y la URL refleja el cambio.
+- Mantener el backlog corto y accionable: conservar estado actual, evidencia mínima, bloqueo y siguiente acción; no copiar logs ni historiales. Registrar solo resultados todavía vigentes.
+- Al cerrar, dejar constancia breve de SHA de main, tarea/PR, cambios, pruebas, CI/Pages y próximo paso o bloqueo. No declarar terminado lo que no se verificó.
+
+**Principio rector: una mejora real por ejecución, sin duplicaciones, burocracia ni riesgo innecesario para main.**
+<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_FIN -->
+
+## Backlog activo
 
 ### 1. Actualización productiva de fuentes y conciliación QQQ
 - [ ] **Desbloquear QQQ y publicar una captura integral oficial.** El payload vigente continúa en 22/12/2026 (SPY/QQQ al 21/12; RSP ausente). El run #202 (28/12) reprodujo el bloqueo: 105 filas al 25/12; CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7 figura en la tabla oficial con −0,01%, mientras la fila visible carece de tipo/vencimiento estructurado. La página oficial confirma ese mismo corte y peso. El parser anterior exigía Synthetic Cash y vencimiento antes de conciliar la tabla con la API. **Corregir la conciliación por rol/peso y netear futuros con signo acumulado; Cash Collateral y Synthetic Cash deben sumarse a efectivo.** Mantener fecha común, control de 105 filas, negativos de acciones rechazados y cierre integral sin reescalar. Cash Collateral, Currency Collateral, Synthetic Cash y dividendos pendientes con peso positivo se suman a Efectivo; los dividendos sin peso positivo quedan identificados aparte. La API directa debe completar identificadores; el endpoint CSV legado redirige fuera de holdings y no debe ser requisito.
