@@ -1402,13 +1402,14 @@ class ProcesamientoSpyTests(unittest.TestCase):
 
     def test_spy_consolida_efectivo_sintetico_y_colateral(self):
         out = self.parse([
-            ["AAPL", "Apple Inc.", 99.97],
+            ["AAPL", "Apple Inc.", 99.96],
             ["", "CASH COLLATERAL", 0.01],
+            ["", "CURRENCY COLLATERAL", 0.01],
             ["", "SYNTHETIC CASH", 0.01],
             ["USD", "US Dollar", 0.01],
         ])
 
-        self.assertAlmostEqual(out["ef"], 0.03)
+        self.assertAlmostEqual(out["ef"], 0.04)
         self.assertAlmostEqual(out["raro"], 0.0)
         self.assertAlmostEqual(out["bruto"], 100.0)
 
@@ -1471,10 +1472,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
             ]
         )
 
-        self.assertEqual(out["ef"], 2)
+        self.assertEqual(out["ef"], 3)
         self.assertEqual(out["w"]["__QQQ_FUTUROS"], 1)
         self.assertEqual(out["w"]["__QQQ_GARANTIAS"], 1)
-        self.assertEqual(out["w"]["__QQQ_COLATERALES"], 1)
+        self.assertNotIn("__QQQ_COLATERALES", out["w"].index)
         self.assertNotIn("__QQQ_EFECTIVO_SINTETICO", out["w"].index)
         self.assertEqual(out["w"]["__QQQ_DIVISA"], 1.5)
         self.assertEqual(out["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], 0.5)
@@ -1535,13 +1536,14 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
     def test_qqq_consolida_efectivo_sintetico_y_colateral(self):
         out = self.procesar([
-            ["AAPL", "Apple Inc.", "Common Stock", 99.97],
+            ["AAPL", "Apple Inc.", "Common Stock", 99.96],
             ["", "CASH COLLATERAL", "Collateral", 0.01],
+            ["", "CURRENCY COLLATERAL", "Currency Collateral", 0.01],
             ["", "Synthetic Cash", "Synthetic Cash", 0.01],
             ["USD", "CASH &amp; EQUIVALENTS", "Currency", 0.01],
         ])
 
-        self.assertAlmostEqual(out["ef"], 0.03)
+        self.assertAlmostEqual(out["ef"], 0.04)
         self.assertAlmostEqual(out["bruto"], 100.0)
         self.assertNotIn("__QQQ_COLATERALES", out["w"].index)
         self.assertNotIn("__QQQ_EFECTIVO_SINTETICO", out["w"].index)
