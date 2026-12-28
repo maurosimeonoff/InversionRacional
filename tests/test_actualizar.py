@@ -87,7 +87,8 @@ class CarteraInterfazTests(unittest.TestCase):
     def test_criterios_visuales_transversales_y_estabilidad_de_graficos(self):
         source = leer_fuente_actualizar()
         self.assertIn("textposition:'outside'", source)
-        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,2fr)", source)
+        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,1fr)", source)
+        self.assertNotIn("minmax(0,2fr)", source)
         self.assertIn('id="consolidadoGlobal"', source)
         self.assertIn('id="consolidadoSector"', source)
         self.assertIn('id="consolidadoIndustria"', source)
@@ -176,7 +177,8 @@ class CarteraInterfazTests(unittest.TestCase):
         self.assertIn('id="consolidadoSector"', cartera)
         self.assertIn('id="consolidadoIndustria"', cartera)
         self.assertNotIn('id="drillBack"', cartera)
-        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,2fr)", self.source)
+        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,1fr)", self.source)
+        self.assertNotIn("minmax(0,2fr)", self.source)
         self.assertIn("pondera el '+concentracion+' del peso de la cartera.", self.source)
         self.assertIn("('+cantidad+' de '+posicionesRows.length+')", self.source)
         self.assertIn("const posicionesRows=visibleRows.filter(r=>!r.ajuste)", self.source)
@@ -4704,6 +4706,34 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('href="https://www.invesco.com/qqq-etf/en/about.html"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
         self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")
+    def test_antiguedad_de_spy_y_qqq_se_calcula_al_abrir_la_ayuda(self):
+        source = leer_fuente_actualizar()
+        inicio_esc = source.index("const ayudaEsc=")
+        fin_esc = source.index("function ayudaEnlace(", inicio_esc)
+        ayuda_esc = source[inicio_esc:fin_esc]
+        inicio_fechas = source.index("function diasDesdeFecha(")
+        fin_fechas = source.index("function ayudaLinkFuente(", inicio_fechas)
+        funciones = source[inicio_fechas:fin_fechas]
+        script = (
+            "const AYUDA_FUENTES={"
+            "'SPY · State Street':{fecha:'21/12/26 · 2 d'},"
+            "'QQQ · Invesco':{fecha:'24/12/26 · 1 d'}};"
+            + ayuda_esc + funciones
+            + "const NativeDate=Date;"
+            + "global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:['2026-12-28T15:00:00Z']))}};"
+            + "console.log(JSON.stringify({spy:ayudaFecha('SPY · State Street'),"
+            + "qqq:ayudaFecha('QQQ · Invesco')}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        fechas = json.loads(resultado.stdout)
+        self.assertIn('data-date="2026-12-21"', fechas["spy"])
+        self.assertIn("· 7 d: verificar", fechas["spy"])
+        self.assertIn('data-date="2026-12-24"', fechas["qqq"])
+        self.assertIn("· 4 d", fechas["qqq"])
+        self.assertNotIn("verificar", fechas["qqq"])
 
     def test_selector_fechas_acepta_anios_de_dos_y_cuatro_digitos(self):
         source = leer_fuente_actualizar()

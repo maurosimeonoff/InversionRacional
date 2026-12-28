@@ -777,6 +777,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 return {consolidado:ancho('#p1 .consolidado-panel'),ponderacion:ancho('#p1 .ponderacion-panel')};
             }""")
         anchos_global=anchos_paneles()
+        self.assertAlmostEqual(anchos_global["consolidado"],anchos_global["ponderacion"],delta=1.5)
         datos=page.evaluate("""() => {
             const gd=document.getElementById('g2'),pie=document.getElementById('g3'),line=gd.data.find(t=>t.name==='Cobertura');
             return {line:line?.line?.color,marker:line?.marker?.color,axis:gd.layout.yaxis2?.tickfont?.color,
@@ -793,6 +794,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
         anchos_sector=anchos_paneles()
+        self.assertAlmostEqual(anchos_sector["consolidado"],anchos_sector["ponderacion"],delta=1.5)
         self.assertAlmostEqual(anchos_sector["consolidado"],anchos_global["consolidado"],delta=1.5)
         self.assertAlmostEqual(anchos_sector["ponderacion"],anchos_global["ponderacion"],delta=1.5)
         self.assertTrue(page.evaluate("() => { const c=document.getElementById('g3').data[0].textfont.color; return Array.isArray(c) && c.length>0 && c.every(x=>['#171321','#FFFFFF'].includes(x)); }"))
@@ -804,6 +806,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.uid==='cartera-industrias'",timeout=5000)
         anchos_industria=anchos_paneles()
+        self.assertAlmostEqual(anchos_industria["consolidado"],anchos_industria["ponderacion"],delta=1.5)
         self.assertAlmostEqual(anchos_industria["consolidado"],anchos_global["consolidado"],delta=1.5)
         self.assertAlmostEqual(anchos_industria["ponderacion"],anchos_global["ponderacion"],delta=1.5)
         page.evaluate("""() => {
@@ -816,6 +819,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             return chart?.data?.[0]?.uid==='cartera-empresas' && chart?._fullLayout?._size?.w > (r?.width||0)*.75;
         }""",timeout=5000)
         anchos_empresas=anchos_paneles()
+        self.assertAlmostEqual(anchos_empresas["consolidado"],anchos_empresas["ponderacion"],delta=1.5)
         self.assertAlmostEqual(anchos_empresas["consolidado"],anchos_global["consolidado"],delta=1.5)
         self.assertAlmostEqual(anchos_empresas["ponderacion"],anchos_global["ponderacion"],delta=1.5)
         for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
@@ -840,6 +844,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                         textTemplate:chart._fullData?.[0]?.texttemplate,
                         fontSize:chart._fullData?.[0]?.textfont?.size,
                         minFontSize:chart.layout?.uniformtext?.minsize,
+                        consolidatedWidth:document.querySelector('#p1 .consolidado-panel')?.getBoundingClientRect().width,
                         weightWidth:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().width,
                         positionsRangeWidth:document.getElementById('topNRange')?.getBoundingClientRect().width,
                         coverageRangeWidth:document.getElementById('topCoverageRange')?.getBoundingClientRect().width,
@@ -856,6 +861,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(medidas["domainX"][0],.01,medidas)
                 self.assertGreaterEqual(medidas["domainX"][1],.99,medidas)
                 self.assertGreater(medidas["weightWidth"],380,medidas)
+                self.assertAlmostEqual(medidas["consolidatedWidth"],medidas["weightWidth"],delta=1.5,msg=medidas)
                 self.assertGreater(medidas["positionsRangeWidth"],35,medidas)
                 self.assertGreater(medidas["coverageRangeWidth"],35,medidas)
                 self.assertLessEqual(medidas["positionsRangeRight"],medidas["panelRight"]-7.5,medidas)

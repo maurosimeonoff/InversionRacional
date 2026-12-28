@@ -5688,8 +5688,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 
 
-/* Cartera: Consolidado ocupa un tercio y Ponderación los dos tercios restantes. */
-#w #p1>.gr{grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;gap:8px}
+/* Cartera: Consolidado y Ponderación comparten el ancho en partes iguales. */
+#w #p1>.gr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px}
 #w #p1>.gr>div{min-width:0;overflow:visible}
 #w #p1>.gr>div:nth-child(2){overflow:visible}
 #w #p1 #g2{width:100%;min-width:0;max-width:100%;overflow:visible}
@@ -6139,8 +6139,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w #p6 #spxCombined{height:clamp(300px,58dvh,620px)!important;min-height:300px!important;flex:0 0 auto!important}
 }
 
-/* Cartera: Ponderación ocupa dos tercios; Consolidado, un tercio. */
-#w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;gap:8px;flex:1 1 0!important;height:0!important;min-height:0!important;margin-top:6px;padding:8px}
+/* Cartera: Consolidado y Ponderación mantienen una proporción 50/50. */
+#w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px;flex:1 1 0!important;height:0!important;min-height:0!important;margin-top:6px;padding:8px}
 #w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #30283E;border-radius:10px;background:linear-gradient(150deg,#171321,#100D17);padding:8px}
 #w #p1 .cartera-grid .graph-head,#w #p1 .cartera-grid .weight-head{flex:0 0 auto;min-width:0}
 #w #p1 .cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important;line-height:1.3!important;color:#A69DB4!important}
@@ -6559,7 +6559,7 @@ const AYUDA_PANTALLAS={
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
-    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> al ingresar desde la bienvenida, Global muestra el anillo de SPY, QQQ y BRK ampliado; luego de 7 segundos pasa automáticamente a Sector si no elegiste otra vista. Los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo. Contraste automático; etiquetas pequeñas ocultas.</li></ul>',
+    lectura:'<ul><li><b>Ponderación:</b> muestra barras apiladas por posición con los aportes de SPY, QQQ y BRK y una línea de cobertura acumulada; podés elegir cuántas posiciones mostrar. El objetivo de cobertura se aplica al confirmar el porcentaje ingresado; el campo puede quedar vacío mientras lo editás. El eje derecho identifica el porcentaje en cada marca.</li><li><b>Consolidado:</b> al ingresar desde la bienvenida, Global muestra el anillo de SPY, QQQ y BRK ampliado; luego de 7 segundos pasa automáticamente a Sector si no elegiste otra vista. Los botones <b>Global</b>, <b>Sector</b> e <b>Industria</b> fijan el nivel de agrupación. En escritorio, Consolidado y Ponderación ocupan siempre la mitad del ancho cada uno; el reparto no cambia al pasar del anillo a los mapas de áreas de Sector, Industria o Empresas. Desde un sector podés abrir sus industrias y desde una industria, las empresas que la componen. La selección no cambia los pesos de la cartera; los botones permiten regresar directamente a cualquiera de los tres niveles. Global también recupera la asignación previa si acabás de seleccionar SPY, QQQ o BRK en el anillo. Contraste automático; etiquetas pequeñas ocultas.</li></ul>',
     premisas:'<ul><li>El aporte final es el peso de cada tenencia en su fuente multiplicado por el peso asignado a esa fuente. **SPY:** se acepta el archivo Daily solo cuando su fecha coincide con Fund Top Holdings de la página oficial y los diez mayores pesos concilian dentro de 0,05 puntos porcentuales. **QQQ:** se acepta una tabla completa solo si su fecha efectiva coincide con All Holdings; se reintenta la API y, ante discrepancia, se consulta el navegador. La fecha de NAV o cotización no reemplaza la de posiciones.</li><li>Las acciones de BRK dentro de SPY se sustituyen para evitar doble conteo. Las posiciones públicas se valorizan con precios de mercado de CNBC del último cierre disponible; sus cantidades siguen el último 13F y las excepciones comunicadas, con contraste oficial para Japón. El efectivo neto procede del balance trimestral oficial. La capitalización de CNBC se concilia con acciones A+B del último 10-Q y sus cierres del mismo día (máximo 0,50%). **Privados** es el valor de mercado implícito del conjunto de negocios no cotizados: el residuo entre esa capitalización, las posiciones públicas y el efectivo neto; no es una tasación individual. Los pesos SPY se conservan sin reescalar; los desvíos mayores rechazan la fuente.</li></ul>'
   },
   2:{
@@ -6604,9 +6604,26 @@ function ayudaEnlace(url,texto){
   if(!/^https:\/\//i.test(u))return ayudaEsc(texto);
   return '<a href="'+ayudaEsc(u)+'" target="_blank" rel="noopener noreferrer">'+ayudaEsc(texto)+'</a>';
 }
+function diasDesdeFecha(fechaISO,ahora=new Date()){
+  const m=String(fechaISO||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return null;
+  const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ahora);
+  const p=Object.fromEntries(partes.map(x=>[x.type,x.value]));
+  const hoy=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day));
+  return Math.max(0,Math.floor((hoy-Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3])))/864e5));
+}
 function ayudaFecha(nombre){
   const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
-  return ayudaEsc(f.fecha||'fecha no disponible');
+  const valor=String(f.fecha||'');
+  if(nombre!=='SPY · State Street'&&nombre!=='QQQ · Invesco')return ayudaEsc(valor||'fecha no disponible');
+  const m=valor.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
+  if(!m)return ayudaEsc(valor||'fecha no disponible');
+  const anio=Number(m[3])<100?2000+Number(m[3]):Number(m[3]);
+  const fechaISO=String(anio).padStart(4,'0')+'-'+m[2]+'-'+m[1];
+  const dias=diasDesdeFecha(fechaISO);
+  if(dias===null)return ayudaEsc(valor);
+  const umbral=4,clase=dias>umbral?' w':'';
+  return ayudaEsc(m[0])+' <span class="data-age'+clase+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'+(dias>umbral?': verificar':'')+'</span>';
 }
 function ayudaLinkFuente(nombre,alternativa,etiqueta){
   const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
@@ -6672,6 +6689,7 @@ function abrirAyudaPantalla(){
   $('screenHelpReading').innerHTML=spec.lectura;
   $('screenHelpPremises').innerHTML=spec.premisas;
   $('screenHelpSources').innerHTML=ayudaFuentes(tab);
+  actualizarAntiguedad();
   modal.hidden=false;modal.setAttribute('aria-hidden','false');
   const nav=document.querySelector('.nav'),pages=document.querySelector('.pages');
   if(nav)nav.setAttribute('aria-hidden','true');
@@ -9940,12 +9958,9 @@ if(entradaDirectaPrivados){
   if(!finSplashPausado)window.setTimeout(iniciarCuentaInicio,180);
 }
 function actualizarAntiguedad(){
-  const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const p=Object.fromEntries(partes.map(x=>[x.type,x.value]));
-  const hoy=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day));
   document.querySelectorAll('[data-age][data-date]').forEach(el=>{
-    const [y,m,d]=el.dataset.date.split('-').map(Number);
-    const dias=Math.max(0,Math.floor((hoy-Date.UTC(y,m-1,d))/864e5));
+    const dias=diasDesdeFecha(el.dataset.date);
+    if(dias===null)return;
     const umbral=Number(el.dataset.threshold||0);
     el.textContent='· '+dias+' d'+(umbral&&dias>umbral?': verificar':'');
     el.classList.toggle('w',!!umbral&&dias>umbral);
