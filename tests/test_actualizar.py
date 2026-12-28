@@ -1541,6 +1541,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
             ],
             columns=["Ticker", "Empresa", "Tipo", "Weight"],
         )
+        self.assertTrue(app._es_futuro("CME E-Mini NASDAQ 100 Index Future", "Currency"))
         out = app.proc_qqq(df, self.FECHA)
 
         self.assertAlmostEqual(out["w"]["__QQQ_FUTUROS"], 0.0)
