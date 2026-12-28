@@ -2,18 +2,14 @@
 
 Esta es la única cola de trabajo. No abrir Issues para tareas. Mantener los puntos breves y retirar lo terminado solo después de verificar `main`, CI y Pages. El detalle histórico queda en Git.
 
-## 1. Cartera — cerrar validación 50/50
+## 1. Fuentes — actualización productiva y RSP
 
-- [ ] La suite completa volvió a fallar en dos pruebas de bienvenida: la instrumentación reemplazaba `play()` después de la precarga, pero el audio ya preparado se vuelve audible cambiando `muted` y no vuelve a llamar a `play()`. La prueba activó el temporizador de respaldo (≈962 ms) en vez de simular `ended`; corregir el mock en esa transición y repetir la suite completa.
+- [ ] Ejecutar una captura integral vigente sin sustituir datos por aproximaciones. El payload publicado sigue capturado el 22/12/2026 (SPY y QQQ al 21/12). El refresco del 25/12 rechazó correctamente QQQ: Invesco mostró 105 filas, pero omitió identificadores; la API no permitió conciliarlas 1:1 y el CSV redirigió a la página general de ETF. Aceptar únicamente las 105 posiciones oficiales, con identificadores y pesos del mismo corte, sin reescalar ni mezclar fechas. SPY sí conciliaba XLSX Daily y Fund Top Holdings al 23/12 (diferencia máxima Top 10: 0.005 puntos porcentuales), pero hay que confirmar la fecha efectiva más reciente y su vigencia.
+- [ ] En el primer paquete productivo aceptado, comprobar `PX.a.RSP` en el payload, con historial real, metadatos correctos y arrays `v`, `c`, `d` y `cg` alineados desde la primera rueda disponible. El selector de Comparativa y `ETFS_EXTRA` ya están implementados; no duplicar ese trabajo.
 
-## 2. Fuentes — actualización productiva y RSP
+## 2. Modularización
 
-- [ ] Actualizar solo con capturas oficiales completas y conciliables. QQQ debe conservar sus 105 posiciones, identificadores y pesos del mismo corte; SPY debe superar su propia conciliación. Ante una fuente incompleta o inconsistente, rechazar el paquete y conservar el último válido.
-- [ ] En el primer ciclo productivo aceptado, comprobar `PX.a.RSP` en el payload. El selector de Comparativa y la inclusión de RSP en `ETFS_EXTRA` ya están implementados; no duplicar ese trabajo.
-
-## 3. Modularización
-
-- [ ] Después de validar una actualización productiva, registrar la línea base funcional y AST sobre el SHA actual de `main`; luego extraer una única utilidad pura por tarea, siguiendo `docs/ARQUITECTURA_MODULARIZACION.md`, con imports explícitos y pruebas. No iniciar módulos dependientes mientras la fuente de datos siga bloqueada.
+- [ ] Solo después de validar una actualización productiva, registrar la línea base funcional y AST sobre el SHA vigente de `main`; luego extraer una única utilidad pura por tarea, siguiendo `docs/ARQUITECTURA_MODULARIZACION.md`, con imports explícitos y pruebas. No iniciar módulos dependientes mientras la fuente de datos siga bloqueada.
 
 ## Criterio de cierre
 
