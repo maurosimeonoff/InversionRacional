@@ -146,50 +146,76 @@ def _pesos_parciales(serie, fuente):
         raise RuntimeError(f"{fuente}: hay pesos no finitos.")
     return peso.astype(float)
 
+def _es_contra_futuro(nombre):
+    texto = "" if pd.isna(nombre) else str(nombre)
+    return bool(re.match(r"^\\s*CONTRA\\s+FUTURE\\b", texto, re.I))
+
+
+def _es_futuro(nombre, tipo=""):
+    nombre_txt = "" if pd.isna(nombre) else str(nombre)
+    tipo_txt = "" if pd.isna(tipo) else str(tipo)
+    return (
+        not _es_contra_futuro(nombre_txt)
+        and bool(re.search(r"\\bFUTURES?\\b", tipo_txt + " " + nombre_txt, re.I))
+    )
+
+
 def _pesos_qqq(df, fuente, permitir_vacios=False):
     peso = _pesos_parciales(df["Weight"], fuente)
     if peso.isna().any() and not permitir_vacios:
         raise RuntimeError(f"{fuente}: hay pesos vacíos.")
+
     tipo = df["Tipo"].fillna("").astype(str).str.strip().str.lower()
-    nombre = df["Empresa"].fillna("").astype(str).str.strip().str.upper()
-    vencimiento = df["Vencimiento"] if "Vencimiento" in df else pd.Series("", index=df.index)
-    vencimiento = vencimiento.map(iso)
-    for i in peso.index[peso.lt(0).fillna(False)]:
-        ticker_fila = str(df.at[i, "Ticker"]).strip() if "Ticker" in df else ""
-        empresa_fila = str(df.at[i, "Empresa"]).strip() if "Empresa" in df else ""
-        tipo_fila = str(df.at[i, "Tipo"]).strip() if "Tipo" in df else ""
-        fecha = vencimiento.loc[i]
+    nombre = df["Empresa"].fillna("").astype(str).str.strip()
+    contra = nombre.str.match(r"^\\s*CONTRA\\s+FUTURE\\b", case=False, na=False)
+    futuros = (
+        tipo.str.contains(r"\\bfutures?\\b", regex=True, na=False)
+        | nombre.str.contains(r"\\bfutures?\\b", regex=True, na=False)
+    ) & ~contra
+    negativos = peso.lt(-1e-12).fillna(False)
+    sin_contra = negativos & ~contra
+
+    if sin_contra.any():
+        i = sin_contra.index[sin_contra][0]
+        vencimiento = iso(df.at[i, "Vencimiento"]) if "Vencimiento" in df else None
         detalle = (
-            f"fila={i!r}, ticker={ticker_fila!r}, empresa={empresa_fila!r}, "
-            f"tipo={tipo_fila!r}, peso={float(peso.loc[i]):.8f}%, "
-            f"vencimiento={fecha or 's/d'!r}"
+            f"fila={i!r}, ticker={str(df.at[i, 'Ticker']).strip() if 'Ticker' in df else ''!r}, "
+            f"empresa={str(df.at[i, 'Empresa']).strip() if 'Empresa' in df else ''!r}, "
+            f"tipo={str(df.at[i, 'Tipo']).strip() if 'Tipo' in df else ''!r}, "
+            f"peso={float(peso.loc[i]):.8f}%, vencimiento={vencimiento or 's/d'!r}"
         )
-        if tipo.loc[i] != "synthetic cash" or not re.match(r"^CONTRA\s+FUTURE\b", nombre.loc[i]):
+        raise RuntimeError(
+            f"{fuente}: hay un peso negativo que no está identificado como contra-futuro; {detalle}."
+        )
+
+    contras_negativos = negativos & contra
+    if contras_negativos.any():
+        tipo_compatible = tipo.isin(("", "synthetic cash")) | tipo.str.contains(
+            r"\\bfutures?\\b", regex=True, na=False
+        )
+        incompatibles = contras_negativos & ~tipo_compatible
+        if incompatibles.any():
+            i = incompatibles.index[incompatibles][0]
             raise RuntimeError(
-                f"{fuente}: hay pesos negativos que no son un contra-futuro identificado; {detalle}. "
-                "Se requiere rótulo CONTRA FUTURE y tipo Synthetic Cash explícitos."
+                f"{fuente}: el contra-futuro tiene un tipo incompatible; "
+                f"fila={i!r}, empresa={nombre.loc[i]!r}, tipo={tipo.loc[i]!r}."
             )
-        if not fecha:
+        if not (peso.gt(0) & futuros).any():
             raise RuntimeError(
-                f"{fuente}: el contra-futuro negativo no informa vencimiento; {detalle}."
+                f"{fuente}: hay contra-futuros negativos sin ningún futuro positivo que los compense."
             )
-        pares = tipo.str.contains(r"\bfuture\b", regex=True) & tipo.ne("synthetic cash") & vencimiento.eq(fecha) & peso.gt(0)
-        if int(pares.sum()) != 1 or not np.isclose(float(peso.loc[i]), -float(peso.loc[pares].iloc[0]), rtol=1e-5, atol=1e-6):
-            candidatos = [
-                {
-                    "ticker": str(df.at[j, "Ticker"]).strip() if "Ticker" in df else "",
-                    "empresa": str(df.at[j, "Empresa"]).strip() if "Empresa" in df else "",
-                    "tipo": str(df.at[j, "Tipo"]).strip() if "Tipo" in df else "",
-                    "peso": round(float(peso.loc[j]), 8),
-                    "vencimiento": vencimiento.loc[j] or "s/d",
-                }
-                for j in peso.index[pares]
-            ]
+        # Los contratos se netean por suma firmada. El nombre y vencimiento mensuales
+        # pueden variar; la identidad de la fila se verifica por rol y peso en la API
+        # oficial del mismo corte antes de aceptar la tabla visible.
+        neto_futuros = float(peso.loc[futuros | contra].sum())
+        if neto_futuros < -1e-6:
             raise RuntimeError(
-                f"{fuente}: el contra-futuro negativo no coincide con un único futuro positivo "
-                f"del mismo vencimiento y magnitud; {detalle}; futuros_candidatos={candidatos!r}."
+                f"{fuente}: la exposición acumulada de futuros/contra-futuros es negativa "
+                f"({neto_futuros:+.8f}%); no se puede representar en la cartera larga."
             )
     return peso
+
+
 def _valor_mercado(serie, fuente):
     bruto = serie.astype(str).str.strip()
     limpio = bruto.str.replace(r"[$,]", "", regex=True)
@@ -680,14 +706,16 @@ def _clave_empresa_qqq(valor, sufijos_legales=False):
 
 
 def _tipo_especial_qqq_por_nombre(nombre):
-    """Clasificación determinista de rótulos explícitos de efectivo/derivados."""
+    """Clasifica rótulos oficiales de efectivo y derivados sin fijar el mes contractual."""
     clave = _clave_empresa_qqq(nombre)
     if clave == "cashandequivalents":
         return "Cash"
-    if clave == "cashcollateral":
-        return "Collateral"
+    if clave.startswith(("cashcollateral", "syntheticcash")):
+        return "Cash"
     if clave.startswith("contrafuture"):
         return "Synthetic Cash"
+    if "future" in clave:
+        return "Index Future"
     return ""
 
 
@@ -697,10 +725,11 @@ def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api):
     tipo = nk(tipo_api)
     if tipo_especial == "Cash":
         return tipo in {
-            "cash", "cashequivalent", "cashequivalents", "cashandequivalents", "currency",
+            "cash", "cashequivalent", "cashequivalents", "cashandequivalents",
+            "currency", "collateral", "cashcollateral", "syntheticcash",
         }
-    if tipo_especial == "Collateral":
-        return "collateral" in tipo
+    if tipo_especial == "Index Future":
+        return "future" in tipo
     if tipo_especial == "Synthetic Cash":
         return "syntheticcash" in tipo or "future" in tipo
     return False
@@ -759,6 +788,29 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
                     _clave_empresa_qqq(nombre, sufijos_legales=True), []
                 )
         candidatos = [c for c in candidatos if c not in usados]
+        alias_rol = ""
+        if not candidatos and nombre:
+            peso_fila = float(peso_visible.loc[indice])
+            if _es_contra_futuro(nombre):
+                comparables = [
+                    c for c in api.index
+                    if c not in usados
+                    and _es_contra_futuro(api.at[c, "Empresa"])
+                    and float(peso_api.loc[c]) < 0
+                    and abs(float(peso_api.loc[c]) - peso_fila) <= 0.005001
+                ]
+                candidatos = comparables
+                alias_rol = "contra-futuro" if len(comparables) == 1 else ""
+            elif _es_futuro(nombre, tipo_visible):
+                comparables = [
+                    c for c in api.index
+                    if c not in usados
+                    and _es_futuro(api.at[c, "Empresa"], api.at[c, "Tipo"])
+                    and float(peso_api.loc[c]) > 0
+                    and abs(float(peso_api.loc[c]) - peso_fila) <= 0.005001
+                ]
+                candidatos = comparables
+                alias_rol = "futuro" if len(comparables) == 1 else ""
         if len(candidatos) != 1:
             faltantes.append(
                 f"{nombre or ticker_visible or f'fila {indice}'}: "
@@ -778,7 +830,7 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
                     _clave_empresa_qqq(nombre, sufijos_legales=True)
                     == _clave_empresa_qqq(nombre_api, sufijos_legales=True)
                 )
-            if not coincide:
+            if not coincide and not alias_rol:
                 faltantes.append(
                     f"{nombre}: nombre no coincide con la API ({nombre_api})"
                 )
@@ -2617,15 +2669,41 @@ def proc_spy(b):
     df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "SPY")
     _duplicados(df, "Ticker", "SPY")
     nombre = df["Name"].str.upper().str.replace("&AMP;", "&", regex=False)
-    dividendos = nombre.str.contains(r"\bPENDING\s+DIVIDENDS?\b", regex=True)
-    cash = (nombre.isin(("US DOLLAR", "USD", "CASH", "CASH & EQUIVALENTS")) | df["Ticker"].isin(EFEC)) & ~dividendos
-    especial = ~cash & ~dividendos & (
-        df["Ticker"].eq("") | df["Ticker"].str.match(r"^(?:\d+$|-)") | nombre.str.match(r"^CONTRA\b")
+    dividendos = nombre.str.contains(r"\\bPENDING\\s+DIVIDENDS?\\b", regex=True)
+    contra_futuro = nombre.str.match(r"^\\s*CONTRA\\s+FUTURE\\b", na=False)
+    futuros = nombre.str.contains(r"\\bFUTURES?\\b", regex=True, na=False)
+    pesos_numericos = pd.to_numeric(df["Weight"], errors="coerce")
+    negativos = pesos_numericos.lt(-1e-12)
+    if (negativos & ~contra_futuro).any():
+        filas = df.loc[negativos & ~contra_futuro, ["Ticker", "Name", "Weight"]].head(5).to_dict("records")
+        raise RuntimeError(f"SPY: hay pesos negativos fuera de filas CONTRA FUTURE identificadas: {filas}.")
+    if (negativos & contra_futuro).any():
+        futuros_positivos = futuros & ~contra_futuro & pesos_numericos.gt(0)
+        if not futuros_positivos.any():
+            raise RuntimeError("SPY: hay contra-futuros negativos sin ningún futuro positivo que los compense.")
+        neto_futuros = float(pesos_numericos.loc[futuros].sum())
+        if neto_futuros < -1e-6:
+            raise RuntimeError(
+                f"SPY: la exposición acumulada de futuros/contra-futuros es negativa "
+                f"({neto_futuros:+.8f}%); no se puede representar en la cartera larga."
+            )
+    efectivo_auxiliar = nombre.str.match(
+        r"^(?:CASH\\s+COLLATERAL|SYNTHETIC\\s+CASH)\\b", na=False
     )
-    emp = df[~cash & ~especial].copy()
+    cash = (
+        nombre.isin(("US DOLLAR", "USD", "CASH", "CASH & EQUIVALENTS"))
+        | efectivo_auxiliar | df["Ticker"].isin(EFEC)
+    ) & ~dividendos
+    especial = ~cash & ~dividendos & ~futuros & (
+        df["Ticker"].eq("") | df["Ticker"].str.match(r"^(?:\\d+$|-)")
+    )
+    emp = df[~cash & ~especial & ~futuros].copy()
     emp = emp[~dividendos.loc[emp.index]]
     emp["T"] = emp["Ticker"].map(canon)
     w, n = emp.groupby("T")["Weight"].sum(), emp.groupby("T")["Name"].first()
+    if futuros.any():
+        w.loc["__SPY_FUTUROS"] = float(pesos_numericos.loc[futuros].sum())
+        n.loc["__SPY_FUTUROS"] = "SPY · futuros netos"
     sectores = (emp.groupby("T")["Sector fuente"].first().map(normalizar_sector_gics).dropna().to_dict()
                 if "Sector fuente" in emp else {})
     if dividendos.any():
@@ -2643,7 +2721,7 @@ def proc_spy(b):
         raise RuntimeError(f"SPY: {raro:.2f}% está en posiciones especiales o sin clasificar; revisión requerida.")
     peso_efectivo = float(df.loc[cash, "Weight"].sum())
     peso_dividendos = float(df.loc[dividendos, "Weight"].sum())
-    peso_posiciones = float(df.loc[~cash & ~dividendos & ~especial, "Weight"].sum())
+    peso_posiciones = float(df.loc[~cash & ~dividendos & ~especial & ~futuros, "Weight"].sum())
     bruto = float(df["Weight"].sum())
     ajuste_neto = 100.0 - bruto
     # Se conservan los pesos oficiales. Una diferencia pequeña se identifica como
@@ -2659,8 +2737,9 @@ def proc_spy(b):
         "efectivo": peso_efectivo,
         "dividendos": peso_dividendos,
         "especiales": raro,
+        "futuros": float(pesos_numericos.loc[futuros].sum()),
         "ajuste_neto": ajuste_neto,
-        "filas_control": df.loc[cash | dividendos | especial, ["Ticker", "Name", "Weight"]].to_dict("records"),
+        "filas_control": df.loc[cash | dividendos | especial | futuros, ["Ticker", "Name", "Weight"]].to_dict("records"),
     }
     top_pesos = sorted((float(x) for x in emp["Weight"].tolist()), reverse=True)[:10]
     return dict(w=w, n=n, sectores=sectores, ef=peso_efectivo, raro=raro,
@@ -2710,22 +2789,31 @@ def proc_qqq(df, fecha):
     _duplicados(df, "Ticker", "QQQ", "Tipo")
     if not fecha: raise RuntimeError("QQQ: la fuente no informa fecha efectiva de posiciones.")
     tipo = df["Tipo"].str.strip().str.lower()
-    nombre = df["Empresa"].str.strip().str.upper()
-    efectivo_nombre = nombre.str.replace("&AMP;", "&", regex=False).str.match(
-        r"^(?:(?:U\.?S\.?\s+)?DOLLARS?|CASH(?:\s*(?:AND|&)\s*EQUIVALENTS)?|USD)$"
+    nombre = df["Empresa"].str.strip().str.upper().str.replace("&AMP;", "&", regex=False)
+    contra_futuro = nombre.str.match(r"^\\s*CONTRA\\s+FUTURE\\b", na=False)
+    futuros = (
+        tipo.str.contains(r"\\bfutures?\\b", regex=True, na=False)
+        | nombre.str.contains(r"\\bfutures?\\b", regex=True, na=False)
+    ) & ~contra_futuro
+    efectivo_nombre = nombre.str.match(
+        r"^(?:(?:U\\.?S\\.?\\s+)?DOLLARS?|CASH(?:\\s*(?:AND|&)\\s*EQUIVALENTS)?|USD|CASH\\s+COLLATERAL|SYNTHETIC\\s+CASH)$"
     )
-    efectivo_tipo = tipo.isin(("cash", "cash equivalent", "cash equivalents", "cash and equivalents"))
+    efectivo_tipo = tipo.isin((
+        "cash", "cash equivalent", "cash equivalents", "cash and equivalents", "cash collateral"
+    ))
+    efectivo_sintetico = tipo.eq("synthetic cash") & ~contra_futuro
     dividendos = df.apply(_es_pendiente_dividendos, axis=1)
-    efectivo = (efectivo_nombre | efectivo_tipo) & ~dividendos
-    tipo_no_efectivo = (tipo.str.contains(r"future|guarantee|collateral", regex=True)
-                        | tipo.eq("synthetic cash") | (tipo.eq("currency") & ~efectivo))
+    efectivo = (efectivo_nombre | efectivo_tipo | efectivo_sintetico) & ~dividendos & ~contra_futuro
+    tipo_no_efectivo = (
+        futuros | contra_futuro
+        | tipo.str.contains("guarantee", regex=False)
+        | (tipo.str.contains("collateral", regex=False) & ~efectivo)
+        | (tipo.eq("currency") & ~efectivo)
+    )
     especial = pd.Series("", index=df.index, dtype=object)
-    especial[tipo.str.contains(r"\bfuture", regex=True)] = "FUTUROS"
-    contra_futuro = tipo.eq("synthetic cash") & nombre.str.match(r"^CONTRA\s+FUTURE\b")
-    especial[contra_futuro] = "FUTUROS"
+    especial[futuros | contra_futuro] = "FUTUROS"
     especial[tipo.str.contains("guarantee", regex=False)] = "GARANTIAS"
-    especial[tipo.str.contains("collateral", regex=False)] = "COLATERALES"
-    especial[tipo.eq("synthetic cash") & ~contra_futuro] = "EFECTIVO_SINTETICO"
+    especial[tipo.str.contains("collateral", regex=False) & ~efectivo] = "COLATERALES"
     especial[tipo.eq("currency") & ~efectivo] = "DIVISA"
     especial[dividendos] = "DIVIDENDOS_PENDIENTES"
     tipo_accion = tipo.isin(("equity", "stock", "common stock", "common shares", "ordinary shares",
