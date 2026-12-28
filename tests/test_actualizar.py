@@ -4771,7 +4771,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")
-    def test_antiguedad_de_spy_y_qqq_se_calcula_al_abrir_la_ayuda(self):
+    def test_antiguedad_de_spy_qqq_brk_y_yahoo_se_calcula_al_abrir_la_ayuda(self):
         source = leer_fuente_actualizar()
         inicio_esc = source.index("const ayudaEsc=")
         fin_esc = source.index("function ayudaEnlace(", inicio_esc)
@@ -4779,15 +4779,27 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio_fechas = source.index("function diasDesdeFecha(")
         fin_fechas = source.index("function ayudaLinkFuente(", inicio_fechas)
         funciones = source[inicio_fechas:fin_fechas]
+        inicio_precios = source.index("function ayudaFechaPrecios(")
+        fin_precios = source.index("function ayudaFuentes(", inicio_precios)
+        precios = source[inicio_precios:fin_precios]
         script = (
             "const AYUDA_FUENTES={"
-            "'SPY · State Street':{fecha:'21/12/26 · 2 d'},"
-            "'QQQ · Invesco':{fecha:'24/12/26 · 1 d'}};"
-            + ayuda_esc + funciones
+            "'SPY · State Street':{fecha:'21/12/26 · 7 d'},"
+            "'QQQ · Invesco':{fecha:'24/12/26 · 4 d'},"
+            "'BRK · acciones':{fecha:'13F: 30/09/26 · presentado 16/11/26 · valuado 21/12/26'},"
+            "'BRK · efectivo bruto':{fecha:'30/09/26 · 89 d'},"
+            "'BRK · capitalización':{fecha:'21/12/26 (último cierre hábil)'}};"
+            "const PX={f:['2026-12-21']};"
+            + ayuda_esc + funciones + precios
             + "const NativeDate=Date;"
             + "global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:['2026-12-28T15:00:00Z']))}};"
-            + "console.log(JSON.stringify({spy:ayudaFecha('SPY · State Street'),"
-            + "qqq:ayudaFecha('QQQ · Invesco')}));"
+            + "console.log(JSON.stringify({"
+            + "spy:ayudaFecha('SPY · State Street'),"
+            + "qqq:ayudaFecha('QQQ · Invesco'),"
+            + "brkAcciones:ayudaFecha('BRK · acciones'),"
+            + "brkEfectivo:ayudaFecha('BRK · efectivo bruto'),"
+            + "brkCapitalizacion:ayudaFecha('BRK · capitalización'),"
+            + "yahoo:ayudaFechaPrecios()}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         fechas = json.loads(resultado.stdout)
@@ -4796,6 +4808,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('data-date="2026-12-24"', fechas["qqq"])
         self.assertIn("· 4 d", fechas["qqq"])
         self.assertNotIn("verificar", fechas["qqq"])
+        self.assertIn("13F: 30/09/26 · presentado 16/11/26", fechas["brkAcciones"])
+        self.assertIn('data-date="2026-12-21"', fechas["brkAcciones"])
+        self.assertIn("· 7 d: verificar", fechas["brkAcciones"])
+        self.assertIn('data-date="2026-09-30"', fechas["brkEfectivo"])
+        self.assertIn("· 89 d", fechas["brkEfectivo"])
+        self.assertNotIn("verificar", fechas["brkEfectivo"])
+        self.assertIn('data-date="2026-12-21"', fechas["brkCapitalizacion"])
+        self.assertIn("· 7 d: verificar", fechas["brkCapitalizacion"])
+        self.assertIn('data-date="2026-12-21"', fechas["yahoo"])
+        self.assertIn("· 7 d: verificar", fechas["yahoo"])
 
     def test_selector_fechas_acepta_anios_de_dos_y_cuatro_digitos(self):
         source = leer_fuente_actualizar()
