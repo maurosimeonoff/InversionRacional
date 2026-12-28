@@ -1400,6 +1400,38 @@ class ProcesamientoSpyTests(unittest.TestCase):
         self.assertAlmostEqual(out["bruto"], 100)
         self.assertAlmostEqual(out["peso_sin_tna_derivado"], 1)
 
+    def test_spy_consolida_efectivo_sintetico_y_colateral(self):
+        out = self.parse([
+            ["AAPL", "Apple Inc.", 99.97],
+            ["", "CASH COLLATERAL", 0.01],
+            ["", "SYNTHETIC CASH", 0.01],
+            ["USD", "US Dollar", 0.01],
+        ])
+
+        self.assertAlmostEqual(out["ef"], 0.03)
+        self.assertAlmostEqual(out["raro"], 0.0)
+        self.assertAlmostEqual(out["bruto"], 100.0)
+
+    def test_spy_netea_futuros_y_contra_futuros_sin_depender_del_mes(self):
+        out = self.parse([
+            ["AAPL", "Apple Inc.", 99.6],
+            ["", "CME E-Mini NASDAQ 100 Index Future", 0.01],
+            ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", -0.01],
+            ["USD", "US Dollar", 0.4],
+        ])
+
+        self.assertAlmostEqual(out["w"]["__SPY_FUTUROS"], 0.0)
+        self.assertAlmostEqual(out["ef"], 0.4)
+        self.assertAlmostEqual(out["bruto"], 100.0)
+
+        with self.assertRaisesRegex(RuntimeError, "exposición acumulada"):
+            self.parse([
+                ["AAPL", "Apple Inc.", 99.6],
+                ["", "CME E-Mini NASDAQ 100 Index Future", 0.01],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI APR27NQM7", -0.02],
+                ["USD", "US Dollar", 0.4],
+            ])
+
     def test_no_reescala_pesos_validos_para_ocultar_un_dividendo_pendiente_material(self):
         raw = pd.DataFrame(
             [
@@ -1439,11 +1471,11 @@ class ProcesamientoQqqTests(unittest.TestCase):
             ]
         )
 
-        self.assertEqual(out["ef"], 1)
+        self.assertEqual(out["ef"], 2)
         self.assertEqual(out["w"]["__QQQ_FUTUROS"], 1)
         self.assertEqual(out["w"]["__QQQ_GARANTIAS"], 1)
         self.assertEqual(out["w"]["__QQQ_COLATERALES"], 1)
-        self.assertEqual(out["w"]["__QQQ_EFECTIVO_SINTETICO"], 1)
+        self.assertNotIn("__QQQ_EFECTIVO_SINTETICO", out["w"].index)
         self.assertEqual(out["w"]["__QQQ_DIVISA"], 1.5)
         self.assertEqual(out["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], 0.5)
         sin_clasificar = [k for k in out["w"].index if k.startswith("__QQQ_SIN_CLASIFICAR_")]
@@ -1474,24 +1506,45 @@ class ProcesamientoQqqTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "sin clasificar"):
             self.procesar([["UNKN", "Unverified instrument", "", 2], ["AAPL", "Apple", "Equity", 98]])
 
-    def test_derivados_solo_netea_contra_futuro_oficial_del_mismo_vencimiento(self):
-        filas = [
-            ["AAPL", "Apple Inc.", "Common Stock", 99.6],
-            ["NQZ6", "CME E-Mini NASDAQ 100 Index Future", "Index Future", 0.2],
-            ["", "CONTRA FUTURE FUTURE DEC 18 26", "Synthetic Cash", -0.2],
-            ["USD", "CASH &amp; EQUIVALENTS", "Currency", 0.4],
-        ]
-        df = pd.DataFrame(filas, columns=["Ticker", "Empresa", "Tipo", "Weight"])
-        df["Vencimiento"] = [None, "2026-12-18", "2026-12-18", None]
+    def test_derivados_netea_futuros_y_contra_futuros_por_suma_firmada(self):
+        df = pd.DataFrame(
+            [
+                ["AAPL", "Apple Inc.", "Common Stock", 99.6],
+                ["NQH7", "CME E-Mini NASDAQ 100 Index Future", "Index Future", 0.01],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "Synthetic Cash", -0.01],
+                ["USD", "CASH &amp; EQUIVALENTS", "Currency", 0.4],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
         out = app.proc_qqq(df, self.FECHA)
 
-        self.assertAlmostEqual(out["w"]["__QQQ_FUTUROS"], 0)
+        self.assertAlmostEqual(out["w"]["__QQQ_FUTUROS"], 0.0)
         self.assertAlmostEqual(out["ef"], 0.4)
-        self.assertAlmostEqual(out["bruto"], 100)
+        self.assertAlmostEqual(out["bruto"], 100.0)
 
-        df.loc[2, "Weight"] = -0.1
-        with self.assertRaisesRegex(RuntimeError, "no coincide"):
+        df.loc[2, "Weight"] = -0.02
+        with self.assertRaisesRegex(RuntimeError, "exposición acumulada"):
             app.proc_qqq(df, self.FECHA)
+
+    def test_qqq_rechaza_contra_futuro_sin_futuro_positivo(self):
+        with self.assertRaisesRegex(RuntimeError, "sin ningún futuro positivo"):
+            self.procesar([
+                ["AAPL", "Apple Inc.", "Common Stock", 99.99],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI APR27NQM7", "Synthetic Cash", -0.01],
+            ])
+
+    def test_qqq_consolida_efectivo_sintetico_y_colateral(self):
+        out = self.procesar([
+            ["AAPL", "Apple Inc.", "Common Stock", 99.97],
+            ["", "CASH COLLATERAL", "Collateral", 0.01],
+            ["", "Synthetic Cash", "Synthetic Cash", 0.01],
+            ["USD", "CASH &amp; EQUIVALENTS", "Currency", 0.01],
+        ])
+
+        self.assertAlmostEqual(out["ef"], 0.03)
+        self.assertAlmostEqual(out["bruto"], 100.0)
+        self.assertNotIn("__QQQ_COLATERALES", out["w"].index)
+        self.assertNotIn("__QQQ_EFECTIVO_SINTETICO", out["w"].index)
 
     def test_tabla_visible_concilia_ticker_y_tipo_con_api_del_mismo_corte_sin_cambiar_pesos(self):
         api = pd.DataFrame(
@@ -1543,11 +1596,11 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 ["", "Cash and Equivalents", "", 2.0],
                 ["", "Cash Collateral", "", 0.5],
                 ["NQH7", "CME E-Mini NASDAQ 100 Index Future", "Index Future", 1.0],
-                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "Synthetic Cash", -1.0],
+                ["", "CONTRA FUTURE FUTURE DEC 18 26", "Synthetic Cash", -1.0],
             ],
             columns=["Ticker", "Empresa", "Tipo", "Weight"],
         )
-        api["Vencimiento"] = ["", "", "", "", "", "2027-03-19", "2027-03-19"]
+        api["Vencimiento"] = ["", "", "", "", "", "2027-03-19", "2026-12-18"]
         visible = pd.DataFrame(
             [
                 ["", "Alphabet Inc Class A", "", 4.0],
@@ -1556,7 +1609,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 ["", "CASH & EQUIVALENTS", "", 2.0],
                 ["", "CASH COLLATERAL", "", 0.5],
                 ["", "CME E-Mini NASDAQ 100 Index Future", "", 1.0],
-                ["", "CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7", "", -1.0],
+                ["", "CONTRA FUTURE NASDAQ 100 E-MINI APR27NQM7", "", -1.0],
             ],
             columns=["Ticker", "Empresa", "Tipo", "Weight"],
         )
