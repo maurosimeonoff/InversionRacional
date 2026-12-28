@@ -1457,8 +1457,12 @@ class ProcesamientoQqqTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(RuntimeError, "fecha"):
             app.proc_qqq(good, None)
-        with self.assertRaisesRegex(RuntimeError, "negativos"):
+        with self.assertRaisesRegex(RuntimeError, "pesos negativos") as error:
             self.procesar([["AAPL", "Apple", "Equity", -1]])
+        self.assertIn("ticker='AAPL'", str(error.exception))
+        self.assertIn("empresa='Apple'", str(error.exception))
+        self.assertIn("tipo='Equity'", str(error.exception))
+        self.assertIn("peso=-1.00000000%", str(error.exception))
         with self.assertRaisesRegex(RuntimeError, "repetidos"):
             self.procesar([["AAPL", "Apple", "Equity", 50], ["AAPL", "Apple", "Equity", 50]])
         with self.assertRaisesRegex(RuntimeError, "tolerancia"):

@@ -155,16 +155,41 @@ def _pesos_qqq(df, fuente, permitir_vacios=False):
     vencimiento = df["Vencimiento"] if "Vencimiento" in df else pd.Series("", index=df.index)
     vencimiento = vencimiento.map(iso)
     for i in peso.index[peso.lt(0).fillna(False)]:
-        if tipo.loc[i] != "synthetic cash" or not re.match(r"^CONTRA\s+FUTURE\b", nombre.loc[i]):
-            raise RuntimeError(f"{fuente}: hay pesos negativos que no son un contra-futuro identificado.")
+        ticker_fila = str(df.at[i, "Ticker"]).strip() if "Ticker" in df else ""
+        empresa_fila = str(df.at[i, "Empresa"]).strip() if "Empresa" in df else ""
+        tipo_fila = str(df.at[i, "Tipo"]).strip() if "Tipo" in df else ""
         fecha = vencimiento.loc[i]
+        detalle = (
+            f"fila={i!r}, ticker={ticker_fila!r}, empresa={empresa_fila!r}, "
+            f"tipo={tipo_fila!r}, peso={float(peso.loc[i]):.8f}%, "
+            f"vencimiento={fecha or 's/d'!r}"
+        )
+        if tipo.loc[i] != "synthetic cash" or not re.match(r"^CONTRA\s+FUTURE\b", nombre.loc[i]):
+            raise RuntimeError(
+                f"{fuente}: hay pesos negativos que no son un contra-futuro identificado; {detalle}. "
+                "Se requiere rótulo CONTRA FUTURE y tipo Synthetic Cash explícitos."
+            )
         if not fecha:
-            raise RuntimeError(f"{fuente}: el contra-futuro negativo no informa vencimiento.")
+            raise RuntimeError(
+                f"{fuente}: el contra-futuro negativo no informa vencimiento; {detalle}."
+            )
         pares = tipo.str.contains(r"\bfuture\b", regex=True) & tipo.ne("synthetic cash") & vencimiento.eq(fecha) & peso.gt(0)
         if int(pares.sum()) != 1 or not np.isclose(float(peso.loc[i]), -float(peso.loc[pares].iloc[0]), rtol=1e-5, atol=1e-6):
-            raise RuntimeError(f"{fuente}: el contra-futuro negativo no coincide con un futuro positivo del mismo vencimiento.")
+            candidatos = [
+                {
+                    "ticker": str(df.at[j, "Ticker"]).strip() if "Ticker" in df else "",
+                    "empresa": str(df.at[j, "Empresa"]).strip() if "Empresa" in df else "",
+                    "tipo": str(df.at[j, "Tipo"]).strip() if "Tipo" in df else "",
+                    "peso": round(float(peso.loc[j]), 8),
+                    "vencimiento": vencimiento.loc[j] or "s/d",
+                }
+                for j in peso.index[pares]
+            ]
+            raise RuntimeError(
+                f"{fuente}: el contra-futuro negativo no coincide con un único futuro positivo "
+                f"del mismo vencimiento y magnitud; {detalle}; futuros_candidatos={candidatos!r}."
+            )
     return peso
-
 def _valor_mercado(serie, fuente):
     bruto = serie.astype(str).str.strip()
     limpio = bruto.str.replace(r"[$,]", "", regex=True)
