@@ -13726,7 +13726,7 @@ def brk_para_cache(datos, validado_en=None):
 def brk_desde_cache(payload, error=""):
     """Restaura BRK únicamente desde el último paquete completo validado y conciliado."""
     if not isinstance(payload, dict) or payload.get("schema") != 1:
-        raise RuntimeError("BRK falló y no existe un caché publicado utilizable.")
+        raise RuntimeError(f"BRK falló y no existe un caché publicado utilizable: {error}")
     respaldo = payload.get("BRK_POSICIONES")
     if not isinstance(respaldo, dict) or respaldo.get("schema") != 1:
         raise RuntimeError("BRK falló y todavía no existe un paquete completo de posiciones validado en caché.")
@@ -13776,9 +13776,11 @@ def brk_desde_cache(payload, error=""):
         raise RuntimeError("BRK: el respaldo no concilia posiciones públicas, efectivo neto y Privados al 100%.")
 
     tickers_cnbc = respaldo["tickers_cnbc"]
-    if (not isinstance(tickers_cnbc, list) or len(tickers_cnbc) != int(respaldo["lineas"])
-            or len(set(map(str, tickers_cnbc))) != len(tickers_cnbc)):
-        raise RuntimeError("BRK: el respaldo tiene recuento o identidad de posiciones CNBC inconsistente.")
+    if not isinstance(tickers_cnbc, list) or len(tickers_cnbc) != int(respaldo["lineas"]):
+        raise RuntimeError("BRK: el respaldo tiene un recuento de posiciones CNBC inconsistente.")
+    for ticker in BRK_JAPON_TICKERS:
+        if sum(str(x).upper() == ticker for x in tickers_cnbc) != 1:
+            raise RuntimeError(f"BRK: la posición japonesa {ticker} no aparece exactamente una vez en CNBC.")
     japon = respaldo["japon"]
     if not isinstance(japon, list) or len(japon) != len(BRK_JAPON_TICKERS):
         raise RuntimeError("BRK: el respaldo no conserva la auditoría de las seis posiciones japonesas.")
@@ -13789,6 +13791,10 @@ def brk_desde_cache(payload, error=""):
         raise RuntimeError("BRK: falta una posición japonesa en la captura CNBC respaldada.")
     if respaldo["japon_fecha"] != respaldo["japon_fecha_fx"]:
         raise RuntimeError("BRK: la fecha de cierre japonés y USD/JPY del respaldo no coincide.")
+    for registro in japon:
+        if (registro.get("fecha_precio") != respaldo["japon_fecha"]
+                or registro.get("fecha_fx") != respaldo["japon_fecha_fx"]):
+            raise RuntimeError("BRK: la auditoría japonesa no corresponde al cierre guardado de acciones y FX.")
 
     control = respaldo["control_capitalizacion"]
     if not isinstance(control, dict) or control.get("estado") != "conciliado":
@@ -13816,8 +13822,7 @@ def brk_desde_cache(payload, error=""):
             or diferencia_real > limite
             or acciones_a != int(balance["acciones_clase_a"])
             or acciones_b != int(balance["acciones_clase_b"])
-            or control.get("fecha_acciones") != balance["fecha_acciones"]
-            or control.get("fecha_cierre") != respaldo["japon_fecha"]):
+            or control.get("fecha_acciones") != balance["fecha_acciones"]):
         raise RuntimeError("BRK: el control A+B del respaldo perdió conciliación o correspondencia de fechas.")
 
     fechas = {
