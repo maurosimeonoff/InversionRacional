@@ -6255,6 +6255,30 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertAlmostEqual(q["desconocido"], 0.5)
             self.assertIn("fallo transitorio", q["respaldo_error"])
 
+    
+    def test_resolver_qqq_actualizacion_conserva_composicion_validada_si_falla_fuente(self):
+        cache = {"D": {"t": ["AAPL"]}}
+        esperado = {"fecha": "2026-12-08", "respaldo_error": "timeout"}
+        with patch.object(app, "qqq_desde_cache", return_value=esperado) as respaldo, \\
+             patch.object(app, "proc_qqq") as procesar:
+            resultado = app.resolver_qqq_actualizacion(
+                {"qqq": None, "qqq_err": "timeout de Invesco"}, cache
+            )
+        self.assertIs(resultado, esperado)
+        respaldo.assert_called_once_with(cache, "timeout de Invesco")
+        procesar.assert_not_called()
+
+    def test_resolver_qqq_actualizacion_prioriza_composicion_actual(self):
+        captura = (["AAPL"], ["Apple Inc."], [100.0], 0.0)
+        esperado = {"fecha": "2026-12-25"}
+        with patch.object(app, "proc_qqq", return_value=esperado) as procesar, \\
+             patch.object(app, "qqq_desde_cache") as respaldo:
+            resultado = app.resolver_qqq_actualizacion({"qqq": captura}, {})
+        self.assertIs(resultado, esperado)
+        procesar.assert_called_once_with(*captura)
+        respaldo.assert_not_called()
+
+
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to validate VIX close boundaries")
