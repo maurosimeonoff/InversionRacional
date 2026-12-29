@@ -2142,6 +2142,53 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn("interval=monthly", get.call_args_list[2].args[0])
         self.assertEqual(get.call_count, 4)
 
+    def test_qqq_api_elige_el_endpoint_con_effective_date_mas_reciente(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02d}",
+                "issuerName": f"Company {i}",
+                "percentageOfTotalNetAssets": 2.0,
+                "securityTypeName": "Common Stock",
+                "cusip": f"000000{i:03d}",
+            }
+            for i in range(50)
+        ]
+        base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+        endpoints = [
+            (base + "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF", "2026-12-28"),
+            (base + "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF", "2026-12-29"),
+            (base + "46090E103/holdings/fund?idType=cusip&productType=ETF", "2026-12-27"),
+        ]
+
+        def respuesta(url, fecha):
+            data = {
+                "effectiveDate": fecha,
+                "totalNumberOfHoldings": len(holdings),
+                "holdings": holdings,
+            }
+            return type(
+                "Response",
+                (),
+                {"status_code": 200, "url": url, "json": lambda self: data},
+            )()
+
+        with patch.object(
+            app.requests, "get",
+            side_effect=[respuesta(url, fecha) for url, fecha in endpoints],
+        ):
+            tabla, fecha = app.qqq_api()
+
+        self.assertEqual(fecha, "2026-12-29")
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_mensual")
+        self.assertEqual(
+            tabla.attrs["cortes_endpoint_qqq"],
+            (
+                ("Invesco DNG diario primario", "2026-12-28"),
+                ("Invesco DNG mensual respaldo", "2026-12-29"),
+                ("Invesco DNG CUSIP respaldo final", "2026-12-27"),
+            ),
+        )
+
     def test_qqq_api_registra_errores_diario_y_mensual_si_usa_respaldo_cusip(self):
         holdings = [
             {
@@ -2263,6 +2310,40 @@ class ProcesamientoQqqTests(unittest.TestCase):
         ])
         tabla_api.attrs.update(endpoint_qqq="dng_diario", fuente_qqq="Invesco DNG diario")
         tabla_web = pd.DataFrame({"Ticker": ["STALE"], "Weight": [100.0]})
+        tabla_web.attrs.update(fecha_web="2026-12-28", tabla_visible_invesco=True)
+
+        async def web(_nav):
+            return tabla_web, "2026-12-28"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        ahora = app.datetime(
+            2026, 12, 29, 23, 0,
+            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"),
+        )
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "qqq_api", return_value=(tabla_api, "2026-12-29")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=(pd.DataFrame(), "2026-12-28")
+        ):
+            tabla, fecha = asyncio.run(run())
+        self.assertIs(tabla, tabla_api)
+        self.assertEqual(fecha, "2026-12-29")
+
+    def test_qqq_total_prioriza_dng_mensual_si_informa_corte_mas_reciente(self):
+        tabla_api = pd.DataFrame([
+            {"Ticker": f"T{i:02d}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
+            for i in range(50)
+        ])
+        tabla_api.attrs.update(
+            endpoint_qqq="dng_mensual",
+            fuente_qqq="Invesco DNG mensual respaldo",
+            precision_qqq="percentageOfTotalNetAssets",
+        )
+        tabla_web = pd.DataFrame({"Ticker": ["HTML-OLD"], "Weight": [100.0]})
         tabla_web.attrs.update(fecha_web="2026-12-28", tabla_visible_invesco=True)
 
         async def web(_nav):
