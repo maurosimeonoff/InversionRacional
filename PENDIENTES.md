@@ -41,16 +41,17 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 
 ## Backlog activo
 
-### 1. Modularización de `actualizar.py`
-- [ ] **Extraer utilidades puras, una por PR**, con imports explícitos y pruebas focalizadas. Primera extracción: `iso()` a `inversion_racional/comunes/fechas.py`, en `auto/modularizar-fechas-20261229`; pendiente CI, revisión e integración.
-  - Línea base: AST de 13.835 líneas, 270 símbolos superiores, 41 imports, 4 accesos dinámicos y 30 llamadas de nivel superior. Artefactos JSON/Markdown revisados; SHA-256 del análisis: `2bdeb8178553e9c60210010aa97ec30a1753b47c7d7002316ea72de461f95689`.
-  - CI #2321: 288 pruebas unitarias, generación y 21 pruebas de navegador smoke exitosas; suite completa omitida por no ser un cambio de layout. Actualización productiva #213 y publicación Pages exitosas.
-  - Captura 29/12: QQQ validado por DNG CUSIP de respaldo (106 posiciones, 100.000000%, corte 28/12); DNG mensual y diario se descartaron correctamente por una posición sin `%TNA` ni valor de mercado. All QQQ Holdings informó el mismo corte, 105 filas y 100.03% por redondeo visible; la diferencia de una fila corresponde a Alphabet A/C separadas en DNG y consolidadas como un emisor en la tabla. RSP publicado con 5.954 ruedas y arrays `v/c/d/cg` alineados (01/05/2003–29/12/2026). Hash del payload `8b768d8cbc17bf75984ad88605df2b4e5915d5a77208832a02729845f56d7ba1` coincide con el indicado por el HTML generado.
-
-### 2. Fuentes: frescura y publicación parcial
+### 1. Fuentes: frescura y publicación parcial
 - [ ] **Auditar fechas efectivas de SPY, QQQ, BRK/CNBC y Yahoo Finance.** Contrastar origen, payload, Fuentes y Ayuda; calcular días calendario desde cada fecha efectiva en horario de Buenos Aires, sin sustituirla por fecha de consulta o actualización general. No exigir que SPY y QQQ compartan corte.
+  - Hallazgo 29/12: SPY y QQQ composición al 28/12; última observación Yahoo en `PX.f` al 29/12, pero la fila Fuentes no expone esa fecha (Ayuda sí la muestra, sin antigüedad). BRK: 13F al 30/09, presentado 16/11 y valuado al 28/12; efectivo al 30/09. La función de edad ya usa zona horaria Buenos Aires para SPY/QQQ, pero aún no cubre de forma uniforme Yahoo y BRK.
+  - Siguiente acción: exponer la fecha efectiva Yahoo en Fuentes, calcular días dinámicos para Yahoo y fechas BRK, y confirmar si la última observación diaria corresponde a barra intradiaria o cierre definitivo.
 - [ ] **Permitir publicación parcial por fuente.** Publicar las fuentes válidas aunque otra falle; conservar para la fallida el último dato validado y su fecha real, sin relajar controles ni bloquear todo el paquete.
 - [ ] **Mostrar el retraso dentro de Ayuda.** Solo días de demora, sutiles y en rojo; mantener los diagnósticos técnicos internos y nunca alterar la fecha efectiva.
+
+### 2. Modularización de `actualizar.py`
+- [ ] **Continuar la extracción gradual de utilidades puras**, una por PR, con imports explícitos y pruebas focalizadas. Elegir la siguiente utilidad de bajo acoplamiento después de la auditoría de fuentes; no abrir cambios paralelos sobre `actualizar.py`.
+  - Hito completado: `iso()` trasladada a `inversion_racional/comunes/fechas.py`; cuatro pruebas focalizadas. PR #152 integrado en `818ebce`; CI del PR #2322 y CI post-merge #2323 exitosos. Pages #2727 publicó `818ebce`; Pages #2728 publicó los artefactos generados en `d554020`.
+  - Línea base original: AST de 13.835 líneas, 270 símbolos superiores, 41 imports, 4 accesos dinámicos y 30 llamadas de nivel superior. SHA-256 del análisis: `2bdeb8178553e9c60210010aa97ec30a1753b47c7d7002316ea72de461f95689`.
 
 ### 3. Cartera: igualdad dimensional de paneles
 - [ ] Verificar que Consolidado y Ponderación tengan el mismo ancho (tolerancia 1 px) en Global, Sector, Industria y Empresas, antes y después de cambiar la visualización, en 1280×680 y 1920×1080. Sin variación al cambiar anillo por mapa de áreas. Si las pruebas vigentes ya lo demuestran, cerrar sin tocar CSS.
