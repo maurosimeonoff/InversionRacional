@@ -2521,9 +2521,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='d4d6cb5f96fca3e1f87e52e43da4754fc8861b3862d0f300886134de8dd0242d';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=d4d6cb5f96fca3e1f87e52e43da4754fc8861b3862d0f300886134de8dd0242d';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=d4d6cb5f96fca3e1f87e52e43da4754fc8861b3862d0f300886134de8dd0242d';
+const PAYLOAD_SHA256='eb92f900d1e715680448975e2ee199dd70cfb2e191984efbf1875bbf9d21a725';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=eb92f900d1e715680448975e2ee199dd70cfb2e191984efbf1875bbf9d21a725';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=eb92f900d1e715680448975e2ee199dd70cfb2e191984efbf1875bbf9d21a725';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2577,7 +2577,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se resuelven por su denominación oficial y se confirman con el CUSIP o ticker correspondiente en la API de Invesco del mismo corte.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. Yahoo Finance usa únicamente el último cierre completo de NYSE; la rueda abierta se excluye. Las edades se calculan por fecha efectiva en la ayuda. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -2632,35 +2632,36 @@ function diasDesdeFecha(fechaISO,ahora=new Date()){
 function ayudaFecha(nombre){
   const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
   const valor=String(f.fecha||'');
-  if(nombre!=='SPY · State Street'&&nombre!=='QQQ · Invesco')return ayudaEsc(valor||'fecha no disponible');
-  const m=valor.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
-  if(!m)return ayudaEsc(valor||'fecha no disponible');
-  const anio=Number(m[3])<100?2000+Number(m[3]):Number(m[3]);
-  const fechaISO=String(anio).padStart(4,'0')+'-'+m[2]+'-'+m[1];
-  const dias=diasDesdeFecha(fechaISO);
-  if(dias===null)return ayudaEsc(valor);
-  const umbral=4,clase=dias>umbral?' w':'';
-  return ayudaEsc(m[0])+' <span class="data-age'+clase+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'+(dias>umbral?': verificar':'')+'</span>';
+  const texto=valor.replace(/·\s*\d+\s*d(?::\s*verificar)?/g,'').trim();
+  if(!texto)return 'fecha no disponible';
+  const diaria=['SPY · State Street','QQQ · Invesco','Yahoo Finance','BRK · Japón','BRK · capitalización'].includes(nombre);
+  let indice=0;
+  return texto.split(/(\d{2}\/\d{2}\/\d{2,4})/).map(parte=>{
+    const m=parte.match(/^(\d{2})\/(\d{2})\/(\d{2,4})$/);
+    if(!m)return ayudaEsc(parte);
+    const posicion=indice++;
+    const anio=Number(m[3])<100?2000+Number(m[3]):Number(m[3]);
+    const fechaISO=String(anio).padStart(4,'0')+'-'+m[2]+'-'+m[1];
+    const dias=diasDesdeFecha(fechaISO);
+    if(dias===null)return ayudaEsc(parte);
+    // Solo las fechas diarias se marcan para verificar tras cuatro días; 13F y balances son trimestrales.
+    const umbral=(diaria||(nombre==='BRK · acciones'&&posicion===2))?4:0;
+    const alerta=umbral>0&&dias>umbral;
+    return ayudaEsc(parte)+' <span class="data-age'+(alerta?' w':'')+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'+(alerta?': verificar':'')+'</span>';
+  }).join('');
 }
 function ayudaLinkFuente(nombre,alternativa,etiqueta){
   const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
   return ayudaEnlace(f.url||alternativa,etiqueta||nombre);
 }
-function ayudaFechaPrecios(){
-  const fechas=PX&&Array.isArray(PX.f)?PX.f:[];
-  if(!fechas.length)return 'fecha no disponible';
-  const x=String(fechas[fechas.length-1]||'');
-  const m=x.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m?m[3]+'/'+m[2]+'/'+m[1].slice(-2):ayudaEsc(x);
-}
+function ayudaFechaPrecios(){ return ayudaFecha('Yahoo Finance'); }
 function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
-      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
-      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaEnlace('https://www.cnbc.com/berkshire-hathaway-portfolio/','cartera pública CNBC')+'; 13F-HR Q3 2026: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+' (30/09/2026; presentado 16/11/2026); efectivo '+ayudaFecha('BRK · efectivo bruto')+' · '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','informes oficiales')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
-      '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','estándar GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
-      '</ul><p>El calendario contempla feriados recurrentes y cierres anticipados de NYSE; cada fuente conserva su propia fecha efectiva.</p>';
+      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'; Yahoo: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (último cierre completo NYSE).</li>'+
+      '<li>BRK: 13F '+ayudaFecha('BRK · acciones')+'; '+ayudaLinkFuente('CNBC','https://www.cnbc.com/berkshire-hathaway-portfolio/')+'; A/B 10-Q '+ayudaFecha('BRK · acciones A/B')+'; Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto/neto '+ayudaFecha('BRK · efectivo bruto')+' / '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'; 13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla')+'; '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','informes oficiales')+'.</li>'+
+      '</ul><p>Sector/industria: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+', State Street y Yahoo. Consulta: '+consulta+'. Fechas independientes; NYSE: feriados y cierres anticipados.</p>';
   }
   if(n===2){
     return '<ul>'+
