@@ -7201,5 +7201,146 @@ class RespaldoSpyTests(unittest.TestCase):
             app.spy_desde_cache(payload, "fuente no disponible")
 
 
+class RespaldoBrkTests(unittest.TestCase):
+    def balance(self):
+        texto = "\n".join([
+            "CONSOLIDATED BALANCE SHEETS",
+            "Assets",
+            "Insurance and Other:",
+            "Cash and cash equivalents * $ 36,034 $ 47,719",
+            "Short-term investments in U.S. Treasury Bills ** $ 336,735 $ 321,434",
+            "Railroad, Utilities and Energy:",
+            "Cash and cash equivalents * $ 4,666 $ 4,158",
+            "Liabilities",
+            "Insurance and Other:",
+            "Payable for purchases of U.S. Treasury Bills $ 20,489 $ 167",
+            "CONSOLIDATED STATEMENTS OF EARNINGS",
+            "Number of shares of common stock outstanding as of October 28, 2026:",
+            "Class A 480,476 shares",
+            "Class B 1,403,805,594 shares",
+        ])
+        return app.procesar_balance_brk(
+            texto, 3, 2026,
+            "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
+        )
+
+    def paquete(self):
+        balance = self.balance()
+        cap = 2_000_000_000_000.0
+        publicas = 1_000_000_000_000.0
+        tickers = list(app.BRK_JAPON_TICKERS) + [f"T{i:02d}" for i in range(19)]
+        pesos = pd.Series({ticker: 2.0 for ticker in tickers}, dtype=float)
+        nombres = pd.Series({ticker: f"Empresa {ticker}" for ticker in tickers}, dtype=object)
+        precio_a = 10_000.0
+        precio_b = (
+            cap - balance["acciones_clase_a"] * precio_a
+        ) / balance["acciones_clase_b"]
+        with patch.object(app, "ult_cierre", return_value="2026-12-29"):
+            control = app.controlar_capitalizacion_brk(
+                balance, precio_a, precio_b,
+                "2026-12-29", "2026-12-29", "2026-12-29", cap,
+            )
+        japon = [
+            {
+                "ticker": ticker,
+                "fecha_oficial": "2026-11-01",
+                "fecha_cnbc": "2026-11-01",
+                "fecha_precio": "2026-12-28",
+                "fecha_fx": "2026-12-28",
+            }
+            for ticker in app.BRK_JAPON_TICKERS
+        ]
+        cash_net = float(balance["cash_neto"])
+        return {
+            "w": pesos,
+            "n": nombres,
+            "ef": cash_net / cap * 100,
+            "pv": (cap - publicas - cash_net) / cap * 100,
+            "fecha_efectivo": balance["fecha"],
+            "f13": "2026-11-01",
+            "f13p": "2026-11-14",
+            "exc": [],
+            "cap": cap,
+            "pub": publicas,
+            "cash": float(balance["cash_bruto"]),
+            "cash_neto": cash_net,
+            "balance": balance,
+            "total_cnbc": None,
+            "dif_total": None,
+            "tipo_control": "holdings_x_price",
+            "max_error_valor": 0.0,
+            "lineas": len(tickers),
+            "tickers_cnbc": tickers,
+            "pub_cnbc": publicas,
+            "pv_cnbc": (cap - publicas - cash_net) / cap * 100,
+            "japon": japon,
+            "japon_alertas": [],
+            "japon_fecha": "2026-12-28",
+            "japon_fecha_fx": "2026-12-28",
+            "japon_reemplazos": 0,
+            "control_capitalizacion": control,
+        }
+
+    def cache(self):
+        return {
+            "schema": 1,
+            "BRK_POSICIONES": app.brk_para_cache(
+                self.paquete(), "2026-12-29T18:30:00-03:00"
+            ),
+        }
+
+    def test_respalda_captura_parcial_y_conserva_cortes_independientes(self):
+        cache = self.cache()
+        json.dumps(cache, ensure_ascii=False, allow_nan=False)
+        with patch.object(app, "ult_cierre", return_value="2026-12-29"):
+            salida = app.resolver_brk_actualizacion(
+                {"brk": None, "brk_err": "timeout CNBC"},
+                cache,
+                self.balance(),
+            )
+        self.assertEqual(salida["f13"], "2026-11-01")
+        self.assertEqual(salida["fecha_efectivo"], "2026-09-30")
+        self.assertEqual(salida["japon_fecha"], "2026-12-28")
+        self.assertEqual(salida["control_capitalizacion"]["fecha_cierre"], "2026-12-29")
+        self.assertAlmostEqual(float(salida["w"].sum()), 50.0)
+        self.assertIn("timeout CNBC", salida["respaldo_error"])
+
+    def test_respalda_tabla_cnbc_parcial_sin_mezclar_contenido_actual(self):
+        cache = self.cache()
+        with patch.object(app, "ult_cierre", return_value="2026-12-29"), patch.object(
+            app, "proc_brk", side_effect=RuntimeError("tabla CNBC incompleta")
+        ):
+            salida = app.resolver_brk_actualizacion(
+                {"brk": (["<table>parcial</table>"], "captura nueva")},
+                cache,
+                self.balance(),
+            )
+        self.assertEqual(salida["f13"], "2026-11-01")
+        self.assertEqual(salida["japon_fecha"], "2026-12-28")
+        self.assertIn("tabla CNBC incompleta", salida["respaldo_error"])
+
+    def test_rechaza_respaldo_brk_cuya_suma_no_cierra(self):
+        cache = self.cache()
+        cache["BRK_POSICIONES"]["pv"] += 1.0
+        with patch.object(app, "ult_cierre", return_value="2026-12-29"):
+            with self.assertRaisesRegex(RuntimeError, "no concilia"):
+                app.brk_desde_cache(cache, "fallo CNBC")
+
+    def test_rechaza_control_a_b_modificado_en_el_respaldo(self):
+        cache = self.cache()
+        cache["BRK_POSICIONES"]["control_capitalizacion"]["precio_clase_b"] += 1.0
+        with patch.object(app, "ult_cierre", return_value="2026-12-29"):
+            with self.assertRaisesRegex(RuntimeError, "control A\\+B"):
+                app.brk_desde_cache(cache, "fallo CNBC")
+
+    def test_sin_respaldo_valido_no_se_publica_una_captura_parcial(self):
+        with self.assertRaisesRegex(RuntimeError, "no existe un paquete validado utilizable"):
+            app.resolver_brk_actualizacion(
+                {"brk": None, "brk_err": "timeout CNBC"},
+                {"schema": 1},
+                self.balance(),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

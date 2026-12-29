@@ -1974,8 +1974,10 @@ async def traer():
             )
         finally:
             await nav.close()
-    if isinstance(r[2], Exception):
-        raise RuntimeError(f"BRK (CNBC): {r[2]}")
+    brk, brk_err = r[2], ""
+    if isinstance(brk, Exception):
+        brk_err, brk = str(brk), None
+        print(f"BRK (CNBC): captura no disponible; se intentará conservar el último paquete validado: {brk_err}")
     errores_spy = []
     if isinstance(r[0], Exception):
         errores_spy.append(f"SPY · archivo Daily: {r[0]}")
@@ -1993,7 +1995,7 @@ async def traer():
         spy=None if isinstance(r[0], Exception) else r[0],
         spy_web=None if isinstance(r[5], Exception) else r[5],
         spy_err=" | ".join(errores_spy),
-        qqq=qqq, qqq_err=qqq_err, brk=r[2],
+        qqq=qqq, qqq_err=qqq_err, brk=brk, brk_err=brk_err,
         subs=None if isinstance(r[3], Exception) else r[3],
         subs_err=str(r[3]) if isinstance(r[3], Exception) else "",
         sector_map=sector_map,
@@ -6965,7 +6967,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se resuelven por su denominación oficial y se confirman con el CUSIP o ticker correspondiente en la API de Invesco del mismo corte.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. Yahoo Finance usa únicamente el último cierre completo de NYSE; la rueda abierta se excluye. Las edades se calculan en días calendario de Buenos Aires y se actualizan al abrir la ayuda. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si State Street no entrega o no logra conciliar la captura completa de SPY, se conserva la última composición oficial validada con sus fechas originales. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. Si falla el balance oficial o cualquier etapa de captura/control BRK, se conserva el último paquete íntegro validado y se advierte; no se mezclan cortes. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. Yahoo Finance usa únicamente el último cierre completo de NYSE; la rueda abierta se excluye. Las edades se calculan en días calendario de Buenos Aires y se actualizan al abrir la ayuda. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si State Street no entrega o no logra conciliar la captura completa de SPY, se conserva la última composición oficial validada con sus fechas originales. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -13687,6 +13689,188 @@ def resolver_qqq_actualizacion(raw, cache_previo):
     return proc_qqq(*raw["qqq"])
 
 
+def brk_para_cache(datos, validado_en=None):
+    """Serializa el paquete BRK completo ya validado, sin objetos pandas ni fechas inferidas."""
+    def nativo(valor):
+        if isinstance(valor, dict):
+            return {str(k): nativo(v) for k, v in valor.items()}
+        if isinstance(valor, (list, tuple)):
+            return [nativo(v) for v in valor]
+        if isinstance(valor, np.generic):
+            return valor.item()
+        return valor
+
+    control = datos.get("control_capitalizacion")
+    if not isinstance(control, dict) or control.get("estado") != "conciliado":
+        raise RuntimeError("BRK: no se puede guardar un respaldo sin control A+B conciliado.")
+    campos = (
+        "ef", "pv", "fecha_efectivo", "f13", "f13p", "exc", "cap", "pub",
+        "cash", "cash_neto", "balance", "total_cnbc", "dif_total",
+        "tipo_control", "max_error_valor", "lineas", "tickers_cnbc",
+        "pub_cnbc", "pv_cnbc", "japon", "japon_alertas", "japon_fecha",
+        "japon_fecha_fx", "japon_reemplazos",
+    )
+    faltantes = [campo for campo in campos if campo not in datos]
+    if faltantes:
+        raise RuntimeError("BRK: no se puede guardar un paquete incompleto: " + ", ".join(faltantes))
+    return {
+        "schema": 1,
+        "validado_en": validado_en,
+        "w": {str(k): float(v) for k, v in datos["w"].items()},
+        "n": {str(k): str(v) for k, v in datos["n"].items()},
+        **{campo: nativo(datos[campo]) for campo in campos},
+        "control_capitalizacion": nativo(control),
+    }
+
+
+def brk_desde_cache(payload, error=""):
+    """Restaura BRK únicamente desde el último paquete completo validado y conciliado."""
+    if not isinstance(payload, dict) or payload.get("schema") != 1:
+        raise RuntimeError(f"BRK falló y no existe un caché publicado utilizable: {error}")
+    respaldo = payload.get("BRK_POSICIONES")
+    if not isinstance(respaldo, dict) or respaldo.get("schema") != 1:
+        raise RuntimeError("BRK falló y todavía no existe un paquete completo de posiciones validado en caché.")
+
+    requeridos = (
+        "w", "n", "ef", "pv", "fecha_efectivo", "f13", "f13p", "exc", "cap",
+        "pub", "cash", "cash_neto", "balance", "lineas", "tickers_cnbc",
+        "japon", "japon_fecha", "japon_fecha_fx", "control_capitalizacion",
+    )
+    faltantes = [campo for campo in requeridos if campo not in respaldo]
+    if faltantes:
+        raise RuntimeError("BRK: el respaldo no conserva el paquete completo: " + ", ".join(faltantes))
+
+    if not isinstance(respaldo["w"], dict) or not respaldo["w"] or not isinstance(respaldo["n"], dict):
+        raise RuntimeError("BRK: el respaldo no contiene posiciones públicas identificables.")
+    if set(respaldo["w"]) != set(respaldo["n"]) or "BRK" in respaldo["w"]:
+        raise RuntimeError("BRK: los tickers y nombres del respaldo no coinciden o incluyen Berkshire como posición.")
+    try:
+        pesos = pd.Series({str(k): float(v) for k, v in respaldo["w"].items()}, dtype=float)
+        nombres = pd.Series({str(k): str(v) for k, v in respaldo["n"].items()}, dtype=object)
+        cap = float(respaldo["cap"])
+        publicas = float(respaldo["pub"])
+        efectivo = float(respaldo["cash"])
+        efectivo_neto = float(respaldo["cash_neto"])
+        efectivo_pct = float(respaldo["ef"])
+        privados_pct = float(respaldo["pv"])
+    except (TypeError, ValueError):
+        raise RuntimeError("BRK: el respaldo contiene importes o ponderaciones inválidos.") from None
+    numeros = np.r_[pesos.to_numpy(), [cap, publicas, efectivo, efectivo_neto, efectivo_pct, privados_pct]]
+    if (not np.isfinite(numeros).all() or (pesos < -1e-10).any()
+            or cap <= 0 or publicas <= 0 or efectivo <= 0 or efectivo_neto <= 0
+            or efectivo_neto > efectivo or efectivo_pct < 0 or privados_pct < 0):
+        raise RuntimeError("BRK: el respaldo contiene valores no finitos, negativos o incompatibles.")
+
+    balance = validar_acciones_brk(validar_balance_brk(respaldo["balance"]))
+    if (balance["fecha"] != respaldo["fecha_efectivo"]
+            or not np.isclose(float(balance["cash_bruto"]), efectivo, atol=1, rtol=0)
+            or not np.isclose(float(balance["cash_neto"]), efectivo_neto, atol=1, rtol=0)):
+        raise RuntimeError("BRK: el balance guardado no coincide con el efectivo y su fecha publicados.")
+
+    tolerancia = max(1.0, cap * 1e-9)
+    if (not np.isclose(float(pesos.sum()) * cap / 100, publicas, atol=tolerancia, rtol=0)
+            or not np.isclose(efectivo_pct, efectivo_neto / cap * 100, atol=1e-6, rtol=0)
+            or not np.isclose(privados_pct, (cap - publicas - efectivo_neto) / cap * 100, atol=1e-6, rtol=0)
+            or cap < publicas + efectivo_neto
+            or not np.isclose(float(pesos.sum()) + efectivo_pct + privados_pct, 100.0, atol=1e-6, rtol=0)):
+        raise RuntimeError("BRK: el respaldo no concilia posiciones públicas, efectivo neto y Privados al 100%.")
+
+    tickers_cnbc = respaldo["tickers_cnbc"]
+    if not isinstance(tickers_cnbc, list) or len(tickers_cnbc) != int(respaldo["lineas"]):
+        raise RuntimeError("BRK: el respaldo tiene un recuento de posiciones CNBC inconsistente.")
+    for ticker in BRK_JAPON_TICKERS:
+        if sum(str(x).upper() == ticker for x in tickers_cnbc) != 1:
+            raise RuntimeError(f"BRK: la posición japonesa {ticker} no aparece exactamente una vez en CNBC.")
+    japon = respaldo["japon"]
+    if not isinstance(japon, list) or len(japon) != len(BRK_JAPON_TICKERS):
+        raise RuntimeError("BRK: el respaldo no conserva la auditoría de las seis posiciones japonesas.")
+    tickers_japon = [str(x.get("ticker", "")).upper() for x in japon if isinstance(x, dict)]
+    if len(tickers_japon) != len(BRK_JAPON_TICKERS) or set(tickers_japon) != set(BRK_JAPON_TICKERS):
+        raise RuntimeError("BRK: las posiciones japonesas del respaldo están incompletas o duplicadas.")
+    if any(str(t).upper() not in {str(x).upper() for x in tickers_cnbc} for t in BRK_JAPON_TICKERS):
+        raise RuntimeError("BRK: falta una posición japonesa en la captura CNBC respaldada.")
+    if respaldo["japon_fecha"] != respaldo["japon_fecha_fx"]:
+        raise RuntimeError("BRK: la fecha de cierre japonés y USD/JPY del respaldo no coincide.")
+    for registro in japon:
+        if (registro.get("fecha_precio") != respaldo["japon_fecha"]
+                or registro.get("fecha_fx") != respaldo["japon_fecha_fx"]):
+            raise RuntimeError("BRK: la auditoría japonesa no corresponde al cierre guardado de acciones y FX.")
+
+    control = respaldo["control_capitalizacion"]
+    if not isinstance(control, dict) or control.get("estado") != "conciliado":
+        raise RuntimeError("BRK: el respaldo no conserva un control A+B aprobado.")
+    try:
+        control_cap = float(control["capitalizacion_cnbc"])
+        control_ab = float(control["capitalizacion_acciones_ab"])
+        precio_a, precio_b = float(control["precio_clase_a"]), float(control["precio_clase_b"])
+        acciones_a, acciones_b = int(control["acciones_clase_a"]), int(control["acciones_clase_b"])
+        diferencia = float(control["diferencia_pct"])
+        limite = float(control["tolerancia_pct"])
+    except (KeyError, TypeError, ValueError):
+        raise RuntimeError("BRK: el control A+B guardado está incompleto.") from None
+    calculada_ab = acciones_a * precio_a + acciones_b * precio_b
+    diferencia_real = abs(calculada_ab / cap - 1) * 100 if cap > 0 else float("inf")
+    control_numeros = np.asarray(
+        [control_cap, control_ab, precio_a, precio_b, diferencia, limite, calculada_ab],
+        dtype=float,
+    )
+    if (not np.isfinite(control_numeros).all()
+            or min(control_cap, control_ab, precio_a, precio_b, acciones_a, acciones_b, limite) <= 0
+            or abs(control_cap - cap) > tolerancia
+            or abs(calculada_ab - control_ab) > tolerancia
+            or abs(diferencia_real - diferencia) > 1e-6
+            or diferencia_real > limite
+            or acciones_a != int(balance["acciones_clase_a"])
+            or acciones_b != int(balance["acciones_clase_b"])
+            or control.get("fecha_acciones") != balance["fecha_acciones"]):
+        raise RuntimeError("BRK: el control A+B del respaldo perdió conciliación o correspondencia de fechas.")
+
+    fechas = {
+        "13F": respaldo["f13"],
+        "presentación 13F": respaldo["f13p"],
+        "balance": respaldo["fecha_efectivo"],
+        "Japón": respaldo["japon_fecha"],
+        "cierre A/B": control["fecha_cierre"],
+        "acciones A/B": control["fecha_acciones"],
+    }
+    for fuente, fecha in fechas.items():
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(fecha or "")):
+            raise RuntimeError(f"BRK: fecha efectiva inválida en el respaldo ({fuente}).")
+        validar_vigencia_holdings(fecha, "BRK · " + fuente)
+
+    detalle = re.sub(r"\s+", " ", str(error or "fallo de captura BRK")).strip()[:800]
+    resultado = dict(respaldo)
+    resultado.update(
+        w=pesos, n=nombres, balance=balance,
+        exc=[tuple(x) for x in respaldo["exc"]],
+        control_capitalizacion=dict(control),
+        respaldo_error=detalle,
+    )
+    print(
+        f"BRK: se conserva el último paquete completo validado; 13F al "
+        f"{resultado['f13']} y valuación A/B al {control['fecha_cierre']}. Se reintentará la captura."
+    )
+    return resultado
+
+
+def resolver_brk_actualizacion(raw, cache_previo, balance):
+    """Prefiere CNBC validado y conserva el paquete BRK íntegro si falla cualquier control."""
+    try:
+        if raw.get("brk") is None:
+            raise RuntimeError(raw.get("brk_err") or "CNBC no entregó una captura completa.")
+        if balance is None:
+            raise RuntimeError(raw.get("brk_err") or "BRK no dispone de un balance oficial validado para esta captura.")
+        return proc_brk(*raw["brk"], balance=balance)
+    except Exception as exc:
+        error = str(exc)
+        try:
+            return brk_desde_cache(cache_previo, error)
+        except Exception as respaldo:
+            raise RuntimeError(
+                f"BRK: falló la captura actual ({error}) y no existe un paquete validado utilizable ({respaldo})."
+            ) from respaldo
+
+
 def spy_desde_cache(payload, error=""):
     """Reconstruye SPY desde la última cartera íntegra publicada, sin adelantar sus fechas."""
     if not isinstance(payload, dict) or payload.get("schema") != 1:
@@ -13830,13 +14014,36 @@ async def construir():
         BRK_FIN = await tarea_resultados
     except Exception as e:
         BRK_FIN = resultados_brk_con_respaldo(e)
-    balance_oficial = validar_balance_brk(BRK_FIN.get("balance"))
-    B = proc_brk(*raw["brk"], balance=balance_oficial)
-    posiciones_japon = cargar_posiciones_brk_japon()
-    tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
-    # Cada fuente conserva su fecha efectiva propia; el respaldo SPY ya fue validado al reconstruirse.
-    cotizaciones_japon = await tarea_cotizaciones_japon
-    B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
+    try:
+        balance_oficial = validar_balance_brk(BRK_FIN.get("balance"))
+    except Exception as exc:
+        balance_oficial = None
+        raw["brk_err"] = " | ".join(x for x in (raw.get("brk_err", ""), f"balance oficial: {exc}") if x)
+    B = resolver_brk_actualizacion(raw, cache_previo, balance_oficial)
+    if not B.get("respaldo_error"):
+        try:
+            posiciones_japon = cargar_posiciones_brk_japon()
+            tarea_cotizaciones_japon = loop.run_in_executor(
+                None, descargar_cotizaciones_brk_japon, posiciones_japon
+            )
+            cotizaciones_japon = await tarea_cotizaciones_japon
+            B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
+            B["control_capitalizacion"] = await loop.run_in_executor(
+                None, bajar_control_capitalizacion_brk, B["balance"], B["cap"]
+            )
+        except Exception as exc:
+            B = brk_desde_cache(
+                cache_previo,
+                f"la captura parcial BRK no superó los controles de Japón/capitalización: {exc}",
+            )
+    control_brk = B["control_capitalizacion"]
+    print(
+        "BRK capitalización: CNBC US$ "
+        f"{control_brk['capitalizacion_cnbc']/1e9:,.2f} mil millones; "
+        "A+B independiente US$ "
+        f"{control_brk['capitalizacion_acciones_ab']/1e9:,.2f} mil millones; "
+        f"diferencia={control_brk['diferencia_pct']:.3f}%."
+    )
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     industrias = resolver_industrias(D["t"], industrias_previas)
@@ -13855,19 +14062,6 @@ async def construir():
     tks = list(dict.fromkeys(BASE + top + ETFS_EXTRA + extras))
     try: PX = await asyncio.get_running_loop().run_in_executor(None, bajar_precios, tks, nombres, extras)
     except Exception as e: PX = {"err": str(e)[:220]}
-    # Este control es obligatorio aunque falle el resto de precios de la comparativa:
-    # Privados depende de la capitalización y debe conciliarse con A+B.
-    control_brk = await asyncio.get_running_loop().run_in_executor(
-        None, bajar_control_capitalizacion_brk, B["balance"], B["cap"]
-    )
-    B["control_capitalizacion"] = control_brk
-    print(
-        "BRK capitalización: CNBC US$ "
-        f"{control_brk['capitalizacion_cnbc']/1e9:,.2f} mil millones; "
-        "A+B independiente US$ "
-        f"{control_brk['capitalizacion_acciones_ab']/1e9:,.2f} mil millones; "
-        f"diferencia={control_brk['diferencia_pct']:.3f}%."
-    )
     SPX = await tarea_sp500
     VOL = await tarea_volatilidad
     validar_historico_volatilidad(VOL)
@@ -13893,14 +14087,14 @@ async def construir():
     fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), spy_detalle) +
               fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4),
                    "Última captura oficial validada; se reintenta en cada actualización" if Q.get("respaldo_error") else "Fecha efectiva informada por la fuente") +
-              fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
+              fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cap_ctrl["fecha_cierre"])}', ("Último paquete completo validado; " + (("excepciones de fecha: " + exc) if exc else "sin excepciones de fecha.")) if B.get("respaldo_error") else (("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC")) +
               fila("BRK · acciones A/B", dmy(cap_ctrl["fecha_acciones"]), "Fecha de las cantidades de acciones A/B del último 10-Q usadas para conciliar la capitalización") +
               fila("BRK · Japón", dmy(B["japon_fecha"]), "Seis posiciones valoradas en JPY y convertidas con USD/JPY en la misma fecha") +
               fila("BRK · efectivo bruto", dmy(B["fecha_efectivo"]) + ant(B["fecha_efectivo"]),
                    fmt_mil_millones(B["cash"]) + " · balance oficial: caja de Insurance and Other, T-Bills y efectivo de Rail, antes de netear pagos pendientes") +
               fila("BRK · efectivo neto", dmy(B["fecha_efectivo"]),
                    fmt_mil_millones(B["cash_neto"]) + " · balance oficial: caja y T-Bills de Insurance and Other menos compras pendientes; excluye Rail y se usa en Privados") +
-              fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', detalle_cap) +
+              fila("BRK · capitalización", f'{dmy(cap_ctrl["fecha_cierre"])} (último cierre hábil)', detalle_cap) +
               fila("Yahoo Finance", dmy(fecha_yahoo) + ant(fecha_yahoo, 4) if fecha_yahoo else "s/d",
                     "Último cierre diario completo de NYSE; se excluye la rueda en curso") +
               fila("S&amp;P 500 · FactSet", SPX.get("latest") or "s/d",
@@ -13953,6 +14147,12 @@ async def construir():
             f"<li><b>QQQ · Invesco:</b> la composición se conserva desde la última captura oficial validada al {dmy(Q['fecha'])}; "
             "los precios se actualizan por separado y la consulta se reintenta automáticamente.</li>"
         )
+    if B.get("respaldo_error"):
+        alertas.append(
+            f"<li><b>BRK:</b> se conserva el último paquete completo validado (13F al {dmy(B['f13'])}, "
+            f"balance al {dmy(B['fecha_efectivo'])} y cierre A/B al {dmy(cap_ctrl['fecha_cierre'])}); "
+            "la captura actual no superó los controles y se volverá a consultar. No se mezclan cortes.</li>"
+        )
     for alerta_japon in B.get("japon_alertas", []):
         alertas.append(f"<li><b>BRK Japón:</b> {escape(alerta_japon)}</li>")
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
@@ -13996,7 +14196,7 @@ async def construir():
         "brk_japon": B.get("japon_fecha"),
         "brk_efectivo": B.get("fecha_efectivo"),
         "brk_balance_oficial": B.get("fecha_efectivo"),
-        "brk_valorizacion_cierre": cierre,
+        "brk_valorizacion_cierre": control_brk["fecha_cierre"],
         "yahoo_ultimo_cierre": fecha_yahoo,
         "brk_resultados_corte": BRK_FIN.get("corte"),
         "factset_mercado": fecha_iso_spx(SPX.get("latest")),
@@ -14017,10 +14217,14 @@ async def construir():
         fuentes=fuentes,
         spy_respaldo_error=S.get("respaldo_error") or None,
         qqq_respaldo_error=Q.get("respaldo_error") or None,
+        brk_respaldo_error=B.get("respaldo_error") or None,
         qqq_endpoint_errores=(" | ".join(Q.get("errores_endpoint") or ())[:800] or None),
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
+                    BRK_POSICIONES=brk_para_cache(
+                        B, B.get("validado_en") or captura.isoformat(timespec="seconds")
+                    ),
                     BRK_CAP_CONTROL=B["control_capitalizacion"],
                     SPX=SPX, VOL=VOL, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
