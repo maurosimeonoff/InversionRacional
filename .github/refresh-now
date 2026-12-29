@@ -1,9 +1,5 @@
-Forzar refresco excepcional — posterior al PR #140 (futuros de índice con Tipo Currency) — 28/12/2026. Capturar All Holdings de QQQ al corte 25/12; validar 105 filas y conciliar la fila CONTRA FUTURE NASDAQ 100 E-MINI MAR27NQH7 por rol/peso con la API oficial del mismo corte; netear futuros y contra-futuros con signo acumulado, sin reescalar. Confirmar efectivo incluye Cash Collateral, Currency Collateral, Synthetic Cash y dividendos pendientes con peso no nulo. Verificar SPY, RSP, BRK, tasas, Ganancias y demás fuentes y publicar solo si todos los controles integrales pasan. El CSV legado no es requisito.
+Forzar refresco excepcional — 29/12/2026 — posterior a PR #145.
 
-QQQ: capturar la tabla oficial All QQQ holdings del corte vigente. Exigir 105 posiciones completas, identificadores por fila y pesos originales; conciliar 1:1 sin mezclar fechas, descartar filas ni reescalar. La API o CSV solo completan metadatos si corresponden exactamente al corte de la tabla. Normalizar las clases de Alphabet y validar tipos de activos, colaterales y futuros/contra-futuros. Si falta un identificador o hay una discrepancia no explicada, rechazar el paquete y conservar el último payload validado.
+Consultar nuevamente todas las fuentes oficiales y publicar las capturas estructuralmente válidas. Si Invesco no entrega una composición QQQ completa y conciliable, conservar la última composición oficial validada con su fecha efectiva original y actualizar los precios por separado. No inventar datos, no alterar fechas y no bloquear SPY, BRK/CNBC, Yahoo Finance, tasas, VIX ni Ganancias por la falla aislada de QQQ.
 
-SPY: elegir la captura Daily oficial más reciente y conciliarla con Fund Top Holdings del mismo corte. Mantener intactos los controles de composición, vigencia y suma de pesos.
-
-RSP: comprobar que el payload incluya PX.a.RSP con historial real descargado, PX.m.RSP.n = Invesco S&P 500 Equal Weight ETF y s coherente con la primera rueda disponible. Los arrays v, c, d y cg deben tener igual longitud y alinearse con PX.f desde s; no completar fechas anteriores al inicio real.
-
-BRK, tasas, Ganancias y demás fuentes: conservar los controles de vigencia, integridad y conciliación. No publicar si falla cualquier validación. Al terminar, verificar el payload generado, las fechas efectivas por fuente y la publicación de GitHub Pages; no declarar éxito por una captura antigua ni por el mero éxito del workflow.
+Verificar el payload generado, capturado_en y la fecha efectiva individual de cada fuente.
