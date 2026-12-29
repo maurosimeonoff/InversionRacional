@@ -3285,7 +3285,7 @@ function render(){
   $('topCoverage').value=String(coberturaEntera);$('topCoverageRange').value=String(coberturaEntera);
   $('topCoverage').title='Cobertura real: '+fmtN(cobertura,2)+'%';
   const sectoresPresentes=new Set(visibleRows.filter(r=>!r.ajuste&&!['Efectivo','Privados'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
-  const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector':'sectores')];
+  const clasesSector=[sectoresPresentes.size+' '+(sectoresPresentes.size===1?'sector GICS':'sectores GICS')];
   if(visibleRows.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
   if(visibleRows.some(r=>r.l==='Privados'))clasesSector.push('Privados');
   if(visibleRows.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
@@ -3352,7 +3352,7 @@ function render(){
       $('s3').textContent=gruposIndustria.length+' industrias en la cartera';
       renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Industrias');
     }else{
-      $('s3').textContent=gruposSector.length+' sectores · distribución de la cartera';
+      $('s3').textContent=clasesSector.join(' · ');
       const nombres={'Energía':'Energía','Materiales':'Materiales','Industrial':'Industriales','Discrecional':'Consumo discrecional','Básico':'Consumo básico','Salud':'Salud','Finanzas':'Servicios financieros','Tecnología':'Tecnología de la información','Comunicación':'Servicios de comunicación','Utilidades':'Servicios públicos','Inmobiliario':'Bienes raíces','Sin clasificar':'Sin clasificar','Efectivo':'Efectivo','Privados':'Privados'};
       const filasArea=gruposSector.map(g=>({sector:g.sector,etiqueta:nombres[g.sector]||g.sector,clave:g.sector,T:g.T,color:col(g.sector),info:detalleOrigen(g)}));
       renderTreemapConsolidado(filasArea,scopeTotal,g=>g.info,'Sectores');
