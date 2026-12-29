@@ -5449,6 +5449,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "'Yahoo Finance':{fecha:'23/12/26'},"
             "'BRK · acciones':{fecha:'13F: 30/09/26 · presentado 16/11/26 · valuado 21/12/26'},"
             "'BRK · efectivo neto':{fecha:'30/09/26'},"
+            "'BRK · acciones A/B':{fecha:'28/10/26'},"
             "'BRK · Japón':{fecha:'24/12/26'},"
             "'BRK · capitalización':{fecha:'21/12/26'}};"
             + ayuda_esc + funciones
@@ -5460,6 +5461,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "yahoo:ayudaFecha('Yahoo Finance'),"
             + "acciones:ayudaFecha('BRK · acciones'),"
             + "efectivo:ayudaFecha('BRK · efectivo neto'),"
+            + "accionesAB:ayudaFecha('BRK · acciones A/B'),"
             + "japon:ayudaFecha('BRK · Japón'),"
             + "capitalizacion:ayudaFecha('BRK · capitalización')}));"
         )
@@ -5480,6 +5482,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("· 7 d: verificar", fechas["acciones"])
         self.assertIn("· 89 d", fechas["efectivo"])
         self.assertNotIn("verificar", fechas["efectivo"])
+        self.assertIn("· 61 d", fechas["accionesAB"])
+        self.assertNotIn("verificar", fechas["accionesAB"])
         self.assertIn("· 4 d", fechas["japon"])
         self.assertNotIn("verificar", fechas["japon"])
         self.assertIn("· 7 d: verificar", fechas["capitalizacion"])
