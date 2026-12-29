@@ -13437,7 +13437,7 @@ def qqq_desde_cache(payload, error=""):
     if m_desconocido:
         desconocido = max(desconocido, float(m_desconocido.group(1)))
     peso_sin_tna = float(m_sin_tna.group(1)) if m_sin_tna else 0.0
-    detalle = re.sub(r"\s+", " ", str(error or "fallo transitorio de Invesco")).strip()[:800]
+    detalle = str(error or "fallo transitorio de Invesco")
     print(f"QQQ: se conserva la última captura oficial validada al {fecha}; la consulta actual falló y se reintentará.")
     return dict(
         w=w, n=n, ef=efectivo, bruto=bruto, desconocido=desconocido,
