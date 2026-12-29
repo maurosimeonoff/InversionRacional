@@ -40,7 +40,6 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 <!-- PROTOCOLO_AUTOMATICO_INMUTABLE_FIN -->
 
 ## Backlog activo
-## Backlog activo
 
 ### 1. Modularización de `actualizar.py`
 - [ ] **Extraer utilidades puras, una por PR**, con imports explícitos y pruebas focalizadas. Primera extracción: `iso()` a `inversion_racional/comunes/fechas.py`, en `auto/modularizar-fechas-20261229`; pendiente CI, revisión e integración.
