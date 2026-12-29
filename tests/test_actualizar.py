@@ -5433,8 +5433,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('href="https://www.invesco.com/qqq-etf/en/about.html"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
         fuentes = app.datos_fuentes_ayuda(fragmento)
-        self.assertEqual(fuentes["BRK · acciones A/B"]["fecha"], "28/10/2026")
-        self.assertEqual(fuentes["Yahoo Finance"]["fecha"], "01/12/2026")
+        self.assertEqual(fuentes["BRK · acciones A/B"]["fecha"], "28/10/26")
+        self.assertEqual(fuentes["Yahoo Finance"]["fecha"], "01/12/26")
         self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
 
 
