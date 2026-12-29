@@ -1,43 +1,39 @@
 # Pendientes activos — 29/12/2026
 
-Backlog único de correcciones y desarrollos. No crear Issues para organizar trabajo. Mantener cada ítem accionable y breve; el protocolo permanente está protegido arriba. El detalle histórico verificable queda en Git.
+Backlog único de correcciones y desarrollos. No crear Issues para organizar trabajo. Mantener cada ítem accionable y breve; el proceso común está en `docs/PROCESO_IMPLEMENTACION.md`. El detalle histórico verificable queda en Git.
 
-<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_INICIO -->
-## Protocolo estándar e inmutable de ejecución automática
+<!-- PROTOCOLO_AUTOMATICO_INICIO -->
+## Protocolo operativo común a las cinco tareas
 
-Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es **inmutable y propiedad del usuario**: ninguna automatización puede editar, resumir, mover, reemplazar ni borrar su título, contenido o marcadores. Solo el usuario puede modificarlo. AGENTS.md prevalece ante cualquier contradicción.
+### Fuente de verdad y preparación
+- GitHub es la única fuente de verdad. Al iniciar, leer completos AGENTS.md y PENDIENTES.md desde `main` y registrar el SHA actual.
+- Consultar los PR propios abiertos y el estado de sus checks. Las ramas huérfanas, los PR cerrados y el historial de ejecuciones no representan trabajo vigente salvo referencia explícita en un ítem.
+- No repetir diagnósticos, inventarios, auditorías generales ni verificaciones de Pages sin un cambio o fallo nuevo que lo justifique.
 
-### Objetivo y fuente de verdad
-- Mejorar Inversión Racional con cambios pequeños, verificables y reversibles. La única cola ejecutable es **Backlog activo**, debajo de este bloque.
-- GitHub es la fuente de verdad. No usar el historial del chat para inferir estados ni decisiones vigentes.
-- Las tareas automatizadas solo pueden crear, actualizar o retirar ítems específicos de corrección/desarrollo dentro de **Backlog activo**. Nunca deben borrar el protocolo ni convertir reglas permanentes en tareas descartables.
+### Continuidad e implementación
+- Mantener una sola línea propia abierta: continuar el PR propio existente; nunca duplicar una rama, PR o solución.
+- Si el PR está validándose, no empujar cambios que cancelen o reinicien CI. Cerrar esa ejecución y retomar en la próxima corrida.
+- Si CI falla, inspeccionar exclusivamente el job y paso fallidos, corregir en la misma rama y volver a validar solo lo afectado. No abrir otro PR.
+- Si CI está verde, revisar el diff completo y su base; integrar el PR en `main`. No prolongar la espera con revisiones redundantes.
+- Si no hay PR propio abierto, elegir el primer ítem ejecutable de **Backlog activo**. Implementar un solo ítem por PR, en rama `auto/*`, con pruebas focalizadas. Si está bloqueado, registrar evidencia y pasar al siguiente independiente.
+- Los pedidos manuales explícitos tienen prioridad sobre el orden del backlog. Incorporarlos a la línea activa cuando sean parte del mismo alcance; no pisar trabajo existente.
 
-### Auditoría de cada ejecución
-1. Leer completos AGENTS.md y PENDIENTES.md desde main y registrar el SHA de main.
-2. Revisar ramas auto/* y PR abiertos: archivos, actividad, antigüedad, solapamientos y autoría. Comprobar si ya existe una línea de trabajo propia.
-3. Revisar checks de Actions y el último despliegue de Pages. Si falla CI, inspeccionar logs del job/paso exacto. Consultar ejecuciones de las cinco automatizaciones cuando aporte información.
-4. No repetir diagnósticos sin evidencia nueva; recuperar solo datos necesarios para decidir.
+### Pruebas proporcionales
+- Ejecutar localmente solo las pruebas afectadas. El CI del PR ya ejecuta la suite unitaria completa y cuatro pruebas de navegador.
+- Reservar la suite completa de navegador para cambios relevantes de layout, navegación o interacción; se activa en `auto/layout-*` o con ejecución manual `completa=true`.
+- Un cambio exclusivamente documental se valida con revisión de Markdown, enlaces y rutas. No requiere suite de aplicación, generación del sitio ni Pages.
+- Las pruebas de datos deben ser deterministas, sin red ni escrituras sobre el caché canónico. No relajar conciliaciones ni validaciones financieras.
+- No volver a ejecutar una prueba o workflow que ya terminó verde para el mismo SHA.
 
-### Exclusividad, PR y validación
-- Trabajar exclusivamente en ramas auto/*. No modificar main directamente, pisar cambios ajenos, duplicar ramas/PR ni trabajar en paralelo sobre los mismos archivos. Mantener una sola línea propia pendiente de integración.
-- Si un PR propio tiene CI en curso, no iniciar otra tarea. Si falla, corregir en la misma rama, probar lo afectado y actualizar ese PR. No abrir otro.
-- Con CI verde, revisar el diff completo, base, conflictos y cumplimiento de AGENTS.md. Integrar solo según las reglas del repositorio y cuando todas las validaciones requeridas estén verdes. Después verificar main, Actions y Pages.
-- Sin PR propio pendiente, elegir **un solo ítem independiente** del backlog; crear rama auto/ desde main vigente, implementar, agregar pruebas focalizadas, actualizar el ítem, hacer commit y abrir un único PR de validación.
+### Publicación y cierre
+- El PR valida; el merge en `main` activa la generación y publicación automática de la web. El push posterior no repite la suite unitaria ni las pruebas de navegador aprobadas en el PR.
+- Verificar una sola vez la publicación en Pages cuando cambien la aplicación o datos públicos. No exigir Pages para documentación interna.
+- Retirar un ítem del backlog únicamente después de integrarlo en `main` y comprobar sus validaciones aplicables. Para cambios públicos, comprobar además la publicación; para cambios documentales, basta el merge.
+- Mantener cada ítem breve: estado vigente, evidencia mínima, bloqueo y siguiente acción. No copiar logs ni repetir hallazgos resueltos.
+- Cada corrida debe producir una acción útil: implementar, corregir un fallo concreto, integrar un PR verde o confirmar un resultado pendiente. Si no hay acción nueva, cerrar sin cambios ni commits de estado.
 
-### Prioridad e implementación
-- Priorizar: (1) estabilizar cambios existentes y actualizar.py; (2) actualización productiva y conciliación de fuentes oficiales; (3) validar RSP cuando el paquete productivo sea aceptado; (4) modularización conforme a docs/ARQUITECTURA_MODULARIZACION.md; (5) otros ítems vigentes.
-- Respetar AGENTS.md. No relajar pruebas, inventar datos, sustituir fuentes oficiales por estimaciones, sumar dependencias innecesarias ni hacer refactorizaciones masivas. Evitar cambios concurrentes sobre actualizar.py.
-- Nunca editar manualmente docs/index.html, docs/ultima_publicacion.json, archivos comprimidos ni otros artefactos generados. Modificar las fuentes y dejar que el proceso oficial genere los artefactos.
-- Si hay bloqueo humano, credenciales inaccesibles o fuente caída, documentar evidencia y causa; pasar a otro ítem seguro. Si no hay tarea segura, auditar y cerrar sin fabricar cambios.
-
-### Contexto, backlog y cierre
-- Cada ejecución usa un chat nuevo. Reconstruir el estado desde GitHub, no desde conversaciones anteriores. No modificar las cinco automatizaciones ni su programación.
-- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo`. No tocar el título ni ningún carácter entre los marcadores INICIO/FIN. No eliminar tareas incompletas. Se permite retirar un ítem únicamente después de verificar que está en main, sus pruebas pasan, Pages publicó el artefacto y la URL refleja el cambio.
-- Mantener el backlog corto y accionable: conservar estado actual, evidencia mínima, bloqueo y siguiente acción; no copiar logs ni historiales. Registrar solo resultados todavía vigentes.
-- Al cerrar, dejar constancia breve de SHA de main, tarea/PR, cambios, pruebas, CI/Pages y próximo paso o bloqueo. No declarar terminado lo que no se verificó.
-
-**Principio rector: una mejora real por ejecución, sin duplicaciones, burocracia ni riesgo innecesario para main.**
-<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_FIN -->
+**Principio rector: máxima velocidad sin sacrificar controles financieros ni integridad de main.**
+<!-- PROTOCOLO_AUTOMATICO_FIN -->
 
 ## Backlog activo
 
