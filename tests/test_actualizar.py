@@ -1680,6 +1680,24 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertNotIn("__QQQ_COLATERALES", out["w"].index)
         self.assertNotIn("__QQQ_EFECTIVO_SINTETICO", out["w"].index)
 
+    def test_dividendo_qqq_sin_tna_se_deriva_por_valor_mercado_y_pasa_a_efectivo(self):
+        df = pd.DataFrame(
+            [
+                ["AAPL", "Apple Inc.", "Common Stock", 50.0, 50.0],
+                ["MSFT", "Microsoft Corp.", "Common Stock", 50.0, 50.0],
+                ["USDPDV", "USD Pending Dividends", "Currency", None, 1.0],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "Market Value"],
+        )
+
+        out = app.proc_qqq(df, self.FECHA)
+        esperado = 100.0 / 101.0
+
+        self.assertAlmostEqual(out["peso_sin_tna_derivado"], esperado)
+        self.assertAlmostEqual(out["ef"], esperado)
+        self.assertNotIn("__QQQ_DIVIDENDOS_PENDIENTES", out["w"].index)
+        self.assertAlmostEqual(out["bruto"], 100.0)
+
     def test_tabla_visible_concilia_ticker_y_tipo_con_api_del_mismo_corte_sin_cambiar_pesos(self):
         api = pd.DataFrame(
             [
