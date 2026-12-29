@@ -4555,64 +4555,22 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["res"]["OPT"], None)
 
 
-    def test_gate_segundo_intento_funciona_con_fecha_de_dos_digitos_y_cron_demorado(self):
-        with open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8") as archivo:
+    def test_workflow_actualizacion_sin_compuerta_fantasma_ni_pruebas_duplicadas(self):
+        ruta = os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml")
+        with open(ruta, encoding="utf-8") as archivo:
             workflow = archivo.read()
         self.assertIn('cron: "45 18 * * *"', workflow)
         self.assertIn('cron: "7 1 * * *"', workflow)
         self.assertIn('cron: "30 7 * * *"', workflow)
-        for cron_anterior in ('15 5 * * *', '45 5 * * *', '15 6 * * *', '45 6 * * *'):
-            self.assertNotIn(f'cron: "{cron_anterior}"', workflow)
+        self.assertEqual(workflow.count("cron:"), 3)
         self.assertIn('timezone: "America/Argentina/Buenos_Aires"', workflow)
-        self.assertIn('actualizar.validar_vigencia_holdings(fuentes[campo], fuente)', workflow)
-        self.assertNotIn("max_sesiones", workflow)
-        script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
-        script = textwrap.dedent(script)
+        self.assertNotIn("15 0 * * *", workflow)
+        self.assertNotIn("steps.gate", workflow)
+        self.assertNotIn("Pruebas focalizadas de captura y vigencia", workflow)
+        self.assertIn("      - name: Generar página", workflow)
+        self.assertIn("      - name: Validar artefactos generados", workflow)
+        self.assertIn("      - name: Publicar cambios", workflow)
 
-        def evaluar(consulta, momento, schedule="15 0 * * *"):
-            class RelojFijo(DateTime):
-                @classmethod
-                def now(cls, tz=None):
-                    return cls(momento.year, momento.month, momento.day,
-                               momento.hour, momento.minute, momento.second,
-                               tzinfo=tz)
-
-            modulo_datetime = types.ModuleType("datetime")
-            modulo_datetime.datetime = RelojFijo
-            modulo_datetime.timedelta = timedelta
-
-            with tempfile.TemporaryDirectory() as directorio:
-                os.makedirs(os.path.join(directorio, "docs"))
-                with open(os.path.join(directorio, "docs", "ultima_publicacion.json"), "w", encoding="utf-8") as archivo:
-                    json.dump({"meta": {"consulta": consulta}}, archivo)
-                salida = os.path.join(directorio, "output.txt")
-                anterior = os.getcwd()
-                try:
-                    os.chdir(directorio)
-                    with patch.dict(sys.modules, {"datetime": modulo_datetime}), patch.dict(
-                        os.environ,
-                        {"EVENT_SCHEDULE": schedule, "GITHUB_OUTPUT": salida},
-                    ):
-                        exec(script, {})
-                finally:
-                    os.chdir(anterior)
-                with open(salida, encoding="utf-8") as archivo:
-                    return archivo.read().strip()
-
-        # Una publicación matutina o la primera de las 18:45 no omite la segunda consulta.
-        madrugada = DateTime(2026, 12, 10, 3, 5)
-        self.assertEqual(evaluar("10/12/26 02:55 (hora de Buenos Aires)", madrugada), "skip=false")
-        self.assertEqual(evaluar("09/12/26 20:00 (hora de Buenos Aires)", madrugada), "skip=false")
-        self.assertEqual(evaluar("09/12/26 22:00 (hora de Buenos Aires)", madrugada), "skip=false")
-        self.assertEqual(evaluar("10/12/26 03:10 (hora de Buenos Aires)", madrugada), "skip=false")
-
-        despues_del_corte = DateTime(2026, 12, 10, 21, 5)
-        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte), "skip=true")
-        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte), "skip=false")
-        self.assertEqual(evaluar("11/12/26 21:10 (hora de Buenos Aires)", despues_del_corte), "skip=false")
-        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "15 0 * * *"), "skip=true")
-        self.assertEqual(evaluar("10/12/26 18:45 (hora de Buenos Aires)", despues_del_corte, "15 0 * * *"), "skip=false")
-        self.assertEqual(evaluar("10/12/26 20:45 (hora de Buenos Aires)", despues_del_corte, "15 6 * * *"), "skip=false")
 
     def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
         html = app.pagina(app.renderizar_payload(app.leer_cache()))
