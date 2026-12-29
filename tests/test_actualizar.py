@@ -6266,7 +6266,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
             "fechas": "<tr><td>QQQ · Invesco</td><td>08/12/26</td></tr>",
             "salvedades": "",
         }
-        detalle = "API al 28/12 sin conciliar Alphabet A/C | CSV redirigido | " + ("diagnóstico " * 40)
+        detalle = "API al 28/12 sin conciliar Alphabet A/C | CSV redirigido | " + ("diagnóstico " * 100)
         with patch.object(app, "AHORA", ahora):
             q = app.qqq_desde_cache(payload, detalle)
             self.assertEqual(q["fecha"], "2026-12-08")
