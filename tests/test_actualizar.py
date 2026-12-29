@@ -1298,6 +1298,41 @@ class PreciosTests(unittest.TestCase):
         self.assertAlmostEqual(sin_dividendos.iloc[-1] / sin_dividendos.iloc[0], 1.01)
 
 
+    def test_cache_recorta_rueda_abierta_y_migra_fechas_de_yahoo_y_brk(self):
+        payload = {
+            "PX": {
+                "f": ["2026-12-28", "2026-12-29"],
+                "a": {
+                    "SPY": {"s": 0, "v": [100.0, 101.0], "c": [700.0, 701.0], "d": [0.0, 0.0], "cg": [0.0, 0.0]},
+                    "QQQ": {"s": 1, "v": [200.0], "c": [500.0], "d": [0.0], "cg": [0.0]},
+                },
+                "m": {},
+            },
+            "meta": {"fuentes": {"brk_acciones_publicadas": "2026-10-28"}},
+            "fechas": (
+                "<tr><td>BRK · acciones</td><td>cantidades al 30/09/26 "
+                "(13F presentado el 16/11/26), valuadas al cierre del 28/12/26</td>"
+                "<td>Tenencias del último 13F</td></tr>"
+                "<tr><td>Precios de la comparativa</td><td>Yahoo Finance · ajustados</td>"
+                "<td>Descarga diaria completa</td></tr>"
+            ),
+        }
+        with patch.object(app, "ult_cierre", return_value="2026-12-28"):
+            fecha = app.actualizar_fechas_fuentes_desde_cache(payload)
+
+        self.assertIsNone(fecha)
+        self.assertEqual(payload["PX"]["f"], ["2026-12-28"])
+        self.assertEqual(payload["PX"]["a"]["SPY"]["v"], [100.0])
+        self.assertEqual(payload["PX"]["a"]["SPY"]["c"], [700.0])
+        self.assertEqual(payload["PX"]["a"]["QQQ"]["v"], [200.0])
+        self.assertEqual(payload["meta"]["fuentes"]["yahoo_ultimo_cierre"], "2026-12-28")
+        fuentes = app.datos_fuentes_ayuda(payload["fechas"])
+        self.assertEqual(fuentes["Yahoo Finance"]["fecha"], "28/12/26")
+        self.assertEqual(fuentes["BRK · acciones A/B"]["fecha"], "28/10/26")
+        self.assertIn("data-date=\"2026-12-28\"", app.metodologia_fechas(payload["fechas"]))
+        self.assertEqual(sum(1 for x in fuentes if x == "Yahoo Finance"), 1)
+
+
     def test_migra_cache_bruto_a_neto_y_es_idempotente(self):
         px = {"a": {"SPY": {"v": [100.0, 101.0], "c": [100.0, 99.0], "d": [0.0, 2.0]}}}
         self.assertTrue(app.migrar_px_a_retorno_neto(px))
