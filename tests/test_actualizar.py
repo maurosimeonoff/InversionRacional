@@ -6266,13 +6266,14 @@ class VigenciaHoldingsTests(unittest.TestCase):
             "fechas": "<tr><td>QQQ · Invesco</td><td>08/12/26</td></tr>",
             "salvedades": "",
         }
+        detalle = "API al 28/12 sin conciliar Alphabet A/C | CSV redirigido | " + ("diagnóstico " * 40)
         with patch.object(app, "AHORA", ahora):
-            q = app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
+            q = app.qqq_desde_cache(payload, detalle)
             self.assertEqual(q["fecha"], "2026-12-08")
             self.assertAlmostEqual(float(q["w"].sum()), 99.8)
             self.assertAlmostEqual(q["ef"], 0.2)
             self.assertAlmostEqual(q["desconocido"], 0.5)
-            self.assertIn("fallo transitorio", q["respaldo_error"])
+            self.assertEqual(q["respaldo_error"], detalle)
 
     
     def test_resolver_qqq_actualizacion_conserva_composicion_validada_si_falla_fuente(self):
