@@ -5510,7 +5510,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         datos = json.loads(resultado.stdout)
         self.assertEqual(datos["selector"], ".data-age[data-date]")
         self.assertEqual(datos["items"], [
-            {"texto": "· 5 d: verificar", "alerta": True},
+            {"texto": "· 5 d", "alerta": True},
             {"texto": "· 1 d", "alerta": False},
         ])
 
@@ -5550,25 +5550,27 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         fechas = json.loads(resultado.stdout)
         self.assertIn('data-date="2026-12-21"', fechas["spy"])
-        self.assertIn("· 7 d: verificar", fechas["spy"])
+        self.assertIn("· 7 d", fechas["spy"])
+        self.assertIn('class="data-age w"', fechas["spy"])
         self.assertIn('data-date="2026-12-24"', fechas["qqq"])
         self.assertIn("· 4 d", fechas["qqq"])
+        self.assertIn('class="data-age"', fechas["qqq"])
         self.assertNotIn("verificar", fechas["qqq"])
         self.assertIn('data-date="2026-12-23"', fechas["yahoo"])
-        self.assertIn("· 5 d: verificar", fechas["yahoo"])
+        self.assertIn("· 5 d", fechas["yahoo"])
         self.assertIn('data-date="2026-09-30"', fechas["acciones"])
         self.assertIn("· 89 d", fechas["acciones"])
         self.assertIn('data-date="2026-11-16"', fechas["acciones"])
         self.assertIn("· 42 d", fechas["acciones"])
         self.assertIn('data-date="2026-12-21"', fechas["acciones"])
-        self.assertIn("· 7 d: verificar", fechas["acciones"])
+        self.assertIn("· 7 d", fechas["acciones"])
         self.assertIn("· 89 d", fechas["efectivo"])
         self.assertNotIn("verificar", fechas["efectivo"])
         self.assertIn("· 61 d", fechas["accionesAB"])
         self.assertNotIn("verificar", fechas["accionesAB"])
         self.assertIn("· 4 d", fechas["japon"])
         self.assertNotIn("verificar", fechas["japon"])
-        self.assertIn("· 7 d: verificar", fechas["capitalizacion"])
+        self.assertIn("· 7 d", fechas["capitalizacion"])
 
     def test_selector_fechas_acepta_anios_de_dos_y_cuatro_digitos(self):
         source = leer_fuente_actualizar()
