@@ -42,9 +42,9 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 ## Backlog activo
 
 ### 1. Fuentes: frescura y publicación parcial
-- [ ] **Auditar fechas efectivas de SPY, QQQ, BRK/CNBC y Yahoo Finance.** Contrastar origen, payload, Fuentes y Ayuda; calcular días calendario desde cada fecha efectiva en horario de Buenos Aires, sin sustituirla por fecha de consulta o actualización general. No exigir que SPY y QQQ compartan corte.
-  - Hallazgo 29/12: SPY y QQQ composición al 28/12; última observación Yahoo en `PX.f` al 29/12, pero la fila Fuentes no expone esa fecha (Ayuda sí la muestra, sin antigüedad). BRK: 13F al 30/09, presentado 16/11 y valuado al 28/12; efectivo al 30/09. La función de edad ya usa zona horaria Buenos Aires para SPY/QQQ, pero aún no cubre de forma uniforme Yahoo y BRK.
-  - Siguiente acción: exponer la fecha efectiva Yahoo en Fuentes, calcular días dinámicos para Yahoo y fechas BRK, y confirmar si la última observación diaria corresponde a barra intradiaria o cierre definitivo.
+- [ ] **Auditar y exponer las fechas efectivas de SPY, QQQ, BRK/CNBC y Yahoo Finance.** Contrastar origen, payload, Fuentes y Ayuda; calcular días calendario desde cada fecha efectiva en horario de Buenos Aires, sin sustituirla por la fecha de consulta. No exigir que SPY y QQQ compartan corte.
+  - Hallazgo 29/12: SPY y QQQ composición al 28/12; Yahoo `PX.f` llegaba al 29/12 sin corte explícito contra el último cierre completo, por lo que esa barra podía corresponder a una rueda todavía abierta. BRK conserva por separado el corte del 13F, su presentación, la fecha de acciones A/B del último 10-Q, la valuación diaria y el balance trimestral; faltaba mostrar su antigüedad de forma uniforme.
+  - Siguiente acción: verificar en CI y Pages que el corte `ult_cierre()` también rige al reconstruir desde caché; confirmar filas Yahoo/A-B, antigüedades dinámicas y el ajuste visual de la ayuda en 14".
 - [ ] **Permitir publicación parcial por fuente.** Publicar las fuentes válidas aunque otra falle; conservar para la fallida el último dato validado y su fecha real, sin relajar controles ni bloquear todo el paquete.
 - [ ] **Mostrar el retraso dentro de Ayuda.** Solo días de demora, sutiles y en rojo; mantener los diagnósticos técnicos internos y nunca alterar la fecha efectiva.
 
