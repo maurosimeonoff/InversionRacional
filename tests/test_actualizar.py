@@ -1656,13 +1656,14 @@ class ProcesamientoQqqTests(unittest.TestCase):
             ],
             columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
         )
+        # La tabla visible omite ticker y CUSIP; la API aporta ambos identificadores.
         visible = pd.DataFrame(
             [
-                ["", "Alphabet Inc Class A", "", 4.0, "02079K305"],
-                ["", "Alphabet Inc Class C", "", 3.0, "02079K107"],
-                ["OTH", "Other Holdings Inc.", "Common Stock", 93.0, ""],
+                ["", "Alphabet Inc Class A", "", 4.0],
+                ["", "Alphabet Inc Class C", "", 3.0],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 93.0],
             ],
-            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
         )
 
         conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
