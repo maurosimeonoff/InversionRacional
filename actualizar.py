@@ -13569,8 +13569,8 @@ async def construir():
     alertas = []
     if Q.get("respaldo_error"):
         alertas.append(
-            f"<li><b>QQQ · Invesco:</b> falló la consulta actual; se conserva la última tabla oficial validada al {dmy(Q['fecha'])}. "
-            f"Motivo: {escape(Q['respaldo_error'])}. Se reintenta automáticamente en cada ejecución.</li>"
+            f"<li><b>QQQ · Invesco:</b> la composición se conserva desde la última captura oficial validada al {dmy(Q['fecha'])}; "
+            "los precios se actualizan por separado y la consulta se reintenta automáticamente.</li>"
         )
     for alerta_japon in B.get("japon_alertas", []):
         alertas.append(f"<li><b>BRK Japón:</b> {escape(alerta_japon)}</li>")
