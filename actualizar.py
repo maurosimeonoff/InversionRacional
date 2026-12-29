@@ -1464,30 +1464,34 @@ def _tabla_qqq_oficial(data):
     return tabla, fecha
 
 def qqq_api():
-    """Consulta el DNG diario primero, mensual después y CUSIP como último respaldo."""
+    """Compara los cortes de DNG diario, mensual y CUSIP; elige el effectiveDate más reciente."""
     base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
     endpoints = (
         (
-            "Invesco DNG diario primario",
+            "Invesco DNG diario",
             base + "QQQ/holdings/fund",
             "idType=ticker&interval=daily&productType=ETF",
             "dng_diario",
+            3,
         ),
         (
-            "Invesco DNG mensual respaldo",
+            "Invesco DNG mensual",
             base + "QQQ/holdings/fund",
             "idType=ticker&interval=monthly&productType=ETF",
             "dng_mensual",
+            2,
         ),
         (
-            "Invesco DNG CUSIP respaldo final",
+            "Invesco DNG CUSIP",
             base + "46090E103/holdings/fund",
             "idType=cusip&productType=ETF",
             "dng_cusip",
+            1,
         ),
     )
     errores = []
-    for nombre, endpoint, parametros, identificador in endpoints:
+    candidatos = []
+    for nombre, endpoint, parametros, identificador, prioridad in endpoints:
         for intento, espera in enumerate((0, 2), start=1):
             if espera:
                 time.sleep(espera)
@@ -1509,24 +1513,37 @@ def qqq_api():
                 tabla.attrs["endpoint_qqq"] = identificador
                 tabla.attrs["fuente_qqq"] = nombre
                 tabla.attrs["precision_qqq"] = "percentageOfTotalNetAssets"
-                tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
-                if errores and identificador != "dng_diario":
-                    detalle = " | ".join(errores)
-                    print(
-                        f"QQQ: se usa {nombre} porque fallaron los endpoints DNG anteriores. "
-                        f"Detalle: {detalle}"
-                    )
+                candidatos.append((fecha, prioridad, tabla, nombre, identificador))
                 print(
                     f"QQQ: {nombre} validado; {len(tabla)} posiciones, "
                     f"effectiveDate={fecha}, suma={float(tabla['Weight'].sum()):.6f}%."
                 )
-                return tabla, fecha
+                break
             except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
                 errores.append(f"{nombre}, intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
-    raise RuntimeError(
-        "API oficial de Invesco: DNG diario, DNG mensual y respaldo CUSIP no disponibles. "
-        + " | ".join(errores)
+
+    if not candidatos:
+        raise RuntimeError(
+            "API oficial de Invesco: DNG diario, mensual y CUSIP no disponibles. "
+            + " | ".join(errores)
+        )
+
+    # Primero manda la fecha efectiva más reciente; en empate, diario > mensual > CUSIP.
+    fecha, _, tabla, fuente, identificador = max(
+        candidatos, key=lambda x: (x[0], x[1])
     )
+    tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
+    tabla.attrs["cortes_endpoint_qqq"] = tuple(
+        (nombre, corte) for corte, _, _, nombre, _ in candidatos
+    )
+    print(
+        f"QQQ: se selecciona {fuente}; effectiveDate={fecha}. "
+        f"Cortes DNG comparados: "
+        + ", ".join(f"{nombre}={corte}" for corte, _, _, nombre, _ in candidatos)
+    )
+    if errores:
+        print("QQQ: diagnóstico de los endpoints DNG anteriores: " + " | ".join(errores))
+    return tabla, fecha
 
 def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     u = "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=QQQ"
