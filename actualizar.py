@@ -7038,11 +7038,10 @@ function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
-      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
-      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaLinkFuente('BRK · acciones','https://www.cnbc.com/berkshire-hathaway-portfolio/')+'; acciones A/B '+ayudaFecha('BRK · acciones A/B')+'; 13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+'; Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto '+ayudaFecha('BRK · efectivo bruto')+' y neto '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
-      '<li>Yahoo Finance: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (último cierre diario completo).</li>'+
-      '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','estándar GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
-      '</ul><p>El calendario contempla feriados recurrentes y cierres anticipados de NYSE; cada fuente conserva su propia fecha efectiva.</p>';
+      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'; Yahoo: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (cierre completo NYSE).</li>'+
+      '<li>BRK: 13F '+ayudaFecha('BRK · acciones')+' (CNBC; fecha de corte, presentación y valuación); acciones A/B '+ayudaFecha('BRK · acciones A/B')+' (10-Q); Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto/neto '+ayudaFecha('BRK · efectivo bruto')+' / '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización').</li>'+
+      '<li>13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+'. Clasificación sectorial e industrial: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+', State Street y Yahoo Finance.</li>'+
+      '</ul><p>Consulta: '+consulta+' (Buenos Aires). Cada fuente conserva su fecha efectiva; calendario NYSE con feriados y cierres anticipados.</p>';
   }
   if(n===2){
     return '<ul>'+
@@ -13358,6 +13357,7 @@ def metodologia_fechas(fragmento):
         "SPY · State Street": "https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
         "QQQ · Invesco": "https://www.invesco.com/qqq-etf/en/about.html",
         "BRK · acciones": "https://www.cnbc.com/berkshire-hathaway-portfolio/",
+        "Yahoo Finance": "https://finance.yahoo.com/",
         "S&P 500 · FactSet": "https://www.factset.com/earningsinsight",
     }
     for fila in raiz.xpath(".//tr"):
@@ -13375,21 +13375,23 @@ def metodologia_fechas(fragmento):
             ancla.text = fuente
 
         # El caché conserva el texto pero no los atributos; reconstruir la antigüedad dinámica.
-        if fuente in ("SPY · State Street", "QQQ · Invesco"):
+        if fuente in ("SPY · State Street", "QQQ · Invesco", "Yahoo Finance", "BRK · acciones A/B"):
             fecha_texto = celdas[1].text_content().strip()
             m_fecha = re.match(r"(\d{2}/\d{2}/\d{2})", fecha_texto)
             if m_fecha:
                 fecha = datetime.strptime(m_fecha.group(1), "%d/%m/%y").date()
                 fecha_iso = fecha.strftime("%Y-%m-%d")
                 dias = max(0, (AHORA.date() - fecha).days)
-                umbral = 4
+                diaria = fuente in ("SPY · State Street", "QQQ · Invesco", "Yahoo Finance")
+                umbral = 4 if diaria else None
+                alerta = diaria and dias > umbral
                 celdas[1].clear()
                 celdas[1].text = m_fecha.group(1)
                 edad = etree.SubElement(celdas[1], "span")
-                edad.set("class", "w data-age" if dias > umbral else "data-age")
+                edad.set("class", "w data-age" if alerta else "data-age")
                 edad.set("data-date", fecha_iso)
-                edad.set("data-threshold", str(umbral))
-                edad.text = f" · {dias} d" + (": verificar" if dias > umbral else "")
+                edad.set("data-threshold", str(umbral) if umbral is not None else "")
+                edad.text = f" · {dias} d" + (": verificar" if alerta else "")
 
         if fuente != "BRK · acciones":
             continue
@@ -13477,6 +13479,105 @@ def enriquecer_cache_industrias():
     return sum(valor != "—" for valor in datos["industria"])
 
 
+def limitar_px_a_ultimo_cierre(px, fecha_cierre=None):
+    """Recorta el payload de precios al último cierre completo sin desalinear las series."""
+    if not isinstance(px, dict):
+        return None
+    fechas = px.get("f")
+    if not isinstance(fechas, list) or not fechas:
+        return None
+    limite = pd.Timestamp(fecha_cierre or ult_cierre()).date().isoformat()
+    if fechas != sorted(fechas):
+        raise RuntimeError("El caché de Yahoo tiene fechas desordenadas.")
+    cantidad = sum(str(fecha) <= limite for fecha in fechas)
+    if cantidad == 0:
+        raise RuntimeError("El caché de Yahoo no contiene cierres completos anteriores al límite.")
+    if cantidad == len(fechas):
+        return str(fechas[-1])
+    for ticker, activo in (px.get("a") or {}).items():
+        if not isinstance(activo, dict):
+            raise RuntimeError(f"El caché de Yahoo tiene una serie inválida para {ticker}.")
+        inicio = int(activo.get("s", 0))
+        esperado = len(fechas) - inicio
+        nuevo_largo = max(0, cantidad - inicio)
+        for clave in ("v", "c", "d", "cg"):
+            valores = activo.get(clave)
+            if not isinstance(valores, list) or len(valores) != esperado:
+                raise RuntimeError(f"El caché de Yahoo está desalineado en {ticker}.{clave}.")
+            activo[clave] = valores[:nuevo_largo]
+    px["f"] = fechas[:cantidad]
+    return str(px["f"][-1])
+
+
+def actualizar_fechas_fuentes_desde_cache(payload):
+    """Migra la tabla de fuentes al esquema actual usando las fechas efectivas del caché."""
+    from lxml import etree, html as lxml_html
+
+    meta = payload.setdefault("meta", {})
+    fuentes = meta.setdefault("fuentes", {})
+    fecha_yahoo = limitar_px_a_ultimo_cierre(payload.get("PX"))
+    if fecha_yahoo:
+        fuentes["yahoo_ultimo_cierre"] = fecha_yahoo
+
+    fecha_acciones = str(fuentes.get("brk_acciones_publicadas") or "")
+    if fecha_acciones:
+        try:
+            fecha_acciones = datetime.strptime(fecha_acciones, "%Y-%m-%d").date().isoformat()
+        except ValueError:
+            fecha_acciones = ""
+
+    raiz = lxml_html.fragment_fromstring(str(payload.get("fechas") or ""), create_parent="div")
+    filas = raiz.xpath(".//tr")
+
+    def celdas_de(nombre):
+        for fila in filas:
+            celdas = fila.xpath("./td")
+            if len(celdas) >= 3 and celdas[0].text_content().strip() == nombre:
+                return fila, celdas
+        return None, None
+
+    if fecha_yahoo:
+        fila, celdas = celdas_de("Yahoo Finance")
+        if fila is None:
+            fila, celdas = celdas_de("Precios de la comparativa")
+        if fila is None:
+            fila = etree.Element("tr")
+            raiz.append(fila)
+            celdas = [etree.SubElement(fila, "td") for _ in range(3)]
+        celdas[0].clear()
+        celdas[0].text = "Yahoo Finance"
+        celdas[1].clear()
+        celdas[1].text = dmy(fecha_yahoo)
+        celdas[2].clear()
+        celdas[2].text = "Último cierre diario completo de NYSE; la rueda abierta se excluye."
+
+    if fecha_acciones:
+        fila, celdas = celdas_de("BRK · acciones A/B")
+        if fila is None:
+            fila, _ = celdas_de("BRK · acciones")
+            nueva = etree.Element("tr")
+            for valor in (
+                "BRK · acciones A/B",
+                dmy(fecha_acciones),
+                "Fecha de las cantidades de acciones A/B del último 10-Q.",
+            ):
+                celda = etree.SubElement(nueva, "td")
+                celda.text = valor
+            if fila is not None:
+                fila.addnext(nueva)
+            else:
+                raiz.append(nueva)
+        else:
+            celdas[1].clear()
+            celdas[1].text = dmy(fecha_acciones)
+            celdas[2].clear()
+            celdas[2].text = "Fecha de las cantidades de acciones A/B del último 10-Q."
+
+    payload["fechas"] = "".join(
+        etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz
+    )
+
+
 def construir_desde_cache():
     payload = leer_cache()
     datos = payload.get("D", {})
@@ -13493,6 +13594,7 @@ def construir_desde_cache():
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
     migrar_px_a_retorno_neto(payload.get("PX"))
+    actualizar_fechas_fuentes_desde_cache(payload)
     guardar_cache(payload)
     payload["comparativa"] = metodologia_comparativa()
     nota_calendario = (
