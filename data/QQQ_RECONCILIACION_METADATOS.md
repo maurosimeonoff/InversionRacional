@@ -2,7 +2,7 @@
 
 ## Fuente primaria y jerarquía de datos
 
-La fuente primaria de composición QQQ es el endpoint DNG diario oficial de Invesco (`shareclasses/QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF`). Se usa el arreglo completo `holdings`, validando que `totalNumberOfHoldings` coincida con las filas, que todos los pesos sean válidos y que sumen 100% dentro del margen de redondeo de seis decimales. La fecha efectiva se toma siempre del campo `effectiveDate` devuelto por Invesco: cambia automáticamente cuando el emisor publica un nuevo corte; no se fija al día calendario ni se anticipa una fecha esperada. Los pesos originales se conservan con su precisión completa. El endpoint DNG por CUSIP también entrega la cartera completa con la misma fecha efectiva y precisión de pesos; si el diario no está disponible, se usa ese respaldo como composición completa y no se reemplaza por porcentajes HTML redondeados. La página «All QQQ holdings» y el CSV son contrastes/respaldo; el bloque «Top 10 holdings» y las respuestas con `loadType=initial` se excluyen porque no son la cartera completa.
+La fuente primaria de composición QQQ es el endpoint DNG diario oficial de Invesco (`shareclasses/QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF`). Se usa el arreglo completo `holdings`, validando que `totalNumberOfHoldings` coincida con las filas, que todos los pesos sean válidos y que sumen 100% dentro del margen de redondeo de seis decimales. La fecha efectiva se toma siempre del campo `effectiveDate` devuelto por Invesco: cambia automáticamente cuando el emisor publica un nuevo corte; no se fija al día calendario ni se anticipa una fecha esperada. Los pesos originales se conservan con su precisión completa. La jerarquía de captura es: DNG diario como fuente primaria, DNG mensual como segundo intento si el diario no responde o no valida, y DNG por CUSIP como tercer respaldo. Los tres entregan la cartera completa; se usa la fecha `effectiveDate` y la precisión del endpoint elegido, sin reemplazar sus pesos por porcentajes HTML redondeados. La página «All QQQ holdings» y el CSV son contrastes/respaldo; el bloque «Top 10 holdings» y las respuestas con `loadType=initial` se excluyen porque no son la cartera completa.
 
 ## Reconciliación de metadatos
 
@@ -14,16 +14,16 @@ La tabla visible puede omitir ticker, CUSIP y tipo en el DOM, aunque conserve el
 - Rechaza categorías incompatibles, nombres ambiguos o faltantes. No infiere que una fila sea una acción por el solo hecho de tener un nombre o peso.
 - Completa exclusivamente los identificadores que faltan y conserva el vector original de ponderaciones visible.
 
-Cuando cualquiera de los dos endpoints DNG entrega una tabla completa y consistente, no se sustituyen sus pesos de precisión completa por porcentajes HTML redondeados. Se validan ticker, CUSIP, nombre, tipo, peso, posiciones y suma total; una fila sin identidad suficiente o un total incompleto bloquea la publicación y conserva el último caché validado.
+Cuando cualquiera de los tres endpoints DNG entrega una tabla completa y consistente, no se sustituyen sus pesos de precisión completa por porcentajes HTML redondeados. Se validan ticker, CUSIP, nombre, tipo, peso, posiciones y suma total; una fila sin identidad suficiente o un total incompleto bloquea la publicación y conserva el último caché validado.
 
 ## Precisión de ponderaciones
 
-El DNG diario informa `percentageOfTotalNetAssets` con seis decimales. La tolerancia de suma se calcula como media unidad de la última cifra publicada por cada posición (para 106 filas, hasta 0.000053 puntos porcentuales). No se reescala ningún peso para forzar 100%: se preservan las ponderaciones originales y solo se admite el residuo compatible con el redondeo de seis decimales. Los porcentajes HTML se mantienen para contraste, no reemplazan la precisión del endpoint.
+Los tres endpoints DNG informan `percentageOfTotalNetAssets` con seis decimales. La tolerancia de suma se calcula como media unidad de la última cifra publicada por cada posición (para 106 filas, hasta 0.000053 puntos porcentuales). No se reescala ningún peso para forzar 100%: se preservan las ponderaciones originales y solo se admite el residuo compatible con el redondeo de seis decimales. Los porcentajes HTML se mantienen para contraste, no reemplazan la precisión del endpoint.
 
 ## Evidencia y pruebas
 
 - Las ejecuciones #175 y #176 obtuvieron All Holdings completo, 105 filas y fecha visible 21/12/2026, coincidente con la API oficial; la suma de pesos visibles fue 100.0100%.
-- La suite cubre los endpoints DNG diario y CUSIP completos, rechazo de `loadType=initial`, uso dinámico de `effectiveDate`, precisión de seis decimales, identificación CUSIP/ticker de Alphabet A/C, conservación de pesos y validación de posiciones.
+- La suite cubre los endpoints DNG diario, mensual y CUSIP completos, fallback de diario a mensual y luego a CUSIP, rechazo de `loadType=initial`, uso dinámico de `effectiveDate`, precisión de seis decimales, identificación CUSIP/ticker de Alphabet A/C, conservación de pesos y validación de posiciones.
 - PR #106, ejecución CI #2125: pruebas unitarias, generación y smoke de navegador exitosos.
 
 ## Estado operativo
