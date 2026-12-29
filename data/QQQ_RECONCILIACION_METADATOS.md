@@ -10,6 +10,7 @@ La tabla visible puede omitir ticker y tipo en el DOM, aunque conserve el nombre
 
 - Primero compara nombres normalizados; solo elimina sufijos societarios habituales cuando el nombre exacto no coincide.
 - Exige una correspondencia única, sin reutilizar la misma fila de API.
+- Excepción determinística para las dos clases de Alphabet: si la tabla visible muestra exactamente «Alphabet Inc Class A» o «Alphabet Inc Class C», se reconstruye el CUSIP oficial correspondiente (02079K305 o 02079K107) y su ticker (GOOGL o GOOG). Esa identidad se confirma con una única fila de la API del mismo corte: el ticker debe coincidir y, cuando la API informa CUSIP, también debe coincidir. Solo en ese caso se admite que el nombre descriptivo de la API no repita la clase; no se usa similitud aproximada ni se permite cruzar clases.
 - Si ya hay ticker o tipo visible, lo valida; no lo sobrescribe ante una discrepancia.
 - Rechaza categorías incompatibles, nombres ambiguos o faltantes. No infiere que una fila sea una acción por el solo hecho de tener un nombre o peso.
 - Completa exclusivamente los identificadores que faltan y conserva el vector original de ponderaciones visible.
@@ -21,6 +22,8 @@ La unión requiere igual cantidad de filas en la tabla visible y en la API del m
 Los pesos mostrados por Invesco están redondeados individualmente. La suma visible puede diferir marginalmente del 100%; la tolerancia máxima admisible se calcula como la suma de media unidad de la última cifra mostrada en cada fila. Para 105 filas con dos decimales, la tolerancia es 0.5250 puntos porcentuales. El total observado de 100.0100% está dentro de ese margen.
 
 No se divide cada peso por la suma para forzar 100%, no se cambia la ponderación individual y no se confunde una diferencia de redondeo de 0.01 puntos con una posición sin clasificar. El clasificador debe categorizar cada instrumento según sus metadatos oficiales; una fila ambigua sigue siendo un error bloqueante.
+
+La reconstrucción del identificador no cambia el peso visible: cada clase mantiene su asignación individual hasta la consolidación económica posterior bajo «Alphabet».
 
 ## Evidencia y pruebas
 
