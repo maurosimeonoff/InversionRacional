@@ -1,6 +1,14 @@
 """Normalización pura de fechas compartida por las fuentes."""
 
+from datetime import datetime
+
 import pandas as pd
+
+
+def dmy(valor):
+    """Formatea AAAA-MM-DD como dd/mm/aa; devuelve s/d para valores ausentes."""
+    return "s/d" if not valor else datetime.strptime(valor, "%Y-%m-%d").strftime("%d/%m/%y")
+
 
 
 def iso(valor):

@@ -125,7 +125,7 @@ El inventario se produce en cada CI exitoso como artefacto de siete días, fuera
 ### Etapa 2 — extracción de bajo riesgo
 
 - [x] Extraer `iso()` a `inversion_racional/comunes/fechas.py`, creando el paquete interno con import explícito y cuatro pruebas focalizadas. PR #152 integrado en `818ebce`; CI PR #2322 y CI post-merge #2323 exitosos; Pages #2727 y #2728 exitosos.
-- [ ] Seleccionar la siguiente utilidad pura de bajo acoplamiento después de completar la auditoría de frescura de fuentes; extraerla en un PR independiente y comparar comportamiento y artefactos.
+- [ ] Extraer `dmy()` junto a `iso()` en `inversion_racional/comunes/fechas.py`, conservar el formato `dd/mm/aa`, `s/d` y el `ValueError` de fechas inválidas. Implementación en curso en `auto/dmy-flujo-agil-20261229`; cerrar al integrar y validar CI.
 
 ## Tarea futura registrada
 

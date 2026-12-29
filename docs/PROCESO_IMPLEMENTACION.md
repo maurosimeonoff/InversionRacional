@@ -18,13 +18,15 @@ Los cambios estrechamente relacionados (código, prueba y documentación del mis
 Las cinco ejecuciones diarias comparten **un solo estado de trabajo**: `main`, el PR propio abierto, su SHA, sus checks y el pendiente activo. No equivalen a cinco auditorías independientes ni deben crear cinco ramas o listas de tareas.
 
 Cada corrida:
-- Identifica el último cambio real desde la ejecución anterior y continúa desde ahí. No vuelve a inspeccionar archivos, logs o pantallas que ya se verificaron para el mismo SHA.
-- Ejecuta una acción concreta: implementar, corregir un fallo, integrar un PR validado o confirmar una publicación/resultado todavía pendiente.
+- Identifica el último cambio real desde la ejecución anterior. No vuelve a inspeccionar archivos, logs o pantallas que ya se verificaron para el mismo SHA.
+- Ejecuta el ciclo completo hasta el límite operativo real: implementar, probar lo afectado, abrir PR, integrar cuando sea seguro y pasar al siguiente pendiente independiente.
 - Si no hubo cambios ni nueva evidencia y el bloqueo sigue igual, no repite la investigación, no crea commits de estado y no vuelve a redactar el mismo informe.
-- Si una ejecución de CI sigue activa, registra su SHA e identificador y termina esa corrida. La siguiente retoma ese resultado una vez; no hace polling ni lanza otra ejecución para acelerar artificialmente la espera.
-- Ante un bloqueo externo, deja la acción exacta necesaria y avanza con otro pendiente independiente solo cuando no rompa la prioridad ni la línea única de trabajo.
+- Si la única PR propia tiene CI activa, no hacer polling ni empujar a esa rama (reiniciaría CI); terminar esa corrida y retomar el mismo SHA en la siguiente.
+- Si el CI de una PR terminó verde y no hay otra escritura/publicación de `main` activa, integrar y continuar con el siguiente pendiente. Si falla, corregir en la misma PR.
+- Una publicación/actualización de `main` activa NO bloquea desarrollar la siguiente PR ni ejecutar su CI de solo lectura. Después del merge, aprovechar el intervalo para abrir y validar la siguiente PR; dejarla lista sin integrar hasta que se libere `inversion-racional-escrituras-v1`.
+- Ante un bloqueo externo, dejar la acción exacta necesaria y avanzar con otro pendiente independiente que no comparta el bloqueo.
 
-Los pedidos manuales tienen prioridad sobre el orden del backlog. Si pertenecen al PR activo, se incorporan en esa rama sin pisar cambios ni reiniciar CI innecesariamente. Si son independientes, se atienden al cerrar la línea activa; no se abren desarrollos concurrentes sobre los mismos archivos.
+Los pedidos manuales tienen prioridad sobre el orden del backlog y deben recorrer la misma cola, con el mismo criterio de continuidad. Si pertenecen al PR activo, se incorporan antes de que CI comience o después de resolver un fallo, evitando reinicios innecesarios. Si son independientes, se atienden al liberar la única plaza de PR; una publicación de `main` no impide prepararlos y validarlos en paralelo.
 
 No se modifican los cinco horarios ni la concurrencia ya configurados para GitHub Actions sin autorización expresa. Tampoco se crean nuevas tareas programadas para compensar una corrida que no produjo cambios.
 
@@ -61,6 +63,8 @@ La suite unitaria completa no se vuelve a ejecutar manualmente después de que C
 - El PR ejecuta la validación de código: suite unitaria y cuatro recorridos rápidos de navegador.
 - Si falla, se inspecciona el job y paso exactos; se corrige la causa en la misma rama. Se reintenta solo lo fallido, no toda la batería por reflejo.
 - Al integrar en `main`, `publicar.yml` reconstruye desde el caché, valida el artefacto y publica en Pages. No vuelve a correr las pruebas unitarias ni el navegador ya aprobados en el PR.
+- La publicación de `main` y la CI de una PR siguiente pueden ejecutarse en paralelo: los checks `validar-pr-*` son de solo lectura y usan un grupo de concurrencia distinto del cerrojo `inversion-racional-escrituras-v1` compartido por `publicar.yml` y `actualizar.yml`.
+- Mientras ese cerrojo está ocupado, se permite implementar, abrir y validar una sola PR siguiente; no se integra hasta que termine la escritura/publicación previa. Así se aprovecha el tiempo de despliegue sin introducir escrituras concurrentes.
 - Para cambios que alteran la web o los datos públicos, se verifica una sola vez la publicación posterior al merge y el artefacto/URL correspondiente. Si el workflow y el artefacto ya confirman ese commit, no se repite la consulta.
 - Los cambios exclusivamente documentales se validan por Markdown, enlaces y rutas; no necesitan generación del sitio, suite de aplicación ni Pages.
 - Las actualizaciones automáticas de datos conservan sus controles específicos en `actualizar.yml`; no se dispara una actualización productiva solo para validar un cambio de código que ya se prueba desde caché.
