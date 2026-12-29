@@ -2,7 +2,7 @@
 
 ## Fuente primaria y jerarquía de datos
 
-La tabla visible «All QQQ holdings» de Invesco, luego de pulsar «See all holdings», determina la composición completa, sus porcentajes y su fecha efectiva. El bloque superior «Top 10 holdings» es un resumen y puede mostrar otro corte; esa diferencia no invalida ni sustituye la fecha de All Holdings. La fecha de All Holdings prevalece siempre. La API oficial de Invesco solo complementa metadatos ausentes cuando su fecha efectiva coincide exactamente con la fecha visible en esa tabla. Un CSV o una respuesta API de otra fecha no sustituye la tabla de holdings.
+La fuente primaria de composición QQQ es el endpoint DNG diario oficial de Invesco (`shareclasses/QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF`). Se usa el arreglo completo `holdings`, validando que `totalNumberOfHoldings` coincida con las filas, que todos los pesos sean válidos y que sumen 100% dentro del margen de redondeo de seis decimales. La fecha efectiva se toma siempre del campo `effectiveDate` devuelto por Invesco: cambia automáticamente cuando el emisor publica un nuevo corte; no se fija al día calendario ni se anticipa una fecha esperada. Los pesos originales se conservan con su precisión completa. El endpoint DNG por CUSIP queda como respaldo oficial si el diario no está disponible. La página «All QQQ holdings» y el CSV son contrastes/respaldo; el bloque «Top 10 holdings» y las respuestas con `loadType=initial` se excluyen porque no son la cartera completa.
 
 ## Reconciliación de metadatos
 
@@ -14,18 +14,16 @@ La tabla visible puede omitir ticker, CUSIP y tipo en el DOM, aunque conserve el
 - Rechaza categorías incompatibles, nombres ambiguos o faltantes. No infiere que una fila sea una acción por el solo hecho de tener un nombre o peso.
 - Completa exclusivamente los identificadores que faltan y conserva el vector original de ponderaciones visible.
 
-La unión requiere igual cantidad de filas en la tabla visible y en la API del mismo corte. Si una sola fila no puede conciliarse inequívocamente, se aborta la actualización y se conserva el último caché validado.
+Cuando el endpoint DNG diario entrega una tabla completa y consistente, no se sustituyen sus pesos de precisión completa por porcentajes HTML redondeados. Se validan ticker, CUSIP, nombre, tipo, peso, posiciones y suma total; una fila sin identidad suficiente o un total incompleto bloquea la publicación y conserva el último caché validado.
 
-## Redondeo de ponderaciones
+## Precisión de ponderaciones
 
-Los pesos mostrados por Invesco están redondeados individualmente. La suma visible puede diferir marginalmente del 100%; la tolerancia máxima admisible se calcula como la suma de media unidad de la última cifra mostrada en cada fila. Para 105 filas con dos decimales, la tolerancia es 0.5250 puntos porcentuales. El total observado de 100.0100% está dentro de ese margen.
-
-No se divide cada peso por la suma para forzar 100%, no se cambia la ponderación individual y no se confunde una diferencia de redondeo de 0.01 puntos con una posición sin clasificar. El clasificador debe categorizar cada instrumento según sus metadatos oficiales; una fila ambigua sigue siendo un error bloqueante.
+El DNG diario informa `percentageOfTotalNetAssets` con seis decimales. La tolerancia de suma se calcula como media unidad de la última cifra publicada por cada posición (para 106 filas, hasta 0.000053 puntos porcentuales). No se reescala ningún peso para forzar 100%: se preservan las ponderaciones originales y solo se admite el residuo compatible con el redondeo de seis decimales. Los porcentajes HTML se mantienen para contraste, no reemplazan la precisión del endpoint.
 
 ## Evidencia y pruebas
 
 - Las ejecuciones #175 y #176 obtuvieron All Holdings completo, 105 filas y fecha visible 21/12/2026, coincidente con la API oficial; la suma de pesos visibles fue 100.0100%.
-- La suite cubre conciliación unívoca de nombre, completado de ticker/tipo, conservación exacta de pesos, clasificación posterior y rechazo de nombres ambiguos o categorías incompatibles.
+- La suite cubre el endpoint DNG diario completo, rechazo de `loadType=initial`, uso dinámico de `effectiveDate`, precisión de seis decimales, identificación CUSIP/ticker de Alphabet A/C, conservación de pesos y validación de posiciones.
 - PR #106, ejecución CI #2125: pruebas unitarias, generación y smoke de navegador exitosos.
 
 ## Estado operativo
