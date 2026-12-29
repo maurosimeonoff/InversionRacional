@@ -1974,9 +1974,15 @@ async def traer():
             )
         finally:
             await nav.close()
-    for n, x in zip(("SPY · archivo Daily", "BRK (CNBC)", "SPY · página oficial"), (r[0], r[2], r[5])):
-        if isinstance(x, Exception):
-            raise RuntimeError(f"{n}: {x}")
+    if isinstance(r[2], Exception):
+        raise RuntimeError(f"BRK (CNBC): {r[2]}")
+    errores_spy = []
+    if isinstance(r[0], Exception):
+        errores_spy.append(f"SPY · archivo Daily: {r[0]}")
+    if isinstance(r[5], Exception):
+        errores_spy.append(f"SPY · página oficial: {r[5]}")
+    if errores_spy:
+        print("SPY: captura actual no disponible; se intentará recuperar el último corte validado: " + " | ".join(errores_spy))
     qqq, qqq_err = r[1], ""
     if isinstance(qqq, Exception):
         qqq_err, qqq = str(qqq), None
@@ -1984,7 +1990,10 @@ async def traer():
     sector_map = {} if isinstance(r[4], Exception) else r[4]
     if isinstance(r[4], Exception): print(f"Select Sector SPDR no disponible; se usa fuente secundaria: {r[4]}")
     return dict(
-        spy=r[0], spy_web=r[5], qqq=qqq, qqq_err=qqq_err, brk=r[2],
+        spy=None if isinstance(r[0], Exception) else r[0],
+        spy_web=None if isinstance(r[5], Exception) else r[5],
+        spy_err=" | ".join(errores_spy),
+        qqq=qqq, qqq_err=qqq_err, brk=r[2],
         subs=None if isinstance(r[3], Exception) else r[3],
         subs_err=str(r[3]) if isinstance(r[3], Exception) else "",
         sector_map=sector_map,
@@ -6956,7 +6965,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se resuelven por su denominación oficial y se confirman con el CUSIP o ticker correspondiente en la API de Invesco del mismo corte.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. Yahoo Finance usa únicamente el último cierre completo de NYSE; la rueda abierta se excluye. Las edades se calculan en días calendario de Buenos Aires y se actualizan al abrir la ayuda. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. Yahoo Finance usa únicamente el último cierre completo de NYSE; la rueda abierta se excluye. Las edades se calculan en días calendario de Buenos Aires y se actualizan al abrir la ayuda. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si State Street no entrega o no logra conciliar la captura completa de SPY, se conserva la última composición oficial validada con sus fechas originales. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -13677,6 +13686,110 @@ def resolver_qqq_actualizacion(raw, cache_previo):
         )
     return proc_qqq(*raw["qqq"])
 
+
+def spy_desde_cache(payload, error=""):
+    """Reconstruye SPY desde la última cartera íntegra publicada, sin adelantar sus fechas."""
+    if not isinstance(payload, dict) or payload.get("schema") != 1:
+        raise RuntimeError(f"SPY falló y no existe un caché publicado utilizable: {error}")
+    datos = payload.get("D", {})
+    tickers, nombres, valores = datos.get("t"), datos.get("n"), datos.get("s")
+    sectores = datos.get("sector")
+    if not all(isinstance(x, list) for x in (tickers, nombres, valores, sectores)) or not tickers:
+        raise RuntimeError("SPY falló y el caché no conserva vectores completos de posiciones.")
+    if not (len(tickers) == len(nombres) == len(valores) == len(sectores)):
+        raise RuntimeError("SPY falló y el caché tiene vectores de posiciones desalineados.")
+    if len(set(tickers)) != len(tickers) or "BRK" in tickers:
+        raise RuntimeError("SPY falló y el caché contiene tickers duplicados o una clave BRK incompatible.")
+    try:
+        pesos = np.asarray(valores, dtype=float)
+        efectivo = float(datos.get("cs"))
+        peso_brk = float(datos.get("bs"))
+    except (TypeError, ValueError):
+        raise RuntimeError("SPY falló y el caché contiene pesos inválidos.") from None
+    if (not np.isfinite(pesos).all() or not np.isfinite([efectivo, peso_brk]).all()
+            or efectivo < 0 or peso_brk < 0):
+        raise RuntimeError("SPY falló y el caché contiene pesos no finitos o negativos.")
+    pesos_por_ticker = dict(zip(tickers, pesos))
+    negativos = [
+        ticker for ticker, peso in pesos_por_ticker.items()
+        if peso < -1e-10 and ticker != "__SPY_AJUSTE_NETO_NO_DESGLOSADO"
+    ]
+    ajuste = float(pesos_por_ticker.get("__SPY_AJUSTE_NETO_NO_DESGLOSADO", 0.0))
+    if negativos or ajuste < -TOL_FUENTE - 1e-6:
+        raise RuntimeError("SPY falló y el caché contiene exposiciones negativas no autorizadas.")
+    bruto = float(pesos.sum() + efectivo + peso_brk)
+    if not np.isclose(bruto, 100.0, atol=1e-3, rtol=0):
+        raise RuntimeError(f"SPY falló y el caché no concilia al 100% (suma {bruto:.6f}%).")
+
+    fuentes = (payload.get("meta") or {}).get("fuentes", {})
+    fecha = fuentes.get("spy_efectiva")
+    fecha_web = fuentes.get("spy_web_efectiva")
+    fecha_nav = fuentes.get("spy_nav_efectiva")
+    if not fecha or fecha != fecha_web or not fecha_nav:
+        raise RuntimeError("SPY falló y el caché no conserva fechas efectivas verificables de posiciones y NAV.")
+    validar_vigencia_holdings(fecha, "SPY · última captura validada")
+    validar_vigencia_holdings(fecha_nav, "SPY · último NAV validado")
+
+    w = pd.Series(pesos, index=tickers, dtype=float)
+    w = w[w.abs() > 1e-12].copy()
+    if peso_brk > 1e-12:
+        w.loc["BRK"] = peso_brk
+    n = pd.Series([str(x or "") for x in nombres], index=tickers, dtype=object).reindex(w.index)
+    n.loc["BRK"] = "Berkshire Hathaway"
+    sectores_cache = {
+        ticker: normalizar_sector_gics(sector)
+        for ticker, sector in zip(tickers, sectores)
+        if ticker in w.index and normalizar_sector_gics(sector)
+    }
+    especiales = float(w[[str(t).startswith("__SPY_ESPECIAL_") for t in w.index]].sum())
+    m_sin_tna = re.search(
+        r"<b>SPY:</b>\s*([\d.]+)% de efectivo o dividendos pendientes",
+        str(payload.get("salvedades", "")), re.I,
+    )
+    detalle = re.sub(r"\s+", " ", str(error or "fallo de captura o conciliación de State Street")).strip()[:800]
+    print(f"SPY: se conserva la última composición oficial íntegra validada al {fecha}; la nueva captura se reintentará.")
+    return dict(
+        w=w, n=n, sectores=sectores_cache, ef=efectivo, raro=especiales,
+        peso_sin_tna_derivado=float(m_sin_tna.group(1)) if m_sin_tna else 0.0,
+        bruto=bruto, ajuste_neto_no_desglosado=ajuste, fecha=fecha,
+        pagina_efectiva=fecha_web, nav_fecha=fecha_nav,
+        lineas=int((np.abs(pesos) > 1e-12).sum()), top_pesos=[],
+        respaldo_error=detalle,
+    )
+
+
+def resolver_spy_actualizacion(raw, cache_previo):
+    """Prefiere la captura SPY completa y conciliada; si falla, conserva el último corte validado."""
+    try:
+        if raw.get("spy") is None:
+            raise RuntimeError(raw.get("spy_err") or "State Street no entregó el archivo Daily.")
+        if raw.get("spy_web") is None:
+            raise RuntimeError(raw.get("spy_err") or "State Street no entregó Fund Top Holdings.")
+        datos = proc_spy(raw["spy"])
+        diferencia = validar_top_holdings_spy(datos, raw["spy_web"])
+        nav_fecha = raw["spy_web"].get("nav_fecha")
+        if not nav_fecha:
+            raise RuntimeError("SPY: la página oficial no informa la fecha efectiva del NAV.")
+        validar_vigencia_holdings(datos["fecha"], "SPY · State Street")
+        validar_vigencia_holdings(nav_fecha, "SPY · NAV de State Street")
+        datos["pagina_efectiva"] = raw["spy_web"]["fecha"]
+        datos["nav_fecha"] = nav_fecha
+        datos["top10_diferencia"] = diferencia
+        print(
+            f"SPY: XLSX Daily y Fund Top Holdings de State Street concilian al {datos['fecha']}; "
+            f"diferencia máxima Top 10={diferencia:.3f} puntos porcentuales."
+        )
+        return datos
+    except Exception as exc:
+        error = str(exc)
+        try:
+            return spy_desde_cache(cache_previo, error)
+        except Exception as respaldo:
+            raise RuntimeError(
+                f"SPY: falló la captura actual ({error}) y no existe un respaldo validado utilizable ({respaldo})."
+            ) from respaldo
+
+
 def validar_historico_volatilidad(vol):
     """Exige un histórico VIX completo desde 1990 y un último cierre vigente."""
     series = (vol or {}).get("series") or {}
@@ -13711,17 +13824,7 @@ async def construir():
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
     tarea_volatilidad = loop.run_in_executor(None, actualizar_historico_volatilidad, cache_previo.get("VOL"), True)
-    S = proc_spy(raw["spy"])
-    spy_diferencia_top10 = validar_top_holdings_spy(S, raw.get("spy_web"))
-    S["pagina_efectiva"] = raw["spy_web"]["fecha"]
-    S["nav_fecha"] = raw["spy_web"].get("nav_fecha")
-    if not S["nav_fecha"]:
-        raise RuntimeError("SPY: la página oficial no informa la fecha efectiva del NAV.")
-    S["top10_diferencia"] = spy_diferencia_top10
-    print(
-        f"SPY: XLSX Daily y Fund Top Holdings de State Street concilian al {S['fecha']}; "
-        f"diferencia máxima Top 10={spy_diferencia_top10:.3f} puntos porcentuales."
-    )
+    S = resolver_spy_actualizacion(raw, cache_previo)
     Q = resolver_qqq_actualizacion(raw, cache_previo)
     try:
         BRK_FIN = await tarea_resultados
@@ -13731,9 +13834,7 @@ async def construir():
     B = proc_brk(*raw["brk"], balance=balance_oficial)
     posiciones_japon = cargar_posiciones_brk_japon()
     tarea_cotizaciones_japon = loop.run_in_executor(None, descargar_cotizaciones_brk_japon, posiciones_japon)
-    # SPY y QQQ se validan por separado contra su última fecha oficial disponible.
-    # Ninguno reutiliza caché atrasado ni toma la fecha del otro fondo como referencia.
-    validar_vigencia_holdings(S["fecha"], "SPY · State Street")
+    # Cada fuente conserva su fecha efectiva propia; el respaldo SPY ya fue validado al reconstruirse.
     cotizaciones_japon = await tarea_cotizaciones_japon
     B = integrar_posiciones_brk_japon(B, posiciones_japon, cotizaciones_japon)
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
@@ -13782,10 +13883,14 @@ async def construir():
         f"diferencia {cap_ctrl['diferencia_pct']:.2f}% (máximo {cap_ctrl['tolerancia_pct']:.2f}%). "
         f"Acciones informadas al {dmy(cap_ctrl['fecha_acciones'])}; cierres A y B al {dmy(cap_ctrl['fecha_cierre'])}."
     )
-    fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4),
-                   f"Posiciones del fondo al {dmy(S['fecha'])}; NAV al {dmy(S['nav_fecha'])}. "
-                   f"Daily completo y Top 10 oficial conciliados "
-                   f"(diferencia máx. {S['top10_diferencia']:.3f} puntos)") +
+    spy_detalle = (
+        "Última captura oficial completa validada; se conserva la fecha original de posiciones y NAV."
+        if S.get("respaldo_error") else
+        f"Posiciones del fondo al {dmy(S['fecha'])}; NAV al {dmy(S['nav_fecha'])}. "
+        f"Daily completo y Top 10 oficial conciliados "
+        f"(diferencia máx. {S['top10_diferencia']:.3f} puntos)"
+    )
+    fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), spy_detalle) +
               fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4),
                    "Última captura oficial validada; se reintenta en cada actualización" if Q.get("respaldo_error") else "Fecha efectiva informada por la fuente") +
               fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
@@ -13838,6 +13943,11 @@ async def construir():
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones para consolidar cada sector en una única categoría. La columna Industria usa la ficha de Yahoo Finance como referencia complementaria y no se presenta como una clasificación GICS oficial. Efectivo e instrumentos especiales no tienen sector o industria aplicables.</li>"
         "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario con marcas explícitas en porcentaje; el remanente se resume como resto. Consolidado ofrece tres agrupaciones directas: Global (SPY, QQQ y BRK), Sector (once sectores GICS, Efectivo y Privados) e Industria (clasificación complementaria de Yahoo Finance para las acciones cotizadas). Sector usa barras verticales ordenadas por peso; cada barra muestra su porcentaje de cartera y la línea representa el acumulado, con los nombres completos de las categorías. Al seleccionar un sector se abre su distribución por industrias; al seleccionar una industria se muestran las empresas que la integran y sus aportes SPY, QQQ y BRK. Los tres botones permiten cambiar de nivel sin flechas ni navegación automática. Global restaura la asignación previa al elegir un componente de la macrocartera. Las etiquetas porcentuales de los anillos Global e Industria se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores de cartera siempre suman 100.</li></ul>")
     alertas = []
+    if S.get("respaldo_error"):
+        alertas.append(
+            f"<li><b>SPY · State Street:</b> se conserva la última composición íntegra validada al {dmy(S['fecha'])}; "
+            "la nueva captura no pudo validarse y se volverá a consultar.</li>"
+        )
     if Q.get("respaldo_error"):
         alertas.append(
             f"<li><b>QQQ · Invesco:</b> la composición se conserva desde la última captura oficial validada al {dmy(Q['fecha'])}; "
@@ -13905,6 +14015,7 @@ async def construir():
         consulta=captura.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)",
         capturado_en=captura.isoformat(timespec="seconds"),
         fuentes=fuentes,
+        spy_respaldo_error=S.get("respaldo_error") or None,
         qqq_respaldo_error=Q.get("respaldo_error") or None,
         qqq_endpoint_errores=(" | ".join(Q.get("errores_endpoint") or ())[:800] or None),
         otro=(Otro_activo or "").strip().upper(),

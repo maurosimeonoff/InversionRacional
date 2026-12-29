@@ -42,6 +42,9 @@ Backlog único de correcciones y desarrollos. No crear Issues para organizar tra
   - Hallazgo 29/12: SPY y QQQ composición al 28/12; Yahoo `PX.f` llegaba al 29/12 sin corte explícito contra el último cierre completo, por lo que esa barra podía corresponder a una rueda todavía abierta. BRK conserva por separado el corte del 13F, su presentación, la fecha de acciones A/B del último 10-Q, la valuación diaria y el balance trimestral; faltaba mostrar su antigüedad de forma uniforme.
   - Verificado 29/12: SPY y QQQ informan sus cortes independientes (28/12); Yahoo `PX.f` termina en el último cierre completo (28/12), incluso al reconstruir desde caché; BRK conserva por separado 13F, presentación, acciones A/B (28/10), valuación, Japón, efectivo y capitalización. La tabla y la ayuda recalculan días calendario de Buenos Aires. La ayuda tiene prueba específica de ajuste en 1280×680 y 1366×768; este cambio no altera su layout.
 - [ ] **Permitir publicación parcial por fuente.** Publicar las fuentes válidas aunque otra falle; conservar para la fallida el último dato validado y su fecha real, sin relajar controles ni bloquear todo el paquete.
+  - Implementación incremental: QQQ ya conserva su última composición validada y los resultados de BRK tienen respaldo independiente.
+  - Primera fase SPY: conservar la composición SPY completa validada cuando falle el archivo Daily o la conciliación con Fund Top Holdings; mantener las fechas efectivas originales y los controles sobre pesos. Esta fase no cubre todavía las tenencias de BRK.
+  - Siguiente fase: respaldo de las tenencias públicas de BRK y validación de escenarios de captura parcial restantes. No dar por cerrado el pendiente hasta cubrir las fuentes críticas.
 - [ ] **Mostrar el retraso dentro de Ayuda.** Solo días de demora, sutiles y en rojo; mantener los diagnósticos técnicos internos y nunca alterar la fecha efectiva.
 
 ### 2. Modularización de `actualizar.py`

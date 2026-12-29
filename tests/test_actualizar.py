@@ -7154,5 +7154,52 @@ class SonidoBienvenidaTests(unittest.TestCase):
         self.assertNotIn("prepararAudioLectura", source)
         self.assertNotIn("retirarPreparadoresAudioInicio", source)
 
+class RespaldoSpyTests(unittest.TestCase):
+    def payload(self):
+        return {
+            "schema": 1,
+            "D": {
+                "t": ["AAPL", "MSFT"],
+                "n": ["Apple", "Microsoft"],
+                "s": [50.0, 48.0],
+                "sector": ["Tecnología de la información", "Tecnología de la información"],
+                "bs": 1.5,
+                "cs": 0.5,
+            },
+            "meta": {"fuentes": {
+                "spy_efectiva": "2026-12-28",
+                "spy_web_efectiva": "2026-12-28",
+                "spy_nav_efectiva": "2026-12-28",
+            }},
+        }
+
+    def test_respalda_spy_si_falla_la_captura_y_conserva_fechas_y_pesos(self):
+        salida = app.resolver_spy_actualizacion(
+            {"spy": None, "spy_web": None, "spy_err": "timeout de State Street"},
+            self.payload(),
+        )
+        self.assertEqual(salida["fecha"], "2026-12-28")
+        self.assertEqual(salida["pagina_efectiva"], "2026-12-28")
+        self.assertEqual(salida["nav_fecha"], "2026-12-28")
+        self.assertAlmostEqual(salida["w"]["AAPL"], 50.0)
+        self.assertAlmostEqual(salida["w"]["MSFT"], 48.0)
+        self.assertAlmostEqual(salida["w"]["BRK"], 1.5)
+        self.assertAlmostEqual(salida["ef"], 0.5)
+        self.assertAlmostEqual(salida["w"].sum() + salida["ef"], 100.0)
+        self.assertIn("timeout de State Street", salida["respaldo_error"])
+
+    def test_rechaza_respaldo_spy_que_no_cierra_al_cien(self):
+        payload = self.payload()
+        payload["D"]["s"] = [45.0, 48.0]
+        with self.assertRaisesRegex(RuntimeError, "no concilia al 100%"):
+            app.spy_desde_cache(payload, "fuente no disponible")
+
+    def test_rechaza_respaldo_spy_sin_fecha_original_verificable(self):
+        payload = self.payload()
+        payload["meta"]["fuentes"]["spy_web_efectiva"] = "2026-12-27"
+        with self.assertRaisesRegex(RuntimeError, "fechas efectivas verificables"):
+            app.spy_desde_cache(payload, "fuente no disponible")
+
+
 if __name__ == "__main__":
     unittest.main()
