@@ -6796,7 +6796,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se identifica por CUSIP oficial cuando está disponible.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; cuando está disponible, el CUSIP identifica la clase incluso si falta el ticker. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; cuando está disponible, el CUSIP identifica la clase incluso si falta el ticker. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias.</li><li><b>Actualización:</b> si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -13401,6 +13401,16 @@ def qqq_desde_cache(payload, error=""):
     )
 
 
+
+def resolver_qqq_actualizacion(raw, cache_previo):
+    """Usa la composición QQQ actual o la última captura íntegra ante una falla de fuente."""
+    if raw.get("qqq") is None:
+        return qqq_desde_cache(
+            cache_previo,
+            raw.get("qqq_err") or "fallo de captura oficial de Invesco",
+        )
+    return proc_qqq(*raw["qqq"])
+
 def validar_historico_volatilidad(vol):
     """Exige un histórico VIX completo desde 1990 y un último cierre vigente."""
     series = (vol or {}).get("series") or {}
@@ -13446,9 +13456,7 @@ async def construir():
         f"SPY: XLSX Daily y Fund Top Holdings de State Street concilian al {S['fecha']}; "
         f"diferencia máxima Top 10={spy_diferencia_top10:.3f} puntos porcentuales."
     )
-    if raw.get("qqq") is None:
-        raise RuntimeError("QQQ · Invesco: no se obtuvo una captura oficial actual. No se publica el caché anterior; se reintentará en la próxima ejecución. " + str(raw.get("qqq_err") or "Sin detalle del proveedor."))
-    Q = proc_qqq(*raw["qqq"])
+    Q = resolver_qqq_actualizacion(raw, cache_previo)
     try:
         BRK_FIN = await tarea_resultados
     except Exception as e:
