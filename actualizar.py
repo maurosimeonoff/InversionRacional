@@ -4489,6 +4489,9 @@ def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribu
                      group_by="ticker", progress=False, threads=True)
     cols = set(df.columns.get_level_values(0))
     if "SPY" not in cols: raise RuntimeError("Yahoo Finance no entregó datos de SPY")
+    # Yahoo puede incluir la vela de la sesión aún abierta. Solo se publican ruedas
+    # completas según el calendario NYSE, con margen para cierres ordinarios y anticipados.
+    limite_cierre = pd.Timestamp(ult_cierre())
     def serie(t):
         x = df[t]
         c = x["Close"].dropna()
@@ -4496,6 +4499,9 @@ def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribu
         cg = x["Capital Gains"] if "Capital Gains" in x.columns else pd.Series(0.0, index=c.index)
         for s in (c, d, cg):
             s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
+        c = c[c.index <= limite_cierre]
+        d = d[d.index <= limite_cierre]
+        cg = cg[cg.index <= limite_cierre]
         c = c[~c.index.duplicated(keep="last")]
         d = d.groupby(level=0).sum()
         cg = cg.groupby(level=0).sum()
@@ -4520,7 +4526,13 @@ def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribu
         cierre = ccal.iloc[i0:].to_numpy()
         dividendos = dcal.iloc[i0:].to_numpy()
         ganancias_capital = cgcal.iloc[i0:].to_numpy()
-        dv = (x["Close"] * x["Volume"]).dropna().tail(60).mean() / 1e6 if "Volume" in x else np.nan
+        if "Volume" in x:
+            volumen = (x["Close"] * x["Volume"]).dropna()
+            volumen.index = pd.to_datetime(volumen.index).tz_localize(None).normalize()
+            volumen = volumen[volumen.index <= limite_cierre]
+            dv = volumen.tail(60).mean() / 1e6 if not volumen.empty else np.nan
+        else:
+            dv = np.nan
         DV[t] = float(dv) if np.isfinite(dv) else None
         nom, mon = nombres.get(t), "USD"
         if t in extras:                                           # los símbolos personalizados deben cotizar en USD
@@ -6944,7 +6956,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se resuelven por su denominación oficial y se confirman con el CUSIP o ticker correspondiente en la API de Invesco del mismo corte.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. Yahoo Finance usa únicamente el último cierre completo de NYSE; la rueda abierta se excluye. Las edades se calculan por fecha efectiva en la ayuda. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -6999,33 +7011,36 @@ function diasDesdeFecha(fechaISO,ahora=new Date()){
 function ayudaFecha(nombre){
   const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
   const valor=String(f.fecha||'');
-  if(nombre!=='SPY · State Street'&&nombre!=='QQQ · Invesco')return ayudaEsc(valor||'fecha no disponible');
-  const m=valor.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
-  if(!m)return ayudaEsc(valor||'fecha no disponible');
-  const anio=Number(m[3])<100?2000+Number(m[3]):Number(m[3]);
-  const fechaISO=String(anio).padStart(4,'0')+'-'+m[2]+'-'+m[1];
-  const dias=diasDesdeFecha(fechaISO);
-  if(dias===null)return ayudaEsc(valor);
-  const umbral=4,clase=dias>umbral?' w':'';
-  return ayudaEsc(m[0])+' <span class="data-age'+clase+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'+(dias>umbral?': verificar':'')+'</span>';
+  const texto=valor.replace(/·\s*\d+\s*d(?::\s*verificar)?/g,'').trim();
+  if(!texto)return 'fecha no disponible';
+  const diaria=['SPY · State Street','QQQ · Invesco','Yahoo Finance','BRK · Japón','BRK · capitalización'].includes(nombre);
+  let indice=0;
+  return texto.split(/(\d{2}\/\d{2}\/\d{2,4})/).map(parte=>{
+    const m=parte.match(/^(\d{2})\/(\d{2})\/(\d{2,4})$/);
+    if(!m)return ayudaEsc(parte);
+    const posicion=indice++;
+    const anio=Number(m[3])<100?2000+Number(m[3]):Number(m[3]);
+    const fechaISO=String(anio).padStart(4,'0')+'-'+m[2]+'-'+m[1];
+    const dias=diasDesdeFecha(fechaISO);
+    if(dias===null)return ayudaEsc(parte);
+    // Solo las fechas diarias se marcan para verificar tras cuatro días; 13F y balances son trimestrales.
+    const umbral=(diaria||(nombre==='BRK · acciones'&&posicion===2))?4:0;
+    const alerta=umbral>0&&dias>umbral;
+    return ayudaEsc(parte)+' <span class="data-age'+(alerta?' w':'')+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'+(alerta?': verificar':'')+'</span>';
+  }).join('');
 }
 function ayudaLinkFuente(nombre,alternativa,etiqueta){
   const f=(AYUDA_FUENTES&&AYUDA_FUENTES[nombre])||{};
   return ayudaEnlace(f.url||alternativa,etiqueta||nombre);
 }
-function ayudaFechaPrecios(){
-  const fechas=PX&&Array.isArray(PX.f)?PX.f:[];
-  if(!fechas.length)return 'fecha no disponible';
-  const x=String(fechas[fechas.length-1]||'');
-  const m=x.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m?m[3]+'/'+m[2]+'/'+m[1].slice(-2):ayudaEsc(x);
-}
+function ayudaFechaPrecios(){ return ayudaFecha('Yahoo Finance'); }
 function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
       '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
-      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaEnlace('https://www.cnbc.com/berkshire-hathaway-portfolio/','cartera pública CNBC')+'; 13F-HR Q3 2026: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+' (30/09/2026; presentado 16/11/2026); efectivo '+ayudaFecha('BRK · efectivo bruto')+' · '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','informes oficiales')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
+      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaLinkFuente('BRK · acciones','https://www.cnbc.com/berkshire-hathaway-portfolio/')+'; 13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+'; Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto '+ayudaFecha('BRK · efectivo bruto')+' y neto '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
+      '<li>Yahoo Finance: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (último cierre diario completo).</li>'+
       '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','estándar GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '</ul><p>El calendario contempla feriados recurrentes y cierres anticipados de NYSE; cada fuente conserva su propia fecha efectiva.</p>';
   }
@@ -13653,7 +13668,10 @@ async def construir():
     SPX = await tarea_sp500
     VOL = await tarea_volatilidad
     validar_historico_volatilidad(VOL)
-    cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
+    cierre = ult_cierre()
+    fechas_px = PX.get("f") if isinstance(PX, dict) else None
+    fecha_yahoo = fechas_px[-1] if isinstance(fechas_px, list) and fechas_px else None
+    fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
     exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
     cap_ctrl = B["control_capitalizacion"]
     detalle_cap = (
@@ -13675,7 +13693,8 @@ async def construir():
               fila("BRK · efectivo neto", dmy(B["fecha_efectivo"]),
                    fmt_mil_millones(B["cash_neto"]) + " · balance oficial: caja y T-Bills de Insurance and Other menos compras pendientes; excluye Rail y se usa en Privados") +
               fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', detalle_cap) +
-              fila("Precios de la comparativa", "Yahoo Finance · ajustados", "Descarga diaria completa; la fecha de consulta figura arriba") +
+              fila("Yahoo Finance", dmy(fecha_yahoo) + ant(fecha_yahoo, 4) if fecha_yahoo else "s/d",
+                    "Último cierre diario completo de NYSE; se excluye la rueda en curso") +
               fila("S&amp;P 500 · FactSet", SPX.get("latest") or "s/d",
                    f'Earnings Insight; verificación diaria, último chequeo {SPX.get("updated") or "s/d"}'))
     if raw["subs"] is None:
@@ -13765,6 +13784,7 @@ async def construir():
         "brk_efectivo": B.get("fecha_efectivo"),
         "brk_balance_oficial": B.get("fecha_efectivo"),
         "brk_valorizacion_cierre": cierre,
+        "yahoo_ultimo_cierre": fecha_yahoo,
         "brk_resultados_corte": BRK_FIN.get("corte"),
         "factset_mercado": fecha_iso_spx(SPX.get("latest")),
         "factset_informe": fecha_iso_spx(SPX.get("report_date")),
