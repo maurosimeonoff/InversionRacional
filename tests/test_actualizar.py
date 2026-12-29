@@ -5479,6 +5479,43 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")
+    def test_actualizar_antiguedad_refresca_spans_de_tabla_y_ayuda(self):
+        source = leer_fuente_actualizar()
+        inicio_fechas = source.index("function diasDesdeFecha(")
+        fin_fechas = source.index("function ayudaFecha(", inicio_fechas)
+        funciones_fechas = source[inicio_fechas:fin_fechas]
+        inicio_refresh = source.index("function actualizarAntiguedad(){")
+        fin_refresh = source.index("\nactualizarAntiguedad();", inicio_refresh)
+        funcion_refresh = source[inicio_refresh:fin_refresh]
+        script = (
+            "const NativeDate=Date;"
+            "global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:['2026-12-29T15:00:00-03:00']))}};"
+            "const estados=[{alerta:false},{alerta:false}];"
+            "const elementos=["
+            "{dataset:{date:'2026-12-24',threshold:'4'},textContent:'anterior',"
+            "classList:{toggle(nombre,valor){if(nombre==='w')estados[0].alerta=valor;}}},"
+            "{dataset:{date:'2026-12-28',threshold:'4'},textContent:'anterior',"
+            "classList:{toggle(nombre,valor){if(nombre==='w')estados[1].alerta=valor;}}}"
+            "];"
+            "let selector='';"
+            "global.document={querySelectorAll(valor){selector=valor;"
+            "if(valor!=='.data-age[data-date]')throw new Error('Selector de antigüedad incorrecto: '+valor);"
+            "return elementos;}};"
+            + funciones_fechas + funcion_refresh
+            + "actualizarAntiguedad();"
+            + "console.log(JSON.stringify({selector,items:elementos.map((el,i)=>"
+            "({texto:el.textContent,alerta:estados[i].alerta}))}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["selector"], ".data-age[data-date]")
+        self.assertEqual(datos["items"], [
+            {"texto": "· 5 d: verificar", "alerta": True},
+            {"texto": "· 1 d", "alerta": False},
+        ])
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")
     def test_antiguedad_de_fuentes_se_calcula_al_abrir_la_ayuda(self):
         source = leer_fuente_actualizar()
         inicio_esc = source.index("const ayudaEsc=")
