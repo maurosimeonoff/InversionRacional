@@ -5,6 +5,7 @@
 - Nunca editar a mano `docs/index.html`, `docs/ultima_publicacion.json` ni otros artefactos generados.
 - El runtime soportado es la web publicada y GitHub Actions; no mantener compatibilidad con Colab. Para la modularización, seguir `docs/ARQUITECTURA_MODULARIZACION.md` y conservar el comportamiento funcional.
 - No agregar históricos, cachés ni consultas externas persistentes si no aportan una mejora verificable.
+- El procedimiento operativo breve y común está en `docs/PROCESO_IMPLEMENTACION.md`; estas reglas prevalecen ante cualquier contradicción.
 
 ## Ayuda y documentación de pantallas
 - Antes de implementar cualquier cambio funcional o visual, actualizar la entrada correspondiente de `AYUDA_PANTALLAS` en `actualizar.py` y la documentación metodológica de la pantalla afectada.
@@ -12,20 +13,22 @@
 - La ayuda, la documentación y la implementación se validan y publican en el mismo cambio.
 
 ## Cambios y pruebas
-- No crear Issues para organizar tareas ni PR duplicados. Para un pedido o ítem del backlog, continuar el único PR propio abierto; si no existe, trabajar en una rama `auto/*` y abrir un único PR para validar los cambios antes de integrar.
-- Probar comportamiento, cálculos, datos e interacciones; evitar tests que dependan de fragmentos literales de CSS, HTML o JavaScript.
-- Para lógica, ejecutar las pruebas unitarias afectadas; CI ya corre la suite unitaria completa y cuatro pruebas rápidas de navegador.
-- La suite de navegador completa se reserva para cambios relevantes de layout, navegación o interacción. En ramas `auto/layout-*` se ejecuta automáticamente; para ejecuciones manuales usar `workflow_dispatch` con `completa=true`.
+- No crear Issues para organizar tareas ni PR duplicados. Mantener una sola rama `auto/*` y un solo PR propio abierto; continuarlo hasta integrar antes de abrir otro.
+- Priorizar el pedido manual explícito más reciente; en ausencia de uno, elegir el primer ítem ejecutable de `PENDIENTES.md`. Implementar una unidad pequeña y completa, no auditorías generales.
+- Leer AGENTS.md y PENDIENTES.md completos desde main al iniciar cada ejecución. Revisar solo PR propios abiertos y sus checks; ignorar ramas `auto/*` huérfanas salvo que un ítem vigente las mencione. No recorrer historiales de ramas, PR cerrados ni todas las ejecuciones de Actions sin evidencia concreta.
+- Ejecutar localmente solo las pruebas afectadas. No repetir la suite completa que ejecutará CI ni correr baterías manuales equivalentes después de un resultado verde.
+- El CI de PR ejecuta la suite unitaria completa y cuatro pruebas rápidas de navegador. La suite completa de navegador se reserva para cambios relevantes de layout, navegación o interacción; se activa en ramas `auto/layout-*` o mediante `workflow_dispatch` con `completa=true`.
+- Los cambios exclusivamente documentales requieren revisar Markdown, enlaces y rutas; no necesitan pruebas de aplicación, generación del sitio ni publicación de Pages.
 - Las pruebas deben ser deterministas, sin red ni escrituras sobre el caché canónico. Usar directorios temporales y limpiar sus salidas.
-- No repetir una batería completa por cambios cosméticos ni ejecutar auditorías generales sin pedido.
+- Ante un fallo, inspeccionar el job y paso exactos, corregir la causa y probar el caso afectado. Reintentar solo el job fallido cuando corresponda; nunca relanzar toda la batería por reflejo.
 
 ## CI y publicación
-- No crear clasificadores por diff, marcadores en el código, selectores de pruebas ni workflows paralelos sin demostrar un ahorro neto que justifique su mantenimiento.
-- Mantener una sola lista de dependencias CI en `requirements-ci.txt`; reutilizar cachés y el navegador disponible en el runner.
+- Los PR validan código y datos antes de integrarse. En `main`, el workflow reconstruye desde el caché validado, comprueba artefactos y publica; no repite unitarias ni navegador ya aprobados en el PR.
+- Las actualizaciones automáticas de datos conservan sus propios controles de fuente y artefactos antes de escribir en `main`. No cambiar sus tres horarios cron ni su concurrencia salvo autorización expresa.
+- El workflow de publicación usa una sola lista de dependencias CI en `requirements-ci.txt`, reutiliza cachés y el navegador disponible en el runner.
 - No usar `git add -A` en workflows: agregar únicamente artefactos de publicación conocidos y mantener `.gitignore` actualizado.
-- Los PR solo validan; la publicación y los commits automáticos se realizan desde `main`, con concurrencia protegida.
-- Ante un fallo, inspeccionar el job y el paso exactos, corregir la causa y reintentar solo lo fallido cuando corresponda. No sumar reintentos genéricos ni ampliar pruebas por reflejo.
-- No modificar las cinco tareas programadas de ChatGPT ni sus horarios. Mantener los tres cron vigentes de actualización del repositorio; cambiarlos solo con autorización expresa.
+- La publicación y los commits automáticos se realizan desde `main`, con concurrencia protegida. No editar manualmente `docs/index.html`, payloads publicados ni otros artefactos generados.
+- No agregar clasificadores por diff, marcadores en el código, selectores de pruebas ni workflows paralelos sin demostrar un ahorro neto que justifique su mantenimiento.
 
 ## Sistema visual transversal
 - Leer y aplicar `data/GUIA_DISENO_INTERFAZ.md` antes de cualquier cambio visual o de layout.
@@ -40,5 +43,7 @@
 - Preferir una escala fija cuando una única escala sea la representación analítica correcta; evitar controles de escala redundantes. No convertir esa regla visual en un cambio del método o de los datos.
 
 ## Cierre
-- No declarar una implementación terminada hasta comprobar el commit en `main` y el resultado de GitHub Actions.
+- No declarar una implementación terminada hasta comprobar el commit integrado en `main` y el resultado del workflow aplicable.
+- Para cambios que alteran la web o los datos públicos, verificar una sola vez la publicación posterior al merge y el artefacto/URL correspondiente. Para documentación interna, no exigir Pages.
+- Si una ejecución requerida sigue en curso, registrar ese estado y retomarlo en la próxima corrida; no hacer polling repetido ni duplicar cambios.
 - Si una corrida falla, revisar sus logs y resolver el bloqueo antes de cerrar el trabajo.
