@@ -1682,6 +1682,54 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(sin_ticker.loc[0, "CUSIP"], "02079K305")
         self.assertEqual(sin_ticker.loc[0, "Ticker"], "")
 
+    def test_qqq_reconcilia_clases_alphabet_con_nombre_api_generico_por_cusip(self):
+        api = pd.DataFrame(
+            [
+                ["GOOGL", "Alphabet Inc.", "Common Stock", 2.57, "02079K305"],
+                ["GOOG", "Alphabet Inc.", "Common Stock", 2.40, "02079K107"],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 95.03, ""],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        # All Holdings identifica la clase; la API comparte el nombre del emisor.
+        visible = pd.DataFrame(
+            [
+                ["", "Alphabet Inc Class A", "", 2.57],
+                ["", "Alphabet Inc Class C", "", 2.40],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 95.03],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+
+        self.assertEqual(conciliada["Ticker"].tolist(), ["GOOGL", "GOOG", "OTH"])
+        self.assertEqual(
+            conciliada["CUSIP"].tolist(), ["02079K305", "02079K107", ""]
+        )
+        np.testing.assert_array_equal(
+            conciliada["Weight"].to_numpy(), visible["Weight"].to_numpy()
+        )
+
+        procesada = app.proc_qqq(conciliada, self.FECHA)
+        self.assertAlmostEqual(procesada["w"]["GOOG"], 4.97)
+        self.assertNotIn("GOOGL", procesada["w"].index)
+        self.assertEqual(procesada["desconocido"], 0.0)
+        self.assertAlmostEqual(procesada["bruto"], 100.0)
+
+    def test_qqq_rechaza_clase_alphabet_si_cusip_y_ticker_api_se_contradicen(self):
+        api = pd.DataFrame(
+            [["GOOGL", "Alphabet Inc.", "Common Stock", 100.0, "02079K107"]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        visible = pd.DataFrame(
+            [["", "Alphabet Inc Class A", "", 100.0]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "CUSIP API"):
+            app.reconciliar_metadatos_qqq_visible(visible, api)
+
     def test_qqq_rechaza_cusip_y_clase_alphabet_incompatibles(self):
         df = pd.DataFrame(
             [["GOOGL", "Alphabet Inc. Class A Common Stock", "Common Stock", 100.0, "02079K107"]],
