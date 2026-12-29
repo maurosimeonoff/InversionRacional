@@ -40,136 +40,13 @@ jobs:
           echo "Inicio UTC: $(date -u +'%Y-%m-%d %H:%M:%S %Z')"
           echo "Inicio Buenos Aires: $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M:%S %Z')"
           echo "Evento: $GITHUB_EVENT_NAME / ${EVENT_SCHEDULE:-manual o push}"
-      - name: Omitir solo si ya hubo una publicación después de las 20:30 de hoy
-        id: gate
-        env:
-          EVENT_SCHEDULE: ${{ github.event.schedule || '' }}
-        run: |
-          python - <<'PY'
-          import json, os, re
-          from datetime import datetime
-          from zoneinfo import ZoneInfo
-
-          saltar = False
-          if os.environ.get("EVENT_SCHEDULE") == "15 0 * * *":
-              try:
-                  with open("docs/ultima_publicacion.json", encoding="utf-8") as archivo:
-                      meta = json.load(archivo).get("meta", {})
-                  consulta = str(meta.get("consulta", ""))
-                  coincidencia = re.match(r"(\d{2}/\d{2}/\d{2} \d{2}:\d{2})", consulta)
-                  if coincidencia:
-                      publicada = datetime.strptime(coincidencia.group(1), "%d/%m/%y %H:%M")
-                      zona = ZoneInfo("America/Argentina/Buenos_Aires")
-                      publicada = publicada.replace(tzinfo=zona)
-                      ahora = datetime.now(zona)
-                      # Solo se omite si hubo una publicación después de las 20:30
-                      # del mismo día. Una publicación matutina o de las 18:30
-                      # nunca reemplaza la segunda consulta de fuentes.
-                      corte = ahora.replace(hour=20, minute=30, second=0, microsecond=0)
-                      saltar = publicada.date() == ahora.date() and corte <= publicada <= ahora
-              except (OSError, ValueError, TypeError, json.JSONDecodeError):
-                  saltar = False
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as salida:
-              salida.write("skip=" + ("true" if saltar else "false") + "\n")
-          print("Segunda ejecución: ya hubo una publicación después de las 20:30; se omite." if saltar
-                else "No hubo publicación posterior a las 20:30 de hoy; se volverán a consultar las fuentes.")
-          PY
       - name: Dependencias de generación
-        if: steps.gate.outputs.skip != 'true'
         # Incluye pypdf y pdfplumber; Selenium y Playwright se reservan para pruebas de navegador.
         run: |
           # torch solo CPU: evita bajar las librerías CUDA en cada corrida
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r requirements-runtime.txt
-      - name: Pruebas focalizadas de captura y vigencia
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'Forzar refresco excepcional')
-        run: |
-          python - <<'PY'
-          import sys
-          import unittest
-          sys.path.insert(0, "tests")
-          from test_actualizar import CarteraInterfazTests, GananciasEficienciaTests, GananciasSP500Tests, ProcesamientoQqqTests, ProcesamientoSpyTests, ConsolidacionTests, VigenciaHoldingsTests
-          from test_modelo_brecha import PantallaModeloRetiradaTests
-          from test_volatilidad import VolatilidadHistoricalDataTests
-
-          suite = unittest.TestSuite()
-          casos = {
-              CarteraInterfazTests: (
-                  "test_cartera_consolidado_izquierda_y_grafico_ponderacion_derecha",
-                  "test_ponderacion_no_muestra_ajustes_tecnicos",
-                  "test_concentracion_usa_posiciones_y_muestra_quince_por_defecto",
-                  "test_simbolos_privados_y_enlaces_ir_en_ponderacion",
-                  "test_botones_consolidado_fijan_nivel_y_limpian_el_detalle",
-                  "test_consolidado_anillo_mantiene_centro_y_ajusta_etiquetas",
-                  "test_consolidado_pasa_a_sector_siete_segundos_despues_de_la_bienvenida",
-                  "test_consolidado_sector_e_industria_usan_treemap",
-              ),
-              GananciasEficienciaTests: (
-                  "test_script_ganancias_compila_sin_errores_sintacticos",
-                  "test_umbrales_absolutos_admiten_decimales_y_exclusion_dinamica",
-                  "test_optimizador_queda_dormido_y_no_modifica_senales_manuales",
-                  "test_ganancias_suspende_interfaz_de_optimizador_y_conserva_senales_manual",
-                  "test_ganancias_encabezado_usa_retorno_total_del_backtest",
-              ),
-              GananciasSP500Tests: (
-                  "test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno",
-                  "test_parser_factset_reconoce_el_informe_semanal_del_11_12_2026",
-                  "test_parser_factset_reconoce_plantilla_antigua_2017_y_cierre_de_periodo",
-                  "test_refresco_diario_registra_un_404_sin_alterar_el_historico",
-                  "test_refresco_factset_continua_despues_de_un_error_transitorio",
-                  "test_refresco_factset_reintenta_un_404_reciente_y_captura_informe_nuevo",
-                  "test_barrido_factset_revisa_seis_semanas_aunque_haya_un_informe_reciente",
-                  "test_factset_reintenta_semanalmente_un_pdf_sin_match_de_la_misma_version",
-              ),
-              ProcesamientoQqqTests: (
-                  "test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion",
-                  "test_qqq_prioriza_tabla_web_solo_si_fecha_api_coincide_con_fecha_visible",
-                  "test_qqq_acepta_ultima_fecha_visible_de_invesco_a_dos_ruedas",
-                  "test_qqq_acepta_fecha_oficial_a_tres_ruedas",
-                  "test_qqq_web_abre_la_pagina_oficial_y_pulsa_see_all_holdings",
-                  "test_fecha_qqq_publicada_concilia_landing_y_all_holdings",
-                  "test_tabla_visible_qqq_acepta_100_01_por_redondeo_y_no_reescala",
-                  "test_tabla_visible_qqq_rechaza_exceso_superior_al_redondeo",
-                  "test_qqq_completa_metadatos_con_csv_oficial_del_mismo_corte_si_api_no_concilia",
-                  "test_qqq_no_completa_metadatos_con_csv_de_otro_corte",
-                  "test_tabla_visible_normaliza_clases_y_clasifica_posiciones_especiales",
-                  "test_tabla_visible_rechaza_tipo_api_incompatible_con_categoria_especial",
-                  "test_qqq_acepta_tabla_visible_completa_sin_dependencia_de_api_coincidente",
-                  "test_qqq_usa_chrome_para_confirmar_fecha_si_playwright_no_expone_fecha_visible",
-                  "test_qqq_no_sustituye_fecha_web_ausente_por_fecha_api",
-              ),
-              ProcesamientoSpyTests: (
-                  "test_conserva_pesos_spy_y_expone_ajuste_neto_si_el_exceso_es_menor_a_uno_por_ciento",
-              ),
-              ConsolidacionTests: (
-                  "test_ajuste_neto_spy_negativo_se_incorpora_sin_reescalar",
-              ),
-              VolatilidadHistoricalDataTests: (
-                  "test_parsea_y_valida_el_csv_de_vix_de_cboe",
-                  "test_rechaza_fechas_duplicadas",
-                  "test_actualizacion_concilia_solo_vix_y_ignora_cache_legado_vxo",
-                  "test_modo_cache_no_consulta_fuentes_y_descarta_vxo_legado",
-                  "test_reconstruccion_desde_cache_tambien_descarta_vxo",
-              ),
-              VigenciaHoldingsTests: (
-                  "test_acepta_cualquier_antiguedad_y_rechaza_solo_fecha_futura",
-                  "test_validar_historico_volatilidad_exige_integridad_sin_limite_antiguedad",
-                  "test_parsea_historico_vix_cboe_con_bom_y_encabezado_descriptivo",
-                  "test_volatilidad_compara_promedios_por_umbral_dinamico_sin_heatmap",
-                  "test_respaldo_qqq_reconstruye_cache_oficial_sin_limite_de_antiguedad",
-              ),
-          }
-          for clase, nombres in casos.items():
-              suite.addTests(clase(nombre) for nombre in nombres)
-          suite.addTests(PantallaModeloRetiradaTests(nombre) for nombre in (
-              "test_no_quedan_panel_navegacion_ni_ruta_modelo",
-              "test_volatilidad_conserva_su_panel_y_ruta",
-          ))
-          resultado = unittest.TextTestRunner(verbosity=2).run(suite)
-          raise SystemExit(0 if resultado.wasSuccessful() else 1)
-          PY
       - name: Generar página
-        if: steps.gate.outputs.skip != 'true'
         run: |
           for intento in 1 2; do
             echo "Actualización completa de fuentes: intento ${intento}/2"
@@ -186,7 +63,6 @@ jobs:
           echo "::error::La actualización falló en los dos intentos."
           exit "$estado"
       - name: Validar artefactos generados
-        if: steps.gate.outputs.skip != 'true'
         run: |
           python - <<'PY'
           import csv
@@ -261,7 +137,6 @@ jobs:
           print("Artefactos generados: HTML, payload y auditoría validados.")
           PY
       - name: Publicar cambios
-        if: steps.gate.outputs.skip != 'true'
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"

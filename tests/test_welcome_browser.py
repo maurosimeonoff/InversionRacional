@@ -2729,7 +2729,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertGreaterEqual(datos["estres"][0]["casos"],datos["estres"][1]["casos"],datos)
         self.assertGreaterEqual(datos["estres"][1]["casos"],datos["estres"][2]["casos"],datos)
         self.assertGreaterEqual(datos["estres"][2]["casos"],datos["estres"][3]["casos"],datos)
-        self.assertEqual(datos["condiciones"],["Mayor ≥ 17","Menor < 17"],datos)
+        self.assertEqual(datos["condiciones"],[f"Mayor ≥ {datos['actual']}",f"Menor < {datos['actual']}"],datos)
         self.assertEqual(datos["barras"],5,datos)
         self.assertEqual(datos["barrasEtiquetas"],["≤20","20–30","30–40","40–50",">50"],datos)
         self.assertEqual(datos["ejePrecio"]["modo"],"array",datos)

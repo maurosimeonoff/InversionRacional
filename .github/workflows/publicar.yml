@@ -16,7 +16,6 @@ on:
       - docs/sounds/**
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
-      - PENDIENTES.md
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
@@ -30,7 +29,6 @@ on:
       - docs/sounds/**
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
-      - PENDIENTES.md
   workflow_dispatch:
     inputs:
       completa:

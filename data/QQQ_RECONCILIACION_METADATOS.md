@@ -2,7 +2,7 @@
 
 ## Fuente primaria y jerarquía de datos
 
-La tabla visible «All QQQ holdings» de Invesco determina la fecha efectiva y los porcentajes de cada posición. La API oficial de Invesco solo complementa metadatos ausentes cuando su fecha efectiva coincide exactamente con la fecha visible en la tabla. Un CSV o una respuesta API de otra fecha no sustituye la tabla de holdings.
+La tabla visible «All QQQ holdings» de Invesco, luego de pulsar «See all holdings», determina la composición completa, sus porcentajes y su fecha efectiva. El bloque superior «Top 10 holdings» es un resumen y puede mostrar otro corte; esa diferencia no invalida ni sustituye la fecha de All Holdings. La fecha de All Holdings prevalece siempre. La API oficial de Invesco solo complementa metadatos ausentes cuando su fecha efectiva coincide exactamente con la fecha visible en esa tabla. Un CSV o una respuesta API de otra fecha no sustituye la tabla de holdings.
 
 ## Reconciliación de metadatos
 

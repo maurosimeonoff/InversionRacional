@@ -618,13 +618,11 @@ def fechas_qqq_publicadas(texto):
 
 
 def fecha_qqq_publicada(texto):
-    """Conciliación estricta: si ambos rótulos están presentes deben coincidir."""
+    """La fecha de All QQQ holdings gobierna la composición; la landing es solo respaldo."""
     fechas = fechas_qqq_publicadas(texto)
-    if "landing" in fechas and "tabla" in fechas and fechas["landing"] != fechas["tabla"]:
-        raise RuntimeError(
-            "Invesco publica fechas diferentes en la landing y All Holdings: "
-            f"{fechas['landing']} frente a {fechas['tabla']}."
-        )
+    # El resumen/Top 10 puede tener un corte distinto del listado completo.
+    # No se bloquea la composición por esa diferencia: manda el encabezado
+    # visible de All QQQ holdings, leído después de pulsar «See all holdings».
     return fechas.get("tabla") or fechas.get("landing")
 
 def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
