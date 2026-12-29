@@ -7034,10 +7034,10 @@ function ayudaFecha(nombre){
     const fechaISO=String(anio).padStart(4,'0')+'-'+m[2]+'-'+m[1];
     const dias=diasDesdeFecha(fechaISO);
     if(dias===null)return ayudaEsc(parte);
-    // Solo las fechas diarias se marcan para verificar tras cuatro días; 13F y balances son trimestrales.
+    // Solo las referencias diarias se resaltan en rojo tenue al superar cuatro días; 13F y balances son trimestrales.
     const umbral=(diaria||(nombre==='BRK · acciones'&&posicion===2))?4:0;
     const alerta=umbral>0&&dias>umbral;
-    return ayudaEsc(parte)+' <span class="data-age'+(alerta?' w':'')+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d'++'</span>';
+    return ayudaEsc(parte)+' <span class="data-age'+(alerta?' w':'')+'" data-age="" data-date="'+fechaISO+'" data-threshold="'+umbral+'">· '+dias+' d</span>';
   }).join('');
 }
 function ayudaLinkFuente(nombre,alternativa,etiqueta){
