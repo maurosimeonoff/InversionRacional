@@ -1,7 +1,7 @@
 # Arquitectura objetivo de `actualizar.py`
 
 Estado: **diseño aprobado; migración pendiente de ejecución por etapas**.
-Fecha: 23/12/2026.
+Fecha: 29/12/2026.
 
 ## Objetivo
 
@@ -75,7 +75,7 @@ Los nombres finales pueden variar si el inventario demuestra límites más adecu
 - Identificar pruebas que inspeccionan texto fuente; convertirlas gradualmente en pruebas de comportamiento o apuntarlas al módulo responsable.
 
 ### Etapa 2 — extracción de bajo riesgo
-- Crear el paquete y extraer primero utilidades puras (fechas, formatos y normalización).
+- Crear el paquete y extraer primero utilidades puras (fechas, formatos y normalización). La primera extracción (`iso()`) ya quedó integrada; formatos y normalización continúan pendientes.
 - Convertir dependencias globales en parámetros, objetos de configuración o imports explícitos.
 - Mantener el comportamiento y comparar artefactos antes/después.
 - Extraer después caché y adaptadores de fuentes, uno por PR cuando sea posible.
@@ -124,9 +124,9 @@ El inventario se produce en cada CI exitoso como artefacto de siete días, fuera
 
 ### Etapa 2 — extracción de bajo riesgo
 
-- [ ] Extraer una utilidad pura por PR, con import explícito y pruebas de equivalencia. Primera extracción: `iso()` a `inversion_racional/comunes/fechas.py`, en la rama `auto/modularizar-fechas-20261229`; pendiente CI e integración.
-- [ ] Continuar con la siguiente utilidad solo después de integrar y verificar la extracción anterior.
+- [x] Extraer `iso()` a `inversion_racional/comunes/fechas.py`, creando el paquete interno con import explícito y cuatro pruebas focalizadas. PR #152 integrado en `818ebce`; CI PR #2322 y CI post-merge #2323 exitosos; Pages #2727 y #2728 exitosos.
+- [ ] Seleccionar la siguiente utilidad pura de bajo acoplamiento después de completar la auditoría de frescura de fuentes; extraerla en un PR independiente y comparar comportamiento y artefactos.
 
 ## Tarea futura registrada
 
-La migración completa sigue pendiente. `actualizar.py` debe terminar como orquestador delgado; no crear módulos vacíos ni combinar refactorizaciones con cambios funcionales. Avanzar una extracción pequeña y verificable por PR.
+La migración completa sigue pendiente. La extracción inicial de `iso()` está completada y validada; el siguiente paso de modularización se retoma después de la auditoría de frescura de fuentes. `actualizar.py` debe terminar como orquestador delgado; no crear módulos vacíos ni combinar refactorizaciones con cambios funcionales. Avanzar una extracción pequeña y verificable por PR.
