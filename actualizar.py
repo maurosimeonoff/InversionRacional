@@ -800,6 +800,19 @@ def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api, nombre=""):
     return False
 
 
+def _identidad_clase_alphabet_qqq(nombre):
+    """Resuelve solo las denominaciones explícitas Clase A/C a su CUSIP y ticker oficiales."""
+    clave = _clave_empresa_qqq(nombre, sufijos_legales=True)
+    coincidencia = re.fullmatch(r"alphabet(?:inc)?class([ac])", clave)
+    if not coincidencia:
+        return None
+    nombre_clase = f"alphabetclass{coincidencia.group(1)}"
+    for cusip, empresa in CUSIP_EMPRESA.items():
+        if empresa == nombre_clase:
+            return cusip, CUSIP_TICKER[cusip]
+    return None
+
+
 def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
     """Concilia All Holdings con la API del mismo corte sin perder ni reponderar posiciones."""
     if not isinstance(tabla_visible, pd.DataFrame) or not isinstance(tabla_api, pd.DataFrame):
@@ -852,6 +865,8 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         )
         clave = _clave_empresa_qqq(nombre)
         cusip_visible = _normalizar_cusip(fila.get("CUSIP", ""))
+        identidad_alphabet = None
+        alias_rol = ""
         if cusip_visible and por_cusip:
             # Si ambas fuentes informan CUSIP, es el identificador primario:
             # no se acepta una coincidencia por nombre ante un CUSIP discordante.
@@ -859,13 +874,23 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         elif ticker_visible:
             candidatos = por_ticker.get(ticker_visible.upper(), [])
         else:
-            candidatos = por_nombre.get(clave, []) if clave else []
-            if not candidatos and clave:
-                candidatos = por_nombre_legal.get(
-                    _clave_empresa_qqq(nombre, sufijos_legales=True), []
-                )
+            identidad_alphabet = _identidad_clase_alphabet_qqq(nombre)
+            if identidad_alphabet:
+                cusip_esperado, ticker_esperado = identidad_alphabet
+                # All Holdings publica la clase explícita, mientras la API puede
+                # usar un nombre genérico para ambas. Solo se admite la identidad
+                # oficial exacta por CUSIP o ticker; nunca por parecido de nombre.
+                candidatos = por_cusip.get(cusip_esperado, [])
+                if not candidatos:
+                    candidatos = por_ticker.get(ticker_esperado, [])
+                alias_rol = "alphabet-class"
+            else:
+                candidatos = por_nombre.get(clave, []) if clave else []
+                if not candidatos and clave:
+                    candidatos = por_nombre_legal.get(
+                        _clave_empresa_qqq(nombre, sufijos_legales=True), []
+                    )
         candidatos = [c for c in candidatos if c not in usados]
-        alias_rol = ""
         if not candidatos and nombre:
             peso_fila = float(peso_visible.loc[indice])
             if _es_contra_futuro(nombre):
@@ -901,6 +926,27 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             origen["Ticker"], origen["Tipo"], origen["Empresa"]
         )
         cusip_api = _normalizar_cusip(origen.get("CUSIP", ""))
+        if alias_rol == "alphabet-class":
+            cusip_esperado, ticker_esperado = identidad_alphabet
+            if cusip_api and cusip_api != cusip_esperado:
+                faltantes.append(
+                    f"{nombre}: CUSIP API {cusip_api} ≠ clase oficial {cusip_esperado}"
+                )
+                continue
+            if ticker_api and ticker_api != ticker_esperado:
+                faltantes.append(
+                    f"{nombre}: ticker API {ticker_api} ≠ clase oficial {ticker_esperado}"
+                )
+                continue
+            if not cusip_api and not ticker_api:
+                faltantes.append(
+                    f"{nombre}: la API no aporta CUSIP ni ticker para validar la clase"
+                )
+                continue
+            # Si la API aporta solo uno de los dos identificadores, el otro se
+            # completa desde el mapa oficial y queda sujeto a la misma validación.
+            cusip_api = cusip_api or cusip_esperado
+            ticker_api = ticker_api or ticker_esperado
         if cusip_visible and cusip_api and cusip_visible != cusip_api:
             faltantes.append(
                 f"{nombre}: CUSIP visible {cusip_visible} ≠ API {cusip_api}"
@@ -950,8 +996,9 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             continue
 
         if not ticker_visible:
+            nombre_para_cusip = nombre if alias_rol == "alphabet-class" else (nombre_api or nombre)
             salida.at[indice, "Ticker"] = _ticker_desde_cusip(
-                cusip_api or cusip_visible, nombre_api or nombre, ticker_api
+                cusip_api or cusip_visible, nombre_para_cusip, ticker_api
             )
         if not tipo_visible:
             salida.at[indice, "Tipo"] = tipo_api
@@ -1365,10 +1412,22 @@ def hold_df(h):  # lista JSON de posiciones -> tabla estándar
     return out
 
 def _es_api_qqq(url):
-    p = urlparse(url); q = parse_qs(p.query)
-    return (p.scheme == "https" and p.hostname == "dng-api.invesco.com"
-            and p.path == "/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
-            and q.get("idType") == ["cusip"] and q.get("productType") == ["ETF"])
+    """Acepta endpoints DNG de cartera completa y rechaza el Top 10 inicial."""
+    p = urlparse(url)
+    q = parse_qs(p.query)
+    if (
+        p.scheme != "https"
+        or p.hostname != "dng-api.invesco.com"
+        or q.get("productType") != ["ETF"]
+        or "initial" in q.get("loadType", [])
+    ):
+        return False
+    base = "/cache/v1/accounts/en_US/shareclasses/"
+    if p.path == base + "QQQ/holdings/fund":
+        return q.get("idType") == ["ticker"] and q.get("interval") == ["daily"]
+    if p.path == base + "46090E103/holdings/fund":
+        return q.get("idType") == ["cusip"]
+    return False
 
 def _tabla_qqq_oficial(data):
     if not isinstance(data, dict) or not isinstance(data.get("holdings"), list):
@@ -1391,35 +1450,64 @@ def _tabla_qqq_oficial(data):
         raise RuntimeError("QQQ Invesco: hay posiciones sin símbolo, CUSIP ni nombre.")
     pesos, derivado = _completar_posicion_sin_tna(tabla, "QQQ Invesco", qqq=True)
     tabla["Weight"] = pesos
-    _validar_tabla_qqq_completa(tabla, "QQQ Invesco")
+    tolerancia_precision = max(0.0001, len(tabla) * 0.0000005)
+    _validar_tabla_qqq_completa(
+        tabla, "QQQ Invesco", tolerancia_redondeo=tolerancia_precision
+    )
     tabla.attrs["peso_sin_tna_derivado"] = float(derivado)
     return tabla, fecha
 
 def qqq_api():
-    """Consulta la API oficial con reintentos acotados y URL nueva en cada intento."""
-    base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
+    """Consulta primero el endpoint DNG diario de cartera completa y luego el respaldo CUSIP."""
+    base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+    endpoints = (
+        (
+            "Invesco DNG diario",
+            base + "QQQ/holdings/fund",
+            "idType=ticker&interval=daily&productType=ETF",
+            "dng_diario",
+        ),
+        (
+            "Invesco DNG CUSIP respaldo",
+            base + "46090E103/holdings/fund",
+            "idType=cusip&productType=ETF",
+            "dng_cusip",
+        ),
+    )
     errores = []
-    for intento, espera in enumerate((0, 1, 3), start=1):
-        if espera:
-            time.sleep(espera)
-        url = base + f"?idType=cusip&productType=ETF&_ir_refresh={time.time_ns()}"
-        try:
-            r = requests.get(
-                url,
-                headers={
-                    "User-Agent": UA_INVESCO, "Accept": "application/json",
-                    "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
-                },
-                timeout=30,
-            )
-            if r.status_code != 200:
-                raise RuntimeError(f"HTTP {r.status_code}")
-            if not _es_api_qqq(r.url):
-                raise RuntimeError(f"redirección fuera de holdings/fund: {r.url}")
-            return _tabla_qqq_oficial(r.json())
-        except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
-            errores.append(f"intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
-    raise RuntimeError("API oficial de Invesco: 3 intentos sin una tabla completa. " + " | ".join(errores))
+    for nombre, endpoint, parametros, identificador in endpoints:
+        for intento, espera in enumerate((0, 2), start=1):
+            if espera:
+                time.sleep(espera)
+            url = endpoint + f"?{parametros}&_ir_refresh={time.time_ns()}"
+            try:
+                r = requests.get(
+                    url,
+                    headers={
+                        "User-Agent": UA_INVESCO, "Accept": "application/json",
+                        "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
+                    },
+                    timeout=30,
+                )
+                if r.status_code != 200:
+                    raise RuntimeError(f"HTTP {r.status_code}")
+                if not _es_api_qqq(r.url):
+                    raise RuntimeError(f"redirección fuera del endpoint DNG completo: {r.url}")
+                tabla, fecha = _tabla_qqq_oficial(r.json())
+                tabla.attrs["endpoint_qqq"] = identificador
+                tabla.attrs["fuente_qqq"] = nombre
+                tabla.attrs["precision_qqq"] = "percentageOfTotalNetAssets"
+                print(
+                    f"QQQ: {nombre} validado; {len(tabla)} posiciones, "
+                    f"effectiveDate={fecha}, suma={float(tabla['Weight'].sum()):.6f}%."
+                )
+                return tabla, fecha
+            except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
+                errores.append(f"{nombre}, intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
+    raise RuntimeError(
+        "API oficial de Invesco: endpoint DNG diario y respaldo CUSIP no disponibles. "
+        + " | ".join(errores)
+    )
 
 def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     u = "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=QQQ"
@@ -1566,8 +1654,8 @@ def qqq_selenium():  # último respaldo: navegador real y lectura de All Holding
 
 
 async def qqq_total(nav, loop):
-    # API, landing/All Holdings y CSV se consultan en paralelo. La fecha
-    # que manda siempre es la visible en Invesco, nunca effectiveDate aislada.
+    # DNG diario es la fuente primaria. effectiveDate es dinámica: se usa tal como
+    # la publica Invesco, sin fijarla al día calendario ni anticipar el próximo cierre.
     tareas = (
         ("API oficial directa", loop.run_in_executor(None, qqq_api)),
         ("All Holdings · web oficial", qqq_web(nav)),
@@ -1591,6 +1679,34 @@ async def qqq_total(nav, loop):
 
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
+
+    api_diaria = next(
+        (
+            x for x in validos
+            if x[2] == "API oficial directa"
+            and getattr(x[1], "attrs", {}).get("endpoint_qqq") == "dng_diario"
+        ),
+        None,
+    )
+    if api_diaria:
+        fecha_api, tabla_api, _ = api_diaria
+        fecha_web = next(
+            (x[0] for x in validos if x[2] == "All Holdings · web oficial"),
+            max(fechas_web) if fechas_web else None,
+        )
+        if fecha_web and fecha_web != fecha_api:
+            errores.append(
+                f"All Holdings visible al {fecha_web}; el endpoint DNG diario informa "
+                f"effectiveDate={fecha_api}. Se prioriza la fecha efectiva del endpoint oficial completo."
+            )
+        tabla_api.attrs["fecha_efectiva_qqq"] = fecha_api
+        print(
+            f"QQQ: se selecciona Invesco DNG diario, {len(tabla_api)} posiciones, "
+            f"effectiveDate={fecha_api}; pesos originales con precisión completa."
+        )
+        if errores:
+            print("QQQ: observaciones de fuentes secundarias: " + " | ".join(errores))
+        return tabla_api, fecha_api
 
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
@@ -2883,6 +2999,9 @@ def proc_qqq(df, fecha):
     if not requeridas.issubset(df.columns): raise RuntimeError(f"QQQ: faltan columnas de posiciones: {sorted(requeridas - set(df.columns))}.")
     df = df.copy()
     peso_sin_tna_fuente = float(df.attrs.get("peso_sin_tna_derivado", 0.0))
+    fuente_qqq = str(df.attrs.get("fuente_qqq") or "")
+    precision_qqq = str(df.attrs.get("precision_qqq") or "")
+    endpoint_qqq = str(df.attrs.get("endpoint_qqq") or "")
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
@@ -2979,7 +3098,8 @@ def proc_qqq(df, fecha):
             f"Tipos={tipos}; muestra={muestra}"
         )
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
-                desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df))
+                desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df),
+                fuente=fuente_qqq, precision=precision_qqq, endpoint=endpoint_qqq)
 
 def proc_brk(htmls, cuerpo, balance=None):
     dfs = []
@@ -6792,9 +6912,9 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se identifica por CUSIP oficial cuando está disponible.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se resuelven por su denominación oficial y se confirman con el CUSIP o ticker correspondiente en la API de Invesco del mismo corte.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; cuando está disponible, el CUSIP identifica la clase incluso si falta el ticker. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; si la tabla visible omite los identificadores, solo las denominaciones exactas Alphabet Clase A y Clase C habilitan la correspondencia oficial; la API del mismo corte debe confirmar al menos el CUSIP o ticker esperado, y no contradecir el otro identificador cuando esté presente. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -13390,7 +13510,7 @@ def qqq_desde_cache(payload, error=""):
     if m_desconocido:
         desconocido = max(desconocido, float(m_desconocido.group(1)))
     peso_sin_tna = float(m_sin_tna.group(1)) if m_sin_tna else 0.0
-    detalle = re.sub(r"\s+", " ", str(error or "fallo transitorio de Invesco")).strip()[:360]
+    detalle = re.sub(r"\s+", " ", str(error or "fallo transitorio de Invesco")).strip()[:800]
     print(f"QQQ: se conserva la última captura oficial validada al {fecha}; la consulta actual falló y se reintentará.")
     return dict(
         w=w, n=n, ef=efectivo, bruto=bruto, desconocido=desconocido,
@@ -13603,6 +13723,9 @@ async def construir():
         "spy_web_efectiva": S.get("pagina_efectiva"),
         "spy_nav_efectiva": S.get("nav_fecha"),
         "qqq_efectiva": Q.get("fecha"),
+        "qqq_fuente": Q.get("fuente") or "respaldo de última captura validada",
+        "qqq_precision": Q.get("precision") or "caché publicado",
+        "qqq_posiciones": Q.get("lineas"),
         "brk_13f": B.get("f13"),
         "brk_13f_presentacion": B.get("f13p"),
         "brk_acciones_publicadas": B["control_capitalizacion"].get("fecha_acciones"),
@@ -13628,6 +13751,7 @@ async def construir():
         consulta=captura.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)",
         capturado_en=captura.isoformat(timespec="seconds"),
         fuentes=fuentes,
+        qqq_respaldo_error=Q.get("respaldo_error") or None,
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,

@@ -1682,6 +1682,54 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(sin_ticker.loc[0, "CUSIP"], "02079K305")
         self.assertEqual(sin_ticker.loc[0, "Ticker"], "")
 
+    def test_qqq_reconcilia_clases_alphabet_con_nombre_api_generico_por_cusip(self):
+        api = pd.DataFrame(
+            [
+                ["GOOGL", "Alphabet Inc.", "Common Stock", 2.57, "02079K305"],
+                ["GOOG", "Alphabet Inc.", "Common Stock", 2.40, "02079K107"],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 95.03, ""],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        # All Holdings identifica la clase; la API comparte el nombre del emisor.
+        visible = pd.DataFrame(
+            [
+                ["", "Alphabet Inc Class A", "", 2.57],
+                ["", "Alphabet Inc Class C", "", 2.40],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 95.03],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+
+        self.assertEqual(conciliada["Ticker"].tolist(), ["GOOGL", "GOOG", "OTH"])
+        self.assertEqual(
+            conciliada["CUSIP"].tolist(), ["02079K305", "02079K107", ""]
+        )
+        np.testing.assert_array_equal(
+            conciliada["Weight"].to_numpy(), visible["Weight"].to_numpy()
+        )
+
+        procesada = app.proc_qqq(conciliada, self.FECHA)
+        self.assertAlmostEqual(procesada["w"]["GOOG"], 4.97)
+        self.assertNotIn("GOOGL", procesada["w"].index)
+        self.assertEqual(procesada["desconocido"], 0.0)
+        self.assertAlmostEqual(procesada["bruto"], 100.0)
+
+    def test_qqq_rechaza_clase_alphabet_si_cusip_y_ticker_api_se_contradicen(self):
+        api = pd.DataFrame(
+            [["GOOGL", "Alphabet Inc.", "Common Stock", 100.0, "02079K107"]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        visible = pd.DataFrame(
+            [["", "Alphabet Inc Class A", "", 100.0]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "CUSIP API"):
+            app.reconciliar_metadatos_qqq_visible(visible, api)
+
     def test_qqq_rechaza_cusip_y_clase_alphabet_incompatibles(self):
         df = pd.DataFrame(
             [["GOOGL", "Alphabet Inc. Class A Common Stock", "Common Stock", 100.0, "02079K107"]],
@@ -1918,14 +1966,20 @@ class ProcesamientoQqqTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "recuento incompleto"):
             app._tabla_qqq_oficial(data)
 
-    def test_api_usa_el_endpoint_oficial_de_holdings_y_no_otra_tabla(self):
-        url = (
+    def test_api_acepta_dng_diario_completo_y_rechaza_top10(self):
+        diario = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
+        )
+        self.assertTrue(app._es_api_qqq(diario))
+        self.assertFalse(app._es_api_qqq(diario + "&loadType=initial"))
+        self.assertFalse(app._es_api_qqq(diario.replace("interval=daily", "interval=monthly")))
+        self.assertFalse(app._es_api_qqq(diario.replace("holdings/fund", "weightedHoldings/fund")))
+        legado = (
             "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
             "46090E103/holdings/fund?idType=cusip&productType=ETF"
         )
-        self.assertTrue(app._es_api_qqq(url))
-        self.assertFalse(app._es_api_qqq(url.replace("holdings/fund", "weightedHoldings/fund")))
-        self.assertFalse(app._es_api_qqq(url.replace("46090E103", "QQQ")))
+        self.assertTrue(app._es_api_qqq(legado))
 
     def test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion(self):
         holdings = [
@@ -1944,7 +1998,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         }
         url = (
             "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
-            "46090E103/holdings/fund?idType=cusip&productType=ETF"
+            "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
         )
         response = type(
             "Response",
@@ -1956,6 +2010,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         self.assertEqual(len(tabla), 50)
         self.assertEqual(fecha, self.FECHA)
+        self.assertIn("interval=daily", get.call_args.args[0])
         self.assertNotIn("loadType", get.call_args.args[0])
         headers = get.call_args.kwargs["headers"]
         self.assertEqual(headers["User-Agent"], app.UA_INVESCO)
@@ -1965,6 +2020,95 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app._tabla_qqq_oficial(
                 {"effectiveDate": self.FECHA, "totalNumberOfHoldings": 106, "holdings": holdings[:10]}
             )
+
+    def test_dng_diario_usa_effective_date_y_conserva_precision_alphabet(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02d}",
+                "issuerName": f"Company {i}",
+                "units": 1000 + i,
+                "percentageOfTotalNetAssets": 2.0,
+                "securityTypeName": "Common Stock",
+                "cusip": f"000000{i:03d}",
+            }
+            for i in range(48)
+        ]
+        holdings.extend([
+            {
+                "ticker": "GOOGL",
+                "issuerName": "Alphabet Inc Class A",
+                "units": 44000000,
+                "percentageOfTotalNetAssets": 2.123456,
+                "securityTypeName": "Common Stock",
+                "cusip": "02079K305",
+            },
+            {
+                "ticker": "GOOG",
+                "issuerName": "Alphabet Inc Class C",
+                "units": 41000000,
+                "percentageOfTotalNetAssets": 1.876544,
+                "securityTypeName": "Common Stock",
+                "cusip": "02079K107",
+            },
+        ])
+        effective_date = "2026-12-29"
+        data = {
+            "cusip": "QQQ",
+            "effectiveDate": effective_date,
+            "effectiveBusinessDate": effective_date,
+            "totalNumberOfHoldings": len(holdings),
+            "holdings": holdings,
+        }
+        url = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
+        )
+        response = type(
+            "Response",
+            (),
+            {"status_code": 200, "url": url, "json": lambda self: data},
+        )()
+        with patch.object(app.requests, "get", return_value=response) as get:
+            tabla, fecha = app.qqq_api()
+        self.assertEqual(fecha, effective_date)
+        self.assertEqual(len(tabla), 50)
+        self.assertEqual(tabla.loc[tabla["Ticker"] == "GOOGL", "CUSIP"].iloc[0], "02079K305")
+        self.assertEqual(tabla.loc[tabla["Ticker"] == "GOOG", "CUSIP"].iloc[0], "02079K107")
+        self.assertAlmostEqual(float(tabla.loc[tabla["Ticker"] == "GOOGL", "Weight"].iloc[0]), 2.123456, places=9)
+        self.assertAlmostEqual(float(tabla.loc[tabla["Ticker"] == "GOOG", "Weight"].iloc[0]), 1.876544, places=9)
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_diario")
+        self.assertEqual(tabla.attrs["precision_qqq"], "percentageOfTotalNetAssets")
+        self.assertIn("interval=daily", get.call_args.args[0])
+
+    def test_qqq_total_prioriza_dng_diario_y_su_effective_date_dinamica(self):
+        tabla_api = pd.DataFrame([
+            {"Ticker": f"T{i:02}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
+            for i in range(50)
+        ])
+        tabla_api.attrs.update(endpoint_qqq="dng_diario", fuente_qqq="Invesco DNG diario")
+        tabla_web = pd.DataFrame({"Ticker": ["STALE"], "Weight": [100.0]})
+        tabla_web.attrs.update(fecha_web="2026-12-28", tabla_visible_invesco=True)
+
+        async def web(_nav):
+            return tabla_web, "2026-12-28"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        ahora = app.datetime(
+            2026, 12, 29, 23, 0,
+            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"),
+        )
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "qqq_api", return_value=(tabla_api, "2026-12-29")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=(pd.DataFrame(), "2026-12-28")
+        ):
+            tabla, fecha = asyncio.run(run())
+        self.assertIs(tabla, tabla_api)
+        self.assertEqual(fecha, "2026-12-29")
 
     def test_qqq_prioriza_tabla_web_solo_si_fecha_api_coincide_con_fecha_visible(self):
         tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
@@ -6180,6 +6324,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}")', source)
         self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}")', source)
         self.assertIn('Q = resolver_qqq_actualizacion(raw, cache_previo)', source)
+        self.assertIn('qqq_respaldo_error=Q.get("respaldo_error") or None', source)
         self.assertIn('def resolver_qqq_actualizacion(raw, cache_previo):', source)
         self.assertIn('return qqq_desde_cache(', source)
         self.assertIn("la consulta actual falló y se reintentará", source)
@@ -6217,13 +6362,14 @@ class VigenciaHoldingsTests(unittest.TestCase):
             "fechas": "<tr><td>QQQ · Invesco</td><td>08/12/26</td></tr>",
             "salvedades": "",
         }
+        detalle = ("API al 28/12 sin conciliar Alphabet A/C | CSV redirigido | " + ("diagnóstico " * 20)).strip()
         with patch.object(app, "AHORA", ahora):
-            q = app.qqq_desde_cache(payload, "fallo transitorio de Invesco")
+            q = app.qqq_desde_cache(payload, detalle)
             self.assertEqual(q["fecha"], "2026-12-08")
             self.assertAlmostEqual(float(q["w"].sum()), 99.8)
             self.assertAlmostEqual(q["ef"], 0.2)
             self.assertAlmostEqual(q["desconocido"], 0.5)
-            self.assertIn("fallo transitorio", q["respaldo_error"])
+            self.assertEqual(q["respaldo_error"], detalle)
 
     
     def test_resolver_qqq_actualizacion_conserva_composicion_validada_si_falla_fuente(self):
