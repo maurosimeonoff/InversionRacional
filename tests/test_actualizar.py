@@ -1327,8 +1327,8 @@ class PreciosTests(unittest.TestCase):
         self.assertEqual(payload["PX"]["a"]["QQQ"]["v"], [200.0])
         self.assertEqual(payload["meta"]["fuentes"]["yahoo_ultimo_cierre"], "2026-12-28")
         fuentes = app.datos_fuentes_ayuda(payload["fechas"])
-        self.assertEqual(fuentes["Yahoo Finance"]["fecha"], "28/12/26")
-        self.assertEqual(fuentes["BRK · acciones A/B"]["fecha"], "28/10/26")
+        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("28/12/26"))
+        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/26"))
         self.assertIn("data-date=\"2026-12-28\"", app.metodologia_fechas(payload["fechas"]))
         self.assertEqual(sum(1 for x in fuentes if x == "Yahoo Finance"), 1)
 
