@@ -4240,7 +4240,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("https://www.invesco.com/qqq-etf/en/about.html", source)
         self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html", source)
         self.assertIn("https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html", source)
-        self.assertIn("30/09/2026; presentado 16/11/2026", source)
+        self.assertIn("ayudaFecha('BRK · acciones')", source)
+        self.assertIn("ayudaFecha('BRK · acciones A/B')", source)
+        self.assertIn("13F-HR SEC:", source)
 
     def test_actualizar_fila_ganancias_limpia_fila_legacy_y_conserva_una_sola_vigente(self):
         payload = {
