@@ -6206,14 +6206,17 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertEqual(app.validar_vigencia_holdings("2026-12-17", "SPY · State Street"), 2)
             self.assertGreater(app.validar_vigencia_holdings("2026-12-10", "SPY · State Street"), 2)
 
-    def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
+    def test_actualizacion_usa_cache_qqq_validado_si_falla_fuente(self):
         with open(app.__file__, encoding="utf-8") as archivo:
             source = archivo.read()
         self.assertNotIn("max_sesiones", source)
         self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}")', source)
         self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}")', source)
-        self.assertIn('if raw.get("qqq") is None:', source)
-        self.assertIn("No se publica el caché anterior", source)
+        self.assertIn('Q = resolver_qqq_actualizacion(raw, cache_previo)', source)
+        self.assertIn('def resolver_qqq_actualizacion(raw, cache_previo):', source)
+        self.assertIn('return qqq_desde_cache(', source)
+        self.assertIn("la consulta actual falló y se reintentará", source)
+        self.assertNotIn("No se publica el caché anterior", source)
         self.assertIn("SPY: rutas oficiales no disponibles o rechazadas:", source)
         self.assertIn("QQQ: fuentes oficiales no disponibles o rechazadas:", source)
         ruta_workflow = os.path.join(os.path.dirname(app.__file__), ".github", "workflows", "actualizar.yml")
