@@ -2424,11 +2424,20 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app.fecha_qqq_publicada("All QQQ holdings as of 20/12/2026."),
             "2026-12-20",
         )
-        with self.assertRaisesRegex(RuntimeError, "fechas diferentes"):
-            app.fecha_qqq_publicada(
-                "Invesco QQQ holdings as of December 21, 2026. "
-                "All QQQ holdings as of 12/20/2026."
-            )
+        # El resumen Top 10 puede quedar en otro corte; All Holdings gobierna la composición.
+        texto_cortes_distintos = (
+            "Invesco QQQ holdings as of December 28, 2026. "
+            "All QQQ holdings as of 12/27/2026."
+        )
+        self.assertEqual(app.fecha_qqq_publicada(texto_cortes_distintos), "2026-12-27")
+        self.assertEqual(
+            app.fechas_qqq_publicadas(texto_cortes_distintos),
+            {"landing": "2026-12-28", "tabla": "2026-12-27"},
+        )
+        self.assertEqual(
+            app.fecha_qqq_publicada("Invesco QQQ holdings as of December 28, 2026."),
+            "2026-12-28",
+        )
         self.assertIsNone(app.fecha_qqq_publicada("Página de Invesco sin fecha de holdings"))
 
     def test_tabla_visible_qqq_acepta_100_01_por_redondeo_y_no_reescala(self):
