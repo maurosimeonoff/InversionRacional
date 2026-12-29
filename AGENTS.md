@@ -18,7 +18,10 @@
 - Leer AGENTS.md y PENDIENTES.md completos desde main al iniciar cada ejecución. Revisar solo PR propios abiertos y sus checks; ignorar ramas `auto/*` huérfanas salvo que un ítem vigente las mencione. No recorrer historiales de ramas, PR cerrados ni todas las ejecuciones de Actions sin evidencia concreta.
 - Ejecutar localmente solo las pruebas afectadas. No repetir la suite completa que ejecutará CI ni correr baterías manuales equivalentes después de un resultado verde.
 - Aplicar la regla anti-burocracia de `docs/PROCESO_IMPLEMENTACION.md`: no sumar controles, tests, pasos de CI, workflows, logs o reportes si no cubren un riesgo distinto o un ahorro medible; primero extender lo existente. No duplicar la misma invariante en capas que no agregan evidencia.
-- Las cinco ejecuciones automatizadas diarias y los pedidos manuales comparten una sola línea de trabajo y el estado ya registrado en GitHub; no repetir auditorías, polling, CI ni Pages para el mismo SHA/artefacto. Si no cambió la evidencia, no generar otra corrida o commit de estado.
+- Las cinco ejecuciones automatizadas diarias y los pedidos manuales comparten una sola cola: `main`, la única PR propia abierta y el pendiente activo. No repetir auditorías, CI ni Pages para el mismo SHA/artefacto.
+- Una publicación/actualización de `main` en curso no bloquea implementar y validar la siguiente PR: los checks de PR son de solo lectura y usan `validar-pr-*`, separado de `inversion-racional-escrituras-v1`. No integrar esa PR hasta que termine la escritura/publicación anterior. No iniciar dos escrituras sobre `main` ni cancelar una para acelerar.
+- Si la única PR propia está con CI en curso, no empujar a esa rama ni abrir otra: no hacer polling y retomar el mismo SHA en la siguiente ejecución. Agrupar cambios pequeños estrechamente relacionados en una misma PR para reducir ciclos, sin mezclar dominios independientes.
+- Si no cambió la evidencia, no generar otra corrida o commit de estado.
 - El CI de PR ejecuta la suite unitaria completa y cuatro pruebas rápidas de navegador. La suite completa de navegador se reserva para cambios relevantes de layout, navegación o interacción; se activa en ramas `auto/layout-*` o mediante `workflow_dispatch` con `completa=true`.
 - Los cambios exclusivamente documentales requieren revisar Markdown, enlaces y rutas; no necesitan pruebas de aplicación, generación del sitio ni publicación de Pages.
 - Las pruebas deben ser deterministas, sin red ni escrituras sobre el caché canónico. Usar directorios temporales y limpiar sus salidas.
@@ -47,5 +50,5 @@
 ## Cierre
 - No declarar una implementación terminada hasta comprobar el commit integrado en `main` y el resultado del workflow aplicable.
 - Para cambios que alteran la web o los datos públicos, verificar una sola vez la publicación posterior al merge y el artefacto/URL correspondiente. Para documentación interna, no exigir Pages.
-- Si una ejecución requerida sigue en curso, registrar ese estado y retomarlo en la próxima corrida; no hacer polling repetido ni duplicar cambios.
+- Si la CI de la única PR sigue en curso, registrar SHA/ID y retomar en la próxima corrida sin polling. Si lo que sigue en curso es una publicación de `main`, aprovechar ese intervalo para preparar y validar la siguiente PR; integrar solo al liberarse el cerrojo.
 - Si una corrida falla, revisar sus logs y resolver el bloqueo antes de cerrar el trabajo.

@@ -4,7 +4,7 @@ Backlog único de correcciones y desarrollos. El proceso común está en `docs/P
 
 <!-- PROTOCOLO_AUTOMATICO_INICIO -->
 ## Protocolo operativo
-Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este listado. Esta bitácora conserva únicamente orden de ejecución, estado, evidencia mínima, bloqueo y siguiente acción. Mantener una sola línea propia de PR, pruebas proporcionales y una validación por SHA. No duplicar aquí reglas permanentes, logs ni historiales.
+Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este listado. Esta bitácora conserva únicamente orden de ejecución, estado, evidencia mínima, bloqueo y siguiente acción. Mantener una sola PR propia abierta y pruebas proporcionales. La publicación de `main` no frena la siguiente PR: su CI puede correr en paralelo; integrar solo cuando el cerrojo de escrituras de `main` esté libre.
 <!-- PROTOCOLO_AUTOMATICO_FIN -->
 
 ## Backlog activo
@@ -13,7 +13,7 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 - [ ] **Extraer `dmy()` a `inversion_racional/comunes/fechas.py`**, junto a `iso()`, preservando comportamiento y errores. Es una función pura sin dependencias de fuentes.
   - Integrado: `iso()` en PR #152, commit `818ebce`, con cuatro pruebas focalizadas.
   - Dependencia resuelta: auditoría de frescura de fuentes integrada en PR #156. La siguiente extracción puede avanzar sin esperar otra auditoría general.
-  - Cierre: import explícito desde `actualizar.py`, pruebas para fecha válida/ausente/inválida y actualización del mapa de modularización.
+  - Estado: implementación en la rama `auto/dmy-flujo-agil-20261229`; pendiente de CI e integración. Retirar del backlog tras el merge.
 
 ### 2. Cartera: igualdad dimensional de paneles
 - [ ] **Completar la evidencia de ancho igual** entre Consolidado y Ponderación (tolerancia 1 px) en Global, Sector, Industria y Empresas, en 1280×680 y 1920×1080, incluyendo la transición anillo/mapa de áreas.
