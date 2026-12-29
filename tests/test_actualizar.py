@@ -6206,14 +6206,17 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertEqual(app.validar_vigencia_holdings("2026-12-17", "SPY · State Street"), 2)
             self.assertGreater(app.validar_vigencia_holdings("2026-12-10", "SPY · State Street"), 2)
 
-    def test_actualizacion_exige_capturas_oficiales_y_no_usa_cache_qqq(self):
+    def test_actualizacion_usa_cache_qqq_validado_si_falla_fuente(self):
         with open(app.__file__, encoding="utf-8") as archivo:
             source = archivo.read()
         self.assertNotIn("max_sesiones", source)
         self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}")', source)
         self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}")', source)
-        self.assertIn('if raw.get("qqq") is None:', source)
-        self.assertIn("No se publica el caché anterior", source)
+        self.assertIn('Q = resolver_qqq_actualizacion(raw, cache_previo)', source)
+        self.assertIn('def resolver_qqq_actualizacion(raw, cache_previo):', source)
+        self.assertIn('return qqq_desde_cache(', source)
+        self.assertIn("la consulta actual falló y se reintentará", source)
+        self.assertNotIn("No se publica el caché anterior", source)
         self.assertIn("SPY: rutas oficiales no disponibles o rechazadas:", source)
         self.assertIn("QQQ: fuentes oficiales no disponibles o rechazadas:", source)
         ruta_workflow = os.path.join(os.path.dirname(app.__file__), ".github", "workflows", "actualizar.yml")
@@ -6254,6 +6257,30 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertAlmostEqual(q["ef"], 0.2)
             self.assertAlmostEqual(q["desconocido"], 0.5)
             self.assertIn("fallo transitorio", q["respaldo_error"])
+
+    
+    def test_resolver_qqq_actualizacion_conserva_composicion_validada_si_falla_fuente(self):
+        cache = {"D": {"t": ["AAPL"]}}
+        esperado = {"fecha": "2026-12-08", "respaldo_error": "timeout"}
+        with patch.object(app, "qqq_desde_cache", return_value=esperado) as respaldo, \
+             patch.object(app, "proc_qqq") as procesar:
+            resultado = app.resolver_qqq_actualizacion(
+                {"qqq": None, "qqq_err": "timeout de Invesco"}, cache
+            )
+        self.assertIs(resultado, esperado)
+        respaldo.assert_called_once_with(cache, "timeout de Invesco")
+        procesar.assert_not_called()
+
+    def test_resolver_qqq_actualizacion_prioriza_composicion_actual(self):
+        captura = (["AAPL"], ["Apple Inc."], [100.0], 0.0)
+        esperado = {"fecha": "2026-12-25"}
+        with patch.object(app, "proc_qqq", return_value=esperado) as procesar, \
+             patch.object(app, "qqq_desde_cache") as respaldo:
+            resultado = app.resolver_qqq_actualizacion({"qqq": captura}, {})
+        self.assertIs(resultado, esperado)
+        procesar.assert_called_once_with(*captura)
+        respaldo.assert_not_called()
+
 
 
 
