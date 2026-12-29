@@ -3045,6 +3045,10 @@ def proc_qqq(df, fecha):
     precision_qqq = str(df.attrs.get("precision_qqq") or "")
     endpoint_qqq = str(df.attrs.get("endpoint_qqq") or "")
     errores_endpoint_qqq = tuple(str(x) for x in (df.attrs.get("errores_endpoint_qqq") or ()))
+    cortes_endpoint_qqq = tuple(
+        (str(nombre), str(corte))
+        for nombre, corte in (df.attrs.get("cortes_endpoint_qqq") or ())
+    )
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
@@ -3143,7 +3147,8 @@ def proc_qqq(df, fecha):
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
                 desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df),
                 fuente=fuente_qqq, precision=precision_qqq, endpoint=endpoint_qqq,
-                errores_endpoint=errores_endpoint_qqq)
+                errores_endpoint=errores_endpoint_qqq,
+                cortes_endpoint=cortes_endpoint_qqq)
 
 def proc_brk(htmls, cuerpo, balance=None):
     dfs = []
@@ -13797,6 +13802,7 @@ async def construir():
         fuentes=fuentes,
         qqq_respaldo_error=Q.get("respaldo_error") or None,
         qqq_endpoint_errores=(" | ".join(Q.get("errores_endpoint") or ())[:800] or None),
+        qqq_endpoint_cortes=list(Q.get("cortes_endpoint") or ()),
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
