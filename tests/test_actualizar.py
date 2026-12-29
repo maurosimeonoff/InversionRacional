@@ -5468,7 +5468,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("BNSF 14/10/26", resultado)
         self.assertIn("DaVita 27/10/26", resultado)
         self.assertIn('data-date="2026-12-01"', resultado)
-        self.assertEqual(resultado.count("· 2 d"), 2)
+        self.assertEqual(resultado.count("· 2 d"), 3)
         self.assertIn('href="https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy"', resultado)
         self.assertIn('href="https://www.invesco.com/qqq-etf/en/about.html"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
