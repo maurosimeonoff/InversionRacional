@@ -1412,10 +1412,22 @@ def hold_df(h):  # lista JSON de posiciones -> tabla estándar
     return out
 
 def _es_api_qqq(url):
-    p = urlparse(url); q = parse_qs(p.query)
-    return (p.scheme == "https" and p.hostname == "dng-api.invesco.com"
-            and p.path == "/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
-            and q.get("idType") == ["cusip"] and q.get("productType") == ["ETF"])
+    """Acepta endpoints DNG de cartera completa y rechaza el Top 10 inicial."""
+    p = urlparse(url)
+    q = parse_qs(p.query)
+    if (
+        p.scheme != "https"
+        or p.hostname != "dng-api.invesco.com"
+        or q.get("productType") != ["ETF"]
+        or "initial" in q.get("loadType", [])
+    ):
+        return False
+    base = "/cache/v1/accounts/en_US/shareclasses/"
+    if p.path == base + "QQQ/holdings/fund":
+        return q.get("idType") == ["ticker"] and q.get("interval") == ["daily"]
+    if p.path == base + "46090E103/holdings/fund":
+        return q.get("idType") == ["cusip"]
+    return False
 
 def _tabla_qqq_oficial(data):
     if not isinstance(data, dict) or not isinstance(data.get("holdings"), list):
@@ -1438,35 +1450,64 @@ def _tabla_qqq_oficial(data):
         raise RuntimeError("QQQ Invesco: hay posiciones sin símbolo, CUSIP ni nombre.")
     pesos, derivado = _completar_posicion_sin_tna(tabla, "QQQ Invesco", qqq=True)
     tabla["Weight"] = pesos
-    _validar_tabla_qqq_completa(tabla, "QQQ Invesco")
+    tolerancia_precision = max(0.0001, len(tabla) * 0.0000005)
+    _validar_tabla_qqq_completa(
+        tabla, "QQQ Invesco", tolerancia_redondeo=tolerancia_precision
+    )
     tabla.attrs["peso_sin_tna_derivado"] = float(derivado)
     return tabla, fecha
 
 def qqq_api():
-    """Consulta la API oficial con reintentos acotados y URL nueva en cada intento."""
-    base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
+    """Consulta primero el endpoint DNG diario de cartera completa y luego el respaldo CUSIP."""
+    base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+    endpoints = (
+        (
+            "Invesco DNG diario",
+            base + "QQQ/holdings/fund",
+            "idType=ticker&interval=daily&productType=ETF",
+            "dng_diario",
+        ),
+        (
+            "Invesco DNG CUSIP respaldo",
+            base + "46090E103/holdings/fund",
+            "idType=cusip&productType=ETF",
+            "dng_cusip",
+        ),
+    )
     errores = []
-    for intento, espera in enumerate((0, 1, 3), start=1):
-        if espera:
-            time.sleep(espera)
-        url = base + f"?idType=cusip&productType=ETF&_ir_refresh={time.time_ns()}"
-        try:
-            r = requests.get(
-                url,
-                headers={
-                    "User-Agent": UA_INVESCO, "Accept": "application/json",
-                    "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
-                },
-                timeout=30,
-            )
-            if r.status_code != 200:
-                raise RuntimeError(f"HTTP {r.status_code}")
-            if not _es_api_qqq(r.url):
-                raise RuntimeError(f"redirección fuera de holdings/fund: {r.url}")
-            return _tabla_qqq_oficial(r.json())
-        except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
-            errores.append(f"intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
-    raise RuntimeError("API oficial de Invesco: 3 intentos sin una tabla completa. " + " | ".join(errores))
+    for nombre, endpoint, parametros, identificador in endpoints:
+        for intento, espera in enumerate((0, 2), start=1):
+            if espera:
+                time.sleep(espera)
+            url = endpoint + f"?{parametros}&_ir_refresh={time.time_ns()}"
+            try:
+                r = requests.get(
+                    url,
+                    headers={
+                        "User-Agent": UA_INVESCO, "Accept": "application/json",
+                        "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache",
+                    },
+                    timeout=30,
+                )
+                if r.status_code != 200:
+                    raise RuntimeError(f"HTTP {r.status_code}")
+                if not _es_api_qqq(r.url):
+                    raise RuntimeError(f"redirección fuera del endpoint DNG completo: {r.url}")
+                tabla, fecha = _tabla_qqq_oficial(r.json())
+                tabla.attrs["endpoint_qqq"] = identificador
+                tabla.attrs["fuente_qqq"] = nombre
+                tabla.attrs["precision_qqq"] = "percentageOfTotalNetAssets"
+                print(
+                    f"QQQ: {nombre} validado; {len(tabla)} posiciones, "
+                    f"effectiveDate={fecha}, suma={float(tabla['Weight'].sum()):.6f}%."
+                )
+                return tabla, fecha
+            except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
+                errores.append(f"{nombre}, intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
+    raise RuntimeError(
+        "API oficial de Invesco: endpoint DNG diario y respaldo CUSIP no disponibles. "
+        + " | ".join(errores)
+    )
 
 def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     u = "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=QQQ"
@@ -1613,8 +1654,8 @@ def qqq_selenium():  # último respaldo: navegador real y lectura de All Holding
 
 
 async def qqq_total(nav, loop):
-    # API, landing/All Holdings y CSV se consultan en paralelo. La fecha
-    # que manda siempre es la visible en Invesco, nunca effectiveDate aislada.
+    # DNG diario es la fuente primaria. effectiveDate es dinámica: se usa tal como
+    # la publica Invesco, sin fijarla al día calendario ni anticipar el próximo cierre.
     tareas = (
         ("API oficial directa", loop.run_in_executor(None, qqq_api)),
         ("All Holdings · web oficial", qqq_web(nav)),
@@ -1638,6 +1679,34 @@ async def qqq_total(nav, loop):
 
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
+
+    api_diaria = next(
+        (
+            x for x in validos
+            if x[2] == "API oficial directa"
+            and getattr(x[1], "attrs", {}).get("endpoint_qqq") == "dng_diario"
+        ),
+        None,
+    )
+    if api_diaria:
+        fecha_api, tabla_api, _ = api_diaria
+        fecha_web = next(
+            (x[0] for x in validos if x[2] == "All Holdings · web oficial"),
+            max(fechas_web) if fechas_web else None,
+        )
+        if fecha_web and fecha_web != fecha_api:
+            errores.append(
+                f"All Holdings visible al {fecha_web}; el endpoint DNG diario informa "
+                f"effectiveDate={fecha_api}. Se prioriza la fecha efectiva del endpoint oficial completo."
+            )
+        tabla_api.attrs["fecha_efectiva_qqq"] = fecha_api
+        print(
+            f"QQQ: se selecciona Invesco DNG diario, {len(tabla_api)} posiciones, "
+            f"effectiveDate={fecha_api}; pesos originales con precisión completa."
+        )
+        if errores:
+            print("QQQ: observaciones de fuentes secundarias: " + " | ".join(errores))
+        return tabla_api, fecha_api
 
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
@@ -2930,6 +2999,9 @@ def proc_qqq(df, fecha):
     if not requeridas.issubset(df.columns): raise RuntimeError(f"QQQ: faltan columnas de posiciones: {sorted(requeridas - set(df.columns))}.")
     df = df.copy()
     peso_sin_tna_fuente = float(df.attrs.get("peso_sin_tna_derivado", 0.0))
+    fuente_qqq = str(df.attrs.get("fuente_qqq") or "")
+    precision_qqq = str(df.attrs.get("precision_qqq") or "")
+    endpoint_qqq = str(df.attrs.get("endpoint_qqq") or "")
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
@@ -3026,7 +3098,8 @@ def proc_qqq(df, fecha):
             f"Tipos={tipos}; muestra={muestra}"
         )
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
-                desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df))
+                desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df),
+                fuente=fuente_qqq, precision=precision_qqq, endpoint=endpoint_qqq)
 
 def proc_brk(htmls, cuerpo, balance=None):
     dfs = []
@@ -13437,7 +13510,7 @@ def qqq_desde_cache(payload, error=""):
     if m_desconocido:
         desconocido = max(desconocido, float(m_desconocido.group(1)))
     peso_sin_tna = float(m_sin_tna.group(1)) if m_sin_tna else 0.0
-    detalle = str(error or "fallo transitorio de Invesco")
+    detalle = re.sub(r"\s+", " ", str(error or "fallo transitorio de Invesco")).strip()[:800]
     print(f"QQQ: se conserva la última captura oficial validada al {fecha}; la consulta actual falló y se reintentará.")
     return dict(
         w=w, n=n, ef=efectivo, bruto=bruto, desconocido=desconocido,
@@ -13650,6 +13723,9 @@ async def construir():
         "spy_web_efectiva": S.get("pagina_efectiva"),
         "spy_nav_efectiva": S.get("nav_fecha"),
         "qqq_efectiva": Q.get("fecha"),
+        "qqq_fuente": Q.get("fuente") or "respaldo de última captura validada",
+        "qqq_precision": Q.get("precision") or "caché publicado",
+        "qqq_posiciones": Q.get("lineas"),
         "brk_13f": B.get("f13"),
         "brk_13f_presentacion": B.get("f13p"),
         "brk_acciones_publicadas": B["control_capitalizacion"].get("fecha_acciones"),
