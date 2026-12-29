@@ -758,7 +758,10 @@ def _ticker_desde_cusip(cusip, nombre="", ticker=""):
         return str(ticker or "").strip().upper()
     nombre_clave = _clave_empresa_qqq(nombre, sufijos_legales=True)
     nombre_clave = nombre_clave.replace("alphabetinc", "alphabet", 1)
-    if nombre and nombre_clave != CUSIP_EMPRESA[clave]:
+    # Invesco DNG a veces informa solo el emisor ("Alphabet Inc") aun cuando
+    # CUSIP y ticker sí identifican la clase. Se acepta ese nombre genérico,
+    # pero nunca una clase explícita distinta ni otro emisor.
+    if nombre and nombre_clave not in ("alphabet", CUSIP_EMPRESA[clave]):
         raise RuntimeError(
             f"QQQ: CUSIP {clave} incompatible con la denominación oficial {nombre!r}."
         )
@@ -1497,6 +1500,13 @@ def qqq_api():
                 tabla.attrs["endpoint_qqq"] = identificador
                 tabla.attrs["fuente_qqq"] = nombre
                 tabla.attrs["precision_qqq"] = "percentageOfTotalNetAssets"
+                tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
+                if errores and identificador == "dng_cusip":
+                    detalle = " | ".join(errores)
+                    print(
+                        "QQQ: endpoint DNG diario no disponible; se usa el respaldo CUSIP. "
+                        f"Detalle: {detalle}"
+                    )
                 print(
                     f"QQQ: {nombre} validado; {len(tabla)} posiciones, "
                     f"effectiveDate={fecha}, suma={float(tabla['Weight'].sum()):.6f}%."
@@ -1680,30 +1690,35 @@ async def qqq_total(nav, loop):
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
 
-    api_diaria = next(
+    api_dng = next(
         (
             x for x in validos
             if x[2] == "API oficial directa"
-            and getattr(x[1], "attrs", {}).get("endpoint_qqq") == "dng_diario"
+            and getattr(x[1], "attrs", {}).get("endpoint_qqq") in ("dng_diario", "dng_cusip")
         ),
         None,
     )
-    if api_diaria:
-        fecha_api, tabla_api, _ = api_diaria
+    if api_dng:
+        fecha_api, tabla_api, _ = api_dng
+        endpoint_qqq = tabla_api.attrs.get("endpoint_qqq")
+        fuente_dng = tabla_api.attrs.get("fuente_qqq") or "Invesco DNG"
         fecha_web = next(
             (x[0] for x in validos if x[2] == "All Holdings · web oficial"),
             max(fechas_web) if fechas_web else None,
         )
         if fecha_web and fecha_web != fecha_api:
             errores.append(
-                f"All Holdings visible al {fecha_web}; el endpoint DNG diario informa "
-                f"effectiveDate={fecha_api}. Se prioriza la fecha efectiva del endpoint oficial completo."
+                f"All Holdings visible al {fecha_web}; {fuente_dng} informa "
+                f"effectiveDate={fecha_api}. Se prioriza la fecha efectiva del endpoint DNG oficial."
             )
         tabla_api.attrs["fecha_efectiva_qqq"] = fecha_api
         print(
-            f"QQQ: se selecciona Invesco DNG diario, {len(tabla_api)} posiciones, "
+            f"QQQ: se selecciona {fuente_dng}, {len(tabla_api)} posiciones, "
             f"effectiveDate={fecha_api}; pesos originales con precisión completa."
         )
+        observaciones_api = tabla_api.attrs.get("errores_endpoint_qqq") or ()
+        if observaciones_api:
+            print("QQQ: diagnóstico del endpoint diario: " + " | ".join(observaciones_api))
         if errores:
             print("QQQ: observaciones de fuentes secundarias: " + " | ".join(errores))
         return tabla_api, fecha_api
@@ -3002,6 +3017,7 @@ def proc_qqq(df, fecha):
     fuente_qqq = str(df.attrs.get("fuente_qqq") or "")
     precision_qqq = str(df.attrs.get("precision_qqq") or "")
     endpoint_qqq = str(df.attrs.get("endpoint_qqq") or "")
+    errores_endpoint_qqq = tuple(str(x) for x in (df.attrs.get("errores_endpoint_qqq") or ()))
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
@@ -3099,7 +3115,8 @@ def proc_qqq(df, fecha):
         )
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
                 desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df),
-                fuente=fuente_qqq, precision=precision_qqq, endpoint=endpoint_qqq)
+                fuente=fuente_qqq, precision=precision_qqq, endpoint=endpoint_qqq,
+                errores_endpoint=errores_endpoint_qqq)
 
 def proc_brk(htmls, cuerpo, balance=None):
     dfs = []
@@ -13752,6 +13769,7 @@ async def construir():
         capturado_en=captura.isoformat(timespec="seconds"),
         fuentes=fuentes,
         qqq_respaldo_error=Q.get("respaldo_error") or None,
+        qqq_endpoint_errores=(" | ".join(Q.get("errores_endpoint") or ())[:800] or None),
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
