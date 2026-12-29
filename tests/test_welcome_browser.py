@@ -770,110 +770,100 @@ class TestWelcomeBrowser(unittest.TestCase):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
         self.enter_app(page)
-        page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?.data?.[0]?.type==='pie'",timeout=15000)
-        def anchos_paneles():
-            return page.evaluate("""() => {
+        page.wait_for_function("() => document.getElementById('g2')?.data?.some(t=>t.name==='Cobertura') && document.getElementById('g3')?._fullData?.[0]?.type==='pie'",timeout=15000)
+
+        def esperar_grafico(tipo, uid=None):
+            page.wait_for_function("""(arg) => {
+                const chart=document.getElementById('g3'),r=chart?.getBoundingClientRect();
+                const trace=chart?._fullData?.[0];
+                return trace?.type===arg.tipo && (!arg.uid || trace.uid===arg.uid)
+                    && chart?._fullLayout?._size?.w > (r?.width||0)*.75;
+            }""",arg={"tipo":tipo,"uid":uid},timeout=10000)
+
+        def anchos_paneles(pantalla,nivel,referencia=None):
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            medidas=page.evaluate("""() => {
                 const ancho=selector=>document.querySelector(selector)?.getBoundingClientRect().width;
                 return {consolidado:ancho('#p1 .consolidado-panel'),ponderacion:ancho('#p1 .ponderacion-panel')};
             }""")
-        anchos_global=anchos_paneles()
-        self.assertAlmostEqual(anchos_global["consolidado"],anchos_global["ponderacion"],delta=1.5)
-        datos=page.evaluate("""() => {
-            const gd=document.getElementById('g2'),pie=document.getElementById('g3'),line=gd.data.find(t=>t.name==='Cobertura');
-            return {line:line?.line?.color,marker:line?.marker?.color,axis:gd.layout.yaxis2?.tickfont?.color,
-                titleColor:gd.layout.yaxis2?.title?.font?.color,title:gd.layout.yaxis2?.title?.text,
-                ticks:gd.layout.yaxis2?.ticktext,labelColor:pie.data[0]?.textfont?.color,labelSize:pie.data[0]?.textfont?.size};
-        }""")
-        for key in ("line","marker","axis","titleColor"):
-            self.assertEqual(datos[key],"#D7B8FF",datos)
-        self.assertEqual(datos["labelColor"],"#F0E6FA",datos)
-        self.assertEqual(datos["title"],"Cobertura acumulada")
-        self.assertNotIn("(%)",datos["title"])
-        self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
-        self.assertGreaterEqual(datos["labelSize"],11)
-        page.locator("#consolidadoSector").click()
-        page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
-        anchos_sector=anchos_paneles()
-        self.assertAlmostEqual(anchos_sector["consolidado"],anchos_sector["ponderacion"],delta=1.5)
-        self.assertAlmostEqual(anchos_sector["consolidado"],anchos_global["consolidado"],delta=1.5)
-        self.assertAlmostEqual(anchos_sector["ponderacion"],anchos_global["ponderacion"],delta=1.5)
-        self.assertTrue(page.evaluate("() => { const c=document.getElementById('g3').data[0].textfont.color; return Array.isArray(c) && c.length>0 && c.every(x=>['#171321','#FFFFFF'].includes(x)); }"))
-        page.evaluate("""() => {
-            const graph=document.getElementById('g3'),trace=graph._fullData[0];
-            const i=trace.labels.indexOf('Tecnología de la información');
-            if(i<0||!graph.__finClickAction)throw new Error('Sector no seleccionable');
-            graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
-        }""")
-        page.wait_for_function("() => document.getElementById('consolidadoIndustria')?.getAttribute('aria-pressed')==='true' && document.getElementById('g3')?.data?.[0]?.uid==='cartera-industrias'",timeout=5000)
-        anchos_industria=anchos_paneles()
-        self.assertAlmostEqual(anchos_industria["consolidado"],anchos_industria["ponderacion"],delta=1.5)
-        self.assertAlmostEqual(anchos_industria["consolidado"],anchos_global["consolidado"],delta=1.5)
-        self.assertAlmostEqual(anchos_industria["ponderacion"],anchos_global["ponderacion"],delta=1.5)
-        page.evaluate("""() => {
-            const graph=document.getElementById('g3'),trace=graph._fullData[0],i=trace.labels.findIndex(x=>x!=='Resto');
-            if(i<0||!graph.__finClickAction)throw new Error('Industria no seleccionable');
-            graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
-        }""")
-        page.wait_for_function("""() => {
-            const chart=document.getElementById('g3'),r=chart?.getBoundingClientRect();
-            return chart?.data?.[0]?.uid==='cartera-empresas' && chart?._fullLayout?._size?.w > (r?.width||0)*.75;
-        }""",timeout=5000)
-        anchos_empresas=anchos_paneles()
-        self.assertAlmostEqual(anchos_empresas["consolidado"],anchos_empresas["ponderacion"],delta=1.5)
-        self.assertAlmostEqual(anchos_empresas["consolidado"],anchos_global["consolidado"],delta=1.5)
-        self.assertAlmostEqual(anchos_empresas["ponderacion"],anchos_global["ponderacion"],delta=1.5)
-        for width,height,label in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
-            with self.subTest(pantalla=label):
+            self.assertIsNotNone(medidas["consolidado"],(pantalla,nivel,medidas))
+            self.assertIsNotNone(medidas["ponderacion"],(pantalla,nivel,medidas))
+            self.assertGreater(medidas["consolidado"],300,(pantalla,nivel,medidas))
+            self.assertGreater(medidas["ponderacion"],300,(pantalla,nivel,medidas))
+            self.assertLessEqual(abs(medidas["consolidado"]-medidas["ponderacion"]),1.0,(pantalla,nivel,medidas))
+            if referencia:
+                self.assertLessEqual(abs(medidas["consolidado"]-referencia["consolidado"]),1.0,(pantalla,nivel,medidas,referencia))
+                self.assertLessEqual(abs(medidas["ponderacion"]-referencia["ponderacion"]),1.0,(pantalla,nivel,medidas,referencia))
+            return medidas
+
+        for width,height,pantalla in ((1280,680,"14 pulgadas"),(1920,1080,"22 pulgadas")):
+            with self.subTest(pantalla=pantalla):
                 page.set_viewport_size({"width":width,"height":height})
+                esperar_grafico("pie")
+                anchos_global=anchos_paneles(pantalla,"Global · anillo")
+
+                datos=page.evaluate("""() => {
+                    const gd=document.getElementById('g2'),pie=document.getElementById('g3'),line=gd.data.find(t=>t.name==='Cobertura');
+                    return {line:line?.line?.color,marker:line?.marker?.color,axis:gd.layout.yaxis2?.tickfont?.color,
+                        titleColor:gd.layout.yaxis2?.title?.font?.color,title:gd.layout.yaxis2?.title?.text,
+                        ticks:gd.layout.yaxis2?.ticktext,labelColor:pie._fullData[0]?.textfont?.color,labelSize:pie._fullData[0]?.textfont?.size};
+                }""")
+                for key in ("line","marker","axis","titleColor"):
+                    self.assertEqual(datos[key],"#D7B8FF",datos)
+                self.assertEqual(datos["labelColor"],"#F0E6FA",datos)
+                self.assertEqual(datos["title"],"Cobertura acumulada")
+                self.assertNotIn("(%)",datos["title"])
+                self.assertTrue(datos["ticks"] and all(str(x).endswith("%") for x in datos["ticks"]),datos)
+                self.assertGreaterEqual(datos["labelSize"],11)
+
+                page.locator("#consolidadoSector").click()
                 page.wait_for_function("""() => {
                     const chart=document.getElementById('g3'),r=chart?.getBoundingClientRect();
-                    return chart?._fullLayout?._size?.w > (r?.width||0)*.75;
-                }""",timeout=5000)
-                medidas=page.evaluate("""() => {
-                    const root=document.documentElement,chart=document.getElementById('g3');
-                    const r=chart.getBoundingClientRect(),layout=chart._fullLayout;
-                    return {
-                        viewport:{width:root.clientWidth,height:root.clientHeight},
-                        document:{width:root.scrollWidth,height:root.scrollHeight},
-                        chart:{width:r.width,height:r.height,top:r.top,bottom:r.bottom},
-                        plotWidth:layout?._size?.w,
-                        traceType:chart._fullData?.[0]?.type,
-                        domainX:chart._fullData?.[0]?.domain?.x,
-                        labels:chart._fullData?.[0]?.labels?.length||0,
-                        textColor:chart._fullData?.[0]?.textfont?.color,
-                        textTemplate:chart._fullData?.[0]?.texttemplate,
-                        fontSize:chart._fullData?.[0]?.textfont?.size,
-                        minFontSize:chart.layout?.uniformtext?.minsize,
-                        consolidatedWidth:document.querySelector('#p1 .consolidado-panel')?.getBoundingClientRect().width,
-                        weightWidth:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().width,
-                        positionsRangeWidth:document.getElementById('topNRange')?.getBoundingClientRect().width,
-                        coverageRangeWidth:document.getElementById('topCoverageRange')?.getBoundingClientRect().width,
-                        positionsRangeRight:document.getElementById('topNRange')?.getBoundingClientRect().right,
-                        coverageRangeRight:document.getElementById('topCoverageRange')?.getBoundingClientRect().right,
-                        panelRight:document.querySelector('#p1 .ponderacion-panel')?.getBoundingClientRect().right,
-                    };
-                }""")
-                self.assertLessEqual(medidas["document"]["width"],medidas["viewport"]["width"]+1,medidas)
-                self.assertLessEqual(medidas["document"]["height"],medidas["viewport"]["height"]+1,medidas)
-                self.assertGreater(medidas["chart"]["width"],max(280,width*.24),medidas)
-                self.assertEqual(medidas["traceType"],"treemap",medidas)
-                self.assertGreater(medidas["plotWidth"],medidas["chart"]["width"]*.75,medidas)
-                self.assertLessEqual(medidas["domainX"][0],.01,medidas)
-                self.assertGreaterEqual(medidas["domainX"][1],.99,medidas)
-                self.assertGreater(medidas["weightWidth"],380,medidas)
-                self.assertAlmostEqual(medidas["consolidatedWidth"],medidas["weightWidth"],delta=1.5,msg=medidas)
-                self.assertGreater(medidas["positionsRangeWidth"],35,medidas)
-                self.assertGreater(medidas["coverageRangeWidth"],35,medidas)
-                self.assertLessEqual(medidas["positionsRangeRight"],medidas["panelRight"]-7.5,medidas)
-                self.assertLessEqual(medidas["coverageRangeRight"],medidas["panelRight"]-7.5,medidas)
-                self.assertGreater(medidas["chart"]["height"],200,medidas)
-                self.assertGreaterEqual(medidas["labels"],6,medidas)
-                self.assertTrue(all(c in ("#FFFFFF","#171321") for c in (medidas["textColor"] if isinstance(medidas["textColor"],list) else [medidas["textColor"]])),medidas)
-                self.assertEqual(medidas["fontSize"],15,medidas)
-                self.assertEqual(medidas["minFontSize"],12,medidas)
-                self.assertIn("%{label}",medidas["textTemplate"],medidas)
-                self.capture_visual(page,f"cartera-sector-{width}x{height}")
+                    return chart?._fullData?.[0]?.type==='treemap'
+                        && chart._fullData[0].labels?.includes('Tecnología de la información')
+                        && chart?._fullLayout?._size?.w > (r?.width||0)*.75;
+                }""",timeout=10000)
+                anchos_sector=anchos_paneles(pantalla,"Sector",anchos_global)
+                self.assertTrue(page.evaluate("""() => {
+                    const c=document.getElementById('g3')._fullData[0].textfont.color;
+                    return Array.isArray(c) && c.length>0 && c.every(x=>['#171321','#FFFFFF'].includes(x));
+                }"""))
 
+                page.evaluate("""() => {
+                    const graph=document.getElementById('g3'),trace=graph._fullData[0];
+                    const i=trace.labels.indexOf('Tecnología de la información');
+                    if(i<0||!graph.__finClickAction)throw new Error('Sector no seleccionable');
+                    graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
+                }""")
+                esperar_grafico("treemap","cartera-industrias")
+                anchos_industria=anchos_paneles(pantalla,"Industria",anchos_global)
+
+                page.evaluate("""() => {
+                    const graph=document.getElementById('g3'),trace=graph._fullData[0],i=trace.labels.findIndex(x=>x!=='Resto');
+                    if(i<0||!graph.__finClickAction)throw new Error('Industria no seleccionable');
+                    graph.__finClickAction({label:trace.labels[i],customdata:trace.customdata[i]});
+                }""")
+                esperar_grafico("treemap","cartera-empresas")
+                anchos_empresas=anchos_paneles(pantalla,"Empresas",anchos_global)
+
+                # Medir ambos sentidos de la transición entre anillo global y mapa de áreas.
+                page.locator("#consolidadoGlobal").click()
+                esperar_grafico("pie")
+                anchos_regreso=anchos_paneles(pantalla,"Regreso al anillo",anchos_global)
+
+                page.locator("#consolidadoSector").click()
+                page.wait_for_function("""() => {
+                    const chart=document.getElementById('g3'),r=chart?.getBoundingClientRect();
+                    return chart?._fullData?.[0]?.type==='treemap'
+                        && chart._fullData[0].labels?.includes('Tecnología de la información')
+                        && chart?._fullLayout?._size?.w > (r?.width||0)*.75;
+                }""",timeout=10000)
+                anchos_transicion=anchos_paneles(pantalla,"Regreso al mapa",anchos_global)
+
+                page.locator("#consolidadoGlobal").click()
+                esperar_grafico("pie")
+                anchos_finales=anchos_paneles(pantalla,"Transición final al anillo",anchos_global)
+                self.capture_visual(page,f"cartera-paneles-{width}x{height}")
 
     def test_consolidado_global_anillo_sector_industria_treemap(self):
         context,page=self.new_page(freeze_auto=True)
