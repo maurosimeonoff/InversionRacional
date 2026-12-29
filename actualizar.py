@@ -7038,10 +7038,9 @@ function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
-      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'; Yahoo: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (cierre completo NYSE).</li>'+
-      '<li>BRK: 13F '+ayudaFecha('BRK · acciones')+' (CNBC; fecha de corte, presentación y valuación); acciones A/B '+ayudaFecha('BRK · acciones A/B')+' (10-Q); Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto/neto '+ayudaFecha('BRK · efectivo bruto')+' / '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
-      '<li>13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+'. Clasificación sectorial e industrial: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+', State Street y Yahoo Finance.</li>'+
-      '</ul><p>Consulta: '+consulta+' (Buenos Aires). Cada fuente conserva su fecha efectiva; calendario NYSE con feriados y cierres anticipados.</p>';
+      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'; Yahoo: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (último cierre completo NYSE).</li>'+
+      '<li>BRK: 13F/valuación '+ayudaFecha('BRK · acciones')+' · '+ayudaLinkFuente('BRK · acciones','https://www.cnbc.com/berkshire-hathaway-portfolio/','CNBC')+'; acciones A/B '+ayudaFecha('BRK · acciones A/B')+' (10-Q); Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto/neto '+ayudaFecha('BRK · efectivo bruto')+' / '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'; SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla 13F')+'; '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','informes oficiales')+'.</li>'+
+      '</ul><p>Sector/industria: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+', State Street y Yahoo Finance. Consulta: '+consulta+' (Buenos Aires). Fechas efectivas independientes; calendario NYSE con feriados y cierres anticipados.</p>';
   }
   if(n===2){
     return '<ul>'+
@@ -13576,6 +13575,7 @@ def actualizar_fechas_fuentes_desde_cache(payload):
     payload["fechas"] = "".join(
         etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz
     )
+    return fecha_yahoo
 
 
 def construir_desde_cache():
