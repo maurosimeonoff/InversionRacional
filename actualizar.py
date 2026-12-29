@@ -63,6 +63,9 @@ except ImportError: HTML = display = clear_output = None   # fuera de Jupyter no
 # ---------- constantes y utilidades ----------
 UNIF = {"GOOGL": "GOOG", "GOOG": "GOOG", "FOXA": "FOX", "FOX": "FOX", "NWSA": "NWS", "NWS": "NWS",
         "BRKB": "BRK", "BRKA": "BRK", "BRK.B": "BRK", "BRK.A": "BRK"}
+# CUSIP oficiales de las dos clases de Alphabet; ambas se consolidan luego en GOOG.
+CUSIP_TICKER = {"02079K305": "GOOGL", "02079K107": "GOOG"}
+CUSIP_EMPRESA = {"02079K305": "alphabetclassa", "02079K107": "alphabetclassc"}
 EFEC = {"CASH_USD", "CASH", "USD", "CASH_GLOBAL"}
 TOL_FUENTE = 1.0
 TOL_TOTAL_BRK = 1.0
@@ -743,6 +746,32 @@ def _clave_empresa_qqq(valor, sufijos_legales=False):
     return clave
 
 
+def _normalizar_cusip(valor):
+    if valor is None or pd.isna(valor):
+        return ""
+    return re.sub(r"[^0-9A-Z]", "", str(valor).upper())
+
+
+def _ticker_desde_cusip(cusip, nombre="", ticker=""):
+    """Identifica Alphabet por CUSIP y valida clase/nombre antes de consolidar."""
+    clave = _normalizar_cusip(cusip)
+    esperado = CUSIP_TICKER.get(clave)
+    if not esperado:
+        return str(ticker or "").strip().upper()
+    nombre_clave = _clave_empresa_qqq(nombre, sufijos_legales=True)
+    nombre_clave = nombre_clave.replace("alphabetinc", "alphabet", 1)
+    if nombre and nombre_clave != CUSIP_EMPRESA[clave]:
+        raise RuntimeError(
+            f"QQQ: CUSIP {clave} incompatible con la denominación oficial {nombre!r}."
+        )
+    ticker_actual = str(ticker or "").strip().upper()
+    if ticker_actual and ticker_actual != esperado:
+        raise RuntimeError(
+            f"QQQ: CUSIP {clave} corresponde a {esperado}, no a {ticker_actual}."
+        )
+    return esperado
+
+
 def _tipo_especial_qqq_por_nombre(nombre, tipo=""):
     """Clasifica rótulos oficiales de efectivo y derivados sin fijar el mes contractual."""
     clave = _clave_empresa_qqq(nombre)
@@ -787,12 +816,19 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         for columna in ("Ticker", "Empresa", "Tipo"):
             tabla[columna] = tabla[columna].fillna("").astype(str).str.strip()
     api["Ticker"] = api["Ticker"].str.upper()
+    for tabla in (api, visible):
+        if "CUSIP" not in tabla.columns:
+            tabla["CUSIP"] = ""
+        tabla["CUSIP"] = tabla["CUSIP"].map(_normalizar_cusip)
 
-    por_ticker, por_nombre, por_nombre_legal = {}, {}, {}
+    por_ticker, por_nombre, por_nombre_legal, por_cusip = {}, {}, {}, {}
     for indice, fila in api.iterrows():
         ticker, nombre = fila["Ticker"], fila["Empresa"]
+        cusip = _normalizar_cusip(fila.get("CUSIP", ""))
         if ticker:
             por_ticker.setdefault(ticker, []).append(indice)
+        if cusip:
+            por_cusip.setdefault(cusip, []).append(indice)
         if nombre:
             por_nombre.setdefault(_clave_empresa_qqq(nombre), []).append(indice)
             por_nombre_legal.setdefault(
@@ -817,7 +853,12 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             fila["Ticker"], fila["Tipo"], fila["Empresa"]
         )
         clave = _clave_empresa_qqq(nombre)
-        if ticker_visible:
+        cusip_visible = _normalizar_cusip(fila.get("CUSIP", ""))
+        if cusip_visible and por_cusip:
+            # Si ambas fuentes informan CUSIP, es el identificador primario:
+            # no se acepta una coincidencia por nombre ante un CUSIP discordante.
+            candidatos = por_cusip.get(cusip_visible, [])
+        elif ticker_visible:
             candidatos = por_ticker.get(ticker_visible.upper(), [])
         else:
             candidatos = por_nombre.get(clave, []) if clave else []
@@ -861,6 +902,12 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         ticker_api, tipo_api, nombre_api = (
             origen["Ticker"], origen["Tipo"], origen["Empresa"]
         )
+        cusip_api = _normalizar_cusip(origen.get("CUSIP", ""))
+        if cusip_visible and cusip_api and cusip_visible != cusip_api:
+            faltantes.append(
+                f"{nombre}: CUSIP visible {cusip_visible} ≠ API {cusip_api}"
+            )
+            continue
         if nombre and nombre_api:
             coincide = _clave_empresa_qqq(nombre) == _clave_empresa_qqq(nombre_api)
             if not coincide:
@@ -905,11 +952,15 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             continue
 
         if not ticker_visible:
-            salida.at[indice, "Ticker"] = ticker_api
+            salida.at[indice, "Ticker"] = _ticker_desde_cusip(
+                cusip_api or cusip_visible, nombre_api or nombre, ticker_api
+            )
         if not tipo_visible:
             salida.at[indice, "Tipo"] = tipo_api
         # El vencimiento permite conciliar cada contra-futuro negativo con
         # exactamente un futuro positivo del mismo contrato.
+        if cusip_api and not salida.at[indice, "CUSIP"]:
+            salida.at[indice, "CUSIP"] = cusip_api
         if "Vencimiento" in api.columns:
             if "Vencimiento" not in salida.columns:
                 salida["Vencimiento"] = ""
@@ -1296,12 +1347,20 @@ async def subs_web(nav):
 LANDINGS = ("https://www.invesco.com/qqq-etf/en/about.html",)
 
 def hold_df(h):  # lista JSON de posiciones -> tabla estándar
-    df = pd.json_normalize(h); ct, cp, cn, cy = col(df, KT), col(df, KP), col(df, KN), col(df, KY)
-    if not (ct and cp):
-        faltan = [nombre for presente, nombre in ((ct, "símbolo"), (cp, "peso")) if not presente]
+    df = pd.json_normalize(h)
+    ct, cp, cn, cy, cc = col(df, KT), col(df, KP), col(df, KN), col(df, KY), col(df, ["cusip"])
+    if not (cp and (ct or cc)):
+        faltan = [nombre for presente, nombre in ((ct or cc, "símbolo o CUSIP"), (cp, "peso")) if not presente]
         detalle = " y ".join(faltan)
         raise RuntimeError(f"JSON sin columna de {detalle}: {list(df.columns)}")
-    out = pd.DataFrame({"Ticker": df[ct], "Empresa": df[cn] if cn else "", "Tipo": df[cy] if cy else "", "Weight": df[cp]})
+    out = pd.DataFrame({
+        "Ticker": df[ct] if ct else "",
+        "Empresa": df[cn] if cn else "",
+        "Tipo": df[cy] if cy else "",
+        "Weight": df[cp],
+    })
+    if cc:
+        out["CUSIP"] = df[cc].map(_normalizar_cusip)
     cv, ce = col(df, ["marketvaluebase", "marketvalue"]), col(df, ["contractexpirydate"])
     if cv: out["Valor mercado"] = df[cv]
     if ce: out["Vencimiento"] = df[ce]
@@ -1329,8 +1388,9 @@ def _tabla_qqq_oficial(data):
     tabla["Ticker"] = tabla["Ticker"].fillna("").astype(str).str.strip()
     tabla["Empresa"] = tabla["Empresa"].fillna("").astype(str).str.strip()
     tabla["Tipo"] = tabla["Tipo"].fillna("").astype(str).str.strip()
-    if (tabla["Ticker"].eq("") & tabla["Empresa"].eq("")).any():
-        raise RuntimeError("QQQ Invesco: hay posiciones sin símbolo ni nombre.")
+    cusip_vacio = tabla["CUSIP"].eq("") if "CUSIP" in tabla.columns else True
+    if (tabla["Ticker"].eq("") & tabla["Empresa"].eq("") & cusip_vacio).any():
+        raise RuntimeError("QQQ Invesco: hay posiciones sin símbolo, CUSIP ni nombre.")
     pesos, derivado = _completar_posicion_sin_tna(tabla, "QQQ Invesco", qqq=True)
     tabla["Weight"] = pesos
     _validar_tabla_qqq_completa(tabla, "QQQ Invesco")
@@ -1382,12 +1442,13 @@ def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
                 raise RuntimeError(f"HTTP {r.status_code} ({len(r.content)} bytes)")
             if not re.match(r"^https?://www\.invesco\.com/.*/holdings/", r.url, re.I):
                 raise RuntimeError(f"El CSV de Invesco redirigió fuera del endpoint de posiciones: {r.url}")
-            df = pd.read_csv(io.StringIO(r.text)); ct, cp, cn, cf = col(df, ["holdingticker"] + KT), col(df, KP), col(df, ["name"] + KN), col(df, ["date", "asofdate"])
+            df = pd.read_csv(io.StringIO(r.text)); ct, cp, cn, cf, cc = col(df, ["holdingticker"] + KT), col(df, KP), col(df, ["name"] + KN), col(df, ["date", "asofdate"]), col(df, ["cusip"])
             cy, cv, ce = col(df, KY), col(df, ["marketvaluebase", "marketvalue"]), col(df, ["contractexpirydate"])
-            if not (ct and cp and (cn or cy)): raise RuntimeError("CSV oficial de Invesco sin columnas de símbolo, peso e identificación del instrumento")
-            tk = df[ct].fillna("").astype(str).str.strip()
+            if not (cp and (ct or cc) and (cn or cy)): raise RuntimeError("CSV oficial de Invesco sin columnas de símbolo/CUSIP, peso e identificación del instrumento")
+            tk = df[ct].fillna("").astype(str).str.strip() if ct else ""
             out = pd.DataFrame({"Ticker": tk, "Empresa": df[cn].fillna("").astype(str) if cn else "",
                                 "Tipo": df[cy].fillna("").astype(str) if cy else "", "Weight": df[cp]})
+            if cc: out["CUSIP"] = df[cc].map(_normalizar_cusip)
             if cv: out["Valor mercado"] = df[cv]
             if ce: out["Vencimiento"] = df[ce]
             out = out[out[["Ticker", "Empresa", "Tipo", "Weight"]].astype(str).apply(lambda row: any(v.strip() for v in row), axis=1)].copy()
@@ -2827,8 +2888,19 @@ def proc_qqq(df, fecha):
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
+    if "CUSIP" in df.columns:
+        df["CUSIP"] = df["CUSIP"].map(_normalizar_cusip)
+        for indice, fila in df.iterrows():
+            cusip = fila["CUSIP"]
+            if cusip in CUSIP_TICKER:
+                df.at[indice, "Ticker"] = _ticker_desde_cusip(
+                    cusip, fila["Empresa"], fila["Ticker"]
+                )
     tiene_peso = df["Weight"].fillna("").astype(str).str.strip().ne("")
-    presentes = df[["Ticker", "Empresa", "Tipo"]].ne("").any(axis=1) | tiene_peso
+    identificada = df[["Ticker", "Empresa", "Tipo"]].ne("").any(axis=1)
+    if "CUSIP" in df.columns:
+        identificada |= df["CUSIP"].ne("")
+    presentes = identificada | tiene_peso
     df = df[presentes].copy()
     if df.empty: raise RuntimeError("QQQ: la tabla no contiene posiciones.")
     df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "QQQ", qqq=True)
@@ -3717,6 +3789,8 @@ def armar(S, Q, B, subs, subs_err, sectores=None):
     T = sorted(set(sw.index) | set(qw.index) | set(bw.index))
     nom = {}
     for n in (sn, B["n"], qn): nom.update(n.to_dict())
+    if "GOOG" in nom:
+        nom["GOOG"] = "Alphabet"
     r6 = lambda x: round(float(x), 7)
     sectores = sectores or S.get("sectores", {})
     D = dict(t=T, n=[str(nom.get(t, t)) for t in T],
@@ -6720,9 +6794,9 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se identifica por CUSIP oficial cuando está disponible.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; cuando está disponible, el CUSIP identifica la clase incluso si falta el ticker. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias.</li></ul>'
   },
   2:{
     titulo:'Comparativa',

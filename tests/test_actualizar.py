@@ -1397,11 +1397,20 @@ class ProcesamientoSpyTests(unittest.TestCase):
             [
                 ["GOOG", "Alphabet Class C", 30],
                 ["GOOGL", "Alphabet Class A", 30],
-                ["BABA.SW", "Alibaba", 20],
-                ["7203.T", "Toyota", 20],
+                ["BABA.SW", "Alibaba", 8],
+                ["7203.T", "Toyota", 8],
+                ["FOX", "Fox Corporation Class B", 5],
+                ["FOXA", "Fox Corporation Class A", 5],
+                ["NWS", "News Corporation Class B", 5],
+                ["NWSA", "News Corporation Class A", 5],
+                ["BRK.A", "Berkshire Hathaway Class A", 2],
+                ["BRK.B", "Berkshire Hathaway Class B", 2],
             ]
         )
         self.assertEqual(out["w"]["GOOG"], 60)
+        self.assertEqual(out["w"]["FOX"], 10)
+        self.assertEqual(out["w"]["NWS"], 10)
+        self.assertEqual(out["w"]["BRK"], 4)
         self.assertIn("BABA.SW", out["w"].index)
         self.assertIn("7203.T", out["w"].index)
 
@@ -1637,6 +1646,49 @@ class ProcesamientoQqqTests(unittest.TestCase):
         procesada = app.proc_qqq(conciliada, self.FECHA)
         self.assertEqual(procesada["desconocido"], 0)
         self.assertAlmostEqual(procesada["bruto"], 100.01, places=8)
+
+    def test_qqq_identifica_alphabet_por_cusip_aunque_falte_el_ticker(self):
+        api = pd.DataFrame(
+            [
+                ["", "Alphabet Inc. Class A Common Stock", "Common Stock", 4.0, "02079K305"],
+                ["", "Alphabet Inc. Class C Capital Stock", "Common Stock", 3.0, "02079K107"],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 93.0, ""],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        # La tabla visible omite ticker y CUSIP; la API aporta ambos identificadores.
+        visible = pd.DataFrame(
+            [
+                ["", "Alphabet Inc Class A", "", 4.0],
+                ["", "Alphabet Inc Class C", "", 3.0],
+                ["OTH", "Other Holdings Inc.", "Common Stock", 93.0],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight"],
+        )
+
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+        self.assertEqual(conciliada["Ticker"].tolist(), ["GOOGL", "GOOG", "OTH"])
+        self.assertEqual(conciliada["CUSIP"].tolist(), ["02079K305", "02079K107", ""])
+
+        procesada = app.proc_qqq(conciliada, self.FECHA)
+        self.assertAlmostEqual(procesada["w"]["GOOG"], 7.0)
+        self.assertNotIn("GOOGL", procesada["w"].index)
+        self.assertEqual(procesada["desconocido"], 0.0)
+
+        sin_ticker = app.hold_df([
+            {"cusip": "02079K305", "name": "Alphabet Inc. Class A Common Stock",
+             "type": "Common Stock", "weight": 4.0}
+        ])
+        self.assertEqual(sin_ticker.loc[0, "CUSIP"], "02079K305")
+        self.assertEqual(sin_ticker.loc[0, "Ticker"], "")
+
+    def test_qqq_rechaza_cusip_y_clase_alphabet_incompatibles(self):
+        df = pd.DataFrame(
+            [["GOOGL", "Alphabet Inc. Class A Common Stock", "Common Stock", 100.0, "02079K107"]],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        with self.assertRaisesRegex(RuntimeError, "CUSIP"):
+            app.proc_qqq(df, self.FECHA)
 
     def test_tabla_visible_normaliza_clases_y_clasifica_posiciones_especiales(self):
         self.assertEqual(
