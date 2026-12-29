@@ -691,11 +691,15 @@ def _tabla_qqq_visible(tablas_html, referencias=(), minimo=50):
                 if ticker:
                     break
 
+            cusip = _cusip_alphabet_desde_nombre_qqq(empresa)
+            if cusip:
+                ticker = _ticker_desde_cusip(cusip, empresa, ticker)
             posiciones.append({
                 "Ticker": ticker,
                 "Empresa": empresa,
                 "Tipo": tipo or ("Common Stock" if ticker else ""),
                 "Weight": peso,
+                "CUSIP": cusip,
             })
             precisiones.append(precision)
 
@@ -768,6 +772,16 @@ def _ticker_desde_cusip(cusip, nombre="", ticker=""):
             f"QQQ: CUSIP {clave} corresponde a {esperado}, no a {ticker_actual}."
         )
     return esperado
+
+
+def _cusip_alphabet_desde_nombre_qqq(nombre):
+    """Reconstruye solo las dos clases oficiales de Alphabet desde su nombre visible."""
+    clave = _clave_empresa_qqq(nombre, sufijos_legales=True)
+    clave = clave.replace("alphabetinc", "alphabet", 1)
+    return next(
+        (cusip for cusip, empresa in CUSIP_EMPRESA.items() if clave == empresa),
+        "",
+    )
 
 
 def _tipo_especial_qqq_por_nombre(nombre, tipo=""):
@@ -852,10 +866,12 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         )
         clave = _clave_empresa_qqq(nombre)
         cusip_visible = _normalizar_cusip(fila.get("CUSIP", ""))
-        if cusip_visible and por_cusip:
-            # Si ambas fuentes informan CUSIP, es el identificador primario:
-            # no se acepta una coincidencia por nombre ante un CUSIP discordante.
+        if cusip_visible:
+            # CUSIP prevalece; si la API omite ese campo, se intenta el ticker
+            # oficial ya validado desde la denominación exacta de la clase.
             candidatos = por_cusip.get(cusip_visible, [])
+            if not candidatos and ticker_visible:
+                candidatos = por_ticker.get(ticker_visible.upper(), [])
         elif ticker_visible:
             candidatos = por_ticker.get(ticker_visible.upper(), [])
         else:
@@ -913,7 +929,14 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
                     _clave_empresa_qqq(nombre, sufijos_legales=True)
                     == _clave_empresa_qqq(nombre_api, sufijos_legales=True)
                 )
-            if not coincide and not alias_rol:
+            cusip_ticker = CUSIP_TICKER.get(cusip_visible)
+            identidad_alphabet = bool(
+                cusip_ticker
+                and ticker_visible.upper() == cusip_ticker
+                and (not ticker_api or ticker_api.upper() == cusip_ticker)
+                and (not cusip_api or cusip_api == cusip_visible)
+            )
+            if not coincide and not alias_rol and not identidad_alphabet:
                 faltantes.append(
                     f"{nombre}: nombre no coincide con la API ({nombre_api})"
                 )
@@ -6792,9 +6815,9 @@ const AYUDA_PANTALLAS={
   1:{
     titulo:'Cartera',
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
-    para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se identifica por CUSIP oficial cuando está disponible.</li></ul>',
+    para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se identifican por su denominación oficial y se verifican por ticker/CUSIP contra la API de Invesco del mismo corte.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; cuando está disponible, el CUSIP identifica la clase incluso si falta el ticker. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; cuando la tabla visible muestra exactamente Alphabet Clase A o Clase C, esa denominación permite reconstruir el CUSIP correspondiente aunque falten ticker y CUSIP en el DOM; el ticker y el CUSIP se contrastan con la API del mismo corte y el peso original. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
