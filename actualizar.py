@@ -800,6 +800,19 @@ def _tipo_api_compatible_con_especial_qqq(tipo_especial, tipo_api, nombre=""):
     return False
 
 
+def _identidad_clase_alphabet_qqq(nombre):
+    """Resuelve solo las denominaciones explícitas Clase A/C a su CUSIP y ticker oficiales."""
+    clave = _clave_empresa_qqq(nombre, sufijos_legales=True)
+    coincidencia = re.fullmatch(r"alphabet(?:inc)?class([ac])", clave)
+    if not coincidencia:
+        return None
+    nombre_clase = f"alphabetclass{coincidencia.group(1)}"
+    for cusip, empresa in CUSIP_EMPRESA.items():
+        if empresa == nombre_clase:
+            return cusip, CUSIP_TICKER[cusip]
+    return None
+
+
 def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
     """Concilia All Holdings con la API del mismo corte sin perder ni reponderar posiciones."""
     if not isinstance(tabla_visible, pd.DataFrame) or not isinstance(tabla_api, pd.DataFrame):
@@ -852,6 +865,8 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         )
         clave = _clave_empresa_qqq(nombre)
         cusip_visible = _normalizar_cusip(fila.get("CUSIP", ""))
+        identidad_alphabet = None
+        alias_rol = ""
         if cusip_visible and por_cusip:
             # Si ambas fuentes informan CUSIP, es el identificador primario:
             # no se acepta una coincidencia por nombre ante un CUSIP discordante.
@@ -859,13 +874,23 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         elif ticker_visible:
             candidatos = por_ticker.get(ticker_visible.upper(), [])
         else:
-            candidatos = por_nombre.get(clave, []) if clave else []
-            if not candidatos and clave:
-                candidatos = por_nombre_legal.get(
-                    _clave_empresa_qqq(nombre, sufijos_legales=True), []
-                )
+            identidad_alphabet = _identidad_clase_alphabet_qqq(nombre)
+            if identidad_alphabet:
+                cusip_esperado, ticker_esperado = identidad_alphabet
+                # All Holdings publica la clase explícita, mientras la API puede
+                # usar un nombre genérico para ambas. Solo se admite la identidad
+                # oficial exacta por CUSIP o ticker; nunca por parecido de nombre.
+                candidatos = por_cusip.get(cusip_esperado, [])
+                if not candidatos:
+                    candidatos = por_ticker.get(ticker_esperado, [])
+                alias_rol = "alphabet-class"
+            else:
+                candidatos = por_nombre.get(clave, []) if clave else []
+                if not candidatos and clave:
+                    candidatos = por_nombre_legal.get(
+                        _clave_empresa_qqq(nombre, sufijos_legales=True), []
+                    )
         candidatos = [c for c in candidatos if c not in usados]
-        alias_rol = ""
         if not candidatos and nombre:
             peso_fila = float(peso_visible.loc[indice])
             if _es_contra_futuro(nombre):
@@ -901,6 +926,27 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             origen["Ticker"], origen["Tipo"], origen["Empresa"]
         )
         cusip_api = _normalizar_cusip(origen.get("CUSIP", ""))
+        if alias_rol == "alphabet-class":
+            cusip_esperado, ticker_esperado = identidad_alphabet
+            if cusip_api and cusip_api != cusip_esperado:
+                faltantes.append(
+                    f"{nombre}: CUSIP API {cusip_api} ≠ clase oficial {cusip_esperado}"
+                )
+                continue
+            if ticker_api and ticker_api != ticker_esperado:
+                faltantes.append(
+                    f"{nombre}: ticker API {ticker_api} ≠ clase oficial {ticker_esperado}"
+                )
+                continue
+            if not cusip_api and not ticker_api:
+                faltantes.append(
+                    f"{nombre}: la API no aporta CUSIP ni ticker para validar la clase"
+                )
+                continue
+            # Si la API aporta solo uno de los dos identificadores, el otro se
+            # completa desde el mapa oficial y queda sujeto a la misma validación.
+            cusip_api = cusip_api or cusip_esperado
+            ticker_api = ticker_api or ticker_esperado
         if cusip_visible and cusip_api and cusip_visible != cusip_api:
             faltantes.append(
                 f"{nombre}: CUSIP visible {cusip_visible} ≠ API {cusip_api}"
@@ -950,8 +996,9 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             continue
 
         if not ticker_visible:
+            nombre_para_cusip = nombre if alias_rol == "alphabet-class" else (nombre_api or nombre)
             salida.at[indice, "Ticker"] = _ticker_desde_cusip(
-                cusip_api or cusip_visible, nombre_api or nombre, ticker_api
+                cusip_api or cusip_visible, nombre_para_cusip, ticker_api
             )
         if not tipo_visible:
             salida.at[indice, "Tipo"] = tipo_api
