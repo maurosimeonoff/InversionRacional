@@ -4383,7 +4383,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#w .fin-splash{position:fixed", html)
         with patch.object(app, "guardar_cache"):  # la prueba no debe sobrescribir archivos versionados
             html_cache = app.construir_desde_cache()
-        self.assertIn("feriados recurrentes y cierres anticipados de NYSE", html_cache)
+        self.assertIn("calendario NYSE con feriados y cierres anticipados", html_cache)
         self.assertIn("Yahoo Finance", html_cache)
         self.assertIn("BRK · acciones A/B", html_cache)
         self.assertNotIn("Precios de la comparativa", html_cache)
