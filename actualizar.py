@@ -7039,7 +7039,7 @@ function ayudaFuentes(n){
   if(n===1){
     return '<ul>'+
       '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'.</li>'+
-      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaLinkFuente('BRK · acciones','https://www.cnbc.com/berkshire-hathaway-portfolio/')+'; 13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+'; Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto '+ayudaFecha('BRK · efectivo bruto')+' y neto '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
+      '<li>BRK: acciones '+ayudaFecha('BRK · acciones')+' · '+ayudaLinkFuente('BRK · acciones','https://www.cnbc.com/berkshire-hathaway-portfolio/')+'; acciones A/B '+ayudaFecha('BRK · acciones A/B')+'; 13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla de posiciones')+'; Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto '+ayudaFecha('BRK · efectivo bruto')+' y neto '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'.</li>'+
       '<li>Yahoo Finance: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (último cierre diario completo).</li>'+
       '<li>Sector: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','estándar GICS')+' y clasificación de State Street; industria: ficha de '+ayudaEnlace('https://finance.yahoo.com/','Yahoo Finance')+'. Consulta: '+consulta+' (Buenos Aires).</li>'+
       '</ul><p>El calendario contempla feriados recurrentes y cierres anticipados de NYSE; cada fuente conserva su propia fecha efectiva.</p>';
@@ -13687,6 +13687,7 @@ async def construir():
               fila("QQQ · Invesco", dmy(Q["fecha"]) + ant(Q["fecha"], 4),
                    "Última captura oficial validada; se reintenta en cada actualización" if Q.get("respaldo_error") else "Fecha efectiva informada por la fuente") +
               fila("BRK · acciones", f'cantidades al {dmy(B["f13"])} (13F presentado el {dmy(B["f13p"])}), valuadas al cierre del {dmy(cierre)}', ("Excepciones de fecha: " + exc) if exc else "Valor de mercado vigente según CNBC") +
+              fila("BRK · acciones A/B", dmy(cap_ctrl["fecha_acciones"]), "Fecha de las cantidades de acciones A/B del último 10-Q usadas para conciliar la capitalización") +
               fila("BRK · Japón", dmy(B["japon_fecha"]), "Seis posiciones valoradas en JPY y convertidas con USD/JPY en la misma fecha") +
               fila("BRK · efectivo bruto", dmy(B["fecha_efectivo"]) + ant(B["fecha_efectivo"]),
                    fmt_mil_millones(B["cash"]) + " · balance oficial: caja de Insurance and Other, T-Bills y efectivo de Rail, antes de netear pagos pendientes") +
