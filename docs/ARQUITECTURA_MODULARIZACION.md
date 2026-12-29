@@ -115,14 +115,18 @@ Los nombres finales pueden variar si el inventario demuestra límites más adecu
 
 ### Etapa 1 — inventario y línea base
 
-- [x] Añadido un analizador AST + symtable con biblioteca estándar, sin dependencias nuevas.
-- [x] El inventario registra SHA-256, extensión, símbolos, imports, dependencias entre ámbitos, lecturas/escrituras globales, accesos dinámicos, imports comodín, duplicados y llamadas ejecutadas al importar.
-- [x] Añadidas pruebas con fixtures para distinguir variables locales/globales, detectar escrituras globales, accesos dinámicos, imports comodín, llamadas de nivel superior y definiciones duplicadas.
-- [ ] Validar el analizador sobre el SHA integrado y revisar el artefacto JSON/Markdown de CI antes de definir fronteras definitivas entre módulos.
-- [ ] Guardar la línea base funcional completa (unitarias, navegador, generación, actualización y publicación) antes de extraer código.
+- [x] Analizador AST + symtable con biblioteca estándar, sin dependencias nuevas.
+- [x] Inventario con SHA-256, símbolos, imports, dependencias, ámbitos, globales, accesos dinámicos, imports comodín, duplicados y llamadas de nivel superior.
+- [x] Validado el artefacto JSON/Markdown del CI #2321 sobre el código de `main`: 13.835 líneas, 270 símbolos superiores, 41 imports, 4 accesos dinámicos y 30 llamadas de nivel superior. SHA-256 del análisis: `2bdeb8178553e9c60210010aa97ec30a1753b47c7d7002316ea72de461f95689`.
+- [x] Línea base funcional: 288 pruebas unitarias, generación del sitio y 21 pruebas de navegador smoke exitosas; navegador completo omitido por no ser un cambio de layout. Actualización productiva #213 y publicación Pages #2321 exitosas. El hash SHA-256 del payload coincide con el indicado en el HTML generado.
 
 El inventario se produce en cada CI exitoso como artefacto de siete días, fuera del árbol publicado. No se versionan salidas generadas ni se altera el producto web.
 
+### Etapa 2 — extracción de bajo riesgo
+
+- [ ] Extraer una utilidad pura por PR, con import explícito y pruebas de equivalencia. Primera extracción: `iso()` a `inversion_racional/comunes/fechas.py`, en la rama `auto/modularizar-fechas-20261229`; pendiente CI e integración.
+- [ ] Continuar con la siguiente utilidad solo después de integrar y verificar la extracción anterior.
+
 ## Tarea futura registrada
 
-**Pendiente:** ejecutar la migración modular completa de `actualizar.py` siguiendo este documento. El diseño queda fijado aquí para que todo cambio posterior respete la arquitectura. La implementación debe comenzar cuando se integren los PRs abiertos que modifican `actualizar.py` y exista una base estable; no se debe superponer esta refactorización a esos cambios concurrentes.
+La migración completa sigue pendiente. `actualizar.py` debe terminar como orquestador delgado; no crear módulos vacíos ni combinar refactorizaciones con cambios funcionales. Avanzar una extracción pequeña y verificable por PR.

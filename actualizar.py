@@ -53,6 +53,7 @@ from zoneinfo import ZoneInfo
 from io import StringIO
 from urllib.parse import parse_qs, urljoin, urlparse
 import numpy as np, pandas as pd, requests, xlrd
+from inversion_racional.comunes.fechas import iso
 import xml.etree.ElementTree as ET
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -92,10 +93,6 @@ def canon(x):
     if mercado_japones:
         t = f"{mercado_japones.group(1)}.T"
     return "EFECTIVO" if t in EFEC else UNIF.get(t, t)
-
-def iso(x):
-    t = pd.to_datetime(str(x).strip()[:30], errors="coerce")
-    return None if pd.isna(t) else t.strftime("%Y-%m-%d")
 
 def dmy(s): return "s/d" if not s else datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m/%y")
 def fmt_mil_millones(valor): return f"US$ {valor / 1e9:,.1f} mil millones"
