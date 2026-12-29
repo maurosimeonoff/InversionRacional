@@ -1427,7 +1427,10 @@ def _es_api_qqq(url):
         return False
     base = "/cache/v1/accounts/en_US/shareclasses/"
     if p.path == base + "QQQ/holdings/fund":
-        return q.get("idType") == ["ticker"] and q.get("interval") == ["daily"]
+        return (
+            q.get("idType") == ["ticker"]
+            and q.get("interval") in (["daily"], ["monthly"])
+        )
     if p.path == base + "46090E103/holdings/fund":
         return q.get("idType") == ["cusip"]
     return False
@@ -1461,7 +1464,7 @@ def _tabla_qqq_oficial(data):
     return tabla, fecha
 
 def qqq_api():
-    """Consulta primero el endpoint DNG diario de cartera completa y luego el respaldo CUSIP."""
+    """Compara los cortes de DNG diario, mensual y CUSIP; elige el effectiveDate más reciente."""
     base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
     endpoints = (
         (
@@ -1469,16 +1472,26 @@ def qqq_api():
             base + "QQQ/holdings/fund",
             "idType=ticker&interval=daily&productType=ETF",
             "dng_diario",
+            3,
         ),
         (
-            "Invesco DNG CUSIP respaldo",
+            "Invesco DNG mensual",
+            base + "QQQ/holdings/fund",
+            "idType=ticker&interval=monthly&productType=ETF",
+            "dng_mensual",
+            2,
+        ),
+        (
+            "Invesco DNG CUSIP",
             base + "46090E103/holdings/fund",
             "idType=cusip&productType=ETF",
             "dng_cusip",
+            1,
         ),
     )
     errores = []
-    for nombre, endpoint, parametros, identificador in endpoints:
+    candidatos = []
+    for nombre, endpoint, parametros, identificador, prioridad in endpoints:
         for intento, espera in enumerate((0, 2), start=1):
             if espera:
                 time.sleep(espera)
@@ -1500,24 +1513,37 @@ def qqq_api():
                 tabla.attrs["endpoint_qqq"] = identificador
                 tabla.attrs["fuente_qqq"] = nombre
                 tabla.attrs["precision_qqq"] = "percentageOfTotalNetAssets"
-                tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
-                if errores and identificador == "dng_cusip":
-                    detalle = " | ".join(errores)
-                    print(
-                        "QQQ: endpoint DNG diario no disponible; se usa el respaldo CUSIP. "
-                        f"Detalle: {detalle}"
-                    )
+                candidatos.append((fecha, prioridad, tabla, nombre, identificador))
                 print(
                     f"QQQ: {nombre} validado; {len(tabla)} posiciones, "
                     f"effectiveDate={fecha}, suma={float(tabla['Weight'].sum()):.6f}%."
                 )
-                return tabla, fecha
+                break
             except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
                 errores.append(f"{nombre}, intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
-    raise RuntimeError(
-        "API oficial de Invesco: endpoint DNG diario y respaldo CUSIP no disponibles. "
-        + " | ".join(errores)
+
+    if not candidatos:
+        raise RuntimeError(
+            "API oficial de Invesco: DNG diario, mensual y CUSIP no disponibles. "
+            + " | ".join(errores)
+        )
+
+    # Primero manda la fecha efectiva más reciente; en empate, diario > mensual > CUSIP.
+    fecha, _, tabla, fuente, identificador = max(
+        candidatos, key=lambda x: (x[0], x[1])
     )
+    tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
+    tabla.attrs["cortes_endpoint_qqq"] = tuple(
+        (nombre, corte) for corte, _, _, nombre, _ in candidatos
+    )
+    print(
+        f"QQQ: se selecciona {fuente}; effectiveDate={fecha}. "
+        f"Cortes DNG comparados: "
+        + ", ".join(f"{nombre}={corte}" for corte, _, _, nombre, _ in candidatos)
+    )
+    if errores:
+        print("QQQ: diagnóstico de los endpoints DNG anteriores: " + " | ".join(errores))
+    return tabla, fecha
 
 def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     u = "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=QQQ"
@@ -1694,7 +1720,8 @@ async def qqq_total(nav, loop):
         (
             x for x in validos
             if x[2] == "API oficial directa"
-            and getattr(x[1], "attrs", {}).get("endpoint_qqq") in ("dng_diario", "dng_cusip")
+            and getattr(x[1], "attrs", {}).get("endpoint_qqq")
+            in ("dng_diario", "dng_mensual", "dng_cusip")
         ),
         None,
     )
@@ -1718,7 +1745,7 @@ async def qqq_total(nav, loop):
         )
         observaciones_api = tabla_api.attrs.get("errores_endpoint_qqq") or ()
         if observaciones_api:
-            print("QQQ: diagnóstico del endpoint diario: " + " | ".join(observaciones_api))
+            print("QQQ: diagnóstico de los endpoints DNG anteriores: " + " | ".join(observaciones_api))
         if errores:
             print("QQQ: observaciones de fuentes secundarias: " + " | ".join(errores))
         return tabla_api, fecha_api
@@ -3018,6 +3045,10 @@ def proc_qqq(df, fecha):
     precision_qqq = str(df.attrs.get("precision_qqq") or "")
     endpoint_qqq = str(df.attrs.get("endpoint_qqq") or "")
     errores_endpoint_qqq = tuple(str(x) for x in (df.attrs.get("errores_endpoint_qqq") or ()))
+    cortes_endpoint_qqq = tuple(
+        (str(nombre), str(corte))
+        for nombre, corte in (df.attrs.get("cortes_endpoint_qqq") or ())
+    )
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
@@ -3116,7 +3147,8 @@ def proc_qqq(df, fecha):
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
                 desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df),
                 fuente=fuente_qqq, precision=precision_qqq, endpoint=endpoint_qqq,
-                errores_endpoint=errores_endpoint_qqq)
+                errores_endpoint=errores_endpoint_qqq,
+                cortes_endpoint=cortes_endpoint_qqq)
 
 def proc_brk(htmls, cuerpo, balance=None):
     dfs = []
@@ -13770,6 +13802,7 @@ async def construir():
         fuentes=fuentes,
         qqq_respaldo_error=Q.get("respaldo_error") or None,
         qqq_endpoint_errores=(" | ".join(Q.get("errores_endpoint") or ())[:800] or None),
+        qqq_endpoint_cortes=list(Q.get("cortes_endpoint") or ()),
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
