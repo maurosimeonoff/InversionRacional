@@ -1738,6 +1738,38 @@ class ProcesamientoQqqTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "CUSIP"):
             app.proc_qqq(df, self.FECHA)
 
+    def test_qqq_dng_acepta_emisor_generico_si_cusip_y_ticker_confirman_clase(self):
+        filas = [
+            [f"T{i:02d}", f"Company {i} Inc.", "Common Stock", 2.0, ""]
+            for i in range(48)
+        ]
+        filas.extend([
+            ["GOOGL", "Alphabet Inc", "Common Stock", 2.0, "02079K305"],
+            ["GOOG", "Alphabet Inc", "Common Stock", 2.0, "02079K107"],
+        ])
+        df = pd.DataFrame(
+            filas,
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        df.attrs.update(
+            endpoint_qqq="dng_cusip",
+            fuente_qqq="Invesco DNG CUSIP respaldo",
+            precision_qqq="percentageOfTotalNetAssets",
+            errores_endpoint_qqq=("DNG diario intento 1: RuntimeError: HTTP 503",),
+        )
+
+        procesada = app.proc_qqq(df, self.FECHA)
+
+        self.assertAlmostEqual(procesada["w"]["GOOG"], 4.0)
+        self.assertNotIn("GOOGL", procesada["w"].index)
+        self.assertEqual(procesada["desconocido"], 0.0)
+        self.assertAlmostEqual(procesada["bruto"], 100.0)
+        self.assertEqual(procesada["fuente"], "Invesco DNG CUSIP respaldo")
+        self.assertEqual(
+            procesada["errores_endpoint"],
+            ("DNG diario intento 1: RuntimeError: HTTP 503",),
+        )
+
     def test_tabla_visible_normaliza_clases_y_clasifica_posiciones_especiales(self):
         self.assertEqual(
             app._clave_empresa_qqq("Alphabet Inc. Class A", sufijos_legales=True),
@@ -2021,6 +2053,51 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 {"effectiveDate": self.FECHA, "totalNumberOfHoldings": 106, "holdings": holdings[:10]}
             )
 
+    def test_qqq_api_registra_error_dng_diario_si_usa_respaldo_cusip(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02d}",
+                "issuerName": f"Company {i}",
+                "percentageOfTotalNetAssets": 2.0,
+                "securityTypeName": "Common Stock",
+                "cusip": f"000000{i:03d}",
+            }
+            for i in range(50)
+        ]
+        data = {
+            "effectiveDate": "2026-12-28",
+            "totalNumberOfHoldings": 50,
+            "holdings": holdings,
+        }
+        base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+        url_diario = base + "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
+        url_cusip = base + "46090E103/holdings/fund?idType=cusip&productType=ETF"
+
+        def respuesta(status, url):
+            return type(
+                "Response",
+                (),
+                {"status_code": status, "url": url, "json": lambda self: data},
+            )()
+
+        with patch.object(
+            app.requests,
+            "get",
+            side_effect=[
+                respuesta(503, url_diario),
+                respuesta(503, url_diario),
+                respuesta(200, url_cusip),
+            ],
+        ) as get, patch.object(app.time, "sleep"):
+            tabla, fecha = app.qqq_api()
+
+        self.assertEqual(fecha, "2026-12-28")
+        self.assertEqual(len(tabla), 50)
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_cusip")
+        self.assertEqual(len(tabla.attrs["errores_endpoint_qqq"]), 2)
+        self.assertTrue(all("HTTP 503" in x for x in tabla.attrs["errores_endpoint_qqq"]))
+        self.assertEqual(get.call_count, 3)
+
     def test_dng_diario_usa_effective_date_y_conserva_precision_alphabet(self):
         holdings = [
             {
@@ -2109,6 +2186,41 @@ class ProcesamientoQqqTests(unittest.TestCase):
             tabla, fecha = asyncio.run(run())
         self.assertIs(tabla, tabla_api)
         self.assertEqual(fecha, "2026-12-29")
+
+    def test_qqq_total_prioriza_dng_cusip_de_precision_completa_sobre_html_redondeado(self):
+        tabla_api = pd.DataFrame([
+            {"Ticker": f"T{i:02d}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
+            for i in range(50)
+        ])
+        tabla_api.attrs.update(
+            endpoint_qqq="dng_cusip",
+            fuente_qqq="Invesco DNG CUSIP respaldo",
+            precision_qqq="percentageOfTotalNetAssets",
+            errores_endpoint_qqq=("DNG diario intento 1: RuntimeError: HTTP 503",),
+        )
+        tabla_web = pd.DataFrame({"Ticker": ["STALE"], "Weight": [100.0]})
+        tabla_web.attrs.update(fecha_web="2026-12-28", tabla_visible_invesco=True)
+
+        async def web(_nav):
+            return tabla_web, "2026-12-28"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        ahora = app.datetime(
+            2026, 12, 29, 12, 0,
+            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"),
+        )
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "qqq_api", return_value=(tabla_api, "2026-12-28")
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", return_value=(pd.DataFrame(), "2026-12-28")
+        ):
+            tabla, fecha = asyncio.run(run())
+        self.assertIs(tabla, tabla_api)
+        self.assertEqual(fecha, "2026-12-28")
 
     def test_qqq_prioriza_tabla_web_solo_si_fecha_api_coincide_con_fecha_visible(self):
         tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
