@@ -747,7 +747,9 @@ def _clave_empresa_qqq(valor, sufijos_legales=False):
 
 
 def _normalizar_cusip(valor):
-    return re.sub(r"[^0-9A-Z]", "", str(valor or "").upper())
+    if valor is None or pd.isna(valor):
+        return ""
+    return re.sub(r"[^0-9A-Z]", "", str(valor).upper())
 
 
 def _ticker_desde_cusip(cusip, nombre="", ticker=""):
@@ -1386,8 +1388,9 @@ def _tabla_qqq_oficial(data):
     tabla["Ticker"] = tabla["Ticker"].fillna("").astype(str).str.strip()
     tabla["Empresa"] = tabla["Empresa"].fillna("").astype(str).str.strip()
     tabla["Tipo"] = tabla["Tipo"].fillna("").astype(str).str.strip()
-    if (tabla["Ticker"].eq("") & tabla["Empresa"].eq("")).any():
-        raise RuntimeError("QQQ Invesco: hay posiciones sin símbolo ni nombre.")
+    cusip_vacio = tabla["CUSIP"].eq("") if "CUSIP" in tabla.columns else True
+    if (tabla["Ticker"].eq("") & tabla["Empresa"].eq("") & cusip_vacio).any():
+        raise RuntimeError("QQQ Invesco: hay posiciones sin símbolo, CUSIP ni nombre.")
     pesos, derivado = _completar_posicion_sin_tna(tabla, "QQQ Invesco", qqq=True)
     tabla["Weight"] = pesos
     _validar_tabla_qqq_completa(tabla, "QQQ Invesco")
@@ -2894,7 +2897,10 @@ def proc_qqq(df, fecha):
                     cusip, fila["Empresa"], fila["Ticker"]
                 )
     tiene_peso = df["Weight"].fillna("").astype(str).str.strip().ne("")
-    presentes = df[["Ticker", "Empresa", "Tipo"]].ne("").any(axis=1) | tiene_peso
+    identificada = df[["Ticker", "Empresa", "Tipo"]].ne("").any(axis=1)
+    if "CUSIP" in df.columns:
+        identificada |= df["CUSIP"].ne("")
+    presentes = identificada | tiene_peso
     df = df[presentes].copy()
     if df.empty: raise RuntimeError("QQQ: la tabla no contiene posiciones.")
     df["Weight"], peso_sin_tna = _completar_posicion_sin_tna(df, "QQQ", qqq=True)
