@@ -1,0 +1,3 @@
+Forzar refresco excepcional de QQQ usando el endpoint DNG diario de Invesco.
+La fecha efectiva se toma de effectiveDate, sin fijarla al día calendario.
+Implementación integrada: 564e288a19003cb0118a9875b3f823a7b77deeb8.
