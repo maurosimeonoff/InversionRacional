@@ -1301,10 +1301,10 @@ class PreciosTests(unittest.TestCase):
     def test_cache_recorta_rueda_abierta_y_migra_fechas_de_yahoo_y_brk(self):
         payload = {
             "PX": {
-                "f": ["2026-12-28", "2026-12-29"],
+                "f": ["2026-12-24", "2026-12-28", "2026-12-29"],
                 "a": {
-                    "SPY": {"s": 0, "v": [100.0, 101.0], "c": [700.0, 701.0], "d": [0.0, 0.0], "cg": [0.0, 0.0]},
-                    "QQQ": {"s": 1, "v": [200.0], "c": [500.0], "d": [0.0], "cg": [0.0]},
+                    "SPY": {"s": 0, "v": [99.0, 100.0, 101.0], "c": [699.0, 700.0, 701.0], "d": [0.0, 0.0, 0.0], "cg": [0.0, 0.0, 0.0]},
+                    "QQQ": {"s": 1, "v": [200.0, 201.0], "c": [500.0, 501.0], "d": [0.0, 0.0], "cg": [0.0, 0.0]},
                 },
                 "m": {},
             },
@@ -1321,9 +1321,9 @@ class PreciosTests(unittest.TestCase):
             fecha = app.actualizar_fechas_fuentes_desde_cache(payload)
 
         self.assertIsNone(fecha)
-        self.assertEqual(payload["PX"]["f"], ["2026-12-28"])
-        self.assertEqual(payload["PX"]["a"]["SPY"]["v"], [100.0])
-        self.assertEqual(payload["PX"]["a"]["SPY"]["c"], [700.0])
+        self.assertEqual(payload["PX"]["f"], ["2026-12-24", "2026-12-28"])
+        self.assertEqual(payload["PX"]["a"]["SPY"]["v"], [99.0, 100.0])
+        self.assertEqual(payload["PX"]["a"]["SPY"]["c"], [699.0, 700.0])
         self.assertEqual(payload["PX"]["a"]["QQQ"]["v"], [200.0])
         self.assertEqual(payload["meta"]["fuentes"]["yahoo_ultimo_cierre"], "2026-12-28")
         fuentes = app.datos_fuentes_ayuda(payload["fechas"])
@@ -4384,6 +4384,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         with patch.object(app, "guardar_cache"):  # la prueba no debe sobrescribir archivos versionados
             html_cache = app.construir_desde_cache()
         self.assertIn("feriados recurrentes y cierres anticipados de NYSE", html_cache)
+        self.assertIn("Yahoo Finance", html_cache)
+        self.assertIn("BRK · acciones A/B", html_cache)
+        self.assertNotIn("Precios de la comparativa", html_cache)
 
     def test_payload_externo_se_verifica_y_reemplaza_al_html_embebido(self):
         payload = app.leer_cache()
