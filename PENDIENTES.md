@@ -44,7 +44,8 @@ Backlog único de correcciones y desarrollos. No crear Issues para organizar tra
 - [ ] **Permitir publicación parcial por fuente.** Publicar las fuentes válidas aunque otra falle; conservar para la fallida el último dato validado y su fecha real, sin relajar controles ni bloquear todo el paquete.
   - Implementación incremental: QQQ ya conserva su última composición validada y los resultados de BRK tienen respaldo independiente.
   - Primera fase SPY: conservar la composición SPY completa validada cuando falle el archivo Daily o la conciliación con Fund Top Holdings; mantener las fechas efectivas originales y los controles sobre pesos. Esta fase no cubre todavía las tenencias de BRK.
-  - Siguiente fase: respaldo de las tenencias públicas de BRK y validación de escenarios de captura parcial restantes. No dar por cerrado el pendiente hasta cubrir las fuentes críticas.
+  - Segunda fase BRK implementada en esta rama: CNBC, Japón y capitalización A/B se publican como un paquete indivisible. Si falla la tabla CNBC o cualquier control posterior, se restaura el último paquete BRK íntegro —posiciones, excepciones, fechas efectivas, balance, Japón y control A/B—; se preserva cada fecha original y se informa el respaldo. Pruebas deterministas para timeout, tabla parcial, suma inconsistente y control A/B alterado.
+  - Restante: validar las dependencias críticas de captura parcial que aún puedan bloquear el paquete global. Mantener el pendiente abierto hasta cubrirlas; no relajar controles financieros.
 - [ ] **Mostrar el retraso dentro de Ayuda.** Solo días de demora, sutiles y en rojo; mantener los diagnósticos técnicos internos y nunca alterar la fecha efectiva.
 
 ### 2. Modularización de `actualizar.py`
