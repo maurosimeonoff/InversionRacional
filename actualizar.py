@@ -13858,6 +13858,8 @@ def resolver_brk_actualizacion(raw, cache_previo, balance):
     try:
         if raw.get("brk") is None:
             raise RuntimeError(raw.get("brk_err") or "CNBC no entregó una captura completa.")
+        if balance is None:
+            raise RuntimeError(raw.get("brk_err") or "BRK no dispone de un balance oficial validado para esta captura.")
         return proc_brk(*raw["brk"], balance=balance)
     except Exception as exc:
         error = str(exc)
@@ -14012,7 +14014,11 @@ async def construir():
         BRK_FIN = await tarea_resultados
     except Exception as e:
         BRK_FIN = resultados_brk_con_respaldo(e)
-    balance_oficial = validar_balance_brk(BRK_FIN.get("balance"))
+    try:
+        balance_oficial = validar_balance_brk(BRK_FIN.get("balance"))
+    except Exception as exc:
+        balance_oficial = None
+        raw["brk_err"] = " | ".join(x for x in (raw.get("brk_err", ""), f"balance oficial: {exc}") if x)
     B = resolver_brk_actualizacion(raw, cache_previo, balance_oficial)
     if not B.get("respaldo_error"):
         try:
@@ -14216,7 +14222,9 @@ async def construir():
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
-                    BRK_POSICIONES=brk_para_cache(B, captura.isoformat(timespec="seconds")),
+                    BRK_POSICIONES=brk_para_cache(
+                        B, B.get("validado_en") or captura.isoformat(timespec="seconds")
+                    ),
                     BRK_CAP_CONTROL=B["control_capitalizacion"],
                     SPX=SPX, VOL=VOL, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
