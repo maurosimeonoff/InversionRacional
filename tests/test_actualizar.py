@@ -2068,9 +2068,9 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(
             tabla.attrs["cortes_endpoint_qqq"],
             (
-                ("Invesco DNG diario primario", "2026-12-29"),
-                ("Invesco DNG mensual respaldo", "2026-12-28"),
-                ("Invesco DNG CUSIP respaldo final", "2026-12-27"),
+                ("Invesco DNG diario", "2026-12-29"),
+                ("Invesco DNG mensual", "2026-12-28"),
+                ("Invesco DNG CUSIP", "2026-12-27"),
             ),
         )
         self.assertEqual(get.call_count, 3)
@@ -2135,8 +2135,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(
             tabla.attrs["cortes_endpoint_qqq"],
             (
-                ("Invesco DNG mensual respaldo", "2026-12-29"),
-                ("Invesco DNG CUSIP respaldo final", "2026-12-28"),
+                ("Invesco DNG mensual", "2026-12-29"),
+                ("Invesco DNG CUSIP", "2026-12-28"),
             ),
         )
         self.assertIn("interval=monthly", get.call_args_list[2].args[0])
@@ -2183,9 +2183,9 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(
             tabla.attrs["cortes_endpoint_qqq"],
             (
-                ("Invesco DNG diario primario", "2026-12-28"),
-                ("Invesco DNG mensual respaldo", "2026-12-29"),
-                ("Invesco DNG CUSIP respaldo final", "2026-12-27"),
+                ("Invesco DNG diario", "2026-12-28"),
+                ("Invesco DNG mensual", "2026-12-29"),
+                ("Invesco DNG CUSIP", "2026-12-27"),
             ),
         )
 
