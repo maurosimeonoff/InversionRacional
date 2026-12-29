@@ -1728,7 +1728,7 @@ async def qqq_total(nav, loop):
         )
         observaciones_api = tabla_api.attrs.get("errores_endpoint_qqq") or ()
         if observaciones_api:
-            print("QQQ: diagnóstico del endpoint diario: " + " | ".join(observaciones_api))
+            print("QQQ: diagnóstico de los endpoints DNG anteriores: " + " | ".join(observaciones_api))
         if errores:
             print("QQQ: observaciones de fuentes secundarias: " + " | ".join(errores))
         return tabla_api, fecha_api
