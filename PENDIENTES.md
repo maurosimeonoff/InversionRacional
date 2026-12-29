@@ -11,7 +11,7 @@
 - Retirar tareas solo después de integración en `main`, pruebas/CI verdes, Pages y URL pública verificados.
 
 ## Backlog activo
-- [ ] **1. QQQ / composición de Invesco.** Obtener las 105 posiciones completas con identificadores de la misma fecha visible de All Holdings; completar solo con API/CSV oficiales del mismo corte y conciliar 1:1 sin reescalar. Estado: composición validada conservada al 21/12/2026; precios independientes hasta 28/12/2026. Si falla Invesco, publicar el resto y mantener esa fecha.
+- [ ] **1. QQQ / composición de Invesco.** Leer las 105 posiciones completas tras pulsar `See all holdings`; la fecha de `All QQQ holdings` gobierna la composición y no debe bloquearla una fecha distinta del resumen Top 10. Completar solo metadatos con API/CSV oficiales del mismo corte y conciliar 1:1 sin reescalar. Estado: última composición validada conservada al 21/12/2026; precios independientes hasta 28/12/2026. Si falla la lectura completa o su identificación, publicar el resto y mantener esa fecha.
 - [ ] **2. Frescura por fuente y ayuda.** Mostrar, al abrir Ayuda, los días calendario transcurridos desde la fecha efectiva de cada fuente por separado, en rojo sutil; no usar fecha de consulta ni de precios como sustituto de la composición. No exponer mensajes técnicos.
 - [ ] **3. RSP en Comparativa.** Validar `PX.a.RSP`, historial real, metadatos y arrays `v`, `c`, `d` y `cg` alineados desde la primera rueda disponible.
 - [ ] **4. Efectivo y futuros.** Netear futuros y contra-futuros con sus signos; consolidar efectivo sintético, colateral y equivalentes sin doble conteo; incluir dividendos retenidos con peso no nulo y mantener identificables los pendientes. Validar SPY y QQQ.
