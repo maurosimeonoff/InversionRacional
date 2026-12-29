@@ -1360,7 +1360,7 @@ def hold_df(h):  # lista JSON de posiciones -> tabla estándar
         "Weight": df[cp],
     })
     if cc:
-        out["CUSIP"] = df[cc]
+        out["CUSIP"] = df[cc].map(_normalizar_cusip)
     cv, ce = col(df, ["marketvaluebase", "marketvalue"]), col(df, ["contractexpirydate"])
     if cv: out["Valor mercado"] = df[cv]
     if ce: out["Vencimiento"] = df[ce]
@@ -1448,7 +1448,7 @@ def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
             tk = df[ct].fillna("").astype(str).str.strip() if ct else ""
             out = pd.DataFrame({"Ticker": tk, "Empresa": df[cn].fillna("").astype(str) if cn else "",
                                 "Tipo": df[cy].fillna("").astype(str) if cy else "", "Weight": df[cp]})
-            if cc: out["CUSIP"] = df[cc]
+            if cc: out["CUSIP"] = df[cc].map(_normalizar_cusip)
             if cv: out["Valor mercado"] = df[cv]
             if ce: out["Vencimiento"] = df[ce]
             out = out[out[["Ticker", "Empresa", "Tipo", "Weight"]].astype(str).apply(lambda row: any(v.strip() for v in row), axis=1)].copy()
