@@ -1255,6 +1255,36 @@ class PreciosTests(unittest.TestCase):
         self.assertAlmostEqual(precios["retencion_dividendos"], 0.35)
 
 
+    def test_bajar_precios_excluye_barra_diaria_abierta_de_fecha_y_volumen(self):
+        fechas = pd.date_range("2026-01-01", periods=60)
+        activos = {}
+        for ticker, precio in (("SPY", 100), ("QQQ", 200)):
+            volumen = np.full(60, 1_000_000, dtype=float)
+            volumen[-1] = 100_000_000  # Barra parcial: no debe contaminar volumen ni fecha final.
+            activos[ticker] = pd.DataFrame({
+                "Close": np.full(60, precio, dtype=float),
+                "Dividends": np.zeros(60),
+                "Capital Gains": np.zeros(60),
+                "Volume": volumen,
+            }, index=fechas)
+        df = pd.concat(activos, axis=1)
+        fecha_limite = fechas[-2].strftime("%Y-%m-%d")
+
+        class FakeYFinance:
+            def download(self, *args, **kwargs):
+                return df
+
+        with patch.object(app, "_yf", return_value=FakeYFinance()), patch.object(
+            app, "ult_cierre", return_value=fecha_limite
+        ):
+            precios = app.bajar_precios(["SPY", "QQQ"], app.NOMBRES_ETF, [])
+
+        self.assertEqual(precios["f"][-1], fecha_limite)
+        self.assertEqual(len(precios["f"]), 59)
+        self.assertEqual(len(precios["a"]["SPY"]["c"]), 59)
+        self.assertAlmostEqual(precios["m"]["SPY"]["v"], 100.0)
+
+
     def test_indice_total_reinvierte_solo_el_65_por_ciento_de_distribuciones(self):
         cierre = pd.Series([100.0, 99.0], index=pd.RangeIndex(2))
         dividendos = pd.Series([0.0, 2.0], index=cierre.index)
@@ -5404,7 +5434,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")
-    def test_antiguedad_de_spy_y_qqq_se_calcula_al_abrir_la_ayuda(self):
+    def test_antiguedad_de_fuentes_se_calcula_al_abrir_la_ayuda(self):
         source = leer_fuente_actualizar()
         inicio_esc = source.index("const ayudaEsc=")
         fin_esc = source.index("function ayudaEnlace(", inicio_esc)
@@ -5415,12 +5445,23 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = (
             "const AYUDA_FUENTES={"
             "'SPY · State Street':{fecha:'21/12/26 · 2 d'},"
-            "'QQQ · Invesco':{fecha:'24/12/26 · 1 d'}};"
+            "'QQQ · Invesco':{fecha:'24/12/26 · 1 d'},"
+            "'Yahoo Finance':{fecha:'23/12/26'},"
+            "'BRK · acciones':{fecha:'13F: 30/09/26 · presentado 16/11/26 · valuado 21/12/26'},"
+            "'BRK · efectivo neto':{fecha:'30/09/26'},"
+            "'BRK · Japón':{fecha:'24/12/26'},"
+            "'BRK · capitalización':{fecha:'21/12/26'}};"
             + ayuda_esc + funciones
             + "const NativeDate=Date;"
             + "global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:['2026-12-28T15:00:00Z']))}};"
-            + "console.log(JSON.stringify({spy:ayudaFecha('SPY · State Street'),"
-            + "qqq:ayudaFecha('QQQ · Invesco')}));"
+            + "console.log(JSON.stringify({"
+            + "spy:ayudaFecha('SPY · State Street'),"
+            + "qqq:ayudaFecha('QQQ · Invesco'),"
+            + "yahoo:ayudaFecha('Yahoo Finance'),"
+            + "acciones:ayudaFecha('BRK · acciones'),"
+            + "efectivo:ayudaFecha('BRK · efectivo neto'),"
+            + "japon:ayudaFecha('BRK · Japón'),"
+            + "capitalizacion:ayudaFecha('BRK · capitalización')}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         fechas = json.loads(resultado.stdout)
@@ -5429,6 +5470,19 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('data-date="2026-12-24"', fechas["qqq"])
         self.assertIn("· 4 d", fechas["qqq"])
         self.assertNotIn("verificar", fechas["qqq"])
+        self.assertIn('data-date="2026-12-23"', fechas["yahoo"])
+        self.assertIn("· 5 d: verificar", fechas["yahoo"])
+        self.assertIn('data-date="2026-09-30"', fechas["acciones"])
+        self.assertIn("· 89 d", fechas["acciones"])
+        self.assertIn('data-date="2026-11-16"', fechas["acciones"])
+        self.assertIn("· 42 d", fechas["acciones"])
+        self.assertIn('data-date="2026-12-21"', fechas["acciones"])
+        self.assertIn("· 7 d: verificar", fechas["acciones"])
+        self.assertIn("· 89 d", fechas["efectivo"])
+        self.assertNotIn("verificar", fechas["efectivo"])
+        self.assertIn("· 4 d", fechas["japon"])
+        self.assertNotIn("verificar", fechas["japon"])
+        self.assertIn("· 7 d: verificar", fechas["capitalizacion"])
 
     def test_selector_fechas_acepta_anios_de_dos_y_cuatro_digitos(self):
         source = leer_fuente_actualizar()
