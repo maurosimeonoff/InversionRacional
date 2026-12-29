@@ -1,4 +1,4 @@
-# Pendientes activos — 28/12/2026
+# Pendientes activos — 29/12/2026
 
 Backlog único de correcciones y desarrollos. No crear Issues para organizar trabajo. Mantener cada ítem accionable y breve; el protocolo permanente está protegido arriba. El detalle histórico verificable queda en Git.
 
@@ -45,7 +45,7 @@ Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es
 - [ ] **Extraer utilidades puras, una por PR**, con imports explícitos y pruebas focalizadas. Primera extracción: `iso()` a `inversion_racional/comunes/fechas.py`, en `auto/modularizar-fechas-20261229`; pendiente CI, revisión e integración.
   - Línea base: AST de 13.835 líneas, 270 símbolos superiores, 41 imports, 4 accesos dinámicos y 30 llamadas de nivel superior. Artefactos JSON/Markdown revisados; SHA-256 del análisis: `2bdeb8178553e9c60210010aa97ec30a1753b47c7d7002316ea72de461f95689`.
   - CI #2321: 288 pruebas unitarias, generación y 21 pruebas de navegador smoke exitosas; suite completa omitida por no ser un cambio de layout. Actualización productiva #213 y publicación Pages exitosas.
-  - Captura 29/12: QQQ validado por DNG CUSIP de respaldo (106 posiciones, 100.000000%, corte 28/12); DNG mensual y diario rechazados por una posición sin `%TNA` ni valor de mercado. RSP publicado con 5.954 ruedas y arrays `v/c/d/cg` alineados (01/05/2003–29/12/2026). Hash del payload `8b768d8cbc17bf75984ad88605df2b4e5915d5a77208832a02729845f56d7ba1` coincide con el indicado por el HTML generado.
+  - Captura 29/12: QQQ validado por DNG CUSIP de respaldo (106 posiciones, 100.000000%, corte 28/12); DNG mensual y diario se descartaron correctamente por una posición sin `%TNA` ni valor de mercado. All QQQ Holdings informó el mismo corte, 105 filas y 100.03% por redondeo visible; la diferencia de una fila corresponde a Alphabet A/C separadas en DNG y consolidadas como un emisor en la tabla. RSP publicado con 5.954 ruedas y arrays `v/c/d/cg` alineados (01/05/2003–29/12/2026). Hash del payload `8b768d8cbc17bf75984ad88605df2b4e5915d5a77208832a02729845f56d7ba1` coincide con el indicado por el HTML generado.
 
 ### 2. Fuentes: frescura y publicación parcial
 - [ ] **Auditar fechas efectivas de SPY, QQQ, BRK/CNBC y Yahoo Finance.** Contrastar origen, payload, Fuentes y Ayuda; calcular días calendario desde cada fecha efectiva en horario de Buenos Aires, sin sustituirla por fecha de consulta o actualización general. No exigir que SPY y QQQ compartan corte.
