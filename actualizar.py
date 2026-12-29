@@ -63,6 +63,9 @@ except ImportError: HTML = display = clear_output = None   # fuera de Jupyter no
 # ---------- constantes y utilidades ----------
 UNIF = {"GOOGL": "GOOG", "GOOG": "GOOG", "FOXA": "FOX", "FOX": "FOX", "NWSA": "NWS", "NWS": "NWS",
         "BRKB": "BRK", "BRKA": "BRK", "BRK.B": "BRK", "BRK.A": "BRK"}
+# CUSIP oficiales de las dos clases de Alphabet; ambas se consolidan luego en GOOG.
+CUSIP_TICKER = {"02079K305": "GOOGL", "02079K107": "GOOG"}
+CUSIP_EMPRESA = {"02079K305": "alphabetclassa", "02079K107": "alphabetclassc"}
 EFEC = {"CASH_USD", "CASH", "USD", "CASH_GLOBAL"}
 TOL_FUENTE = 1.0
 TOL_TOTAL_BRK = 1.0
@@ -743,6 +746,30 @@ def _clave_empresa_qqq(valor, sufijos_legales=False):
     return clave
 
 
+def _normalizar_cusip(valor):
+    return re.sub(r"[^0-9A-Z]", "", str(valor or "").upper())
+
+
+def _ticker_desde_cusip(cusip, nombre="", ticker=""):
+    """Identifica Alphabet por CUSIP y valida clase/nombre antes de consolidar."""
+    clave = _normalizar_cusip(cusip)
+    esperado = CUSIP_TICKER.get(clave)
+    if not esperado:
+        return str(ticker or "").strip().upper()
+    nombre_clave = _clave_empresa_qqq(nombre, sufijos_legales=True)
+    nombre_clave = nombre_clave.replace("alphabetinc", "alphabet", 1)
+    if nombre and nombre_clave != CUSIP_EMPRESA[clave]:
+        raise RuntimeError(
+            f"QQQ: CUSIP {clave} incompatible con la denominación oficial {nombre!r}."
+        )
+    ticker_actual = str(ticker or "").strip().upper()
+    if ticker_actual and ticker_actual != esperado:
+        raise RuntimeError(
+            f"QQQ: CUSIP {clave} corresponde a {esperado}, no a {ticker_actual}."
+        )
+    return esperado
+
+
 def _tipo_especial_qqq_por_nombre(nombre, tipo=""):
     """Clasifica rótulos oficiales de efectivo y derivados sin fijar el mes contractual."""
     clave = _clave_empresa_qqq(nombre)
@@ -787,12 +814,19 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         for columna in ("Ticker", "Empresa", "Tipo"):
             tabla[columna] = tabla[columna].fillna("").astype(str).str.strip()
     api["Ticker"] = api["Ticker"].str.upper()
+    for tabla in (api, visible):
+        if "CUSIP" not in tabla.columns:
+            tabla["CUSIP"] = ""
+        tabla["CUSIP"] = tabla["CUSIP"].map(_normalizar_cusip)
 
-    por_ticker, por_nombre, por_nombre_legal = {}, {}, {}
+    por_ticker, por_nombre, por_nombre_legal, por_cusip = {}, {}, {}, {}
     for indice, fila in api.iterrows():
         ticker, nombre = fila["Ticker"], fila["Empresa"]
+        cusip = _normalizar_cusip(fila.get("CUSIP", ""))
         if ticker:
             por_ticker.setdefault(ticker, []).append(indice)
+        if cusip:
+            por_cusip.setdefault(cusip, []).append(indice)
         if nombre:
             por_nombre.setdefault(_clave_empresa_qqq(nombre), []).append(indice)
             por_nombre_legal.setdefault(
@@ -817,7 +851,12 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             fila["Ticker"], fila["Tipo"], fila["Empresa"]
         )
         clave = _clave_empresa_qqq(nombre)
-        if ticker_visible:
+        cusip_visible = _normalizar_cusip(fila.get("CUSIP", ""))
+        if cusip_visible and por_cusip:
+            # Si ambas fuentes informan CUSIP, es el identificador primario:
+            # no se acepta una coincidencia por nombre ante un CUSIP discordante.
+            candidatos = por_cusip.get(cusip_visible, [])
+        elif ticker_visible:
             candidatos = por_ticker.get(ticker_visible.upper(), [])
         else:
             candidatos = por_nombre.get(clave, []) if clave else []
@@ -861,6 +900,12 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
         ticker_api, tipo_api, nombre_api = (
             origen["Ticker"], origen["Tipo"], origen["Empresa"]
         )
+        cusip_api = _normalizar_cusip(origen.get("CUSIP", ""))
+        if cusip_visible and cusip_api and cusip_visible != cusip_api:
+            faltantes.append(
+                f"{nombre}: CUSIP visible {cusip_visible} ≠ API {cusip_api}"
+            )
+            continue
         if nombre and nombre_api:
             coincide = _clave_empresa_qqq(nombre) == _clave_empresa_qqq(nombre_api)
             if not coincide:
@@ -905,11 +950,15 @@ def reconciliar_metadatos_qqq_visible(tabla_visible, tabla_api):
             continue
 
         if not ticker_visible:
-            salida.at[indice, "Ticker"] = ticker_api
+            salida.at[indice, "Ticker"] = _ticker_desde_cusip(
+                cusip_api or cusip_visible, nombre_api or nombre, ticker_api
+            )
         if not tipo_visible:
             salida.at[indice, "Tipo"] = tipo_api
         # El vencimiento permite conciliar cada contra-futuro negativo con
         # exactamente un futuro positivo del mismo contrato.
+        if cusip_api and not salida.at[indice, "CUSIP"]:
+            salida.at[indice, "CUSIP"] = cusip_api
         if "Vencimiento" in api.columns:
             if "Vencimiento" not in salida.columns:
                 salida["Vencimiento"] = ""
@@ -1296,12 +1345,20 @@ async def subs_web(nav):
 LANDINGS = ("https://www.invesco.com/qqq-etf/en/about.html",)
 
 def hold_df(h):  # lista JSON de posiciones -> tabla estándar
-    df = pd.json_normalize(h); ct, cp, cn, cy = col(df, KT), col(df, KP), col(df, KN), col(df, KY)
-    if not (ct and cp):
-        faltan = [nombre for presente, nombre in ((ct, "símbolo"), (cp, "peso")) if not presente]
+    df = pd.json_normalize(h)
+    ct, cp, cn, cy, cc = col(df, KT), col(df, KP), col(df, KN), col(df, KY), col(df, ["cusip"])
+    if not (cp and (ct or cc)):
+        faltan = [nombre for presente, nombre in ((ct or cc, "símbolo o CUSIP"), (cp, "peso")) if not presente]
         detalle = " y ".join(faltan)
         raise RuntimeError(f"JSON sin columna de {detalle}: {list(df.columns)}")
-    out = pd.DataFrame({"Ticker": df[ct], "Empresa": df[cn] if cn else "", "Tipo": df[cy] if cy else "", "Weight": df[cp]})
+    out = pd.DataFrame({
+        "Ticker": df[ct] if ct else "",
+        "Empresa": df[cn] if cn else "",
+        "Tipo": df[cy] if cy else "",
+        "Weight": df[cp],
+    })
+    if cc:
+        out["CUSIP"] = df[cc]
     cv, ce = col(df, ["marketvaluebase", "marketvalue"]), col(df, ["contractexpirydate"])
     if cv: out["Valor mercado"] = df[cv]
     if ce: out["Vencimiento"] = df[ce]
@@ -1382,12 +1439,13 @@ def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
                 raise RuntimeError(f"HTTP {r.status_code} ({len(r.content)} bytes)")
             if not re.match(r"^https?://www\.invesco\.com/.*/holdings/", r.url, re.I):
                 raise RuntimeError(f"El CSV de Invesco redirigió fuera del endpoint de posiciones: {r.url}")
-            df = pd.read_csv(io.StringIO(r.text)); ct, cp, cn, cf = col(df, ["holdingticker"] + KT), col(df, KP), col(df, ["name"] + KN), col(df, ["date", "asofdate"])
+            df = pd.read_csv(io.StringIO(r.text)); ct, cp, cn, cf, cc = col(df, ["holdingticker"] + KT), col(df, KP), col(df, ["name"] + KN), col(df, ["date", "asofdate"]), col(df, ["cusip"])
             cy, cv, ce = col(df, KY), col(df, ["marketvaluebase", "marketvalue"]), col(df, ["contractexpirydate"])
-            if not (ct and cp and (cn or cy)): raise RuntimeError("CSV oficial de Invesco sin columnas de símbolo, peso e identificación del instrumento")
-            tk = df[ct].fillna("").astype(str).str.strip()
+            if not (cp and (ct or cc) and (cn or cy)): raise RuntimeError("CSV oficial de Invesco sin columnas de símbolo/CUSIP, peso e identificación del instrumento")
+            tk = df[ct].fillna("").astype(str).str.strip() if ct else ""
             out = pd.DataFrame({"Ticker": tk, "Empresa": df[cn].fillna("").astype(str) if cn else "",
                                 "Tipo": df[cy].fillna("").astype(str) if cy else "", "Weight": df[cp]})
+            if cc: out["CUSIP"] = df[cc]
             if cv: out["Valor mercado"] = df[cv]
             if ce: out["Vencimiento"] = df[ce]
             out = out[out[["Ticker", "Empresa", "Tipo", "Weight"]].astype(str).apply(lambda row: any(v.strip() for v in row), axis=1)].copy()
@@ -2827,6 +2885,14 @@ def proc_qqq(df, fecha):
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
+    if "CUSIP" in df.columns:
+        df["CUSIP"] = df["CUSIP"].map(_normalizar_cusip)
+        for indice, fila in df.iterrows():
+            cusip = fila["CUSIP"]
+            if cusip in CUSIP_TICKER:
+                df.at[indice, "Ticker"] = _ticker_desde_cusip(
+                    cusip, fila["Empresa"], fila["Ticker"]
+                )
     tiene_peso = df["Weight"].fillna("").astype(str).str.strip().ne("")
     presentes = df[["Ticker", "Empresa", "Tipo"]].ne("").any(axis=1) | tiene_peso
     df = df[presentes].copy()
