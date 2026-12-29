@@ -1682,6 +1682,62 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(sin_ticker.loc[0, "CUSIP"], "02079K305")
         self.assertEqual(sin_ticker.loc[0, "Ticker"], "")
 
+    def test_tabla_visible_invesco_reconstruye_y_concilia_clases_alphabet(self):
+        api = pd.DataFrame(
+            [
+                ["GOOGL", "Alphabet Inc.", "Common Stock", 2.57, "02079K305"],
+                ["GOOG", "Alphabet Inc.", "Common Stock", 2.40, "02079K107"],
+                ["OTHER", "Other Issuer Inc.", "Common Stock", 95.03, ""],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        filas = (
+            "<tr><td>Alphabet Inc Class A</td><td>2.57%</td></tr>"
+            "<tr><td>Alphabet Inc Class C</td><td>2.40%</td></tr>"
+            '<tr data-ticker="OTHER"><td>Other Issuer Inc.</td><td>95.03%</td></tr>'
+        )
+        html = (
+            "<table><thead><tr><th>Company</th><th>Allocation</th></tr></thead>"
+            f"<tbody>{filas}</tbody></table>"
+        )
+
+        visible = app._tabla_qqq_visible([html], referencias=[api], minimo=3)
+        self.assertEqual(visible["Ticker"].tolist(), ["GOOGL", "GOOG", "OTHER"])
+        self.assertEqual(visible["CUSIP"].tolist(), ["02079K305", "02079K107", ""])
+        visible.attrs.update(fecha_web=self.FECHA, tabla_visible_invesco=True)
+
+        conciliada = app.reconciliar_metadatos_qqq_visible(visible, api)
+        self.assertEqual(conciliada["Ticker"].tolist(), ["GOOGL", "GOOG", "OTHER"])
+        self.assertEqual(conciliada["CUSIP"].tolist(), ["02079K305", "02079K107", ""])
+        np.testing.assert_array_equal(
+            conciliada["Weight"].to_numpy(), visible["Weight"].to_numpy()
+        )
+
+        procesada = app.proc_qqq(conciliada, self.FECHA)
+        self.assertAlmostEqual(procesada["w"]["GOOG"], 4.97)
+        self.assertNotIn("GOOGL", procesada["w"].index)
+        self.assertEqual(procesada["desconocido"], 0.0)
+
+    def test_tabla_visible_invesco_rechaza_cusip_alphabet_discordante(self):
+        api = pd.DataFrame(
+            [
+                ["GOOGL", "Alphabet Inc.", "Common Stock", 2.57, "02079K107"],
+                ["OTHER", "Other Issuer Inc.", "Common Stock", 97.43, ""],
+            ],
+            columns=["Ticker", "Empresa", "Tipo", "Weight", "CUSIP"],
+        )
+        filas = (
+            "<tr><td>Alphabet Inc Class A</td><td>2.57%</td></tr>"
+            '<tr data-ticker="OTHER"><td>Other Issuer Inc.</td><td>97.43%</td></tr>'
+        )
+        html = (
+            "<table><thead><tr><th>Company</th><th>Allocation</th></tr></thead>"
+            f"<tbody>{filas}</tbody></table>"
+        )
+        visible = app._tabla_qqq_visible([html], referencias=[api], minimo=2)
+        with self.assertRaisesRegex(RuntimeError, "CUSIP"):
+            app.reconciliar_metadatos_qqq_visible(visible, api)
+
     def test_qqq_rechaza_cusip_y_clase_alphabet_incompatibles(self):
         df = pd.DataFrame(
             [["GOOGL", "Alphabet Inc. Class A Common Stock", "Common Stock", 100.0, "02079K107"]],
