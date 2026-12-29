@@ -6228,6 +6228,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
         self.assertIn('validar_vigencia_holdings(fecha, f"SPY · {nombre}")', source)
         self.assertIn('validar_vigencia_holdings(fecha, f"QQQ · {nombre}")', source)
         self.assertIn('Q = resolver_qqq_actualizacion(raw, cache_previo)', source)
+        self.assertIn('qqq_respaldo_error=Q.get("respaldo_error") or None', source)
         self.assertIn('def resolver_qqq_actualizacion(raw, cache_previo):', source)
         self.assertIn('return qqq_desde_cache(', source)
         self.assertIn("la consulta actual falló y se reintentará", source)
