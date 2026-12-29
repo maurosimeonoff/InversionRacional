@@ -13675,6 +13675,7 @@ async def construir():
         consulta=captura.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)",
         capturado_en=captura.isoformat(timespec="seconds"),
         fuentes=fuentes,
+        qqq_respaldo_error=Q.get("respaldo_error") or None,
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
