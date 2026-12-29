@@ -12,7 +12,7 @@
 - La ayuda, la documentación y la implementación se validan y publican en el mismo cambio.
 
 ## Cambios y pruebas
-- Implementar cambios acotados al pedido; no abrir issues, PR ni auditorías adicionales salvo que se soliciten.
+- No crear Issues para organizar tareas ni PR duplicados. Para un pedido o ítem del backlog, continuar el único PR propio abierto; si no existe, trabajar en una rama `auto/*` y abrir un único PR para validar los cambios antes de integrar.
 - Probar comportamiento, cálculos, datos e interacciones; evitar tests que dependan de fragmentos literales de CSS, HTML o JavaScript.
 - Para lógica, ejecutar las pruebas unitarias afectadas; CI ya corre la suite unitaria completa y cuatro pruebas rápidas de navegador.
 - La suite de navegador completa se reserva para cambios relevantes de layout, navegación o interacción. En ramas `auto/layout-*` se ejecuta automáticamente; para ejecuciones manuales usar `workflow_dispatch` con `completa=true`.
@@ -25,6 +25,7 @@
 - No usar `git add -A` en workflows: agregar únicamente artefactos de publicación conocidos y mantener `.gitignore` actualizado.
 - Los PR solo validan; la publicación y los commits automáticos se realizan desde `main`, con concurrencia protegida.
 - Ante un fallo, inspeccionar el job y el paso exactos, corregir la causa y reintentar solo lo fallido cuando corresponda. No sumar reintentos genéricos ni ampliar pruebas por reflejo.
+- No modificar las cinco tareas programadas de ChatGPT ni sus horarios. Mantener los tres cron vigentes de actualización del repositorio; cambiarlos solo con autorización expresa.
 
 ## Sistema visual transversal
 - Leer y aplicar `data/GUIA_DISENO_INTERFAZ.md` antes de cualquier cambio visual o de layout.
