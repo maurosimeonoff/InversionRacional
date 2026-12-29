@@ -2003,10 +2003,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
             "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
             "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
         )
-        mensual = diario.replace("interval=daily", "interval=monthly")
         self.assertTrue(app._es_api_qqq(diario))
-        self.assertTrue(app._es_api_qqq(mensual))
         self.assertFalse(app._es_api_qqq(diario + "&loadType=initial"))
+        mensual = diario.replace("interval=daily", "interval=monthly")
+        self.assertTrue(app._es_api_qqq(mensual))
         self.assertFalse(app._es_api_qqq(mensual + "&loadType=initial"))
         self.assertFalse(app._es_api_qqq(diario.replace("holdings/fund", "weightedHoldings/fund")))
         legado = (
@@ -2015,7 +2015,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         )
         self.assertTrue(app._es_api_qqq(legado))
 
-    def test_api_descarga_la_tabla_completa_y_elige_el_effective_date_mas_reciente(self):
+    def test_api_descarga_la_tabla_completa_sin_parametro_de_paginacion(self):
         holdings = [
             {
                 "ticker": f"T{i:02}",
@@ -2025,60 +2025,29 @@ class ProcesamientoQqqTests(unittest.TestCase):
             }
             for i in range(50)
         ]
-        base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
-        endpoints = [
-            (
-                base + "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF",
-                "2026-12-29",
-                "dng_diario",
-            ),
-            (
-                base + "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF",
-                "2026-12-28",
-                "dng_mensual",
-            ),
-            (
-                base + "46090E103/holdings/fund?idType=cusip&productType=ETF",
-                "2026-12-27",
-                "dng_cusip",
-            ),
-        ]
-
-        def respuesta(url, fecha):
-            data = {
-                "effectiveDate": fecha,
-                "totalNumberOfHoldings": len(holdings),
-                "holdings": holdings,
-            }
-            return type(
-                "Response",
-                (),
-                {"status_code": 200, "url": url, "json": lambda self: data},
-            )()
-
-        with patch.object(
-            app.requests, "get",
-            side_effect=[respuesta(url, fecha) for url, fecha, _ in endpoints],
-        ) as get:
+        data = {
+            "effectiveDate": self.FECHA,
+            "totalNumberOfHoldings": len(holdings),
+            "holdings": holdings,
+        }
+        url = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF"
+        )
+        response = type(
+            "Response",
+            (),
+            {"status_code": 200, "url": url, "json": lambda self: data},
+        )()
+        with patch.object(app.requests, "get", return_value=response) as get:
             tabla, fecha = app.qqq_api()
 
         self.assertEqual(len(tabla), 50)
-        self.assertEqual(fecha, "2026-12-29")
-        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_diario")
-        self.assertEqual(
-            tabla.attrs["cortes_endpoint_qqq"],
-            (
-                ("Invesco DNG diario", "2026-12-29"),
-                ("Invesco DNG mensual", "2026-12-28"),
-                ("Invesco DNG CUSIP", "2026-12-27"),
-            ),
-        )
-        self.assertEqual(get.call_count, 3)
-        self.assertIn("interval=daily", get.call_args_list[0].args[0])
-        self.assertIn("interval=monthly", get.call_args_list[1].args[0])
-        self.assertIn("46090E103", get.call_args_list[2].args[0])
-        self.assertNotIn("loadType", get.call_args_list[0].args[0])
-        headers = get.call_args_list[0].kwargs["headers"]
+        self.assertEqual(fecha, self.FECHA)
+        self.assertIn("interval=monthly", get.call_args.args[0])
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_mensual")
+        self.assertNotIn("loadType", get.call_args.args[0])
+        headers = get.call_args.kwargs["headers"]
         self.assertEqual(headers["User-Agent"], app.UA_INVESCO)
         self.assertNotIn("Mozilla", headers["User-Agent"])
         self.assertIn("finanzas", headers["User-Agent"].lower())
@@ -2087,109 +2056,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 {"effectiveDate": self.FECHA, "totalNumberOfHoldings": 106, "holdings": holdings[:10]}
             )
 
-    def test_qqq_api_usa_dng_mensual_si_falla_diario_y_compara_cortes(self):
-        holdings = [
-            {
-                "ticker": f"T{i:02d}",
-                "issuerName": f"Company {i}",
-                "percentageOfTotalNetAssets": 2.0,
-                "securityTypeName": "Common Stock",
-                "cusip": f"000000{i:03d}",
-            }
-            for i in range(50)
-        ]
-        base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
-        url_diario = base + "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
-        url_mensual = base + "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF"
-        url_cusip = base + "46090E103/holdings/fund?idType=cusip&productType=ETF"
-
-        def respuesta(url, fecha):
-            data = {
-                "effectiveDate": fecha,
-                "totalNumberOfHoldings": len(holdings),
-                "holdings": holdings,
-            }
-            return type(
-                "Response",
-                (),
-                {"status_code": 200, "url": url, "json": lambda self: data},
-            )()
-
-        with patch.object(
-            app.requests,
-            "get",
-            side_effect=[
-                app.requests.ConnectionError("DNG diario no disponible"),
-                app.requests.ConnectionError("DNG diario no disponible"),
-                respuesta(url_mensual, "2026-12-29"),
-                respuesta(url_cusip, "2026-12-28"),
-            ],
-        ) as get, patch.object(app.time, "sleep"):
-            tabla, fecha = app.qqq_api()
-
-        self.assertEqual(fecha, "2026-12-29")
-        self.assertEqual(len(tabla), 50)
-        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_mensual")
-        self.assertEqual(tabla.attrs["precision_qqq"], "percentageOfTotalNetAssets")
-        self.assertEqual(len(tabla.attrs["errores_endpoint_qqq"]), 2)
-        self.assertEqual(
-            tabla.attrs["cortes_endpoint_qqq"],
-            (
-                ("Invesco DNG mensual", "2026-12-29"),
-                ("Invesco DNG CUSIP", "2026-12-28"),
-            ),
-        )
-        self.assertIn("interval=monthly", get.call_args_list[2].args[0])
-        self.assertEqual(get.call_count, 4)
-
-    def test_qqq_api_elige_el_endpoint_con_effective_date_mas_reciente(self):
-        holdings = [
-            {
-                "ticker": f"T{i:02d}",
-                "issuerName": f"Company {i}",
-                "percentageOfTotalNetAssets": 2.0,
-                "securityTypeName": "Common Stock",
-                "cusip": f"000000{i:03d}",
-            }
-            for i in range(50)
-        ]
-        base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
-        endpoints = [
-            (base + "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF", "2026-12-28"),
-            (base + "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF", "2026-12-29"),
-            (base + "46090E103/holdings/fund?idType=cusip&productType=ETF", "2026-12-27"),
-        ]
-
-        def respuesta(url, fecha):
-            data = {
-                "effectiveDate": fecha,
-                "totalNumberOfHoldings": len(holdings),
-                "holdings": holdings,
-            }
-            return type(
-                "Response",
-                (),
-                {"status_code": 200, "url": url, "json": lambda self: data},
-            )()
-
-        with patch.object(
-            app.requests, "get",
-            side_effect=[respuesta(url, fecha) for url, fecha in endpoints],
-        ):
-            tabla, fecha = app.qqq_api()
-
-        self.assertEqual(fecha, "2026-12-29")
-        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_mensual")
-        self.assertEqual(
-            tabla.attrs["cortes_endpoint_qqq"],
-            (
-                ("Invesco DNG diario", "2026-12-28"),
-                ("Invesco DNG mensual", "2026-12-29"),
-                ("Invesco DNG CUSIP", "2026-12-27"),
-            ),
-        )
-
-    def test_qqq_api_registra_errores_diario_y_mensual_si_usa_respaldo_cusip(self):
+    def test_qqq_api_registra_errores_mensual_y_diario_si_usa_respaldo_cusip(self):
         holdings = [
             {
                 "ticker": f"T{i:02d}",
@@ -2206,8 +2073,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
             "holdings": holdings,
         }
         base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
-        url_diario = base + "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
         url_mensual = base + "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF"
+        url_diario = base + "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
         url_cusip = base + "46090E103/holdings/fund?idType=cusip&productType=ETF"
 
         def respuesta(status, url):
@@ -2221,10 +2088,10 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app.requests,
             "get",
             side_effect=[
-                respuesta(503, url_diario),
-                respuesta(503, url_diario),
                 respuesta(503, url_mensual),
                 respuesta(503, url_mensual),
+                respuesta(503, url_diario),
+                respuesta(503, url_diario),
                 respuesta(200, url_cusip),
             ],
         ) as get, patch.object(app.time, "sleep"):
@@ -2235,7 +2102,291 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_cusip")
         self.assertEqual(len(tabla.attrs["errores_endpoint_qqq"]), 4)
         self.assertTrue(all("HTTP 503" in x for x in tabla.attrs["errores_endpoint_qqq"]))
+        self.assertTrue(all("DNG mensual" in x for x in tabla.attrs["errores_endpoint_qqq"][:2]))
+        self.assertTrue(all("DNG diario" in x for x in tabla.attrs["errores_endpoint_qqq"][2:]))
         self.assertEqual(get.call_count, 5)
+
+    def test_api_acepta_dng_mensual_primario_y_diario_de_respaldo(self):
+        mensual = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF"
+        )
+        diario = mensual.replace("interval=monthly", "interval=daily")
+        self.assertTrue(app._es_api_qqq(mensual))
+        self.assertTrue(app._es_api_qqq(diario))
+        self.assertFalse(app._es_api_qqq(mensual + "&loadType=initial"))
+        self.assertFalse(app._es_api_qqq(mensual.replace("holdings/fund", "weightedHoldings/fund")))
+        legado = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "46090E103/holdings/fund?idType=cusip&productType=ETF"
+        )
+        self.assertTrue(app._es_api_qqq(legado))
+
+    def test_dng_mensual_con_fecha_futura_invalida_intenta_diario(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02d}",
+                "issuerName": f"Company {i}",
+                "percentageOfTotalNetAssets": 2.0,
+                "securityTypeName": "Common Stock",
+                "cusip": f"000000{i:03d}",
+            }
+            for i in range(50)
+        ]
+        hoy = "2026-12-29"
+        futuro = "2026-12-30"
+        url_mensual = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF"
+        )
+        url_diario = url_mensual.replace("interval=monthly", "interval=daily")
+
+        def respuesta(url, fecha):
+            data = {
+                "effectiveDate": fecha,
+                "totalNumberOfHoldings": len(holdings),
+                "holdings": holdings,
+            }
+            return type(
+                "Response",
+                (),
+                {"status_code": 200, "url": url, "json": lambda self: data},
+            )()
+
+        llamadas = []
+
+        def consultar(url, **kwargs):
+            llamadas.append(url)
+            return respuesta(url, futuro if "interval=monthly" in url else hoy)
+
+        ahora = app.datetime(
+            2026, 12, 29, 12, 0,
+            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"),
+        )
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app.requests, "get", side_effect=consultar
+        ), patch.object(app.time, "sleep"):
+            tabla, fecha = app.qqq_api()
+
+        self.assertEqual(fecha, hoy)
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_diario")
+        self.assertEqual(len(llamadas), 3)
+        self.assertIn("interval=monthly", llamadas[0])
+        self.assertIn("interval=monthly", llamadas[1])
+        self.assertIn("interval=daily", llamadas[2])
+        self.assertTrue(any("posterior a hoy" in error for error in tabla.attrs["errores_endpoint_qqq"]))
+
+    def test_qqq_api_usa_dng_diario_como_respaldo_si_falla_mensual(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02d}",
+                "issuerName": f"Company {i}",
+                "percentageOfTotalNetAssets": 2.0,
+                "securityTypeName": "Common Stock",
+            }
+            for i in range(50)
+        ]
+        data = {
+            "effectiveDate": self.FECHA,
+            "totalNumberOfHoldings": len(holdings),
+            "holdings": holdings,
+        }
+        url_diario = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF"
+        )
+        response = type(
+            "Response",
+            (),
+            {"status_code": 200, "url": url_diario, "json": lambda self: data},
+        )()
+        llamadas = []
+
+        def responder(url, **kwargs):
+            llamadas.append(url)
+            if "interval=monthly" in url:
+                raise app.requests.ConnectionError("DNG mensual no disponible")
+            return response
+
+        with patch.object(app.requests, "get", side_effect=responder), patch.object(
+            app.time, "sleep"
+        ):
+            tabla, fecha = app.qqq_api()
+
+        self.assertEqual(fecha, self.FECHA)
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_diario")
+        self.assertEqual(len(llamadas), 3)
+        self.assertIn("interval=monthly", llamadas[0])
+        self.assertIn("interval=monthly", llamadas[1])
+        self.assertIn("interval=daily", llamadas[2])
+
+    def test_dng_mensual_usa_effective_date_y_conserva_precision_alphabet(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02d}",
+                "issuerName": f"Company {i}",
+                "units": 1000 + i,
+                "percentageOfTotalNetAssets": 2.0,
+                "securityTypeName": "Common Stock",
+                "cusip": f"000000{i:03d}",
+            }
+            for i in range(48)
+        ]
+        holdings.extend([
+            {
+                "ticker": "GOOGL",
+                "issuerName": "Alphabet Inc Class A",
+                "units": 44000000,
+                "percentageOfTotalNetAssets": 2.123456,
+                "securityTypeName": "Common Stock",
+                "cusip": "02079K305",
+            },
+            {
+                "ticker": "GOOG",
+                "issuerName": "Alphabet Inc Class C",
+                "units": 41000000,
+                "percentageOfTotalNetAssets": 1.876544,
+                "securityTypeName": "Common Stock",
+                "cusip": "02079K107",
+            },
+        ])
+        effective_date = "2026-12-29"
+        data = {
+            "cusip": "QQQ",
+            "effectiveDate": effective_date,
+            "effectiveBusinessDate": effective_date,
+            "totalNumberOfHoldings": len(holdings),
+            "holdings": holdings,
+        }
+        url = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF"
+        )
+        response = type(
+            "Response",
+            (),
+            {"status_code": 200, "url": url, "json": lambda self: data},
+        )()
+        with patch.object(app.requests, "get", return_value=response) as get:
+            tabla, fecha = app.qqq_api()
+        self.assertEqual(fecha, effective_date)
+        self.assertEqual(len(tabla), 50)
+        self.assertEqual(tabla.loc[tabla["Ticker"] == "GOOGL", "CUSIP"].iloc[0], "02079K305")
+        self.assertEqual(tabla.loc[tabla["Ticker"] == "GOOG", "CUSIP"].iloc[0], "02079K107")
+        self.assertAlmostEqual(float(tabla.loc[tabla["Ticker"] == "GOOGL", "Weight"].iloc[0]), 2.123456, places=9)
+        self.assertAlmostEqual(float(tabla.loc[tabla["Ticker"] == "GOOG", "Weight"].iloc[0]), 1.876544, places=9)
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_mensual")
+        self.assertEqual(tabla.attrs["precision_qqq"], "percentageOfTotalNetAssets")
+        self.assertIn("interval=monthly", get.call_args.args[0])
+
+    def test_qqq_total_usa_html_y_conserva_diagnostico_si_fallan_todos_los_dng(self):
+        tabla_web = pd.DataFrame([
+            {
+                "Ticker": f"T{i:02d}",
+                "Empresa": f"Company {i}",
+                "Tipo": "Common Stock",
+                "Weight": 2.0,
+            }
+            for i in range(50)
+        ])
+        tabla_web.attrs.update(fecha_web="2026-12-28", tabla_visible_invesco=True)
+
+        async def web(_nav):
+            return tabla_web, "2026-12-28"
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        ahora = app.datetime(
+            2026, 12, 29, 12, 0,
+            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"),
+        )
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "qqq_api",
+            side_effect=RuntimeError(
+                "API oficial de Invesco: DNG mensual HTTP 503; DNG diario HTTP 503; DNG CUSIP HTTP 503"
+            ),
+        ), patch.object(
+            app, "qqq_web", side_effect=web
+        ), patch.object(
+            app, "qqq_csv", side_effect=RuntimeError("CSV temporalmente no disponible")
+        ):
+            tabla, fecha = asyncio.run(run())
+
+        self.assertIs(tabla, tabla_web)
+        self.assertEqual(fecha, "2026-12-28")
+        self.assertIn("DNG mensual HTTP 503", " | ".join(tabla.attrs["errores_endpoint_qqq"]))
+        self.assertIn("Invesco All QQQ Holdings", tabla.attrs["fuente_qqq"])
+
+    def test_qqq_total_prioriza_dng_mensual_y_no_consulta_fuentes_secundarias(self):
+        tabla_api = pd.DataFrame([
+            {"Ticker": f"T{i:02}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
+            for i in range(50)
+        ])
+        tabla_api.attrs.update(endpoint_qqq="dng_mensual", fuente_qqq="Invesco DNG mensual primario")
+
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        ahora = app.datetime(
+            2026, 12, 29, 23, 0,
+            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"),
+        )
+        with patch.object(app, "AHORA", ahora), patch.object(
+            app, "qqq_api", return_value=(tabla_api, "2026-12-28")
+        ), patch.object(
+            app, "qqq_web", side_effect=AssertionError("No debe consultarse HTML con DNG mensual válido")
+        ) as web, patch.object(
+            app, "qqq_csv", side_effect=AssertionError("No debe consultarse CSV con DNG mensual válido")
+        ) as csv:
+            tabla, fecha = asyncio.run(run())
+        self.assertIs(tabla, tabla_api)
+        self.assertEqual(fecha, "2026-12-28")
+        web.assert_not_called()
+        csv.assert_not_called()
+
+    def test_dng_mensual_gana_a_diario_aunque_diario_informe_fecha_posterior(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02d}",
+                "issuerName": f"Company {i}",
+                "percentageOfTotalNetAssets": 2.0,
+                "securityTypeName": "Common Stock",
+                "cusip": f"000000{i:03d}",
+            }
+            for i in range(50)
+        ]
+        fecha_mensual = "2026-12-28"
+        fecha_diaria_posterior = "2026-12-29"
+
+        def respuesta(url):
+            fecha = fecha_mensual if "interval=monthly" in url else fecha_diaria_posterior
+            data = {
+                "effectiveDate": fecha,
+                "totalNumberOfHoldings": len(holdings),
+                "holdings": holdings,
+            }
+            return type(
+                "Response",
+                (),
+                {"status_code": 200, "url": url, "json": lambda self: data},
+            )()
+
+        llamadas = []
+
+        def consultar(url, **kwargs):
+            llamadas.append(url)
+            return respuesta(url)
+
+        with patch.object(app.requests, "get", side_effect=consultar):
+            tabla, fecha = app.qqq_api()
+
+        self.assertEqual(fecha, fecha_mensual)
+        self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_mensual")
+        self.assertEqual(len(llamadas), 1)
+        self.assertIn("interval=monthly", llamadas[0])
+        self.assertFalse(any("interval=daily" in url for url in llamadas))
+
 
     def test_dng_diario_usa_effective_date_y_conserva_precision_alphabet(self):
         holdings = [
@@ -2267,33 +2418,34 @@ class ProcesamientoQqqTests(unittest.TestCase):
                 "cusip": "02079K107",
             },
         ])
-        urls = [
-            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&interval=daily&productType=ETF",
-            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF",
-            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF",
-        ]
-        fechas = ["2026-12-29", "2026-12-28", "2026-12-27"]
-
-        def respuesta(url, fecha):
-            data = {
-                "cusip": "QQQ",
-                "effectiveDate": fecha,
-                "effectiveBusinessDate": fecha,
-                "totalNumberOfHoldings": len(holdings),
-                "holdings": holdings,
-            }
-            return type(
-                "Response",
-                (),
-                {"status_code": 200, "url": url, "json": lambda self: data},
-            )()
-
+        effective_date = "2026-12-29"
+        data = {
+            "cusip": "QQQ",
+            "effectiveDate": effective_date,
+            "effectiveBusinessDate": effective_date,
+            "totalNumberOfHoldings": len(holdings),
+            "holdings": holdings,
+        }
+        url_mensual = (
+            "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
+            "QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF"
+        )
+        url_diario = url_mensual.replace("interval=monthly", "interval=daily")
+        error_mensual = type(
+            "Response",
+            (),
+            {"status_code": 503, "url": url_mensual, "json": lambda self: data},
+        )()
+        response_diaria = type(
+            "Response",
+            (),
+            {"status_code": 200, "url": url_diario, "json": lambda self: data},
+        )()
         with patch.object(
-            app.requests, "get",
-            side_effect=[respuesta(url, fecha) for url, fecha in zip(urls, fechas)],
-        ) as get:
+            app.requests, "get", side_effect=[error_mensual, error_mensual, response_diaria]
+        ) as get, patch.object(app.time, "sleep"):
             tabla, fecha = app.qqq_api()
-        self.assertEqual(fecha, "2026-12-29")
+        self.assertEqual(fecha, effective_date)
         self.assertEqual(len(tabla), 50)
         self.assertEqual(tabla.loc[tabla["Ticker"] == "GOOGL", "CUSIP"].iloc[0], "02079K305")
         self.assertEqual(tabla.loc[tabla["Ticker"] == "GOOG", "CUSIP"].iloc[0], "02079K107")
@@ -2301,7 +2453,8 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertAlmostEqual(float(tabla.loc[tabla["Ticker"] == "GOOG", "Weight"].iloc[0]), 1.876544, places=9)
         self.assertEqual(tabla.attrs["endpoint_qqq"], "dng_diario")
         self.assertEqual(tabla.attrs["precision_qqq"], "percentageOfTotalNetAssets")
-        self.assertEqual(get.call_count, 3)
+        self.assertIn("interval=monthly", get.call_args_list[0].args[0])
+        self.assertIn("interval=daily", get.call_args_list[-1].args[0])
 
     def test_qqq_total_prioriza_dng_diario_y_su_effective_date_dinamica(self):
         tabla_api = pd.DataFrame([
@@ -2310,40 +2463,6 @@ class ProcesamientoQqqTests(unittest.TestCase):
         ])
         tabla_api.attrs.update(endpoint_qqq="dng_diario", fuente_qqq="Invesco DNG diario")
         tabla_web = pd.DataFrame({"Ticker": ["STALE"], "Weight": [100.0]})
-        tabla_web.attrs.update(fecha_web="2026-12-28", tabla_visible_invesco=True)
-
-        async def web(_nav):
-            return tabla_web, "2026-12-28"
-
-        async def run():
-            return await app.qqq_total(object(), asyncio.get_running_loop())
-
-        ahora = app.datetime(
-            2026, 12, 29, 23, 0,
-            tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"),
-        )
-        with patch.object(app, "AHORA", ahora), patch.object(
-            app, "qqq_api", return_value=(tabla_api, "2026-12-29")
-        ), patch.object(
-            app, "qqq_web", side_effect=web
-        ), patch.object(
-            app, "qqq_csv", return_value=(pd.DataFrame(), "2026-12-28")
-        ):
-            tabla, fecha = asyncio.run(run())
-        self.assertIs(tabla, tabla_api)
-        self.assertEqual(fecha, "2026-12-29")
-
-    def test_qqq_total_prioriza_dng_mensual_si_informa_corte_mas_reciente(self):
-        tabla_api = pd.DataFrame([
-            {"Ticker": f"T{i:02d}", "Empresa": f"Company {i}", "Tipo": "Common Stock", "Weight": 2.0}
-            for i in range(50)
-        ])
-        tabla_api.attrs.update(
-            endpoint_qqq="dng_mensual",
-            fuente_qqq="Invesco DNG mensual respaldo",
-            precision_qqq="percentageOfTotalNetAssets",
-        )
-        tabla_web = pd.DataFrame({"Ticker": ["HTML-OLD"], "Weight": [100.0]})
         tabla_web.attrs.update(fecha_web="2026-12-28", tabla_visible_invesco=True)
 
         async def web(_nav):
@@ -2402,7 +2521,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIs(tabla, tabla_api)
         self.assertEqual(fecha, "2026-12-28")
 
-    def test_qqq_prioriza_tabla_web_solo_si_fecha_api_coincide_con_fecha_visible(self):
+    def test_qqq_usa_html_con_fecha_visible_si_fallan_los_dng(self):
         tabla_web = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
         tabla_web.attrs["fecha_api"] = "2026-12-11"
         tabla_web.attrs["fecha_web"] = "2026-12-11"
@@ -2415,7 +2534,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=("tabla api", "2026-12-12")
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ) as api, patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
@@ -2441,7 +2560,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=("tabla api", "2026-12-16")
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ) as api, patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
@@ -2468,7 +2587,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         fecha_simulada = DateTime(2026, 12, 21, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=("tabla api", "2026-12-15")
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ), patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
@@ -2499,7 +2618,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
             tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires")
         )
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=(tabla_api, "2026-12-21")
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ), patch.object(
             app, "qqq_web", side_effect=RuntimeError("Playwright no expuso la fecha visible")
         ), patch.object(
@@ -2542,7 +2661,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         ahora = DateTime(2026, 11, 19, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", ahora), patch.object(
-            app, "qqq_api", return_value=(api, fecha)
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ), patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
@@ -2584,7 +2703,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         ahora = DateTime(2026, 11, 19, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", ahora), patch.object(
-            app, "qqq_api", return_value=(api, fecha)
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ), patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
@@ -2624,7 +2743,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIs(tabla, tabla_web)
         self.assertEqual(fecha, "2026-12-11")
 
-    def test_qqq_rechaza_tabla_api_si_no_coincide_con_fecha_visible(self):
+    def test_qqq_rechaza_publicar_fecha_visible_sin_tabla_completa_si_falla_dng(self):
         tabla_api = pd.DataFrame({"Ticker": ["AAPL"], "Weight": [50.0]})
 
         async def web(_nav):
@@ -2635,7 +2754,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=(tabla_api, "2026-12-12")
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ), patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
@@ -2643,7 +2762,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         ), patch.object(
             app, "qqq_selenium", side_effect=RuntimeError("Chrome de prueba no disponible")
         ):
-            with self.assertRaisesRegex(RuntimeError, "Se rechaza mezclar fechas"):
+            with self.assertRaisesRegex(RuntimeError, "No se pudo obtener una tabla QQQ oficial vigente"):
                 asyncio.run(run())
 
     def test_qqq_no_sustituye_fecha_web_ausente_por_fecha_api(self):
@@ -2658,7 +2777,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
 
         fecha_simulada = app.datetime(2026, 12, 12, 15, 30, tzinfo=app.ZoneInfo("America/Argentina/Buenos_Aires"))
         with patch.object(app, "AHORA", fecha_simulada), patch.object(
-            app, "qqq_api", return_value=(tabla_api, "2026-12-12")
+            app, "qqq_api", side_effect=RuntimeError("DNG no validó; activar respaldo HTML/CSV")
         ), patch.object(
             app, "qqq_web", side_effect=web
         ), patch.object(
@@ -6662,6 +6781,7 @@ class VigenciaHoldingsTests(unittest.TestCase):
             self.assertAlmostEqual(q["ef"], 0.2)
             self.assertAlmostEqual(q["desconocido"], 0.5)
             self.assertEqual(q["respaldo_error"], detalle)
+            self.assertEqual(q["errores_endpoint"], (detalle,))
 
     
     def test_resolver_qqq_actualizacion_conserva_composicion_validada_si_falla_fuente(self):

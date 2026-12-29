@@ -1427,10 +1427,7 @@ def _es_api_qqq(url):
         return False
     base = "/cache/v1/accounts/en_US/shareclasses/"
     if p.path == base + "QQQ/holdings/fund":
-        return (
-            q.get("idType") == ["ticker"]
-            and q.get("interval") in (["daily"], ["monthly"])
-        )
+        return q.get("idType") == ["ticker"] and q.get("interval") in (["monthly"], ["daily"])
     if p.path == base + "46090E103/holdings/fund":
         return q.get("idType") == ["cusip"]
     return False
@@ -1464,34 +1461,30 @@ def _tabla_qqq_oficial(data):
     return tabla, fecha
 
 def qqq_api():
-    """Compara los cortes de DNG diario, mensual y CUSIP; elige el effectiveDate más reciente."""
+    """Consulta primero el DNG mensual completo; diario y CUSIP son respaldos oficiales."""
     base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
     endpoints = (
         (
-            "Invesco DNG diario",
-            base + "QQQ/holdings/fund",
-            "idType=ticker&interval=daily&productType=ETF",
-            "dng_diario",
-            3,
-        ),
-        (
-            "Invesco DNG mensual",
+            "Invesco DNG mensual primario",
             base + "QQQ/holdings/fund",
             "idType=ticker&interval=monthly&productType=ETF",
             "dng_mensual",
-            2,
         ),
         (
-            "Invesco DNG CUSIP",
+            "Invesco DNG diario respaldo",
+            base + "QQQ/holdings/fund",
+            "idType=ticker&interval=daily&productType=ETF",
+            "dng_diario",
+        ),
+        (
+            "Invesco DNG CUSIP respaldo",
             base + "46090E103/holdings/fund",
             "idType=cusip&productType=ETF",
             "dng_cusip",
-            1,
         ),
     )
     errores = []
-    candidatos = []
-    for nombre, endpoint, parametros, identificador, prioridad in endpoints:
+    for nombre, endpoint, parametros, identificador in endpoints:
         for intento, espera in enumerate((0, 2), start=1):
             if espera:
                 time.sleep(espera)
@@ -1510,40 +1503,28 @@ def qqq_api():
                 if not _es_api_qqq(r.url):
                     raise RuntimeError(f"redirección fuera del endpoint DNG completo: {r.url}")
                 tabla, fecha = _tabla_qqq_oficial(r.json())
+                validar_vigencia_holdings(fecha, f"QQQ · {nombre}")
                 tabla.attrs["endpoint_qqq"] = identificador
                 tabla.attrs["fuente_qqq"] = nombre
                 tabla.attrs["precision_qqq"] = "percentageOfTotalNetAssets"
-                candidatos.append((fecha, prioridad, tabla, nombre, identificador))
+                tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
+                if errores and identificador != "dng_mensual":
+                    detalle = " | ".join(errores)
+                    print(
+                        f"QQQ: falló un endpoint DNG de mayor prioridad; se usa {nombre}. "
+                        f"Detalle: {detalle}"
+                    )
                 print(
                     f"QQQ: {nombre} validado; {len(tabla)} posiciones, "
                     f"effectiveDate={fecha}, suma={float(tabla['Weight'].sum()):.6f}%."
                 )
-                break
+                return tabla, fecha
             except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
                 errores.append(f"{nombre}, intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
-
-    if not candidatos:
-        raise RuntimeError(
-            "API oficial de Invesco: DNG diario, mensual y CUSIP no disponibles. "
-            + " | ".join(errores)
-        )
-
-    # Primero manda la fecha efectiva más reciente; en empate, diario > mensual > CUSIP.
-    fecha, _, tabla, fuente, identificador = max(
-        candidatos, key=lambda x: (x[0], x[1])
+    raise RuntimeError(
+        "API oficial de Invesco: DNG mensual primario, DNG diario y respaldo CUSIP no disponibles. "
+        + " | ".join(errores)
     )
-    tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
-    tabla.attrs["cortes_endpoint_qqq"] = tuple(
-        (nombre, corte) for corte, _, _, nombre, _ in candidatos
-    )
-    print(
-        f"QQQ: se selecciona {fuente}; effectiveDate={fecha}. "
-        f"Cortes DNG comparados: "
-        + ", ".join(f"{nombre}={corte}" for corte, _, _, nombre, _ in candidatos)
-    )
-    if errores:
-        print("QQQ: diagnóstico de los endpoints DNG anteriores: " + " | ".join(errores))
-    return tabla, fecha
 
 def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     u = "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=QQQ"
@@ -1690,15 +1671,39 @@ def qqq_selenium():  # último respaldo: navegador real y lectura de All Holding
 
 
 async def qqq_total(nav, loop):
-    # DNG diario es la fuente primaria. effectiveDate es dinámica: se usa tal como
-    # la publica Invesco, sin fijarla al día calendario ni anticipar el próximo cierre.
+    # DNG mensual es la fuente primaria. Solo se consulta HTML/CSV si fallan
+    # los tres endpoints DNG; effectiveDate se conserva tal como la informa Invesco.
+    errores_dng = ()
+    try:
+        tabla_api, fecha_api = await loop.run_in_executor(None, qqq_api)
+        validar_vigencia_holdings(fecha_api, "QQQ · API oficial directa")
+        tabla_api.attrs["fecha_efectiva_qqq"] = fecha_api
+        fuente_dng = tabla_api.attrs.get("fuente_qqq") or "Invesco DNG"
+        print(
+            f"QQQ: se selecciona {fuente_dng}, {len(tabla_api)} posiciones, "
+            f"effectiveDate={fecha_api}; pesos originales con precisión completa."
+        )
+        observaciones_api = tabla_api.attrs.get("errores_endpoint_qqq") or ()
+        if observaciones_api:
+            print("QQQ: diagnóstico de endpoints DNG: " + " | ".join(observaciones_api))
+        return tabla_api, fecha_api
+    except Exception as exc:
+        errores_dng = (
+            f"API oficial directa: {type(exc).__name__}: {str(exc)[:1200]}",
+        )
+        print(
+            "QQQ: fallaron los endpoints DNG; se activa el respaldo HTML/CSV. "
+            + " | ".join(errores_dng)
+        )
+
+    # Las fuentes secundarias no se consultan cuando una respuesta DNG válida
+    # ya determinó la composición seleccionada.
     tareas = (
-        ("API oficial directa", loop.run_in_executor(None, qqq_api)),
         ("All Holdings · web oficial", qqq_web(nav)),
         ("CSV oficial", loop.run_in_executor(None, qqq_csv)),
     )
     respuestas = await asyncio.gather(*(tarea for _, tarea in tareas), return_exceptions=True)
-    validos, errores, fechas_web = [], [], []
+    validos, errores, fechas_web = [], list(errores_dng), []
     for (nombre, _), respuesta in zip(tareas, respuestas):
         if isinstance(respuesta, Exception):
             errores.append(f"{nombre}: {type(respuesta).__name__}: {respuesta}")
@@ -1715,40 +1720,6 @@ async def qqq_total(nav, loop):
 
     if not validos:
         raise RuntimeError("No se pudo obtener una tabla QQQ oficial vigente. " + " | ".join(errores))
-
-    api_dng = next(
-        (
-            x for x in validos
-            if x[2] == "API oficial directa"
-            and getattr(x[1], "attrs", {}).get("endpoint_qqq")
-            in ("dng_diario", "dng_mensual", "dng_cusip")
-        ),
-        None,
-    )
-    if api_dng:
-        fecha_api, tabla_api, _ = api_dng
-        endpoint_qqq = tabla_api.attrs.get("endpoint_qqq")
-        fuente_dng = tabla_api.attrs.get("fuente_qqq") or "Invesco DNG"
-        fecha_web = next(
-            (x[0] for x in validos if x[2] == "All Holdings · web oficial"),
-            max(fechas_web) if fechas_web else None,
-        )
-        if fecha_web and fecha_web != fecha_api:
-            errores.append(
-                f"All Holdings visible al {fecha_web}; {fuente_dng} informa "
-                f"effectiveDate={fecha_api}. Se prioriza la fecha efectiva del endpoint DNG oficial."
-            )
-        tabla_api.attrs["fecha_efectiva_qqq"] = fecha_api
-        print(
-            f"QQQ: se selecciona {fuente_dng}, {len(tabla_api)} posiciones, "
-            f"effectiveDate={fecha_api}; pesos originales con precisión completa."
-        )
-        observaciones_api = tabla_api.attrs.get("errores_endpoint_qqq") or ()
-        if observaciones_api:
-            print("QQQ: diagnóstico de los endpoints DNG anteriores: " + " | ".join(observaciones_api))
-        if errores:
-            print("QQQ: observaciones de fuentes secundarias: " + " | ".join(errores))
-        return tabla_api, fecha_api
 
     web = next((x for x in validos if x[2] == "All Holdings · web oficial"), None)
     if web:
@@ -1891,6 +1862,24 @@ async def qqq_total(nav, loop):
     fecha, tabla, fuente = coincidentes[0]
     if fecha != fecha_objetivo:
         raise RuntimeError("Invesco: error interno al seleccionar fecha efectiva no coincidente.")
+    fuente_respaldo = fuente
+    if not tabla.attrs.get("fuente_qqq"):
+        tabla.attrs["fuente_qqq"] = {
+            "All Holdings · web oficial": "Invesco All QQQ Holdings (HTML)",
+            "CSV oficial": "Invesco CSV oficial",
+            "Chrome · respaldo con fecha visible": "Invesco All QQQ Holdings (Chrome)",
+            "Chrome · respaldo con fecha coincidente": "Invesco All QQQ Holdings (Chrome)",
+        }.get(fuente_respaldo, f"Invesco {fuente_respaldo}")
+    if not tabla.attrs.get("precision_qqq"):
+        tabla.attrs["precision_qqq"] = {
+            "All Holdings · web oficial": "Allocation (All QQQ Holdings)",
+            "CSV oficial": "columna oficial de ponderación (CSV Invesco)",
+            "Chrome · respaldo con fecha visible": "Allocation (All QQQ Holdings)",
+            "Chrome · respaldo con fecha coincidente": "ponderación oficial conciliada (Chrome)",
+        }.get(fuente_respaldo, "ponderación oficial de fuente secundaria")
+    if errores_dng:
+        previos = tuple(tabla.attrs.get("errores_endpoint_qqq") or ())
+        tabla.attrs["errores_endpoint_qqq"] = tuple(dict.fromkeys((*previos, *errores_dng)))
     fuente = f"{fuente} · fecha efectiva coincidente con la web"
     comparacion = ", ".join(f"{nombre}: {dia}" for dia, _, nombre in validos)
     if fechas_web:
@@ -3045,10 +3034,6 @@ def proc_qqq(df, fecha):
     precision_qqq = str(df.attrs.get("precision_qqq") or "")
     endpoint_qqq = str(df.attrs.get("endpoint_qqq") or "")
     errores_endpoint_qqq = tuple(str(x) for x in (df.attrs.get("errores_endpoint_qqq") or ()))
-    cortes_endpoint_qqq = tuple(
-        (str(nombre), str(corte))
-        for nombre, corte in (df.attrs.get("cortes_endpoint_qqq") or ())
-    )
     for c in ("Ticker", "Empresa", "Tipo"): df[c] = df[c].fillna("").astype(str).str.strip()
     df["Ticker"] = df["Ticker"].str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A", "-")), "Ticker"] = ""
@@ -3147,8 +3132,7 @@ def proc_qqq(df, fecha):
     return dict(w=w, n=n, ef=float(df.loc[efectivo, "Weight"].sum()), bruto=float(df["Weight"].sum()),
                 desconocido=desconocido, peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(df),
                 fuente=fuente_qqq, precision=precision_qqq, endpoint=endpoint_qqq,
-                errores_endpoint=errores_endpoint_qqq,
-                cortes_endpoint=cortes_endpoint_qqq)
+                errores_endpoint=errores_endpoint_qqq)
 
 def proc_brk(htmls, cuerpo, balance=None):
     dfs = []
@@ -6963,7 +6947,7 @@ const AYUDA_PANTALLAS={
     bajada:'Medí la exposición económica final que surge de combinar SPY, QQQ y Berkshire Hathaway.',
     para:'<ul><li><b>Cartera:</b> ajustá SPY, QQQ y BRK con el deslizador o el porcentaje dentro de cada ficha. SPY usa violeta, QQQ rosa y BRK marfil; esos colores identifican el tramo completado y el botón que asigna el 100%. Los pesos siempre suman 100%; Igual distribuye 34/33/33. Guardá con Establecer.</li><li>La vista desarma las tenencias de los ETF y de BRK para mostrar qué empresas explican la exposición final, más efectivo, instrumentos especiales y Privados. Las clases cotizadas de un mismo emisor se consolidan; Alphabet Clase A y C se resuelven por su denominación oficial y se confirman con el CUSIP o ticker correspondiente en la API de Invesco del mismo corte.</li></ul>',
     lectura:'<ul><li><b>Ponderación:</b> las barras apiladas desglosan cada posición por aportes de SPY, QQQ y BRK; la línea indica cobertura acumulada. Elegí cantidad de posiciones y cobertura; el porcentaje se aplica al confirmar y el campo puede quedar vacío mientras editás. El eje derecho está en porcentaje.</li><li><b>Consolidado:</b> Global inicia con el anillo y pasa a Sector a los 7 segundos si no elegís otra vista. Global, Sector e Industria permiten navegar hasta Empresas; navegar no modifica los pesos. En escritorio ambos paneles mantienen 50/50 en todos los niveles. El texto adapta su contraste y oculta etiquetas menores a 12 px.</li></ul>',
-    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> All Holdings completo y con fecha propia; NAV y precio no sustituyen la fecha de posiciones.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> API del mismo corte y conciliación 1:1; si la tabla visible omite los identificadores, solo las denominaciones exactas Alphabet Clase A y Clase C habilitan la correspondencia oficial; la API del mismo corte debe confirmar al menos el CUSIP o ticker esperado, y no contradecir el otro identificador cuando esté presente. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
+    premisas:'<ul><li><b>Aporte:</b> peso en la fuente × peso de cartera. <b>SPY:</b> Daily debe coincidir con Fund Top Holdings y sus diez mayores pesos (±0,05 puntos). <b>QQQ:</b> DNG mensual oficial primario; fecha efectiva y pesos dinámicos. Diario/CUSIP son respaldos; All Holdings/CSV, contraste.</li><li><b>BRK:</b> se sustituye su posición en SPY. El 13F/excepciones se valúa a precios de mercado de CNBC del último cierre disponible; capitalización concilia con acciones A/B del 10-Q (≤0,50%). <b>Privados</b> es el residuo entre capitalización, posiciones públicas y efectivo neto; no una tasación. Se conservan pesos originales, sin reescalar. <b>QQQ:</b> mensual primario; diario y CUSIP, respaldos. Se validan cartera completa, recuento, suma, seis decimales e identidad. Alphabet genérico solo se acepta si CUSIP/ticker confirman la clase; las contradicciones se rechazan. Alphabet Clase A (02079K305) y Clase C (02079K107) se consolidan bajo «Alphabet». Las equivalencias verificadas FOX/FOXA, NWS/NWSA y BRK.A/BRK.B también se consolidan. Colaterales, efectivo sintético y dividendos retenidos integran Efectivo; futuros netean con signo. La antigüedad es informativa; se rechazan fechas futuras e inconsistencias. Si Invesco no entrega una composición completa, se conserva la última tabla validada con su fecha original; los precios disponibles se actualizan por separado y se informa el desfase.</li></ul>'
   },
   2:{
     titulo:'Comparativa',
@@ -13565,6 +13549,7 @@ def qqq_desde_cache(payload, error=""):
         w=w, n=n, ef=efectivo, bruto=bruto, desconocido=desconocido,
         peso_sin_tna_derivado=peso_sin_tna, fecha=fecha, lineas=len(w),
         respaldo_error=detalle,
+        errores_endpoint=(detalle,) if error else (),
     )
 
 
@@ -13802,7 +13787,6 @@ async def construir():
         fuentes=fuentes,
         qqq_respaldo_error=Q.get("respaldo_error") or None,
         qqq_endpoint_errores=(" | ".join(Q.get("errores_endpoint") or ())[:800] or None),
-        qqq_endpoint_cortes=list(Q.get("cortes_endpoint") or ()),
         otro=(Otro_activo or "").strip().upper(),
     )
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN,
