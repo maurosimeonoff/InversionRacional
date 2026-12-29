@@ -1320,7 +1320,7 @@ class PreciosTests(unittest.TestCase):
         with patch.object(app, "ult_cierre", return_value="2026-12-28"):
             fecha = app.actualizar_fechas_fuentes_desde_cache(payload)
 
-        self.assertIsNone(fecha)
+        self.assertEqual(fecha, "2026-12-28")
         self.assertEqual(payload["PX"]["f"], ["2026-12-24", "2026-12-28"])
         self.assertEqual(payload["PX"]["a"]["SPY"]["v"], [99.0, 100.0])
         self.assertEqual(payload["PX"]["a"]["SPY"]["c"], [699.0, 700.0])
