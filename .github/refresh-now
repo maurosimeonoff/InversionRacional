@@ -1,0 +1,7 @@
+Forzar refresco excepcional de QQQ usando el endpoint DNG mensual de Invesco.
+Fuente primaria: https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF
+Usar siempre el effectiveDate dinámico informado por la respuesta mensual; no fijar una fecha calendario.
+Preservar percentageOfTotalNetAssets con seis decimales, sin reescalar ni sustituir por pesos HTML.
+Respaldo en orden: DNG diario y luego DNG por CUSIP; rechazar loadType=initial (Top 10).
+Validar recuento completo, suma, identidad CUSIP/ticker, consolidación Alphabet A/C y payload/Pages.
+Implementación funcional en el PR #150; integrar antes del refresco manual en main.
