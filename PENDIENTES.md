@@ -37,31 +37,22 @@ Backlog único de correcciones y desarrollos. No crear Issues para organizar tra
 
 ## Backlog activo
 
-### 1. Fuentes: frescura y publicación parcial
-- [x] **Auditar y exponer las fechas efectivas de SPY, QQQ, BRK/CNBC y Yahoo Finance.** Contrastar origen, payload, Fuentes y Ayuda; calcular días calendario desde cada fecha efectiva en horario de Buenos Aires, sin sustituirla por la fecha de consulta. No exigir que SPY y QQQ compartan corte.
-  - Hallazgo 29/12: SPY y QQQ composición al 28/12; Yahoo `PX.f` llegaba al 29/12 sin corte explícito contra el último cierre completo, por lo que esa barra podía corresponder a una rueda todavía abierta. BRK conserva por separado el corte del 13F, su presentación, la fecha de acciones A/B del último 10-Q, la valuación diaria y el balance trimestral; faltaba mostrar su antigüedad de forma uniforme.
-  - Verificado 29/12: SPY y QQQ informan sus cortes independientes (28/12); Yahoo `PX.f` termina en el último cierre completo (28/12), incluso al reconstruir desde caché; BRK conserva por separado 13F, presentación, acciones A/B (28/10), valuación, Japón, efectivo y capitalización. La tabla y la ayuda recalculan días calendario de Buenos Aires. La ayuda tiene prueba específica de ajuste en 1280×680 y 1366×768; este cambio no altera su layout.
-- [ ] **Permitir publicación parcial por fuente.** Publicar las fuentes válidas aunque otra falle; conservar para la fallida el último dato validado y su fecha real, sin relajar controles ni bloquear todo el paquete.
-  - Implementación incremental: QQQ ya conserva su última composición validada y los resultados de BRK tienen respaldo independiente.
-  - Primera fase SPY: integrada; conserva la composición SPY completa validada cuando falla el archivo Daily o la conciliación con Fund Top Holdings, con las fechas originales y controles de pesos.
-  - Segunda fase BRK: integrada en main mediante PR #159 (commit d21b7cf). CNBC, Japón y capitalización A/B se publican como un paquete indivisible. Si falla la tabla CNBC, el balance oficial o cualquier control posterior, se restaura el último paquete BRK íntegro —posiciones, excepciones, fechas efectivas, balance, Japón y control A/B—; se preserva cada fecha original y se informa el respaldo. Cinco pruebas deterministas cubren timeout, tabla parcial, suma inconsistente, control A/B alterado y ausencia de respaldo.
-  - Bootstrap pendiente: el artefacto generado tras el merge se reconstruyó desde el caché previo y todavía no contiene `BRK_POSICIONES`. El primer `--refresh` exitoso posterior al merge debe inicializarlo; verificar una vez el campo en el payload y su reutilización, sin forzar otra ejecución.
-  - Restante: validar las demás dependencias críticas de captura parcial que aún puedan bloquear el paquete global. Mantener el pendiente abierto hasta cubrirlas; no relajar controles financieros.
-- [ ] **Mostrar el retraso dentro de Ayuda.** Solo días de demora, sutiles y en rojo; mantener los diagnósticos técnicos internos y nunca alterar la fecha efectiva.
+### 1. Fuentes: publicación parcial por origen
+- [ ] **Completar la independencia de publicación por fuente.** Publicar cada composición validada aunque falle otra, conservando para la fallida el último dato íntegro y su fecha original.
+  - Integrado: respaldo de SPY ante fallos del archivo Daily o su conciliación; respaldo de QQQ con su última tabla oficial validada; paquete BRK indivisible con CNBC, Japón, balance y conciliación A/B.
+  - Bloqueo vigente: el primer `--refresh` exitoso posterior al PR #159 debe inicializar `BRK_POSICIONES` en el payload y permitir su reutilización. No forzar una actualización productiva; comprobar una sola vez después de la próxima captura natural.
+  - Después: revisar únicamente las dependencias restantes que todavía puedan bloquear el paquete global, sin mezclar cortes ni relajar conciliaciones.
 
-### 2. Modularización de `actualizar.py`
-- [ ] **Continuar la extracción gradual de utilidades puras**, una por PR, con imports explícitos y pruebas focalizadas. Elegir la siguiente utilidad de bajo acoplamiento después de la auditoría de fuentes; no abrir cambios paralelos sobre `actualizar.py`.
-  - Hito completado: `iso()` trasladada a `inversion_racional/comunes/fechas.py`; cuatro pruebas focalizadas. PR #152 integrado en `818ebce`; CI del PR #2322 y CI post-merge #2323 exitosos. Pages #2727 publicó `818ebce`; Pages #2728 publicó los artefactos generados en `d554020`.
-  - Línea base original: AST de 13.835 líneas, 270 símbolos superiores, 41 imports, 4 accesos dinámicos y 30 llamadas de nivel superior. SHA-256 del análisis: `2bdeb8178553e9c60210010aa97ec30a1753b47c7d7002316ea72de461f95689`.
+### 2. Cartera: efectivo y futuros
+- [ ] **Cerrar la conciliación SPY/QQQ de efectivo y derivados.** Confirmar suma firmada de futuros/contra-futuros, ausencia de exposición negativa artificial, clasificación única de efectivo, efectivo sintético y colateral, dividendos retenidos con peso y pendientes separados. Mantener identidad, rol y peso conciliados fila por fila. Corregir solo diferencias demostradas.
 
-### 3. Cartera: igualdad dimensional de paneles
-- [ ] Verificar que Consolidado y Ponderación tengan el mismo ancho (tolerancia 1 px) en Global, Sector, Industria y Empresas, antes y después de cambiar la visualización, en 1280×680 y 1920×1080. Sin variación al cambiar anillo por mapa de áreas. Si las pruebas vigentes ya lo demuestran, cerrar sin tocar CSS.
+### 3. Modularización de `actualizar.py`
+- [ ] **Continuar extrayendo utilidades puras**, una por PR, con imports explícitos y pruebas focalizadas. Próxima candidata: `dmy()`, formateo de fecha sin efectos secundarios, junto a `iso()` en `inversion_racional/comunes/fechas.py`.
+  - Integrado: `iso()` en PR #152, commit `818ebce`, con cuatro pruebas focalizadas.
+  - Línea base de referencia: AST de 13.835 líneas, 270 símbolos superiores, 41 imports, 4 accesos dinámicos y 30 llamadas de nivel superior; SHA-256 `2bdeb8178553e9c60210010aa97ec30a1753b47c7d7002316ea72de461f95689`.
 
-### 4. Cartera: sectores, privados y efectivo
-- [ ] Reemplazar «13 sectores · distribución de la cartera» por los 11 sectores GICS aplicables y dos categorías separadas: Privados (67 negocios privados de Berkshire) y Efectivo (efectivo consolidado y equivalentes). Mantener ponderaciones sobre el total; no clasificar Privados ni Efectivo como sectores.
+### 4. Cartera: igualdad dimensional de paneles
+- [ ] Verificar ancho igual entre Consolidado y Ponderación (tolerancia 1 px) en Global, Sector, Industria y Empresas, en 1280×680 y 1920×1080, antes y después de cambiar entre anillo y mapa de áreas. Las pruebas actuales cubren parte de los estados con tolerancia de 1,5 px; completar la evidencia. No tocar CSS si las mediciones ya pasan.
 
-### 5. Cartera: efectivo y futuros
-- [ ] Verificar en SPY y QQQ la compensación acumulativa de futuros/contrafuturos con signos originales, sin exposición negativa artificial; unificar efectivo, efectivo sintético y colateral sin duplicar; incorporar dividendos retenidos con peso no nulo y mantener separados los pendientes informados. Conservar pesos originales y conciliación por fila/rol. No reimplementar lo ya integrado: corregir solo diferencias demostradas.
-
-### 6. Ganancias: proyección DTB3
-- [ ] Control visual manual de la proyección DTB3 en la URL pública. La implementación ya está integrada y validada por CI/Pages; no repetir diagnósticos de DNS ni modificar código sin evidencia de defecto.
+### 5. Ganancias: proyección DTB3
+- [ ] **Control visual de la proyección DTB3 en la URL pública.** La implementación está integrada y validada por CI/Pages; no repetir diagnósticos de DNS ni modificar código sin un defecto visual verificable.

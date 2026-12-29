@@ -899,6 +899,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         ref=center()
         page.locator("#consolidadoSector").click()
         page.wait_for_function("() => document.getElementById('g3')?.data?.[0]?.type==='treemap' && document.getElementById('g3')?.data?.[0]?.labels?.includes('Tecnología de la información')",timeout=5000)
+        resumen_sector = page.locator("#s3").inner_text()
+        self.assertEqual(resumen_sector, "11 sectores GICS · Efectivo · Privados")
+        self.assertTrue(page.evaluate("""() => {
+            const labels = document.getElementById('g3')?.data?.[0]?.labels || [];
+            return labels.includes('Efectivo') && labels.includes('Privados');
+        }"""))
         page.evaluate("""() => {
             const gd=document.getElementById('g3'),t=gd.data[0],i=t.labels.indexOf('Tecnología de la información');
             if(i<0||!gd.__finClickAction)throw new Error('Sector no seleccionable');
