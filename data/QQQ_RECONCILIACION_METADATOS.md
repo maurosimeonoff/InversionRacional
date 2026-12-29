@@ -6,7 +6,7 @@ La tabla visible «All QQQ holdings» de Invesco, luego de pulsar «See all hold
 
 ## Reconciliación de metadatos
 
-La tabla visible puede omitir ticker y tipo en el DOM, aunque conserve el nombre de la empresa y el peso publicado. En ese caso, el proceso busca la misma empresa en la API oficial del mismo corte:
+La tabla visible puede omitir ticker, CUSIP y tipo en el DOM, aunque conserve el nombre de la empresa y el peso publicado. En ese caso, el proceso busca la misma empresa en la API oficial del mismo corte. Para las denominaciones explícitas `Alphabet Inc Class A` y `Alphabet Inc Class C`, si la API devuelve un nombre genérico del emisor, se usa exclusivamente la correspondencia oficial Clase A → CUSIP 02079K305 / GOOGL y Clase C → CUSIP 02079K107 / GOOG. Debe coincidir exactamente uno de esos identificadores, no estar ya utilizado y conservar el peso de la fila visible dentro de la tolerancia existente; un CUSIP o ticker contradictorio sigue bloqueando la conciliación:
 
 - Primero compara nombres normalizados; solo elimina sufijos societarios habituales cuando el nombre exacto no coincide.
 - Exige una correspondencia única, sin reutilizar la misma fila de API.
