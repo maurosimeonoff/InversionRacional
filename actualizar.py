@@ -1427,7 +1427,10 @@ def _es_api_qqq(url):
         return False
     base = "/cache/v1/accounts/en_US/shareclasses/"
     if p.path == base + "QQQ/holdings/fund":
-        return q.get("idType") == ["ticker"] and q.get("interval") == ["daily"]
+        return (
+            q.get("idType") == ["ticker"]
+            and q.get("interval") in (["daily"], ["monthly"])
+        )
     if p.path == base + "46090E103/holdings/fund":
         return q.get("idType") == ["cusip"]
     return False
@@ -1461,17 +1464,23 @@ def _tabla_qqq_oficial(data):
     return tabla, fecha
 
 def qqq_api():
-    """Consulta primero el endpoint DNG diario de cartera completa y luego el respaldo CUSIP."""
+    """Consulta el DNG diario primero, mensual después y CUSIP como último respaldo."""
     base = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/"
     endpoints = (
         (
-            "Invesco DNG diario",
+            "Invesco DNG diario primario",
             base + "QQQ/holdings/fund",
             "idType=ticker&interval=daily&productType=ETF",
             "dng_diario",
         ),
         (
-            "Invesco DNG CUSIP respaldo",
+            "Invesco DNG mensual respaldo",
+            base + "QQQ/holdings/fund",
+            "idType=ticker&interval=monthly&productType=ETF",
+            "dng_mensual",
+        ),
+        (
+            "Invesco DNG CUSIP respaldo final",
             base + "46090E103/holdings/fund",
             "idType=cusip&productType=ETF",
             "dng_cusip",
@@ -1501,10 +1510,10 @@ def qqq_api():
                 tabla.attrs["fuente_qqq"] = nombre
                 tabla.attrs["precision_qqq"] = "percentageOfTotalNetAssets"
                 tabla.attrs["errores_endpoint_qqq"] = tuple(errores)
-                if errores and identificador == "dng_cusip":
+                if errores and identificador != "dng_diario":
                     detalle = " | ".join(errores)
                     print(
-                        "QQQ: endpoint DNG diario no disponible; se usa el respaldo CUSIP. "
+                        f"QQQ: se usa {nombre} porque fallaron los endpoints DNG anteriores. "
                         f"Detalle: {detalle}"
                     )
                 print(
@@ -1515,7 +1524,7 @@ def qqq_api():
             except (requests.RequestException, RuntimeError, ValueError, TypeError) as exc:
                 errores.append(f"{nombre}, intento {intento}: {type(exc).__name__}: {str(exc)[:180]}")
     raise RuntimeError(
-        "API oficial de Invesco: endpoint DNG diario y respaldo CUSIP no disponibles. "
+        "API oficial de Invesco: DNG diario, DNG mensual y respaldo CUSIP no disponibles. "
         + " | ".join(errores)
     )
 
@@ -1694,7 +1703,8 @@ async def qqq_total(nav, loop):
         (
             x for x in validos
             if x[2] == "API oficial directa"
-            and getattr(x[1], "attrs", {}).get("endpoint_qqq") in ("dng_diario", "dng_cusip")
+            and getattr(x[1], "attrs", {}).get("endpoint_qqq")
+            in ("dng_diario", "dng_mensual", "dng_cusip")
         ),
         None,
     )
