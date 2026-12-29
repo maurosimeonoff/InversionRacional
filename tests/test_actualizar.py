@@ -1256,7 +1256,7 @@ class PreciosTests(unittest.TestCase):
 
 
     def test_bajar_precios_excluye_barra_diaria_abierta_de_fecha_y_volumen(self):
-        fechas = pd.date_range("2026-01-01", periods=60)
+        fechas = pd.bdate_range("2026-01-01", periods=60)
         activos = {}
         for ticker, precio in (("SPY", 100), ("QQQ", 200)):
             volumen = np.full(60, 1_000_000, dtype=float)
@@ -5415,6 +5415,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             "<tr><td>BRK · efectivo bruto</td><td>30/09/2026</td><td>Incluye Rail</td></tr>"
             "<tr><td>BRK · efectivo neto</td><td>30/09/2026</td><td>Excluye Rail</td></tr>"
             "<tr><td>BRK · capitalización</td><td>01/12/2026</td><td>Último cierre</td></tr>"
+            "<tr><td>BRK · acciones A/B</td><td>28/10/2026</td><td>Acciones del último 10-Q</td></tr>"
+            "<tr><td>Yahoo Finance</td><td>01/12/2026</td><td>Último cierre diario completo</td></tr>"
             "</table>"
         )
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
@@ -5430,6 +5432,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('href="https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy"', resultado)
         self.assertIn('href="https://www.invesco.com/qqq-etf/en/about.html"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
+        fuentes = app.datos_fuentes_ayuda(fragmento)
+        self.assertEqual(fuentes["BRK · acciones A/B"]["fecha"], "28/10/2026")
+        self.assertEqual(fuentes["Yahoo Finance"]["fecha"], "01/12/2026")
         self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
 
 
