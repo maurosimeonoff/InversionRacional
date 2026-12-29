@@ -1,73 +1,21 @@
-# Pendientes activos — 28/12/2026
+# Pendientes activos
 
-Backlog único de correcciones y desarrollos. No crear Issues para organizar trabajo. Mantener cada ítem accionable y breve; el protocolo permanente está protegido arriba. El detalle histórico verificable queda en Git.
-
-<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_INICIO -->
-## Protocolo estándar e inmutable de ejecución automática
-
-Este bloque contiene las instrucciones comunes de las cinco automatizaciones. Es **inmutable y propiedad del usuario**: ninguna automatización puede editar, resumir, mover, reemplazar ni borrar su título, contenido o marcadores. Solo el usuario puede modificarlo. AGENTS.md prevalece ante cualquier contradicción.
-
-### Objetivo y fuente de verdad
-- Mejorar Inversión Racional con cambios pequeños, verificables y reversibles. La única cola ejecutable es **Backlog activo**, debajo de este bloque.
-- GitHub es la fuente de verdad. No usar el historial del chat para inferir estados ni decisiones vigentes.
-- Las tareas automatizadas solo pueden crear, actualizar o retirar ítems específicos de corrección/desarrollo dentro de **Backlog activo**. Nunca deben borrar el protocolo ni convertir reglas permanentes en tareas descartables.
-
-### Auditoría de cada ejecución
-1. Leer completos AGENTS.md y PENDIENTES.md desde main y registrar el SHA de main.
-2. Revisar ramas auto/* y PR abiertos: archivos, actividad, antigüedad, solapamientos y autoría. Comprobar si ya existe una línea de trabajo propia.
-3. Revisar checks de Actions y el último despliegue de Pages. Si falla CI, inspeccionar logs del job/paso exacto. Consultar ejecuciones de las cinco automatizaciones cuando aporte información.
-4. No repetir diagnósticos sin evidencia nueva; recuperar solo datos necesarios para decidir.
-
-### Exclusividad, PR y validación
-- Trabajar exclusivamente en ramas auto/*. No modificar main directamente, pisar cambios ajenos, duplicar ramas/PR ni trabajar en paralelo sobre los mismos archivos. Mantener una sola línea propia pendiente de integración.
-- Si un PR propio tiene CI en curso, no iniciar otra tarea. Si falla, corregir en la misma rama, probar lo afectado y actualizar ese PR. No abrir otro.
-- Con CI verde, revisar el diff completo, base, conflictos y cumplimiento de AGENTS.md. Integrar solo según las reglas del repositorio y cuando todas las validaciones requeridas estén verdes. Después verificar main, Actions y Pages.
-- Sin PR propio pendiente, elegir **un solo ítem independiente** del backlog; crear rama auto/ desde main vigente, implementar, agregar pruebas focalizadas, actualizar el ítem, hacer commit y abrir un único PR de validación.
-
-### Prioridad e implementación
-- Priorizar: (1) estabilizar cambios existentes y actualizar.py; (2) actualización productiva y conciliación de fuentes oficiales; (3) validar RSP cuando el paquete productivo sea aceptado; (4) modularización conforme a docs/ARQUITECTURA_MODULARIZACION.md; (5) otros ítems vigentes.
-- Respetar AGENTS.md. No relajar pruebas, inventar datos, sustituir fuentes oficiales por estimaciones, sumar dependencias innecesarias ni hacer refactorizaciones masivas. Evitar cambios concurrentes sobre actualizar.py.
-- Nunca editar manualmente docs/index.html, docs/ultima_publicacion.json, archivos comprimidos ni otros artefactos generados. Modificar las fuentes y dejar que el proceso oficial genere los artefactos.
-- Si hay bloqueo humano, credenciales inaccesibles o fuente caída, documentar evidencia y causa; pasar a otro ítem seguro. Si no hay tarea segura, auditar y cerrar sin fabricar cambios.
-
-### Contexto, backlog y cierre
-- Cada ejecución usa un chat nuevo. Reconstruir el estado desde GitHub, no desde conversaciones anteriores. No modificar las cinco automatizaciones ni su programación.
-- **Protección del protocolo:** editar solo texto situado debajo de `## Backlog activo`. No tocar el título ni ningún carácter entre los marcadores INICIO/FIN. No eliminar tareas incompletas. Se permite retirar un ítem únicamente después de verificar que está en main, sus pruebas pasan, Pages publicó el artefacto y la URL refleja el cambio.
-- Mantener el backlog corto y accionable: conservar estado actual, evidencia mínima, bloqueo y siguiente acción; no copiar logs ni historiales. Registrar solo resultados todavía vigentes.
-- Al cerrar, dejar constancia breve de SHA de main, tarea/PR, cambios, pruebas, CI/Pages y próximo paso o bloqueo. No declarar terminado lo que no se verificó.
-
-**Principio rector: una mejora real por ejecución, sin duplicaciones, burocracia ni riesgo innecesario para main.**
-<!-- PROTOCOLO_AUTOMATICO_INMUTABLE_FIN -->
+## Reglas de ejecución
+- `main` es la fuente de verdad; leer `AGENTS.md` y este archivo completos. `AGENTS.md` prevalece.
+- Continuar el único PR propio `auto/*` abierto. Si CI o una escritura de Actions están activas, no iniciar otra tarea.
+- Sin PR propio ni ejecución activa, tomar el primer pendiente no bloqueado y trabajar en una rama `auto/*`; no modificar `main` directamente.
+- No crear Issues, PR duplicados, commits de estado ni diagnósticos repetidos. No editar artefactos generados.
+- No modificar las cinco tareas programadas de ChatGPT ni sus horarios, ni los tres cron vigentes del repositorio.
+- Una fuente fallida no bloquea las demás: conservar su último dato validado y fecha efectiva original; publicar las fuentes independientes válidas.
+- No rechazar datos solo por antigüedad. No inventar, completar por aproximación ni alterar fechas; composición, precios y reportes conservan cortes propios.
+- Retirar tareas solo después de integración en `main`, pruebas/CI verdes, Pages y URL pública verificados.
 
 ## Backlog activo
-
-### 1. Fuentes: conciliación, identidad y publicación
-- [ ] **1A. Eliminar los límites de antigüedad como criterio de rechazo.** Quitar topes por ruedas en SPY, QQQ, VIX, caché QQQ y validación final del paquete. Una fuente antigua pero estructuralmente válida debe poder publicarse con su fecha efectiva original. Mantener controles de fechas inválidas/futuras, integridad, posiciones faltantes, pesos, conciliación 1:1 y coincidencia de cortes donde corresponda. La antigüedad debe ser informativa, nunca una causa autónoma de rechazo.
-- [ ] **1B. Consolidar todas las clases cotizadas de una misma empresa.**
-  - Estado 28/12: implementación y pruebas en PR #144 (`auto/consolidar-clases-cusip-20261228`, SHA `7ce6846`). CI unitario + navegador smoke exitosos; suite completa omitida por no ser un cambio de layout. Pendiente integrar y verificar `main`, Pages y URL antes de retirar este ítem. Resolver Alphabet Clase A (GOOGL, CUSIP 02079K305) y Clase C (GOOG, CUSIP 02079K107) incluso cuando Invesco omita el ticker, utilizando identificadores y denominaciones oficiales verificables. Consolidar los pesos originales en una única especie económica de Alphabet. Inventariar y verificar también otros emisores con varias clases; conservar las reglas existentes para FOX/FOXA, NWS/NWSA y BRK.A/BRK.B. Aplicar y probar en SPY, QQQ y BRK, sin asociaciones aproximadas, pérdidas ni doble conteo.
-- [ ] **1C. Desacoplar la actualización de precios de la composición.** Si falla la composición de un ETF, publicar los precios nuevos disponibles con la última composición completa y validada, conservando su fecha efectiva original y mostrando un aviso visible. No actualizar artificialmente la fecha de composición. Actualizar la ayuda y probar una falla simulada de QQQ.
-  - Estado 29/12: implementación propuesta en esta rama; `construir()` usa `qqq_desde_cache()` cuando falla la captura actual y mantiene la fecha efectiva previa. Se agregan pruebas de selección de composición actual/respaldo y se actualizan ayuda y metodología. Pendiente CI, integración y verificación de Pages/URL.
-- [ ] **1D. Publicar la primera captura integral aceptada.** Después de resolver 1A–1C, validar QQQ (105 filas, conciliación 1:1 y pesos originales), SPY, RSP, BRK/CNBC, Yahoo Finance, tasas y Ganancias. No retirar hasta comprobar fechas efectivas, payload y URL de Pages.
-
-### 2. RSP en Comparativa
-- [ ] **Validar RSP en el primer paquete productivo aceptado:** comprobar PX.a.RSP, historial real, metadatos y arrays v, c, d y cg alineados desde la primera rueda disponible. El selector y ETFS_EXTRA ya están implementados; no repetir ese desarrollo.
-
-### 3. Modularización
-- [ ] **Iniciar solo después de validar la captura productiva:** registrar línea base funcional/AST sobre main y extraer una utilidad pura por tarea, siguiendo docs/ARQUITECTURA_MODULARIZACION.md, con imports explícitos y pruebas.
-
-### 4. Ganancias: proyección DTB3
-- [ ] **Confirmar la entrega de la proyección DTB3 en la URL pública.** La implementación está integrada y validada por CI/Pages. Si la URL no se puede abrir por DNS, comprobar el commit de main, el artefacto validado y el despliegue de Pages. Si todo coincide y solo falta el control visual, dejar como único estado: «Pendiente de control visual manual de la URL pública por el usuario». No repetir diagnósticos de DNS ni modificar código sin evidencia de un defecto.
-
-### 5. Cartera: igualdad dimensional de paneles
-- [ ] **Verificar que Consolidado y Ponderación conservan el mismo ancho en todos los niveles.** Medir ambos paneles en Global, Sector, Industria y Empresas, antes y después de cambiar la visualización, en 1280×680 y 1920×1080. Tolerancia máxima de 1 px entre paneles y sin variación de ancho al pasar del anillo a mapas de áreas. Si las pruebas actuales ya lo demuestran, cerrar sin modificar CSS.
-
-### 6. Frescura, publicación parcial y ayuda de fuentes
-- [ ] **Auditar y corregir la actualización de SPY, QQQ, BRK/CNBC y Yahoo Finance.** Forzar una actualización excepcional de todas las fuentes y verificar las fechas reales más recientes disponibles. SPY debe usar la fecha de composición de State Street; QQQ, el effectiveDate de Invesco; BRK, la fecha efectiva del dato oficial de CNBC; Yahoo Finance, la última rueda disponible. Verificar coincidencia exacta entre origen, metadatos del payload, Fuentes y Ayuda; calcular al abrir la ayuda los días calendario transcurridos desde cada fecha efectiva por separado (fecha actual de Buenos Aires menos fecha del dato), sin antigüedad congelada ni sustitución por fecha de precios, consulta o actualización general. No exigir que SPY y QQQ tengan la misma fecha.
-- [ ] **Permitir publicación parcial por fuente.** Si una fuente falla, publicar las demás que estén actualizadas y estructuralmente validadas; conservar para la fuente fallida el último dato validado con su fecha real, sin inventar ni alterar fechas y sin bloquear el paquete completo por ese desfase. Documentar internamente la discrepancia y mantener los controles de integridad y conciliación.
-- [ ] **Presentar el retraso sin exponer diagnósticos técnicos.** No publicar banderas ni motivos de falla. Mostrar únicamente, de forma sutil y en rojo, los días de demora dentro de Ayuda; mantener la verificación interna y el mecanismo de refresco. Nunca ocultar ni maquillar la fecha efectiva real.
-
-### 8. Cartera: conciliación del efectivo y futuros
-- [ ] **Verificar la clasificación consolidada de posiciones no accionarias en SPY y QQQ (y su efecto en BRK).** Compensar futuros y contrafuturos de una misma exposición mediante suma acumulativa con sus signos originales, de modo que posiciones opuestas se neteen y no generen exposición negativa artificial. Unificar en Efectivo las distintas representaciones de efectivo —incluidos efectivo sintético, colateral y demás equivalentes— sin duplicarlas. Los dividendos retenidos con peso no nulo deben integrar el efectivo retenido; mantener identificables por separado los dividendos pendientes cuando la fuente los informe como tales. Conservar pesos originales y conciliación por fila, rol y peso; validar también SPY. No reimplementar lo ya integrado: comprobarlo en la primera captura productiva aceptada y corregir solo diferencias demostradas.
-
-### 7. Cartera: distribución por sectores, privados y efectivo
-- [ ] **Reemplazar la clasificación «13 sectores · distribución de la cartera».** El desglose debe mostrar los 11 sectores GICS —o únicamente los que correspondan según las posiciones efectivas de la cartera— y, por separado, dos categorías que no son sectores: **Privados**, con las 67 compañías privadas de Berkshire Hathaway, y **Efectivo**, con el efectivo consolidado y sus equivalentes. No presentar Privados ni Efectivo como sectores ni forzar una clasificación de 13 sectores. Mantener las ponderaciones consolidadas sobre el total de la cartera.
+- [ ] **1. QQQ / composición de Invesco.** Obtener las 105 posiciones completas con identificadores de la misma fecha visible de All Holdings; completar solo con API/CSV oficiales del mismo corte y conciliar 1:1 sin reescalar. Estado: composición validada conservada al 21/12/2026; precios independientes hasta 28/12/2026. Si falla Invesco, publicar el resto y mantener esa fecha.
+- [ ] **2. Frescura por fuente y ayuda.** Mostrar, al abrir Ayuda, los días calendario transcurridos desde la fecha efectiva de cada fuente por separado, en rojo sutil; no usar fecha de consulta ni de precios como sustituto de la composición. No exponer mensajes técnicos.
+- [ ] **3. RSP en Comparativa.** Validar `PX.a.RSP`, historial real, metadatos y arrays `v`, `c`, `d` y `cg` alineados desde la primera rueda disponible.
+- [ ] **4. Efectivo y futuros.** Netear futuros y contra-futuros con sus signos; consolidar efectivo sintético, colateral y equivalentes sin doble conteo; incluir dividendos retenidos con peso no nulo y mantener identificables los pendientes. Validar SPY y QQQ.
+- [ ] **5. Distribución sectorial.** Mostrar los 11 sectores GICS que correspondan y, por separado, `Privados` (67 compañías privadas de Berkshire) y `Efectivo`; nunca presentarlos como sectores ni forzar 13 sectores.
+- [ ] **6. Igualdad de paneles.** Verificar Consolidado y Ponderación con diferencia máxima de 1 px en Global, Sector, Industria y Empresas, a 1280×680 y 1920×1080; sin cambios de ancho al alternar anillo y mapas de áreas.
+- [ ] **7. Ganancias / DTB3.** Confirmar la proyección DTB3 en la URL pública. Si el código, el artefacto y Pages coinciden y solo resta una comprobación visual manual, dejar explícito ese bloqueo sin repetir diagnósticos de DNS.
+- [ ] **8. Modularización.** Tras estabilizar QQQ y validar RSP, registrar línea base funcional/AST y extraer una utilidad pura por tarea conforme a `docs/ARQUITECTURA_MODULARIZACION.md`, con imports explícitos y pruebas.
