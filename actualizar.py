@@ -13412,7 +13412,7 @@ def metodologia_fechas(fragmento):
         fecha = celdas[1].text_content().strip()
         m = re.search(
             r"cantidades al (\d{2}/\d{2}/\d{4}) \(13F presentado el (\d{2}/\d{2}/\d{4})\), "
-            r"valuadas al cierre del (\d{2}/\d{2}/\d{4})"
+            r"valuadas al cierre del (\d{2}/\d{2}/\d{4})",
             fecha
         )
         if m:
