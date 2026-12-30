@@ -6,8 +6,8 @@ import pandas as pd
 
 
 def dmy(valor):
-    """Formatea AAAA-MM-DD como dd/mm/aa; devuelve s/d para valores ausentes."""
-    return "s/d" if not valor else datetime.strptime(valor, "%Y-%m-%d").strftime("%d/%m/%y")
+    """Formatea AAAA-MM-DD como dd/mm/aaaa; devuelve s/d para valores ausentes."""
+    return "s/d" if not valor else datetime.strptime(valor, "%Y-%m-%d").strftime("%d/%m/%Y")
 
 
 

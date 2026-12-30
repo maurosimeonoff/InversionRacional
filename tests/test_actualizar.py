@@ -1327,8 +1327,8 @@ class PreciosTests(unittest.TestCase):
         self.assertEqual(payload["PX"]["a"]["QQQ"]["v"], [200.0])
         self.assertEqual(payload["meta"]["fuentes"]["yahoo_ultimo_cierre"], "2026-12-28")
         fuentes = app.datos_fuentes_ayuda(payload["fechas"])
-        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("28/12/26"))
-        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/26"))
+        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("28/12/2026"))
+        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/2026"))
         self.assertIn("data-date=\"2026-12-28\"", app.metodologia_fechas(payload["fechas"]))
         self.assertEqual(sum(1 for x in fuentes if x == "Yahoo Finance"), 1)
 
@@ -5467,33 +5467,33 @@ class CacheYRiesgoTests(unittest.TestCase):
             "<tr><td>SPY · State Street</td><td>01/12/2026 · 1 d</td><td>Posiciones diarias oficiales</td></tr>"
             "<tr><td>QQQ · Invesco</td><td>01/12/2026 · 1 d</td><td>Fecha efectiva informada por la fuente</td></tr>"
             "<tr><td>BRK · acciones</td>"
-            "<td>cantidades al 30/09/2026 (13F presentado el 16/11/2026), "
-            "valuadas al cierre del 01/12/2026</td>"
-            "<td>Excepciones de fecha: BNSF 14/10/2026, DaVita 27/10/2026</td></tr>"
+            "<td>cantidades al 30/09/26 (13F presentado el 16/11/26), "
+            "valuadas al cierre del 01/12/26</td>"
+            "<td>Excepciones de fecha: BNSF 14/10/26, DaVita 27/10/26</td></tr>"
             "<tr><td>BRK · efectivo bruto</td><td>30/09/2026</td><td>Incluye Rail</td></tr>"
             "<tr><td>BRK · efectivo neto</td><td>30/09/2026</td><td>Excluye Rail</td></tr>"
             "<tr><td>BRK · capitalización</td><td>01/12/2026</td><td>Último cierre</td></tr>"
-            "<tr><td>BRK · acciones A/B</td><td>28/10/2026</td><td>Acciones del último 10-Q</td></tr>"
+            "<tr><td>BRK · acciones A/B</td><td>28/10/26</td><td>Acciones del último 10-Q</td></tr>"
             "<tr><td>Yahoo Finance</td><td>01/12/2026</td><td>Último cierre diario completo</td></tr>"
             "</table>"
         )
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         with patch.object(app, "AHORA", app.datetime(2026, 12, 3, 12, 0, tzinfo=zona)):
             resultado = app.metodologia_fechas(fragmento)
-        self.assertIn("13F: 30/09/26 · presentado 16/11/26 · valuado 01/12/26", resultado)
+        self.assertIn("13F: 30/09/2026 · presentado 16/11/2026 · valuado 01/12/2026", resultado)
         self.assertIn("<details>", resultado)
         self.assertIn("<summary>2 excepciones con fecha propia</summary>", resultado)
-        self.assertIn("BNSF 14/10/26", resultado)
-        self.assertIn("DaVita 27/10/26", resultado)
+        self.assertIn("BNSF 14/10/2026", resultado)
+        self.assertIn("DaVita 27/10/2026", resultado)
         self.assertIn('data-date="2026-12-01"', resultado)
         self.assertEqual(resultado.count("· 2 d"), 3)
         self.assertIn('href="https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy"', resultado)
         self.assertIn('href="https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&amp;interval=monthly&amp;productType=ETF"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
         fuentes = app.datos_fuentes_ayuda(fragmento)
-        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/26"))
-        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("01/12/26"))
-        self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
+        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/2026"))
+        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("01/12/2026"))
+        self.assertEqual(app.dmy("2026-12-01"), "01/12/2026")
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")

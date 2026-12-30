@@ -4,8 +4,8 @@ from inversion_racional.comunes.fechas import dmy, iso
 
 
 class NormalizacionFechasTests(unittest.TestCase):
-    def test_dmy_formatea_fecha_y_conserva_el_anio_corto(self):
-        self.assertEqual(dmy("2026-12-29"), "29/12/26")
+    def test_dmy_formatea_fecha_con_anio_completo(self):
+        self.assertEqual(dmy("2026-12-29"), "29/12/2026")
 
     def test_dmy_valores_ausentes_devuelven_sd(self):
         self.assertEqual(dmy(None), "s/d")
