@@ -8,27 +8,28 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 <!-- PROTOCOLO_AUTOMATICO_FIN -->
 
 ## Estado de implementación reciente
-- [x] **PR #171 integrada** en `main` (commit `eecb483`). Homologa los tokens semánticos base, la retícula principal a 12 px y el piso de texto compacto a 9 px; agrega controles de navegador para Cartera y Comparativa. Elimina la instalación de PyTorch CPU no utilizada en cada refresco.
-  - Evidencia: CI de PR #2369, CI post-merge #2370 y Pages #2761 finalizaron correctamente.
-- [x] **PR #172 integrada** en `main` (commit `43b48ce`). Homologa colores positivos/negativos en avisos, Volatilidad, BRK y señales de Ganancias; fechas visibles `dd/mm/aaaa`; prueba los colores calculados y las zonas del gráfico.
-  - Evidencia: CI de PR #2379, CI post-merge #2380 y Pages #2764 finalizaron correctamente.
-- [x] **PR #174 integrada** en `main` (commit `25588f4`). Corrige README y comentarios de runtime: cron real 18:45, 01:07 y 07:30 ART; web publicada y GitHub Actions como runtime soportado. El notebook histórico se conserva identificado como no soportado.
-  - Evidencia: CI de PR #2381, CI post-merge #2383 y Pages #2765 finalizaron correctamente. No cambió ningún cron ni automatización.
-- [x] **PR #175 integrada** en `main` (commit `b590cba`). Normaliza también el payload público: `meta.consulta` y `fechas` quedan en `dd/mm/aaaa`, aunque el caché de entrada contenga años de dos dígitos; las fechas ISO internas no cambian.
-  - Evidencia: CI de PR #2382, CI post-merge #2384 y Pages #2768 finalizaron correctamente. Se comprobó en `docs/ultima_publicacion.json` que `meta.consulta` es `30/12/2026 08:48` y que `fechas` no conserva fechas cortas; el HTML publicado no contiene los colores semánticos heredados.
+- [x] **PR #171 integrada** en `main` (commit `eecb483`). Homologa tokens semánticos base y retícula de 12 px, y elimina la instalación no utilizada de PyTorch CPU.
+  - Evidencia registrada: CI PR #2369, CI post-merge #2370 y Pages #2761 exitosos.
+- [x] **PR #172 integrada** en `main` (commit `43b48ceb468d6e98f07ee837ff1f53e663f431d5`). Homologa colores semánticos y fechas visibles a `dd/mm/aaaa`.
+  - Evidencia: CI PR #52802571040, workflow post-merge #52803194398 y Pages #2762 exitosos.
+- [x] **PR #174 integrada** en `main` (commit `25588f4`). Corrige las referencias al cron real (18:45, 01:07 y 07:30 ART) y explicita el runtime soportado.
+  - Evidencia registrada: CI PR #2381, CI post-merge #2383 y Pages #2765 exitosos. No se cambiaron cron ni automatizaciones.
+- [x] **PR #175 integrada** en `main` (merge commit `b590cba75ddec2398829da0f6eb58404d40fb0a1`). Normaliza `meta.consulta` y `fechas` del payload público a `dd/mm/aaaa`, preservando fechas ISO internas.
+  - Evidencia: CI PR #52804048652 y workflow post-merge #52804689641, con ambos jobs exitosos; Pages #2768 publicó con `success` el SHA `e0c4d056a6f5a24f73886a552995ec1d8e1dfdeb`.
+- [x] **PR #176 integrada** en `main` (merge commit `d0a69f566d05362359561efd1b83b9793bb99324`). Documenta los tres workflows reales, aclara sus responsabilidades y conserva el notebook histórico marcado como no soportado.
+  - Evidencia: merge confirmado por GitHub; `main` coincide exactamente con el commit integrado. Por ser un cambio exclusivamente documental, no requiere Pages ni suite de aplicación.
 - [ ] **Pendiente de verificación pública DTB3** (implementación ya integrada).
   - Evidencia previa: CI #2364 aprobó 307 pruebas unitarias y 43 de navegador; capturas de 1280×680 y 1920×1080 mostraron la proyección punteada desde la última tasa observada; workflow #2365 y Pages #2756 finalizaron correctamente.
   - Bloqueo: la herramienta de navegación no pudo acceder a la URL pública en la verificación anterior. La captura local no sustituye esa comprobación.
   - Siguiente acción: cuando el acceso esté disponible, inspeccionar una sola vez la URL publicada, confirmar continuidad, eje, leyenda y fecha de inicio de DTB3, y retirar este ítem. No repetir CI ni diagnósticos de red sin evidencia nueva.
-
 ## Plan de auditoría y mejora — orden de ejecución
 
 ### 1. Documentación operativa y runtime
-- [x] README y comentarios de cabecera de `actualizar.py` alineados con el workflow real: **18:45, 01:07 y 07:30 ART**, zona `America/Argentina/Buenos_Aires`.
-- [x] Runtime vigente documentado como GitHub Actions + web publicada. El notebook `Finanzas-GitHub.ipynb` se conserva por referencia histórica y declara que Colab no está soportado; no se eliminaron notebooks ni consumidores.
+- [x] README y cabecera de `actualizar.py` alineados con los horarios reales: **18:45, 01:07 y 07:30 ART**, zona `America/Argentina/Buenos_Aires`.
+- [x] README describe los **tres workflows reales**: actualización de datos, validación/publicación y backfill histórico; distingue sus disparadores, responsabilidades y concurrencia. Las rutas de los tres workflows existen.
+- [x] Runtime vigente documentado como GitHub Actions + web publicada. `Finanzas-GitHub.ipynb` se conserva como referencia histórica y declara que Colab no está soportado; no se eliminó código ejecutable.
 - [x] Verificadas las cinco automatizaciones **IR 00, IR 05, IR 10, IR 15 e IR 20** activas, sin pausas ni cambios de horario. Los tres cron de GitHub Actions permanecen intactos.
-- **Cierre:** PR #174, CI #2381/#2383 y Pages #2765 aprobados. No requiere más cambios.
-
+- **Cierre:** PR #174 y PR #176 integradas; README, cabecera y notebook coherentes; revisión de rutas y enlaces superada. No requiere regenerar el sitio, suite de aplicación ni Pages.
 ### 2. Homologar decimales y extraer formateadores puros
 - [x] Criterio general ya documentado en `AGENTS.md`: enteros para precios, índices, ganancias futuras, múltiplos, medias y percentiles salvo aporte material; variaciones porcentuales normalmente con 1 decimal; precisión interna completa y mismo redondeo de un indicador entre titular, eje, señal y tooltip.
 - [ ] Auditar la implementación real pantalla por pantalla y alinear los formateadores reutilizables con ese criterio; separar diferencias justificadas (por ejemplo, tasa de referencia o pesos) de formatos heredados inconsistentes.
