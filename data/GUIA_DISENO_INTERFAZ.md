@@ -5,6 +5,7 @@ Esta guía define criterios obligatorios para cualquier pantalla nueva o modific
 ## 1. Resolución de referencia y composición
 
 - Diseñar primero para **1280 × 680 px**, referencia de una notebook de 14 pulgadas.
+- La ayuda superpuesta de las pantallas de escritorio debe entrar sin scroll vertical en 1280 × 680 y 1366 × 768 px. Para alturas de hasta 780 px, usar la composición compacta existente y mantener el cuerpo de texto en al menos 12 px.
 - La aplicación debe aprovechar el alto disponible y evitar scroll general innecesario. El scroll interno solo se admite cuando el contenido no puede reducirse sin perder información.
 - En pantallas mayores, ampliar el espacio útil de manera proporcional; no estirar gráficos, tarjetas ni tipografías hasta deformarlos.
 - Usar siempre `box-sizing: border-box`, `min-width: 0` y límites de ancho en los elementos que participen de grillas o flexbox.
