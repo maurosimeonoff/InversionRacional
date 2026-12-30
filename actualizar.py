@@ -9365,7 +9365,7 @@ function volActualizarTablaPrincipal(){
   const estadisticas=horizontes.map((n,j)=>{
    const x=volBucketsEstadistica(observaciones,n),referencia=base[j];
    const delta=x.avg!==null&&referencia.avg!==null?x.avg-referencia.avg:null;
-   const valor=delta===null?'—':(delta>0?'+':'')+volFmt(delta,0);
+   const valor=delta===null?'—':(delta>0?'+':'')+volFmt(delta,1);
    const titulo='Retorno medio del grupo: '+volFmt(x.avg,1)+' · Media histórica: '+volFmt(referencia.avg,1)+
     ' · Diferencia: '+valor+' · Casos completos: '+x.n+' · Casos históricos: '+referencia.n;
    return '<td class="'+volColor(delta)+claseActiva(n)+'" title="'+titulo+'">'+valor+' <small>('+x.n.toLocaleString('en-US')+')</small></td>';
