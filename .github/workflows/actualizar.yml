@@ -43,8 +43,6 @@ jobs:
       - name: Dependencias de generación
         # Incluye pypdf y pdfplumber; Selenium y Playwright se reservan para pruebas de navegador.
         run: |
-          # torch solo CPU: evita bajar las librerías CUDA en cada corrida
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r requirements-runtime.txt
       - name: Generar página
         run: |
