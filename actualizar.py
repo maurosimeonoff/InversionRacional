@@ -6657,6 +6657,36 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @media(min-width:761px){
   #w #p5 #brkFlow{height:0!important;min-height:0!important;max-height:none!important;flex:1 1 0!important}
 }
+
+/* Tipografía compacta: piso común de 10 px para texto funcional en escritorio. */
+#w .nav-heading{font-size:10px!important}
+#w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:clamp(10px,.65vw,11px)!important}
+#w #p6 #spxRangeControls button{font-size:10px!important}
+#w #p3 .mt th,#w #p3 .mt td,#w #p3 .method-note{font-size:10px!important}
+#w #p2 .cmp-toolbar-label,
+#w #p2 #chips .chip,
+#w #p2 .cmp-toolbar .it,
+#w #p2 .cmp-toolbar select,
+#w #p2 .cmp-actions button{font-size:clamp(10px,.68vw,11px)!important}
+#w #p2 .chart-panel .date-controls label,
+#w #p2 .chart-panel .range-controls button,
+#w #p2 .chart-panel .signal-toggle{font-size:clamp(10px,.68cqw,11px)!important}
+#w #p2 .stats-overlay #cs,
+#w #p2 .stats-overlay #cf,
+#w #p2 .stats-overlay #ct th,
+#w #p2 .stats-overlay #ct td{font-size:clamp(10px,.68vw,11px)!important}
+@media (min-width:761px) and (max-width:1400px){
+  #w #p8 #volMainTable th,#w #p8 #volMainTable td{
+    font-size:10px!important;line-height:1.12!important;
+  }
+  #w #p8 #volMainTable th:nth-child(n+6),
+  #w #p8 #volMainTable td:nth-child(n+6),
+  #w #p8 #volMainTable td:nth-child(n+6) small{font-size:10px!important}
+}
+@media(max-width:680px){#w .brand small{font-size:10px!important}}
+@media(max-width:900px){
+  #w #p1>.ctl button,#w #p1>.ctl .B input[type=number]{font-size:10px!important}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
