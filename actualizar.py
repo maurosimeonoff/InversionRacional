@@ -13353,12 +13353,17 @@ def renderizar_payload(payload, guardar_publico=False):
 
 
 def metodologia_fechas(fragmento):
-    # Reduce años visibles, recupera la antigüedad dinámica desde el caché y enlaza cada fuente una sola vez.
+    # Normaliza fechas nuevas y heredadas a dd/mm/aaaa sin alterar las fechas ISO internas.
     from lxml import etree, html as lxml_html
 
+    def fecha_visible_completa(match):
+        texto = match.group(0)
+        formato = "%d/%m/%y" if len(texto.rsplit("/", 1)[-1]) == 2 else "%d/%m/%Y"
+        return datetime.strptime(texto, formato).strftime("%d/%m/%Y")
+
     fragmento = re.sub(
-        r"(?<!\d)(\d{2}/\d{2}/)(\d{4})(?!\d)",
-        lambda m: m.group(1) + m.group(2)[-2:],
+        r"(?<!\d)\d{2}/\d{2}/(?:\d{2}|\d{4})(?!\d)",
+        fecha_visible_completa,
         fragmento
     )
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
@@ -13386,9 +13391,9 @@ def metodologia_fechas(fragmento):
         # El caché conserva el texto pero no los atributos; reconstruir la antigüedad dinámica.
         if fuente in ("SPY · State Street", "QQQ · Invesco", "Yahoo Finance", "BRK · acciones A/B"):
             fecha_texto = celdas[1].text_content().strip()
-            m_fecha = re.match(r"(\d{2}/\d{2}/\d{2})", fecha_texto)
+            m_fecha = re.match(r"(\d{2}/\d{2}/\d{4})", fecha_texto)
             if m_fecha:
-                fecha = datetime.strptime(m_fecha.group(1), "%d/%m/%y").date()
+                fecha = datetime.strptime(m_fecha.group(1), "%d/%m/%Y").date()
                 fecha_iso = fecha.strftime("%Y-%m-%d")
                 dias = max(0, (AHORA.date() - fecha).days)
                 diaria = fuente in ("SPY · State Street", "QQQ · Invesco", "Yahoo Finance")
@@ -13406,8 +13411,8 @@ def metodologia_fechas(fragmento):
             continue
         fecha = celdas[1].text_content().strip()
         m = re.search(
-            r"cantidades al (\d{2}/\d{2}/\d{2}) \(13F presentado el (\d{2}/\d{2}/\d{2})\), "
-            r"valuadas al cierre del (\d{2}/\d{2}/\d{2})",
+            r"cantidades al (\d{2}/\d{2}/\d{4}) \(13F presentado el (\d{2}/\d{2}/\d{4})\), "
+            r"valuadas al cierre del (\d{2}/\d{2}/\d{4})"
             fecha
         )
         if m:
