@@ -4272,9 +4272,9 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
   box-sizing:border-box!important;min-width:0!important;padding:1px 2px!important;font-size:9px!important;line-height:1.08!important;
  }
  #w #p8 #volMainTable th:nth-child(n+6),#w #p8 #volMainTable td:nth-child(n+6){
-  padding:1px 1px!important;font-size:8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;
+  padding:1px 1px!important;font-size:9px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;
  }
- #w #p8 #volMainTable td:nth-child(n+6) small{font-size:7px!important}
+ #w #p8 #volMainTable td:nth-child(n+6) small{font-size:9px!important}
  #w #p8 #volMainTable td:first-child{overflow-wrap:anywhere!important}
 }
 @media(max-width:1050px){#w #p8 .vol-top-grid,#w #p8 .vol-bottom-grid{grid-template-columns:1fr}#w #p8 #volChart,#w #p8 #volDiffChart{height:250px}}
@@ -4792,7 +4792,7 @@ HTML_T = r'''
   #w .nav{height:calc(100vh - 12px);top:6px;padding:6px 4px;gap:4px}
   #w .brand{font-size:14px;gap:5px;padding:5px 2px 12px}
   #w .brand-mark{width:25px;height:25px;font-size:14px}
-  #w .brand small{font-size:7px;letter-spacing:.1em}
+  #w .brand small{font-size:9px;letter-spacing:.1em}
   #w .nav button{font-size:11px;padding:9px 6px}
   #w .nav button.on::after{right:5px}
   #w .pages{height:calc(100vh - 12px)}
@@ -4866,7 +4866,7 @@ HTML_T = r'''
 .gr>div{transition:border-color .18s,box-shadow .18s}
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
-@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start;gap:14px}.date-controls .date-text{width:78px;min-width:78px}}
+@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:9px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start;gap:14px}.date-controls .date-text{width:78px;min-width:78px}}
 
 #brkFinSub{font-size:14px;color:#c4d2dd}
 #p5>.brk-fin-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}
@@ -4978,7 +4978,7 @@ html{scroll-behavior:smooth}
 /* Tema nocturno y navegación lateral. */
 :root{--acn-black:#08070D;--acn-white:#FFFFFF;--acn-violet:#A100FF;--acn-purple:#7500C0;--accent:#A100FF;--ink:#F5F1FA;--muted:#A69DB4;--line:#30283E;--paper:#09080F;--surface:#15111E;--font-display:"Inter",Arial,sans-serif;--font-ui:"Inter","Helvetica Neue",Arial,sans-serif}
 html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}
-#w{--bg:#09080F;--sf:#12101B;--bd:#30283E;--tx:#F5F1FA;--t2:#CEC6D9;--t3:#9A91A7;--ac:#A100FF;--active:#FFFFFF;display:grid!important;grid-template-columns:188px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:12px;background:radial-gradient(ellipse at 82% 0%,rgba(92,25,131,.16),transparent 38%),var(--bg);color:var(--tx);color-scheme:dark;font:14px/1.45 var(--font-ui),sans-serif}
+#w{--bg:#09080F;--sf:#12101B;--bd:#30283E;--tx:#F5F1FA;--t2:#CEC6D9;--t3:#9A91A7;--ac:#A100FF;--active:#FFFFFF;display:grid!important;grid-template-columns:188px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:12px;background:radial-gradient(ellipse at 82% 0%,rgba(92,25,131,.16),transparent 38%),var(--bg);color:var(--tx);color-scheme:dark;font:14px/1.45 var(--font-ui),sans-serif}
 #w *{box-sizing:border-box}
 #w .nav{grid-column:1;grid-row:1;position:relative;top:auto;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;width:100%;height:100%;min-height:0;gap:7px;padding:16px 10px 18px;border:1px solid #30263D;border-radius:16px;background:linear-gradient(165deg,#171121,#100D17 68%,#0D0A13);box-shadow:0 14px 42px rgba(0,0,0,.28)}
 #w .brand{display:block;flex:0 0 auto;padding:4px 10px 22px;color:#FFFFFF;font:750 23px/1.1 var(--font-ui),sans-serif;letter-spacing:-.7px}
@@ -5404,7 +5404,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p5 .section-head h1 .brk-ir-link{color:inherit;text-decoration:none}#w #p5 .section-head h1 .brk-ir-link:hover{text-decoration:underline;text-underline-offset:3px}#w #p5 .section-head h1 .brk-ir-label{display:inline;margin-left:7px;font-size:.43em;font-weight:650;letter-spacing:.02em;color:#A100FF;vertical-align:middle;white-space:nowrap}#w #p5 .section-head h1 .brk-title-margin{display:inline;font-size:clamp(10px,.68vw,12px);font-weight:500;letter-spacing:0;color:#776A83;white-space:nowrap}
 #w #p5 .brk-fin-meta{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:flex-end;gap:.45em;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 #w #p5 .brk-fin-brand{flex:0 0 auto;color:#AAA1B7;font-size:11.5px;font-weight:500;letter-spacing:0;white-space:nowrap}
-#w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(8.5px,.55vw,10.5px);line-height:1.25}
+#w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(9px,.55vw,10.5px);line-height:1.25}
 #w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
 #w #p5 #brkFinSub .brk-delta-neg{color:#FF7777;font-weight:750}
 #w #p5 #brkFinSub .brk-delta-pos{color:#55D995;font-weight:750}
@@ -5412,7 +5412,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p5 #brkFlow{display:block;flex:1 1 auto;width:100%;height:auto!important;min-height:360px;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
 @media(max-width:760px){
   #w #p5 .brk-fin-meta{width:100%;justify-content:flex-start;overflow:hidden}
-  #w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:8.5px}
+  #w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:9px}
   #w #p5 #brkFlow{height:clamp(360px,calc(100vh - 210px),520px)!important;min-height:360px!important;max-height:none;flex:0 0 auto}
 }
 
@@ -5547,7 +5547,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #p1>.ctl .S input[type=number],
   #w #p1>.ctl .Q input[type=number],
   #w #p1>.ctl .B input[type=number]{width:34px;font-size:9.5px}
-  #w #p1>.ctl button{padding:4px 3px;font-size:8.5px}
+  #w #p1>.ctl button{padding:4px 3px;font-size:9px}
 }
 
 /* Comparativa: usar todo el alto real del área de trabajo, sin depender de alturas intrínsecas. */
@@ -5640,7 +5640,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-date-controls{gap:4px}
  #w #p6 .spx-date-controls .date-text{width:88px;min-width:88px;flex-basis:88px}
  #w #p6 #spxRangeControls{gap:2px}
- #w #p6 #spxRangeControls button{min-width:21px;padding:3px 3px;font-size:8px}
+ #w #p6 #spxRangeControls button{min-width:21px;padding:3px 3px;font-size:9px}
 }
 
 /* Metodología: cuatro módulos legibles en una sola pantalla. */
@@ -5727,7 +5727,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w #p3 .method-head .sub{display:none}
  #w #p3 .mt{padding:5px 7px!important;font-size:10px;line-height:1.18}
  #w #p3 .mt li{line-height:1.16}
- #w #p3 .method-note{font-size:8.8px}
+ #w #p3 .method-note{font-size:9px}
 }
 @media(max-width:760px){
  #w #p3{height:auto!important;min-height:calc(100vh - 120px);overflow:visible!important}
@@ -5960,7 +5960,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   flex-wrap:wrap;min-width:0;overflow:visible;padding:0;white-space:normal;
 }
 #w #p2 .chart-panel .range-controls button{
-  min-width:29px;padding:4px 5px;border-radius:5px;font-size:clamp(8.5px,.59vw,10px);
+  min-width:29px;padding:4px 5px;border-radius:5px;font-size:clamp(9px,.59vw,10px);
 }
 #w #p2 .chart-panel .chart-wrap{
   position:relative;display:block;flex:1 1 0;width:100%;height:0;
@@ -6029,7 +6029,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   border-top:1px solid rgba(197,138,255,.36);padding-top:7px!important;
   color:#FFFFFF;font-weight:750;
 }
-#w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:clamp(8.5px,.34vw,13px)!important;letter-spacing:-.015em}
+#w #p2 .stats-overlay #ct tr.delta-row td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:clamp(9px,.34vw,13px)!important;letter-spacing:-.015em}
 #w #p2 .opt-weights-overlay{
   position:relative!important;inset:auto!important;z-index:auto!important;
   display:flex;flex:1 1 0;flex-direction:column;gap:5px;width:100%;min-height:0;max-height:none;overflow:hidden;
@@ -6236,18 +6236,18 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(3px,.34vw,6px);
   min-width:0;padding:0!important;border:0!important;
 }
-#w #p2 .cmp-toolbar-label{font-size:clamp(8px,.54vw,9px);margin-right:1px}
+#w #p2 .cmp-toolbar-label{font-size:clamp(9px,.54vw,9px);margin-right:1px}
 #w #p2 #chips{display:flex;align-items:center;gap:3px;flex:1 1 auto;flex-wrap:nowrap;min-width:0;white-space:nowrap}
-#w #p2 #chips .chip{padding:3px 5px!important;gap:3px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 #chips .chip{padding:3px 5px!important;gap:3px;font-size:clamp(9px,.56vw,9.5px)}
 #w #p2 #chips .chip input{width:11px;height:11px}
-#w #p2 .cmp-toolbar .it{gap:3px;font-size:clamp(8px,.56vw,9.5px)}
-#w #p2 .cmp-toolbar select{height:25px;padding:2px 5px;font-size:clamp(8px,.56vw,9.5px)}
+#w #p2 .cmp-toolbar .it{gap:3px;font-size:clamp(9px,.56vw,9.5px)}
+#w #p2 .cmp-toolbar select{height:25px;padding:2px 5px;font-size:clamp(9px,.56vw,9.5px)}
 #w #p2 .cmp-toolbar #cx{width:98px;min-width:80px;max-width:112px}
 #w #p2 .cmp-toolbar .cmp-delta{flex:0 0 auto;gap:3px}
 #w #p2 .cmp-toolbar .cmp-delta select{width:clamp(54px,5.6vw,72px);min-width:52px;max-width:74px}
 #w #p2 .cmp-toolbar .cmp-log{flex:0 0 auto;gap:3px}
 #w #p2 .cmp-actions{flex:0 0 auto;gap:3px;margin-left:auto}
-#w #p2 .cmp-actions button{min-height:25px;padding:3px 6px!important;font-size:clamp(8px,.54vw,9.5px)!important}
+#w #p2 .cmp-actions button{min-height:25px;padding:3px 6px!important;font-size:clamp(9px,.54vw,9.5px)!important}
 #w #p2 .chart-panel .cmp-chart-head{display:none!important}
 #w #p2 .chart-panel .chart-tools{display:block!important;flex:0 0 auto;padding:4px 0 6px!important}
 #w #p2 .chart-panel .date-controls{
@@ -6264,7 +6264,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   display:flex;align-items:center;justify-content:center;flex:1 1 auto;gap:2px;
   flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap;padding:0 2px;
 }
-#w #p2 .chart-panel .range-controls button{min-width:25px;padding:3px 4px;font-size:clamp(8px,.52vw,9px);line-height:1.1}
+#w #p2 .chart-panel .range-controls button{min-width:25px;padding:3px 4px;font-size:clamp(9px,.52vw,9px);line-height:1.1}
 @container workspace (max-width:1120px){
   #w #p2 .cmp-toolbar-row.cmp-toolbar-series{gap:3px}
   #w #p2 .cmp-toolbar-label{display:none}
@@ -6291,11 +6291,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .chart-panel .date-controls label{
   display:flex!important;flex:0 0 auto;align-items:center;gap:3px;
-  font-size:clamp(8px,.9cqw,10px)!important;white-space:nowrap;
+  font-size:clamp(9px,.9cqw,10px)!important;white-space:nowrap;
 }
 #w #p2 .chart-panel .date-controls .date-text{
   width:clamp(66px,8cqw,92px)!important;min-width:66px!important;flex-basis:66px!important;
-  padding:3px 4px!important;font-size:clamp(8px,.86cqw,10px)!important;
+  padding:3px 4px!important;font-size:clamp(9px,.86cqw,10px)!important;
 }
 #w #p2 .chart-panel .calendar-button{
   width:19px!important;height:19px!important;flex-basis:19px!important;
@@ -6307,7 +6307,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 #w #p2 .chart-panel #rangeControls button{
   flex:0 1 auto;min-width:clamp(19px,2.5cqw,31px);height:22px;
-  padding:3px 3px!important;font-size:clamp(7.8px,.82cqw,10px)!important;
+  padding:3px 3px!important;font-size:clamp(9px,.82cqw,10px)!important;
   line-height:1.1;white-space:nowrap;
 }
 #w #p2 .chart-panel .chart-legend{
@@ -6319,7 +6319,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   display:inline-flex!important;flex:0 1 auto;align-items:center;gap:3px;
   min-width:0;margin:0;padding:3px 0!important;border:0!important;
   background:transparent!important;box-shadow:none!important;
-  color:#E2DBE9!important;font-size:clamp(7.8px,.88cqw,10px)!important;
+  color:#E2DBE9!important;font-size:clamp(9px,.88cqw,10px)!important;
   line-height:1.1;white-space:nowrap;opacity:.42;cursor:pointer;
 }
 #w #p2 .chart-panel .signal-toggle.is-on{opacity:1;color:#FFFFFF!important}
@@ -6332,12 +6332,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .chart-panel .signal-label{overflow:hidden;text-overflow:clip}
 @container cmpchart (max-width:760px){
   #w #p2 .chart-panel .date-controls{gap:3px}
-  #w #p2 .chart-panel .date-controls label{font-size:7.5px!important;gap:2px}
+  #w #p2 .chart-panel .date-controls label{font-size:9px!important;gap:2px}
   #w #p2 .chart-panel .date-controls .date-text{width:58px!important;min-width:58px!important;flex-basis:58px!important}
   #w #p2 .chart-panel .calendar-button{width:17px!important;height:17px!important;flex-basis:17px!important}
   #w #p2 .chart-panel #rangeControls button{min-width:17px;padding:2px 2px!important}
   #w #p2 .chart-panel .chart-legend{gap:2px}
-  #w #p2 .chart-panel .signal-toggle{gap:2px;font-size:7px!important}
+  #w #p2 .chart-panel .signal-toggle{gap:2px;font-size:9px!important}
   #w #p2 .chart-panel .signal-swatch{flex-basis:8px;width:8px}
 }
 @container cmpchart (max-width:560px){
@@ -6391,7 +6391,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .cmp-train-arrows button{
   flex:0 0 13px!important;width:13px!important;min-width:13px!important;
   height:9px!important;min-height:9px!important;max-height:9px!important;
-  padding:0!important;font-size:7px!important;line-height:1!important;
+  padding:0!important;font-size:9px!important;line-height:1!important;
 }
 
 /* Móvil: navegación horizontal desplazable y Comparativa en flujo vertical medible. */
