@@ -2087,17 +2087,26 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.enter_app(page)
         page.locator("#nav6").click()
         page.wait_for_function(
-            "() => document.getElementById('spxCombined')?._fullLayout "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-bars') "
-            "&& document.getElementById('spxCombined')._fullData?.some(t=>t.uid==='rolling-reference')",
+            "() => { const g=document.getElementById('spxCombined'),t=g?._fullData||[]; "
+            "return !!g?._fullLayout && t.some(x=>x.uid==='rolling-bars') "
+            "&& t.some(x=>x.uid==='rolling-reference') && t.some(x=>x.uid==='tbill3m-projection'); }",
             timeout=30000,
         )
         datos=page.evaluate("""() => {
             const g=document.getElementById('spxCombined'),t=g._fullData||[],l=g._fullLayout;
             const bars=t.find(x=>x.uid==='rolling-bars'),ref=t.find(x=>x.uid==='rolling-reference');
+            const rate=t.find(x=>x.uid==='tbill3m-projection'),real=t.find(x=>x.uid==='ust-real');
+            const earnings=t.find(x=>x.uid==='earnings-projection');
             return {bars:bars?.y?.length||0,first:bars?.x?.[0]||'',name:bars?.name||'',axis:bars?.yaxis||'',
                 legend:bars?.showlegend,group:bars?.legendgroup,
                 refY:ref?.y,refColor:ref?.line?.color,refDash:ref?.line?.dash,refLegend:ref?.showlegend,refHover:ref?.hoverinfo,
+                rateProjection:{points:rate?.y?.length||0,start:String(rate?.x?.[0]||'').slice(0,10),
+                    end:String(rate?.x?.at(-1)||'').slice(0,10),firstValue:Number(rate?.y?.[0]),
+                    minValue:Math.min(...(rate?.y||[]).map(Number)),maxValue:Math.max(...(rate?.y||[]).map(Number)),
+                    color:rate?.line?.color||'',dash:rate?.line?.dash||'',axis:rate?.yaxis||'',
+                    realDate:String(real?.x?.at(-1)||'').slice(0,10),realValue:Number(real?.y?.at(-1)),
+                    earningsStart:String(earnings?.x?.[0]||'').slice(0,10),
+                    earningsEnd:String(earnings?.x?.at(-1)||'').slice(0,10)},
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
                 domain:l.xaxis?.domain,positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
                 tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
@@ -2109,6 +2118,16 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["axis"],"y5",datos)
         self.assertTrue(datos["legend"],datos)
         self.assertEqual(datos["group"],"variacion",datos)
+        tasa=datos["rateProjection"]
+        self.assertGreaterEqual(tasa["points"],2,datos)
+        self.assertEqual(tasa["start"],tasa["realDate"],datos)
+        self.assertEqual(tasa["start"],tasa["earningsStart"],datos)
+        self.assertEqual(tasa["end"],tasa["earningsEnd"],datos)
+        self.assertAlmostEqual(tasa["firstValue"],tasa["realValue"],places=8,msg=str(datos))
+        self.assertAlmostEqual(tasa["minValue"],tasa["maxValue"],places=8,msg=str(datos))
+        self.assertEqual(tasa["color"],"#FF50A0",datos)
+        self.assertEqual(tasa["dash"],"dot",datos)
+        self.assertEqual(tasa["axis"],"y2",datos)
         self.assertEqual(datos["refY"],[datos["refY"][0],datos["refY"][0]],datos)
         self.assertEqual(datos["refColor"],"#45C17A" if datos["refY"][0] >= 0 else "#E7838D",datos)
         self.assertEqual(datos["refDash"],"dot",datos)
@@ -2132,6 +2151,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#spxSignalTenor").input_value(),"tbill3m")
         self.assertEqual(page.locator("#spxStatsWindow").input_value(),"total")
         self.assertEqual(page.locator("#spxShowProjection").count(),0)
+
+        visual_dir=ROOT/"artifacts"/"visual"
+        visual_dir.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(visual_dir/"ganancias-dtb3-1280x680.png"))
+        page.set_viewport_size({"width":1920,"height":1080})
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(visual_dir/"ganancias-dtb3-1920x1080.png"))
 
         semanas=page.locator("#spxRollingN")
         semanas.fill("1")
