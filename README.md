@@ -75,8 +75,8 @@ La bienvenida selecciona la entrada aleatoria antes de hacerse visible: no muest
 
 ### Criterio espacial transversal
 
-- **Unidad base: 8 px (aprox. 2 mm)** para separar paneles, gráficos, tablas y controles; mantener la misma distancia en horizontal y vertical.
-- Aplicar también **8 px de margen interior** en tarjetas y paneles. Evitar fondos o bordes de subpantallas pegados entre sí: cada bloque debe conservar una separación visible y constante.
+- **Unidad base: 12 px (aprox. 3 mm)** para separar paneles, gráficos, tablas y controles; mantener la misma distancia en horizontal y vertical.
+- Aplicar también **12 px de margen interior** en tarjetas y paneles. Las compactaciones responsive se limitan al espacio entre controles de un mismo grupo y no alteran la escala tipográfica de la información.
 - Se admiten separaciones de 4 px solo entre elementos que formen un mismo grupo compacto (por ejemplo, etiqueta y valor); nunca usar 0 px entre módulos independientes.
 - La grilla debe repartir el espacio según la función de cada módulo, sin sacrificar legibilidad; los ajustes por viewport pueden cambiar proporciones, pero no eliminar la separación base.
 - Este criterio es obligatorio para toda pantalla nueva o modificación de layout en `actualizar.py`; el HTML de `docs/index.html` se regenera y no se edita manualmente.
