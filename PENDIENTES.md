@@ -11,9 +11,9 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 
 ### 1. Cartera: igualdad dimensional de paneles
 - [ ] **Completar la evidencia de ancho igual** entre Consolidado y Ponderación (tolerancia 1 px) en Global, Sector, Industria y Empresas, en 1280×680 y 1920×1080, incluyendo la transición anillo/mapa de áreas.
-  - Implementación de medición ya presente en `main`: `tests/test_welcome_browser.py::test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente` comprueba tolerancia de 1 px en 1280×680 y 1920×1080, Global/Sector/Industria/Empresas y transiciones anillo → mapa → anillo.
-  - Estado: código de prueba integrado; falta ejecutar la suite completa de navegador. CI #2236 y #2358 aprobaron unitarias y smoke, pero omitieron el paso «Navegador (completa)». La rama histórica `auto/anchos-paneles-1px-20261229` está divergida y no es necesaria para continuar.
-  - Cierre: ejecutar `workflow_dispatch` con `completa=true` sobre el SHA vigente de `main`; si pasa, retirar el ítem sin tocar CSS.
+  - Prueba integrada: `tests/test_welcome_browser.py::test_consolidado_y_ponderacion_mantienen_anchos_en_niveles_y_resoluciones`; mide tolerancia de 1 px en 1280×680 y 1920×1080, Global/Sector/Industria/Empresas y transiciones anillo → mapa → anillo.
+  - Estado: implementación y medición ya presentes en `main`. Para ejecutar la suite completa sin crear workflows, se usa la vía existente de `publicar.yml`: las ramas `auto/layout-*` activan «Navegador (completa)» en la CI del PR.
+  - Cierre: CI completa verde e integración del PR; si pasa, retirar el ítem sin tocar CSS. Si falla, corregir solo la causa reproducible.
 
 ### 2. Ganancias: proyección DTB3
 - [ ] **Control visual de la proyección DTB3 en la URL pública.** La implementación está integrada y validada por CI/Pages; no modificar código sin un defecto visual verificable.

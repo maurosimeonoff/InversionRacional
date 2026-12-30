@@ -766,7 +766,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             "rgb(255, 154, 198)",
         )
 
-    def test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente(self):
+    def test_consolidado_y_ponderacion_mantienen_anchos_en_niveles_y_resoluciones(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
         self.enter_app(page)
