@@ -9565,7 +9565,7 @@ function drawSPX(){
  const strategy=defensiveMarket?spxSimularEstrategia(events,defensiveMarket,p.buyThreshold,p.sellThreshold):null;
  if(strategy){
   let state='SPY',from=pricesBT[0]?.date;
-  const paint=to=>{if(from&&to&&to>from)shapes.push({type:'rect',xref:'x',yref:'paper',x0:from,x1:to,y0:rollingPaneVisible?0.26:0,y1:1,fillcolor:state==='BONO'?'rgba(239,98,98,0.055)':'rgba(69,193,122,0.035)',line:{width:0},layer:'below'});};
+  const paint=to=>{if(from&&to&&to>from)shapes.push({type:'rect',xref:'x',yref:'paper',x0:from,x1:to,y0:rollingPaneVisible?0.26:0,y1:1,fillcolor:state==='BONO'?'rgba(231,131,141,0.055)':'rgba(69,193,122,0.035)',line:{width:0},layer:'below'});};
   const precioEnFecha=fecha=>{
    let lo=0,hi=prices.length;while(lo<hi){const mid=(lo+hi)>>1;if(prices[mid].date<fecha)lo=mid+1;else hi=mid;}
    return lo<prices.length?prices[lo]:(lo>0?prices[lo-1]:null);
