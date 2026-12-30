@@ -2170,7 +2170,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     earningsStart:String(earnings?.x?.[0]||'').slice(0,10),
                     earningsEnd:String(earnings?.x?.at(-1)||'').slice(0,10)},
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
-                domain:l.xaxis?.domain,signalZones:(l.shapes||[]).map(x=>String(x.fillcolor||'').replace(/\\s/g,'')),positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
+                domain:l.xaxis?.domain,signalZones:(l.shapes||[]).map(x=>String(x.fillcolor||'').replace(/\s/g,'')),positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
                 tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
                 axisTicks:[l.yaxis?.nticks,l.yaxis2?.nticks,l.yaxis5?.nticks,l.yaxis4?.tickvals?.length]};
         }""")
