@@ -5491,7 +5491,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('href="https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&amp;interval=monthly&amp;productType=ETF"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
         fuentes = app.datos_fuentes_ayuda(fragmento)
-        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/26"))
+        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/2026"))
         self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("01/12/2026"))
         self.assertEqual(app.dmy("2026-12-01"), "01/12/2026")
 
