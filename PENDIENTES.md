@@ -1,4 +1,4 @@
-# Pendientes activos — 29/12/2026
+# Pendientes activos — 30/12/2026
 
 Backlog único de correcciones y desarrollos. El proceso común está en `docs/PROCESO_IMPLEMENTACION.md` y las reglas prevalentes en `AGENTS.md`. El detalle histórico verificable queda en Git.
 
@@ -15,13 +15,7 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
   - Estado: código de prueba integrado; falta ejecutar la suite completa de navegador. CI #2236 y #2358 aprobaron unitarias y smoke, pero omitieron el paso «Navegador (completa)». La rama histórica `auto/anchos-paneles-1px-20261229` está divergida y no es necesaria para continuar.
   - Cierre: ejecutar `workflow_dispatch` con `completa=true` sobre el SHA vigente de `main`; si pasa, retirar el ítem sin tocar CSS.
 
-### 2. Fuentes: publicación parcial por origen
-- [ ] **Completar la independencia de publicación por fuente.** Publicar cada composición validada aunque falle otra, conservando para la fallida el último dato íntegro y su fecha original.
-  - Integrado: respaldo de SPY ante fallos del archivo Daily o su conciliación; respaldo de QQQ con su última tabla oficial validada; paquete BRK indivisible con CNBC, Japón, balance y conciliación A/B.
-  - Bloqueo vigente: el primer `--refresh` exitoso posterior al PR #159 debe inicializar `BRK_POSICIONES` en el payload y permitir su reutilización. La última captura disponible es anterior al merge; no forzar una actualización productiva.
-  - Siguiente acción: comprobar una sola vez después de la próxima captura natural; revisar solo dependencias restantes que puedan bloquear el paquete global, sin mezclar cortes ni relajar conciliaciones.
-
-### 3. Ganancias: proyección DTB3
+### 2. Ganancias: proyección DTB3
 - [ ] **Control visual de la proyección DTB3 en la URL pública.** La implementación está integrada y validada por CI/Pages; no modificar código sin un defecto visual verificable.
   - Bloqueo vigente: el navegador de esta ejecución no puede acceder a GitHub Pages por la política de red del entorno (`ERR_BLOCKED_BY_ADMINISTRATOR`). La inspección del código confirma línea rosa punteada, constante desde la última tasa real hasta 12 meses; falta la comprobación visual pública.
   - Siguiente acción: realizar una única inspección visual cuando exista acceso público verificable; no repetir diagnósticos de DNS ni revalidar CI/Pages sin cambios.
