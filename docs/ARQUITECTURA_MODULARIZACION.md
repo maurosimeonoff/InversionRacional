@@ -125,8 +125,8 @@ El inventario se produce en cada CI exitoso como artefacto de siete días, fuera
 ### Etapa 2 — extracción de bajo riesgo
 
 - [x] Extraer `iso()` a `inversion_racional/comunes/fechas.py`, creando el paquete interno con import explícito y cuatro pruebas focalizadas. PR #152 integrado en `818ebce`; CI PR #2322 y CI post-merge #2323 exitosos; Pages #2727 y #2728 exitosos.
-- [ ] Extraer `dmy()` junto a `iso()` en `inversion_racional/comunes/fechas.py`, conservar el formato `dd/mm/aa`, `s/d` y el `ValueError` de fechas inválidas. Implementación en curso en `auto/dmy-flujo-agil-20261229`; cerrar al integrar y validar CI.
+- [x] Extraer `dmy()` junto a `iso()` en `inversion_racional/comunes/fechas.py`, conservando el contrato `dd/mm/aa`, `s/d` y `ValueError` ante fechas inválidas. La extracción está integrada en `main` y cubierta por `tests/test_fechas.py`.
 
 ## Tarea futura registrada
 
-La migración completa sigue pendiente. La extracción inicial de `iso()` está completada y validada; el siguiente paso de modularización se retoma después de la auditoría de frescura de fuentes. `actualizar.py` debe terminar como orquestador delgado; no crear módulos vacíos ni combinar refactorizaciones con cambios funcionales. Avanzar una extracción pequeña y verificable por PR.
+La migración completa sigue pendiente. `iso()` y `dmy()` ya están extraídas y probadas en `inversion_racional/comunes/fechas.py`. La siguiente extracción debe partir del inventario de dependencias y priorizar utilidades puras reutilizables (por ejemplo, formatos), sin mezclar cambios funcionales. `actualizar.py` debe terminar como orquestador delgado; no crear módulos vacíos ni combinar refactorizaciones con cambios funcionales. Avanzar una extracción pequeña y verificable por PR.
