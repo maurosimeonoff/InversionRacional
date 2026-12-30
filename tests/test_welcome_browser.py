@@ -2170,7 +2170,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                     earningsStart:String(earnings?.x?.[0]||'').slice(0,10),
                     earningsEnd:String(earnings?.x?.at(-1)||'').slice(0,10)},
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
-                domain:l.xaxis?.domain,positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
+                domain:l.xaxis?.domain,signalZones:(l.shapes||[]).map(x=>String(x.fillcolor||'').replace(/\\s/g,'')),positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
                 tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
                 axisTicks:[l.yaxis?.nticks,l.yaxis2?.nticks,l.yaxis5?.nticks,l.yaxis4?.tickvals?.length]};
         }""")
@@ -2201,6 +2201,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["suffix"],"%",datos)
         self.assertAlmostEqual(datos["domain"][1],0.86,places=3,msg=str(datos))
         self.assertEqual(datos["positions"],[0.88,0.94,0.995],datos)
+        self.assertTrue(any(x == "rgba(231,131,141,0.055)" for x in datos["signalZones"]),datos)
+        self.assertTrue(any(x == "rgba(69,193,122,0.035)" for x in datos["signalZones"]),datos)
+        self.assertFalse(any("239,98,98" in x for x in datos["signalZones"]),datos)
         self.assertEqual(len(set(datos["axisTicks"])),1,datos)
         self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
         self.assertEqual(page.locator("#spxRollingToggle").count(),0)
