@@ -3096,5 +3096,42 @@ class TestWelcomeBrowser(unittest.TestCase):
 
 
 
+
+    def test_microtextos_visibles_respetan_piso_tipografico(self):
+        context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        for width,height in ((1280,680),(1920,1080)):
+            page.set_viewport_size({"width":width,"height":height})
+            page.wait_for_function(
+                "() => document.querySelector('#w .brand small')?.getClientRects().length>0"
+            )
+            tamano_marca=page.locator("#w .brand small").evaluate(
+                "(e)=>parseFloat(getComputedStyle(e).fontSize)"
+            )
+            self.assertGreaterEqual(tamano_marca,10,(width,height,tamano_marca))
+
+            page.locator("#screenHelpButton").click()
+            page.locator("#screenHelpBackdrop").wait_for(state="visible")
+            tamano_ayuda=page.locator(".screen-help-kicker").evaluate(
+                "(e)=>parseFloat(getComputedStyle(e).fontSize)"
+            )
+            self.assertGreaterEqual(tamano_ayuda,10,(width,height,tamano_ayuda))
+            page.locator("#screenHelpClose").click()
+            page.locator("#screenHelpBackdrop").wait_for(state="hidden")
+
+        page.set_viewport_size({"width":900,"height":680})
+        page.locator("#nav1").click()
+        page.wait_for_function(
+            "() => [...document.querySelectorAll('#p1 .consolidado-tab')]"
+            ".some(e=>e.getClientRects().length>0)"
+        )
+        minimo=page.locator("#p1 .consolidado-tab").evaluate_all(
+            "(es)=>Math.min(...es.filter(e=>e.getClientRects().length)"
+            ".map(e=>parseFloat(getComputedStyle(e).fontSize)))"
+        )
+        self.assertGreaterEqual(minimo,10,(900,680,minimo))
+
 if __name__ == "__main__":
     unittest.main()
