@@ -3008,5 +3008,93 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
 
+    def test_tipografia_compacta_respeta_minimo_10px_en_14_y_22_pulgadas(self):
+        context,page=self.new_page(
+            freeze_auto=True,viewport={"width":1280,"height":680}
+        )
+        self.addCleanup(context.close)
+        self.enter_app(page)
+
+        def medir(selectores):
+            return page.evaluate("""(selectores) => {
+                const salida={};
+                for (const [nombre,selector] of Object.entries(selectores)) {
+                    const elementos=[...document.querySelectorAll(selector)]
+                        .filter(e=>e.getClientRects().length>0);
+                    const tamanos=elementos.map(e=>parseFloat(getComputedStyle(e).fontSize));
+                    salida[nombre]={cantidad:elementos.length,minimo:tamanos.length?Math.min(...tamanos):null};
+                }
+                return salida;
+            }""",selectores)
+
+        def verificar(pantalla,width,selectores):
+            medidas=medir(selectores)
+            for grupo,medida in medidas.items():
+                with self.subTest(pantalla=pantalla,ancho=width,grupo=grupo):
+                    self.assertGreater(medida["cantidad"],0,(pantalla,width,grupo,medidas))
+                    self.assertGreaterEqual(medida["minimo"],10,(pantalla,width,grupo,medidas))
+
+        pantallas=(
+            ("Comparativa",{
+                "chips":"#p2 .cmp-toolbar #chips .chip",
+                "selectores":"#p2 .cmp-toolbar select",
+                "controles":"#p2 .cmp-toolbar .it",
+                "acciones":"#p2 .cmp-actions button",
+                "periodos":"#p2 .chart-panel #rangeControls button",
+                "fechas":"#p2 .chart-panel .date-controls label",
+                "encabezados":"#p2 .stats-overlay #ct th",
+                "celdas":"#p2 .stats-overlay #ct td",
+            }),
+            ("Ganancias",{
+                "periodos":"#p6 #spxRangeControls button",
+            }),
+            ("Resultados BRK",{
+                "metadatos":"#p5 #brkFinSub",
+                "nota":"#p5 #brkFinNote",
+            }),
+            ("Volatilidad",{
+                "encabezados":"#p8 #volMainTable th",
+                "valores":"#p8 #volMainTable tbody td",
+                "detalle":"#p8 #volMainTable tbody td small",
+            }),
+        )
+        for width,height in ((1280,680),(1920,1080)):
+            page.set_viewport_size({"width":width,"height":height})
+            verificar("Navegación",width,{"encabezados":"#w .nav-heading"})
+
+            for nombre,selectores in pantallas:
+                nav={"Comparativa":"#nav2","Ganancias":"#nav6",
+                     "Resultados BRK":"#nav5","Volatilidad":"#nav8"}[nombre]
+                page.locator(nav).click()
+                if nombre=="Comparativa":
+                    page.wait_for_function(
+                        "() => document.getElementById('cch')?._fullData?.some(t=>t.type==='scatter')",
+                        timeout=45000,
+                    )
+                    page.wait_for_function(
+                        "() => document.querySelectorAll('#p2 .cmp-toolbar #chips .chip').length>0"
+                        " && document.querySelectorAll('#p2 .stats-overlay #ct th').length>0",
+                        timeout=30000,
+                    )
+                elif nombre=="Ganancias":
+                    page.wait_for_function(
+                        "() => !!document.getElementById('spxCombined')?._fullLayout",
+                        timeout=45000,
+                    )
+                elif nombre=="Resultados BRK":
+                    page.wait_for_function(
+                        "() => !!document.querySelector('#p5 #brkFinSub')?.textContent.trim()"
+                        " && !!document.querySelector('#p5 #brkFinNote')?.textContent.trim()",
+                        timeout=30000,
+                    )
+                else:
+                    page.wait_for_function(
+                        "() => document.querySelectorAll('#p8 #volMainTable tbody tr').length>=5",
+                        timeout=30000,
+                    )
+                verificar(nombre,width,selectores)
+
+
+
 if __name__ == "__main__":
     unittest.main()
