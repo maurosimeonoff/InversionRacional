@@ -3105,9 +3105,9 @@ class TestWelcomeBrowser(unittest.TestCase):
         for width,height in ((1280,680),(1920,1080)):
             page.set_viewport_size({"width":width,"height":height})
             page.wait_for_function(
-                "() => document.querySelector('#w .brand small')?.getClientRects().length>0"
+                "() => document.querySelector('#w .nav button.brand span')?.getClientRects().length>0"
             )
-            tamano_marca=page.locator("#w .brand small").evaluate(
+            tamano_marca=page.locator("#w .nav button.brand span").evaluate(
                 "(e)=>parseFloat(getComputedStyle(e).fontSize)"
             )
             self.assertGreaterEqual(tamano_marca,10,(width,height,tamano_marca))
