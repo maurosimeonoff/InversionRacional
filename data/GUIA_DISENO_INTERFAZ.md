@@ -29,7 +29,7 @@ Esta guía define criterios obligatorios para cualquier pantalla nueva o modific
 - Mantener una jerarquía clara: título, subtítulo, etiqueta, valor y detalle.
 - Evitar texto truncado cuando el espacio puede redistribuirse. Las descripciones largas deben disponer de una columna propia o envolverse en varias líneas.
 - Los ejes, leyendas, controles y tooltips deben conservar tamaños homogéneos dentro de una misma pantalla.
-- Los textos funcionales de controles, chips, rangos, metadatos y etiquetas compactas deben tener un mínimo de **9 px**; los elementos exclusivamente icónicos pueden ser menores, pero no los textos ni los valores.
+- Los textos funcionales de controles, chips, rangos, metadatos y etiquetas compactas deben tener un mínimo de **10 px**; los elementos exclusivamente icónicos pueden ser menores, pero no los textos ni los valores.
 - No mostrar precisión visual que no aporte información: porcentajes de variación con un decimal como regla general; diferenciales patrimoniales y otros valores solicitados como enteros. Los cálculos internos conservan toda su precisión.
 
 ## 4. Identidad cromática
