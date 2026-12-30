@@ -13297,21 +13297,34 @@ def leer_citas_buffett():
     return citas
 
 
+def normalizar_fechas_visibles(texto):
+    """Migra fechas visibles heredadas a dd/mm/aaaa sin modificar fechas ISO."""
+    def completar(match):
+        fecha = match.group(0)
+        formato = "%d/%m/%y" if len(fecha.rsplit("/", 1)[-1]) == 2 else "%d/%m/%Y"
+        return datetime.strptime(fecha, formato).strftime("%d/%m/%Y")
+
+    return re.sub(
+        r"(?<!\d)\d{2}/\d{2}/(?:\d{2}|\d{4})(?!\d)",
+        completar,
+        str(texto or "")
+    )
+
+
+
 def renderizar_payload(payload, guardar_publico=False):
     subs_html = normalizar_directorio_html(payload["subs"])
     meta_ui = dict(payload["meta"])
     if meta_ui.get("consulta"):
-        meta_ui["consulta"] = re.sub(
-            r"(?<!\d)(\d{2}/\d{2}/)(\d{4})(?!\d)",
-            lambda m: m.group(1) + m.group(2)[-2:],
-            str(meta_ui["consulta"])
-        )
+        meta_ui["consulta"] = normalizar_fechas_visibles(meta_ui["consulta"])
 
     # Un único payload canónico para GitHub Pages y el caché del generador.
     payload_web = dict(payload)
     payload_web.setdefault("VOL", {"version": 1, "series": {"vix": []}, "sources": {}, "errors": []})
     payload_web["meta"] = meta_ui
-    payload_web["AYUDA_FUENTES"] = datos_fuentes_ayuda(payload.get("fechas", ""))
+    fechas_ui = metodologia_fechas(payload.get("fechas", ""))
+    payload_web["fechas"] = fechas_ui
+    payload_web["AYUDA_FUENTES"] = datos_fuentes_ayuda(fechas_ui)
     payload_web["CITAS_BUFFETT"] = leer_citas_buffett()
     serializado = json.dumps(payload_web, separators=(",", ":"), ensure_ascii=False)
     serializado_citas = json.dumps(payload_web["CITAS_BUFFETT"], separators=(",", ":"), ensure_ascii=False)
@@ -13338,7 +13351,7 @@ def renderizar_payload(payload, guardar_publico=False):
         os.replace(temporal_citas, ruta_citas)
 
     html = (HTML_T.replace("__PAYLOAD_SHA256__", digest).replace("__CITAS_SHA256__", digest_citas)
-            .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
+            .replace("__FECHAS__", fechas_ui).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])
              .replace("__OTROS_ETF__", json.dumps(ETFS_EXTRA, ensure_ascii=False, separators=(",", ":"))))
@@ -13356,16 +13369,7 @@ def metodologia_fechas(fragmento):
     # Normaliza fechas nuevas y heredadas a dd/mm/aaaa sin alterar las fechas ISO internas.
     from lxml import etree, html as lxml_html
 
-    def fecha_visible_completa(match):
-        texto = match.group(0)
-        formato = "%d/%m/%y" if len(texto.rsplit("/", 1)[-1]) == 2 else "%d/%m/%Y"
-        return datetime.strptime(texto, formato).strftime("%d/%m/%Y")
-
-    fragmento = re.sub(
-        r"(?<!\d)\d{2}/\d{2}/(?:\d{2}|\d{4})(?!\d)",
-        fecha_visible_completa,
-        fragmento
-    )
+    fragmento = normalizar_fechas_visibles(fragmento)
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
     enlaces = {
         "SPY · State Street": "https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
