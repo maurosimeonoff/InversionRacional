@@ -75,7 +75,7 @@ Los nombres finales pueden variar si el inventario demuestra límites más adecu
 - Identificar pruebas que inspeccionan texto fuente; convertirlas gradualmente en pruebas de comportamiento o apuntarlas al módulo responsable.
 
 ### Etapa 2 — extracción de bajo riesgo
-- Crear el paquete y extraer primero utilidades puras (fechas, formatos y normalización). La primera extracción (`iso()`) ya quedó integrada; formatos y normalización continúan pendientes.
+- Crear el paquete y extraer primero utilidades puras (fechas, formatos y normalización). Las extracciones `iso()`, `dmy()` y `fmt_mil_millones()` ya están integradas; el inventario no identificó otros formateadores Python activos reutilizables. Las normalizaciones restantes se extraen cuando tengan consumidores y límites puros claros.
 - Convertir dependencias globales en parámetros, objetos de configuración o imports explícitos.
 - Mantener el comportamiento y comparar artefactos antes/después.
 - Extraer después caché y adaptadores de fuentes, uno por PR cuando sea posible.
@@ -126,7 +126,8 @@ El inventario se produce en cada CI exitoso como artefacto de siete días, fuera
 
 - [x] Extraer `iso()` a `inversion_racional/comunes/fechas.py`, creando el paquete interno con import explícito y cuatro pruebas focalizadas. PR #152 integrado en `818ebce`; CI PR #2322 y CI post-merge #2323 exitosos; Pages #2727 y #2728 exitosos.
 - [x] Extraer `dmy()` junto a `iso()` en `inversion_racional/comunes/fechas.py`; su salida visible es `dd/mm/aaaa`, `s/d` para ausentes y `ValueError` ante fechas inválidas. La extracción y el formato homogéneo están integrados en `main` y cubiertos por `tests/test_fechas.py`.
+- [x] Extraer `fmt_mil_millones()` a `inversion_racional/comunes/formatos.py`; conserva exactamente el formato previo y sus cuatro consumidores BRK. `tests/test_formatos.py` cubre importes positivos, negativos, cero y separadores de miles.
 
 ## Tarea futura registrada
 
-La migración completa sigue pendiente. `iso()` y `dmy()` ya están extraídas y probadas en `inversion_racional/comunes/fechas.py`. La siguiente extracción debe partir del inventario de dependencias y priorizar utilidades puras reutilizables (por ejemplo, formatos), sin mezclar cambios funcionales. `actualizar.py` debe terminar como orquestador delgado; no crear módulos vacíos ni combinar refactorizaciones con cambios funcionales. Avanzar una extracción pequeña y verificable por PR.
+La migración completa sigue pendiente. `iso()` y `dmy()` están en `inversion_racional/comunes/fechas.py`, y `fmt_mil_millones()` en `inversion_racional/comunes/formatos.py`. `fmt_variacion()` permanece sin extraer porque no tiene consumidores. La siguiente extracción debe partir del inventario de dependencias y elegir una utilidad pura aún integrada en `actualizar.py`; `actualizar.py` debe terminar como orquestador delgado, sin módulos vacíos ni cambios funcionales mezclados.
