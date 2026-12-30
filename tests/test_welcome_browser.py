@@ -3013,6 +3013,7 @@ class TestWelcomeBrowser(unittest.TestCase):
             freeze_auto=True,viewport={"width":1280,"height":680}
         )
         self.addCleanup(context.close)
+        self.enter_app(page)
 
         pantallas = (
             ("Comparativa", "#nav2", {
