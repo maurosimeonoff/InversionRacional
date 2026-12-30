@@ -33,11 +33,18 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 
 ### 2. Homologar decimales y extraer formateadores puros
 - [x] Criterio general ya documentado en `AGENTS.md`: enteros para precios, índices, ganancias futuras, múltiplos, medias y percentiles salvo aporte material; variaciones porcentuales normalmente con 1 decimal; precisión interna completa y mismo redondeo de un indicador entre titular, eje, señal y tooltip.
-- [ ] Auditar la implementación real pantalla por pantalla y alinear los formateadores reutilizables con ese criterio; separar diferencias justificadas (por ejemplo, tasa de referencia o pesos) de formatos heredados inconsistentes.
+- [x] Auditar la presentación numérica pantalla por pantalla y separar redondeo de visualización de precisión interna.
+  - **Cartera/Consolidado:** anillo en enteros; barras y acumulados a un decimal. Etiquetas del mapa de áreas a un decimal y tooltip a dos como excepción justificada para no ocultar posiciones pequeñas.
+  - **Comparativa:** métricas y diferenciales de tabla/gráfico en enteros según el descriptor de cada métrica; el formato coincide con la metodología. Los `toFixed(8)` son claves internas, no presentación.
+  - **Ganancias:** precio, EPS y P/G en enteros; E/P, Brecha, tasa y variación semanal a un decimal en resumen/tooltips; ejes porcentuales sin decimales. Corregidas las inconsistencias entre resumen, señal y tooltip.
+  - **Volatilidad:** retornos medios y diferenciales a un decimal; VIX a dos decimales por precisión del cierre; recuentos y participación de muestra en enteros.
+  - **Resultados BRK:** importes en miles de millones a un decimal; variación del Sankey en enteros. Los formatos de 2–4 decimales en conciliaciones son diagnósticos y no valores de pantalla.
+  - `fmt_mil_millones()` es el formateador Python reutilizable activo; `fmt_variacion()` solo tiene definición y no posee consumidores en el código actual, por lo que no se promueve a una API común sin decidir antes su destino.
+- [x] Corregir la presentación visible inconsistente en Ganancias y Volatilidad sin alterar cálculos: P/G y niveles de índice enteros; Brecha/tasa/variación de N semanas y diferenciales de retornos con un decimal; VIX con dos decimales.
 - [ ] Continuar la etapa 2 de `docs/ARQUITECTURA_MODULARIZACION.md` con `inversion_racional/comunes/formatos.py`. Inventariar primero los formateadores realmente reutilizables de `actualizar.py`; incluir como candidatos `fmt_mil_millones()`, `fmt_variacion()` y formatos visibles de porcentajes, pesos y diferencias.
 - [ ] Centralizar reglas de presentación sin imponer una cantidad de decimales universal a magnitudes distintas: precios, índices, ganancias, múltiplos, medias y percentiles normalmente enteros; variaciones porcentuales normalmente con 1 decimal; pesos visibles con precisión suficiente para no ocultar posiciones; diagnósticos de conciliación con 4 decimales cuando aporten evidencia.
-- [ ] Mantener precisión completa en datos y cálculos internos. No redondear antes de calcular ni convertir la precisión de presentación en tolerancia financiera. No cambiar nombres, unidades, redondeo efectivo ni textos salvo que la equivalencia esté probada.
-- [ ] Probar equivalencia de los casos actuales, ausentes, negativos, límites y valores inválidos. Evitar dependencias pesadas y efectos de red/importación.
+- [x] Mantener precisión completa en datos y cálculos internos: solo se modificó el formato visible; no se redondea antes de calcular ni se convierten decimales de presentación en tolerancias financieras.
+- [x] Agregar aserciones de regresión para los formatos afectados y conservar las pruebas de fuente/precisión existentes. La extracción de helpers tendrá sus casos independientes de ausentes, negativos, límites e inválidos.
 - **Cierre:** extracción mecánica, imports explícitos, pruebas focalizadas y salida idéntica para los casos existentes, salvo mejoras de formato expresamente documentadas.
 
 ### 3. Homologar tipografía, densidad y tokens visuales
