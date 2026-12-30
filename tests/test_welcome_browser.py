@@ -600,6 +600,39 @@ class TestWelcomeBrowser(unittest.TestCase):
                 rellenoPanel: getComputedStyle(paneles[0]).paddingTop,
                 colorPositivo: getComputedStyle(document.getElementById('w')).getPropertyValue('--positive').trim(),
                 colorNegativo: getComputedStyle(document.getElementById('w')).getPropertyValue('--negative').trim(),
+                coloresSemanticos: (() => {
+                    const root = document.getElementById('w');
+                    const add = (parent, className) => {
+                        const node = document.createElement('span');
+                        node.className = className;
+                        node.style.cssText = 'position:absolute;visibility:hidden';
+                        parent.appendChild(node);
+                        return node;
+                    };
+                    const warning = add(root, 'w');
+                    const volatility = document.getElementById('p8');
+                    const volPositive = add(volatility, 'vol-positive');
+                    const volNegative = add(volatility, 'vol-negative');
+                    const volError = add(volatility, 'vol-error');
+                    let brkHost = document.getElementById('brkFinSub');
+                    if (!brkHost) {
+                        brkHost = document.createElement('div');
+                        brkHost.id = 'brkFinSub';
+                        document.getElementById('p5').appendChild(brkHost);
+                    }
+                    const brkPositive = add(brkHost, 'brk-delta-pos');
+                    const brkNegative = add(brkHost, 'brk-delta-neg');
+                    const colors = {
+                        warning: getComputedStyle(warning).color,
+                        volPositive: getComputedStyle(volPositive).color,
+                        volNegative: getComputedStyle(volNegative).color,
+                        volError: getComputedStyle(volError).color,
+                        brkPositive: getComputedStyle(brkPositive).color,
+                        brkNegative: getComputedStyle(brkNegative).color
+                    };
+                    [warning, volPositive, volNegative, volError, brkPositive, brkNegative].forEach(node => node.remove());
+                    return colors;
+                })(),
                 fuenteEtiquetas: Number(document.getElementById('g3')._fullData[0]?.textfont?.size||0),
                 fuenteNumeros: Number(g2?._fullData?.find(t=>t.mode==='text')?.textfont?.size||0),
                 fuenteEjePonderacion: Number(g2?._fullLayout?.xaxis?.tickfont?.size||0),
@@ -620,6 +653,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(medidas["rellenoPanel"], "12px", medidas)
         self.assertEqual(medidas["colorPositivo"], "#45C17A", medidas)
         self.assertEqual(medidas["colorNegativo"], "#E7838D", medidas)
+        colores = medidas["coloresSemanticos"]
+        self.assertEqual(colores["warning"], "rgb(231, 131, 141)", colores)
+        self.assertEqual(colores["volPositive"], "rgb(69, 193, 122)", colores)
+        self.assertEqual(colores["volNegative"], "rgb(231, 131, 141)", colores)
+        self.assertEqual(colores["volError"], "rgb(231, 131, 141)", colores)
+        self.assertEqual(colores["brkPositive"], "rgb(69, 193, 122)", colores)
+        self.assertEqual(colores["brkNegative"], "rgb(231, 131, 141)", colores)
         self.assertGreaterEqual(medidas["fuenteEtiquetas"], 11, medidas)
         self.assertEqual(medidas["fuenteNumeros"], medidas["fuenteEjePonderacion"], medidas)
         self.assertEqual(medidas["barras"], 3, medidas)
