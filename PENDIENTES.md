@@ -10,7 +10,7 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 ## Estado de implementación reciente
 - [x] **PR #172 integrada** en `main`: commit `43b48ceb468d6e98f07ee837ff1f53e663f431d5`. Homologa colores semánticos y fechas visibles a `dd/mm/aaaa`; no modifica cálculos, fuentes ni workflows.
   - Evidencia: CI de PR #52802571040 y workflow posterior al merge #52803194398 finalizaron correctamente. GitHub Pages #2762 también informó `success` sobre el SHA exacto `43b48ceb468d6e98f07ee837ff1f53e663f431d5`; no repetir esas validaciones.
-- [x] **PR #175 integrada** en `main`: merge commit `b590cba75ddec2398829da0f6eb58404d40fb0a1`. Normaliza fechas visibles del payload y metadatos; agrega prueba de serialización. CI de PR #52804048652 finalizó correctamente.
+- [x] **PR #175 integrada** en `main`: merge commit `b590cba75ddec2398829da0f6eb58404d40fb0a1`. Normaliza fechas visibles del payload y metadatos; agrega prueba de serialización. CI de PR #52804048652 y workflow posterior al merge #52804689641 (incluidos los jobs de validación y publicación) finalizaron correctamente. GitHub Pages #2768 publicó con `success` el SHA `e0c4d056a6f5a24f73886a552995ec1d8e1dfdeb`.
 - [ ] **Pendiente de verificación pública DTB3** (implementación ya integrada).
   - Evidencia previa: CI #2364 aprobó 307 pruebas unitarias y 43 de navegador; capturas de 1280×680 y 1920×1080 mostraron la proyección punteada desde la última tasa observada; workflow #2365 y Pages #2756 finalizaron correctamente.
   - Bloqueo: la herramienta de navegación no pudo acceder a la URL pública en la verificación anterior. La captura local no sustituye esa comprobación.
