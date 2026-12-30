@@ -9,13 +9,8 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 
 ## Backlog activo
 
-### 1. Cartera: igualdad dimensional de paneles
-- [ ] **Completar la evidencia de ancho igual** entre Consolidado y Ponderación (tolerancia 1 px) en Global, Sector, Industria y Empresas, en 1280×680 y 1920×1080, incluyendo la transición anillo/mapa de áreas.
-  - Prueba integrada: `tests/test_welcome_browser.py::test_consolidado_y_ponderacion_mantienen_anchos_en_niveles_y_resoluciones`; mide tolerancia de 1 px en 1280×680 y 1920×1080, Global/Sector/Industria/Empresas y transiciones anillo → mapa → anillo.
-  - Estado: implementación y medición ya presentes en `main`. Para ejecutar la suite completa sin crear workflows, se usa la vía existente de `publicar.yml`: las ramas `auto/layout-*` activan «Navegador (completa)» en la CI del PR.
-  - Cierre: CI completa verde e integración del PR; si pasa, retirar el ítem sin tocar CSS. Si falla, corregir solo la causa reproducible.
-
-### 2. Ganancias: proyección DTB3
-- [ ] **Control visual de la proyección DTB3 en la URL pública.** La implementación está integrada y validada por CI/Pages; no modificar código sin un defecto visual verificable.
-  - Bloqueo vigente: el navegador de esta ejecución no puede acceder a GitHub Pages por la política de red del entorno (`ERR_BLOCKED_BY_ADMINISTRATOR`). La inspección del código confirma línea rosa punteada, constante desde la última tasa real hasta 12 meses; falta la comprobación visual pública.
-  - Siguiente acción: realizar una única inspección visual cuando exista acceso público verificable; no repetir diagnósticos de DNS ni revalidar CI/Pages sin cambios.
+### 1. Ganancias: proyección DTB3
+- [ ] **Control visual de la proyección DTB3 en la URL pública.** La implementación está integrada y la publicación se confirmó.
+  - Evidencia: CI #2364 aprobó 307 pruebas unitarias y 43 de navegador; las capturas de 1280×680 y 1920×1080 muestran la extensión rosa punteada desde la última tasa observada. Tras integrar, el workflow #2365 y el despliegue Pages #2756 finalizaron correctamente.
+  - Bloqueo: la URL pública no es accesible desde la herramienta de navegación de esta ejecución («URL is not accessible via this tool»); el artefacto local no reemplaza la inspección visual pública.
+  - Siguiente acción: realizar una única comprobación visual de la URL pública cuando el acceso esté disponible. No repetir CI, Pages ni diagnósticos de red sin cambios o evidencia nueva.
