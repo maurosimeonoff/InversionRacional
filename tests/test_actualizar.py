@@ -4354,8 +4354,22 @@ class CacheYRiesgoTests(unittest.TestCase):
         parche.start()
         self.addCleanup(parche.stop)
         payload = app.extraer_cache_pagina()
-        html = app.renderizar_payload(payload)
+        payload["meta"]["consulta"] = "30/12/26 08:48 (hora de Buenos Aires)"
+        payload["fechas"] = (
+            "<table>"
+            "<tr><td>SPY · State Street</td><td>29/12/26 · 1 d</td><td>Posiciones</td></tr>"
+            "<tr><td>BRK · acciones A/B</td><td>28/10/2026</td><td>Acciones del último 10-Q</td></tr>"
+            "</table>"
+        )
+        with patch.object(app, "EN_COLAB", True):
+            html = app.renderizar_payload(payload)
+        inline = html.split("window.__IR_INLINE_PAYLOAD=", 1)[1].split(";</script>", 1)[0]
+        publicado = app.json.loads(inline)
 
+        self.assertEqual(publicado["meta"]["consulta"], "30/12/2026 08:48 (hora de Buenos Aires)")
+        self.assertIn("29/12/2026", publicado["fechas"])
+        self.assertIn("28/10/2026", publicado["fechas"])
+        self.assertIsNone(app.re.search(r"(?<!\\d)\\d{2}/\\d{2}/\\d{2}(?!\\d)", publicado["fechas"]))
         self.assertIn("Volatilidad negativa anual", html)
         self.assertNotIn("['Volatilidad anual','vol'", html)
         self.assertIn("const D=payload.D", html)
