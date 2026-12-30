@@ -7048,7 +7048,7 @@ function ayudaFuentes(n){
   const consulta=ayudaEsc((M&&M.consulta)||'s/d');
   if(n===1){
     return '<ul>'+
-      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('Invesco','https://www.invesco.com/qqq-etf/en/about.html')+' · '+ayudaFecha('QQQ · Invesco')+'; Yahoo: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (último cierre completo NYSE).</li>'+
+      '<li>SPY: '+ayudaLinkFuente('SPY · State Street','https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy')+' · '+ayudaFecha('SPY · State Street')+'; QQQ: '+ayudaLinkFuente('QQQ · Invesco','https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF','Invesco · cartera oficial')+' · '+ayudaEnlace('https://www.invesco.com/qqq-etf/en/about.html','ficha del ETF')+' · '+ayudaFecha('QQQ · Invesco')+'; Yahoo: '+ayudaLinkFuente('Yahoo Finance','https://finance.yahoo.com/')+' · '+ayudaFecha('Yahoo Finance')+' (último cierre completo NYSE).</li>'+
       '<li>BRK: 13F '+ayudaFecha('BRK · acciones')+'; '+ayudaLinkFuente('CNBC','https://www.cnbc.com/berkshire-hathaway-portfolio/')+'; A/B 10-Q '+ayudaFecha('BRK · acciones A/B')+'; Japón '+ayudaFecha('BRK · Japón')+'; efectivo bruto/neto '+ayudaFecha('BRK · efectivo bruto')+' / '+ayudaFecha('BRK · efectivo neto')+'; capitalización '+ayudaFecha('BRK · capitalización')+'; 13F-HR SEC: '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.html','presentación')+' · '+ayudaEnlace('https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.html','tabla')+'; '+ayudaEnlace('https://www.berkshirehathaway.com/reports.html','informes oficiales')+'.</li>'+
       '</ul><p>Sector/industria: '+ayudaEnlace('https://www.msci.com/our-solutions/indexes/gics','GICS')+', State Street y Yahoo. Consulta: '+consulta+'. Fechas independientes; NYSE: feriados y cierres anticipados.</p>';
   }
@@ -13364,7 +13364,7 @@ def metodologia_fechas(fragmento):
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
     enlaces = {
         "SPY · State Street": "https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
-        "QQQ · Invesco": "https://www.invesco.com/qqq-etf/en/about.html",
+        "QQQ · Invesco": "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&interval=monthly&productType=ETF",
         "BRK · acciones": "https://www.cnbc.com/berkshire-hathaway-portfolio/",
         "Yahoo Finance": "https://finance.yahoo.com/",
         "S&P 500 · FactSet": "https://www.factset.com/earningsinsight",
