@@ -1327,8 +1327,8 @@ class PreciosTests(unittest.TestCase):
         self.assertEqual(payload["PX"]["a"]["QQQ"]["v"], [200.0])
         self.assertEqual(payload["meta"]["fuentes"]["yahoo_ultimo_cierre"], "2026-12-28")
         fuentes = app.datos_fuentes_ayuda(payload["fechas"])
-        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("28/12/26"))
-        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/26"))
+        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("28/12/2026"))
+        self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/2026"))
         self.assertIn("data-date=\"2026-12-28\"", app.metodologia_fechas(payload["fechas"]))
         self.assertEqual(sum(1 for x in fuentes if x == "Yahoo Finance"), 1)
 
@@ -5480,11 +5480,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         with patch.object(app, "AHORA", app.datetime(2026, 12, 3, 12, 0, tzinfo=zona)):
             resultado = app.metodologia_fechas(fragmento)
-        self.assertIn("13F: 30/09/26 · presentado 16/11/26 · valuado 01/12/26", resultado)
+        self.assertIn("13F: 30/09/2026 · presentado 16/11/2026 · valuado 01/12/2026", resultado)
         self.assertIn("<details>", resultado)
         self.assertIn("<summary>2 excepciones con fecha propia</summary>", resultado)
-        self.assertIn("BNSF 14/10/26", resultado)
-        self.assertIn("DaVita 27/10/26", resultado)
+        self.assertIn("BNSF 14/10/2026", resultado)
+        self.assertIn("DaVita 27/10/2026", resultado)
         self.assertIn('data-date="2026-12-01"', resultado)
         self.assertEqual(resultado.count("· 2 d"), 3)
         self.assertIn('href="https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy"', resultado)
@@ -5492,8 +5492,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
         fuentes = app.datos_fuentes_ayuda(fragmento)
         self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/26"))
-        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("01/12/26"))
-        self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
+        self.assertTrue(fuentes["Yahoo Finance"]["fecha"].startswith("01/12/2026"))
+        self.assertEqual(app.dmy("2026-12-01"), "01/12/2026")
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test dynamic source ages")
