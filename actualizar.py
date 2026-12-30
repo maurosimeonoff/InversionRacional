@@ -4103,7 +4103,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             '<title>Inversión Racional · Finanzas</title>'
             """<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}
 /* Tokens visuales Accenture sobre tema oscuro */
-#w{--bg:#08070D;--sf:#15111E;--bd:#30283E;--tx:#FFFFFF;--t2:#D4CCDE;--t3:#A2A2A0;--ac:#A100FF;--active:#A100FF;--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;--gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;grid-template-columns:158px minmax(0,1fr);gap:10px;padding:10px}
+#w{--bg:#08070D;--sf:#15111E;--bd:#30283E;--tx:#FFFFFF;--t2:#D4CCDE;--t3:#A2A2A0;--ac:#A100FF;--active:#A100FF;--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;--gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;grid-template-columns:158px minmax(0,1fr);gap:12px;padding:12px}
 #w .nav{padding:13px 8px}#w .brand{font-size:22px;padding:4px 8px 15px}#w .nav-heading{font-size:10px;line-height:1.25}#w .nav-heading-link{display:block;color:inherit;text-decoration:none;cursor:pointer}#w .nav-heading-link:hover{color:#D5A9FF}
 #w .nav-bottom{margin-top:7px;padding-top:0;border:0}#w .nav-bottom button{justify-content:flex-start;text-align:left}
 #w .nav-bottom .music-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;border:1px solid rgba(166,157,180,.2);border-radius:8px;background:#15111E;color:#D4CCDE;padding:9px 10px;font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;transition:background .08s,border-color .08s,color .08s}
@@ -4929,7 +4929,7 @@ html{scroll-behavior:smooth}
 #w .sb li::marker{color:#A100FF;font-weight:700}
 #w .sb a{color:#202020;text-decoration:none;font-weight:500}
 #w .sb a:hover{color:#7500C0;text-decoration:underline;text-underline-offset:3px}
-#w .w{color:#B42318}
+#w .w{color:var(--negative)}
 #w .nt{margin-top:14px;padding-top:9px;border-top:1px solid #E5E5E5;color:#666666;font-size:12px;line-height:1.45}
 #w .S{color:#3974B9}.Q{color:#BB6500}.B{color:#31804A}
 #w .ctl select{max-width:190px;background:#FFFFFF!important;color:#202020!important;border:1px solid #BDBDBD;border-radius:0}
@@ -5117,7 +5117,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   --spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;
   --gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;
   --accent-deep:#7500C0;--accent-soft:#C9A6E8;--neutral-mid:#8A8790;--neutral-soft:#D6D3CC;
-  --positive:#8CE1AA;--negative:#FF9A9D;--neutral:#D7C2E8;--cash:#BFA7D5;
+  --positive:#45C17A;--negative:#E7838D;--neutral:#D7C2E8;--cash:#BFA7D5;
   font:16px/1.5 var(--font-ui),sans-serif
 }
 #w .nav button,#w .nav-group button,#w .nav-bottom button{font-size:13.5px}
@@ -6546,8 +6546,8 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 
 /* Cartera: Consolidado y Ponderación mantienen una proporción 50/50. */
-#w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px;flex:1 1 0!important;height:0!important;min-height:0!important;margin-top:6px;padding:8px}
-#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #30283E;border-radius:10px;background:linear-gradient(150deg,#171321,#100D17);padding:8px}
+#w #p1>.gr.cartera-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px;flex:1 1 0!important;height:0!important;min-height:0!important;margin-top:12px;padding:12px}
+#w #p1 .cartera-grid>.consolidado-panel,#w #p1 .cartera-grid>.ponderacion-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #30283E;border-radius:10px;background:linear-gradient(150deg,#171321,#100D17);padding:12px}
 #w #p1 .cartera-grid .graph-head,#w #p1 .cartera-grid .weight-head{flex:0 0 auto;min-width:0}
 #w #p1 .cartera-grid .weight-head p,#w #p1 .cartera-grid .graph-head p{font-size:11.5px!important;line-height:1.3!important;color:#A69DB4!important}
 #w #p1 .consolidado-panel .graph-head>div:first-child{flex:1 1 auto;min-width:0}
