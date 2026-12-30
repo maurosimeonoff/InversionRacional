@@ -5488,7 +5488,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('data-date="2026-12-01"', resultado)
         self.assertEqual(resultado.count("· 2 d"), 3)
         self.assertIn('href="https://www.ssga.com/ch/fr/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy"', resultado)
-        self.assertIn('href="https://www.invesco.com/qqq-etf/en/about.html"', resultado)
+        self.assertIn('href="https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&amp;interval=monthly&amp;productType=ETF"', resultado)
         self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
         fuentes = app.datos_fuentes_ayuda(fragmento)
         self.assertTrue(fuentes["BRK · acciones A/B"]["fecha"].startswith("28/10/26"))
