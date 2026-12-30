@@ -6684,6 +6684,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @media(max-width:900px){
   #w #p1>.ctl button,#w #p1>.ctl .B input[type=number]{font-size:10px!important}
 }
+
+/* Piso tipográfico residual: microtextos visibles y pestañas responsivas. */
+#w .brand small,
+#w .screen-help-kicker{font-size:10px!important}
+@media(min-width:761px) and (max-width:980px){
+  #w #p1 .consolidado-tab{font-size:10.5px!important}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
