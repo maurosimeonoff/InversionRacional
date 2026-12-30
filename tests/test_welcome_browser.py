@@ -3008,5 +3008,53 @@ class TestWelcomeBrowser(unittest.TestCase):
         )
 
 
+    def test_tipografia_compacta_respeta_minimo_10px_en_14_y_22_pulgadas(self):
+        context,page=self.new_page(
+            freeze_auto=True,viewport={"width":1280,"height":680}
+        )
+        self.addCleanup(context.close)
+
+        pantallas = (
+            ("Comparativa", "#nav2", {
+                "chips": "#p2 #chips .chip",
+                "selectores": "#p2 .cmp-toolbar select",
+                "periodos": "#p2 .chart-panel .range-controls button",
+                "senales": "#p2 .chart-panel .signal-toggle",
+                "encabezados": "#p2 .stats-overlay #ct th",
+            }),
+            ("Ganancias", "#nav6", {
+                "periodos": "#p6 #spxRangeControls button",
+            }),
+            ("Volatilidad", "#nav8", {
+                "encabezados": "#p8 #volMainTable th",
+                "valores": "#p8 #volMainTable tbody td",
+                "detalle": "#p8 #volMainTable tbody td small",
+            }),
+        )
+        for width,height in ((1280,680),(1920,1080)):
+            page.set_viewport_size({"width":width,"height":height})
+            for nombre,nav,selectores in pantallas:
+                page.locator(nav).click()
+                if nombre == "Volatilidad":
+                    page.wait_for_function(
+                        "() => document.querySelectorAll('#p8 #volMainTable tbody tr').length >= 5",
+                        timeout=30000,
+                    )
+                medidas=page.evaluate("""(selectores) => {
+                    const salida={};
+                    for (const [nombre,selector] of Object.entries(selectores)) {
+                        const elementos=[...document.querySelectorAll(selector)];
+                        const tamanos=elementos.map(e=>parseFloat(getComputedStyle(e).fontSize));
+                        salida[nombre]={cantidad:elementos.length,minimo:tamanos.length?Math.min(...tamanos):null};
+                    }
+                    return salida;
+                }""",selectores)
+                for grupo,medida in medidas.items():
+                    with self.subTest(pantalla=nombre,ancho=width,grupo=grupo):
+                        self.assertGreater(medida["cantidad"],0,(nombre,width,grupo,medidas))
+                        self.assertGreaterEqual(medida["minimo"],10,(nombre,width,grupo,medidas))
+
+
+
 if __name__ == "__main__":
     unittest.main()
