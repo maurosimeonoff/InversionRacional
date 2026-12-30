@@ -997,6 +997,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                             return {
                                 title:card.querySelector("h3")?.textContent.trim(),
                                 text:body?.innerText.trim() || "",
+                                links:body ? [...body.querySelectorAll("a")].map(a=>({text:a.textContent.trim(),href:a.href})) : [],
                                 rect:rect(card),
                                 overflowX:card.scrollWidth-card.clientWidth,
                                 overflowY:card.scrollHeight-card.clientHeight,
@@ -1025,6 +1026,10 @@ class TestWelcomeBrowser(unittest.TestCase):
                     self.assertEqual(medidas["title"], f"Ayuda · {titulo}", medidas)
                     self.assertEqual([c["title"] for c in medidas["cards"]], list(encabezados), medidas)
                     self.assertTrue(all(c["text"] for c in medidas["cards"]), medidas)
+                    if nav == "nav1":
+                        enlaces_qqq = medidas["cards"][3]["links"]
+                        self.assertTrue(any("dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund" in link["href"] and "interval=monthly" in link["href"] for link in enlaces_qqq), medidas)
+                        self.assertTrue(any("https://www.invesco.com/qqq-etf/en/about.html" in link["href"] for link in enlaces_qqq), medidas)
                     self.assertEqual(medidas["backdrop"]["position"], "fixed", medidas)
                     self.assertGreater(medidas["backdrop"]["zIndex"], 1000, medidas)
                     self.assertAlmostEqual(medidas["backdrop"]["left"], 0, delta=1, msg=str(medidas))
