@@ -584,6 +584,12 @@ class TestWelcomeBrowser(unittest.TestCase):
             return {
                 ratioIzquierda: rects[0].width / (rects[0].width + rects[1].width),
                 fuenteNavegacion: parseFloat(getComputedStyle(document.querySelector('#w .nav button')).fontSize),
+                espacioRaiz: getComputedStyle(document.getElementById('w')).gap,
+                espacioCartera: getComputedStyle(document.querySelector('#p1>.gr.cartera-grid')).gap,
+                rellenoCartera: getComputedStyle(document.querySelector('#p1>.gr.cartera-grid')).paddingTop,
+                rellenoPanel: getComputedStyle(paneles[0]).paddingTop,
+                colorPositivo: getComputedStyle(document.getElementById('w')).getPropertyValue('--positive').trim(),
+                colorNegativo: getComputedStyle(document.getElementById('w')).getPropertyValue('--negative').trim(),
                 fuenteEtiquetas: Number(document.getElementById('g3')._fullData[0]?.textfont?.size||0),
                 fuenteNumeros: Number(g2?._fullData?.find(t=>t.mode==='text')?.textfont?.size||0),
                 fuenteEjePonderacion: Number(g2?._fullLayout?.xaxis?.tickfont?.size||0),
@@ -598,6 +604,12 @@ class TestWelcomeBrowser(unittest.TestCase):
         }""")
         self.assertAlmostEqual(medidas["ratioIzquierda"], 0.5, delta=0.03, msg=str(medidas))
         self.assertGreaterEqual(medidas["fuenteNavegacion"], 14, medidas)
+        self.assertEqual(medidas["espacioRaiz"], "12px", medidas)
+        self.assertEqual(medidas["espacioCartera"], "12px", medidas)
+        self.assertEqual(medidas["rellenoCartera"], "12px", medidas)
+        self.assertEqual(medidas["rellenoPanel"], "12px", medidas)
+        self.assertEqual(medidas["colorPositivo"], "#45C17A", medidas)
+        self.assertEqual(medidas["colorNegativo"], "#E7838D", medidas)
         self.assertGreaterEqual(medidas["fuenteEtiquetas"], 11, medidas)
         self.assertEqual(medidas["fuenteNumeros"], medidas["fuenteEjePonderacion"], medidas)
         self.assertEqual(medidas["barras"], 3, medidas)
