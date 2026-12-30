@@ -1,7 +1,7 @@
 # actualizar.py — ÚNICA fuente del código. Genera la cartera global y la comparativa.
 # GitHub Actions actualiza los datos al cierre; otro workflow publica cambios de interfaz usando la última extracción validada.
-# El cuaderno de Colab (Finanzas-GitHub.ipynb) descarga y ejecuta este mismo archivo.
-# Parámetros: si el que ejecuta (Colab) los define antes, se respetan; si no, valen estos.
+# Runtime soportado: GitHub Actions y la web publicada; Colab no forma parte del contrato operativo.
+# Parámetros de ejecución: se respetan los valores configurados por el proceso; en otro caso, se usan estos predeterminados.
 Peso_SPY = globals().get("Peso_SPY", 60)
 Peso_QQQ = globals().get("Peso_QQQ", 25)
 Peso_BRK = globals().get("Peso_BRK", 15)
@@ -30,7 +30,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
 # Eficiencia: descargas en paralelo, un solo navegador, sin recálculo en Python al mover selectores, JSON mínimo, tabla completa solo al abrirla.
 # Espaciado transversal: retícula de 12 px (≈3 mm) entre componentes independientes y dentro de cada panel; mismo criterio en futuras pantallas.
-# Publicación: GitHub Pages desde /docs; actualización a las 18:45 y 00:15, más captura final 07:30 (Buenos Aires), con objetivo de disponibilidad 08:00. Salida siempre en
+# Publicación: GitHub Pages desde /docs; captura diaria a las 18:45, reintento nocturno a la 01:07 y captura final a las 07:30 (Buenos Aires), según actualizar.yml. Objetivo de disponibilidad 08:00. Salida siempre en
 #           modo nocturno de alto contraste (negro, grises, violeta corporativo y tipografía Inter),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
