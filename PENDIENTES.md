@@ -9,8 +9,8 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 
 ## Estado de implementación reciente
 - [x] **PR #172 integrada** en `main`: commit `43b48ceb468d6e98f07ee837ff1f53e663f431d5`. Homologa colores semánticos y fechas visibles a `dd/mm/aaaa`; no modifica cálculos, fuentes ni workflows.
-  - Evidencia: CI de PR #52802571040 finalizó correctamente. En el workflow posterior al merge #52803194398, el job de CI terminó correctamente; la publicación en Pages quedó en cola al registrar este estado.
-  - Siguiente acción: comprobar una sola vez el resultado final de Pages y la versión pública asociada a ese commit. No repetir las pruebas ya aprobadas.
+  - Evidencia: CI de PR #52802571040 y workflow posterior al merge #52803194398 finalizaron correctamente. GitHub Pages #2762 también informó `success` sobre el SHA exacto `43b48ceb468d6e98f07ee837ff1f53e663f431d5`; no repetir esas validaciones.
+- [x] **PR #175 integrada** en `main`: merge commit `b590cba75ddec2398829da0f6eb58404d40fb0a1`. Normaliza fechas visibles del payload y metadatos; agrega prueba de serialización. CI de PR #52804048652 finalizó correctamente.
 - [ ] **Pendiente de verificación pública DTB3** (implementación ya integrada).
   - Evidencia previa: CI #2364 aprobó 307 pruebas unitarias y 43 de navegador; capturas de 1280×680 y 1920×1080 mostraron la proyección punteada desde la última tasa observada; workflow #2365 y Pages #2756 finalizaron correctamente.
   - Bloqueo: la herramienta de navegación no pudo acceder a la URL pública en la verificación anterior. La captura local no sustituye esa comprobación.
@@ -19,10 +19,10 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 ## Plan de auditoría y mejora — orden de ejecución
 
 ### 1. Corregir documentación operativa desactualizada
-- [ ] Alinear `README.md` y los comentarios de cabecera de `actualizar.py` con el workflow real: **18:45, 01:07 y 07:30 ART**, zona `America/Argentina/Buenos_Aires`. Hoy esos textos todavía mencionan 00:15.
-- [ ] Eliminar de la documentación vigente las afirmaciones de compatibilidad operativa con Colab: `AGENTS.md` establece que el runtime soportado es GitHub Actions y la web publicada. No borrar notebooks ni código sin verificar antes que no tengan consumidores.
-- [ ] Revisar que la descripción de las cinco ejecuciones automáticas y sus responsabilidades coincida con los workflows existentes, sin crear cron, reintentos ni automatizaciones nuevas.
-- **Cierre:** diferencias resueltas entre documentación y workflows, enlaces/rutas válidos y revisión Markdown. No requiere generar el sitio ni correr la suite de aplicación.
+- [x] Alinear `README.md` y la cabecera de `actualizar.py` con los tres horarios reales: **18:45, 01:07 y 07:30 ART**, zona `America/Argentina/Buenos_Aires`.
+- [x] Retirar las afirmaciones vigentes de soporte operativo para Colab. Se preservó `Finanzas-GitHub.ipynb`, pero quedó identificado explícitamente como cuaderno histórico no soportado; no se borró código ejecutable.
+- [x] Distinguir los **tres workflows de GitHub Actions** (actualización, validación/publicación y backfill) de las **cinco ejecuciones IR diarias**, que comparten una sola cola según `docs/PROCESO_IMPLEMENTACION.md`. Se verificó que las cinco automatizaciones siguen activas; no se alteraron sus horarios, prompts ni disparadores.
+- **Cierre:** README, cabecera del generador y notebook coherentes con los contratos operativos; rutas de workflows existentes y revisión Markdown. No requiere generar el sitio ni correr la suite de aplicación.
 
 ### 2. Extraer utilidades puras de formato numérico
 - [ ] Continuar la etapa 2 de `docs/ARQUITECTURA_MODULARIZACION.md` con `inversion_racional/comunes/formatos.py`. Inventariar primero los formateadores realmente reutilizables de `actualizar.py`; incluir como candidatos `fmt_mil_millones()`, `fmt_variacion()` y formatos visibles de porcentajes, pesos y diferencias.
