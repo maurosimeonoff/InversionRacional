@@ -4369,7 +4369,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(publicado["meta"]["consulta"], "30/12/2026 08:48 (hora de Buenos Aires)")
         self.assertIn("29/12/2026", publicado["fechas"])
         self.assertIn("28/10/2026", publicado["fechas"])
-        self.assertIsNone(app.re.search(r"(?<!\\d)\\d{2}/\\d{2}/\\d{2}(?!\\d)", publicado["fechas"]))
+        self.assertIsNone(app.re.search(r"(?<!\d)\d{2}/\d{2}/\d{2}(?!\d)", publicado["fechas"]))
         self.assertIn("Volatilidad negativa anual", html)
         self.assertNotIn("['Volatilidad anual','vol'", html)
         self.assertIn("const D=payload.D", html)
