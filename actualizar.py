@@ -5640,7 +5640,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-date-controls{gap:4px}
  #w #p6 .spx-date-controls .date-text{width:88px;min-width:88px;flex-basis:88px}
  #w #p6 #spxRangeControls{gap:2px}
- #w #p6 #spxRangeControls button{min-width:21px;padding:3px 3px;font-size:9px}
+ #w #p6 #spxRangeControls button{min-width:21px;padding:3px 3px;font-size:10px}
 }
 
 /* Metodología: cuatro módulos legibles en una sola pantalla. */
@@ -6661,16 +6661,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 /* Tipografía compacta: piso común de 10 px para texto funcional en escritorio. */
 #w .nav-heading{font-size:10px!important}
 #w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:clamp(10px,.65vw,11px)!important}
-#w #p6 #spxRangeControls button{font-size:10px!important}
-#w #p3 .mt th,#w #p3 .mt td,#w #p3 .method-note{font-size:10px!important}
 #w #p2 .cmp-toolbar-label,
 #w #p2 #chips .chip,
 #w #p2 .cmp-toolbar .it,
 #w #p2 .cmp-toolbar select,
 #w #p2 .cmp-actions button{font-size:clamp(10px,.68vw,11px)!important}
-#w #p2 .chart-panel .date-controls label,
-#w #p2 .chart-panel .range-controls button,
-#w #p2 .chart-panel .signal-toggle{font-size:clamp(10px,.68cqw,11px)!important}
+#w #p2 .chart-panel .date-controls label{font-size:10px!important}
+#w #p2 .chart-panel #rangeControls button{font-size:10px!important}
 #w #p2 .stats-overlay #cs,
 #w #p2 .stats-overlay #cf,
 #w #p2 .stats-overlay #ct th,
