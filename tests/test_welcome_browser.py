@@ -441,6 +441,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                 const nombres = (document.getElementById('cch')?._fullData || []).map(serie => serie.name);
                 return nombres.includes('Óptimo') && nombres.includes('Igual');
             }""", timeout=15000)
+        tamanos = page.evaluate("""() => [...document.querySelectorAll(
+            '#p2 .cmp-toolbar #chips .chip, #p2 .cmp-toolbar .it, #p2 .cmp-toolbar select, ' +
+            '#p2 .chart-panel .date-controls label, #p2 .chart-panel .range-controls button, ' +
+            '#p2 .chart-panel .signal-toggle'
+        )].filter(el => el.getClientRects().length).map(el => ({
+            etiqueta: el.textContent.trim(),
+            px: parseFloat(getComputedStyle(el).fontSize)
+        }))""")
+        self.assertTrue(tamanos, "No se encontraron controles visibles en Comparativa")
+        self.assertGreaterEqual(min(x["px"] for x in tamanos), 9, tamanos)
         # La tabla de resultados debe mostrar el retorno diario incluso sin entrenamiento.
         page.locator("#rangeControls button[data-period='1d']").click()
         page.locator("#trainPct").evaluate("""el => {
