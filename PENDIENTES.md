@@ -8,9 +8,16 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 <!-- PROTOCOLO_AUTOMATICO_FIN -->
 
 ## Estado de implementación reciente
-- [x] **PR #172 integrada** en `main`: commit `43b48ceb468d6e98f07ee837ff1f53e663f431d5`. Homologa colores semánticos y fechas visibles a `dd/mm/aaaa`; no modifica cálculos, fuentes ni workflows.
-  - Evidencia: CI de PR #52802571040 y workflow posterior al merge #52803194398 finalizaron correctamente. GitHub Pages #2762 también informó `success` sobre el SHA exacto `43b48ceb468d6e98f07ee837ff1f53e663f431d5`; no repetir esas validaciones.
-- [x] **PR #175 integrada** en `main`: merge commit `b590cba75ddec2398829da0f6eb58404d40fb0a1`. Normaliza fechas visibles del payload y metadatos; agrega prueba de serialización. CI de PR #52804048652 y workflow posterior al merge #52804689641 (incluidos los jobs de validación y publicación) finalizaron correctamente. GitHub Pages #2768 publicó con `success` el SHA `e0c4d056a6f5a24f73886a552995ec1d8e1dfdeb`.
+- [x] **PR #171 integrada** en `main` (commit `eecb483`). Homologa tokens semánticos base, retícula principal a 12 px y piso de texto compacto a 9 px; agrega controles de navegador para Cartera y Comparativa. Elimina la instalación de PyTorch CPU no utilizada en cada refresco.
+  - Evidencia: CI de PR #2369, CI post-merge #2370 y Pages #2761 finalizaron correctamente.
+- [x] **PR #172 integrada** en `main` (commit `43b48ce`). Homologa colores positivos/negativos en avisos, Volatilidad, BRK y señales de Ganancias; fechas visibles `dd/mm/aaaa`; prueba los colores calculados y las zonas del gráfico.
+  - Evidencia: CI de PR #2379, CI post-merge #2380 y Pages #2764 finalizaron correctamente.
+- [x] **PR #174 integrada** en `main` (commit `25588f4`). Corrige README y comentarios de runtime: cron real 18:45, 01:07 y 07:30 ART; web publicada y GitHub Actions como runtime soportado. El notebook histórico se conserva identificado como no soportado.
+  - Evidencia: CI de PR #2381, CI post-merge #2383 y Pages #2765 finalizaron correctamente. No cambió ningún cron ni automatización.
+- [x] **PR #175 integrada** en `main` (commit `b590cba`). Normaliza también el payload público: `meta.consulta` y `fechas` quedan en `dd/mm/aaaa`, aunque el caché de entrada contenga años de dos dígitos; las fechas ISO internas no cambian.
+  - Evidencia: CI de PR #2382, CI post-merge #2384 y Pages #2768 finalizaron correctamente. Se comprobó en `docs/ultima_publicacion.json` que `meta.consulta` es `30/12/2026 08:48` y que `fechas` no conserva fechas cortas; el HTML publicado no contiene los colores semánticos heredados.
+- [x] **Documentación de runtime integrada automáticamente** en el commit `d0a69f5`: identifica los tres workflows, el punto común de concurrencia y el notebook legado sin soporte.
+  - Evidencia: Pages #2769 finalizó correctamente.
 - [ ] **Pendiente de verificación pública DTB3** (implementación ya integrada).
   - Evidencia previa: CI #2364 aprobó 307 pruebas unitarias y 43 de navegador; capturas de 1280×680 y 1920×1080 mostraron la proyección punteada desde la última tasa observada; workflow #2365 y Pages #2756 finalizaron correctamente.
   - Bloqueo: la herramienta de navegación no pudo acceder a la URL pública en la verificación anterior. La captura local no sustituye esa comprobación.
@@ -24,7 +31,9 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 - [x] Distinguir los **tres workflows de GitHub Actions** (actualización, validación/publicación y backfill) de las **cinco ejecuciones IR diarias**, que comparten una sola cola según `docs/PROCESO_IMPLEMENTACION.md`. Se verificó que las cinco automatizaciones siguen activas; no se alteraron sus horarios, prompts ni disparadores.
 - **Cierre:** README, cabecera del generador y notebook coherentes con los contratos operativos; rutas de workflows existentes y revisión Markdown. No requiere generar el sitio ni correr la suite de aplicación.
 
-### 2. Extraer utilidades puras de formato numérico
+### 2. Homologar decimales y extraer formateadores puros
+- [x] Criterio general ya documentado en `AGENTS.md`: enteros para precios, índices, ganancias futuras, múltiplos, medias y percentiles salvo aporte material; variaciones porcentuales normalmente con 1 decimal; precisión interna completa y mismo redondeo de un indicador entre titular, eje, señal y tooltip.
+- [ ] Auditar la implementación real pantalla por pantalla y alinear los formateadores reutilizables con ese criterio; separar diferencias justificadas (por ejemplo, tasa de referencia o pesos) de formatos heredados inconsistentes.
 - [ ] Continuar la etapa 2 de `docs/ARQUITECTURA_MODULARIZACION.md` con `inversion_racional/comunes/formatos.py`. Inventariar primero los formateadores realmente reutilizables de `actualizar.py`; incluir como candidatos `fmt_mil_millones()`, `fmt_variacion()` y formatos visibles de porcentajes, pesos y diferencias.
 - [ ] Centralizar reglas de presentación sin imponer una cantidad de decimales universal a magnitudes distintas: precios, índices, ganancias, múltiplos, medias y percentiles normalmente enteros; variaciones porcentuales normalmente con 1 decimal; pesos visibles con precisión suficiente para no ocultar posiciones; diagnósticos de conciliación con 4 decimales cuando aporten evidencia.
 - [ ] Mantener precisión completa en datos y cálculos internos. No redondear antes de calcular ni convertir la precisión de presentación en tolerancia financiera. No cambiar nombres, unidades, redondeo efectivo ni textos salvo que la equivalencia esté probada.
@@ -32,13 +41,17 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 - **Cierre:** extracción mecánica, imports explícitos, pruebas focalizadas y salida idéntica para los casos existentes, salvo mejoras de formato expresamente documentadas.
 
 ### 3. Homologar tipografía, densidad y tokens visuales
-- [ ] Extender la guía `data/GUIA_DISENO_INTERFAZ.md` y los tokens CSS compartidos con una escala inicial: cuerpo 12–13 px, etiquetas 11 px, tablas 11 px y compacto 10 px. Ajustar con evidencia de pantalla; los 9 px deben quedar restringidos a ejes o elementos excepcionalmente densos, nunca al cuerpo de lectura ordinario.
-- [ ] Corregir progresivamente reglas locales y `clamp()` que reducen controles/tablas a 9–10 px, empezando por Volatilidad, controles de Comparativa, Ganancias y metadatos de BRK. Priorizar legibilidad en 1280×680 sin desbordes ni pérdida de columnas.
-- [ ] Homologar jerarquía, alturas de controles, interlineado, espacios, pesos tipográficos y densidad con Cartera como referencia. Mantener la retícula de 12 px, colores semánticos y el criterio de cifras definido en `AGENTS.md`.
-- [ ] Revisar los 426 usos de `!important` detectados en el fuente, pero retirar únicamente los que sean redundantes y cuya cascada pueda verificarse. No hacer reemplazos globales ni sumar excepciones nuevas para compensar regresiones.
-- **Cierre:** capturas y pruebas de navegador en 1280×680 y 1920×1080; sin solapamientos, recortes, scroll inesperado ni controles ilegibles. Suite completa de navegador solo si el alcance real modifica layout o interacción.
+- [x] Unificar `--positive` / `--negative` en avisos, Volatilidad, variaciones BRK y señales de Compra/Venta; incluir el sombreado de las zonas de Ganancias. El HTML generado no conserva los tonos semánticos heredados.
+- [x] Homologar la retícula del contenedor principal y los paneles de Cartera a **12 px**; documentar el mismo criterio en README y guía.
+- [x] Eliminar reglas explícitas de texto inferiores a **9 px**; la excepción de 7 px es exclusivamente un glifo de flecha. El smoke verifica la navegación, los controles de Comparativa, los paneles de Cartera y los colores computados.
+- [ ] Completar la escala tipográfica de todas las pantallas: cuerpo 12–13 px, etiquetas/tablas 11 px y compacto 10 px como referencia; revisar valores computados y densidad en 1280×680 y 1920×1080. No reducir texto por debajo de la legibilidad de Cartera.
+- [ ] Homologar jerarquía, alturas de controles, interlineado, pesos tipográficos y espacios de los paneles que aún utilicen reglas locales. Mantener colores y redondeo por indicador.
+- [ ] Revisar los 426 usos de `!important` detectados en el fuente; retirar solo los redundantes cuya cascada pueda verificarse.
+- **Cierre:** pruebas de navegador en 1280×680 y 1920×1080; sin solapamientos, recortes, scroll inesperado ni controles ilegibles. Suite completa solo cuando el alcance afecte layout o interacción.
 
 ### 4. Auditoría de calidad de datos y precisión financiera
+- Comprobaciones parciales ya cerradas: en `sp500_forward_eps_integrado.csv` los 49 grupos de fechas repetidas contienen una observación `principal` y otra `control_solapamiento`; no hay dos observaciones principales para la misma fecha. La conciliación precio/ganancia futura difiere del P/G almacenado como máximo 0.0024 por redondeo.
+- El último informe FactSet sin fecha de cierre de mercado identificada permanece sin tasa ni brecha imputadas. No se completan datos a partir de fechas supuestas.
 - [ ] Repasar fechas efectivas frente a fechas de captura/publicación, antigüedad, identidad, completitud, conciliaciones y fallbacks de SPY, QQQ, BRK, precios, tasas, VIX y Ganancias. No presentar una fecha de precios como fecha de composición.
 - [ ] Verificar que los fallbacks preserven paquetes íntegros por fuente, sin mezclar cortes parciales; que las advertencias de antigüedad no bloqueen datos válidos salvo que exista un criterio explícito de vigencia o se pierda integridad.
 - [ ] Revalidar las invariantes documentadas de cartera look-through, consolidación de clases, balance oficial BRK, efectivo neto, posiciones públicas/Japón, capitalización A+B y ausencia de doble conteo.
@@ -47,12 +60,14 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 - **Cierre:** cada corrección debe partir de una discrepancia reproducible, incluir prueba determinista y preservar las tolerancias/contratos vigentes. No cambiar el método financiero por una mejora visual.
 
 ### 5. Auditoría funcional y de controles de interfaz
+- [x] Se ampliaron los cuatro recorridos rápidos existentes para verificar retícula/legibilidad, colores efectivos y zonas de señales; CI #2369, #2379 y #2382 terminó verde.
 - [ ] Recorrer Cartera, Consolidado, Comparativa, Ganancias, Volatilidad y Resultados; comprobar controles, estados activos, persistencia, filtros, rangos, navegación, tooltips, enlaces y comportamiento al cambiar de pantalla.
 - [ ] Verificar coherencia del mismo indicador entre titular, tabla, eje, señal, detalle y ayuda: unidades, signo, redondeo, fechas y color.
 - [ ] Corregir solo errores observables: valores que no se actualizan, controles inertes, estados obsoletos, series/leyendas inconsistentes, recortes o desbordes.
 - **Cierre:** ampliar pruebas existentes para cada regresión distinta; no duplicar suites ni convertir avisos informativos en bloqueos.
 
 ### 6. Eficiencia y modularización progresiva
+- [x] Eliminada del workflow diario la instalación de PyTorch CPU: no hay imports ni dependencias de runtime que la utilicen. Se mantienen las dependencias declaradas, los tres cron y la concurrencia.
 - [ ] Usar el inventario AST/lineal actual como base y continuar con extracción de utilidades puras (`formatos.py`), luego caché y adaptadores de fuentes; después separar modelos de dominio y presentación. No dividir por cantidad de líneas ni crear módulos vacíos.
 - [ ] Mantener dependencias unidireccionales, imports explícitos, sin ciclos, `exec()`, `globals()` compartidos ni `import *` como mecanismo de composición.
 - [ ] Medir tiempos de generación, descargas, parseo, serialización y pruebas antes de optimizar. Evaluar paralelismo solo para fuentes realmente independientes (SPY, QQQ, BRK y tasas) y únicamente después de demostrar que no comparten sesión, estado mutable, caché ni dependencias de fechas. Comparar tiempo y resultados contra la línea base.
