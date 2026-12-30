@@ -11,9 +11,9 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 
 ### 1. Cartera: igualdad dimensional de paneles
 - [ ] **Completar la evidencia de ancho igual** entre Consolidado y Ponderación (tolerancia 1 px) en Global, Sector, Industria y Empresas, en 1280×680 y 1920×1080, incluyendo la transición anillo/mapa de áreas.
-  - La prueba existente recorre los cuatro niveles, pero no mide todos a 1 px en ambas resoluciones ni controla explícitamente ambos sentidos de la transición anillo/mapa.
-  - Estado: ampliación en `auto/anchos-paneles-1px-20261229`; pendiente de CI e integración.
-  - Cierre: aprobar la prueba ampliada sin cambios de CSS; solo corregir estilos si la medición evidencia una diferencia real.
+  - Implementación de medición ya presente en `main`: `tests/test_welcome_browser.py::test_acento_de_cobertura_y_etiquetas_de_consolidado_es_claro_y_coherente` comprueba tolerancia de 1 px en 1280×680 y 1920×1080, Global/Sector/Industria/Empresas y transiciones anillo → mapa → anillo.
+  - Estado: código de prueba integrado; falta ejecutar la suite completa de navegador. CI #2236 y #2358 aprobaron unitarias y smoke, pero omitieron el paso «Navegador (completa)». La rama histórica `auto/anchos-paneles-1px-20261229` está divergida y no es necesaria para continuar.
+  - Cierre: ejecutar `workflow_dispatch` con `completa=true` sobre el SHA vigente de `main`; si pasa, retirar el ítem sin tocar CSS.
 
 ### 2. Fuentes: publicación parcial por origen
 - [ ] **Completar la independencia de publicación por fuente.** Publicar cada composición validada aunque falle otra, conservando para la fallida el último dato íntegro y su fecha original.
