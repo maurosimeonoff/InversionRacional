@@ -149,12 +149,12 @@
 #w #p8 th{color:#BEB5CA;font-size:11px;font-weight:700;background:#171321}
 #w #p8 th:first-child,#w #p8 td:first-child{text-align:left;position:sticky;left:0;background:#171321;z-index:1}
 #w #p8 td:first-child{color:#EEE;font-weight:650}
-#w #p8 .vol-positive{color:#55C98B}
-#w #p8 .vol-negative{color:#F08A8A}
+#w #p8 .vol-positive{color:var(--positive)}
+#w #p8 .vol-negative{color:var(--negative)}
 #w #p8 .vol-neutral{color:#A2A2A0}
 #w #p8 .vol-row-diff td{border-top:1px solid #695078;font-weight:750}
 #w #p8 .vol-footnote{display:none}
-#w #p8 .vol-error{color:#F0A0A0;font-size:11px}
+#w #p8 .vol-error{color:var(--negative);font-size:11px}
 /* En 14 pulgadas se compacta la tabla completa; todos los horizontes deben quedar visibles sin scroll lateral. */
 @media (min-width:761px) and (max-width:1400px){
  #w #p8 .vol-table-scroll{overflow-x:hidden!important}
@@ -215,7 +215,7 @@
 #w .tf td b{color:var(--tx)}
 .sc{max-height:440px;overflow:auto;border:1px solid var(--bd);border-radius:10px}
 .sb{columns:3 230px;column-gap:24px;font-size:13px;line-height:1.5;color:var(--t2)}.sb div{break-inside:avoid}.sb a{color:var(--ac);text-decoration:none}.sb a:hover{text-decoration:underline}
-.w{color:#ff8585}.nt{font-size:12px;color:var(--t3);line-height:1.4;margin-top:14px;border-top:1px solid var(--bd);padding-top:8px}
+.w{color:var(--negative)}.nt{font-size:12px;color:var(--t3);line-height:1.4;margin-top:14px;border-top:1px solid var(--bd);padding-top:8px}
 .S{color:#6FA3DB}.Q{color:#F5973A}.B{color:#6CBF6A}.S,.Q,.B{font-weight:650}
 
 .ctl select{background:#FFFFFF!important;color:var(--tx)!important;border:1px solid var(--bd);border-radius:7px;padding:4px 6px;font-size:13px;max-width:190px}
@@ -635,7 +635,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .sb li::marker{color:#C58AFF;font-weight:800}
 #w .sb a{color:#E9D8F7;text-decoration:none;font-weight:550}
 #w .sb a:hover{color:#FFFFFF;text-decoration:underline;text-decoration-color:#A100FF;text-underline-offset:3px}
-#w .w{color:#FF9A9D}
+#w .w{color:var(--negative)}
 #w .nt{margin-top:5px;padding-top:5px;border-top:1px solid #30283E;color:#A69DB4;font-size:10.5px;line-height:1.3}
 #w .S{color:var(--spy)!important}#w .Q{color:var(--qqq)!important}#w .B{color:var(--brk)!important}
 #w .chip{border:1px solid #493653;border-radius:8px;background:#171321;color:#EDE6F4}
@@ -1017,8 +1017,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p5 .brk-fin-brand{flex:0 0 auto;color:#AAA1B7;font-size:11.5px;font-weight:500;letter-spacing:0;white-space:nowrap}
 #w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(9px,.55vw,10.5px);line-height:1.25}
 #w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
-#w #p5 #brkFinSub .brk-delta-neg{color:#FF7777;font-weight:750}
-#w #p5 #brkFinSub .brk-delta-pos{color:#55D995;font-weight:750}
+#w #p5 #brkFinSub .brk-delta-neg{color:var(--negative);font-weight:750}
+#w #p5 #brkFinSub .brk-delta-pos{color:var(--positive);font-weight:750}
 #w #p5 #brkFinNote a{color:#7500C0;white-space:nowrap}
 #w #p5 #brkFlow{display:block;flex:1 1 auto;width:100%;height:auto!important;min-height:360px;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
 @media(max-width:760px){
@@ -2521,9 +2521,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='07eb99ecb9b6ab3e4350ef6477a1116fa47ac1b30c72410449760acc6b483d3c';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=07eb99ecb9b6ab3e4350ef6477a1116fa47ac1b30c72410449760acc6b483d3c';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=07eb99ecb9b6ab3e4350ef6477a1116fa47ac1b30c72410449760acc6b483d3c';
+const PAYLOAD_SHA256='e4813687a22489bcccc836226f6aef39f2d6aa5a5a607189f4ac3b87ed89d721';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=e4813687a22489bcccc836226f6aef39f2d6aa5a5a607189f4ac3b87ed89d721';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=e4813687a22489bcccc836226f6aef39f2d6aa5a5a607189f4ac3b87ed89d721';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -5151,15 +5151,15 @@ function drawSPX(){
   {uid:'price',x:prices.map(r=>r.date),y:prices.map(r=>Number(r.price)),name:'Precio',type:'scatter',mode:'lines',connectgaps:true,legendgroup:'precio',line:{color:'#FFFFFF',width:2.5},hovertemplate:'Cierre semanal del índice · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
   {uid:'earnings',x:rows.map(r=>r.date),y:rows.map(r=>Number(r.eps)),name:p.earningsMode==='past'?'Ganancia pasada':'Ganancia futura',type:'scatter',mode:'lines',connectgaps:true,yaxis:'y4',legendgroup:'ganancia',line:{color:'#A100FF',width:2.5},hovertemplate:'Ganancia '+(p.earningsMode==='past'?'pasada':'futura')+' · %{x|%d/%m/%Y}: %{y:,.0f}<extra></extra>'},
   {uid:'brecha',x:brechaRows.map(r=>r.date),y:brechaRows.map(valorBrecha),customdata:brechaRows.map(r=>[r.source||'',r.quality||'']),name:'Brecha',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',legendgroup:'brecha',line:{color:'#DCAFFF',width:1.8,shape:'linear',simplify:false},hovertemplate:'Brecha · %{x|%d/%m/%Y}: %{y:.2f}%<br>Fuente: %{customdata[0]}<br>Calidad: %{customdata[1]}<extra></extra>'},
-  {uid:'expensive-band',x:[firstDate,xEnd],y:[p.sellThreshold,p.sellThreshold],name:'Venta ≤ '+spxSigned(p.sellThreshold,1),type:'scatter',mode:'lines',showlegend:true,xaxis:'x2',yaxis:'y2',legendgroup:'expensive-band',line:{color:'#EF6262',width:1.8,dash:'dash'},hovertemplate:'Umbral de venta: %{y:.1f}%<extra></extra>'},
-  {uid:'cheap-band',x:[firstDate,xEnd],y:[p.buyThreshold,p.buyThreshold],name:'Compra ≥ '+spxSigned(p.buyThreshold,1),type:'scatter',mode:'lines',showlegend:true,xaxis:'x2',yaxis:'y2',legendgroup:'cheap-band',line:{color:'#45C17A',width:1.8,dash:'dash'},hovertemplate:'Umbral de compra: %{y:.1f}%<extra></extra>'}
+  {uid:'expensive-band',x:[firstDate,xEnd],y:[p.sellThreshold,p.sellThreshold],name:'Venta ≤ '+spxSigned(p.sellThreshold,1),type:'scatter',mode:'lines',showlegend:true,xaxis:'x2',yaxis:'y2',legendgroup:'expensive-band',line:{color:token('--negative'),width:1.8,dash:'dash'},hovertemplate:'Umbral de venta: %{y:.1f}%<extra></extra>'},
+  {uid:'cheap-band',x:[firstDate,xEnd],y:[p.buyThreshold,p.buyThreshold],name:'Compra ≥ '+spxSigned(p.buyThreshold,1),type:'scatter',mode:'lines',showlegend:true,xaxis:'x2',yaxis:'y2',legendgroup:'cheap-band',line:{color:token('--positive'),width:1.8,dash:'dash'},hovertemplate:'Umbral de compra: %{y:.1f}%<extra></extra>'}
  ];
  if(rollingRows.length){
   const n=p.rollingN,unidad=n===1?'semana':'semanas',ultimo=rollingRows.at(-1);
   traces.push({uid:'rolling-bars',x:rollingRows.map(r=>r.date),y:rollingRows.map(r=>r.value),name:'Variación del precio · '+n+' '+unidad+' (actual: '+spxSigned(ultimo.value,1)+')',type:'bar',xaxis:'x',yaxis:'y5',showlegend:true,legendgroup:'variacion',width:432000000,
    marker:{color:rollingRows.map(r=>r.value>=0?'#45C17A':'#E7838D'),line:{color:rollingRows.map(r=>r.value>=0?'#2F9C65':'#D56F7A'),width:.35}},
    customdata:rollingRows.map(r=>[n,r.startPrice,r.endPrice,r.startDate,r.endDate]),hovertemplate:'Variación del índice · %{x|%d/%m/%Y}: <b>%{y:+.0f}%</b><br>Precio inicial: %{customdata[1]:,.2f} · final: %{customdata[2]:,.2f}<br>Ventana: %{customdata[0]} '+unidad+' · %{customdata[3]} a %{customdata[4]}<extra></extra>'});
-  traces.push({uid:'rolling-reference',x:[firstDate,xEnd],y:[ultimo.value,ultimo.value],name:'Referencia del valor actual',type:'scatter',mode:'lines',xaxis:'x',yaxis:'y5',showlegend:false,legendgroup:'variacion',line:{color:ultimo.value>=0?'#45C17A':'#E7838D',width:1.8,dash:'dot'},hoverinfo:'skip'});
+  traces.push({uid:'rolling-reference',x:[firstDate,xEnd],y:[ultimo.value,ultimo.value],name:'Referencia del valor actual',type:'scatter',mode:'lines',xaxis:'x',yaxis:'y5',showlegend:false,legendgroup:'variacion',line:{color:ultimo.value>=0?token('--positive'):token('--negative'),width:1.8,dash:'dot'},hoverinfo:'skip'});
  }
  // Las proyecciones solo existen en la vista futura; no se agregan trazas vacías en la vista pasada.
  if(projection.length){
@@ -5176,7 +5176,7 @@ function drawSPX(){
  const strategy=defensiveMarket?spxSimularEstrategia(events,defensiveMarket,p.buyThreshold,p.sellThreshold):null;
  if(strategy){
   let state='SPY',from=pricesBT[0]?.date;
-  const paint=to=>{if(from&&to&&to>from)shapes.push({type:'rect',xref:'x',yref:'paper',x0:from,x1:to,y0:rollingPaneVisible?0.26:0,y1:1,fillcolor:state==='BONO'?'rgba(239,98,98,0.055)':'rgba(69,193,122,0.035)',line:{width:0},layer:'below'});};
+  const paint=to=>{if(from&&to&&to>from)shapes.push({type:'rect',xref:'x',yref:'paper',x0:from,x1:to,y0:rollingPaneVisible?0.26:0,y1:1,fillcolor:state==='BONO'?'rgba(231,131,141,0.055)':'rgba(69,193,122,0.035)',line:{width:0},layer:'below'});};
   const precioEnFecha=fecha=>{
    let lo=0,hi=prices.length;while(lo<hi){const mid=(lo+hi)>>1;if(prices[mid].date<fecha)lo=mid+1;else hi=mid;}
    return lo<prices.length?prices[lo]:(lo>0?prices[lo-1]:null);
@@ -5186,12 +5186,12 @@ function drawSPX(){
    const punto=precioEnFecha(change.date);
    if(punto)(change.estado==='SPY'?comprasPrecio:ventasPrecio).push({date:punto.date,price:Number(punto.price)});
    paint(change.date);
-   annotations.push({xref:'x',yref:'paper',x:change.date,y:rollingPaneVisible?0.285:0.015,text:change.estado==='BONO'?'▼':'▲',showarrow:false,font:{size:12,color:change.estado==='BONO'?'#EF6262':'#45C17A'},hovertext:(change.estado==='BONO'?'Venta ':'Compra ')+dateLabelSPX(change.date)});
+   annotations.push({xref:'x',yref:'paper',x:change.date,y:rollingPaneVisible?0.285:0.015,text:change.estado==='BONO'?'▼':'▲',showarrow:false,font:{size:12,color:change.estado==='BONO'?token('--negative'):token('--positive')},hovertext:(change.estado==='BONO'?'Venta ':'Compra ')+dateLabelSPX(change.date)});
    state=change.estado;from=change.date;
   });
   paint(pricesBT.at(-1)?.date);
-  if(comprasPrecio.length)traces.push({uid:'signal-buy-price',x:comprasPrecio.map(r=>r.date),y:comprasPrecio.map(r=>r.price),name:'Compra en Precio',type:'scatter',mode:'markers',showlegend:false,hovertemplate:'Compra · %{x|%d/%m/%Y}<br>Precio: %{y:,.0f}<extra></extra>',marker:{symbol:'triangle-up',size:10,color:'#45C17A',line:{color:'#10291C',width:1}}});
-  if(ventasPrecio.length)traces.push({uid:'signal-sell-price',x:ventasPrecio.map(r=>r.date),y:ventasPrecio.map(r=>r.price),name:'Venta en Precio',type:'scatter',mode:'markers',showlegend:false,hovertemplate:'Venta · %{x|%d/%m/%Y}<br>Precio: %{y:,.0f}<extra></extra>',marker:{symbol:'triangle-down',size:10,color:'#EF6262',line:{color:'#351919',width:1}}});
+  if(comprasPrecio.length)traces.push({uid:'signal-buy-price',x:comprasPrecio.map(r=>r.date),y:comprasPrecio.map(r=>r.price),name:'Compra en Precio',type:'scatter',mode:'markers',showlegend:false,hovertemplate:'Compra · %{x|%d/%m/%Y}<br>Precio: %{y:,.0f}<extra></extra>',marker:{symbol:'triangle-up',size:10,color:token('--positive'),line:{color:'#10291C',width:1}}});
+  if(ventasPrecio.length)traces.push({uid:'signal-sell-price',x:ventasPrecio.map(r=>r.date),y:ventasPrecio.map(r=>r.price),name:'Venta en Precio',type:'scatter',mode:'markers',showlegend:false,hovertemplate:'Venta · %{x|%d/%m/%Y}<br>Precio: %{y:,.0f}<extra></extra>',marker:{symbol:'triangle-down',size:10,color:token('--negative'),line:{color:'#351919',width:1}}});
  }
  if(rateRows.length)traces.push({uid:'ust-real',x:rateRows.map(r=>r.date),y:rateRows.map(r=>Number(r.ust_pct)),name:rateLabel,type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',legendgroup:'tasa',line:{color:'#FF50A0',width:2,shape:'linear',simplify:false},hovertemplate:rateLabel+' · %{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>'});
  if(rateProjectionRows.length>1)traces.push({uid:'tbill3m-projection',x:rateProjectionRows.map(r=>r.date),y:rateProjectionRows.map(r=>r.ust_pct),name:'Proyección de tasa · 12 meses',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',showlegend:false,legendgroup:'tasa',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'Letra del Tesoro de Estados Unidos a 3 meses proyectada · %{x|%d/%m/%Y}: %{y:.2f}%<br>Hipótesis: último rendimiento válido constante<extra></extra>'});
