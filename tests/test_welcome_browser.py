@@ -3035,6 +3035,9 @@ class TestWelcomeBrowser(unittest.TestCase):
                     self.assertGreaterEqual(medida["minimo"],10,(pantalla,width,grupo,medidas))
 
         pantallas=(
+            ("Cartera",{
+                "acciones":"#p1 > .ctl button",
+            }),
             ("Comparativa",{
                 "chips":"#p2 .cmp-toolbar #chips .chip",
                 "selectores":"#p2 .cmp-toolbar select",
@@ -3063,10 +3066,14 @@ class TestWelcomeBrowser(unittest.TestCase):
             verificar("Navegación",width,{"encabezados":"#w .nav-heading"})
 
             for nombre,selectores in pantallas:
-                nav={"Comparativa":"#nav2","Ganancias":"#nav6",
+                nav={"Cartera":"#nav1","Comparativa":"#nav2","Ganancias":"#nav6",
                      "Resultados BRK":"#nav5","Volatilidad":"#nav8"}[nombre]
                 page.locator(nav).click()
-                if nombre=="Comparativa":
+                if nombre=="Cartera":
+                    page.wait_for_function(
+                        "() => document.querySelectorAll('#p1 > .ctl button').length>=7"
+                    )
+                elif nombre=="Comparativa":
                     page.wait_for_function(
                         "() => document.getElementById('cch')?._fullData?.some(t=>t.type==='scatter')",
                         timeout=45000,
@@ -3093,6 +3100,11 @@ class TestWelcomeBrowser(unittest.TestCase):
                         timeout=30000,
                     )
                 verificar(nombre,width,selectores)
+                if nombre=="Comparativa":
+                    minimo_optimo=page.locator("#p2 #optWeightsOverlay").evaluate(
+                        "(e)=>parseFloat(getComputedStyle(e).fontSize)"
+                    )
+                    self.assertGreaterEqual(minimo_optimo,10,(width,height,minimo_optimo))
 
 
 
