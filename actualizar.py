@@ -5535,7 +5535,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   }
   #w #p1>.ctl button{
     flex:0 0 auto;padding:5px clamp(5px,.42vw,8px);
-    font-size:clamp(9.5px,.72vw,11.5px);white-space:nowrap;
+    font-size:clamp(10px,.72vw,11.5px);white-space:nowrap;
   }
 }
 @media(min-width:761px) and (max-width:980px){
@@ -6035,7 +6035,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   display:flex;flex:1 1 0;flex-direction:column;gap:5px;width:100%;min-height:0;max-height:none;overflow:hidden;
   margin:0;padding:5px 0 0;border:0;border-top:1px solid rgba(197,138,255,.14);
   border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
-  color:#E8E2ED;font:clamp(9px,.35vw,13px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
+  color:#E8E2ED;font:clamp(10px,.35vw,13px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
 }
 #w #p2 .opt-weights-overlay[hidden]{display:none!important}
 #w #p2 .opt-w-title{
