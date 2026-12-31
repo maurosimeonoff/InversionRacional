@@ -70,6 +70,12 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 - **Cierre:** cada corrección debe partir de una discrepancia reproducible, incluir prueba determinista y preservar las tolerancias/contratos vigentes. No cambiar el método financiero por una mejora visual.
 
 ### 5. Auditoría funcional y de controles de interfaz
+### Ganancias — aprovechamiento del gráfico y control de señales
+- [ ] **Aprovechar mejor el ancho disponible**: reducir la franja negra/gutter vertical innecesario a la izquierda del área de trazado y ampliar el gráfico dentro del panel, sin recortar etiquetas, escalas ni controles. La referencia es la captura del 31/12/2026; conservar el comportamiento responsivo.
+- [ ] **Diferenciar el eje de «Variación del precio · N semanas» por signo**: tramo superior de la escala en verde para valores positivos y tramo inferior en rojo para valores negativos, con la transición en cero y usando los mismos colores semánticos que las señales. Evitar que todo el eje y sus etiquetas queden en púrpura.
+- [ ] **Agregar «Apagar todo»** para ocultar en un solo paso todas las capas/series de señales configurables de Ganancias (Compra/Venta, variación del precio N semanas y demás indicadores superpuestos). Mantener visibles las series base de datos y conservar parámetros; los controles individuales deben seguir funcionando y reflejar coherentemente el estado global.
+- **Cierre:** validar la distribución del ancho, los colores del eje y la sincronización entre «Apagar todo» y los controles individuales en 1280×680 y 1920×1080; sin solapamientos ni cambios en cálculos o datos. Actualizar ayuda/metodología y pruebas de navegador afectadas junto con la implementación.
+
 - [x] Se ampliaron los cuatro recorridos rápidos existentes para verificar retícula/legibilidad, colores efectivos y zonas de señales; CI #2369, #2379 y #2382 terminó verde.
 - [ ] Recorrer Cartera, Consolidado, Comparativa, Ganancias, Volatilidad y Resultados; comprobar controles, estados activos, persistencia, filtros, rangos, navegación, tooltips, enlaces y comportamiento al cambiar de pantalla.
 - [ ] Verificar coherencia del mismo indicador entre titular, tabla, eje, señal, detalle y ayuda: unidades, signo, redondeo, fechas y color.
