@@ -6810,6 +6810,7 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   <input type="hidden" id="spxStatsWindow" value="total">
   <label title="La línea blanca muestra el último cierre disponible de cada semana; Semanas define el intervalo de cálculo del índice S&P 500.">Semanas <input type="number" id="spxRollingN" min="1" max="5000" step="1" value="52" aria-label="Cantidad de semanas para la variación del precio del índice S&P 500"></label>
     <button type="button" id="spxStatsToggle" class="on" aria-pressed="true" title="Estadísticos históricos siempre visibles" style="display:none" tabindex="-1" aria-hidden="true">Estadísticos</button>
+  <button type="button" id="spxSignalsToggle" class="on" aria-pressed="true" title="Oculta o muestra las capas de señales sin modificar los datos ni sus parámetros">Apagar todo</button>
   <button type="button" id="spxEstablecer" disabled title="Guarda el período y todos los parámetros para próximas sesiones">Establecer</button>
  </div>
  </div>
@@ -7025,8 +7026,8 @@ const AYUDA_PANTALLAS={
   6:{
     titulo:'Ganancias del S&P 500',
     bajada:'Brecha de valoración, precio del índice y señales manuales en un gráfico conjunto con escalas independientes.',
-    para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de la Letra del Tesoro de EE. UU. a 3 meses. Configurá manualmente los umbrales absolutos de <b>Compra</b> y <b>Venta</b>; no se optimizan automáticamente.</li><li><b>Semanas</b> define el horizonte de la variación del precio nominal del S&amp;P 500. La leyenda activa u oculta las barras y su referencia actual.</li></ul>',
-    lectura:'<ul><li>La línea blanca es el precio nominal del S&amp;P 500, sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. N se limita a las semanas con cierre disponible.</li><li>En la vista Futura, la tasa DTB3 se prolonga doce meses como línea rosa punteada, al mismo nivel del último rendimiento real válido; es una hipótesis visual constante, no un pronóstico. La referencia horizontal punteada de variación coincide con su último valor real. La mediana histórica de Brecha es descriptiva; los marcadores Compra/Venta responden a los umbrales manuales. Precio, ganancias y P/G se muestran como enteros; E/P, Brecha y variación semanal, con un decimal.</li></ul>',
+    para:'<ul><li>La <b>Brecha</b> compara la rentabilidad de las ganancias futuras con la tasa de la Letra del Tesoro de EE. UU. a 3 meses. Configurá manualmente los umbrales absolutos de <b>Compra</b> y <b>Venta</b>; no se optimizan automáticamente.</li><li><b>Semanas</b> define el horizonte de la variación del precio nominal del S&amp;P 500. La leyenda permite ocultar cada capa por separado y <b>Apagar todo</b> oculta todas las señales a la vez, sin afectar las series base.</li></ul>',
+    lectura:'<ul><li>La línea blanca es el precio nominal del S&amp;P 500, sin dividendos; las barras muestran su variación en N semanas, desde cero, verde si es positiva y roja si es negativa. La escala del eje usa etiquetas verdes arriba de cero y rojas debajo. N se limita a las semanas con cierre disponible.</li><li>En la vista Futura, la tasa DTB3 se prolonga doce meses como línea rosa punteada, al mismo nivel del último rendimiento real válido; es una hipótesis visual constante, no un pronóstico. La referencia horizontal punteada de variación coincide con su último valor real. La mediana histórica de Brecha es descriptiva; los marcadores Compra/Venta responden a los umbrales manuales. <b>Apagar todo</b> alterna entre ocultar y mostrar umbrales, barras, mediana histórica, marcadores, zonas y anotaciones de señales; Precio, ganancias, Brecha y tasas permanecen visibles y los parámetros no se modifican. Precio, ganancias y P/G se muestran como enteros; E/P, Brecha y variación semanal, con un decimal.</li></ul>',
     premisas:'<ul><li>El horizonte inicial es <b>52 semanas</b> y queda guardado con las preferencias. La variación usa cierres semanales del índice, no el retorno total de SPY.</li><li>Los umbrales de Compra y Venta son manuales, se expresan como diferenciales absolutos de Brecha y no pueden superponerse. La mediana histórica no activa operaciones; las señales son descriptivas y no constituyen una recomendación operativa.</li></ul>'
   },
   8:{
@@ -9635,27 +9636,61 @@ function drawSPX(){
    traces.push({uid,x:points.map(r=>r.date),y:points.map(r=>r.value),name:label,type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color,width:1.4,dash:'dot'},hovertemplate:label+' · %{x|%d/%m/%Y}: %{y:.1f}%<extra></extra>'});
   }
  }
+ const signalTraceUids=['expensive-band','cheap-band','rolling-bars','rolling-reference','signal-buy-price','signal-sell-price','percentile-median'];
  const graph=$('spxCombined');
  if(graph){
+  if(typeof graph.__spxSignalsEnabled!=='boolean')graph.__spxSignalsEnabled=true;
   if(!graph.__spxVisibility)graph.__spxVisibility={};const visibility=graph.__spxVisibility;
   if(Array.isArray(graph._fullData))graph._fullData.forEach(t=>{if(t.uid&&t.visible!==undefined)visibility[t.uid]=t.visible;else if(t.uid&&!Object.prototype.hasOwnProperty.call(visibility,t.uid))visibility[t.uid]=true;});
-  traces.forEach(t=>{if(t.uid&&Object.prototype.hasOwnProperty.call(visibility,t.uid))t.visible=visibility[t.uid];});
+  traces.forEach(t=>{
+   if(t.uid&&Object.prototype.hasOwnProperty.call(visibility,t.uid))t.visible=visibility[t.uid];
+   if(signalTraceUids.includes(t.uid)&&!graph.__spxSignalsEnabled)t.visible='legendonly';
+  });
+  graph.__spxSignalTraceUids=signalTraceUids;
+  graph.__spxSignalShapes=shapes.slice();
+  graph.__spxSignalAnnotations=annotations.slice();
+ }
+ const signalsEnabled=!graph||graph.__spxSignalsEnabled!==false;
+ const toggleSignals=$('spxSignalsToggle');
+ if(toggleSignals){
+  toggleSignals.textContent=signalsEnabled?'Apagar todo':'Mostrar todo';
+  toggleSignals.setAttribute('aria-pressed',String(signalsEnabled));
+  toggleSignals.classList.toggle('on',signalsEnabled);
  }
  resizeSPX();
  const altoGraficoEje=$('spxCombined').clientHeight||420;
  const divisionesEje=Math.max(4,Math.min(6,Math.floor(altoGraficoEje/70)));
+ const maxVariacion=rollingRows.reduce((max,r)=>Math.max(max,Math.abs(Number(r.value)||0)),0);
+ const intervalosMitad=Math.max(2,Math.ceil(divisionesEje/2));
+ const pasoCrudo=(maxVariacion||1)/intervalosMitad;
+ const magnitud=Math.pow(10,Math.floor(Math.log10(pasoCrudo)));
+ const fraccion=pasoCrudo/magnitud;
+ const pasoBonito=(fraccion<=1?1:fraccion<=2?2:fraccion<=2.5?2.5:fraccion<=5?5:10)*magnitud;
+ const limiteVariacion=pasoBonito*intervalosMitad;
+ const ticksVariacion=Array.from({length:intervalosMitad*2+1},(_,i)=>Number((i===intervalosMitad?0:-limiteVariacion+i*pasoBonito).toPrecision(12)));
+ const decimalesVariacion=pasoBonito>=1?0:pasoBonito>=0.1?1:2;
+ const etiquetasEjeVariacion=rollingRows.length?ticksVariacion.map(value=>({
+  name:'spx-rolling-axis-tick',xref:'paper',x:0.952,yref:'y5',y:value,xanchor:'left',yanchor:'middle',xshift:2,showarrow:false,
+  text:value.toLocaleString('en-US',{maximumFractionDigits:decimalesVariacion})+'%',
+  font:{size:12,color:value>0?'#45C17A':value<0?'#E7838D':'#D8CEE1'}
+ })): [];
+ const rollingAxisVisible=rollingRows.length>0&&signalsEnabled&&(!graph||['rolling-bars','rolling-reference'].some(uid=>{
+  const saved=graph.__spxVisibility?.[uid];return saved!==false&&saved!=='legendonly';
+ }));
+ if(graph)graph.__spxAxisAnnotations=etiquetasEjeVariacion;
+ const annotationsVisibles=[...(signalsEnabled?annotations:[]),...(rollingAxisVisible?etiquetasEjeVariacion:[])];
  const earningsAxis=spxEscalaLogaritmica(traces.filter(t=>t.yaxis==='y4').flatMap(t=>t.y||[]),divisionesEje);
  const drawing=Plotly.react('spxCombined',traces,{
-  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:44,r:136,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations,
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:font,color:'#D8CEE1',size:13},margin:{l:36,r:136,t:18,b:30},showlegend:true,hovermode:'closest',hoverdistance:12,spikedistance:-1,annotations:annotationsVisibles,
   legend:{orientation:'h',x:0,y:1.02,xanchor:'left',yanchor:'bottom',font:{size:12,color:'#D8CEE1'},groupclick:'togglegroup'},
-  xaxis:{type:'date',domain:[0,0.86],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  xaxis:{type:'date',domain:[0,0.88],range:[firstDate,xEnd],anchor:rollingPaneVisible?'y3':'y',tickfont:{size:13,color:'#D8CEE1'},showticklabels:true,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis:{type:'log',domain:[0,1],nticks:divisionesEje,tickformat:',.0f',title:{text:'Precio',font:{size:13}},showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   xaxis2:{type:'date',overlaying:'x',range:[firstDate,xEnd],anchor:'y2',matches:'x',showticklabels:false,showgrid:false,zeroline:false,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.88,visible:true,title:{text:'Brecha y tasa',font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.94,visible:rollingRows.length>0,title:{text:'Variación del precio · '+p.rollingN+' '+(p.rollingN===1?'semana':'semanas'),font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,zerolinecolor:'#77677F',rangemode:'tozero',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis2:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.90,visible:true,title:{text:'Brecha y tasa',font:{size:13,color:'#D8CEE1'}},tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:13,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
+  yaxis5:{type:'linear',overlaying:'y',side:'right',anchor:'free',position:0.95,visible:rollingAxisVisible,range:[-limiteVariacion,limiteVariacion],tickmode:'array',tickvals:ticksVariacion,showticklabels:false,tickformat:',.0f',ticksuffix:'%',nticks:divisionesEje,zeroline:true,zerolinecolor:'#77677F',showgrid:false,gridcolor:'rgba(0,0,0,0)',linecolor:'#9A8EA4',tickfont:{size:12,color:'#D8CEE1'},automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
   yaxis3:{visible:false,showticklabels:false,showgrid:false},
   yaxis4:{type:'log',overlaying:'y',side:'right',anchor:'free',position:0.995,visible:true,showgrid:false,title:{text:'Ganancia',font:{size:13,color:'#A100FF'}},range:earningsAxis.range,tickmode:'array',tickvals:earningsAxis.tickvals,tickformat:',.0f',showticklabels:window.innerWidth>760,tickfont:{size:13,color:'#A100FF'},linecolor:'#A100FF',automargin:true,showspikes:true,spikemode:'across',spikesnap:'cursor',spikethickness:1,spikedash:'dot',spikecolor:'rgba(205,190,220,.48)'},
-  shapes,hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
+  shapes:signalsEnabled?shapes:[],hoverlabel:{bgcolor:'#21182B',bordercolor:'rgba(197,138,255,.65)',font:{color:'#FFF',size:12},namelength:18},uirevision:'spx-ganancias-umbrales-'+tenor
  },cfg);
  if(drawing&&typeof drawing.then==='function')drawing.then(()=>{
   if(graph&&!graph.__spxVisibilityListener&&typeof graph.on==='function'){
@@ -9664,13 +9699,41 @@ function drawSPX(){
     const values=change[0].visible;
     change[1].forEach((index,pos)=>{const trace=graph._fullData?.[index]||graph.data?.[index];if(trace?.uid)graph.__spxVisibility[trace.uid]=Array.isArray(values)?values[pos]:values;});
     const visible=ids=>ids.some(uid=>{const t=(graph._fullData||[]).find(x=>x.uid===uid);return !!t&&t.visible!==false&&t.visible!=='legendonly';});
+    const rollingVisible=visible(['rolling-bars','rolling-reference']);
+    const signalAnnotations=graph.__spxSignalsEnabled===false?[]:(graph.__spxSignalAnnotations||[]);
+    const axisAnnotations=rollingVisible?(graph.__spxAxisAnnotations||[]):[];
     Plotly.relayout(graph,{
      'yaxis.visible':visible(['price','price-projection']),
      'yaxis2.visible':visible(['brecha','ust-real','tbill3m-projection','percentile-median','expensive-band','cheap-band']),
      'yaxis4.visible':visible(['earnings','earnings-projection']),
-     'yaxis5.visible':visible(['rolling-bars','rolling-reference'])
+     'yaxis5.visible':rollingVisible,
+     annotations:[...signalAnnotations,...axisAnnotations]
     });
    });graph.__spxVisibilityListener=true;
+  }
+  if(graph&&!graph.__spxSignalsToggleBound){
+   const button=$('spxSignalsToggle');
+   if(button){
+    button.addEventListener('click',()=>{
+     const mostrar=graph.__spxSignalsEnabled===false;
+     graph.__spxSignalsEnabled=mostrar;
+     button.textContent=mostrar?'Apagar todo':'Mostrar todo';
+     button.setAttribute('aria-pressed',String(mostrar));
+     button.classList.toggle('on',mostrar);
+     const ids=graph.__spxSignalTraceUids||[];
+     const indices=(graph._fullData||[]).reduce((out,t,i)=>{if(ids.includes(t.uid))out.push(i);return out;},[]);
+     const aplicar=()=>{
+      const rollingVisible=mostrar&&(graph._fullData||[]).some(t=>(t.uid==='rolling-bars'||t.uid==='rolling-reference')&&t.visible!==false&&t.visible!=='legendonly');
+      Plotly.relayout(graph,{
+       shapes:mostrar?(graph.__spxSignalShapes||[]):[],
+       annotations:[...(rollingVisible?(graph.__spxAxisAnnotations||[]):[]),...(mostrar?(graph.__spxSignalAnnotations||[]):[])]
+      });
+     };
+     const cambio=indices.length?Plotly.restyle(graph,{visible:mostrar?true:'legendonly'},indices):null;
+     if(cambio&&typeof cambio.then==='function')cambio.then(aplicar);else aplicar();
+    });
+    graph.__spxSignalsToggleBound=true;
+   }
   }
   if(tab===6)requestAnimationFrame(resizeSPX);
  }).catch(error=>{console.error('No se pudo dibujar Ganancias del S&P 500:',error);const aviso=$('spxError');if(aviso){aviso.hidden=false;aviso.textContent='No se pudo completar el gráfico. Los controles y datos se conservaron; volvé a seleccionar Ganancias para reintentar.';}});

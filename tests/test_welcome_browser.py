@@ -2172,6 +2172,8 @@ class TestWelcomeBrowser(unittest.TestCase):
                 median:t.find(x=>x.uid==='percentile-median')?.name||'',
                 domain:l.xaxis?.domain,signalZones:(l.shapes||[]).map(x=>String(x.fillcolor||'').replace(/\s/g,'')),positions:[l.yaxis2?.position,l.yaxis5?.position,l.yaxis4?.position],
                 tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
+                axisRange:l.yaxis5?.range,axisLabels:l.yaxis5?.showticklabels,
+                axisAnnotations:(l.annotations||[]).filter(a=>a.name==='spx-rolling-axis-tick').map(a=>({value:Number(a.y),color:a.font?.color,text:a.text})),
                 axisTicks:[l.yaxis?.nticks,l.yaxis2?.nticks,l.yaxis5?.nticks,l.yaxis4?.tickvals?.length]};
         }""")
         self.assertGreater(datos["bars"],1000,datos)
@@ -2199,8 +2201,13 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertIn("52 semanas",datos["title"])
         self.assertEqual(datos["tickformat"],",.0f",datos)
         self.assertEqual(datos["suffix"],"%",datos)
-        self.assertAlmostEqual(datos["domain"][1],0.86,places=3,msg=str(datos))
-        self.assertEqual(datos["positions"],[0.88,0.94,0.995],datos)
+        self.assertAlmostEqual(datos["domain"][1],0.88,places=3,msg=str(datos))
+        self.assertEqual(datos["positions"],[0.9,0.95,0.995],datos)
+        self.assertFalse(datos["axisLabels"],datos)
+        self.assertAlmostEqual(datos["axisRange"][0],-datos["axisRange"][1],places=8,msg=str(datos))
+        self.assertTrue(any(x["value"]>0 and x["color"]=="#45C17A" for x in datos["axisAnnotations"]),datos)
+        self.assertTrue(any(x["value"]<0 and x["color"]=="#E7838D" for x in datos["axisAnnotations"]),datos)
+        self.assertTrue(any(x["value"]==0 and x["color"]=="#D8CEE1" for x in datos["axisAnnotations"]),datos)
         self.assertTrue(any(x == "rgba(231,131,141,0.055)" for x in datos["signalZones"]),datos)
         self.assertTrue(any(x == "rgba(69,193,122,0.035)" for x in datos["signalZones"]),datos)
         self.assertFalse(any("239,98,98" in x for x in datos["signalZones"]),datos)
@@ -2223,6 +2230,30 @@ class TestWelcomeBrowser(unittest.TestCase):
         page.set_viewport_size({"width":1920,"height":1080})
         page.wait_for_timeout(400)
         page.screenshot(path=str(visual_dir/"ganancias-dtb3-1920x1080.png"))
+
+        # Apagar las capas sin ocultar las series base ni modificar parámetros.
+        page.locator("#spxSignalsToggle").click()
+        page.wait_for_function("""() => {
+            const g=document.getElementById('spxCombined'),ids=['expensive-band','cheap-band','rolling-bars','rolling-reference','signal-buy-price','signal-sell-price','percentile-median'];
+            const ocultas=ids.every(uid=>{const t=(g?._fullData||[]).find(x=>x.uid===uid);return !t||t.visible==='legendonly';});
+            return ocultas&&(g._fullLayout?.shapes||[]).length===0
+                && document.getElementById('spxSignalsToggle')?.textContent==='Mostrar todo';
+        }""",timeout=10000)
+        self.assertTrue(page.locator("#spxCombined").evaluate("""g =>
+            ['price','earnings','brecha'].every(uid=>{
+                const t=(g._fullData||[]).find(x=>x.uid===uid);
+                return !!t&&t.visible!=='legendonly'&&t.visible!==false;
+            })"""))
+        self.assertEqual(page.locator("#spxRollingN").input_value(),"52")
+        page.locator("#spxSignalsToggle").click()
+        page.wait_for_function("""() => {
+            const g=document.getElementById('spxCombined'),ids=['expensive-band','cheap-band','rolling-bars','rolling-reference','percentile-median'];
+            return ids.every(uid=>{
+                const t=(g?._fullData||[]).find(x=>x.uid===uid);
+                return !!t&&t.visible!=='legendonly'&&t.visible!==false;
+            }) && (g._fullLayout?.shapes||[]).length>0
+                && document.getElementById('spxSignalsToggle')?.textContent==='Apagar todo';
+        }""",timeout=10000)
 
         semanas=page.locator("#spxRollingN")
         semanas.fill("1")
