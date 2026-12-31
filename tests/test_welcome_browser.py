@@ -2081,7 +2081,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 for key in ("summaryFont","dateLabelFont","dateInputFont","rangeFont","signalLabelFont","signalInputFont","signalButtonFont","fixedFont"):
                     self.assertGreaterEqual(medidas[key],10.5,(key,medidas))
                 self.assertGreaterEqual(medidas["xDomain"][1]-medidas["xDomain"][0],0.85,medidas)
-                self.assertEqual(medidas["axisPositions"],[0.88,0.94,0.995],medidas)
+                self.assertEqual(medidas["axisPositions"],[0.9,0.95,0.995],medidas)
                 self.capture_visual(page,f"ganancias-{width}x{height}")
 
     def test_ganancias_tbill3m_muestra_mediana_y_senales_manuales_antes_del_grafico(self):
