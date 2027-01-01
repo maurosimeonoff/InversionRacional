@@ -2304,6 +2304,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @media(min-width:761px) and (max-width:980px){
   #w #p1 .consolidado-tab{font-size:10.5px!important}
 }
+
+/* Comparativa: chips, selectores y acciones comparten altura mínima en escritorio. */
+@media(min-width:761px){
+  #w #p2 .cmp-toolbar #chips .chip,
+  #w #p2 .cmp-toolbar select,
+  #w #p2 .cmp-actions button{min-height:27px;box-sizing:border-box}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -2558,9 +2565,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='25cae9969f5438d7352e5668cb1bce07804d17b4a351ab602d95990894414cef';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=25cae9969f5438d7352e5668cb1bce07804d17b4a351ab602d95990894414cef';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=25cae9969f5438d7352e5668cb1bce07804d17b4a351ab602d95990894414cef';
+const PAYLOAD_SHA256='e73bacf6fda77e4cd1468b03fef01c000f0ab21427f3f7352e345c46b06562fe';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=e73bacf6fda77e4cd1468b03fef01c000f0ab21427f3f7352e345c46b06562fe';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=e73bacf6fda77e4cd1468b03fef01c000f0ab21427f3f7352e345c46b06562fe';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
