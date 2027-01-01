@@ -49,6 +49,12 @@ La fila **Histórico total**, ubicada debajo de los deciles, muestra el retorno 
 
 Debajo del histórico total se presentan las dos condiciones del umbral vigente: **Mayor ≥ umbral** y **Menor < umbral**. Para cada una se informa el diferencial frente a la media histórica total del mismo horizonte. La columna del horizonte seleccionado se resalta y el gráfico representa los diferenciales de los diez deciles para ese horizonte.
 
+## Presentación tipográfica de la tabla
+
+Los encabezados y valores principales de la tabla unificada se presentan en **11 px**, en línea con la escala transversal de la interfaz. Las aclaraciones auxiliares incluidas dentro de algunas celdas pueden conservar **10 px**: son texto secundario y no sustituyen el valor principal.
+
+En escritorio, la tabla mantiene sus 16 columnas dentro del ancho disponible. En la vista compacta usa distribución fija y elipsis en los horizontes cuando el contenido no entra completo; no reduce la tipografía principal para forzar que cada texto quepa. Los detalles secundarios permanecen diferenciados y el contenedor evita el desplazamiento horizontal.
+
 ## Retorno total neto futuro del S&P 500
 
 La fecha de observación debe existir tanto en el histórico VIX como en el calendario diario de precios del índice. Cada horizonte se calcula por cantidad de ruedas de mercado desde el cierre de la fecha observada hasta el cierre de N ruedas después.
