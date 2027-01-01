@@ -3132,6 +3132,14 @@ class TestWelcomeBrowser(unittest.TestCase):
                     )
                 verificar(nombre,width,selectores)
                 if nombre=="Comparativa":
+                    tabla=medir({
+                        "encabezados":"#p2 .stats-overlay #ct th",
+                        "valores":"#p2 .stats-overlay #ct td",
+                    })
+                    for grupo,medida in tabla.items():
+                        self.assertGreaterEqual(
+                            medida["minimo"],11,(width,height,grupo,tabla)
+                        )
                     minimo_optimo=page.locator("#p2 #optWeightsOverlay").evaluate(
                         "(e)=>parseFloat(getComputedStyle(e).fontSize)"
                     )
