@@ -6693,6 +6693,13 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 @media(min-width:761px) and (max-width:980px){
   #w #p1 .consolidado-tab{font-size:10.5px!important}
 }
+
+/* Comparativa: chips, selectores y acciones comparten altura mínima en escritorio. */
+@media(min-width:761px){
+  #w #p2 .cmp-toolbar #chips .chip,
+  #w #p2 .cmp-toolbar select,
+  #w #p2 .cmp-actions button{min-height:27px;box-sizing:border-box}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
