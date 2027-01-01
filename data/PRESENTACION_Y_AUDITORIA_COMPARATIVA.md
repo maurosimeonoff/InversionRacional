@@ -12,7 +12,7 @@ Los diferenciales entre las series elegidas se expresan en porcentajes enteros e
 
 ## Control de entrenamiento
 
-El porcentaje de entrenamiento se modifica únicamente con las flechas arriba/abajo, en incrementos de diez puntos y con límites de 0% y 90%. El valor queda visible junto a los controles; no se ofrece un desplegable para elegir porcentajes. El estado interno se conserva en un campo oculto para mantener la compatibilidad con el cálculo, el guardado y la restauración de preferencias.
+El porcentaje de entrenamiento se modifica únicamente con las flechas arriba/abajo, en incrementos de diez puntos y con límites de 0% y 90%. El valor queda visible junto a los controles; no se ofrece un desplegable para elegir porcentajes. El estado interno se conserva en un campo oculto para mantener la compatibilidad con el cálculo, el guardado y la restauración de preferencias. En escritorio, los chips de selección de series, los selectores y las acciones de esta barra comparten una altura mínima de 27 px para conservar una línea de control homogénea.
 
 ## Métrica adicional del eje derecho
 

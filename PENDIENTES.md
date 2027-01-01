@@ -57,6 +57,7 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
   - [x] Verificar el piso tipográfico del texto real de marca del menú (el botón no contiene un elemento `small`), fijar el encabezado de ayuda en 10 px y mantener 10.5 px en las pestañas de Consolidado en 761–980 px; prueba en 1280×680, 1920×1080 y 900×680.
   - [x] Homologar la tabla de resultados de Comparativa a 11 px en encabezados y valores, de forma estable en 1280×680 y 1920×1080. La prueba de navegador existente mide ambos tamaños; no altera métricas, columnas ni redondeos.
 - [ ] Homologar jerarquía, alturas de controles, interlineado, pesos tipográficos y espacios de los paneles que aún utilicen reglas locales. Mantener colores y redondeo por indicador.
+  - [ ] Comparativa: igualar la altura mínima de chips de series, selectores y acciones a 27 px en escritorio y verificar la alineación en 1280×680 y 1920×1080.
 - [ ] Revisar los 426 usos de `!important` detectados en el fuente; retirar solo los redundantes cuya cascada pueda verificarse.
 - **Cierre:** pruebas de navegador en 1280×680 y 1920×1080; sin solapamientos, recortes, scroll inesperado ni controles ilegibles. Suite completa solo cuando el alcance afecte layout o interacción.
 

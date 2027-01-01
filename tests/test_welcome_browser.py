@@ -3145,6 +3145,28 @@ class TestWelcomeBrowser(unittest.TestCase):
                     )
                     self.assertGreaterEqual(minimo_optimo,10,(width,height,minimo_optimo))
 
+                    alturas=page.evaluate("""() => {
+                        const medir = selector => [...document.querySelectorAll(selector)]
+                            .filter(e => e.getClientRects().length > 0)
+                            .map(e => e.getBoundingClientRect().height);
+                        const grupos = {
+                            chips: medir("#p2 .cmp-toolbar #chips .chip"),
+                            selectores: medir("#p2 .cmp-toolbar select"),
+                            acciones: medir("#p2 .cmp-actions button")
+                        };
+                        return Object.fromEntries(Object.entries(grupos).map(([nombre,valores]) => [
+                            nombre,
+                            {cantidad:valores.length,minimo:valores.length?Math.min(...valores):null,
+                             maximo:valores.length?Math.max(...valores):null}
+                        ]));
+                    }""")
+                    for grupo,medida in alturas.items():
+                        with self.subTest(width=width,height=height,control=grupo):
+                            self.assertGreater(medida["cantidad"],0,(width,height,grupo,alturas))
+                            self.assertGreaterEqual(medida["minimo"],27,(width,height,grupo,alturas))
+                            self.assertLessEqual(medida["maximo"]-medida["minimo"],1,
+                                                 (width,height,grupo,alturas))
+
 
 
 
