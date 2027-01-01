@@ -6669,9 +6669,12 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 #w #p2 .chart-panel .date-controls label{font-size:10px!important}
 #w #p2 .chart-panel #rangeControls button{font-size:10px!important}
 #w #p2 .stats-overlay #cs,
-#w #p2 .stats-overlay #cf,
-#w #p2 .stats-overlay #ct th,
-#w #p2 .stats-overlay #ct td{font-size:clamp(10px,.68vw,11px)!important}
+#w #p2 .stats-overlay #cf{font-size:clamp(10px,.68vw,11px)!important}
+@media(min-width:761px){
+  #w #p2 .stats-overlay #ct th,
+  #w #p2 .stats-overlay #ct td,
+  #w #p2 .stats-overlay #ct tr.delta-row td:first-child{font-size:11px!important}
+}
 @media (min-width:761px) and (max-width:1400px){
   #w #p8 #volMainTable th,#w #p8 #volMainTable td{
     font-size:10px!important;line-height:1.12!important;
@@ -7006,7 +7009,7 @@ const AYUDA_PANTALLAS={
     titulo:'Comparativa',
     bajada:'Compará crecimiento, rendimiento y riesgo sobre un período común y con supuestos homogéneos.',
     para:'<ul><li>Elegí las series y el intervalo. Ajustá el porcentaje de historia destinado al entrenamiento con las flechas, en pasos de 10 puntos entre 0% y 90%. Con 0%, el resultado es de punta a punta y Óptimo no se calcula. Cuando hay al menos 2 años de entrenamiento y 6 meses de prueba, el período restante se evalúa fuera de muestra; en rangos menores, la prueba no está disponible y se indica expresamente.</li><li>«Óptimo» calcula los pesos de SPY, QQQ y BRK; «Igual» distribuye el capital en partes iguales y «Cartera» conserva la asignación guardada. El anillo muestra la distribución del Óptimo. «Eje derecho» permite sumar una sola serie de Eficiencia o Máx. caída; queda apagado por defecto.</li></ul>',
-    lectura:'<ul><li>Base 100 compara la evolución patrimonial desde un inicio común; no representa niveles nominales. La tabla separa retorno, riesgo y eficiencia. El selector del eje derecho agrega, de forma excluyente, Eficiencia o Máx. caída calculadas en ventana expansiva, sin adelantar información futura. La línea conserva el color de cada cartera y se presenta punteada.</li><li>La Eficiencia es el retorno anualizado en exceso de la desviación negativa anualizada, expresado como porcentaje. Máx. caída es la mayor pérdida desde un máximo previo alcanzado desde el inicio de la ventana. Ambas series evolucionan a medida que se incorporan nuevos cierres. El encabezado informa fechas efectivas y duración total del tramo; debajo se distingue la duración de la prueba fuera de muestra cuando está disponible.</li></ul>',
+    lectura:'<ul><li>Base 100 compara la evolución patrimonial desde un inicio común; no representa niveles nominales. La tabla separa retorno, riesgo y eficiencia; sus encabezados y valores mantienen 11 px en escritorio. El selector del eje derecho agrega, de forma excluyente, Eficiencia o Máx. caída calculadas en ventana expansiva, sin adelantar información futura. La línea conserva el color de cada cartera y se presenta punteada.</li><li>La Eficiencia es el retorno anualizado en exceso de la desviación negativa anualizada, expresado como porcentaje. Máx. caída es la mayor pérdida desde un máximo previo alcanzado desde el inicio de la ventana. Ambas series evolucionan a medida que se incorporan nuevos cierres. El encabezado informa fechas efectivas y duración total del tramo; debajo se distingue la duración de la prueba fuera de muestra cuando está disponible.</li></ul>',
     premisas:'<ul><li>Las métricas adicionales se calculan desde la base efectiva del gráfico: comienzo del rango o inicio del tramo de prueba. En cada fecha utilizan solo los cierres disponibles hasta ese día. La Eficiencia aplica el retorno anualizado dividido por la desviación negativa anualizada, menos uno; Máx. caída mide el retroceso acumulado desde el máximo alcanzado. Si no hay observaciones suficientes, la línea queda sin dato.</li><li>La optimización no permite posiciones vendidas, rebalancea anualmente y descuenta una fricción del 0,1815% sobre el volumen operado. Simulación retrospectiva; no es recomendación. El uso de ETF vigentes puede introducir sesgo de supervivencia; el 65% neto de distribuciones es un supuesto del modelo, no una liquidación fiscal individual.</li></ul>'
   },
   4:{
