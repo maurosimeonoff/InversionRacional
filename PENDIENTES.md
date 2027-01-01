@@ -17,9 +17,9 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
 - [x] **PR #175 integrada** en `main` (commit `b590cba`). Normaliza también el payload público: `meta.consulta` y `fechas` quedan en `dd/mm/aaaa`, aunque el caché de entrada contenga años de dos dígitos; las fechas ISO internas no cambian.
   - Evidencia: CI de PR #2382, CI post-merge #2384 y Pages #2768 finalizaron correctamente. Se comprobó en `docs/ultima_publicacion.json` que `meta.consulta` es `30/12/2026 08:48` y que `fechas` no conserva fechas cortas; el HTML publicado no contiene los colores semánticos heredados.
 - [x] **Documentación de runtime integrada automáticamente** en el commit `d0a69f5`: identifica los tres workflows, el punto común de concurrencia y el notebook legado sin soporte.
+  - Evidencia: Pages #2769 finalizó correctamente.
 - [x] **PR #189 integrada** en `main` (commit `3abc734`). Homologa a 27 px la altura mínima de chips, selectores y acciones de Comparativa en escritorio.
   - Evidencia: CI #2409 aprobó pruebas unitarias y navegador completo (1280×680 y 1920×1080); CI post-merge y publicación Pages #2410 finalizaron correctamente.
-  - Evidencia: Pages #2769 finalizó correctamente.
 - [ ] **Pendiente de verificación pública DTB3** (implementación ya integrada).
   - Evidencia previa: CI #2364 aprobó 307 pruebas unitarias y 43 de navegador; capturas de 1280×680 y 1920×1080 mostraron la proyección punteada desde la última tasa observada; workflow #2365 y Pages #2756 finalizaron correctamente.
   - Bloqueo: la herramienta de navegación no pudo acceder a la URL pública en la verificación anterior. La captura local no sustituye esa comprobación.
