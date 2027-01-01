@@ -134,7 +134,7 @@
 #w #p8 .vol-table-scroll{max-height:none;min-height:0;overflow:visible;overscroll-behavior:contain}
 #w #p8 #volMainTable thead th{position:sticky;top:0;z-index:2}
 #w #p8 #volMainTable small{font-size:10px}
-#w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:2px 4px;line-height:1.1;font-size:10.5px}
+#w #p8 #volMainTable th,#w #p8 #volMainTable td{padding:2px 4px;line-height:1.15;font-size:11px}
 #w #p8 #volMainTable th:nth-child(2),#w #p8 #volMainTable td:nth-child(2){width:56px;max-width:56px;overflow:hidden;text-overflow:clip}
 #w #p8 #volMainTable .vol-horizon-active{background:rgba(190,130,255,.13);box-shadow:inset 0 1px 0 rgba(190,130,255,.35),inset 0 -1px 0 rgba(190,130,255,.35)}
 #w #p8 #volMainTable .vol-row-threshold td{border-top:1px solid rgba(105,80,120,.65)}
@@ -166,10 +166,10 @@
  #w #p8 #volMainTable col:nth-child(5){width:50px!important}
  #w #p8 #volMainTable col:nth-child(n+6){width:5.5%!important}
  #w #p8 #volMainTable th,#w #p8 #volMainTable td{
-  box-sizing:border-box!important;min-width:0!important;padding:1px 2px!important;font-size:10px!important;line-height:1.08!important;
+  box-sizing:border-box!important;min-width:0!important;padding:1px 1px!important;font-size:11px!important;line-height:1.12!important;
  }
  #w #p8 #volMainTable th:nth-child(n+6),#w #p8 #volMainTable td:nth-child(n+6){
-  padding:1px 1px!important;font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;
+  padding:1px 1px!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;
  }
  #w #p8 #volMainTable td:nth-child(n+6) small{font-size:10px!important}
  #w #p8 #volMainTable td:first-child{overflow-wrap:anywhere!important}
@@ -2288,10 +2288,10 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
 }
 @media (min-width:761px) and (max-width:1400px){
   #w #p8 #volMainTable th,#w #p8 #volMainTable td{
-    font-size:10px!important;line-height:1.12!important;
+    font-size:11px!important;line-height:1.15!important;
   }
   #w #p8 #volMainTable th:nth-child(n+6),
-  #w #p8 #volMainTable td:nth-child(n+6),
+  #w #p8 #volMainTable td:nth-child(n+6){font-size:11px!important}
   #w #p8 #volMainTable td:nth-child(n+6) small{font-size:10px!important}
 }
 
@@ -2565,9 +2565,9 @@ const PROMESA_CITAS_BUFFETT=(async()=>{
  console.warn('No se pudo cargar el banco independiente de Buffett:',error);
  return null;
 });
-const PAYLOAD_SHA256='e73bacf6fda77e4cd1468b03fef01c000f0ab21427f3f7352e345c46b06562fe';
-const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=e73bacf6fda77e4cd1468b03fef01c000f0ab21427f3f7352e345c46b06562fe';
-const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=e73bacf6fda77e4cd1468b03fef01c000f0ab21427f3f7352e345c46b06562fe';
+const PAYLOAD_SHA256='2f1ae3d4234f49bf0eeef953b0564d26762f01af202f86a1ab7a7d84a3e5a77a';
+const PAYLOAD_URL='/InversionRacional/ultima_publicacion.json?v=2f1ae3d4234f49bf0eeef953b0564d26762f01af202f86a1ab7a7d84a3e5a77a';
+const PAYLOAD_GZIP_URL='/InversionRacional/ultima_publicacion.json.gz?v=2f1ae3d4234f49bf0eeef953b0564d26762f01af202f86a1ab7a7d84a3e5a77a';
 async function obtenerPayloadBytes(){
  if(typeof DecompressionStream==='function'){
   try{
@@ -2655,7 +2655,7 @@ const AYUDA_PANTALLAS={
     titulo:'Volatilidad',
     bajada:'Compara el retorno total neto futuro del S&amp;P 500 según el nivel histórico del VIX y permite separar regímenes de volatilidad con un umbral dinámico.',
     para:'<ul><li>El umbral se inicia en el último cierre VIX de Cboe y se puede modificar con el campo numérico o el deslizador. El botón <b>VIX actual</b> queda activo mientras el umbral coincide con el último cierre redondeado; al cambiarlo, se desactiva.</li><li>La frecuencia se calcula sobre las fechas con cierre VIX y precio del S&amp;P 500 coincidentes. La clasificación se presenta como <b>Mayor o igual al umbral</b> y <b>Menor al umbral</b>.</li></ul>',
-    lectura:'<ul><li><b>Tabla única:</b> distribuye cada observación coincidente en cinco bloques excluyentes: VIX hasta 20, superior a 20 y hasta 30, superior a 30 y hasta 40, superior a 40 y hasta 50 y superior a 50. Muestra casos, participación y porcentaje acumulado de la muestra. Los retornos de cada bloque se expresan como diferencia respecto de la media histórica del mismo horizonte; cada celda informa su cantidad de retornos completos.</li><li>Las filas de estrés ≥20, ≥30, ≥40 y ≥50 son acumulativas y se calculan sobre las mismas observaciones, sin duplicarlas en los bloques. Las condiciones Mayor/Menor conservan el umbral editable y el estado VIX actual; el gráfico compara los cinco bloques. Los horizontes incluyen 1 día, 1 semana, 1 mes, 3 meses, 6 meses y 1, 2, 3, 4, 5 y 10 años, todos medidos en ruedas de mercado. La columna elegida se resalta. Retornos y diferenciales se muestran con un decimal; el VIX conserva dos decimales.</li></ul>',
+    lectura:'<ul><li><b>Tabla única:</b> distribuye cada observación coincidente en cinco bloques excluyentes: VIX hasta 20, superior a 20 y hasta 30, superior a 30 y hasta 40, superior a 40 y hasta 50 y superior a 50. Muestra casos, participación y porcentaje acumulado de la muestra. Los retornos de cada bloque se expresan como diferencia respecto de la media histórica del mismo horizonte; cada celda informa su cantidad de retornos completos.</li><li>Las filas de estrés ≥20, ≥30, ≥40 y ≥50 son acumulativas y se calculan sobre las mismas observaciones, sin duplicarlas en los bloques. Las condiciones Mayor/Menor conservan el umbral editable y el estado VIX actual; el gráfico compara los cinco bloques. Los horizontes incluyen 1 día, 1 semana, 1 mes, 3 meses, 6 meses y 1, 2, 3, 4, 5 y 10 años, todos medidos en ruedas de mercado. La columna elegida se resalta. Retornos y diferenciales se muestran con un decimal; el VIX conserva dos decimales.. Los encabezados y valores principales de la tabla usan 11 px; las aclaraciones secundarias dentro de las celdas conservan 10 px para mantener legible la tabla completa en escritorio.</li></ul>',
     premisas:'<ul><li>El VIX oficial comienza el 02/01/1990; 1979–1989 es contexto del histórico de precios del S&amp;P 500, no historia del VIX. En el payload auditado hay 9,342 cierres VIX y 9,307 fechas coincidentes con precios diarios del S&amp;P 500. Las 35 fechas VIX sin precio coincidente se excluyen de la muestra común; la frecuencia, los cinco bloques y los retornos usan las mismas 9,307 observaciones.</li><li>Los horizontes se miden en ruedas de mercado y se superponen; no son observaciones independientes ni evidencia causal. La cantidad de retornos completos puede variar entre horizontes. Desde 1993 se usa SPY con distribuciones netas; antes, precio del índice más dividendos Shiller aproximados. El 35% de retención es un supuesto sobre distribuciones, no una tasa fiscal personal. La antigüedad del histórico VIX no lo invalida por cantidad de ruedas; se conserva su fecha efectiva y solo se rechazan fechas inválidas o futuras e históricos incompletos o inconsistentes.</li></ul>'
   }
 };
