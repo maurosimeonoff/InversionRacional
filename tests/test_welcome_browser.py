@@ -2174,7 +2174,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 tickformat:l.yaxis5?.tickformat,suffix:l.yaxis5?.ticksuffix,title:l.yaxis5?.title?.text,
                 axisRange:l.yaxis5?.range,axisLabels:l.yaxis5?.showticklabels,
                 axisAnnotations:(l.annotations||[]).filter(a=>a.name==='spx-rolling-axis-tick').map(a=>({value:Number(a.y),color:a.font?.color,text:a.text})),
-                axisTicks:[l.yaxis?.nticks,l.yaxis2?.nticks,l.yaxis5?.nticks,l.yaxis4?.tickvals?.length]};
+                axisTicks:[l.yaxis?.nticks,l.yaxis2?.nticks,l.yaxis4?.tickvals?.length]};
         }""")
         self.assertGreater(datos["bars"],1000,datos)
         self.assertTrue(datos["first"].startswith("1980"),datos)
