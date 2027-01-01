@@ -3131,6 +3131,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                         timeout=30000,
                     )
                 verificar(nombre,width,selectores)
+                if nombre=="Volatilidad":
+                    tabla=medir({
+                        "encabezados":"#p8 #volMainTable th",
+                        "valores":"#p8 #volMainTable tbody td",
+                    })
+                    for grupo,medida in tabla.items():
+                        self.assertGreaterEqual(medida["minimo"],11,(width,height,grupo,tabla))
                 if nombre=="Comparativa":
                     tabla=medir({
                         "encabezados":"#p2 .stats-overlay #ct th",
