@@ -2199,7 +2199,7 @@ class TestWelcomeBrowser(unittest.TestCase):
         self.assertEqual(datos["refHover"],"skip",datos)
         self.assertIn("Mediana histórica de brecha",datos["median"])
         self.assertIn("52 semanas",datos["title"])
-        self.assertEqual(datos["tickformat"],",.0f",datos)
+        # Las etiquetas del eje se dibujan como anotaciones bicolores; no usan marcas nativas.
         self.assertEqual(datos["suffix"],"%",datos)
         self.assertAlmostEqual(datos["domain"][1],0.88,places=3,msg=str(datos))
         self.assertEqual(datos["positions"],[0.9,0.95,0.995],datos)
