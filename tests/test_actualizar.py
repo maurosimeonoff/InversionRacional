@@ -1121,7 +1121,8 @@ class PreciosTests(unittest.TestCase):
                 "forward_pe": [11.3],
                 "fuente": ["fixture"],
             }).to_csv(pe_path, index=False)
-            fechas = pd.date_range("1979-01-02", "2026-11-30", freq="B")
+            fecha_fin = (pd.Period(app.AHORA.date(), freq="M") - 1).end_time.normalize()
+            fechas = pd.date_range("1979-01-02", fecha_fin, freq="B")
             historico = pd.DataFrame({"Close": np.arange(100.0, 100.0 + len(fechas))}, index=fechas)
             llamadas = {}
 
