@@ -6694,9 +6694,11 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
   #w #p1 .consolidado-tab{font-size:10.5px!important}
 }
 
-/* Comparativa: los chips de series alinean su altura con selectores y acciones. */
+/* Comparativa: chips, selectores y acciones comparten altura mínima en escritorio. */
 @media(min-width:761px){
-  #w #p2 .cmp-toolbar #chips .chip{min-height:27px;box-sizing:border-box}
+  #w #p2 .cmp-toolbar #chips .chip,
+  #w #p2 .cmp-toolbar select,
+  #w #p2 .cmp-actions button{min-height:27px;box-sizing:border-box}
 }
 </style>
 <div id="w" class="app-preparing">
