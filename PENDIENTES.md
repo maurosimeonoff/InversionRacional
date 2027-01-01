@@ -18,6 +18,8 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
   - Evidencia: CI de PR #2382, CI post-merge #2384 y Pages #2768 finalizaron correctamente. Se comprobó en `docs/ultima_publicacion.json` que `meta.consulta` es `30/12/2026 08:48` y que `fechas` no conserva fechas cortas; el HTML publicado no contiene los colores semánticos heredados.
 - [x] **Documentación de runtime integrada automáticamente** en el commit `d0a69f5`: identifica los tres workflows, el punto común de concurrencia y el notebook legado sin soporte.
   - Evidencia: Pages #2769 finalizó correctamente.
+- [x] **PR #189 integrada** en `main` (commit `3abc734`). Homologa a 27 px la altura mínima de chips, selectores y acciones de Comparativa en escritorio.
+  - Evidencia: CI #2409 aprobó pruebas unitarias y navegador completo (1280×680 y 1920×1080); CI post-merge y publicación Pages #2410 finalizaron correctamente.
 - [ ] **Pendiente de verificación pública DTB3** (implementación ya integrada).
   - Evidencia previa: CI #2364 aprobó 307 pruebas unitarias y 43 de navegador; capturas de 1280×680 y 1920×1080 mostraron la proyección punteada desde la última tasa observada; workflow #2365 y Pages #2756 finalizaron correctamente.
   - Bloqueo: la herramienta de navegación no pudo acceder a la URL pública en la verificación anterior. La captura local no sustituye esa comprobación.
@@ -57,7 +59,7 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
   - [x] Verificar el piso tipográfico del texto real de marca del menú (el botón no contiene un elemento `small`), fijar el encabezado de ayuda en 10 px y mantener 10.5 px en las pestañas de Consolidado en 761–980 px; prueba en 1280×680, 1920×1080 y 900×680.
   - [x] Homologar la tabla de resultados de Comparativa a 11 px en encabezados y valores, de forma estable en 1280×680 y 1920×1080. La prueba de navegador existente mide ambos tamaños; no altera métricas, columnas ni redondeos.
 - [ ] Homologar jerarquía, alturas de controles, interlineado, pesos tipográficos y espacios de los paneles que aún utilicen reglas locales. Mantener colores y redondeo por indicador.
-  - [ ] Comparativa: igualar la altura mínima de chips de series, selectores y acciones a 27 px en escritorio y verificar la alineación en 1280×680 y 1920×1080.
+  - [x] Comparativa: igualada la altura mínima de chips de series, selectores y acciones a 27 px en escritorio; regresión de navegador aprobada en 1280×680 y 1920×1080 (PR #189).
 - [ ] Revisar los 426 usos de `!important` detectados en el fuente; retirar solo los redundantes cuya cascada pueda verificarse.
 - **Cierre:** pruebas de navegador en 1280×680 y 1920×1080; sin solapamientos, recortes, scroll inesperado ni controles ilegibles. Suite completa solo cuando el alcance afecte layout o interacción.
 
