@@ -2738,25 +2738,35 @@ class TestWelcomeBrowser(unittest.TestCase):
                 self.assertLessEqual(geometry["legal"]["bottom"],viewport["height"]+1,(viewport,geometry))
 
 
-    def test_ayudas_de_pantalla_entran_en_14_pulgadas_sin_recorte(self):
+    def test_ayudas_no_recortan_y_conservan_cuerpo_12px_en_14_y_22_pulgadas(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
         self.addCleanup(context.close)
         self.enter_app(page)
-        for nav in ("nav1","nav2","nav4","nav5","nav6","nav8"):
-            page.locator("#"+nav).click()
-            page.locator("#screenHelpButton").click()
-            page.locator("#screenHelpBackdrop").wait_for(state="visible")
-            medida=page.evaluate("""() => {
-                const d=document.querySelector(".screen-help-dialog");
-                const g=document.querySelector(".screen-help-grid");
-                const cards=[...document.querySelectorAll(".screen-help-card")];
-                return {alto:d.clientHeight,contenido:d.scrollHeight,gridBottom:g.getBoundingClientRect().bottom,
-                    dialogBottom:d.getBoundingClientRect().bottom,cardBottom:Math.max(...cards.map(x=>x.getBoundingClientRect().bottom))};
-            }""")
-            self.assertLessEqual(medida["contenido"],medida["alto"]+1,(nav,medida))
-            self.assertLessEqual(medida["cardBottom"],medida["dialogBottom"]+1,(nav,medida))
-            page.locator("#screenHelpClose").click()
-            page.locator("#screenHelpBackdrop").wait_for(state="hidden")
+        for width,height in ((1280,680),(1920,1080)):
+            page.set_viewport_size({"width":width,"height":height})
+            for nav in ("nav1","nav2","nav4","nav5","nav6","nav8"):
+                page.locator("#"+nav).click()
+                page.locator("#screenHelpButton").click()
+                page.locator("#screenHelpBackdrop").wait_for(state="visible")
+                medida=page.evaluate("""() => {
+                    const d=document.querySelector(".screen-help-dialog");
+                    const g=document.querySelector(".screen-help-grid");
+                    const cards=[...document.querySelectorAll(".screen-help-card")];
+                    const cuerpo=[...document.querySelectorAll(
+                        ".screen-help-card-body p,.screen-help-card-body li"
+                    )].filter(e=>e.getClientRects().length>0);
+                    const tamanos=cuerpo.map(e=>parseFloat(getComputedStyle(e).fontSize));
+                    return {alto:d.clientHeight,contenido:d.scrollHeight,gridBottom:g.getBoundingClientRect().bottom,
+                        dialogBottom:d.getBoundingClientRect().bottom,
+                        cardBottom:Math.max(...cards.map(x=>x.getBoundingClientRect().bottom)),
+                        cuerpoCantidad:cuerpo.length,cuerpoMinimo:tamanos.length?Math.min(...tamanos):null};
+                }""")
+                self.assertLessEqual(medida["contenido"],medida["alto"]+1,(nav,width,height,medida))
+                self.assertLessEqual(medida["cardBottom"],medida["dialogBottom"]+1,(nav,width,height,medida))
+                self.assertGreater(medida["cuerpoCantidad"],0,(nav,width,height,medida))
+                self.assertGreaterEqual(medida["cuerpoMinimo"],12,(nav,width,height,medida))
+                page.locator("#screenHelpClose").click()
+                page.locator("#screenHelpBackdrop").wait_for(state="hidden")
 
     def test_volatilidad_pantalla_solo_vix_y_umbral_dinamico(self):
         context,page=self.new_page(freeze_auto=True,viewport={"width":1280,"height":680})
@@ -3064,6 +3074,7 @@ class TestWelcomeBrowser(unittest.TestCase):
                 with self.subTest(pantalla=pantalla,ancho=width,grupo=grupo):
                     self.assertGreater(medida["cantidad"],0,(pantalla,width,grupo,medidas))
                     self.assertGreaterEqual(medida["minimo"],10,(pantalla,width,grupo,medidas))
+            return medidas
 
         pantallas=(
             ("Cartera",{
@@ -3079,7 +3090,13 @@ class TestWelcomeBrowser(unittest.TestCase):
                 "encabezados":"#p2 .stats-overlay #ct th",
                 "celdas":"#p2 .stats-overlay #ct td",
             }),
+            ("Privados",{
+                "cuerpo":"#p4 .sb",
+            }),
             ("Ganancias",{
+                "introduccion":"#p6 .spx-intro",
+                "etiquetas":"#p6 .spx-signals label",
+                "fechas":"#p6 .spx-date-controls label",
                 "periodos":"#p6 #spxRangeControls button",
             }),
             ("Resultados BRK",{
@@ -3097,8 +3114,8 @@ class TestWelcomeBrowser(unittest.TestCase):
             verificar("Navegación",width,{"encabezados":"#w .nav-heading"})
 
             for nombre,selectores in pantallas:
-                nav={"Cartera":"#nav1","Comparativa":"#nav2","Ganancias":"#nav6",
-                     "Resultados BRK":"#nav5","Volatilidad":"#nav8"}[nombre]
+                nav={"Cartera":"#nav1","Comparativa":"#nav2","Privados":"#nav4",
+                     "Ganancias":"#nav6","Resultados BRK":"#nav5","Volatilidad":"#nav8"}[nombre]
                 page.locator(nav).click()
                 if nombre=="Cartera":
                     page.wait_for_function(
@@ -3114,9 +3131,16 @@ class TestWelcomeBrowser(unittest.TestCase):
                         " && document.querySelectorAll('#p2 .stats-overlay #ct th').length>0",
                         timeout=30000,
                     )
+                elif nombre=="Privados":
+                    page.wait_for_function(
+                        "() => document.querySelector('#p4 .sb')?.getClientRects().length>0",
+                        timeout=15000,
+                    )
                 elif nombre=="Ganancias":
                     page.wait_for_function(
-                        "() => !!document.getElementById('spxCombined')?._fullLayout",
+                        "() => !!document.getElementById('spxCombined')?._fullLayout"
+                        " && document.querySelector('#p6 .spx-intro')?.getClientRects().length>0"
+                        " && document.querySelectorAll('#p6 .spx-signals label').length>0",
                         timeout=45000,
                     )
                 elif nombre=="Resultados BRK":
@@ -3130,7 +3154,19 @@ class TestWelcomeBrowser(unittest.TestCase):
                         "() => document.querySelectorAll('#p8 #volMainTable tbody tr').length>=5",
                         timeout=30000,
                     )
-                verificar(nombre,width,selectores)
+                medidas=verificar(nombre,width,selectores)
+                if nombre=="Privados":
+                    self.assertGreaterEqual(
+                        medidas["cuerpo"]["minimo"],12,(nombre,width,medidas)
+                    )
+                if nombre=="Ganancias":
+                    self.assertGreaterEqual(
+                        medidas["introduccion"]["minimo"],12,(nombre,width,medidas)
+                    )
+                    for grupo in ("etiquetas","fechas"):
+                        self.assertGreaterEqual(
+                            medidas[grupo]["minimo"],11,(nombre,width,grupo,medidas)
+                        )
                 if nombre=="Volatilidad":
                     tabla=medir({
                         "encabezados":"#p8 #volMainTable th",
