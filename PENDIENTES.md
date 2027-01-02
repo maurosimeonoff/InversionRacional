@@ -61,7 +61,7 @@ Aplicar `AGENTS.md` y `docs/PROCESO_IMPLEMENTACION.md`; prevalecen sobre este li
   - [x] Extender la regresión tipográfica existente a Privados y a los controles descriptivos de S&P 500: cuerpo de Privados e introducción de Ganancias ≥12 px, etiquetas/fechas ≥11 px, en 1280×680 y 1920×1080. Verificar también el cuerpo de ayuda ≥12 px en las seis pantallas y ambas resoluciones, conservando la prueba de ausencia de recortes.
 - [ ] Homologar jerarquía, alturas de controles, interlineado, pesos tipográficos y espacios de los paneles que aún utilicen reglas locales. Mantener colores y redondeo por indicador.
   - [x] Comparativa: igualada la altura mínima de chips de series, selectores y acciones a 27 px en escritorio; regresión de navegador aprobada en 1280×680 y 1920×1080 (PR #189).
-- [ ] Revisar los 426 usos de `!important` detectados en el fuente; retirar solo los redundantes cuya cascada pueda verificarse.
+- [ ] Revisar las 856 apariciones de `!important` detectadas en `actualizar.py` (distribuidas en 439 líneas, conteo verificado sobre el SHA `bee1782a891561db7f784b6fa88ebc089c2cdf9e`); retirar solo las redundantes cuya cascada pueda verificarse.
 - **Cierre:** pruebas de navegador en 1280×680 y 1920×1080; sin solapamientos, recortes, scroll inesperado ni controles ilegibles. Suite completa solo cuando el alcance afecte layout o interacción.
 
 ### 4. Auditoría de calidad de datos y precisión financiera
